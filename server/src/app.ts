@@ -64,6 +64,7 @@ import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
 import { registerGatePassRoutes } from './routes/gate-pass'
+import { registerPartWarrantyRoutes } from './routes/part-warranties'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
@@ -792,6 +793,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
       registerGatePassRoutes(api, { db: deps.db })
+      /* GL-07: customer part warranties, part photos and supplier/OEM claims. */
+      registerPartWarrantyRoutes(api, { db: deps.db, mediaStore })
       registerCannedJobRoutes(api, { db: deps.db })
       registerHistoryRoutes(api, { db: deps.db })
       registerAuditLogRoutes(api, { db: deps.db })

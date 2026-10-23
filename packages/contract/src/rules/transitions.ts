@@ -19,7 +19,8 @@
  *     member, request, quotation and order;
  *   - customers — vehicle, driver (MM-01), fleet contract (on `contractStatus`),
  *     CRM task, and the tenant's subscription request;
- *   - call center — the call log (logged → follow-up → resolved; pack R).
+ *   - call center — the call log (logged → follow-up → resolved; pack R);
+ *   - part warranty claims against a supplier or the OEM (GL-07).
  *
  *  Four rules shape every table:
  *
@@ -119,6 +120,9 @@ import { SUPPLIER_BILL_STATUS_TRANSITIONS } from '../entities/supplierBill'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS } from '../entities/staff'
 /* ── end pack U ── */
+/* ── GL-07: part warranty claims ── */
+import { PART_WARRANTY_CLAIM_TRANSITIONS } from '../entities/partWarranty'
+/* ── end GL-07 ── */
 
 export type LifecycleKey =
   | 'jobStage'
@@ -175,6 +179,9 @@ export type LifecycleKey =
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   | 'performanceReview'
   /* ── end pack U ── */
+  /* ── GL-07: part warranty claims against a supplier or the OEM ── */
+  | 'partWarrantyClaim'
+  /* ── end GL-07 ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -515,6 +522,18 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Submit it, or have the employee acknowledge it.',
   },
   /* ── end pack U ── */
+  /* ── GL-07: part warranty claims ── */
+  /* Every move is `POST /part-warranty-claims/:id/transition`, which stamps
+   * the submitted/decided/settled time and, on settling, the settlement. The
+   * collection has no generic write, so nothing is editable. */
+  partWarrantyClaim: {
+    table: PART_WARRANTY_CLAIM_TRANSITIONS,
+    label: 'A warranty claim',
+    field: 'status',
+    editable: [],
+    editHint: 'Submit, decide, settle or cancel it with the claim actions.',
+  },
+  /* ── end GL-07 ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

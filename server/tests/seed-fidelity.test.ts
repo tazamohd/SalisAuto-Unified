@@ -231,6 +231,14 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   storedItems: [],
   loanerVehicles: [],
   loanerAgreements: [],
+  /** GL-07: customer part warranties and supplier/OEM claims. No design
+   *  fixture and nothing seeded: a part line is born from
+   *  `POST /job-cards/:id/part-warranties` and a claim from
+   *  `POST /part-warranties/:id/claims`, so both collections serve an empty
+   *  set until a workshop fits a part. Exercised in
+   *  tests/part-warranties.test.ts. */
+  partWarranties: [],
+  partWarrantyClaims: [],
   /* ── BLK-013 pack R: call center ── No design fixture and no seeded row:
    * every call log is born from an agent logging a call through the Agent
    * Console, so the collection is empty until someone does. A seeded call would

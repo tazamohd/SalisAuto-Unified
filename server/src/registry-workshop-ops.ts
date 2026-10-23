@@ -84,13 +84,14 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
     entity: 'workshop_photo',
     search: ['caption'],
     sortable: ['createdAt'],
-    filterable: ['purpose', 'jobCardId', 'walkaroundId'],
+    filterable: ['purpose', 'jobCardId', 'walkaroundId', 'partWarrantyId'],
     defaultSort: { column: 'createdAt', dir: 'desc' },
     present: (row) => ({
       ...meta(row),
       purpose: row.purpose,
       jobCardId: row.jobCardId ?? null,
       walkaroundId: row.walkaroundId ?? null,
+      partWarrantyId: row.partWarrantyId ?? null,
       caption: row.caption ?? null,
       mimeType: row.mimeType,
       sizeBytes: count(row.sizeBytes),
@@ -394,6 +395,81 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
       overrideBy: row.overrideBy ?? null,
       overrideReason: row.overrideReason ?? null,
       overrideAt: iso(row.overrideAt),
+    }),
+  }),
+
+  /** Customer part warranties (GL-07) — one row per part fitted on a job
+   *  card, with its warranty window. Read-only here: every write is in
+   *  `routes/part-warranties.ts`, which takes the vehicle from the job card and
+   *  holds the photo rule on close. Gated on `jobcards`, the people who fit
+   *  parts; 0104 denies the `self` scope, so a customer's `v` reads nothing.
+   *  Soonest expiry first, which is the order the vehicle history wants. */
+  define({
+    key: 'partWarranties',
+    path: 'part-warranties',
+    table: s.customerPartWarranties,
+    module: 'jobcards',
+    entity: 'part_warranty',
+    search: ['partNumber', 'partName', 'vehicleLabel', 'jobCardCode', 'serialNumber'],
+    sortable: ['warrantyEnd', 'warrantyStart', 'createdAt', 'status'],
+    filterable: ['jobCardId', 'vehicleId', 'customerId', 'status', 'invoiceLineId'],
+    defaultSort: { column: 'warrantyEnd', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      jobCardId: row.jobCardId,
+      jobCardCode: row.jobCardCode,
+      vehicleId: row.vehicleId ?? null,
+      vehicleLabel: row.vehicleLabel,
+      customerId: row.customerId ?? null,
+      invoiceLineId: row.invoiceLineId ?? null,
+      partId: row.partId ?? null,
+      supplierId: row.supplierId ?? null,
+      partNumber: row.partNumber,
+      partName: row.partName,
+      serialNumber: row.serialNumber ?? null,
+      manufactureDate: row.manufactureDate ?? null,
+      warrantyStart: row.warrantyStart,
+      warrantyEnd: row.warrantyEnd,
+      labourWarrantyEnd: row.labourWarrantyEnd ?? null,
+      status: row.status,
+      fittedAt: iso(row.fittedAt),
+      fittedBy: row.fittedBy ?? null,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /** Warranty claims against the part's supplier or the OEM (GL-07). Read-only
+   *  here; raised and moved by `routes/part-warranties.ts`. Gated on
+   *  `procurement`: recovering a failed part's cost is the buying side's
+   *  work. A supplier's `v` there reads nothing — 0104's `r_external`. */
+  define({
+    key: 'partWarrantyClaims',
+    path: 'part-warranty-claims',
+    table: s.partWarrantyClaims,
+    module: 'procurement',
+    entity: 'part_warranty_claim',
+    codeColumn: 'claimNumber',
+    search: ['claimNumber', 'oemName', 'externalReference'],
+    sortable: ['createdAt', 'status', 'claimNumber'],
+    filterable: ['status', 'partWarrantyId', 'claimAgainst', 'supplierId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      claimNumber: row.claimNumber,
+      partWarrantyId: row.partWarrantyId,
+      claimAgainst: row.claimAgainst,
+      supplierId: row.supplierId ?? null,
+      oemName: row.oemName ?? null,
+      reason: row.reason,
+      status: row.status,
+      claimedHalalas: count(row.claimedHalalas),
+      recoveredHalalas: row.recoveredHalalas ?? null,
+      settlementKind: row.settlementKind ?? null,
+      externalReference: row.externalReference ?? null,
+      decisionNotes: row.decisionNotes ?? null,
+      submittedAt: iso(row.submittedAt),
+      decidedAt: iso(row.decidedAt),
+      settledAt: iso(row.settledAt),
     }),
   }),
 ]

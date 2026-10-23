@@ -31,6 +31,9 @@ export * from './loan'
 export * from './hr'
 export * from './procurement'
 export * from './warranty'
+/* -- GL-07: customer part warranties and supplier/OEM claims -- */
+export * from './partWarranty'
+/* -- end GL-07 -- */
 export * from './notification'
 export * from './parts-network'
 export * from './warehouse'

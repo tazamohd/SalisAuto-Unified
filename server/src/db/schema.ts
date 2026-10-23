@@ -4690,7 +4690,7 @@ export const serviceBays = pgTable(
   }),
 )
 
-/** Walkaround and QC photos. The bytes live in the A1 media store
+/** Walkaround, QC and part photos (`part_new` / `part_old`, GL-07). The bytes live in the A1 media store
  *  (`storage/media.ts`); `storageKey` is never sent to a client, which reads
  *  `GET /workshop-photos/:id/file` instead. */
 export const workshopPhotos = pgTable(
@@ -4700,6 +4700,11 @@ export const workshopPhotos = pgTable(
     purpose: varchar('purpose', { length: 16 }).notNull(),
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
     walkaroundId: varchar('walkaround_id', { length: ULID_LENGTH }),
+    /** The part line a `part_new` / `part_old` photo evidences (GL-07,
+     *  `drizzle/0104`). Such a photo also carries `jobCardId`, so it stays
+     *  with the job card in the vehicle's history. Null for QC and walkaround
+     *  photos; 0104's parent CHECK holds the pairing. */
+    partWarrantyId: varchar('part_warranty_id', { length: ULID_LENGTH }),
     caption: varchar('caption', { length: 200 }),
     storageKey: varchar('storage_key', { length: 255 }).notNull(),
     mimeType: varchar('mime_type', { length: 100 }).notNull(),
@@ -4709,6 +4714,82 @@ export const workshopPhotos = pgTable(
   (t) => ({
     byJob: index('workshop_photos_job_idx').on(t.orgId, t.jobCardId),
     byWalkaround: index('workshop_photos_walkaround_idx').on(t.orgId, t.walkaroundId),
+    byPartWarranty: index('workshop_photos_part_warranty_idx').on(t.orgId, t.partWarrantyId),
+  }),
+)
+
+/** Customer part warranties (GL-07, `drizzle/0104`) — one row per part fitted
+ *  to a customer's car on a job card: the part number as invoiced, the
+ *  invoice line it was billed on, its manufacture date, the warranty window
+ *  and, optionally on the same record, the labour warranty on the fitting.
+ *  Not `equipment_warranties`, which is cover on the shop's own tools.
+ *
+ *  `pending` until the line is closed to `fitted` by
+ *  `POST /part-warranties/:id/close`, which refuses a line without its new-
+ *  and old-part photos when the garage has switched the photo rule on
+ *  (`PART_WARRANTY_PHOTOS_FLAG`). Dates are calendar dates; `warrantyEnd` is
+ *  inclusive. The job card's vehicle, label and customer are copied in at
+ *  creation, so the vehicle's history reads the cover without a join. */
+export const customerPartWarranties = pgTable(
+  'customer_part_warranties',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    jobCardCode: varchar('job_card_code', { length: 32 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }),
+    partId: varchar('part_id', { length: ULID_LENGTH }),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    partNumber: varchar('part_number', { length: 64 }).notNull(),
+    partName: varchar('part_name', { length: 300 }).notNull(),
+    serialNumber: varchar('serial_number', { length: 80 }),
+    manufactureDate: date('manufacture_date'),
+    warrantyStart: date('warranty_start').notNull(),
+    warrantyEnd: date('warranty_end').notNull(),
+    labourWarrantyEnd: date('labour_warranty_end'),
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    fittedAt: timestamp('fitted_at', { withTimezone: true }),
+    fittedBy: varchar('fitted_by', { length: ULID_LENGTH }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byVehicle: index('customer_part_warranties_vehicle_idx').on(t.orgId, t.vehicleId, t.warrantyEnd),
+    byJob: index('customer_part_warranties_job_idx').on(t.orgId, t.jobCardId),
+    byOrg: index('customer_part_warranties_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** A claim against the part's supplier or its manufacturer (GL-07). Its own
+ *  lifecycle (`PART_WARRANTY_CLAIM_TRANSITIONS`), moved only by
+ *  `POST /part-warranty-claims/:id/transition`. `recoveredHalalas` is not
+ *  capped at `claimedHalalas`: a supplier that also pays the labour it caused
+ *  recovers more than the part was claimed at. */
+export const partWarrantyClaims = pgTable(
+  'part_warranty_claims',
+  {
+    ...tenant,
+    claimNumber: varchar('claim_number', { length: 32 }).notNull(),
+    partWarrantyId: varchar('part_warranty_id', { length: ULID_LENGTH }).notNull(),
+    claimAgainst: varchar('claim_against', { length: 16 }).notNull(),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    oemName: varchar('oem_name', { length: 200 }),
+    reason: text('reason').notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    claimedHalalas: money('claimed_halalas').notNull().default(0),
+    recoveredHalalas: money('recovered_halalas'),
+    settlementKind: varchar('settlement_kind', { length: 16 }),
+    externalReference: varchar('external_reference', { length: 80 }),
+    decisionNotes: text('decision_notes'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    settledAt: timestamp('settled_at', { withTimezone: true }),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('part_warranty_claims_org_number_idx').on(t.orgId, t.claimNumber),
+    byWarranty: index('part_warranty_claims_warranty_idx').on(t.orgId, t.partWarrantyId),
+    byOrg: index('part_warranty_claims_org_idx').on(t.orgId, t.branchId, t.status),
   }),
 )
 

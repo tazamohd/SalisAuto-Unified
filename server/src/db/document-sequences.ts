@@ -126,6 +126,9 @@ export type SequencePrefix =
   /* Budgets, BUD-NNNN, never reset (drizzle/0074). Was `count(*) + 1`, which
    * concurrent creates raced into budgets_org_code_idx. */
   | 'BUD'
+  /* Part warranty claims against a supplier or the OEM, PWC-NNNN, never
+   * reset (GL-07). Allocated when the claim is raised. */
+  | 'PWC'
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'
