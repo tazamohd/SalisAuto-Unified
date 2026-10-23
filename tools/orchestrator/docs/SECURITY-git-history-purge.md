@@ -6,10 +6,14 @@ history** (and in PR refs/caches), so anyone who can clone can recover it. This
 runbook removes it from all history and lists the credential rotation that must
 follow.
 
-> ⚠️ This rewrites **all** history and force-pushes **all 103 branches**. It is
-> destructive and coordinated. The repo owner runs it — not an agent. Tell every
-> collaborator to stop pushing first, and to re-clone afterward. Do a dry run and
-> keep the pre-rewrite mirror as a backup until you've confirmed the result.
+> ⚠️ This rewrites **all** history and force-pushes **every branch and tag**.
+> As of 2026-10-23 the remote had **148 branches and 3 tags** — count them
+> yourself before you start (`git ls-remote origin | grep -c refs/heads/`), and
+> re-count immediately before the push, because agents add branches daily and a
+> count written into this file goes stale within a day. It is destructive and
+> coordinated. The repo owner runs it — not an agent. Tell every collaborator to
+> stop pushing first, and to re-clone afterward. Do a dry run and keep the
+> pre-rewrite mirror as a backup until you've confirmed the result.
 
 ## 0. Prerequisites
 ```bash
@@ -87,8 +91,13 @@ The old SHAs are gone; existing clones will conflict. Each collaborator:
 - Update `.env`/secret stores on every environment.
 
 ## 9. Close out
-- Delete the temporary gitleaks allowlist entry for `audits/slsdb.sql` in
-  `.gitleaks.toml` (it was a stopgap; once the blob is gone the allowlist must go
-  too, so a re-introduction is caught).
+- The gitleaks allowlist entry for `audits/slsdb.sql` is **already removed** in
+  the same change as this runbook, so there is nothing left to delete at close
+  out. It had to go early rather than at close out: the entry was path-scoped to
+  `audits/slsdb.sql`, and the blob also sat at the repository root, so the
+  exemption never covered the copy that actually mattered and only weakened the
+  rule. The `sql-database-dump` rule matches the pg_dump banner by content, so
+  the root-path copy is caught with no allowlist entry at all — and a
+  re-introduction under any path is caught too.
 - Update `project-control/DEFECTS.json` DEF-001 residual → closed.
 - Record the PDPL/SDAIA breach-notification decision per `LEGAL_REVIEW_REQUIRED.md`.
