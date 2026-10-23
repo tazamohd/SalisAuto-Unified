@@ -14,14 +14,14 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | external dependency | 31 |
 | rendered | 441 |
 | placeholder | 0 |
-| designed mobile owed | 1 |
+| designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
 | data backed | 312 |
 | e2e covered | 441 |
-| content asserted | 440 |
-| rendered without assertion | 1 |
+| content asserted | 441 |
+| rendered without assertion | 0 |
 | has loading state | 315 |
 | has error state | 309 |
 | has empty state | 316 |
@@ -42,14 +42,14 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crud delete | 40 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
-| production ready | 24 |
+| production ready | 25 |
 
 ## By surface
 
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 318 | 318 | 0 | 1 | 318 |
+| app | 318 | 318 | 0 | 0 | 318 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
