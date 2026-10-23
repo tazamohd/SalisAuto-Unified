@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 439,
-    "screensTotal": 439,
-    "endpointsMapped": 1217,
-    "endpointsTotal": 1217
+    "screensMapped": 441,
+    "screensTotal": 441,
+    "endpointsMapped": 1226,
+    "endpointsTotal": 1226
   },
   "capabilities": [
     {
@@ -1564,7 +1564,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 65,
+      "endpointCount": 71,
       "endpoints": [
         "API-GET-APPROVALS",
         "API-APPROVALLINES-GET-LIST",
@@ -1591,6 +1591,12 @@
         "API-WASTEDISPOSALS-POSTBULK-DELETE",
         "API-WASTEDISPOSALS-POSTBULK-UPDATE",
         "API-WASTEDISPOSALS-GETEXPORT",
+        "API-POST-PDPL-CONSENT-RECORDS",
+        "API-GET-PDPL-CONSENT-REGISTER",
+        "API-GET-PDPL-REQUESTS",
+        "API-PATCH-PDPL-REQUESTS-ID",
+        "API-GET-PDPL-SETTINGS",
+        "API-PATCH-PDPL-SETTINGS",
         "API-CALIBRATIONEQUIPMENT-GET-LIST",
         "API-CALIBRATIONEQUIPMENT-POST-LIST",
         "API-CALIBRATIONEQUIPMENT-DELETEID",
@@ -1632,7 +1638,7 @@
         "API-GET-SAFETY-SUMMARY",
         "API-GET-ZATCA-CHAIN-VERIFY"
       ],
-      "screenCount": 7,
+      "screenCount": 8,
       "screens": [
         "D-ApprovalInbox",
         "D-AuditLog",
@@ -1640,9 +1646,10 @@
         "F-186",
         "F-187",
         "F-188",
-        "F-189"
+        "F-189",
+        "F-239"
       ],
-      "dataBackedScreens": 7,
+      "dataBackedScreens": 8,
       "entities": [
         "approvalLines",
         "complianceObligations",
@@ -1696,7 +1703,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 50,
+      "screenCount": 51,
       "screens": [
         "D-CustomerApp.Appointments",
         "D-CustomerApp.Garage",
@@ -1747,9 +1754,10 @@
         "F-124",
         "F-125",
         "F-126",
-        "F-236"
+        "F-236",
+        "F-240"
       ],
-      "dataBackedScreens": 47,
+      "dataBackedScreens": 48,
       "entities": [],
       "rules": [],
       "roles": [
@@ -1891,7 +1899,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 239,
+      "endpointCount": 242,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -1941,6 +1949,9 @@
         "API-GET-CUSTOMER-APP-NOTIFICATIONS",
         "API-POST-CUSTOMER-APP-NOTIFICATIONS-ID-READ",
         "API-POST-CUSTOMER-APP-NOTIFICATIONS-READ-ALL",
+        "API-GET-CUSTOMER-APP-PRIVACY-REQUESTS",
+        "API-POST-CUSTOMER-APP-PRIVACY-REQUESTS",
+        "API-POST-CUSTOMER-APP-PRIVACY-REQUESTS-ID-WITHDRAW",
         "API-GET-CUSTOMER-APP-WALLET",
         "API-POST-CUSTOMER-APP-WALLET-TOKENS",
         "API-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID",

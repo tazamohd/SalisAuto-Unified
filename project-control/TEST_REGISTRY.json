@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 598,
-    "cases": 6566,
+    "suites": 600,
+    "cases": 6600,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 319,
-      "SECURITY": 316,
-      "UNIT_OR_API": 4911,
+      "SECURITY": 321,
+      "UNIT_OR_API": 4940,
       "CONTRACT": 384,
       "DATA_FIDELITY": 15
     }
@@ -23061,6 +23061,50 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-MEDIA-SAFE-PATH-TEST-TS",
+      "file": "server/tests/media-safe-path.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "safePath on a Windows root",
+        "safePath on a POSIX root"
+      ],
+      "cases": [
+        "accepts a legitimate key the POSIX prefix test rejected",
+        "refuses a traversal written with backslashes",
+        "refuses a traversal written with forward slashes",
+        "refuses an absolute key and one on another drive",
+        "does not mistake a name that starts with two dots for an escape",
+        "accepts a legitimate key",
+        "refuses traversal and absolute keys",
+        "does not mistake a name that starts with two dots for an escape"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/var/salis/media",
+          "norm": "var/salis/media"
+        },
+        {
+          "method": null,
+          "path": "/var/salis/media/${ORG}/01JFILE000000000000000000B.jpg",
+          "norm": "var/salis/media/*/01JFILE000000000000000000B.jpg"
+        },
+        {
+          "method": null,
+          "path": "/etc/passwd",
+          "norm": "etc/passwd"
+        },
+        {
+          "method": null,
+          "path": "/var/salis/media/${ORG}/..hidden.jpg",
+          "norm": "var/salis/media/*/..hidden.jpg"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
       "file": "server/tests/messaging-email.test.ts",
       "kind": "UNIT_OR_API",
@@ -24695,6 +24739,117 @@
       ],
       "touchesRoles": [
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PDPL-TEST-TS",
+      "file": "server/tests/pdpl.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the ZATCA chain survives V5-04’s erasure of a customer",
+        "the consent register reads the existing stores instead of copying them",
+        "no legal deadline is invented",
+        "the request lifecycle",
+        "who may do what"
+      ],
+      "cases": [
+        "verifies byte-for-byte after every erasable class has run over the customer",
+        "keeps tax_invoice exempt in the taxonomy, so no eraser can be registered for it",
+        "reports the AI opt-in from ai_org_settings and the marketing decision from its own table",
+        "refuses to store a duplicate of either reused purpose, at the contract and at the database",
+        "records a stored purpose, and the log is append-only",
+        "needs a provenance note for a consent staff recorded off-system",
+        "404s a subject that is not this tenant’s",
+        "gives a request no due date until the tenant has configured a period",
+        "computes the due date from the tenant’s own period and stores the period with it",
+        "refuses a period outside the sanity range, and the database refuses it too",
+        "keeps a due date already given when the period later changes",
+        "is forward only, and the endings are terminal",
+        "will not close a request without a stated outcome, at the contract and at the database",
+        "lets one open request of a kind exist per subject, and no more",
+        "lets a subject see only their own requests, and never name another subject",
+        "refuses a staff member the portal endpoints, however broad their grants",
+        "refuses a customer the staff queue, the register and the settings",
+        "needs the edit grant to move a request, and refuses a role holding none",
+        "serialises two staff acting on the same request, and 409s a stale screen",
+        "lets the subject withdraw their own request, and nobody else’s",
+        "reports the subject’s name as stored, including V5-04’s own marker"
+      ],
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/privacy-requests",
+          "norm": "customer-app/privacy-requests"
+        },
+        {
+          "method": "PUT",
+          "path": "/ai/settings",
+          "norm": "ai/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/notification-preferences/marketing-consent",
+          "norm": "customer-app/notification-preferences/marketing-consent"
+        },
+        {
+          "method": "GET",
+          "path": "/pdpl/consent-register",
+          "norm": "pdpl/consent-register"
+        },
+        {
+          "method": "POST",
+          "path": "/pdpl/consent-records",
+          "norm": "pdpl/consent-records"
+        },
+        {
+          "method": "PATCH",
+          "path": "/pdpl/settings",
+          "norm": "pdpl/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/pdpl/requests",
+          "norm": "pdpl/requests"
+        },
+        {
+          "method": "PATCH",
+          "path": "/pdpl/requests/${id}",
+          "norm": "pdpl/requests/*"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/privacy-requests",
+          "norm": "customer-app/privacy-requests"
+        },
+        {
+          "method": "GET",
+          "path": "/pdpl/settings",
+          "norm": "pdpl/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/privacy-requests/${raised.body._id}/withdraw",
+          "norm": "customer-app/privacy-requests/*/withdraw"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner",
+        "manager",
+        "advisor",
+        "technician"
       ]
     },
     {
@@ -29060,7 +29215,8 @@
         "the matrix editor stays on static PERMS",
         "matrix writes are validated and audited",
         "requirePermission and approvals read the effective matrix",
-        "entitlementsFor feeds the effective matrix to GET /auth/me"
+        "entitlementsFor feeds the effective matrix to GET /auth/me",
+        "the self scope reads the matrix but never writes it (GAP-004, migration 0127)"
       ],
       "cases": [
         "aliases DEFAULT_PERMS to PERMS rather than copying the table",
@@ -29090,9 +29246,14 @@
         "refuses approval when the overlay drops the `a` grant",
         "defaults to static PERMS when no matrix is given",
         "reflects a granted override on a module the role lacked",
-        "drops a module the overlay revokes to an empty grant"
+        "drops a module the overlay revokes to an empty grant",
+        "lets a self-scoped principal read its own organization’s cells",
+        "still keeps another organization’s cells out of a self-scoped read",
+        "refuses a self-scoped insert",
+        "refuses a self-scoped update and leaves the cell as it was",
+        "applies a cell written for the customer role when the customer principal loads the matrix"
       ],
-      "caseCount": 28,
+      "caseCount": 33,
       "touches": [
         {
           "method": "GET",
@@ -29145,7 +29306,8 @@
         "accountant",
         "supplier",
         "manager",
-        "technician"
+        "technician",
+        "customer"
       ]
     },
     {

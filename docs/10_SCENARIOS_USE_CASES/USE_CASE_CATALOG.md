@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-276 behavioural use cases.
+281 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -102,6 +102,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CUSTOMER-APP-NOTIFICATIONS | POST /customer-app/notifications | owner, manager, advisor, callcenter, test | crm:c | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATIONS-ID-READ | POST /customer-app/notifications/:id/read | — | public / auth | — | — | — | — | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATIONS-READ-ALL | POST /customer-app/notifications/read-all | — | public / auth | — | — | — | — | `server/src/routes/customer-app.ts` |
+| UC-POST-CUSTOMER-APP-PRIVACY-REQUESTS | POST /customer-app/privacy-requests | — | public / auth | — | — | — | — | `server/src/routes/pdpl.ts` |
+| UC-POST-CUSTOMER-APP-PRIVACY-REQUESTS-ID-WITHDRAW | POST /customer-app/privacy-requests/:id/withdraw | — | public / auth | — | — | — | — | `server/src/routes/pdpl.ts` |
 | UC-POST-CUSTOMER-APP-WALLET-TOKENS | POST /customer-app/wallet/tokens | — | public / auth | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID | DELETE /customer-app/wallet/tokens/:id | — | public / auth | — | — | — | — | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMERS-ID-PORTAL-ACCESS | POST /customers/:id/portal-access | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/auth/routes.ts` |
@@ -199,6 +201,9 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-PATCH-ORGANIZATION | PATCH /organization | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/org-admin.ts` |
 | UC-POST-PARTS-NETWORK-QUOTATIONS-ID-ACCEPT | POST /parts-network/quotations/:id/accept | owner, procurement, test | network:a | — | — | — | yes | `server/src/routes/parts-network.ts` |
 | UC-POST-PAYROLL-RUNS-ID-POST | POST /payroll/runs/:id/post | owner, hr, test | hr:e | — | — | — | — | `server/src/routes/payroll.ts` |
+| UC-POST-PDPL-CONSENT-RECORDS | POST /pdpl/consent-records | owner, manager, test | compliance:c | — | — | — | — | `server/src/routes/pdpl.ts` |
+| UC-PATCH-PDPL-REQUESTS-ID | PATCH /pdpl/requests/:id | owner, manager, test | compliance:e | — | — | — | — | `server/src/routes/pdpl.ts` |
+| UC-PATCH-PDPL-SETTINGS | PATCH /pdpl/settings | owner, manager, test | compliance:c | — | — | — | — | `server/src/routes/pdpl.ts` |
 | UC-POST-PERFORMANCE-REVIEWS-ID-ACKNOWLEDGE | POST /performance-reviews/:id/acknowledge | — | public / auth | — | — | — | yes | `server/src/routes/performance-reviews.ts` |
 | UC-POST-PERFORMANCE-REVIEWS-ID-SUBMIT | POST /performance-reviews/:id/submit | owner, manager, hr, test | performance:e | — | — | — | — | `server/src/routes/performance-reviews.ts` |
 | UC-POST-PLATFORM-IMPERSONATION | POST /platform/impersonation | — | public / auth | — | — | — | yes | `server/src/routes/platform-impersonation.ts` |

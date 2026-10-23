@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
 
-241 tables. 230 are tenant-scoped (carry `org_id`) and 231 have row-level security enabled and forced.
+244 tables. 233 are tenant-scoped (carry `org_id`) and 234 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -265,6 +265,9 @@
 | ENT-RETENTION-ERASURES | `retention_erasures` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ERASURE-REQUESTS | `erasure_requests` | 25 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ERASURE-REQUEST-ITEMS | `erasure_request_items` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CONSENT-RECORDS | `consent_records` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PDPL-REQUEST-SETTINGS | `pdpl_request_settings` | 10 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-DATA-SUBJECT-REQUESTS | `data_subject_requests` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

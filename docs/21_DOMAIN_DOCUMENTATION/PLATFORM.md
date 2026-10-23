@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 239 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 242 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -115,10 +115,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer-app/insurance/incidents` | — | explicit | — | 1 |
 | GET | `/api/v1/customer-app/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | — | explicit | — | 1 |
-| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | explicit | — | 1 |
+| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | explicit | — | 2 |
 | GET | `/api/v1/customer-app/notifications` | — | explicit | — | 2 |
 | POST | `/api/v1/customer-app/notifications/:id/read` | — | explicit | — | 1 |
 | POST | `/api/v1/customer-app/notifications/read-all` | — | explicit | — | 1 |
+| GET | `/api/v1/customer-app/privacy-requests` | — | explicit | — | 1 |
+| POST | `/api/v1/customer-app/privacy-requests` | — | explicit | — | 1 |
+| POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | — | explicit | — | 1 |
 | GET | `/api/v1/customer-app/wallet` | — | explicit | — | 2 |
 | POST | `/api/v1/customer-app/wallet/tokens` | — | explicit | — | 1 |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | explicit | — | 1 |
@@ -494,7 +497,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **102 of 152 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **6 of 239 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 242 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `documentVerificationStatus`, `franchiseStatus`, `integrationStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

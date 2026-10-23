@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-23
 
-PostgreSQL, accessed through Drizzle ORM. 241 tables, 4397 columns, 125 migrations.
+PostgreSQL, accessed through Drizzle ORM. 244 tables, 4444 columns, 128 migrations.
 
 ## Migrations
 
@@ -141,24 +141,27 @@ PostgreSQL, accessed through Drizzle ORM. 241 tables, 4397 columns, 125 migratio
 | `server/drizzle/0122_sales_targets.sql` | — |
 | `server/drizzle/0123_repair_case_invoice_uniqueness.sql` | — |
 | `server/drizzle/0124_workflow_runs.sql` | — |
+| `server/drizzle/0125_pdpl_consent_and_requests.sql` | — |
+| `server/drizzle/0126_sales_targets_initplan.sql` | — |
+| `server/drizzle/0127_rbac_matrix_self_read.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 263 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 263 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 266 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 266 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 28 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 263 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 266 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 226 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 229 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 70 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **258 of 669** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 411 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **261 of 675** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 414 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -563,3 +566,9 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `erasure_requests` | `erasure_requests_customer_idx` | no | orgId, customerId |
 | `erasure_request_items` | `erasure_request_items_request_idx` | no | orgId, requestId |
 | `erasure_request_items` | `erasure_request_items_request_class_idx` | yes | orgId, requestId, dataClass |
+| `consent_records` | `consent_records_latest_idx` | no | orgId, subjectKind, subjectId, purpose, channel, createdAt |
+| `consent_records` | `consent_records_org_idx` | no | orgId, purpose, createdAt |
+| `pdpl_request_settings` | `pdpl_request_settings_org_idx` | yes | orgId |
+| `data_subject_requests` | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
+| `data_subject_requests` | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
+| `data_subject_requests` | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |

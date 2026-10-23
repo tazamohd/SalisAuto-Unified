@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 76 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 79 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,10 +27,13 @@
 | POST | `/api/v1/customer-app/insurance/incidents` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/notification-preferences` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
-| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
+| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | token | — | — | 2 | `server/src/routes/customer-notification-preferences.ts` |
 | GET | `/api/v1/customer-app/notifications` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/notifications/:id/read` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/notifications/read-all` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/privacy-requests` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
+| POST | `/api/v1/customer-app/privacy-requests` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
+| POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
 | GET | `/api/v1/customer-app/wallet` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |

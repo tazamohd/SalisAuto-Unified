@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1217,
+    "endpoints": 1226,
     "generated": 617,
-    "explicit": 600,
+    "explicit": 609,
     "unauthenticated": 23,
-    "withPermissionGuard": 1107,
+    "withPermissionGuard": 1113,
     "withOtherNamedGuard": 23,
     "idempotent": 15,
-    "withTests": 1120
+    "withTests": 1129
   },
   "collections": [
     {
@@ -6465,7 +6465,8 @@
       "tests": [
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
-        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
       ]
     },
     {
@@ -13465,7 +13466,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-CUSTOMER-NOTIFICATION-PREFERENCES-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-NOTIFICATION-PREFERENCES-TEST-TS",
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
       ]
     },
     {
@@ -13582,6 +13584,78 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CUSTOMER-APP-PRIVACY-REQUESTS",
+      "method": "GET",
+      "path": "/api/v1/customer-app/privacy-requests",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMER-APP-PRIVACY-REQUESTS",
+      "method": "POST",
+      "path": "/api/v1/customer-app/privacy-requests",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMER-APP-PRIVACY-REQUESTS-ID-WITHDRAW",
+      "method": "POST",
+      "path": "/api/v1/customer-app/privacy-requests/:id/withdraw",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
       ]
     },
     {
@@ -26290,6 +26364,7 @@
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
+        "TS-SERVER-TESTS-PDPL-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
@@ -26719,6 +26794,7 @@
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
+        "TS-SERVER-TESTS-PDPL-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
@@ -32653,6 +32729,186 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PDPL-CONSENT-RECORDS",
+      "method": "POST",
+      "path": "/api/v1/pdpl/consent-records",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "compliance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "compliance",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "compliance",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PDPL-CONSENT-REGISTER",
+      "method": "GET",
+      "path": "/api/v1/pdpl/consent-register",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "compliance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "compliance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "compliance",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PDPL-REQUESTS",
+      "method": "GET",
+      "path": "/api/v1/pdpl/requests",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "compliance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "compliance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "compliance",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-PDPL-REQUESTS-ID",
+      "method": "PATCH",
+      "path": "/api/v1/pdpl/requests/:id",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "compliance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "compliance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "compliance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PDPL-SETTINGS",
+      "method": "GET",
+      "path": "/api/v1/pdpl/settings",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "compliance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "compliance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "compliance",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-PDPL-SETTINGS",
+      "method": "PATCH",
+      "path": "/api/v1/pdpl/settings",
+      "source": "server/src/routes/pdpl.ts",
+      "kind": "EXPLICIT",
+      "domain": "compliance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "compliance",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "compliance",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-PDPL-TEST-TS"
       ]
     },
     {

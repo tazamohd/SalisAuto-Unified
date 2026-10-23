@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
 
-Every column of every table, 4397 in total.
+Every column of every table, 4444 in total.
 
 ## `organizations`
 
@@ -6996,3 +6996,86 @@ What the request did about one data class, and why — OC-03. One row per class 
 | --- | --- | --- |
 | `erasure_request_items_request_idx` | no | orgId, requestId |
 | `erasure_request_items_request_class_idx` | yes | orgId, requestId, dataClass |
+
+## `consent_records`
+
+The consent register's own store — for purposes that have no other one. **Two purposes are deliberately absent.** `ai_processing` lives in `aiOrgSettings.pdplOptIn` / `consentAt` / `consentBy` (0041) and `marketing` lives in `marketingConsentRecords` (0091); the register endpoint reads both from there, and a CHECK on this table refuses either purpose so the product cannot end up with two answers to "did they consent". What this table holds is `attendance_location`: 0093 captures a coordinate on a punch and shows the branch's PDPL notice, and nothing until now recorded the employee's answer to it. Append-only, like `marketingConsentRecords`: a withdrawal is a new row carrying `withdrawnAt`, never an edit of the grant, so the newest row for a subject × purpose × channel is the whole answer. `subjectId` points at `organizations`, `customers` or `users` by `subjectKind`, so it carries no foreign key — the writer resolves the subject under RLS first.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `subject_kind` | varchar(16) | NOT NULL | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `purpose` | varchar(32) | NOT NULL | — | — | — |
+| `channel` | varchar(16) | NOT NULL | — | 'platform' | — |
+| `text_version` | varchar(16) | NOT NULL | — | — | — |
+| `granted_at` | timestamptz | nullable | — | — | — |
+| `withdrawn_at` | timestamptz | nullable | — | — | — |
+| `source` | varchar(24) | NOT NULL | — | — | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `consent_records_latest_idx` | no | orgId, subjectKind, subjectId, purpose, channel, createdAt |
+| `consent_records_org_idx` | no | orgId, purpose, createdAt |
+
+## `pdpl_request_settings`
+
+The per-tenant response period, and nothing else. `responseDays` is **nullable with no default on purpose**: a PDPL response period is a question for counsel in the tenant's jurisdiction, and a default here would be this product asserting a deadline it has no authority to assert. Unset means no request of this tenant's carries a due date at all.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `response_days` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `pdpl_request_settings_org_idx` | yes | orgId |
+
+## `data_subject_requests`
+
+A data subject's access, correction or erasure request. `dueOn` and `responseDaysApplied` are both set or both null (`data_subject_requests_due_on_requires_period_check`), so a reader can always reconstruct how a due date was arrived at and can never be shown one the product invented. `type` is `access | correction`. Erasure is V5-04 / #152's `erasure_requests`, and is deliberately not a second record here.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `subject_kind` | varchar(16) | NOT NULL | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `type` | varchar(16) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'received' | — |
+| `detail` | text | NOT NULL | — | — | — |
+| `received_at` | timestamptz | NOT NULL | — | now() | — |
+| `due_on` | date | nullable | — | — | — |
+| `response_days_applied` | integer | nullable | — | — | — |
+| `handled_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `outcome_note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
+| `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
+| `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |

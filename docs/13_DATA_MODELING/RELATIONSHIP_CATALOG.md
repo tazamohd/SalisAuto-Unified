@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 669 relationships in the model, **258 are backed by a database foreign key** and **411 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 675 relationships in the model, **261 are backed by a database foreign key** and **414 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -689,6 +689,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-ERASURE-REQUESTS-CUSTOMER-ID | `erasure_requests` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | yes |
 | REL-ERASURE-REQUEST-ITEMS-ORG-ID | `erasure_request_items` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ERASURE-REQUEST-ITEMS-BRANCH-ID | `erasure_request_items` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CONSENT-RECORDS-ORG-ID | `consent_records` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CONSENT-RECORDS-BRANCH-ID | `consent_records` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PDPL-REQUEST-SETTINGS-ORG-ID | `pdpl_request_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PDPL-REQUEST-SETTINGS-BRANCH-ID | `pdpl_request_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-DATA-SUBJECT-REQUESTS-ORG-ID | `data_subject_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DATA-SUBJECT-REQUESTS-BRANCH-ID | `data_subject_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 
 ## Reference columns with no resolvable target
 
@@ -795,3 +801,5 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `retention_erasures` | `run_id` |
 | `retention_erasures` | `request_id` |
 | `erasure_request_items` | `request_id` |
+| `consent_records` | `subject_id` |
+| `data_subject_requests` | `subject_id` |
