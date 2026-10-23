@@ -8543,7 +8543,162 @@ export const AR_OVERRIDES: Record<string, string> = {
     "التخطّي يحجز ما يمكنه ويبلّغ عن الباقي. والرفض لا يحجز أيًّا منها.",
   "Recurring booking made": "تم إنشاء حجز متكرر",
   "Recurring bookings need a live server.": "الحجوزات المتكررة تحتاج إلى خادم يعمل",
-  // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
+  // ── OC-03 · Privacy Requests (admin) and Client Portal > Privacy requests ──
+  "what they asked for": "ما طلبه",
+  "Asking to be erased": "طلب المحو",
+  "An erasure is handled separately, because the workshop has to establish that the request came from you before it removes anything. Ask the workshop directly — by phone, by email or in person — and they will record it and come back to you. Invoices and the accounting records the law requires them to keep are not deleted.":
+    "يُعالَج طلب المحو على حدة، لأن على الورشة أن تتأكد أن الطلب صادر منك قبل أن تحذف أي شيء. اطلب ذلك من الورشة مباشرةً — هاتفيًا أو بالبريد الإلكتروني أو حضوريًا — وستسجّل الطلب وتعود إليك. أما الفواتير والسجلات المحاسبية التي يُلزمها النظام بحفظها فلا تُحذف.",
+  "Withdraw this request": "سحب هذا الطلب",
+  // The PDPL consent register, the data-subject queue, and the subject's own
+  // screen for asking.
+  //
+  // Two things about this block are deliberate. The status, type, purpose and
+  // origin labels below are translated here even though `check-i18n` cannot see
+  // them: the screens read them out of label maps (`STATUS_LABEL[row.status]`),
+  // which the scanner cannot resolve statically, so without these entries an
+  // Arabic reader would see English statuses and the gate would stay green
+  // about it. And the counsel warning is translated in full rather than
+  // shortened, because a hedge that survives only in English is not a hedge.
+  "Privacy Requests": "طلبات الخصوصية",
+  "Consent on record, and what data subjects have asked for":
+    "الموافقات المسجّلة، وما طلبه أصحاب البيانات",
+
+  // The response period — this tenant's own figure, never a legal constant.
+  "Response period": "مدة الاستجابة",
+  "Requests are due this many days after they are received:":
+    "تُستحق الردود على الطلبات بعد هذا العدد من الأيام من تاريخ استلامها:",
+  "No response period is configured, so requests are recorded with no due date. This product does not assume a legal deadline.":
+    "لم تُحدَّد مدة استجابة، لذلك تُسجَّل الطلبات بدون تاريخ استحقاق. لا يفترض هذا النظام مهلة نظامية من تلقاء نفسه.",
+  "Confirm this period with legal counsel": "أكّد هذه المدة مع المستشار القانوني",
+  "The number of days is a setting, not a figure this product knows. Confirm the statutory response period for your jurisdiction with counsel before relying on these due dates in a report or a reply to a data subject.":
+    "عدد الأيام إعداد يحدده المنشأة، وليس رقمًا يعرفه هذا النظام. أكّد مدة الاستجابة النظامية في نطاقك القضائي مع المستشار القانوني قبل الاعتماد على تواريخ الاستحقاق هذه في تقرير أو في رد على صاحب بيانات.",
+  "Days from receipt": "الأيام من تاريخ الاستلام",
+  "Response period in days from receipt": "مدة الاستجابة بالأيام من تاريخ الاستلام",
+  "Save Period": "حفظ المدة",
+  "Clear the response period": "مسح مدة الاستجابة",
+  "Response period saved": "تم حفظ مدة الاستجابة",
+  "Response period cleared": "تم مسح مدة الاستجابة",
+  "Confirm the period with counsel before relying on these due dates.":
+    "أكّد المدة مع المستشار القانوني قبل الاعتماد على تواريخ الاستحقاق هذه.",
+  "New requests will carry no due date until a period is set again.":
+    "لن تحمل الطلبات الجديدة تاريخ استحقاق حتى تُحدَّد المدة مرة أخرى.",
+  "A request already raised keeps the due date it was given, together with the period it was computed from, so changing this does not rewrite what was promised.":
+    "يحتفظ الطلب المُقدَّم مسبقًا بتاريخ الاستحقاق الذي أُعطي له، ومعه المدة التي حُسب منها، فتغيير هذا الإعداد لا يعيد كتابة ما وُعد به.",
+
+  // The consent register: read from three stores, never copied into one.
+  "Consent register": "سجل الموافقات",
+  "Every purpose this workshop relies on consent for, and the standing decision on each. Two of them are recorded where they are taken and read from there, so they cannot be granted from this screen:":
+    "كل غرض تعتمد الورشة على الموافقة من أجله، والقرار السائد في كل منها. يُسجَّل اثنان منها في المكان الذي تُؤخذ فيه الموافقة ويُقرآن من هناك، فلا يمكن منحهما من هذه الشاشة:",
+  "No consent decisions recorded yet": "لم تُسجَّل أي قرارات موافقة بعد",
+  "A decision appears here once the AI opt-in is taken, a customer answers the marketing notice in their portal, or a consent is recorded against a purpose this register holds.":
+    "يظهر القرار هنا بعد الموافقة على استخدام الذكاء الاصطناعي، أو رد عميل على إشعار التسويق في بوابته، أو تسجيل موافقة على غرض يحتفظ به هذا السجل.",
+  "Recorded in": "مُسجَّل في",
+  "Decided": "تاريخ القرار",
+  "No consent": "لا توجد موافقة",
+  "Notice version": "إصدار الإشعار",
+  "In the product": "داخل النظام",
+  "This organization": "هذه المنشأة",
+  // Null `subjectLabel` has two causes — the subject was erased, or the reader
+  // is branch-narrowed and cannot see their customer row — so the label claims
+  // neither. `server/src/routes/pdpl.ts` (`labelCustomers`) says why.
+  "No name shown": "الاسم غير معروض",
+  // Purposes (read out of PURPOSE_LABEL).
+  "AI processing": "معالجة الذكاء الاصطناعي",
+  "Marketing contact": "التواصل التسويقي",
+  "Location at punch": "الموقع عند تسجيل الحضور",
+  // Where each register row was read from (ORIGIN_LABEL).
+  "AI settings": "إعدادات الذكاء الاصطناعي",
+  "Marketing consent log": "سجل موافقات التسويق",
+
+  // The data-subject queue.
+  // `"Subject"` is already taken for an email subject line, so the person the
+  // data is about needs a key of its own rather than a second meaning.
+  "Data subject": "صاحب البيانات",
+  "Asking For": "المطلوب",
+  "Handled By": "تمت المعالجة بواسطة",
+  "Open Requests": "الطلبات المفتوحة",
+  "Still being worked on": "لا يزال العمل عليها جاريًا",
+  "Past Their Due Date": "تجاوزت تاريخ الاستحقاق",
+  "Counted only where a period is configured": "تُحتسب فقط عند تحديد مدة استجابة",
+  "Completed, refused or withdrawn": "مكتملة أو مرفوضة أو مسحوبة",
+  "Search privacy requests": "البحث في طلبات الخصوصية",
+  "Subject, request or outcome": "صاحب البيانات أو الطلب أو النتيجة",
+  "No privacy requests yet": "لا توجد طلبات خصوصية بعد",
+  "A request appears here when a customer submits one from their portal.":
+    "يظهر الطلب هنا عندما يقدّمه عميل من بوابته.",
+  // Request types (TYPE_LABEL, admin side).
+  "Correction": "التصحيح",
+  "Erasure": "المحو",
+  // Request statuses (STATUS_LABEL, admin side).
+  "Verifying identity": "التحقق من الهوية",
+  "Withdrawn": "مسحوب",
+  // The moves offered on a row (MOVE_LABEL).
+  "Start verifying": "بدء التحقق",
+  "Accept identity": "قبول الهوية",
+  "Carry out and complete": "التنفيذ والإكمال",
+
+  // Closing a request, and what an erasure keeps.
+  "Complete this request": "إكمال هذا الطلب",
+  "Refuse this request": "رفض هذا الطلب",
+  "Complete Request": "إكمال الطلب",
+  "Refuse Request": "رفض الطلب",
+  "Outcome to record": "النتيجة المراد تسجيلها",
+  "Outcome to record for this request": "النتيجة المراد تسجيلها لهذا الطلب",
+  "What was done, and on what basis": "ما تم عمله، وعلى أي أساس",
+  "A closed request has to say what was done and on what ground, so the record is a decision rather than a row that stopped.":
+    "يجب أن يبيّن الطلب المُغلق ما تم عمله وعلى أي أساس، ليكون السجل قرارًا لا مجرد صف توقف عنده العمل.",
+  "Request moved": "تم تحديث الطلب",
+
+  // ── Client Portal > Privacy requests (the data subject's own screen) ──
+  "Ask to see, correct or erase the data the workshop holds about you.":
+    "اطلب الاطلاع على البيانات التي تحفظها الورشة عنك أو تصحيحها أو محوها.",
+  "Make a request": "تقديم طلب",
+  "The request is about you and the workshop takes your identity from this account, so there is nothing to fill in about who you are.":
+    "الطلب يتعلق بك، وتأخذ الورشة هويتك من هذا الحساب، فلا حاجة لإدخال أي بيانات عن شخصك.",
+  "What you are asking for": "ما تطلبه",
+  "See what you hold about me": "الاطلاع على ما تحفظونه عني",
+  "Correct something you hold about me": "تصحيح شيء تحفظونه عني",
+  "In your own words": "بكلماتك",
+  "Describe your request in your own words": "اوصف طلبك بكلماتك",
+  "For example: please correct the spelling of my name on my invoices.":
+    "مثال: الرجاء تصحيح كتابة اسمي في فواتيري.",
+  "Send Request": "إرسال الطلب",
+  "The workshop aims to answer within": "تهدف الورشة إلى الرد خلال",
+  "The workshop has not published a response time.": "لم تنشر الورشة مدة للرد.",
+  "Your request could not be sent.": "تعذّر إرسال طلبك.",
+  "Your request was received. You can follow it below.":
+    "تم استلام طلبك. يمكنك متابعته بالأسفل.",
+  "Your requests": "طلباتك",
+  "You have not made a request yet": "لم تقدّم أي طلب بعد",
+  "Anything you ask for above appears here, with where the workshop has got to.":
+    "يظهر هنا كل ما تطلبه بالأعلى، مع ما وصلت إليه الورشة فيه.",
+  "Asked on": "تاريخ الطلب",
+  "answer due": "الرد مستحق في",
+  "no response date set": "لم يُحدَّد تاريخ للرد",
+  "What the workshop did": "ما فعلته الورشة",
+  // Statuses as the subject reads them (STATUS_LABEL / STATUS_NOTE, portal).
+  "Checking it is you": "التحقق من أنك أنت",
+  "Done": "تم",
+  "Declined": "مرفوض",
+  "The workshop has your request and has not started on it yet.":
+    "وصل طلبك إلى الورشة ولم تبدأ العمل عليه بعد.",
+  "The workshop is making sure the request came from you.":
+    "تتأكد الورشة من أن الطلب صادر منك.",
+  "The workshop is carrying out your request.": "تنفّذ الورشة طلبك الآن.",
+  "The workshop has finished and recorded what was done.":
+    "أنهت الورشة العمل وسجّلت ما تم عمله.",
+  "The workshop declined the request and recorded why.":
+    "رفضت الورشة الطلب وسجّلت السبب.",
+  "This request was withdrawn.": "تم سحب هذا الطلب.",
+  
+  // Removed with the erasure half: V5-04 owns erasure now, so the strings
+  // for carrying one out are gone from the screens and their overrides go with
+  // them — `ar-coverage.test.ts` ratchets on overrides no source asks for.
+  // "Outcome", "In progress" and "Being worked on" are deliberately absent:
+  // `ar-supplement.ts` already carries all three, and `i18n-supplement.test.ts`
+  // fails on a key that appears in both (an override wins and hides the
+  // supplement's entry). The translations there are the ones these screens use.
+// ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
   "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
   // ── OC-06 · Administrator sign-in networks (the IP allowlist) ─────────────
   // The editor lives on Roles & Permissions; Security Settings reports the
@@ -8622,7 +8777,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Request withdrawn": "تم سحب الطلب",
   "The decision was not recorded": "لم يُسجَّل القرار",
   "Waiting for a decision": "في انتظار القرار",
-  "Withdrawn": "مسحوب",
   "Choose the technician asking for the tool.": "اختر الفني الذي يطلب الأداة.",
   "Give the date the tool comes back. A request is a promise to return it.":
     "حدِّد تاريخ إعادة الأداة؛ فالطلب تعهّد بإرجاعها.",

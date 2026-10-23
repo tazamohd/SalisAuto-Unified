@@ -150,5 +150,8 @@ export * from './vehicle-cost'
 /* -- repair authorization workspace: insurer-funded repairs, stage by stage -- */
 export * from './repair-case'
 /* -- end repair authorization -- */
+/* -- OC-03: PDPL consent register and data-subject requests -- */
+export * from './pdpl'
+/* -- end OC-03 -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'

@@ -189,6 +189,9 @@ import type { Env } from './env'
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
+/* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
+import { registerPdplRoutes } from './routes/pdpl'
+/* ── end OC-03 ── */
 import { registerBackupDrillRoutes } from './routes/backup-drills'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
@@ -1122,6 +1125,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerBackupDrillRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
+      /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
+      registerPdplRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AG ──
       registerLoyaltyRoutes(api, { db: deps.db })
       registerReferralRoutes(api, { db: deps.db })
