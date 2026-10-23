@@ -10,7 +10,7 @@ import { StatBand } from './sections/StatBand'
  *  capabilities: diagnostics, scheduling, predictive maintenance, pricing,
  *  reports, and voice commands. */
 const STATS = [
-  { value: 'AI-Powered', label: 'Intelligent decision support' },
+  { value: 'Decision Support', label: 'Suggestions the technician confirms or dismisses' },
   { value: 'ML Models', label: 'Trained on automotive data' },
   { value: '24/7 Automation', label: 'Always-on background processing' },
 ] as const
@@ -19,7 +19,7 @@ const FEATURES: readonly IconCardItem[] = [
   {
     icon: 'ScanSearch',
     title: 'AI Diagnostics',
-    description: 'Identify faults faster with machine-learning-assisted analysis',
+    description: 'Fault suggestions from machine-learning-assisted analysis, each confirmed by the technician',
     tint: 'blue',
   },
   {

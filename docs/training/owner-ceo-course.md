@@ -51,7 +51,7 @@ Upon completing this course, the Owner/CEO will be able to:
 
 ### 2.2 Key Concepts
 
-- **Dashboard Modules**: The owner role has access to all 32 RBAC modules (dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, insurance, ai, aiadmin, admin, departments, settings, superadmin, audit, network)
+- **Dashboard Modules**: The owner role has access to all 37 RBAC modules (dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, insurance, ai, aiadmin, admin, departments, settings, superadmin, audit, network, compliance, quality, safety, timeclock, performance)
 - **KPI Categories**: Revenue, job throughput, customer satisfaction, technician utilization, parts turnover
 - **Branch Comparison**: Side-by-side metrics across all branches with drill-down capability
 - **Currency Display**: All monetary values stored as integer halalas, displayed as SAR with two decimal places
@@ -97,9 +97,9 @@ Upon completing this course, the Owner/CEO will be able to:
 - A) 14
 - B) 21
 - C) 32
-- D) 35
+- D) 37
 
-**Correct Answer**: C -- The owner role has access to all 32 RBAC modules.
+**Correct Answer**: D -- The owner role has access to all 37 RBAC modules.
 
 **Q3.** Which of the following is NOT a standard KPI on the executive dashboard?
 
