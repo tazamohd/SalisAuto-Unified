@@ -14,6 +14,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 import { portalApi, type PartRequest, type TechnicianParts } from '@/data/repository'
 import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
+import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from './part-request-status'
 
 /* Technician Portal — Parts (BLK-013 wave 2, pack AE; GL-05).
  *
@@ -36,21 +37,6 @@ import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '
  * from the role. */
 type Line = TechnicianParts['lines'][number]
 type NetworkRequest = TechnicianParts['networkRequests'][number]
-
-/** The design's status pill keys; the server's states map onto them so a
- *  request reads in the same blue/orange as every other workflow. */
-const REQUEST_BADGE: Record<PartRequest['status'], string> = {
-  requested: 'pending',
-  approved: 'assigned',
-  declined: 'cancelled',
-  issued: 'completed',
-}
-const REQUEST_LABEL: Record<PartRequest['status'], string> = {
-  requested: 'Awaiting approval',
-  approved: 'Approved — awaiting issue',
-  declined: 'Declined',
-  issued: 'Issued',
-}
 
 export function TechnicianPortalParts() {
   const { t } = usePreferences()
@@ -91,7 +77,7 @@ export function TechnicianPortalParts() {
     { header: 'Part', cell: (r) => r.description },
     { header: 'Qty', cell: (r) => r.qty },
     { header: 'Reason', cell: (r) => r.reason },
-    { header: 'Status', cell: (r) => <StatusBadge value={REQUEST_BADGE[r.status]} label={t(REQUEST_LABEL[r.status])} /> },
+    { header: 'Status', cell: (r) => <StatusBadge value={PART_REQUEST_BADGE[r.status]} label={t(PART_REQUEST_LABEL[r.status])} /> },
     { header: 'Note', cell: (r) => r.decisionNote ?? '—' },
   ]
   const requestColumns: Column<NetworkRequest>[] = [
@@ -127,7 +113,7 @@ export function TechnicianPortalParts() {
             rowKey={(r) => r.id}
             mobileCard={(r) => (
               <>
-                <MobileCardHeader title={r.description} trailing={<StatusBadge value={REQUEST_BADGE[r.status]} label={t(REQUEST_LABEL[r.status])} />} />
+                <MobileCardHeader title={r.description} trailing={<StatusBadge value={PART_REQUEST_BADGE[r.status]} label={t(PART_REQUEST_LABEL[r.status])} />} />
                 <MobileCardRow label={t('Job Card')} value={r.jobCode} />
                 <MobileCardRow label={t('Qty')} value={String(r.qty)} />
                 <MobileCardRow label={t('Reason')} value={r.reason} />

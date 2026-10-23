@@ -52,7 +52,7 @@ import { hasPermission, requireDifferentApprover, requirePermission } from '../s
 import { assertTransition } from '../writers'
 import { bookMovement } from './inventory'
 import { readOrgDecision } from './org-decisions'
-import { TECHNICIAN, requirePersona } from './portal'
+import { TECHNICIAN, iso, parse, requirePersona } from './portal'
 import type { RouteDeps } from './collections'
 
 type RequestRow = typeof jobPartRequests.$inferSelect
@@ -66,23 +66,6 @@ const DECISION_ID = 'D-094'
 /** A job still being worked on. A delivered or cancelled job needs no more
  *  parts, and a completed one is waiting for QC or the customer, not a fitter. */
 const REQUESTABLE_JOB_STATUSES = new Set(['pending', 'in_progress'])
-
-function parse<T>(
-  schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } },
-  body: unknown,
-): T {
-  const parsed = schema.safeParse(body ?? {})
-  if (!parsed.success) {
-    const issue = parsed.error.issues[0]
-    throw badRequest(issue?.message ?? 'The request failed validation.', issue?.path.map(String).join('.') || undefined)
-  }
-  return parsed.data
-}
-
-function iso(value: Date | string | null | undefined): string | null {
-  if (value == null) return null
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString()
-}
 
 export function presentPartRequest(row: RequestRow): JobPartRequestRow {
   return {
@@ -293,7 +276,7 @@ export function registerPartRequestRoutes(app: FastifyInstance, deps: RouteDeps)
   app.post('/part-requests/:id/approve', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'v')
-    const body = parse(jobPartRequestApprove, request.body)
+    const body = parse(jobPartRequestApprove, request.body ?? {})
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
@@ -322,7 +305,7 @@ export function registerPartRequestRoutes(app: FastifyInstance, deps: RouteDeps)
   app.post('/part-requests/:id/decline', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'v')
-    const body = parse(jobPartRequestDecline, request.body)
+    const body = parse(jobPartRequestDecline, request.body ?? {})
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
@@ -351,7 +334,7 @@ export function registerPartRequestRoutes(app: FastifyInstance, deps: RouteDeps)
   app.post('/part-requests/:id/issue', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'inventory', 'e')
-    const body = parse(jobPartRequestIssue, request.body)
+    const body = parse(jobPartRequestIssue, request.body ?? {})
     const { id } = request.params as { id: string }
 
     let lowStock: { sku: string; branchId: string | null } | null = null

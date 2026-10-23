@@ -69,7 +69,7 @@ function num(value: number | string | null | undefined): number {
   return typeof value === 'number' ? value : Number(value)
 }
 
-function iso(value: Date | string | null | undefined): string | null {
+export function iso(value: Date | string | null | undefined): string | null {
   if (value == null) return null
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString()
 }
@@ -162,7 +162,7 @@ async function writePrefs(
     })
 }
 
-function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } }, body: unknown): T {
+export function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } }, body: unknown): T {
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]

@@ -12,6 +12,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { partRequestsApi, type PartRequest } from '@/data/repository'
 import { NotConfiguredNotice, writeErrorMessage } from '../portals/portal-live'
+import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from '../portals/technician/part-request-status'
 
 /** Technician part requests — the approver's and the storekeeper's side
  *  (GL-05, `GET/POST /part-requests`).
@@ -30,19 +31,6 @@ import { NotConfiguredNotice, writeErrorMessage } from '../portals/portal-live'
 type Dialog =
   | { kind: 'decline'; row: PartRequest }
   | { kind: 'issue'; row: PartRequest }
-
-const BADGE: Record<PartRequest['status'], string> = {
-  requested: 'pending',
-  approved: 'assigned',
-  declined: 'cancelled',
-  issued: 'completed',
-}
-const LABEL: Record<PartRequest['status'], string> = {
-  requested: 'Awaiting approval',
-  approved: 'Approved — awaiting issue',
-  declined: 'Declined',
-  issued: 'Issued',
-}
 
 export function PartRequestsPanel() {
   const { t } = usePreferences()
@@ -121,7 +109,7 @@ export function PartRequestsPanel() {
                   <p className="m-0 flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-heading">
                     <span>{row.description}</span>
                     <span className="text-muted">× {row.qty}</span>
-                    <StatusBadge value={BADGE[row.status]} label={t(LABEL[row.status])} />
+                    <StatusBadge value={PART_REQUEST_BADGE[row.status]} label={t(PART_REQUEST_LABEL[row.status])} />
                   </p>
                   <p className="m-0 mt-0.5 text-[12.5px] text-muted">
                     <span dir="ltr" className="font-mono">{row.code}</span> · <span dir="ltr" className="font-mono">{row.jobCode}</span>
