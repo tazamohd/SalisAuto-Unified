@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { leadConvertBody } from '@contract'
 import { Button } from '@/components/ui/Button'

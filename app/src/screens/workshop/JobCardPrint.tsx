@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
 import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout'
 import { Money } from '@/components/ui/Money'
 import { Loading, EmptyState } from '@/components/ui/States'

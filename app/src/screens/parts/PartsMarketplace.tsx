@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState } from '@/components/ui/States'

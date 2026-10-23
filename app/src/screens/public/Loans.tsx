@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Input } from '@/components/ui/Input'
 import { formatSar } from '@/components/ui/Money'
 import { useT } from '@/providers/PreferencesProvider'

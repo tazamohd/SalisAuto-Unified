@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { handleBack } from '@/lib/back-stack'
 import {
   applyStatusBarTheme,
@@ -164,7 +164,10 @@ export function samePathFor(url: string): string | null {
       return `/${path}${parsed.search}${parsed.hash}`
     }
     if (parsed.origin !== window.location.origin) return null
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`
+    /* `https://app//evil.example.com` keeps `//evil.example.com` as its
+     * pathname; collapse leading slashes so the router never sees a
+     * protocol-relative target. */
+    return `${parsed.pathname.replace(/^\/{2,}/, '/')}${parsed.search}${parsed.hash}`
   } catch {
     return null
   }

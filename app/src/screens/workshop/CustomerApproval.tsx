@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { formatDate } from '@/lib/format'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
