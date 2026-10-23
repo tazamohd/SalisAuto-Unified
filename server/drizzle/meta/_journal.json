@@ -839,6 +839,13 @@
       "idx": 119,
       "tag": "0119_document_expiry_discovery",
       "when": 1795615201139
+    },
+    {
+      "version": "7",
+      "breakpoints": true,
+      "idx": 120,
+      "tag": "0120_rbac_matrix_self_read",
+      "when": 1795615201140
     }
   ]
 }
