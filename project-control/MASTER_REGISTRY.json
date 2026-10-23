@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 63,
-    "crudRead": 223,
+    "crudRead": 224,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
@@ -22134,11 +22134,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
+        "portal/technician/part-requests",
         "portal/technician/parts"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
