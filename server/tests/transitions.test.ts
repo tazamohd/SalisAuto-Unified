@@ -73,6 +73,8 @@ import {
   INSURANCE_POLICY_STATUS_TRANSITIONS,
   INVOICE_STATUS_TRANSITIONS,
   JOB_STAGE_TRANSITIONS,
+  REPAIR_CASE_STAGE_TRANSITIONS,
+  repairCaseStage,
   LOAN_CONTRACT_STATUS_TRANSITIONS,
   LOAN_REPAYMENT_STATUS_TRANSITIONS,
   PAYROLL_RUN_STATUS_TRANSITIONS,
@@ -364,6 +366,14 @@ const CASES: readonly {
     terminal: ['acknowledged'],
   },
   /* ── end pack U ── */
+  /* ── repair authorization workspace ── */
+  {
+    key: 'repairCase',
+    table: REPAIR_CASE_STAGE_TRANSITIONS,
+    states: repairCaseStage.options,
+    terminal: ['closed'],
+  },
+  /* ── end repair authorization ── */
   /* ── V5-01: one of the six verification states on a business registration.
    * Not in WIRED below: there is no writer and no collection — the platform's
    * decision route moves it as an action, backed by 0103's trigger, exactly
@@ -622,6 +632,9 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
       if (key === 'fleetContract') expect(lifecycle.field).toBe('contractStatus')
       else if (key === 'jobStage') expect(lifecycle.field).toBe('to')
       else if (key === 'inspectionMediaStage') expect(lifecycle.field).toBe('stage')
+      /* The repair-authorization workspace moves through stages, not statuses
+       * — every move is a named action on routes/repair-cases.ts. */
+      else if (key === 'repairCase') expect(lifecycle.field).toBe('stage')
       else if (key === 'invoiceZatca') expect(lifecycle.field).toBe('zatcaStatus')
       else expect(lifecycle.field, key).toBe('status')
     }

@@ -33,6 +33,7 @@ import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
 import { registerBudgetRoutes } from './routes/budgets'
+import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
@@ -48,6 +49,7 @@ import { registerHistoryRoutes } from './routes/history'
 import { registerMetrics } from './observability/plugin'
 import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
 import { registerInsuranceCaseRoutes } from './routes/insurance-incidents'
+import { registerRepairCaseRoutes } from './routes/repair-cases'
 import { registerInspectionRoutes } from './routes/inspection'
 import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
@@ -1025,6 +1027,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerFinanceStatementRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
+      registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
@@ -1093,6 +1096,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── NS7 insurance cases ── */
       registerInsuranceCaseRoutes(api, { db: deps.db })
       /* ── end NS7 ── */
+      /* ── repair authorization workspace ── */
+      registerRepairCaseRoutes(api, { db: deps.db, mediaStore })
+      /* ── end repair authorization ── */
       registerPayrollRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })

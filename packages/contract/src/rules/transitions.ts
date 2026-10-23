@@ -106,6 +106,9 @@ import {
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
 } from '../entities/insurance'
+/* ── repair authorization workspace ── */
+import { REPAIR_CASE_STAGE_TRANSITIONS } from '../entities/repair-case'
+/* ── end repair authorization ── */
 import {
   LOAN_CONTRACT_STATUS_TRANSITIONS,
   LOAN_REPAYMENT_STATUS_TRANSITIONS,
@@ -142,6 +145,9 @@ export type LifecycleKey =
   | 'payrollRun'
   | 'insurancePolicy'
   | 'insuranceClaim'
+  /* ── repair authorization workspace ── */
+  | 'repairCase'
+  /* ── end repair authorization ── */
   | 'loanContract'
   | 'loanRepayment'
   | 'jobStatus'
@@ -565,6 +571,18 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Submit it, or have the employee acknowledge it.',
   },
   /* ── end pack U ── */
+  /* ── repair authorization workspace ── */
+  repairCase: {
+    table: REPAIR_CASE_STAGE_TRANSITIONS,
+    label: 'A repair case',
+    field: 'stage',
+    /* Every move is a named action on routes/repair-cases.ts: verification,
+     * consent, submission, the insurer's decision, completion and the close
+     * each carry their own controls. Nothing is set by an edit. */
+    editable: [],
+    editHint: 'Use the stage actions on the repair-authorization workspace.',
+  },
+  /* ── end repair authorization ── */
   /* ── OC-03: PDPL data-subject requests ── */
   dataSubjectRequest: {
     table: DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,

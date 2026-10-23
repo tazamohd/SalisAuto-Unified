@@ -79,6 +79,7 @@ export type { DocumentUpdate } from './document'
 export * from './franchise'
 export * from './workshop-tool'
 export * from './sales-playbook'
+export * from './sales-target'
 // ── BLK-013 wave 2 · pack AC ──
 export * from './workshop-ops'
 // ── MVP-12 · Quality Control (F-045) ──
@@ -144,6 +145,9 @@ export * from './impersonation'
 /* -- MM-05: per-vehicle cost of ownership -- */
 export * from './vehicle-cost'
 /* -- end MM-05 -- */
+/* -- repair authorization workspace: insurer-funded repairs, stage by stage -- */
+export * from './repair-case'
+/* -- end repair authorization -- */
 /* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
 export * from './pdpl'
 /* -- end OC-03 -- */

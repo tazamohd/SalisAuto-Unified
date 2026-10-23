@@ -16,7 +16,7 @@ const FEATURES: readonly IconCardItem[] = [
   {
     icon: 'Clock',
     title: 'Smart Scheduling',
-    description: 'AI-powered appointment optimization that reduces wait times and maximizes throughput',
+    description: 'A scheduling model that proposes bay and technician assignments from the board, for a person to confirm',
     tint: 'bright',
   },
   {
