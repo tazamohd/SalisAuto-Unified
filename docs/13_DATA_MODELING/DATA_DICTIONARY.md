@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
 
-Every column of every table, 4444 in total.
+Every column of every table, 4510 in total.
 
 ## `organizations`
 
@@ -5004,6 +5004,105 @@ Uploaded documents (Document Management). The bytes live on disk through `storag
 | --- | --- | --- |
 | `documents_org_idx` | no | orgId, branchId, category |
 | `documents_entity_idx` | no | orgId, entityType, entityId |
+
+## `brand_profiles`
+
+One brand per organization. Tenant colours here are for documents only — the app UI keeps the SALIS blue and orange tokens.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name_ar` | varchar(200) | NOT NULL | — | — | — |
+| `name_en` | varchar(200) | NOT NULL | — | — | — |
+| `tagline_ar` | varchar(200) | nullable | — | — | — |
+| `tagline_en` | varchar(200) | nullable | — | — | — |
+| `primary_colour` | varchar(7) | NOT NULL | — | — | — |
+| `accent_colour` | varchar(7) | NOT NULL | — | — | — |
+| `text_colour` | varchar(7) | NOT NULL | — | — | — |
+| `font_family` | varchar(8) | NOT NULL | — | 'sans' | — |
+| `base_font_pt` | integer | NOT NULL | — | 10 | — |
+| `paper` | varchar(2) | NOT NULL | — | 'a4' | — |
+| `header_align` | varchar(6) | NOT NULL | — | 'start' | — |
+| `logo_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `stamp_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `signature_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `letterhead_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `signatory_name_ar` | varchar(120) | nullable | — | — | — |
+| `signatory_name_en` | varchar(120) | nullable | — | — | — |
+| `signatory_title_ar` | varchar(120) | nullable | — | — | — |
+| `signatory_title_en` | varchar(120) | nullable | — | — | — |
+| `footer_note_ar` | varchar(400) | nullable | — | — | — |
+| `footer_note_en` | varchar(400) | nullable | — | — | — |
+| `layouts` | jsonb | NOT NULL | — | sql`'{}'::jsonb` | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `brand_profiles_org_idx` | yes | orgId |
+
+## `brand_branch_details`
+
+The address, phone, e-mail and hours the optional branch-details block prints for one branch (`branch_id` is that branch, never null).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `address_ar` | varchar(300) | nullable | — | — | — |
+| `address_en` | varchar(300) | nullable | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `email` | varchar(254) | nullable | — | — | — |
+| `hours_ar` | varchar(200) | nullable | — | — | — |
+| `hours_en` | varchar(200) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `brand_branch_details_branch_idx` | yes | orgId, branchId |
+
+## `branded_documents`
+
+The archive: the finished document as it was drawn, with its hash and the brand version used. Append-only — the database refuses UPDATE, DELETE and TRUNCATE.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+| `locale` | varchar(2) | NOT NULL | — | — | — |
+| `record_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `record_code` | varchar(32) | NOT NULL | — | — | — |
+| `template_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `html` | text | NOT NULL | — | — | — |
+| `sha256` | varchar(64) | NOT NULL | — | — | — |
+| `size_bytes` | integer | NOT NULL | — | — | — |
+| `brand_version` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `branded_documents_record_idx` | no | orgId, kind, recordId, createdAt |
 
 ## `franchise_units`
 

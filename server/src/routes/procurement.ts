@@ -272,7 +272,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
        * `submitted` — a request that has cleared two of three signatures is
        * not approved, and saying so would be the dishonest half of this
        * feature. */
-      const run = await liveRun(tx, 'requisition', before.id, { forUpdate: true })
+      const run = await liveRun(tx, 'requisition', before.id, before.orgId, { forUpdate: true })
       if (run) {
         const outcome = await approveStep(tx, principal, run, MODULE, parsed.data.reason ?? null)
         if (!outcome.finished) {
@@ -378,7 +378,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
        * `skipped` rather than staying pending beside a settled run (V5-09).
        * One rejection is enough — a chain exists to add approvers, not to make
        * a refusal need seconding. */
-      const run = await liveRun(tx, 'requisition', before.id, { forUpdate: true })
+      const run = await liveRun(tx, 'requisition', before.id, before.orgId, { forUpdate: true })
       const settled = run ? await rejectRun(tx, principal, run, MODULE, reason) : null
 
       const after = await updateRow(tx, requisitions, before, {
@@ -417,7 +417,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
       const requisition = await loadRequisition(tx, id)
-      const runs = await runsForSubject(tx, 'requisition', requisition.id)
+      const runs = await runsForSubject(tx, 'requisition', requisition.id, requisition.orgId)
       const live = runs.find((r) => r.run.status === 'running') ?? null
       return {
         requisitionId: requisition.id,

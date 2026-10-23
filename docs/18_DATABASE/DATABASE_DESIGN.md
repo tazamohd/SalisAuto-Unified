@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-23
 
-PostgreSQL, accessed through Drizzle ORM. 244 tables, 4444 columns, 128 migrations.
+PostgreSQL, accessed through Drizzle ORM. 247 tables, 4510 columns, 129 migrations.
 
 ## Migrations
 
@@ -144,6 +144,7 @@ PostgreSQL, accessed through Drizzle ORM. 244 tables, 4444 columns, 128 migratio
 | `server/drizzle/0125_pdpl_consent_and_requests.sql` | — |
 | `server/drizzle/0126_sales_targets_initplan.sql` | — |
 | `server/drizzle/0127_rbac_matrix_self_read.sql` | — |
+| `server/drizzle/0128_brand_profiles.sql` | — |
 
 ## Structural guarantees
 
@@ -156,12 +157,12 @@ PostgreSQL, accessed through Drizzle ORM. 244 tables, 4444 columns, 128 migratio
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 229 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 232 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 70 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **261 of 675** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 414 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **264 of 682** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 418 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -443,6 +444,9 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `document_templates` | `document_templates_org_idx` | no | orgId, kind, status |
 | `documents` | `documents_org_idx` | no | orgId, branchId, category |
 | `documents` | `documents_entity_idx` | no | orgId, entityType, entityId |
+| `brand_profiles` | `brand_profiles_org_idx` | yes | orgId |
+| `brand_branch_details` | `brand_branch_details_branch_idx` | yes | orgId, branchId |
+| `branded_documents` | `branded_documents_record_idx` | no | orgId, kind, recordId, createdAt |
 | `franchise_units` | `franchise_units_org_code_idx` | yes | orgId, code |
 | `franchise_units` | `franchise_units_org_branch_idx` | yes | orgId, branchId |
 | `workshop_tools` | `workshop_tools_org_code_idx` | yes | orgId, code |

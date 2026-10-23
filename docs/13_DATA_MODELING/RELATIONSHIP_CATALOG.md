@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 675 relationships in the model, **261 are backed by a database foreign key** and **414 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 682 relationships in the model, **264 are backed by a database foreign key** and **418 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -487,6 +487,13 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-DOCUMENT-TEMPLATES-BRANCH-ID | `document_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DOCUMENTS-ORG-ID | `documents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DOCUMENTS-BRANCH-ID | `documents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-BRAND-PROFILES-ORG-ID | `brand_profiles` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-BRAND-PROFILES-BRANCH-ID | `brand_profiles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-BRAND-BRANCH-DETAILS-ORG-ID | `brand_branch_details` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-BRAND-BRANCH-DETAILS-BRANCH-ID | `brand_branch_details` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-BRAND-BRANCH-DETAILS-BRANCH-ID | `brand_branch_details` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-BRANDED-DOCUMENTS-ORG-ID | `branded_documents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-BRANDED-DOCUMENTS-BRANCH-ID | `branded_documents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-FRANCHISE-UNITS-ORG-ID | `franchise_units` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FRANCHISE-UNITS-BRANCH-ID | `franchise_units` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-FRANCHISE-UNITS-BRANCH-ID | `franchise_units` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
@@ -769,6 +776,12 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `tow_requests` | `provider_id` |
 | `tow_requests` | `truck_id` |
 | `documents` | `entity_id` |
+| `brand_profiles` | `logo_document_id` |
+| `brand_profiles` | `stamp_document_id` |
+| `brand_profiles` | `signature_document_id` |
+| `brand_profiles` | `letterhead_document_id` |
+| `branded_documents` | `record_id` |
+| `branded_documents` | `template_id` |
 | `workshop_tools` | `assigned_technician_id` |
 | `workshop_tools` | `warranty_id` |
 | `workshop_tools` | `holder_technician_id` |

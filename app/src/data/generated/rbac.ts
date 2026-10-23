@@ -17,6 +17,11 @@
 // are `timeclock` (not `portaltech`) and "Staff-Performance-Review" is
 // `dashboard` (not `hr`). project/gms-data.js carries the same values.
 //
+// V5-02 — one hand-applied SCREEN_MODULE entry: "Brand-Identity" reads and
+// writes `server/src/routes/brand-profile.ts`, which requires `admin:v` to read
+// and `admin:e` to write, the same module "Templates" already carries. No grant
+// moves.
+//
 // Exception: the "Inspection internal notes" entry in FIELD_RULES below, and
 // the "HealthCheckReport": "jobcards" / "CannedJobs": "estimates" /
 // "Warranty-Management": "accounting" / "Internal-Warehouse": "inventory" /
@@ -1514,6 +1519,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Accounts-Payable": "accounting",
   "Refund-Management": "invoices",
   "Technician-Portal-Time-Clock": "timeclock",
+  "Brand-Identity": "admin",
   "Technician-Portal-Job-Timer": "timeclock",
   "Supervisor-Job-Timer-Approvals": "timeclock",
   "Technician-App-Clock": "timeclock",

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 242 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 250 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -110,6 +110,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | 1 |
 | POST | `/api/v1/branches/bulk-update` | dashboard:e | generated | — | 2 |
 | GET | `/api/v1/branches/export` | dashboard:x | generated | — | 3 |
+| GET | `/api/v1/brand-profile` | admin:v | explicit | — | 1 |
+| PUT | `/api/v1/brand-profile` | admin:e | explicit | — | 1 |
+| PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/branded-documents` | — | explicit | — | 1 |
+| POST | `/api/v1/branded-documents` | — | explicit | — | 1 |
+| GET | `/api/v1/branded-documents/:id/file` | — | explicit | — | 1 |
+| POST | `/api/v1/branded-documents/:id/send` | — | explicit | — | 1 |
+| POST | `/api/v1/branded-documents/preview` | — | explicit | — | 1 |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/customer-app/insurance` | — | explicit | — | 3 |
 | POST | `/api/v1/customer-app/insurance/incidents` | — | explicit | — | 1 |
@@ -140,7 +148,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/discount-codes/:id/redemptions` | — | explicit | — | 1 |
 | POST | `/api/v1/discount-codes/validate` | — | explicit | — | 1 |
 | GET | `/api/v1/document-templates` | admin:v | generated | — | 1 |
-| POST | `/api/v1/document-templates` | admin:c | generated | — | 2 |
+| POST | `/api/v1/document-templates` | admin:c | generated | — | 3 |
 | DELETE | `/api/v1/document-templates/:id` | admin:d | generated | — | 1 |
 | GET | `/api/v1/document-templates/:id` | admin:v | generated | — | 2 |
 | PATCH | `/api/v1/document-templates/:id` | admin:e | generated | — | 1 |
@@ -159,7 +167,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/documents/bulk-delete` | admin:d | generated | — | 1 |
 | POST | `/api/v1/documents/bulk-update` | admin:e | generated | — | 1 |
 | GET | `/api/v1/documents/export` | admin:x | generated | — | 2 |
-| POST | `/api/v1/documents/upload` | admin:c | explicit | — | 2 |
+| POST | `/api/v1/documents/upload` | admin:c | explicit | — | 3 |
 | GET | `/api/v1/erasure-requests` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/erasure-requests` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/erasure-requests/:id` | admin:v | explicit | — | 1 |
@@ -497,7 +505,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **102 of 152 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **6 of 242 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 250 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `documentVerificationStatus`, `franchiseStatus`, `integrationStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

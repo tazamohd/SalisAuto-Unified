@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
 
-244 tables. 233 are tenant-scoped (carry `org_id`) and 234 have row-level security enabled and forced.
+247 tables. 236 are tenant-scoped (carry `org_id`) and 234 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -201,6 +201,9 @@
 | ENT-ESTIMATE-VIDEOS | `estimate_videos` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DOCUMENT-TEMPLATES | `document_templates` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DOCUMENTS | `documents` | 19 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-BRAND-PROFILES | `brand_profiles` | 31 | yes | yes | yes | yes | yes | **no** | — | 0 |
+| ENT-BRAND-BRANCH-DETAILS | `brand_branch_details` | 16 | yes | yes | yes | yes | yes | **no** | — | 0 |
+| ENT-BRANDED-DOCUMENTS | `branded_documents` | 19 | yes | yes | yes | yes | yes | **no** | — | 0 |
 | ENT-FRANCHISE-UNITS | `franchise_units` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WORKSHOP-TOOLS | `workshop_tools` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WORKSHOP-TOOL-CHECKOUTS | `workshop_tool_checkouts` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-23
 
-600 spec files containing 6600 test cases.
+604 spec files containing 6645 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,11 +22,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 478 | 4940 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 481 | 4983 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 23 | 319 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
-| CONTRACT | 19 | 384 | The shared rule functions both sides depend on |
+| CONTRACT | 20 | 386 | The shared rule functions both sides depend on |
 | SECURITY | 16 | 321 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 2 | 9 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 2 | 15 | That the seeded data matches what the design bundle carried |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 262 | 3659 |
-| app | 287 | 2539 |
+| server | 265 | 3701 |
+| app | 288 | 2542 |
 | browser | 51 | 402 |
 
 ## Suites
@@ -304,7 +304,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/login-live.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/money-f007.test.ts` | FINANCIAL_INTEGRITY | 8 | — |
 | `app/tests/native-bridge.test.tsx` | UNIT_OR_API | 7 | — |
-| `app/tests/native-deep-link.test.ts` | UNIT_OR_API | 11 | — |
+| `app/tests/native-deep-link.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/native-pages.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
@@ -339,6 +339,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/technician-kpis.test.ts` | UNIT_OR_API | 36 | — |
 | `app/tests/test-account.test.tsx` | UNIT_OR_API | 22 | test, superadmin, owner, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `app/tests/tool-rules.test.ts` | CONTRACT | 19 | — |
+| `app/tests/unit/branding-contract-parity.test.ts` | CONTRACT | 2 | — |
 | `app/tests/unit/call-log-transitions.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/canscreen-fail-closed.test.ts` | UNIT_OR_API | 4 | customer, supplier, owner, manager |
 | `app/tests/unit/contract-primitives.test.ts` | CONTRACT | 50 | — |
@@ -411,6 +412,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/backup-restore-drill.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/bank-match-receipt-regression.test.ts` | UNIT_OR_API | 3 | accountant |
 | `server/tests/bi-reports.test.ts` | UNIT_OR_API | 29 | owner, test, accountant, technician, advisor, parts, customer |
+| `server/tests/brand-profile.test.ts` | UNIT_OR_API | 19 | owner, advisor, manager, technician, customer |
+| `server/tests/branded-document-locked.test.ts` | UNIT_OR_API | 16 | — |
 | `server/tests/budgets.test.ts` | UNIT_OR_API | 12 | owner, test, accountant, manager, technician, advisor, customer |
 | `server/tests/business-registration.test.ts` | UNIT_OR_API | 19 | owner, superadmin, customer |
 | `server/tests/business-rules-section-12.test.ts` | CONTRACT | 19 | customer, parts |
@@ -593,6 +596,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/repair-cases.test.ts` | UNIT_OR_API | 14 | technician, accountant, owner |
 | `server/tests/report-collections.test.ts` | UNIT_OR_API | 8 | accountant, technician, manager, owner |
 | `server/tests/repository-swap.test.ts` | UNIT_OR_API | 6 | owner, technician |
+| `server/tests/retention-coverage.test.ts` | UNIT_OR_API | 7 | customer, technician |
 | `server/tests/retention.test.ts` | UNIT_OR_API | 31 | owner, manager, frontdesk, technician, customer |
 | `server/tests/rls-initplan.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/route-optimiser.test.ts` | UNIT_OR_API | 11 | — |

@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**266 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 233 tenant-scoped tables, **3 lack a policy**: `organization_activities`, `organization_licences`, `organization_representatives`
+**266 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 236 tenant-scoped tables, **6 lack a policy**: `brand_branch_details`, `brand_profiles`, `branded_documents`, `organization_activities`, `organization_licences`, `organization_representatives`
 
 ## Request context
 
@@ -1124,6 +1124,11 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `consent_records_no_truncate` | `consent_records` | `reject_append_only_mutation` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
 | `pdpl_request_settings_bump_version` | `pdpl_request_settings` | `bump_version` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
 | `data_subject_requests_bump_version` | `data_subject_requests` | `bump_version` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
+| `branded_documents_no_update` | `branded_documents` | `branded_documents_is_immutable` | `server/drizzle/0128_brand_profiles.sql` |
+| `branded_documents_no_delete` | `branded_documents` | `branded_documents_is_immutable` | `server/drizzle/0128_brand_profiles.sql` |
+| `branded_documents_no_truncate` | `branded_documents` | `branded_documents_is_immutable` | `server/drizzle/0128_brand_profiles.sql` |
+| `brand_profiles_bump_version` | `brand_profiles` | `bump_version` | `server/drizzle/0128_brand_profiles.sql` |
+| `brand_branch_details_bump_version` | `brand_branch_details` | `bump_version` | `server/drizzle/0128_brand_profiles.sql` |
 
 ## Sequence: a request that reads tenant data
 

@@ -9469,6 +9469,36 @@
         "table": "data_subject_requests",
         "function": "bump_version",
         "file": "server/drizzle/0125_pdpl_consent_and_requests.sql"
+      },
+      {
+        "name": "branded_documents_no_update",
+        "table": "branded_documents",
+        "function": "branded_documents_is_immutable",
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
+        "name": "branded_documents_no_delete",
+        "table": "branded_documents",
+        "function": "branded_documents_is_immutable",
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
+        "name": "branded_documents_no_truncate",
+        "table": "branded_documents",
+        "function": "branded_documents_is_immutable",
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
+        "name": "brand_profiles_bump_version",
+        "table": "brand_profiles",
+        "function": "bump_version",
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
+        "name": "brand_branch_details_bump_version",
+        "table": "brand_branch_details",
+        "function": "bump_version",
+        "file": "server/drizzle/0128_brand_profiles.sql"
       }
     ],
     "contextFunctions": [
@@ -9478,10 +9508,13 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 233,
+      "tenantScopedTables": 236,
       "rlsEnabled": 266,
       "forced": 266,
       "tenantScopedWithoutRls": [
+        "brand_branch_details",
+        "brand_profiles",
+        "branded_documents",
         "organization_activities",
         "organization_licences",
         "organization_representatives"
@@ -9616,7 +9649,8 @@
       "server/drizzle/0124_workflow_runs.sql",
       "server/drizzle/0125_pdpl_consent_and_requests.sql",
       "server/drizzle/0126_sales_targets_initplan.sql",
-      "server/drizzle/0127_rbac_matrix_self_read.sql"
+      "server/drizzle/0127_rbac_matrix_self_read.sql",
+      "server/drizzle/0128_brand_profiles.sql"
     ]
   },
   "authenticationSurface": [

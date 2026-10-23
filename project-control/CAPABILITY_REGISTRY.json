@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 441,
     "screensTotal": 441,
-    "endpointsMapped": 1226,
-    "endpointsTotal": 1226
+    "endpointsMapped": 1234,
+    "endpointsTotal": 1234
   },
   "capabilities": [
     {
@@ -1899,7 +1899,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 242,
+      "endpointCount": 250,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -1940,6 +1940,14 @@
         "API-GET-BRANCHES-ID-HISTORY",
         "API-BRANCHES-POSTBULK-UPDATE",
         "API-BRANCHES-GETEXPORT",
+        "API-GET-BRAND-PROFILE",
+        "API-PUT-BRAND-PROFILE",
+        "API-PUT-BRAND-PROFILE-BRANCHES-BRANCHID",
+        "API-GET-BRANDED-DOCUMENTS",
+        "API-POST-BRANDED-DOCUMENTS",
+        "API-GET-BRANDED-DOCUMENTS-ID-FILE",
+        "API-POST-BRANDED-DOCUMENTS-ID-SEND",
+        "API-POST-BRANDED-DOCUMENTS-PREVIEW",
         "API-PUT-CRM-LOYALTY-SETTINGS",
         "API-GET-CUSTOMER-APP-INSURANCE",
         "API-POST-CUSTOMER-APP-INSURANCE-INCIDENTS",

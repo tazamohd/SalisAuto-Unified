@@ -213,8 +213,17 @@ describe('workflow builder (D-WorkflowBuilder)', () => {
   })
 
   it('is not deletable, because a run references its definition', async () => {
-    const list = await get('/workflow-builder', owner)
-    const id = (list.json() as { rows: { _id: string }[] }).rows[0]._id
+    /* Created here rather than read from the list: `workflow_builder` has no
+     * seed rows, so `rows[0]` existed only because an earlier test in this
+     * file had left one behind — run alone, this threw a TypeError instead of
+     * failing with a message. */
+    const made = await call('POST', '/workflow-builder', owner, {
+      title: 'Not deletable',
+      steps: [{ key: 'one', title: 'Sign off', approverRole: 'procurement' }],
+      appliesTo: 'requisition',
+    })
+    expect(made.statusCode, made.body).toBe(201)
+    const id = (made.json() as { _id: string })._id
     expect((await call('DELETE', `/workflow-builder/${id}`, owner)).statusCode).toBe(404)
   })
 })

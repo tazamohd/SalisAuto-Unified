@@ -9148,4 +9148,207 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Does not feel urgent": "لا يبدو عاجلًا",
   "Not sure the work is needed": "لست متأكدًا أن العمل مطلوب",
   "Another reason": "سبب آخر",
+  // ── V5-02: brand identity and the branded document engine ──────────────────
+  "A sample, drawn from labelled placeholder text, with the saved brand. Save to see your changes here.":
+    "عيّنة مرسومة من نصوص توضيحية معنونة بالعلامة المحفوظة. احفظ لتظهر تغييراتك هنا.",
+  "Above the legal section":
+    "أعلى القسم النظامي",
+  "Accent colour (rules and markers)":
+    "اللون المميّز (الخطوط والعلامات)",
+  "Add a block:":
+    "أضف كتلة:",
+  "Address (Arabic)":
+    "العنوان (بالعربية)",
+  "Address (English)":
+    "العنوان (بالإنجليزية)",
+  "Archived copies of this document":
+    "النسخ المؤرشفة من هذا المستند",
+  "Archiving...":
+    "جارٍ الأرشفة...",
+  "Below the legal section":
+    "أسفل القسم النظامي",
+  "Blocks in the layout with nothing to show yet:":
+    "كتل في التخطيط ليس لديها ما تعرضه بعد:",
+  "Body size (pt)":
+    "حجم النص (نقطة)",
+  "Branch details":
+    "تفاصيل الفرع",
+  "Branch details saved":
+    "تم حفظ تفاصيل الفرع",
+  "Brand Identity":
+    "الهوية التجارية",
+  "Brand identity":
+    "الهوية التجارية",
+  "Brand identity saved":
+    "تم حفظ الهوية التجارية",
+  "Brand name (Arabic)":
+    "اسم العلامة (بالعربية)",
+  "Brand name (English)":
+    "اسم العلامة (بالإنجليزية)",
+  "Branded document":
+    "مستند بهوية المنشأة",
+  "Branded documents need the API — set VITE_API_URL.":
+    "المستندات ذات الهوية التجارية تحتاج إلى الخادم — اضبط VITE_API_URL.",
+  "Centre":
+    "الوسط",
+  "Colours and type":
+    "الألوان والخط",
+  "Document archived":
+    "تمت أرشفة المستند",
+  "Document kind":
+    "نوع المستند",
+  "Document layouts":
+    "تخطيطات المستندات",
+  "Document preview":
+    "معاينة المستند",
+  "Document sent":
+    "تم إرسال المستند",
+  "Download archived copy":
+    "تنزيل النسخة المؤرشفة",
+  "Drawing the document...":
+    "جارٍ رسم المستند...",
+  "Footer note (Arabic)":
+    "ملاحظة التذييل (بالعربية)",
+  "Footer note (English)":
+    "ملاحظة التذييل (بالإنجليزية)",
+  "Header alignment":
+    "محاذاة الترويسة",
+  "Image attached":
+    "تم إرفاق الصورة",
+  "Images":
+    "الصور",
+  "Invalid":
+    "غير صالح",
+  "Kufi":
+    "كوفي",
+  "Letterhead":
+    "الورق الرسمي",
+  "Locked by law — cannot be moved, hidden or restyled":
+    "مقفل نظامًا — لا يمكن نقله أو إخفاؤه أو تغيير شكله",
+  "Locked by law, in this order:":
+    "مقفل نظامًا، بهذا الترتيب:",
+  "Locked text is never printed below 9 pt.":
+    "لا يُطبع النص المقفل بأقل من 9 نقاط.",
+  "Move above":
+    "انقل إلى الأعلى",
+  "Move below":
+    "انقل إلى الأسفل",
+  "Move down":
+    "حرّك لأسفل",
+  "Move up":
+    "حرّك لأعلى",
+  "Names":
+    "الأسماء",
+  "Naskh":
+    "نسخ",
+  "No image":
+    "لا توجد صورة",
+  "No template wording":
+    "بدون صياغة قالب",
+  "Nothing placed here":
+    "لا شيء هنا",
+  "Opening hours (Arabic)":
+    "ساعات العمل (بالعربية)",
+  "Opening hours (English)":
+    "ساعات العمل (بالإنجليزية)",
+  "PNG, JPEG or WebP, at most 1 MB each.":
+    "PNG أو JPEG أو WebP، بحد أقصى 1 ميغابايت لكل صورة.",
+  "Paper":
+    "الورق",
+  "Preview of the saved brand":
+    "معاينة الهوية المحفوظة",
+  "Primary colour (table headings)":
+    "اللون الأساسي (عناوين الجداول)",
+  "Print a document":
+    "اطبع مستندًا",
+  "Readable on white":
+    "مقروء على الأبيض",
+  "Record number":
+    "رقم السجل",
+  "Recorded by the test mailer — not delivered":
+    "سُجّل لدى بريد الاختبار — لم يُسلَّم",
+  "Refresh preview":
+    "حدّث المعاينة",
+  "Sample document preview":
+    "معاينة مستند تجريبي",
+  "Sans-serif":
+    "بلا زوائد",
+  "Save branch details":
+    "احفظ تفاصيل الفرع",
+  "Save brand identity":
+    "احفظ الهوية التجارية",
+  "Saved brand preview":
+    "معاينة الهوية المحفوظة",
+  "Send to (leave empty to use the customer’s email on file)":
+    "أرسل إلى (اتركه فارغًا لاستخدام بريد العميل المسجّل)",
+  "Serif":
+    "بزوائد",
+  "Shown in the “Branch details” block of a document issued from that branch.":
+    "تظهر في كتلة «تفاصيل الفرع» في المستند الصادر من ذلك الفرع.",
+  "Signatory and footer":
+    "المفوّض بالتوقيع والتذييل",
+  "Signatory name (Arabic)":
+    "اسم الموقّع (بالعربية)",
+  "Signatory name (English)":
+    "اسم الموقّع (بالإنجليزية)",
+  "Signatory title (Arabic)":
+    "صفة الموقّع (بالعربية)",
+  "Signatory title (English)":
+    "صفة الموقّع (بالإنجليزية)",
+  "Stamp":
+    "الختم",
+  "Tagline (Arabic)":
+    "الشعار اللفظي (بالعربية)",
+  "Tagline (English)":
+    "الشعار اللفظي (بالإنجليزية)",
+  "Template wording":
+    "صياغة القالب",
+  "Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.":
+    "تُحفظ القوالب وتُفحص هنا. ويمكن رسم قالب الفاتورة أو عرض السعر أو أمر العمل على سجل فعلي بهوية منشأتك. أما الرسائل (SMS وواتساب والبريد) فلا تُرسل من القوالب بعد.",
+  "Text colour":
+    "لون النص",
+  "The brand name is the document’s header. The seller block below it always carries the registered name.":
+    "اسم العلامة هو ترويسة المستند. أما كتلة البائع تحتها فتحمل دائمًا الاسم المسجّل.",
+  "The image may not exceed 1 MB.":
+    "يجب ألا تتجاوز الصورة 1 ميغابايت.",
+  "The number printed on the document":
+    "الرقم المطبوع على المستند",
+  "Too light to read on white paper":
+    "فاتح جدًا للقراءة على الورق الأبيض",
+  "Typeface":
+    "نوع الخط",
+  "Use a PNG, JPEG or WebP image.":
+    "استخدم صورة بصيغة PNG أو JPEG أو WebP.",
+  "You can view the brand identity. Changing it needs an owner.":
+    "يمكنك عرض الهوية التجارية. أما تغييرها فيحتاج إلى مالك.",
+  "Your brand changes how a document looks. It never changes the seller’s registered name and VAT number, the document number and date, the customer, the lines, the totals or the ZATCA QR payload — those are fixed by law and are printed exactly as the record holds them.":
+    "هويتك تغيّر شكل المستند فقط. ولا تغيّر اسم البائع المسجّل ورقمه الضريبي ولا رقم المستند وتاريخه ولا العميل ولا البنود ولا الإجماليات ولا رمز QR الخاص بهيئة الزكاة — فهذه ثابتة بحكم النظام وتُطبع كما هي في السجل.",
+  "Your brand on every document":
+    "هويتك على كل مستند",
+  "Your brand on the document; the legal fields stay exactly as the law requires.":
+    "هويتك على المستند، وتبقى الحقول النظامية كما يوجبها النظام تمامًا.",
+  "Logo and names":
+    "الشعار والأسماء",
+  "Letterhead image":
+    "صورة الورق الرسمي",
+  "Footer note":
+    "ملاحظة التذييل",
+  "Document title":
+    "عنوان المستند",
+  "Seller name and VAT number":
+    "اسم البائع ورقمه الضريبي",
+  "Document number":
+    "رقم المستند",
+  "Issue date and time":
+    "تاريخ الإصدار ووقته",
+  "Totals and VAT":
+    "الإجماليات والضريبة",
+  "ZATCA QR payload":
+    "بيانات رمز QR الخاص بهيئة الزكاة",
+  "Opening hours":
+    "ساعات العمل",
+  "Brand identity needs the live API":
+    "الهوية التجارية تحتاج إلى الخادم",
+  "The brand profile, its images and the archive of branded documents are stored on the server, so there is nothing honest to show without it.":
+    "تُحفظ الهوية التجارية وصورها وأرشيف المستندات على الخادم، فلا يوجد ما يمكن عرضه بصدق من دونه.",
 }

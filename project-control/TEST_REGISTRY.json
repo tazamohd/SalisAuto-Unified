@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 600,
-    "cases": 6600,
+    "suites": 604,
+    "cases": 6645,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 319,
       "SECURITY": 321,
-      "UNIT_OR_API": 4940,
-      "CONTRACT": 384,
+      "UNIT_OR_API": 4983,
+      "CONTRACT": 386,
       "DATA_FIDELITY": 15
     }
   },
@@ -6261,7 +6261,7 @@
         "Templates"
       ],
       "cases": [
-        "shows the empty state and says nothing prints from a template yet",
+        "shows the empty state and says messages are not sent from templates yet",
         "lists a real template with the placeholders it uses",
         "offers no create button to a role that may only view",
         "renders the error state when the collection fails"
@@ -8264,13 +8264,14 @@
         "normalises a custom-scheme link that arrives with extra slashes",
         "follows a multi-segment custom-scheme link",
         "keeps the query and hash on a custom-scheme link",
+        "never returns a protocol-relative path from a same-origin link",
         "refuses a link to another origin",
         "refuses a protocol-relative link, which resolves off-origin",
         "refuses another app’s scheme",
         "refuses a javascript: payload",
         "treats a bare path as this app’s, since that is what it resolves to"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -8286,6 +8287,11 @@
           "method": null,
           "path": "/customer-app/home",
           "norm": "customer-app/home"
+        },
+        {
+          "method": null,
+          "path": "/evil.example.com/x",
+          "norm": "evil.example.com/x"
         },
         {
           "method": null,
@@ -9717,6 +9723,22 @@
           "norm": "maintenance-due"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-BRANDING-CONTRACT-PARITY-TEST-TS",
+      "file": "app/tests/unit/branding-contract-parity.test.ts",
+      "kind": "CONTRACT",
+      "surface": "app",
+      "describes": [
+        "branding contract parity"
+      ],
+      "cases": [
+        "holds each transcribed type to the contract’s",
+        "the optional blocks the editor offers never include a locked one"
+      ],
+      "caseCount": 2,
+      "touches": [],
       "touchesRoles": []
     },
     {
@@ -13604,6 +13626,151 @@
         "parts",
         "customer"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
+      "file": "server/tests/brand-profile.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the brand profile",
+        "drawing a document",
+        "the archive",
+        "estimates and job cards"
+      ],
+      "cases": [
+        "reads empty at first, with the defaults and the locked-block list the editor needs",
+        "is closed to roles without the admin module, and the write to roles without admin:e",
+        "refuses a layout that names a locked block, a legal field, a light colour and an unknown key",
+        "refuses an image id that is missing, another organization’s, or not an image",
+        "creates, then needs the loaded version to replace, and answers 409 to a stale save",
+        "keeps one brand per organization and shows none to another tenant",
+        "saves a branch’s printable details, and 404s a branch that is not this organization’s",
+        "draws a labelled sample with no record, brand applied and locked blocks present",
+        "needs a record unless it is a sample, and the document’s own module",
+        "draws an issued invoice from the invoice: its QR payload and frozen seller VAT number, not the brand’s",
+        "a template’s wording fills from the record and cannot change one locked byte",
+        "shows a draft invoice as a draft, with no QR",
+        "refuses a portal customer",
+        "refuses a draft invoice and a sample",
+        "keeps the bytes it drew, with their hash, and does not redraw them when the brand changes",
+        "is append-only at the database: UPDATE, DELETE and TRUNCATE are refused",
+        "is invisible to another tenant and to roles without the document’s module",
+        "sends the archived copy through the configured mailer, to the address asked",
+        "draws an estimate and a job card from their records, each with its own locked core"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/documents/upload",
+          "norm": "documents/upload"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${draft._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/brand-profile",
+          "norm": "brand-profile"
+        },
+        {
+          "method": "PUT",
+          "path": "/brand-profile",
+          "norm": "brand-profile"
+        },
+        {
+          "method": "PUT",
+          "path": "/brand-profile/branches/${SEED.mainBranchId}",
+          "norm": "brand-profile/branches/*"
+        },
+        {
+          "method": "POST",
+          "path": "/branded-documents/preview",
+          "norm": "branded-documents/preview"
+        },
+        {
+          "method": "POST",
+          "path": "/document-templates",
+          "norm": "document-templates"
+        },
+        {
+          "method": "POST",
+          "path": "/branded-documents",
+          "norm": "branded-documents"
+        },
+        {
+          "method": "GET",
+          "path": "/branded-documents/${row.id}/file",
+          "norm": "branded-documents/*/file"
+        },
+        {
+          "method": "GET",
+          "path": "/branded-documents",
+          "norm": "branded-documents"
+        },
+        {
+          "method": "POST",
+          "path": "/branded-documents/${row.id}/send",
+          "norm": "branded-documents/*/send"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "manager",
+        "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BRANDED-DOCUMENT-LOCKED-TEST-TS",
+      "file": "server/tests/branded-document-locked.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the locked core",
+        "nothing a brand or a template supplies can reach the markup",
+        "the schemas have no way to name a locked block"
+      ],
+      "cases": [
+        "${kind}: every locked block is present exactly once, in the contract's order, whatever layout is asked for",
+        "the locked sections are byte-identical across every brand, layout, font, paper and template",
+        "the seller block is the registered name and VAT number, never the brand name",
+        "prints the stored QR payload verbatim, and none on a draft or a sample",
+        "totals come from the record: net, VAT and total are printed as given",
+        "locked text is never below the floor, however small the brand sets its type",
+        "locked colours are fixed: no brand colour appears inside a locked section or sets its text colour",
+        "escapes template wording and every brand string",
+        "a colour that is not #RRGGBB falls back to the default instead of reaching the stylesheet",
+        "only png/jpeg/webp data URIs are drawn as images",
+        "the document carries a CSP that allows no script, no network and no remote image",
+        "accepts a normal profile",
+        "refuses a layout for a kind that is not printable, and any field that would carry a legal value",
+        "refuses a block placed twice",
+        "resolveLayout always returns the contract locked core, and drops what is not an optional block",
+        "refuses colours too light to read on white paper"
+      ],
+      "caseCount": 16,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-BUDGETS-TEST-TS",
@@ -30073,6 +30240,31 @@
       "touches": [],
       "touchesRoles": [
         "owner",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-RETENTION-COVERAGE-TEST-TS",
+      "file": "server/tests/retention-coverage.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the taxonomy covers the tables that hold a customer’s details",
+        "a subject erasure leaves the person nowhere"
+      ],
+      "cases": [
+        "names a real table, with a varchar id, for every class",
+        "has an eraser for every erasable class, and every eraser is reachable",
+        "covers every table that carries a denormalised customer_name",
+        "removes the name, phone and licence from every column of every table",
+        "revokes the portal sessions and push tokens the account held",
+        "never touches a staff account",
+        "reaches a gate pass through its job card, the one indirect link"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
         "technician"
       ]
     },

@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 675,
-    "declared": 261,
-    "inferred": 414,
-    "orphanReferenceColumns": 101
+    "relationships": 682,
+    "declared": 264,
+    "inferred": 418,
+    "orphanReferenceColumns": 107
   },
   "orphanReferences": [
     {
@@ -281,6 +281,30 @@
     {
       "table": "documents",
       "column": "entity_id"
+    },
+    {
+      "table": "brand_profiles",
+      "column": "logo_document_id"
+    },
+    {
+      "table": "brand_profiles",
+      "column": "stamp_document_id"
+    },
+    {
+      "table": "brand_profiles",
+      "column": "signature_document_id"
+    },
+    {
+      "table": "brand_profiles",
+      "column": "letterhead_document_id"
+    },
+    {
+      "table": "branded_documents",
+      "column": "record_id"
+    },
+    {
+      "table": "branded_documents",
+      "column": "template_id"
     },
     {
       "table": "workshop_tools",
@@ -7423,6 +7447,111 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-PROFILES-ORG-ID",
+      "from": "brand_profiles",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-PROFILES-BRANCH-ID",
+      "from": "brand_profiles",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-BRANCH-DETAILS-ORG-ID",
+      "from": "brand_branch_details",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-BRANCH-DETAILS-BRANCH-ID",
+      "from": "brand_branch_details",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-BRANCH-DETAILS-BRANCH-ID",
+      "from": "brand_branch_details",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRANDED-DOCUMENTS-ORG-ID",
+      "from": "branded_documents",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRANDED-DOCUMENTS-BRANCH-ID",
+      "from": "branded_documents",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
       "evidence": "server/src/db/schema.ts"
     },
     {

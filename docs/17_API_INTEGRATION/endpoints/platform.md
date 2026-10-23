@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 79 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 84 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,6 +23,11 @@
 | PUT | `/api/v1/admin/user-access-grants` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
 | DELETE | `/api/v1/admin/user-access-grants/:id` | — | token | — | — | 2 | `server/src/routes/access-policy.ts` |
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
+| GET | `/api/v1/branded-documents` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| GET | `/api/v1/branded-documents/:id/file` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents/:id/send` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents/preview` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
 | GET | `/api/v1/customer-app/insurance` | — | token | — | — | 3 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/insurance/incidents` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/notification-preferences` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |

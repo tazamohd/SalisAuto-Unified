@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2049 |
+| Documents in `docs/` | 2051 |
 | In the numbered architecture | 263 |
-| In the pre-existing folders (classified, not yet migrated) | 1786 |
+| In the pre-existing folders (classified, not yet migrated) | 1788 |
 | Machine-generated from source | 143 |
-| Authored | 1885 |
-| Substantive (> 1.2 kB) | 1912 |
+| Authored | 1887 |
+| Substantive (> 1.2 kB) | 1914 |
 | Thin — placeholder or stub | 137 |
 | Required documents present | 37 of 37 |
 
@@ -27,16 +27,16 @@
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 244 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 675 relationships |
-| API reference | the route files | 1226 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 247 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 682 relationships |
+| API reference | the route files | 1234 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 570 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 112 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 95 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 806 policies |
-| Test catalogue | the spec files | 600 suites |
+| Test catalogue | the spec files | 604 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 441 screens |
-| Capability map, requirements, traceability | all of the above | 347 requirements |
+| Capability map, requirements, traceability | all of the above | 350 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 
