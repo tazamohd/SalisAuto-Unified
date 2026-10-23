@@ -9,7 +9,7 @@
 
 # System analysis
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-23
 
 Requirements catalogue with IDs, and the traceability matrix.
 
@@ -17,6 +17,7 @@ Requirements catalogue with IDs, and the traceability matrix.
 
 | Document | Title | Kind |
 | --- | --- | --- |
+| [`MVP_ACCEPTANCE_MATRIX.md`](MVP_ACCEPTANCE_MATRIX.md) | MVP Acceptance Matrix — FR-SYS-001…093 and NFRs | authored |
 | [`REQUIREMENTS_CATALOG.md`](REQUIREMENTS_CATALOG.md) | Requirements catalogue | generated |
 | [`REQUIREMENTS_TRACEABILITY_MATRIX.md`](REQUIREMENTS_TRACEABILITY_MATRIX.md) | Requirements traceability matrix | generated |
 

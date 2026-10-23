@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
@@ -35,17 +35,17 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/auth/change-password` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/delete-account` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/change-password` | — | explicit | — | 4 |
+| POST | `/api/v1/auth/delete-account` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/login` | — | explicit | — | 15 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 18 |
 | POST | `/api/v1/auth/logout` | — | explicit | — | 3 |
-| GET | `/api/v1/auth/me` | — | explicit | — | 8 |
-| PATCH | `/api/v1/auth/me` | — | explicit | — | 4 |
+| GET | `/api/v1/auth/me` | — | explicit | — | 10 |
+| PATCH | `/api/v1/auth/me` | — | explicit | — | 6 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/refresh` | — | explicit | — | 11 |
+| POST | `/api/v1/auth/refresh` | — | explicit | — | 14 |
 | POST | `/api/v1/auth/register` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 2 |

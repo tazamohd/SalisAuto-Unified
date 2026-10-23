@@ -117,6 +117,7 @@ export * from './user-access'
 export * from './admin-ip-allowlist'
 /* ── end OC-06 ── */
 export * from './emerging'
+
 /* ── GV-02: vehicle and driver document verification ── */
 export * from './document-verification'
 /* ── end GV-02 ── */
@@ -145,9 +146,12 @@ export * from './impersonation'
 /* -- MM-05: per-vehicle cost of ownership -- */
 export * from './vehicle-cost'
 /* -- end MM-05 -- */
+
 /* -- repair authorization workspace: insurer-funded repairs, stage by stage -- */
 export * from './repair-case'
 /* -- end repair authorization -- */
-/* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
+/* -- OC-03: PDPL consent register and data-subject requests -- */
 export * from './pdpl'
 /* -- end OC-03 -- */
+/* ── V5-09: workflow definitions and runs ── */
+export * from './workflow'
