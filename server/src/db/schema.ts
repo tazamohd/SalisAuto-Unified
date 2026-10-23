@@ -1415,6 +1415,31 @@ export const budgets = pgTable(
   }),
 )
 
+/** Sales targets (V5-10) — a revenue goal per organization per period. Only
+ *  the goal is stored; the achievement it is compared against is derived from
+ *  non-draft invoices over the same period whenever it is read
+ *  (`routes/sales-targets.ts`), the same plan-vs-actual discipline as
+ *  `budgets`. Organization-owned, so `branch_id` is null. */
+export const salesTargets = pgTable(
+  'sales_targets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    targetHalalas: money('target_halalas').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('sales_targets_org_code_idx').on(t.orgId, t.code),
+    orgPeriod: uniqueIndex('sales_targets_org_period_idx').on(
+      t.orgId,
+      t.periodStart,
+      t.periodEnd,
+    ),
+  }),
+)
+
 export const expenses = pgTable(
   'expenses',
   {

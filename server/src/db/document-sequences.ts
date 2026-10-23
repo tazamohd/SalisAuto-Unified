@@ -126,6 +126,10 @@ export type SequencePrefix =
   /* Budgets, BUD-NNNN, never reset (drizzle/0074). Was `count(*) + 1`, which
    * concurrent creates raced into budgets_org_code_idx. */
   | 'BUD'
+  /* Sales targets, TGT-NNNN, never reset (V5-10, drizzle/0090). The org's
+   * revenue goal per period; the counter's row lock serialises concurrent
+   * creates so the second does not collide on sales_targets_org_code_idx. */
+  | 'TGT'
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'
