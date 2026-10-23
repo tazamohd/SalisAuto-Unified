@@ -1,6 +1,7 @@
 export const AR_OVERRIDES: Record<string, string> = {
   // ── MM-09 · Gate pass ──
   "Gate Pass": "تصريح الخروج",
+  "Gate pass QR code": "رمز QR لتصريح الخروج",
   "Gate Pass Scanner": "ماسح تصريح الخروج",
   "Gate pass code": "رمز تصريح الخروج",
   "Issue Gate Pass": "إصدار تصريح خروج",

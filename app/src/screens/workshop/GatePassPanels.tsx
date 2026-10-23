@@ -10,6 +10,7 @@ import { nativeCaptureAvailable, scanCode } from '@/lib/capture'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { GatePassQr } from './GatePassQr'
 import { gatePassApi, RepositoryError, type GatePassRow } from '@/data/repository'
 
 const passKey = (jobCardId: string) => ['gate-pass', jobCardId] as const
@@ -84,19 +85,22 @@ function PassDetails({ pass, live, language }: { pass: GatePassRow; live: boolea
   const { t } = usePreferences()
   const state = pass.status === 'used' ? t('Vehicle left the yard') : live ? t('Ready to scan') : t('Expired')
   return (
-    <div className="flex flex-col gap-1.5">
-      <span dir="ltr" className="font-mono text-2xl font-extrabold tracking-[0.2em] text-heading">
-        {pass.code}
-      </span>
-      <span className="text-[13px] font-semibold text-heading">{state}</span>
-      <span className="text-[11px] text-muted" dir="ltr">
-        {pass.status === 'used' && pass.usedAt
-          ? formatDate(pass.usedAt, language, DATE_TIME)
-          : formatDate(pass.expiresAt, language, DATE_TIME)}
-      </span>
-      <span className="text-[11px] text-muted">
-        {pass.status === 'used' ? t('Left the yard at') : t('Valid until')}
-      </span>
+    <div className="flex flex-wrap items-center gap-4">
+      {live ? <GatePassQr code={pass.code} /> : null}
+      <div className="flex flex-col gap-1.5">
+        <span dir="ltr" className="font-mono text-2xl font-extrabold tracking-[0.2em] text-heading">
+          {pass.code}
+        </span>
+        <span className="text-[13px] font-semibold text-heading">{state}</span>
+        <span className="text-[11px] text-muted" dir="ltr">
+          {pass.status === 'used' && pass.usedAt
+            ? formatDate(pass.usedAt, language, DATE_TIME)
+            : formatDate(pass.expiresAt, language, DATE_TIME)}
+        </span>
+        <span className="text-[11px] text-muted">
+          {pass.status === 'used' ? t('Left the yard at') : t('Valid until')}
+        </span>
+      </div>
     </div>
   )
 }
