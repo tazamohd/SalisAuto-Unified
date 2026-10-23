@@ -415,8 +415,22 @@ export function RequisitionDetailModal({
     if (!ok) return
     setBusy(true)
     try {
-      await api.approveRequisition(row.ref)
-      toast.show({ title: t('Requisition approved'), description: `${row.code} · ${t(row.requester)}` })
+      const decided = await api.approveRequisition(row.ref)
+      /* An approval chain may owe further signatures (V5-09). Mid-chain the
+       * requisition is deliberately still `submitted`, so saying "approved"
+       * and "released for conversion" would be false twice over: this says
+       * which signature was recorded and how many remain. */
+      const chain = decided.workflow
+      toast.show(
+        chain?.pending
+          ? {
+              title: t('Signature recorded'),
+              description: `${row.code} · ${t('Step')} ${chain.currentStepNumber - 1}/${
+                chain.stepCount
+              } — ${t('still awaiting approval')}`,
+            }
+          : { title: t('Requisition approved'), description: `${row.code} · ${t(row.requester)}` },
+      )
       onChanged()
       onClose()
     } catch (error) {

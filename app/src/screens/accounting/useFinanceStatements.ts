@@ -2,12 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import {
   budgetsApi,
   financeStatements,
+  salesTargetsApi,
   type AccountActivityReport,
   type BudgetList,
   type CashFlowReport,
   type FinancialStatements,
   type LedgerClass,
   type PeriodQuery,
+  type SalesTargetList,
 } from '@/data/repository'
 
 /** The period statements (BLK-013 wave 2, pack AA), read through TanStack Query.
@@ -54,5 +56,14 @@ export function useBudgets(query: PeriodQuery) {
     queryKey: ['budgets', query.year ?? null, query.from ?? null, query.to ?? null],
     queryFn: () => budgetsApi!.list(query),
     enabled: budgetsApi !== null,
+  })
+}
+
+/** `GET /sales-targets` — every target with its server-derived achievement. */
+export function useSalesTargets() {
+  return useQuery<SalesTargetList>({
+    queryKey: ['sales-targets'],
+    queryFn: () => salesTargetsApi!.list(),
+    enabled: salesTargetsApi !== null,
   })
 }

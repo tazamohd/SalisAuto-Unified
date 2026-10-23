@@ -8,7 +8,7 @@
 
 # ADMIN ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 7 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 7 tables
 
 ### ADMIN
 
@@ -34,19 +34,19 @@ erDiagram
   }
   garage_applications {
     varchar id PK
+    varchar kind
     varchar legal_name
+    varchar legal_name_ar
+    varchar legal_entity_type
     varchar cr_number
+    varchar cr_standing
+    date cr_issued_on
+    date cr_expires_on
+    boolean vat_required
     varchar vat_number
     varchar contact_name
     varchar phone
     varchar email
-    varchar city
-    varchar plan_requested
-    text notes
-    varchar status
-    varchar reviewed_by
-    timestamptz reviewed_at
-    text rejection_reason
   }
   supplier_applications {
     varchar id PK
@@ -100,7 +100,7 @@ erDiagram
 | --- | --- |
 | `ai_agents` | — |
 | `conversations` | — |
-| `garage_applications` | — |
+| `garage_applications` | The organization's business registration — its legal identity (V5-01, 0103). 0000 created this as a pre-workspace intake form and nothing ever read it. 0103 kee |
 | `supplier_applications` | — |
 | `subscription_requests` | — |
 | `support_tickets` | — |

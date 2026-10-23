@@ -12,11 +12,11 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 20 API endpoints and 2 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 24 API endpoints and 2 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -58,26 +58,30 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | generated | — | 26 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 24 |
+| GET | `/api/v1/customers` | customers:v | generated | — | 27 |
+| POST | `/api/v1/customers` | customers:c | generated | — | 29 |
 | DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 7 |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | 12 |
+| GET | `/api/v1/customers/:id` | customers:v | generated | — | 13 |
 | PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 7 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
-| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 3 |
+| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 3 |
 | POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 3 |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 12 |
+| GET | `/api/v1/customers/export` | customers:x | generated | — | 13 |
 | GET | `/api/v1/fleets` | customers:v | generated | — | 6 |
-| POST | `/api/v1/fleets` | customers:c | generated | — | 6 |
+| POST | `/api/v1/fleets` | customers:c | generated | — | 8 |
 | DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | 2 |
-| GET | `/api/v1/fleets/:id` | customers:v | generated | — | 2 |
+| GET | `/api/v1/fleets/:id` | customers:v | generated | — | 3 |
 | PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 2 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 1 |
+| GET | `/api/v1/fleets/:id/metrics` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
+| GET | `/api/v1/fleets/:id/versions` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 1 |
+| POST | `/api/v1/fleets/:id/versions/:versionId/decide` | customers:e | explicit | — | 1 |
 | POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | 2 |
 | POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | 2 |
-| GET | `/api/v1/fleets/export` | customers:x | generated | — | 2 |
+| GET | `/api/v1/fleets/export` | customers:x | generated | — | 3 |
 
 ## Business rules
 
@@ -102,6 +106,10 @@ stateDiagram-v2
   expired --> active
 ```
 
+### `fleetVersionStatus` (fleet)
+
+**State set only** — states: `draft`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -114,6 +122,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **1 lifecycle (`fleetVersionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

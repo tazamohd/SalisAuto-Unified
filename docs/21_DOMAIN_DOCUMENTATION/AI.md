@@ -12,11 +12,11 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-19
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 39 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 42 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
 
 
 ## Actors
@@ -63,8 +63,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 3 |
 | GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 1 |
 | POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 1 |
-| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | explicit | — | 1 |
-| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | explicit | — | 1 |
+| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | explicit | — | 2 |
+| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | explicit | — | 2 |
 | POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | explicit | — | 1 |
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | explicit | — | 1 |
 | GET | `/api/v1/ai/conversations` | ai:v | generated | — | 2 |
@@ -86,16 +86,31 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/next-gen-technologies/:id` | ai:v | generated | — | 1 |
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | **0** |
 | GET | `/api/v1/next-gen-technologies/export` | ai:x | generated | — | 1 |
-| GET | `/api/v1/workflow-builder` | aiadmin:v | generated | — | 2 |
-| GET | `/api/v1/workflow-builder/:id` | aiadmin:v | generated | — | **0** |
+| GET | `/api/v1/workflow-builder` | aiadmin:v | generated | — | 3 |
+| POST | `/api/v1/workflow-builder` | aiadmin:c | generated | — | 3 |
+| GET | `/api/v1/workflow-builder/:id` | aiadmin:v | generated | — | 1 |
+| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:e | generated | — | 1 |
 | GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | **0** |
-| GET | `/api/v1/workflow-builder/export` | aiadmin:x | generated | — | **0** |
+| POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:e | generated | — | **0** |
+| GET | `/api/v1/workflow-builder/export` | aiadmin:x | generated | — | 1 |
 
 ## Business rules
 
 _No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
 
 ## Lifecycles
+
+### `WORKFLOW_TRANSITIONS` (workflow)
+
+**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  draft --> archived
+  active --> draft
+  active --> archived
+```
 
 ### `pendingActionStatus` (ai)
 
@@ -108,6 +123,10 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ### `nextGenStatus` (emerging)
 
 **State set only** — states: `In Progress`, `Planned`, `Research`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `workflowRunStatus` (workflow)
+
+**State set only** — states: `running`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -140,8 +159,8 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **9 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **5 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **3 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **4 of 42 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **9 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

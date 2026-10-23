@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-19
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 151 screens, 190 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 239 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -44,10 +44,10 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `branches` | 17 | yes | yes | yes | yes | — |
+| `branches` | 30 | yes | yes | yes | yes | — |
 | `departments` | 15 | yes | yes | yes | yes | — |
 | `notifications` | 15 | yes | yes | yes | yes | — |
-| `integrations` | 16 | yes | yes | yes | yes | — |
+| `integrations` | 29 | yes | yes | yes | yes | — |
 | `documents` | 19 | yes | yes | yes | yes | — |
 
 ### Relationships
@@ -89,15 +89,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/admin/rbac-matrix` | — | explicit | — | 1 |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v | explicit | — | **0** |
 | GET | `/api/v1/admin/rbac-matrix/:module` | — | explicit | — | **0** |
-| DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | 1 |
-| GET | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | **0** |
-| PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | 1 |
+| DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | 2 |
+| GET | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | 1 |
+| PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | 2 |
 | POST | `/api/v1/admin/rbac-matrix/bulk` | — | explicit | — | **0** |
-| GET | `/api/v1/admin/staff` | admin:v | explicit | — | 1 |
-| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 4 |
+| GET | `/api/v1/admin/staff` | admin:v | explicit | — | 2 |
+| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 6 |
+| PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | explicit | — | 2 |
 | GET | `/api/v1/admin/user-access-grants` | — | explicit | — | 1 |
 | PUT | `/api/v1/admin/user-access-grants` | — | explicit | — | 1 |
-| DELETE | `/api/v1/admin/user-access-grants/:id` | — | explicit | — | 1 |
+| DELETE | `/api/v1/admin/user-access-grants/:id` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 1 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
 | GET | `/api/v1/branches` | dashboard:v | generated | — | 4 |
@@ -110,6 +113,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/customer-app/insurance` | — | explicit | — | 3 |
 | POST | `/api/v1/customer-app/insurance/incidents` | — | explicit | — | 1 |
+| GET | `/api/v1/customer-app/notification-preferences` | — | explicit | — | 1 |
+| PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | — | explicit | — | 1 |
+| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | explicit | — | 1 |
 | GET | `/api/v1/customer-app/notifications` | — | explicit | — | 2 |
 | POST | `/api/v1/customer-app/notifications/:id/read` | — | explicit | — | 1 |
 | POST | `/api/v1/customer-app/notifications/read-all` | — | explicit | — | 1 |
@@ -125,6 +131,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 3 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
+| GET | `/api/v1/discount-codes` | — | explicit | — | 1 |
+| POST | `/api/v1/discount-codes` | settings:e | explicit | — | 1 |
+| PATCH | `/api/v1/discount-codes/:id` | settings:e | explicit | — | 1 |
+| GET | `/api/v1/discount-codes/:id/redemptions` | — | explicit | — | 1 |
+| POST | `/api/v1/discount-codes/validate` | — | explicit | — | 1 |
 | GET | `/api/v1/document-templates` | admin:v | generated | — | 1 |
 | POST | `/api/v1/document-templates` | admin:c | generated | — | 2 |
 | DELETE | `/api/v1/document-templates/:id` | admin:d | generated | — | 1 |
@@ -146,6 +157,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/documents/bulk-update` | admin:e | generated | — | 1 |
 | GET | `/api/v1/documents/export` | admin:x | generated | — | 2 |
 | POST | `/api/v1/documents/upload` | admin:c | explicit | — | 2 |
+| GET | `/api/v1/erasure-requests` | admin:v | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/erasure-requests/:id` | admin:v | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/identify` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/refuse` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/verify-identity-official` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/feature-flags` | — | explicit | — | 3 |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | explicit | — | 1 |
 | GET | `/api/v1/franchise/units` | admin:v | generated | — | 2 |
@@ -157,6 +176,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/franchise/units/bulk-delete` | admin:d | generated | — | 1 |
 | POST | `/api/v1/franchise/units/bulk-update` | admin:e | generated | — | 1 |
 | GET | `/api/v1/franchise/units/export` | admin:x | generated | — | 2 |
+| GET | `/api/v1/integration-center` | settings:v | explicit | — | 1 |
+| GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 1 |
+| DELETE | `/api/v1/integration-center/:key/credentials` | — | explicit | — | 1 |
+| PUT | `/api/v1/integration-center/:key/credentials` | — | explicit | — | 1 |
+| GET | `/api/v1/integration-center/:key/events` | settings:v | explicit | — | 1 |
+| POST | `/api/v1/integration-center/:key/health-check` | — | explicit | — | 1 |
+| POST | `/api/v1/integration-center/:key/sync` | — | explicit | — | 1 |
+| PUT | `/api/v1/integration-center/:key/sync` | — | explicit | — | 1 |
 | GET | `/api/v1/integrations` | settings:v | generated | — | 2 |
 | GET | `/api/v1/integrations/:id` | settings:v | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
@@ -168,6 +195,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/integrations/oem-tools/:id` | settings:v | generated | — | 2 |
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | explicit | — | 1 |
 | GET | `/api/v1/integrations/oem-tools/export` | settings:x | generated | — | 2 |
+| PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
 | GET | `/api/v1/notifications` | dashboard:v | generated | — | 5 |
@@ -181,11 +209,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
-| GET | `/api/v1/org-settings` | settings:v | explicit | — | 1 |
-| DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 1 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 2 |
+| DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
+| PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 2 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 3 |
 | GET | `/api/v1/organization` | — | explicit | — | 5 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 3 |
@@ -226,10 +254,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | generated | — | 2 |
 | GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | 3 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
+| GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
+| DELETE | `/api/v1/platform/impersonation/:id` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/organizations` | — | explicit | — | 2 |
 | GET | `/api/v1/platform/organizations/:id` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/organizations/:id/activate` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/organizations/:id/admin-ip-allowlist/disable` | — | explicit | — | 2 |
 | POST | `/api/v1/platform/organizations/:id/suspend` | — | explicit | — | 1 |
+| GET | `/api/v1/platform/registrations` | — | explicit | — | 1 |
+| GET | `/api/v1/platform/registrations/:id` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/registrations/:id/registry-check` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/registrations/:id/verification/:state` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/messages` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/profile` | — | explicit | — | 1 |
 | PATCH | `/api/v1/portal/customer/profile` | — | explicit | — | 1 |
@@ -247,10 +283,23 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 2 |
 | POST | `/api/v1/public/leads` | — | explicit | — | 3 |
-| GET | `/api/v1/security/summary` | — | explicit | — | 2 |
+| GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
+| POST | `/api/v1/registration` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/registration/form` | admin:v | explicit | — | 1 |
+| GET | `/api/v1/retention/policies` | admin:v | explicit | — | 1 |
+| PUT | `/api/v1/retention/policies/:dataClass` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/retention/runs` | admin:v | explicit | — | 1 |
+| POST | `/api/v1/retention/runs` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/security/admin-ip-allowlist` | — | explicit | — | 1 |
+| PUT | `/api/v1/security/admin-ip-allowlist` | — | explicit | — | 1 |
+| POST | `/api/v1/security/admin-ip-allowlist/rules` | — | explicit | — | 1 |
+| DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | — | explicit | — | 1 |
+| GET | `/api/v1/security/summary` | — | explicit | — | 3 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
+| POST | `/api/v1/vehicle-driver-documents/:id/verify` | — | explicit | — | 1 |
+| POST | `/api/v1/vehicle-driver-documents/:id/verify-official` | — | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 2 |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 1 |
@@ -272,9 +321,17 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 **State set only** — states: `draft`, `active`, `archived`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `documentVerificationStatus` (document-verification)
+
+**State set only** — states: `unverified`, `verified`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
+
 ### `franchiseStatus` (franchise)
 
 **State set only** — states: `prospect`, `active`, `suspended`, `terminated`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `integrationStatus` (integration-center)
+
+**State set only** — states: `not_connected`, `needs_credentials`, `sandbox`, `live`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -292,6 +349,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
 | D-FlowSpec | `/flow-spec` | reference | **mock** | — | — | — | verified | yes |
+| D-ForcePasswordChange | `/force-password-change` | app | yes | yes | yes | yes | verified | yes |
 | D-ForgotPassword | `/forgot-password` | auth | **mock** | — | — | — | verified | yes |
 | D-GlobalSearch | `/global-search` | app | yes | yes | yes | yes | verified | yes |
 | D-Index | `/index` | reference | **mock** | — | — | — | verified | yes |
@@ -435,9 +493,9 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **102 of 151 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **7 of 190 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **102 of 152 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **6 of 239 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 lifecycles (`templateStatus`, `documentVerificationStatus`, `franchiseStatus`, `integrationStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **96 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
