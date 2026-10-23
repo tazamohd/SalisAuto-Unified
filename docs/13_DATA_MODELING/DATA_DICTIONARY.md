@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
 
-Every column of every table, 4397 in total.
+Every column of every table, 4510 in total.
 
 ## `organizations`
 
@@ -5005,6 +5005,105 @@ Uploaded documents (Document Management). The bytes live on disk through `storag
 | `documents_org_idx` | no | orgId, branchId, category |
 | `documents_entity_idx` | no | orgId, entityType, entityId |
 
+## `brand_profiles`
+
+One brand per organization. Tenant colours here are for documents only — the app UI keeps the SALIS blue and orange tokens.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name_ar` | varchar(200) | NOT NULL | — | — | — |
+| `name_en` | varchar(200) | NOT NULL | — | — | — |
+| `tagline_ar` | varchar(200) | nullable | — | — | — |
+| `tagline_en` | varchar(200) | nullable | — | — | — |
+| `primary_colour` | varchar(7) | NOT NULL | — | — | — |
+| `accent_colour` | varchar(7) | NOT NULL | — | — | — |
+| `text_colour` | varchar(7) | NOT NULL | — | — | — |
+| `font_family` | varchar(8) | NOT NULL | — | 'sans' | — |
+| `base_font_pt` | integer | NOT NULL | — | 10 | — |
+| `paper` | varchar(2) | NOT NULL | — | 'a4' | — |
+| `header_align` | varchar(6) | NOT NULL | — | 'start' | — |
+| `logo_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `stamp_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `signature_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `letterhead_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `signatory_name_ar` | varchar(120) | nullable | — | — | — |
+| `signatory_name_en` | varchar(120) | nullable | — | — | — |
+| `signatory_title_ar` | varchar(120) | nullable | — | — | — |
+| `signatory_title_en` | varchar(120) | nullable | — | — | — |
+| `footer_note_ar` | varchar(400) | nullable | — | — | — |
+| `footer_note_en` | varchar(400) | nullable | — | — | — |
+| `layouts` | jsonb | NOT NULL | — | sql`'{}'::jsonb` | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `brand_profiles_org_idx` | yes | orgId |
+
+## `brand_branch_details`
+
+The address, phone, e-mail and hours the optional branch-details block prints for one branch (`branch_id` is that branch, never null).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `address_ar` | varchar(300) | nullable | — | — | — |
+| `address_en` | varchar(300) | nullable | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `email` | varchar(254) | nullable | — | — | — |
+| `hours_ar` | varchar(200) | nullable | — | — | — |
+| `hours_en` | varchar(200) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `brand_branch_details_branch_idx` | yes | orgId, branchId |
+
+## `branded_documents`
+
+The archive: the finished document as it was drawn, with its hash and the brand version used. Append-only — the database refuses UPDATE, DELETE and TRUNCATE.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+| `locale` | varchar(2) | NOT NULL | — | — | — |
+| `record_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `record_code` | varchar(32) | NOT NULL | — | — | — |
+| `template_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `html` | text | NOT NULL | — | — | — |
+| `sha256` | varchar(64) | NOT NULL | — | — | — |
+| `size_bytes` | integer | NOT NULL | — | — | — |
+| `brand_version` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `branded_documents_record_idx` | no | orgId, kind, recordId, createdAt |
+
 ## `franchise_units`
 
 Franchise units (Franchise Management). `branch_id` is the franchised branch itself — never null here — so `r_branch` narrows a branch manager to their own unit, and the royalty base is that branch's own invoices.
@@ -6996,3 +7095,86 @@ What the request did about one data class, and why — OC-03. One row per class 
 | --- | --- | --- |
 | `erasure_request_items_request_idx` | no | orgId, requestId |
 | `erasure_request_items_request_class_idx` | yes | orgId, requestId, dataClass |
+
+## `consent_records`
+
+The consent register's own store — for purposes that have no other one. **Two purposes are deliberately absent.** `ai_processing` lives in `aiOrgSettings.pdplOptIn` / `consentAt` / `consentBy` (0041) and `marketing` lives in `marketingConsentRecords` (0091); the register endpoint reads both from there, and a CHECK on this table refuses either purpose so the product cannot end up with two answers to "did they consent". What this table holds is `attendance_location`: 0093 captures a coordinate on a punch and shows the branch's PDPL notice, and nothing until now recorded the employee's answer to it. Append-only, like `marketingConsentRecords`: a withdrawal is a new row carrying `withdrawnAt`, never an edit of the grant, so the newest row for a subject × purpose × channel is the whole answer. `subjectId` points at `organizations`, `customers` or `users` by `subjectKind`, so it carries no foreign key — the writer resolves the subject under RLS first.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `subject_kind` | varchar(16) | NOT NULL | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `purpose` | varchar(32) | NOT NULL | — | — | — |
+| `channel` | varchar(16) | NOT NULL | — | 'platform' | — |
+| `text_version` | varchar(16) | NOT NULL | — | — | — |
+| `granted_at` | timestamptz | nullable | — | — | — |
+| `withdrawn_at` | timestamptz | nullable | — | — | — |
+| `source` | varchar(24) | NOT NULL | — | — | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `consent_records_latest_idx` | no | orgId, subjectKind, subjectId, purpose, channel, createdAt |
+| `consent_records_org_idx` | no | orgId, purpose, createdAt |
+
+## `pdpl_request_settings`
+
+The per-tenant response period, and nothing else. `responseDays` is **nullable with no default on purpose**: a PDPL response period is a question for counsel in the tenant's jurisdiction, and a default here would be this product asserting a deadline it has no authority to assert. Unset means no request of this tenant's carries a due date at all.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `response_days` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `pdpl_request_settings_org_idx` | yes | orgId |
+
+## `data_subject_requests`
+
+A data subject's access, correction or erasure request. `dueOn` and `responseDaysApplied` are both set or both null (`data_subject_requests_due_on_requires_period_check`), so a reader can always reconstruct how a due date was arrived at and can never be shown one the product invented. `type` is `access | correction`. Erasure is V5-04 / #152's `erasure_requests`, and is deliberately not a second record here.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `subject_kind` | varchar(16) | NOT NULL | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `type` | varchar(16) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'received' | — |
+| `detail` | text | NOT NULL | — | — | — |
+| `received_at` | timestamptz | NOT NULL | — | now() | — |
+| `due_on` | date | nullable | — | — | — |
+| `response_days_applied` | integer | nullable | — | — | — |
+| `handled_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `outcome_note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
+| `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
+| `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |

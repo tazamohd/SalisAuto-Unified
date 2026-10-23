@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 669,
-    "declared": 258,
-    "inferred": 411,
-    "orphanReferenceColumns": 99
+    "relationships": 682,
+    "declared": 264,
+    "inferred": 418,
+    "orphanReferenceColumns": 107
   },
   "orphanReferences": [
     {
@@ -283,6 +283,30 @@
       "column": "entity_id"
     },
     {
+      "table": "brand_profiles",
+      "column": "logo_document_id"
+    },
+    {
+      "table": "brand_profiles",
+      "column": "stamp_document_id"
+    },
+    {
+      "table": "brand_profiles",
+      "column": "signature_document_id"
+    },
+    {
+      "table": "brand_profiles",
+      "column": "letterhead_document_id"
+    },
+    {
+      "table": "branded_documents",
+      "column": "record_id"
+    },
+    {
+      "table": "branded_documents",
+      "column": "template_id"
+    },
+    {
       "table": "workshop_tools",
       "column": "assigned_technician_id"
     },
@@ -409,6 +433,14 @@
     {
       "table": "erasure_request_items",
       "column": "request_id"
+    },
+    {
+      "table": "consent_records",
+      "column": "subject_id"
+    },
+    {
+      "table": "data_subject_requests",
+      "column": "subject_id"
     }
   ],
   "relationships": [
@@ -7418,6 +7450,111 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
+      "id": "REL-BRAND-PROFILES-ORG-ID",
+      "from": "brand_profiles",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-PROFILES-BRANCH-ID",
+      "from": "brand_profiles",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-BRANCH-DETAILS-ORG-ID",
+      "from": "brand_branch_details",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-BRANCH-DETAILS-BRANCH-ID",
+      "from": "brand_branch_details",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRAND-BRANCH-DETAILS-BRANCH-ID",
+      "from": "brand_branch_details",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRANDED-DOCUMENTS-ORG-ID",
+      "from": "branded_documents",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-BRANDED-DOCUMENTS-BRANCH-ID",
+      "from": "branded_documents",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
       "id": "REL-FRANCHISE-UNITS-ORG-ID",
       "from": "franchise_units",
       "fromColumn": "org_id",
@@ -10435,6 +10572,96 @@
     {
       "id": "REL-ERASURE-REQUEST-ITEMS-BRANCH-ID",
       "from": "erasure_request_items",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CONSENT-RECORDS-ORG-ID",
+      "from": "consent_records",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CONSENT-RECORDS-BRANCH-ID",
+      "from": "consent_records",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PDPL-REQUEST-SETTINGS-ORG-ID",
+      "from": "pdpl_request_settings",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PDPL-REQUEST-SETTINGS-BRANCH-ID",
+      "from": "pdpl_request_settings",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-DATA-SUBJECT-REQUESTS-ORG-ID",
+      "from": "data_subject_requests",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-DATA-SUBJECT-REQUESTS-BRANCH-ID",
+      "from": "data_subject_requests",
       "fromColumn": "branch_id",
       "to": "branches",
       "toColumn": "id",
