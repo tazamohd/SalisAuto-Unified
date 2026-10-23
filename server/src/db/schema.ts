@@ -1014,6 +1014,15 @@ export const jobCards = pgTable(
      *  (DF-007). A partial unique index makes one appointment produce at most
      *  one live job card. Null for a car that arrived at the counter. */
     appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    /** The instant the booking behind this card was due to start, applied in
+     *  the organization's own time zone when the card was opened from it
+     *  (0120). Null for a car that arrived at the counter.
+     *
+     *  It lives on the card, rather than being read back from `appointments`,
+     *  because the late-arrival rule must not depend on whether the reader's
+     *  row scope can see the booking — `appointments` carries `r_own`, so a
+     *  technician sees the card and not the slot. See 0120. */
+    bookedStartAt: timestamp('booked_start_at', { withTimezone: true }),
     /** The service bay the car is in (BLK-013 wave 2 · pack AC). Set through
      *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
      *  from this column on a job in a live stage — see `service_bays`. */
@@ -2337,6 +2346,31 @@ export const budgets = pgTable(
     accountPeriod: uniqueIndex('budgets_org_account_period_idx').on(
       t.orgId,
       t.accountCode,
+      t.periodStart,
+      t.periodEnd,
+    ),
+  }),
+)
+
+/** Sales targets (V5-10) — a revenue goal per organization per period. Only
+ *  the goal is stored; the achievement it is compared against is derived from
+ *  non-draft invoices over the same period whenever it is read
+ *  (`routes/sales-targets.ts`), the same plan-vs-actual discipline as
+ *  `budgets`. Organization-owned, so `branch_id` is null. */
+export const salesTargets = pgTable(
+  'sales_targets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    targetHalalas: money('target_halalas').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('sales_targets_org_code_idx').on(t.orgId, t.code),
+    orgPeriod: uniqueIndex('sales_targets_org_period_idx').on(
+      t.orgId,
       t.periodStart,
       t.periodEnd,
     ),
@@ -4854,6 +4888,11 @@ export const TENANT_TABLES = [
   'insurance_repair_authorizations',
   'insurance_claim_supplements',
   'insurance_providers',
+  /* ── repair authorization workspace ── */
+  'repair_cases',
+  'repair_case_lines',
+  'repair_case_photos',
+  'repair_case_decisions',
   /* ── OC-04: per-tenant feature flags ── */
   'tenant_feature_flags',
 ] as const
@@ -6439,6 +6478,167 @@ export const insuranceProviders = pgTable(
 
 /* ── end NS7 ── */
 
+/* ── Repair authorization workspace ──
+ *
+ *  The garage's side of an insurer-funded repair, stage by stage (contract:
+ *  `entities/repair-case.ts`). Where the NS7 tables model the adjuster's
+ *  ledger, these model the bodyshop's file: references captured at intake,
+ *  identity and PDPL consent verified before anything is shared, the estimate
+ *  (lines + photos) with its revision counter, the insurer's decisions, and a
+ *  settlement that reads the linked invoices' ZATCA state before it will
+ *  close. Only the ID's last four digits are stored, ever. All four tables are
+ *  read-only through the generic router; every write is a named action on
+ *  `routes/repair-cases.ts`. */
+
+export const repairCases = pgTable(
+  'repair_cases',
+  {
+    ...tenant,
+    /** `RAC-0001` — the human case number (`nextDocumentCode`). */
+    caseNumber: varchar('case_number', { length: 40 }).notNull(),
+    /** `intake` · `verify` · `evidence` · `review` · `repair` · `completion`
+     *  · `settlement` · `closed`. */
+    stage: varchar('stage', { length: 16 }).notNull().default('intake'),
+    /** `completed` · `rejected` · null while open. */
+    outcome: varchar('outcome', { length: 16 }),
+    insurerName: varchar('insurer_name', { length: 160 }).notNull(),
+    insurerNameAr: varchar('insurer_name_ar', { length: 160 }),
+    insurerProviderId: varchar('insurer_provider_id', { length: ULID_LENGTH }),
+    policyNo: varchar('policy_no', { length: 24 }).notNull(),
+    claimRef: varchar('claim_ref', { length: 24 }).notNull(),
+    najmRef: varchar('najm_ref', { length: 16 }),
+    lossDate: date('loss_date').notNull(),
+    vehicleMake: varchar('vehicle_make', { length: 80 }).notNull(),
+    vehicleYear: integer('vehicle_year').notNull(),
+    vehiclePlate: varchar('vehicle_plate', { length: 16 }).notNull(),
+    vehicleVin: varchar('vehicle_vin', { length: 17 }).notNull(),
+    /** What the policy schedule says, stored beside what the vehicle says so
+     *  the verify stage shows a match or a mismatch instead of trusting either. */
+    policyVin: varchar('policy_vin', { length: 17 }).notNull(),
+    policyPlate: varchar('policy_plate', { length: 16 }).notNull(),
+    holderName: varchar('holder_name', { length: 200 }).notNull(),
+    /** Last four digits only — the full number is never accepted (PDPL). */
+    holderIdLast4: varchar('holder_id_last4', { length: 4 }).notNull(),
+    holderPhone: varchar('holder_phone', { length: 24 }).notNull(),
+    deductibleHalalas: money('deductible_halalas').notNull().default(0),
+    estimateRev: integer('estimate_rev').notNull().default(1),
+    /** The insurer's amendment (or the supplement note) the current revision
+     *  answers; cleared on resubmission. */
+    amendmentNote: text('amendment_note'),
+    holderVerifiedAt: timestamp('holder_verified_at', { withTimezone: true }),
+    otpChallengeId: varchar('otp_challenge_id', { length: ULID_LENGTH }),
+    otpVerifiedAt: timestamp('otp_verified_at', { withTimezone: true }),
+    consentShareAt: timestamp('consent_share_at', { withTimezone: true }),
+    consentShareBy: varchar('consent_share_by', { length: 200 }),
+    consentUseAt: timestamp('consent_use_at', { withTimezone: true }),
+    consentUseBy: varchar('consent_use_by', { length: 200 }),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    /** The segregation-of-duties pair: whoever submitted the estimate may not
+     *  record the insurer's decision on it. */
+    submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
+    approvedHalalas: money('approved_halalas'),
+    authorizationNo: varchar('authorization_no', { length: 40 }),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    repairStartedAt: timestamp('repair_started_at', { withTimezone: true }),
+    partsInvoiceRef: varchar('parts_invoice_ref', { length: 120 }),
+    signoffAt: timestamp('signoff_at', { withTimezone: true }),
+    signoffBy: varchar('signoff_by', { length: 200 }),
+    /** The verified bound challenge the sign-off was confirmed against —
+     *  like the estimate signature, the fact lives on the record (DF-007). */
+    signoffChallengeId: varchar('signoff_challenge_id', { length: ULID_LENGTH }),
+    insurerInvoiceId: varchar('insurer_invoice_id', { length: ULID_LENGTH }),
+    customerInvoiceId: varchar('customer_invoice_id', { length: ULID_LENGTH }),
+    insurerPaidAt: timestamp('insurer_paid_at', { withTimezone: true }),
+    deductiblePaidAt: timestamp('deductible_paid_at', { withTimezone: true }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    claimId: varchar('claim_id', { length: ULID_LENGTH }),
+    policyId: varchar('policy_id', { length: ULID_LENGTH }),
+    incidentId: varchar('incident_id', { length: ULID_LENGTH }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('repair_cases_org_number_idx').on(t.orgId, t.caseNumber),
+    /** One *open* case per insurer claim reference: a second intake with the
+     *  same reference from the same insurer is a duplicate, but two insurers
+     *  may legitimately coin the same CLM number, and a closed file does not
+     *  block a genuinely new claim that reuses one. */
+    openClaimRefPerOrg: uniqueIndex('repair_cases_org_claim_ref_open_idx')
+      .on(t.orgId, t.insurerName, t.claimRef)
+      .where(sql`${t.closedAt} is null and ${t.deletedAt} is null`),
+    byOrg: index('repair_cases_org_idx').on(t.orgId, t.branchId, t.stage),
+    /** A settlement document settles one case: without these, one cleared
+     *  insurer invoice could satisfy the ZATCA close gate on every open case
+     *  at once. The route refuses first; these hold under concurrency. */
+    insurerInvoiceOnce: uniqueIndex('repair_cases_insurer_invoice_idx')
+      .on(t.insurerInvoiceId)
+      .where(sql`${t.insurerInvoiceId} is not null and ${t.deletedAt} is null`),
+    customerInvoiceOnce: uniqueIndex('repair_cases_customer_invoice_idx')
+      .on(t.customerInvoiceId)
+      .where(sql`${t.customerInvoiceId} is not null and ${t.deletedAt} is null`),
+  }),
+)
+
+export const repairCaseLines = pgTable(
+  'repair_case_lines',
+  {
+    ...tenant,
+    caseId: varchar('case_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    lineNo: integer('line_no').notNull(),
+    description: varchar('description', { length: 200 }).notNull(),
+    /** `part` · `labour` · `paint`. */
+    kind: varchar('kind', { length: 16 }).notNull(),
+    qty: quantity('qty').notNull(),
+    unitHalalas: money('unit_halalas').notNull().default(0),
+    /** Computed on write by the server's integer money rules; stored so the
+     *  submitted revision's figures are the figures the insurer decided on. */
+    amountHalalas: money('amount_halalas').notNull().default(0),
+  },
+  (t) => ({ byCase: index('repair_case_lines_case_idx').on(t.orgId, t.caseId) }),
+)
+
+export const repairCasePhotos = pgTable(
+  'repair_case_photos',
+  {
+    ...tenant,
+    caseId: varchar('case_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    /** `damage` (before work) · `after` (completion evidence). */
+    phase: varchar('phase', { length: 16 }).notNull(),
+    caption: varchar('caption', { length: 200 }),
+    /** Bytes live in the A1 media store; served only through
+     *  `GET /repair-case-photos/:id/file`. */
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byCase: index('repair_case_photos_case_idx').on(t.orgId, t.caseId, t.phase) }),
+)
+
+export const repairCaseDecisions = pgTable(
+  'repair_case_decisions',
+  {
+    ...tenant,
+    caseId: varchar('case_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    /** `approve` · `amend` · `reject` · `supplement`. */
+    decisionType: varchar('decision_type', { length: 16 }).notNull(),
+    amountHalalas: money('amount_halalas'),
+    authorizationNo: varchar('authorization_no', { length: 40 }),
+    note: text('note'),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    /** Which estimate revision the decision answered. */
+    rev: integer('rev').notNull().default(1),
+  },
+  (t) => ({ byCase: index('repair_case_decisions_case_idx').on(t.orgId, t.caseId, t.createdAt) }),
+)
+
+/* ── end repair authorization workspace ── */
+
 /* ── RBAC matrix (admin) ──
  *
  *  Editable PERMS cells: one row per (org, module, role). Authorization reads
@@ -6607,10 +6807,81 @@ export const workflowBuilder = pgTable('workflow_builder', {
   title: varchar('title', { length: 200 }).notNull(),
   nameAr: varchar('name_ar', { length: 200 }),
   description: text('description'),
+  /** Schemaless by design (0083), and still so after 0124 gave one shape a
+   *  runner: the canvas may hold designs this server does not execute. The
+   *  contract's `workflowSteps` describes the shape that runs, and
+   *  `workflow/runner.ts` refuses the others by name rather than part-running
+   *  them. */
   steps: jsonb('steps').notNull().default(sql`'[]'::jsonb`),
   status: varchar('status', { length: 32 }).notNull().default('draft'),
+  /** What this definition runs against (`workflowSubjectKind`), or null for a
+   *  stored drawing that never starts a run — which is every row written
+   *  before 0124. At most one `active` definition per kind per organization
+   *  (0124's partial unique index). */
+  appliesTo: varchar('applies_to', { length: 32 }),
+  /** Incremented by the runner when a run starts (0124). Before that nothing
+   *  could run, so a 0 meant "nothing can"; now it means "not yet run". */
   runCount: integer('run_count').notNull().default(0),
 }, (t) => ({ byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
+
+/** One subject walking one definition's steps in order (V5-09, `drizzle/0124`).
+ *
+ *  `stepsSnapshot` is the chain as it stood when the run started. Editing or
+ *  archiving the definition afterwards must not rewrite what a half-decided
+ *  run is walking, nor what a settled one says happened — without the
+ *  snapshot, inserting a step mid-run would silently un-approve a requisition
+ *  that had already cleared the chain.
+ *
+ *  `amountHalalas` is likewise the subject's amount as it stood at the start:
+ *  it is what each step's approval ceiling is checked against, so the figure
+ *  that authority was judged on has to be the figure the record keeps.
+ *
+ *  `currentStep` indexes `stepsSnapshot` while the run is `running`, and
+ *  equals `stepCount` once every step has been decided. */
+export const workflowRuns = pgTable('workflow_runs', {
+  ...tenant,
+  workflowId: varchar('workflow_id', { length: ULID_LENGTH }).notNull(),
+  subjectKind: varchar('subject_kind', { length: 32 }).notNull(),
+  subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+  /** The subject's human code (`REQ-0007`), copied so a run reads as a record
+   *  without a join to a table the reader may not be able to see. */
+  subjectReference: varchar('subject_reference', { length: 64 }).notNull(),
+  stepsSnapshot: jsonb('steps_snapshot').notNull(),
+  stepCount: integer('step_count').notNull(),
+  currentStep: integer('current_step').notNull().default(0),
+  status: varchar('status', { length: 16 }).notNull().default('running'),
+  amountHalalas: money('amount_halalas').notNull(),
+  startedBy: varchar('started_by', { length: ULID_LENGTH }),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+  /** Set with, and only with, a settled `status` (0124's CHECK). */
+  settledAt: timestamp('settled_at', { withTimezone: true }),
+}, (t) => ({
+  byOrg: index('workflow_runs_org_idx').on(t.orgId, t.branchId, t.status),
+  bySubject: index('workflow_runs_subject_idx').on(t.orgId, t.subjectKind, t.subjectId),
+}))
+
+/** One row per step of a run, all written when the run starts, so the whole
+ *  chain — decided and not yet decided — is visible from the first moment. A
+ *  decision fills in `decision`, `decidedBy` and `decidedAt`; it never inserts
+ *  or removes a row, so the record of what the chain was cannot drift from the
+ *  record of what was decided. `skipped` is what the steps after a rejection
+ *  become: decided by the run ending rather than by a person, so they carry a
+ *  time and no decider. */
+export const workflowRunSteps = pgTable('workflow_run_steps', {
+  ...tenant,
+  runId: varchar('run_id', { length: ULID_LENGTH }).notNull(),
+  stepIndex: integer('step_index').notNull(),
+  stepKey: varchar('step_key', { length: 40 }).notNull(),
+  stepTitle: varchar('step_title', { length: 200 }).notNull(),
+  approverRole: varchar('approver_role', { length: 32 }).notNull(),
+  decision: varchar('decision', { length: 16 }).notNull().default('pending'),
+  decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+  reason: text('reason'),
+}, (t) => ({
+  byRunIndex: uniqueIndex('workflow_run_steps_run_index_idx').on(t.runId, t.stepIndex),
+  byOrg: index('workflow_run_steps_org_idx').on(t.orgId, t.branchId),
+}))
 
 /* ── end pack AH1 ── */
 
@@ -7261,6 +7532,127 @@ export const erasureRequestItems = pgTable(
       t.requestId,
       t.dataClass,
     ),
+  }),
+)
+
+/* ── end OC-03: the erasure-request half, from V5-04/#152 ── */
+
+/* ───────────────────────────────── OC-03 (N50): PDPL consent and requests ──
+ *
+ * `drizzle/0103_pdpl_consent_and_requests.sql` is the source of truth for the
+ * policies, the CHECKs and the append-only triggers; these definitions only
+ * type the columns. The field-by-field erasure plan is
+ * `docs/pdpl-erasure-plan.md`. */
+
+/** The consent register's own store — for purposes that have no other one.
+ *
+ *  **Two purposes are deliberately absent.** `ai_processing` lives in
+ *  `aiOrgSettings.pdplOptIn` / `consentAt` / `consentBy` (0041) and `marketing`
+ *  lives in `marketingConsentRecords` (0091); the register endpoint reads both
+ *  from there, and a CHECK on this table refuses either purpose so the product
+ *  cannot end up with two answers to "did they consent". What this table holds
+ *  is `attendance_location`: 0093 captures a coordinate on a punch and shows
+ *  the branch's PDPL notice, and nothing until now recorded the employee's
+ *  answer to it.
+ *
+ *  Append-only, like `marketingConsentRecords`: a withdrawal is a new row
+ *  carrying `withdrawnAt`, never an edit of the grant, so the newest row for a
+ *  subject × purpose × channel is the whole answer. `subjectId` points at
+ *  `organizations`, `customers` or `users` by `subjectKind`, so it carries no
+ *  foreign key — the writer resolves the subject under RLS first. */
+export const consentRecords = pgTable(
+  'consent_records',
+  {
+    ...tenant,
+    /** `organization` · `customer` · `employee`. */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    /** `attendance_location` — the purposes stored here. */
+    purpose: varchar('purpose', { length: 32 }).notNull(),
+    /** `platform` · `email` · `sms` · `whatsapp`. */
+    channel: varchar('channel', { length: 16 }).notNull().default('platform'),
+    /** The notice wording the decision was taken against. */
+    textVersion: varchar('text_version', { length: 16 }).notNull(),
+    /** Exactly one of these two is set (`consent_records_decision_check`). */
+    grantedAt: timestamp('granted_at', { withTimezone: true }),
+    withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+    /** `ai_settings` · `portal_toggle` · `attendance_notice` · `staff_recorded`. */
+    source: varchar('source', { length: 24 }).notNull(),
+    /** Where an off-system decision came from. Required for `staff_recorded`,
+     *  which has no other evidence. */
+    note: text('note'),
+  },
+  (t) => ({
+    latest: index('consent_records_latest_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.purpose,
+      t.channel,
+      t.createdAt,
+    ),
+    byOrg: index('consent_records_org_idx').on(t.orgId, t.purpose, t.createdAt),
+  }),
+)
+
+/** The per-tenant response period, and nothing else.
+ *
+ *  `responseDays` is **nullable with no default on purpose**: a PDPL response
+ *  period is a question for counsel in the tenant's jurisdiction, and a default
+ *  here would be this product asserting a deadline it has no authority to
+ *  assert. Unset means no request of this tenant's carries a due date at all. */
+export const pdplRequestSettings = pgTable(
+  'pdpl_request_settings',
+  {
+    ...tenant,
+    responseDays: integer('response_days'),
+  },
+  (t) => ({
+    orgUnique: uniqueIndex('pdpl_request_settings_org_idx').on(t.orgId),
+  }),
+)
+
+/** A data subject's access, correction or erasure request.
+ *
+ *  `dueOn` and `responseDaysApplied` are both set or both null
+ *  (`data_subject_requests_due_on_requires_period_check`), so a reader can
+ *  always reconstruct how a due date was arrived at and can never be shown one
+ *  the product invented.
+ *
+ *  `type` is `access | correction`. Erasure is V5-04 / #152's
+ *  `erasure_requests`, and is deliberately not a second record here. */
+export const dataSubjectRequests = pgTable(
+  'data_subject_requests',
+  {
+    ...tenant,
+    /** `organization` · `customer` · `employee`. */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    /** `access` · `correction`. Erasure lives in `erasureRequests`. */
+    type: varchar('type', { length: 16 }).notNull(),
+    /** `received` · `verifying` · `in_progress` · `completed` · `refused`
+     *  · `withdrawn` (`DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`). */
+    status: varchar('status', { length: 16 }).notNull().default('received'),
+    detail: text('detail').notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    dueOn: date('due_on'),
+    responseDaysApplied: integer('response_days_applied'),
+    handledBy: varchar('handled_by', { length: ULID_LENGTH }),
+    outcomeNote: text('outcome_note'),
+  },
+  (t) => ({
+    queue: index('data_subject_requests_queue_idx').on(t.orgId, t.status, t.dueOn),
+    bySubject: index('data_subject_requests_subject_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.createdAt,
+    ),
+    /** One open request of a kind per subject: a double click is not two asks,
+     *  and two open erasures would race each other through the anonymiser. */
+    oneOpen: uniqueIndex('data_subject_requests_one_open_idx')
+      .on(t.orgId, t.subjectKind, t.subjectId, t.type)
+      .where(sql`${t.status} in ('received','verifying','in_progress') and ${t.deletedAt} is null`),
   }),
 )
 

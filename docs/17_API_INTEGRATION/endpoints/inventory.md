@@ -10,7 +10,7 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-10-08 · 53 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 62 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,22 +51,31 @@
 | POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/warehouse-zones/export` | inventory:x | token | `warehouseZones` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workshop-tool-checkouts` | inventory:v | token | `workshopToolCheckouts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tool-checkouts` | inventory:v | token | `workshopToolCheckouts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tool-checkouts/:id` | inventory:v | token | `workshopToolCheckouts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tool-checkouts/:id/history` | inventory:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | token | `workshopToolCheckouts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tool-requests` | inventory:v | token | `workshopToolRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tool-requests/:id` | inventory:v | token | `workshopToolRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workshop-tool-requests/:id/cancel` | inventory:v | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
+| GET | `/api/v1/workshop-tool-requests/:id/history` | inventory:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/workshop-tool-requests/export` | inventory:x | token | `workshopToolRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tools` | inventory:v | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/workshop-tools` | inventory:c | token | `workshopTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workshop-tools` | inventory:c | token | `workshopTools` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/workshop-tools/:id` | inventory:d | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workshop-tools/:id` | inventory:v | token | `workshopTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/workshop-tools/:id` | inventory:e | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | token | — | — | 2 | `server/src/routes/workshop-tools.ts` |
+| GET | `/api/v1/workshop-tools/:id` | inventory:v | token | `workshopTools` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/workshop-tools/:id` | inventory:e | token | `workshopTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | token | — | — | 3 | `server/src/routes/workshop-tools.ts` |
 | GET | `/api/v1/workshop-tools/:id/history` | inventory:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/workshop-tools/:id/return` | inventory:e | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
+| POST | `/api/v1/workshop-tools/:id/requests` | inventory:v | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
+| POST | `/api/v1/workshop-tools/:id/return` | inventory:e | token | — | — | 2 | `server/src/routes/workshop-tools.ts` |
+| POST | `/api/v1/workshop-tools/:id/service` | inventory:e | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
 | POST | `/api/v1/workshop-tools/bulk-delete` | inventory:d | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/workshop-tools/bulk-update` | inventory:e | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tools/export` | inventory:x | token | `workshopTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workshop-tools/summary` | inventory:v | token | — | — | 2 | `server/src/routes/workshop-tools.ts` |
+| GET | `/api/v1/workshop-tools/late-returns` | inventory:v | token | — | — | 3 | `server/src/routes/workshop-tools.ts` |
+| GET | `/api/v1/workshop-tools/maintenance-due` | inventory:v | token | — | — | 3 | `server/src/routes/workshop-tools.ts` |
+| GET | `/api/v1/workshop-tools/summary` | inventory:v | token | — | — | 3 | `server/src/routes/workshop-tools.ts` |
 
 ## Query contract for generated collection routes
 
@@ -75,7 +84,8 @@
 | parts | `/inventory` | `name`, `sku` | `name`, `sku`, `onHand`, `priceHalalas`, `createdAt` | `backorderable` | createdAt asc | yes |
 | warehouseZones | `/warehouse-zones` | `code`, `name`, `nameAr` | `code`, `name`, `capacityUnits`, `status`, `createdAt` | `status`, `kind` | code asc | yes |
 | reorderRules | `/reorder-rules` | `notes` | `reorderPoint`, `reorderQty`, `status`, `createdAt` | `status`, `partId`, `preferredSupplierId` | createdAt asc | yes |
-| workshopTools | `/workshop-tools` | `code`, `name`, `serialNumber`, `location` | `code`, `name`, `category`, `calibrationDue`, `status`, `createdAt` | `status`, `category`, `assignedTechnicianId`, `location` | code asc | yes |
+| workshopTools | `/workshop-tools` | `code`, `name`, `serialNumber`, `location` | `code`, `name`, `category`, `calibrationDue`, `maintenanceDue`, `expectedReturnOn`, `status`, `createdAt` | `status`, `category`, `assignedTechnicianId`, `location` | code asc | yes |
 | workshopToolCheckouts | `/workshop-tool-checkouts` | `toolCode`, `technicianName` | `recordedAt`, `createdAt` | `toolId`, `action`, `technicianId` | recordedAt desc | read-only |
+| workshopToolRequests | `/workshop-tool-requests` | `toolCode`, `toolName`, `technicianName` | `createdAt`, `expectedReturnOn`, `status`, `decidedAt` | `toolId`, `technicianId`, `status` | createdAt desc | read-only |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

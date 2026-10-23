@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 102 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 103 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -72,9 +72,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:e | generated | — | 1 |
 | GET | `/api/v1/call-logs/export` | callcenter:x | generated | — | 2 |
 | GET | `/api/v1/crm/automation/rules` | crm:v | explicit | — | 1 |
-| POST | `/api/v1/crm/automation/rules` | crm:c | explicit | — | 1 |
+| POST | `/api/v1/crm/automation/rules` | crm:c | explicit | — | 2 |
 | PATCH | `/api/v1/crm/automation/rules/:id` | crm:e | explicit | — | 1 |
-| POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | explicit | — | 1 |
+| POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | explicit | — | 2 |
 | GET | `/api/v1/crm/automation/runs` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 4 |
 | POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 6 |
@@ -119,7 +119,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/referrals/:id/reward` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals/codes` | crm:c | explicit | — | 1 |
 | GET | `/api/v1/crm/reports/customer-value` | crm:v | explicit | — | 1 |
-| GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 1 |
+| GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 2 |
+| GET | `/api/v1/crm/reports/first-visit-conversion` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments` | crm:v | generated | — | 2 |
 | GET | `/api/v1/crm/segments/:id` | crm:v | generated | — | 2 |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | explicit | — | 1 |
@@ -223,7 +224,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **2 of 102 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 103 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

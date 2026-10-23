@@ -8,7 +8,7 @@
 
 # INTEGRATIONS ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 5 tables
 
 ### INTEGRATIONS
 
@@ -73,6 +73,12 @@ erDiagram
     varchar status
     text detail
     text detail_ar
+    varchar provider_key
+    text credentials_sealed
+    varchar credentials_digest
+    timestamptz credentials_updated_at
+    jsonb credential_keys
+    boolean health_ok
   }
   obd_devices ||--o{ obd_dtc_readings : "device_id"
 ```
@@ -80,7 +86,7 @@ erDiagram
 
 | Table | Purpose |
 | --- | --- |
-| `integrations` | — |
+| `integrations` | An integration this organization could be, or is, connected to (V5-03, drizzle/0106). One row per provider per tenant, and one status model for all of them: `no |
 | `obd_devices` | — |
 | `obd_dtc_readings` | Per-device DTC readings (F-029). The device↔dtc link a re-scan or a clear-codes command records: which trouble codes a specific OBD device read, when, and wheth |
 | `dtc_codes` | — |

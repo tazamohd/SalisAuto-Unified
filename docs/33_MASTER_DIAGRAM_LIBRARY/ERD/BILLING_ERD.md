@@ -8,7 +8,7 @@
 
 # BILLING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 4 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 4 tables
 
 ### BILLING
 
@@ -27,8 +27,8 @@ erDiagram
     bigint subtotal_halalas
     bigint tax_halalas
     bigint discount_halalas
+    varchar discount_code_id FK
     bigint total_halalas
-    bigint paid_halalas
   }
   invoice_lines {
     varchar id PK
@@ -40,6 +40,7 @@ erDiagram
     bigint unit_price_halalas
     varchar part_sku
     integer sort
+    varchar canned_job_id FK
   }
   payments {
     varchar id PK

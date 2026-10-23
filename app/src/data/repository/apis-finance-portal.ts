@@ -253,6 +253,74 @@ export function createBudgetsApi(baseUrl: string): BudgetsApi {
 
 export const budgetsApi: BudgetsApi | null = API_URL ? createBudgetsApi(API_URL) : null
 
+/* ----------------------------------------------------------- sales targets */
+
+export interface SalesTargetRow {
+  id: string
+  code: string
+  periodStart: string
+  periodEnd: string
+  targetHalalas: number
+  /** Invoiced sales over the target's own period, derived server-side. */
+  achievementHalalas: number
+  varianceHalalas: number
+  notes: string | null
+  version: number
+  createdAt: string | null
+}
+
+/** `GET /sales-targets`. */
+export interface SalesTargetList {
+  achievementScope: 'organization' | 'branch'
+  saleStatusesExcluded: string[]
+  rows: SalesTargetRow[]
+  totals: {
+    count: number
+    targetHalalas: number
+    achievementHalalas: number
+  }
+}
+
+export interface SalesTargetCreateInput {
+  periodStart: string
+  periodEnd: string
+  targetHalalas: number
+  notes?: string
+}
+
+export interface SalesTargetsApi {
+  list(): Promise<SalesTargetList>
+  create(input: SalesTargetCreateInput): Promise<SalesTargetRow>
+  update(
+    id: string,
+    patch: { targetHalalas?: number; periodStart?: string; periodEnd?: string; notes?: string | null; version: number },
+  ): Promise<SalesTargetRow>
+  remove(id: string): Promise<void>
+}
+
+export function createSalesTargetsApi(baseUrl: string): SalesTargetsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<SalesTargetList>(`${root}/sales-targets`)
+    },
+    async create(input) {
+      return request<SalesTargetRow>(`${root}/sales-targets`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async update(id, patch) {
+      return request<SalesTargetRow>(`${root}/sales-targets/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      })
+    },
+    async remove(id) {
+      await request<void>(`${root}/sales-targets/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    },
+  }
+}
+
+export const salesTargetsApi: SalesTargetsApi | null = API_URL ? createSalesTargetsApi(API_URL) : null
+
 /* ---------------------------------------------------------- BI aggregates */
 
 export interface BiMonth {

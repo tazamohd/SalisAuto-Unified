@@ -594,3 +594,63 @@ describe('entitlementsFor feeds the effective matrix to GET /auth/me', () => {
     expect(modules.customers).toBeUndefined()
   })
 })
+
+describe('the self scope reads the matrix but never writes it (GAP-004, migration 0127)', () => {
+  /* 0084 denied `self` outright, so a customer principal's loader read zero
+   * rows and a cell written for a portal role fell back to static PERMS.
+   * 0120 gives `r_self` the read-permitted / write-denied shape 0085 gave
+   * `r_external`. */
+  const selfPrincipal = (): Principal =>
+    principal({ role: 'customer', scope: 'self', branchId: null, customerId: '01JCUSTOMER0000000000000A' })
+
+  it('lets a self-scoped principal read its own organization’s cells', async () => {
+    await insertCell(SEED.orgId, 'services', 'customer', 'v')
+    const rows = await withTenant(harness.handle.db, selfPrincipal(), (tx) =>
+      tx.select().from(rbacMatrix).where(eq(rbacMatrix.orgId, SEED.orgId)),
+    )
+    expect(rows.map((r) => `${r.module}:${r.role}:${r.actions}`)).toEqual(['services:customer:v'])
+  })
+
+  it('still keeps another organization’s cells out of a self-scoped read', async () => {
+    await insertCell(SEED.otherOrgId, 'services', 'customer', 'vcedax')
+    const rows = await withTenant(harness.handle.db, selfPrincipal(), (tx) =>
+      tx.select().from(rbacMatrix).where(eq(rbacMatrix.orgId, SEED.otherOrgId)),
+    )
+    expect(rows).toHaveLength(0)
+  })
+
+  it('refuses a self-scoped insert', async () => {
+    await expect(
+      withTenant(harness.handle.db, selfPrincipal(), (tx) =>
+        tx.insert(rbacMatrix).values({
+          id: '01JRBACSELFINSERT000000000',
+          orgId: SEED.orgId,
+          branchId: null,
+          module: 'services',
+          role: 'customer',
+          actions: 'vcedax',
+          updatedBy: '01JTESTUSER00000000000000',
+        }),
+      ),
+    ).rejects.toThrow()
+  })
+
+  it('refuses a self-scoped update and leaves the cell as it was', async () => {
+    await insertCell(SEED.orgId, 'services', 'customer', 'v')
+    /* Refusing by error or by zero rows is equally a refusal; the assertion
+     * that matters is the stored value below. */
+    await withTenant(harness.handle.db, selfPrincipal(), (tx) =>
+      tx.update(rbacMatrix).set({ actions: 'vcedax' }).where(eq(rbacMatrix.orgId, SEED.orgId)),
+    ).catch(() => undefined)
+    const [cell] = await withTenant(harness.handle.db, systemPrincipal(SEED.orgId, '01JTESTUSER00000000000000'), (tx) =>
+      tx.select().from(rbacMatrix).where(eq(rbacMatrix.orgId, SEED.orgId)),
+    )
+    expect(cell?.actions).toBe('v')
+  })
+
+  it('applies a cell written for the customer role when the customer principal loads the matrix', async () => {
+    await insertCell(SEED.orgId, 'services', 'customer', 'vc')
+    const effective = await loadPermissionMatrix(harness.handle.db, selfPrincipal())
+    expect(effective.services?.customer).toBe('vc')
+  })
+})

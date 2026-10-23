@@ -15,6 +15,11 @@ describe('DEF-013 Arabic labels', () => {
     ['Decline', 'رفض'],
     ['Job Title', 'المسمى الوظيفي'],
     ['Auto Financing', 'تمويل السيارات'],
+    // Audit sweep: polysemous words rendered with the wrong sense.
+    ['Return', 'إرجاع'],
+    ['Est. Return', 'موعد العودة المتوقع'],
+    ['Check In', 'إيداع'],
+    ['Check Out', 'إخراج'],
   ])('%s is %s', (key, arabic) => {
     expect(served[key]).toBe(arabic)
   })

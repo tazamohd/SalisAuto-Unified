@@ -7,6 +7,8 @@
 
 > Correction history: on 2026-10-04 the site still published "28 permission modules" in three places (`About.tsx`, `PlatformArchitecture.tsx`, `ProofBand.tsx`) while `project-control/PERMISSION_REGISTRY.json` listed 34. The figure drifted as modules were added and no register existed to catch it. This file exists so the next drift is caught by a check, not by a reader.
 
+A second drift was found on 2026-10-23, in the opposite direction: **this register's own §2 row was the stale one.** It still said 34 while `project-control/PERMISSION_REGISTRY.json` said 37, and the site had followed the register faithfully — so the site was right and the register was wrong, which no review of the site alone could reveal. A register that only states what is true does not catch a register that has itself gone stale, so the published figure is now **derived from the registry at build time** and checked by `app/scripts/check-verified-claims.mjs`, which fails on any drift instead of recording it.
+
 ---
 
 ## 1. Claims to remove immediately
@@ -39,7 +41,7 @@ These describe what the software *is*, not what a market thinks of it. They are 
 |---|---|---|
 | 13 functional domains | "Thirteen functional domains on one tenancy" | `project-control/MASTER_REGISTRY.json` domain list minus the `featuremap` roadmap bucket (14 listed − 1 roadmap = 13) |
 | 14 operational roles | "Fourteen roles, each with an approval ceiling in riyals" | `project-control/PERMISSION_REGISTRY.json` `roles` (15 listed; `test` is the all-access demo account, not an operational role) + `roleMeta` ceilings |
-| 34 permission modules | "Thirty-four permission modules, six actions each" | `project-control/PERMISSION_REGISTRY.json` `modules` (34) × `actions` (v/c/e/d/a/x) |
+| 38 permission modules | "Thirty-eight permission modules, six actions each" | `project-control/PERMISSION_REGISTRY.json` `modules` (38, and `totals.modules`) × `actions` (v/c/e/d/a/x) |
 | Six-stage lifecycle | "Check-in → inspection → estimate → repair → quality check → delivery" | Workshop domain implementation + state machine |
 | Two enforced gates | "The customer signs the estimate before work starts; the technician who did the repair cannot pass its quality check" | `BUSINESS_RULES.json` `BR-APPROVALS-checkSelfApproval`, `BR-APPROVALS-checkQcIndependence` |
 | Six separated duty pairs | "Six pairs of duties that one person may never hold at both ends" | `BUSINESS_RULES.json` `BR-APPROVALS-SOD_PAIRS` + `PERMISSION_REGISTRY.json` `segregationOfDuties` (6) |
@@ -118,3 +120,5 @@ Any screen, chart, map, invoice or counter on the public site that shows figures
 | Customer reference permissions | Owner | Open — no named references until signed |
 | ZATCA production onboarding status | Owner | Open — determines §5 wording |
 | MVP-18 public-claims sweep (FAQ, ZATCA wording, Privacy/Security internal-filename references, Arabic overrides, 28 → 34 drift in `ComparePlans`, `ReleaseTimeline`, `PlatformArchitecture`, `Security`, `/2030` landing, `site/`) | Engineering | Done 2026-10-19 |
+| 34 → 37 permission-module correction — this register's §2 row was itself stale, so the published site was faithful and the register was wrong | Engineering | Done 2026-10-23 — §2 corrected to 37; the published count is now derived from `project-control/PERMISSION_REGISTRY.json` and gated by `app/scripts/check-verified-claims.mjs` (zero-gate, wired into `npm run certify` and the CI `build` job) |
+| The **static** marketing site (`sites/salisauto/`, deployed to Vercel and Netlify) and the training courses it publishes — the site carried 34 and the courses 32 | Engineering | Done 2026-10-23 — the site now publishes 37 and has its own gate in `sites/salisauto/check.mjs`, which reads the same registry and fails on a stale count in either language; the three courses and the assessment bank now carry registry-derived counts (owner 37 of 37, superadmin 36 of 37 — `performance` is the one it cannot reach, manager 35 of 37) |

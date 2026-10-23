@@ -128,6 +128,7 @@ const EXPECTED_TEXT = {
   '/customer-app/profile': 'Logout',
   '/forgot-password': 'Reset Password',
   '/reset-password': 'Create New Password',
+  '/force-password-change': 'Choose a New Password',
   '/otpverification': 'OTP Verification',
   '/two-factor-verification': 'Two-Factor Verification',
   '/create-pin': 'Create PIN',
@@ -1518,6 +1519,8 @@ const EXPECTED_TEXT = {
   '/driver-detail': "DriverDetail",
   '/fuel-log': "Fuel Log",
   '/vehicle-cost-report': "Vehicle Cost Report",
+  '/privacy-requests': "Privacy Requests",
+  '/client-portal-privacy-requests': "Client Portal Privacy Requests",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

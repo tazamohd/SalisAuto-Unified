@@ -9,7 +9,7 @@
 
 # Release and certification
 
-**Status:** GENERATED · **Sources as of:** 2026-10-19
+**Status:** GENERATED · **Sources as of:** 2026-10-23
 
 Release plan, readiness, known limitations, certification against evidence.
 
@@ -53,16 +53,6 @@ The documents here are views; these are the sources. When a number disagrees, th
 | --- | --- | --- |
 | [`docs/management/pre-launch-plan.md`](../management/pre-launch-plan.md) | SALIS AUTO -- Pre-Launch Plan | `MOVE` |
 | [`docs/MASTER_RELEASE_PLAN.md`](../MASTER_RELEASE_PLAN.md) | SALIS AUTO — Release Plan | `MOVE` |
-| [`docs/salis/AUTHZ_MATRIX.md`](../salis/AUTHZ_MATRIX.md) | Authorization matrix over routes — recorded result (P7 readiness, V5-25) | `KEEP` |
-| [`docs/salis/BACKUP_RESTORE_DRILL.json`](../salis/BACKUP_RESTORE_DRILL.json) | BACKUP_RESTORE_DRILL.json | `KEEP` |
-| [`docs/salis/DEPLOYMENT_PROCEDURE.md`](../salis/DEPLOYMENT_PROCEDURE.md) | Deployment procedure — recorded result (P7 readiness, V5-25) | `KEEP` |
-| [`docs/salis/LOAD_TEST.json`](../salis/LOAD_TEST.json) | LOAD_TEST.json | `KEEP` |
-| [`docs/salis/MIGRATION_CHECKS.md`](../salis/MIGRATION_CHECKS.md) | Migration checks — recorded result (P7 readiness, V5-25) | `KEEP` |
-| [`docs/salis/MONITORING_ALERTS.md`](../salis/MONITORING_ALERTS.md) | Monitoring and alert list — recorded result (P7 readiness, V5-25) | `KEEP` |
-| [`docs/salis/PERFORMANCE.md`](../salis/PERFORMANCE.md) | Performance run — recorded result (P7 readiness, V5-25) | `KEEP` |
-| [`docs/salis/README.md`](../salis/README.md) | Readiness checks (V5-25, items P7-02..P7-10) | `KEEP` |
-| [`docs/salis/RELEASE_APPROVAL_CHECKLIST.md`](../salis/RELEASE_APPROVAL_CHECKLIST.md) | Release approval checklist (P7 readiness, V5-25) | `KEEP` |
-| [`docs/salis/RLS_COVERAGE.json`](../salis/RLS_COVERAGE.json) | RLS_COVERAGE.json | `KEEP` |
 
 Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
 

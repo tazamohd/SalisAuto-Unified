@@ -14,6 +14,8 @@ import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { checkTemplatePlaceholders, type TemplateKind } from '@salis/contract'
+/* ── V5-09: the runner's own parser decides whether a definition runs ── */
+import { parseWorkflowSteps } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
@@ -1477,6 +1479,142 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   /* ── end NS7 ── */
+
+  /* ── Repair authorization workspace ── Read-only through the generic
+   *  router; every write is a named action on `routes/repair-cases.ts` (the
+   *  stage machine, identity/consent, estimate revisions, the decision, and a
+   *  close that reads the linked invoices' ZATCA state). Gated on `insurance`
+   *  like the rest of the case layer (F-034). */
+  define({
+    key: 'repairCases',
+    path: 'repair-cases',
+    table: s.repairCases,
+    module: 'insurance',
+    entity: 'repair_case',
+    search: ['caseNumber', 'claimRef', 'policyNo', 'najmRef', 'holderName', 'vehiclePlate', 'vehicleVin', 'insurerName'],
+    sortable: ['caseNumber', 'stage', 'lossDate', 'submittedAt', 'createdAt'],
+    filterable: ['stage', 'outcome', 'insurerProviderId', 'claimId', 'customerId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'caseNumber',
+    present: (row) => ({
+      ...meta(row),
+      caseNumber: row.caseNumber,
+      stage: row.stage,
+      outcome: row.outcome,
+      insurerName: row.insurerName,
+      insurerNameAr: row.insurerNameAr,
+      insurerProviderId: row.insurerProviderId,
+      policyNo: row.policyNo,
+      claimRef: row.claimRef,
+      najmRef: row.najmRef,
+      lossDate: row.lossDate,
+      vehicleMake: row.vehicleMake,
+      vehicleYear: count(row.vehicleYear),
+      vehiclePlate: row.vehiclePlate,
+      vehicleVin: row.vehicleVin,
+      policyVin: row.policyVin,
+      policyPlate: row.policyPlate,
+      holderName: row.holderName,
+      holderIdLast4: row.holderIdLast4,
+      holderPhone: row.holderPhone,
+      deductibleHalalas: count(row.deductibleHalalas),
+      estimateRev: count(row.estimateRev),
+      amendmentNote: row.amendmentNote,
+      holderVerifiedAt: row.holderVerifiedAt ? new Date(row.holderVerifiedAt).toISOString() : null,
+      otpVerifiedAt: row.otpVerifiedAt ? new Date(row.otpVerifiedAt).toISOString() : null,
+      consentShareAt: row.consentShareAt ? new Date(row.consentShareAt).toISOString() : null,
+      consentShareBy: row.consentShareBy,
+      consentUseAt: row.consentUseAt ? new Date(row.consentUseAt).toISOString() : null,
+      consentUseBy: row.consentUseBy,
+      submittedAt: row.submittedAt ? new Date(row.submittedAt).toISOString() : null,
+      submittedBy: row.submittedBy,
+      approvedHalalas: row.approvedHalalas == null ? null : count(row.approvedHalalas),
+      authorizationNo: row.authorizationNo,
+      decidedBy: row.decidedBy,
+      repairStartedAt: row.repairStartedAt ? new Date(row.repairStartedAt).toISOString() : null,
+      partsInvoiceRef: row.partsInvoiceRef,
+      signoffAt: row.signoffAt ? new Date(row.signoffAt).toISOString() : null,
+      signoffBy: row.signoffBy,
+      insurerInvoiceId: row.insurerInvoiceId,
+      customerInvoiceId: row.customerInvoiceId,
+      insurerPaidAt: row.insurerPaidAt ? new Date(row.insurerPaidAt).toISOString() : null,
+      deductiblePaidAt: row.deductiblePaidAt ? new Date(row.deductiblePaidAt).toISOString() : null,
+      closedAt: row.closedAt ? new Date(row.closedAt).toISOString() : null,
+      claimId: row.claimId,
+      policyId: row.policyId,
+      incidentId: row.incidentId,
+      customerId: row.customerId,
+    }),
+  }),
+
+  define({
+    key: 'repairCaseLines',
+    path: 'repair-case-lines',
+    table: s.repairCaseLines,
+    module: 'insurance',
+    entity: 'repair_case_line',
+    search: ['description'],
+    sortable: ['lineNo', 'createdAt'],
+    filterable: ['caseId', 'kind'],
+    defaultSort: { column: 'lineNo', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      caseId: row.caseId,
+      lineNo: count(row.lineNo),
+      description: row.description,
+      kind: row.kind,
+      quantity: Number(row.qty),
+      unitHalalas: count(row.unitHalalas),
+      amountHalalas: count(row.amountHalalas),
+    }),
+  }),
+
+  define({
+    key: 'repairCasePhotos',
+    path: 'repair-case-photos',
+    table: s.repairCasePhotos,
+    module: 'insurance',
+    entity: 'repair_case_photo',
+    search: ['caption'],
+    sortable: ['createdAt'],
+    filterable: ['caseId', 'phase'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    /** `storageKey` is deliberately not presented: bytes are served only
+     *  through `GET /repair-case-photos/:id/file`, gated like the row. */
+    present: (row) => ({
+      ...meta(row),
+      caseId: row.caseId,
+      phase: row.phase,
+      caption: row.caption,
+      mimeType: row.mimeType,
+      sizeBytes: count(row.sizeBytes),
+      uploadedBy: row.uploadedBy,
+    }),
+  }),
+
+  define({
+    key: 'repairCaseDecisions',
+    path: 'repair-case-decisions',
+    table: s.repairCaseDecisions,
+    module: 'insurance',
+    entity: 'repair_case_decision',
+    search: ['note', 'authorizationNo'],
+    sortable: ['createdAt'],
+    filterable: ['caseId', 'decisionType'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      caseId: row.caseId,
+      decisionType: row.decisionType,
+      amountHalalas: row.amountHalalas == null ? null : count(row.amountHalalas),
+      authorizationNo: row.authorizationNo,
+      note: row.note,
+      decidedBy: row.decidedBy,
+      rev: count(row.rev),
+    }),
+  }),
+
+  /* ── end repair authorization workspace ── */
 
   define({
     /** Auto-loan contracts (vertical A). Read-only through the generic router;
@@ -3219,7 +3357,19 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* Workflow Builder — seen on `/workflow-builder` (BLK-013). */
+  /* Workflow Builder — seen on `/workflow-builder` (BLK-013).
+   *
+   * Read-only until V5-09, which gave one shape of definition a runner
+   * (`workflow/runner.ts`). A runner with no way to author what it runs would
+   * be unusable outside a seeded fixture, so the collection now takes writes:
+   * `aiadmin` as before, which is the owner alone — a chain decides who must
+   * approve spending, so authoring one is platform-administration authority,
+   * not procurement's.
+   *
+   * Not deletable. A definition a run has walked is referenced by that run
+   * (0124's foreign key), and the lifecycle's own `archived` is how a chain is
+   * retired — a soft delete would hide it from the builder while runs still
+   * point at it. */
   define({
     key: 'workflowBuilder',
     path: 'workflow-builder',
@@ -3228,17 +3378,36 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'workflow_builder',
     search: ['title'],
     sortable: ['createdAt', 'status'],
-    filterable: ['status'],
+    filterable: ['status', 'appliesTo'],
     defaultSort: { column: 'createdAt', dir: 'desc' },
-    present: (row) => ({
-      ...meta(row),
-      id: row.id,
-      title: row.title,
-      nameAr: row.nameAr ?? '',
-      description: row.description ?? '',
-      status: row.status,
-      runCount: count(row.runCount),
-    }),
+    writable: true,
+    deletable: false,
+    present: (row) => {
+      /* Whether the runner can actually walk this definition, answered by the
+       * runner's own parser rather than asserted beside it. A builder screen
+       * can then say so, instead of listing a chain that silently never runs
+       * (the state every row predating 0124 is in). */
+      const chain = parseWorkflowSteps(row.steps)
+      return {
+        ...meta(row),
+        id: row.id,
+        title: row.title,
+        nameAr: row.nameAr ?? '',
+        description: row.description ?? '',
+        status: row.status,
+        appliesTo: row.appliesTo ?? '',
+        steps: row.steps ?? [],
+        stepCount: chain.ok ? chain.steps.length : 0,
+        runnable: chain.ok && row.appliesTo != null,
+        /* Empty when the definition is runnable; otherwise why it is not. */
+        notRunnableReason: chain.ok
+          ? row.appliesTo == null
+            ? 'This workflow does not say what it applies to.'
+            : ''
+          : chain.reason,
+        runCount: count(row.runCount),
+      }
+    },
   }),
 
   // ── BLK-013 wave 2 · pack AC ──

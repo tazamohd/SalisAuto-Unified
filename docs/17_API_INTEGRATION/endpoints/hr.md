@@ -10,10 +10,14 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-10-08 · 77 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 81 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/commissions/rules` | hr:v | token | — | — | — | `server/src/routes/commissions.ts` |
+| POST | `/api/v1/commissions/rules` | hr:c | token | — | — | — | `server/src/routes/commissions.ts` |
+| PATCH | `/api/v1/commissions/rules/:id` | hr:e | token | — | — | — | `server/src/routes/commissions.ts` |
+| GET | `/api/v1/commissions/statement` | hr:v | token | — | — | — | `server/src/routes/commissions.ts` |
 | GET | `/api/v1/employees` | hr:v | token | `employees` | — | 19 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/employees` | hr:c | token | `employees` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/employees/:id` | hr:d | token | `employees` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

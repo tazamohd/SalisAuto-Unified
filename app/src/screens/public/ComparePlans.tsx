@@ -76,7 +76,7 @@ function plans(t: T): readonly Plan[] {
 
 const CARRIED: readonly string[] = [
   'Thirteen functional domains',
-  'Fourteen roles, thirty-four permission modules',
+  'Fourteen roles, thirty-eight permission modules',
   'Separation of duties, enforced server-side',
   'ZATCA Phase 2 e-invoicing',
   'VAT computed server-side',
@@ -125,7 +125,7 @@ function questions(t: T): readonly { question: string; answer: string }[] {
     },
     {
       question: t('Does the permission model change between plans?'),
-      answer: t('No. The fourteen roles and the thirty-four permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.'),
+      answer: t('No. The fourteen roles and the thirty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.'),
     },
     {
       question: t('Can we run more than one branch?'),

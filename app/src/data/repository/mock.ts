@@ -1,3 +1,4 @@
+import type { RepairCaseRow } from './rows-repair-cases'
 import * as T from '../generated/tables'
 import type {
   CalibrationEquipmentRow,
@@ -471,6 +472,7 @@ export const mockRepository: Repository = {
   insurancePolicies: fixture<InsurancePolicyRow>([]),
   insuranceClaims: fixture<InsuranceClaimRow>([]),
   insuranceIncidents: fixture<InsuranceIncidentRow>([]),
+  repairCases: fixture<RepairCaseRow>([]),
   insuranceProviders: fixture<InsuranceProviderRow>([]),
   loanContracts: fixture<LoanContractRow>([]),
   loanRepayments: fixture<LoanRepaymentRow>([]),
