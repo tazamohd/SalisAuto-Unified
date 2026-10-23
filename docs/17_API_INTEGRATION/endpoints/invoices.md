@@ -10,7 +10,7 @@
 
 # API — invoices
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 33 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 37 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,10 @@
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | 6 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/export` | invoices:x | token | `invoices` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices/summary` | invoices:v | token | — | — | 16 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/sales-targets` | invoices:v | token | — | — | 1 | `server/src/routes/sales-targets.ts` |
+| POST | `/api/v1/sales-targets` | invoices:c | token | — | — | 1 | `server/src/routes/sales-targets.ts` |
+| DELETE | `/api/v1/sales-targets/:id` | invoices:d | token | — | — | 1 | `server/src/routes/sales-targets.ts` |
+| PATCH | `/api/v1/sales-targets/:id` | invoices:e | token | — | — | 1 | `server/src/routes/sales-targets.ts` |
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | token | — | — | 1 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
 | GET | `/api/v1/zatca/submissions` | invoices:v | token | — | — | 1 | `server/src/routes/zatca.ts` |

@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**262 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 229 tenant-scoped tables, **3 lack a policy**: `organization_activities`, `organization_licences`, `organization_representatives`
+**263 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 230 tenant-scoped tables, **3 lack a policy**: `organization_activities`, `organization_licences`, `organization_representatives`
 
 ## Request context
 
@@ -813,6 +813,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `repair_case_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `repair_case_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `repair_case_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `sales_targets` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `sales_targets` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `sales_targets` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_external` | `sales_targets` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
 | `p_tenant` | `workflow_runs` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `r_branch` | `workflow_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `workflow_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
@@ -1095,8 +1099,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `repair_case_lines_bump_version` | `repair_case_lines` | `bump_version` | `server/drizzle/0120_repair_authorization.sql` |
 | `repair_case_photos_bump_version` | `repair_case_photos` | `bump_version` | `server/drizzle/0120_repair_authorization.sql` |
 | `repair_case_decisions_bump_version` | `repair_case_decisions` | `bump_version` | `server/drizzle/0120_repair_authorization.sql` |
-| `workflow_runs_bump_version` | `workflow_runs` | `bump_version` | `server/drizzle/0121_workflow_runs.sql` |
-| `workflow_run_steps_bump_version` | `workflow_run_steps` | `bump_version` | `server/drizzle/0121_workflow_runs.sql` |
+| `sales_targets_bump_version` | `sales_targets` | `bump_version` | `server/drizzle/0122_sales_targets.sql` |
+| `workflow_runs_bump_version` | `workflow_runs` | `bump_version` | `server/drizzle/0124_workflow_runs.sql` |
+| `workflow_run_steps_bump_version` | `workflow_run_steps` | `bump_version` | `server/drizzle/0124_workflow_runs.sql` |
 
 ## Sequence: a request that reads tenant data
 

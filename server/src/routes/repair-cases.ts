@@ -27,6 +27,7 @@
  *   - POST /repair-cases/:id/complete                   completion → settlement
  *   - POST /repair-cases/:id/link-invoices              name the live e-invoices
  *   - POST /repair-cases/:id/payments                   record a payment fact
+ *   - POST /repair-cases/:id/void                       intake/verify → closed (void)
  *   - POST /repair-cases/:id/close                      settlement → closed, or 409
  *   - GET  /repair-cases/:id/workspace                  the whole screen in one read
  *
@@ -61,7 +62,7 @@
  *  accident report (docs/gov-access/najm-accident-reports.md); no insurer,
  *  Najm or ZATCA endpoint is called from this file.
  */
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {
@@ -78,6 +79,7 @@ import {
   repairCaseReferencesBody,
   repairCaseSupplementBody,
   repairCaseVerifyHolderBody,
+  repairCaseVoidBody,
   repairCasePhotoPhase,
 } from '@salis/contract'
 import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
@@ -788,7 +790,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     const stream = await deps.mediaStore.read(String(row.storageKey), principal.orgId)
     reply.header('content-type', String(row.mimeType))
     reply.header('content-disposition', 'inline')
-    reply.header('cache-control', 'private, max-age=3600')
+    /* `no-store`, like the document files: claim evidence from a customer's
+     * car must not survive sign-out in a shared browser's cache. */
+    reply.header('cache-control', 'private, no-store')
     return reply.send(stream)
   })
 
@@ -996,6 +1000,51 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         entityId: row.id,
         before: { stage: 'review' },
         after: { stage: 'closed', outcome: 'rejected', reason: note },
+        ...metaOf(request),
+      })
+      return presentRow(def('repairCases'), principal, next as Record<string, unknown>)
+    })
+  })
+
+  /* ----------------------------------------------- void: intake/verify → closed */
+  /** The way out of a file whose identity snapshot was typed wrong at intake
+   *  (one VIN character, the wrong phone): nothing attested yet depends on the
+   *  snapshot at these two stages, so the file closes with the `void` outcome
+   *  and frees its claim reference (`repair_cases_org_claim_ref_open_idx`
+   *  covers only open files) for a corrected intake. Audited with the reason;
+   *  from evidence onwards the file carries photos, lines or an insurer
+   *  decision and must run its machine instead. */
+  app.post('/repair-cases/:id/void', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'e')
+    const parsed = repairCaseVoidBody.safeParse(request.body)
+    if (!parsed.success) {
+      throw badRequest('Voiding needs a reason of at least ten characters.', 'note')
+    }
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) => {
+      const row = await loadCase(tx, id)
+      requireStage(row, 'intake', 'verify')
+      assertTransition('repairCase', row.stage, 'closed')
+      const from = row.stage
+      const [next] = await tx
+        .update(repairCases)
+        .set({
+          stage: 'closed',
+          outcome: 'void',
+          closedAt: sql`now()`,
+          updatedBy: principal.userId,
+        })
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, from)))
+        .returning()
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'cancel',
+        entity: 'repair_case',
+        entityId: row.id,
+        before: { stage: from },
+        after: { stage: 'closed', outcome: 'void', reason: parsed.data.note },
         ...metaOf(request),
       })
       return presentRow(def('repairCases'), principal, next as Record<string, unknown>)
@@ -1317,6 +1366,22 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         .from(invoices)
         .where(and(inArray(invoices.id, wanted), isNull(invoices.deletedAt)))
       if (found.length !== wanted.length) throw notFound('Invoice')
+      /* A settlement document settles one case. Without this, one cleared
+       * insurer invoice could satisfy `insurer_invoice_not_cleared` on every
+       * open case at once; the partial unique indexes in the migration are
+       * the backstop under concurrency. */
+      const [reused] = await tx
+        .select({ caseNumber: repairCases.caseNumber })
+        .from(repairCases)
+        .where(
+          and(
+            sql`${repairCases.id} <> ${row.id}`,
+            isNull(repairCases.deletedAt),
+            or(inArray(repairCases.insurerInvoiceId, wanted), inArray(repairCases.customerInvoiceId, wanted)),
+          ),
+        )
+        .limit(1)
+      if (reused) throw conflict(`That invoice already settles case ${reused.caseNumber}.`)
       /* One document cannot fill both settlement roles, and a document that
        * already carries a ZATCA profile must carry the right one: the
        * insurer's is a standard (clearance) invoice, the customer's a

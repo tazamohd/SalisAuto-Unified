@@ -2019,14 +2019,14 @@
       "id": "SM-REPAIR-CASE-REPAIR_CASE_STAGE_TRANSITIONS",
       "entity": "repair-case",
       "name": "REPAIR_CASE_STAGE_TRANSITIONS",
-      "statement": "The stage machine (enforced server-side on every transition route). - review → evidence is the insurer's amendment, bumping the revision; - repair → evidence is a supplement for hidden damage, likewise; - review → closed is the insurer rejecting the claim outright (`outcome: 'rejected'`); every other path to closed runs through settlement and its blockers.",
+      "statement": "The stage machine (enforced server-side on every transition route). - review → evidence is the insurer's amendment, bumping the revision; - repair → evidence is a supplement for hidden damage, likewise; - review → closed is the insurer rejecting the claim outright (`outcome: 'rejected'`); - intake → closed and verify → closed are the audited void (`outcome: 'void'`): the identity snapshot was typed wrong at intake and nothing attested yet depends on it, so the file closes and frees its claim reference for a corrected intake. Every other path to closed runs through settlement and its blockers.",
       "states": [
         "intake",
         "verify",
+        "closed",
         "evidence",
         "review",
         "repair",
-        "closed",
         "completion",
         "settlement"
       ],
@@ -2036,8 +2036,16 @@
           "to": "verify"
         },
         {
+          "from": "intake",
+          "to": "closed"
+        },
+        {
           "from": "verify",
           "to": "evidence"
+        },
+        {
+          "from": "verify",
+          "to": "closed"
         },
         {
           "from": "evidence",

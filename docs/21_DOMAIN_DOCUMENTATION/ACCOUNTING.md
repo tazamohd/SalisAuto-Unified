@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 168 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 169 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -212,6 +212,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/void` | insurance:e | explicit | — | 1 |
 | GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/repair-cases/export` | insurance:x | generated | — | **0** |
 | GET | `/api/v1/saved-reports` | accounting:v | generated | — | 3 |
@@ -279,12 +280,14 @@ stateDiagram-v2
 
 ### `REPAIR_CASE_STAGE_TRANSITIONS` (repair-case)
 
-**Declared transition table** — 8 states, 11 legal transitions, enforced for every caller.
+**Declared transition table** — 8 states, 13 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
   intake --> verify
+  intake --> closed
   verify --> evidence
+  verify --> closed
   evidence --> review
   review --> repair
   review --> evidence
@@ -373,7 +376,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **28 of 168 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **28 of 169 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

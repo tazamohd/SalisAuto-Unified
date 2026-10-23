@@ -23,7 +23,7 @@ export type RepairCaseStage =
 export interface RepairCaseRow extends EntityMeta {
   caseNumber: string
   stage: RepairCaseStage
-  outcome: 'completed' | 'rejected' | null
+  outcome: 'completed' | 'rejected' | 'void' | null
   insurerName: string
   insurerNameAr: string | null
   insurerProviderId: string | null

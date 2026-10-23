@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 10 screens, 54 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 10 screens, 58 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -116,6 +116,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/receipts/:id/email` | payments:c | explicit | — | 1 |
 | GET | `/api/v1/receipts/:id/history` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/receipts/export` | payments:x | generated | — | 2 |
+| GET | `/api/v1/sales-targets` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/sales-targets` | invoices:c | explicit | — | 1 |
+| DELETE | `/api/v1/sales-targets/:id` | invoices:d | explicit | — | 1 |
+| PATCH | `/api/v1/sales-targets/:id` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 1 |
@@ -187,7 +191,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 10 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **1 of 54 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 of 58 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

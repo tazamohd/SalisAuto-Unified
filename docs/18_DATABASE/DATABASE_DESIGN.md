@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-23
 
-PostgreSQL, accessed through Drizzle ORM. 240 tables, 4382 columns, 122 migrations.
+PostgreSQL, accessed through Drizzle ORM. 241 tables, 4397 columns, 125 migrations.
 
 ## Migrations
 
@@ -137,25 +137,28 @@ PostgreSQL, accessed through Drizzle ORM. 240 tables, 4382 columns, 122 migratio
 | `server/drizzle/0118_expected_duration_kpis.sql` | — |
 | `server/drizzle/0119_document_expiry_discovery.sql` | — |
 | `server/drizzle/0120_repair_authorization.sql` | — |
-| `server/drizzle/0121_workflow_runs.sql` | — |
+| `server/drizzle/0121_job_card_booked_start.sql` | — |
+| `server/drizzle/0122_sales_targets.sql` | — |
+| `server/drizzle/0123_repair_case_invoice_uniqueness.sql` | — |
+| `server/drizzle/0124_workflow_runs.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 262 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 262 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 263 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 263 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 28 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 262 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 263 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 225 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 69 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 226 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 70 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **257 of 667** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 410 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **258 of 669** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 411 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -290,6 +293,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `journal_lines` | `journal_lines_account_idx` | no | orgId, accountId |
 | `budgets` | `budgets_org_code_idx` | yes | orgId, code |
 | `budgets` | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
+| `sales_targets` | `sales_targets_org_code_idx` | yes | orgId, code |
+| `sales_targets` | `sales_targets_org_period_idx` | yes | orgId, periodStart, periodEnd |
 | `expenses` | `expenses_org_code_idx` | yes | orgId, code |
 | `bank_statements` | `bank_statements_org_idx` | no | orgId, matched |
 | `saved_reports` | `saved_reports_org_idx` | no | orgId, createdBy |
@@ -501,6 +506,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `repair_cases` | `repair_cases_org_number_idx` | yes | orgId, caseNumber |
 | `repair_cases` | `repair_cases_org_claim_ref_open_idx` | yes | orgId, insurerName, claimRef |
 | `repair_cases` | `repair_cases_org_idx` | no | orgId, branchId, stage |
+| `repair_cases` | `repair_cases_insurer_invoice_idx` | yes | insurerInvoiceId |
+| `repair_cases` | `repair_cases_customer_invoice_idx` | yes | customerInvoiceId |
 | `repair_case_lines` | `repair_case_lines_case_idx` | no | orgId, caseId |
 | `repair_case_photos` | `repair_case_photos_case_idx` | no | orgId, caseId, phase |
 | `repair_case_decisions` | `repair_case_decisions_case_idx` | no | orgId, caseId, createdAt |

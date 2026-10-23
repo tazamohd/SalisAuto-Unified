@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-21",
+  "generatedAt": "2026-10-23",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -27042,7 +27042,9 @@
       "dataBacked": true,
       "dataSource": [
         "invoices",
-        "invoices/summary"
+        "invoices/summary",
+        "sales-targets",
+        "sales-targets/:id"
       ],
       "crud": {
         "create": false,

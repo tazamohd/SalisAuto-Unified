@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1212,
+    "endpoints": 1217,
     "generated": 617,
-    "explicit": 595,
+    "explicit": 600,
     "unauthenticated": 23,
-    "withPermissionGuard": 1102,
+    "withPermissionGuard": 1107,
     "withOtherNamedGuard": 23,
     "idempotent": 15,
-    "withTests": 1115
+    "withTests": 1120
   },
   "collections": [
     {
@@ -7222,6 +7222,7 @@
       "tests": [
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
+        "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
@@ -39023,6 +39024,36 @@
       ]
     },
     {
+      "id": "API-POST-REPAIR-CASES-ID-VOID",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/void",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-REPAIR-CASES-ID-WORKSPACE",
       "method": "GET",
       "path": "/api/v1/repair-cases/:id/workspace",
@@ -40080,6 +40111,126 @@
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-SALES-TARGETS",
+      "method": "GET",
+      "path": "/api/v1/sales-targets",
+      "source": "server/src/routes/sales-targets.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-SALES-TARGETS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-SALES-TARGETS",
+      "method": "POST",
+      "path": "/api/v1/sales-targets",
+      "source": "server/src/routes/sales-targets.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-SALES-TARGETS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-SALES-TARGETS-ID",
+      "method": "DELETE",
+      "path": "/api/v1/sales-targets/:id",
+      "source": "server/src/routes/sales-targets.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "d",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "d"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-SALES-TARGETS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-SALES-TARGETS-ID",
+      "method": "PATCH",
+      "path": "/api/v1/sales-targets/:id",
+      "source": "server/src/routes/sales-targets.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-SALES-TARGETS-TEST-TS"
       ]
     },
     {

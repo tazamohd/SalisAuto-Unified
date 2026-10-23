@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 597,
-    "cases": 6550,
+    "suites": 598,
+    "cases": 6562,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 319,
       "SECURITY": 316,
-      "UNIT_OR_API": 4895,
+      "UNIT_OR_API": 4907,
       "CONTRACT": 384,
       "DATA_FIDELITY": 15
     }
@@ -14092,15 +14092,20 @@
       "describes": [
         "GET /workshop/check-in-policy",
         "checkin → inspection policy gate",
-        "the condition log is a separate switch from the photo"
+        "the condition log is a separate switch from the photo",
+        "checkin → inspection late-arrival approval"
       ],
       "cases": [
         "serves the effective policy with every flag false when unset",
         "refuses a customer",
         "blocks the transition when the garage requires a photo and none is recorded",
-        "blocks until the walkaround is recorded, then accepts it unphotographed"
+        "blocks until the walkaround is recorded, then accepts it unphotographed",
+        "refuses a technician who may not approve, whatever their row scope can see",
+        "lets a principal who may approve job cards complete the same check-in",
+        "leaves a walk-in alone — no booking is no booked time to be late for",
+        "stamps the booked instant when a card is opened from a booking"
       ],
-      "caseCount": 4,
+      "caseCount": 8,
       "touches": [
         {
           "method": "PUT",
@@ -14116,12 +14121,18 @@
           "method": "POST",
           "path": "/api/v1/jobs/${jobId}/transition",
           "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments/${apptId}/job-card",
+          "norm": "appointments/*/job-card"
         }
       ],
       "touchesRoles": [
         "frontdesk",
         "customer",
-        "owner"
+        "owner",
+        "technician"
       ]
     },
     {
@@ -29691,9 +29702,11 @@
         "holds completion until the after-photos, parts invoice and sign-off exist",
         "blocks the close on the four codes, audits the attempt, and closes once settled",
         "keeps another tenant blind to the case",
-        "rejects a claim outright into a closed, rejected file"
+        "rejects a claim outright into a closed, rejected file",
+        "voids a mistyped file at intake or verify, freeing the claim reference",
+        "refuses a settlement invoice another case already uses"
       ],
-      "caseCount": 12,
+      "caseCount": 14,
       "touches": [
         {
           "method": "GET",
@@ -29799,6 +29812,11 @@
           "method": "POST",
           "path": "/api/v1/repair-cases/:id/consent/withdraw",
           "norm": "repair-cases/*/consent/withdraw"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/void",
+          "norm": "repair-cases/*/void"
         }
       ],
       "touchesRoles": [
@@ -30072,6 +30090,54 @@
         "supplier",
         "customer",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SALES-TARGETS-TEST-TS",
+      "file": "server/tests/sales-targets.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "recording a target",
+        "target against achievement",
+        "editing and deleting",
+        "isolation and refusal"
+      ],
+      "cases": [
+        "creates a target with a server-assigned code and a zero achievement before any sale",
+        "refuses a twin period, a backwards period, a non-positive goal and an unknown field",
+        "sums only the invoiced sales inside the period, by tax point, excluding non-sale statuses",
+        "edits in place under an optimistic version lock, then soft-deletes",
+        "shows another organization none of it, and answers its writes on our ids with 404",
+        "refuses a role without the invoices grant, and lets a viewer read but not record"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/sales-targets",
+          "norm": "sales-targets"
+        },
+        {
+          "method": "GET",
+          "path": "/sales-targets",
+          "norm": "sales-targets"
+        },
+        {
+          "method": "PATCH",
+          "path": "/sales-targets/${target.id}",
+          "norm": "sales-targets/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/sales-targets/${target.id}",
+          "norm": "sales-targets/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "callcenter"
       ]
     },
     {

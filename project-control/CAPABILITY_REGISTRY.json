@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 439,
     "screensTotal": 439,
-    "endpointsMapped": 1212,
-    "endpointsTotal": 1212
+    "endpointsMapped": 1217,
+    "endpointsTotal": 1217
   },
   "capabilities": [
     {
@@ -756,7 +756,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 54,
+      "endpointCount": 58,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -808,6 +808,10 @@
         "API-POST-RECEIPTS-ID-EMAIL",
         "API-GET-RECEIPTS-ID-HISTORY",
         "API-RECEIPTS-GETEXPORT",
+        "API-GET-SALES-TARGETS",
+        "API-POST-SALES-TARGETS",
+        "API-DELETE-SALES-TARGETS-ID",
+        "API-PATCH-SALES-TARGETS-ID",
         "API-GET-ZATCA-DOCUMENTS-TYPE-ID",
         "API-POST-ZATCA-INVOICES-ID-CANCEL",
         "API-GET-ZATCA-SUBMISSIONS",
@@ -856,7 +860,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 168,
+      "endpointCount": 169,
       "endpoints": [
         "API-CHARTOFACCOUNTS-GET-LIST",
         "API-CHARTOFACCOUNTS-GETID",
@@ -1015,6 +1019,7 @@
         "API-POST-REPAIR-CASES-ID-SUPPLEMENT",
         "API-POST-REPAIR-CASES-ID-VERIFICATION-COMPLETE",
         "API-POST-REPAIR-CASES-ID-VERIFY-HOLDER",
+        "API-POST-REPAIR-CASES-ID-VOID",
         "API-GET-REPAIR-CASES-ID-WORKSPACE",
         "API-REPAIRCASES-GETEXPORT",
         "API-SAVEDREPORTS-GET-LIST",

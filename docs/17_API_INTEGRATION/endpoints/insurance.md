@@ -10,7 +10,7 @@
 
 # API — insurance
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 101 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 102 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,6 +113,7 @@
 | POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
 | POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
 | POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/void` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
 | GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
 | GET | `/api/v1/repair-cases/export` | insurance:x | token | `repairCases` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 

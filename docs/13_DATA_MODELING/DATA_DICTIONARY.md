@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
 
-Every column of every table, 4382 in total.
+Every column of every table, 4397 in total.
 
 ## `organizations`
 
@@ -671,6 +671,7 @@ GV-02 (N01, N03): the paper a workshop holds about a car and about the person wh
 | `complaint` | text | nullable | — | — | — |
 | `qc_passed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `booked_start_at` | timestamptz | nullable | — | — | — |
 | `bay_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `expected_minutes` | integer | nullable | — | — | — |
 | `expected_source` | varchar(16) | nullable | — | — | — |
@@ -1994,6 +1995,32 @@ A planned amount for one account over one period (BLK-013 wave 2, pack AA, `driz
 | --- | --- | --- |
 | `budgets_org_code_idx` | yes | orgId, code |
 | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
+
+## `sales_targets`
+
+Sales targets (V5-10) — a revenue goal per organization per period. Only the goal is stored; the achievement it is compared against is derived from non-draft invoices over the same period whenever it is read (`routes/sales-targets.ts`), the same plan-vs-actual discipline as `budgets`. Organization-owned, so `branch_id` is null.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `period_start` | date | NOT NULL | — | — | — |
+| `period_end` | date | NOT NULL | — | — | — |
+| `target_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `sales_targets_org_code_idx` | yes | orgId, code |
+| `sales_targets_org_period_idx` | yes | orgId, periodStart, periodEnd |
 
 ## `expenses`
 
@@ -6155,6 +6182,8 @@ One review of one employee for one period. `ratings` is `{criterionCode: 1..5}`;
 | `repair_cases_org_number_idx` | yes | orgId, caseNumber |
 | `repair_cases_org_claim_ref_open_idx` | yes | orgId, insurerName, claimRef |
 | `repair_cases_org_idx` | no | orgId, branchId, stage |
+| `repair_cases_insurer_invoice_idx` | yes | insurerInvoiceId |
+| `repair_cases_customer_invoice_idx` | yes | customerInvoiceId |
 
 ## `repair_case_lines`
 
@@ -6433,7 +6462,7 @@ Workflow Builder — visual workflow designer definitions. One row per workflow 
 
 ## `workflow_runs`
 
-One subject walking one definition's steps in order (V5-09, `drizzle/0121`). `stepsSnapshot` is the chain as it stood when the run started. Editing or archiving the definition afterwards must not rewrite what a half-decided run is walking, nor what a settled one says happened — without the snapshot, inserting a step mid-run would silently un-approve a requisition that had already cleared the chain. `amountHalalas` is likewise the subject's amount as it stood at the start: it is what each step's approval ceiling is checked against, so the figure that authority was judged on has to be the figure the record keeps. `currentStep` indexes `stepsSnapshot` while the run is `running`, and equals `stepCount` once every step has been decided.
+One subject walking one definition's steps in order (V5-09, `drizzle/0124`). `stepsSnapshot` is the chain as it stood when the run started. Editing or archiving the definition afterwards must not rewrite what a half-decided run is walking, nor what a settled one says happened — without the snapshot, inserting a step mid-run would silently un-approve a requisition that had already cleared the chain. `amountHalalas` is likewise the subject's amount as it stood at the start: it is what each step's approval ceiling is checked against, so the figure that authority was judged on has to be the figure the record keeps. `currentStep` indexes `stepsSnapshot` while the run is `running`, and equals `stepCount` once every step has been decided.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

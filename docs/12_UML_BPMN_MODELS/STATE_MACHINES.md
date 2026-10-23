@@ -1225,14 +1225,16 @@ Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contrac
 
 ## repair-case — `REPAIR_CASE_STAGE_TRANSITIONS`
 
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/repair-case.ts` · 8 states, 11 legal transitions
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/repair-case.ts` · 8 states, 13 legal transitions
 
-The stage machine (enforced server-side on every transition route). - review → evidence is the insurer's amendment, bumping the revision; - repair → evidence is a supplement for hidden damage, likewise; - review → closed is the insurer rejecting the claim outright (`outcome: 'rejected'`); every other path to closed runs through settlement and its blockers.
+The stage machine (enforced server-side on every transition route). - review → evidence is the insurer's amendment, bumping the revision; - repair → evidence is a supplement for hidden damage, likewise; - review → closed is the insurer rejecting the claim outright (`outcome: 'rejected'`); - intake → closed and verify → closed are the audited void (`outcome: 'void'`): the identity snapshot was typed wrong at intake and nothing attested yet depends on it, so the file closes and frees its claim reference for a corrected intake. Every other path to closed runs through settlement and its blockers.
 
 ```mermaid
 stateDiagram-v2
   intake --> verify
+  intake --> closed
   verify --> evidence
+  verify --> closed
   evidence --> review
   review --> repair
   review --> evidence
@@ -1247,7 +1249,9 @@ stateDiagram-v2
 | From | To |
 | --- | --- |
 | `intake` | `verify` |
+| `intake` | `closed` |
 | `verify` | `evidence` |
+| `verify` | `closed` |
 | `evidence` | `review` |
 | `review` | `repair` |
 | `review` | `evidence` |

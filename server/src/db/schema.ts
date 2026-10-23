@@ -1014,6 +1014,15 @@ export const jobCards = pgTable(
      *  (DF-007). A partial unique index makes one appointment produce at most
      *  one live job card. Null for a car that arrived at the counter. */
     appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    /** The instant the booking behind this card was due to start, applied in
+     *  the organization's own time zone when the card was opened from it
+     *  (0120). Null for a car that arrived at the counter.
+     *
+     *  It lives on the card, rather than being read back from `appointments`,
+     *  because the late-arrival rule must not depend on whether the reader's
+     *  row scope can see the booking — `appointments` carries `r_own`, so a
+     *  technician sees the card and not the slot. See 0120. */
+    bookedStartAt: timestamp('booked_start_at', { withTimezone: true }),
     /** The service bay the car is in (BLK-013 wave 2 · pack AC). Set through
      *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
      *  from this column on a job in a live stage — see `service_bays`. */
@@ -2337,6 +2346,31 @@ export const budgets = pgTable(
     accountPeriod: uniqueIndex('budgets_org_account_period_idx').on(
       t.orgId,
       t.accountCode,
+      t.periodStart,
+      t.periodEnd,
+    ),
+  }),
+)
+
+/** Sales targets (V5-10) — a revenue goal per organization per period. Only
+ *  the goal is stored; the achievement it is compared against is derived from
+ *  non-draft invoices over the same period whenever it is read
+ *  (`routes/sales-targets.ts`), the same plan-vs-actual discipline as
+ *  `budgets`. Organization-owned, so `branch_id` is null. */
+export const salesTargets = pgTable(
+  'sales_targets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    targetHalalas: money('target_halalas').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('sales_targets_org_code_idx').on(t.orgId, t.code),
+    orgPeriod: uniqueIndex('sales_targets_org_period_idx').on(
+      t.orgId,
       t.periodStart,
       t.periodEnd,
     ),
@@ -6532,6 +6566,15 @@ export const repairCases = pgTable(
       .on(t.orgId, t.insurerName, t.claimRef)
       .where(sql`${t.closedAt} is null and ${t.deletedAt} is null`),
     byOrg: index('repair_cases_org_idx').on(t.orgId, t.branchId, t.stage),
+    /** A settlement document settles one case: without these, one cleared
+     *  insurer invoice could satisfy the ZATCA close gate on every open case
+     *  at once. The route refuses first; these hold under concurrency. */
+    insurerInvoiceOnce: uniqueIndex('repair_cases_insurer_invoice_idx')
+      .on(t.insurerInvoiceId)
+      .where(sql`${t.insurerInvoiceId} is not null and ${t.deletedAt} is null`),
+    customerInvoiceOnce: uniqueIndex('repair_cases_customer_invoice_idx')
+      .on(t.customerInvoiceId)
+      .where(sql`${t.customerInvoiceId} is not null and ${t.deletedAt} is null`),
   }),
 )
 
@@ -6764,7 +6807,7 @@ export const workflowBuilder = pgTable('workflow_builder', {
   title: varchar('title', { length: 200 }).notNull(),
   nameAr: varchar('name_ar', { length: 200 }),
   description: text('description'),
-  /** Schemaless by design (0083), and still so after 0121 gave one shape a
+  /** Schemaless by design (0083), and still so after 0124 gave one shape a
    *  runner: the canvas may hold designs this server does not execute. The
    *  contract's `workflowSteps` describes the shape that runs, and
    *  `workflow/runner.ts` refuses the others by name rather than part-running
@@ -6773,15 +6816,15 @@ export const workflowBuilder = pgTable('workflow_builder', {
   status: varchar('status', { length: 32 }).notNull().default('draft'),
   /** What this definition runs against (`workflowSubjectKind`), or null for a
    *  stored drawing that never starts a run — which is every row written
-   *  before 0121. At most one `active` definition per kind per organization
-   *  (0121's partial unique index). */
+   *  before 0124. At most one `active` definition per kind per organization
+   *  (0124's partial unique index). */
   appliesTo: varchar('applies_to', { length: 32 }),
-  /** Incremented by the runner when a run starts (0121). Before that nothing
+  /** Incremented by the runner when a run starts (0124). Before that nothing
    *  could run, so a 0 meant "nothing can"; now it means "not yet run". */
   runCount: integer('run_count').notNull().default(0),
 }, (t) => ({ byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
 
-/** One subject walking one definition's steps in order (V5-09, `drizzle/0121`).
+/** One subject walking one definition's steps in order (V5-09, `drizzle/0124`).
  *
  *  `stepsSnapshot` is the chain as it stood when the run started. Editing or
  *  archiving the definition afterwards must not rewrite what a half-decided
@@ -6810,7 +6853,7 @@ export const workflowRuns = pgTable('workflow_runs', {
   amountHalalas: money('amount_halalas').notNull(),
   startedBy: varchar('started_by', { length: ULID_LENGTH }),
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
-  /** Set with, and only with, a settled `status` (0121's CHECK). */
+  /** Set with, and only with, a settled `status` (0124's CHECK). */
   settledAt: timestamp('settled_at', { withTimezone: true }),
 }, (t) => ({
   byOrg: index('workflow_runs_org_idx').on(t.orgId, t.branchId, t.status),

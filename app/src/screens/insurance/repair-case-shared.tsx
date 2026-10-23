@@ -107,15 +107,16 @@ export function RoleNote({ allowed }: { allowed: boolean }) {
 export function StagePill({ row }: { row: RepairCaseRow }) {
   const { t } = usePreferences()
   const rejected = row.outcome === 'rejected'
+  const voided = row.outcome === 'void'
   const closed = row.stage === 'closed'
-  const cls = rejected
+  const cls = rejected || voided
     ? 'bg-tint-orange text-salis-orange-ink'
     : closed
       ? 'bg-tint-blue text-salis-blue'
       : 'bg-tint-neutral text-muted'
   return (
     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}>
-      {rejected ? t('Rejected by insurer') : t(STAGE_EN[row.stage])}
+      {rejected ? t('Rejected by insurer') : voided ? t('Voided') : t(STAGE_EN[row.stage])}
     </span>
   )
 }

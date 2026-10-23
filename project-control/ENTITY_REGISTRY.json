@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 240,
-    "tenantScoped": 229,
-    "branchScoped": 223,
-    "softDelete": 225,
-    "versioned": 227,
-    "audited": 223,
-    "withMoneyColumns": 69,
-    "rlsEnabled": 230,
-    "columns": 4382
+    "entities": 241,
+    "tenantScoped": 230,
+    "branchScoped": 224,
+    "softDelete": 226,
+    "versioned": 228,
+    "audited": 224,
+    "withMoneyColumns": 70,
+    "rlsEnabled": 231,
+    "columns": 4397
   },
   "entities": [
     {
@@ -368,6 +368,7 @@
         "REL-JOURNAL-ENTRIES-ORG-ID",
         "REL-JOURNAL-LINES-ORG-ID",
         "REL-BUDGETS-ORG-ID",
+        "REL-SALES-TARGETS-ORG-ID",
         "REL-EXPENSES-ORG-ID",
         "REL-BANK-STATEMENTS-ORG-ID",
         "REL-SAVED-REPORTS-ORG-ID",
@@ -1477,6 +1478,7 @@
         "REL-JOURNAL-ENTRIES-BRANCH-ID",
         "REL-JOURNAL-LINES-BRANCH-ID",
         "REL-BUDGETS-BRANCH-ID",
+        "REL-SALES-TARGETS-BRANCH-ID",
         "REL-EXPENSES-BRANCH-ID",
         "REL-BANK-STATEMENTS-BRANCH-ID",
         "REL-SAVED-REPORTS-BRANCH-ID",
@@ -8243,6 +8245,21 @@
           "presentational": false
         },
         {
+          "property": "bookedStartAt",
+          "column": "booked_start_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "bayId",
           "column": "bay_id",
           "type": "varchar",
@@ -8442,6 +8459,7 @@
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
+        "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
@@ -13855,6 +13873,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-RETENTION-TEST-TS",
+        "TS-SERVER-TESTS-SALES-TARGETS-TEST-TS",
         "TS-SERVER-TESTS-SEED-COHERENCE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
@@ -24491,6 +24510,276 @@
       "tests": [
         "TS-SERVER-TESTS-BUDGETS-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-SALES-TARGETS",
+      "property": "salesTargets",
+      "table": "sales_targets",
+      "description": "Sales targets (V5-10) — a revenue goal per organization per period. Only the goal is stored; the achievement it is compared against is derived from non-draft invoices over the same period whenever it is read (`routes/sales-targets.ts`), the same plan-vs-actual discipline as `budgets`. Organization-owned, so `branch_id` is null.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "periodStart",
+          "column": "period_start",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "periodEnd",
+          "column": "period_end",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "targetHalalas",
+          "column": "target_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "notes",
+          "column": "notes",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sales_targets_org_code_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "code"
+          ]
+        },
+        {
+          "name": "sales_targets_org_period_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "periodStart",
+            "periodEnd"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "target_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-SALES-TARGETS-ORG-ID",
+        "REL-SALES-TARGETS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-EXPENSES",
@@ -71884,6 +72173,20 @@
             "branchId",
             "stage"
           ]
+        },
+        {
+          "name": "repair_cases_insurer_invoice_idx",
+          "unique": true,
+          "columns": [
+            "insurerInvoiceId"
+          ]
+        },
+        {
+          "name": "repair_cases_customer_invoice_idx",
+          "unique": true,
+          "columns": [
+            "customerInvoiceId"
+          ]
         }
       ],
       "primaryKey": [
@@ -74934,7 +75237,7 @@
       "id": "ENT-WORKFLOW-RUNS",
       "property": "workflowRuns",
       "table": "workflow_runs",
-      "description": "One subject walking one definition's steps in order (V5-09, `drizzle/0121`). `stepsSnapshot` is the chain as it stood when the run started. Editing or archiving the definition afterwards must not rewrite what a half-decided run is walking, nor what a settled one says happened — without the snapshot, inserting a step mid-run would silently un-approve a requisition that had already cleared the chain. `amountHalalas` is likewise the subject's amount as it stood at the start: it is what each step's approval ceiling is checked against, so the figure that authority was judged on has to be the figure the record keeps. `currentStep` indexes `stepsSnapshot` while the run is `running`, and equals `stepCount` once every step has been decided.",
+      "description": "One subject walking one definition's steps in order (V5-09, `drizzle/0124`). `stepsSnapshot` is the chain as it stood when the run started. Editing or archiving the definition afterwards must not rewrite what a half-decided run is walking, nor what a settled one says happened — without the snapshot, inserting a step mid-run would silently un-approve a requisition that had already cleared the chain. `amountHalalas` is likewise the subject's amount as it stood at the start: it is what each step's approval ceiling is checked against, so the figure that authority was judged on has to be the figure the record keeps. `currentStep` indexes `stepsSnapshot` while the run is `running`, and equals `stepCount` once every step has been decided.",
       "columns": [
         {
           "property": "id",

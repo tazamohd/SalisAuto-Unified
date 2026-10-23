@@ -1,32 +1,44 @@
 import { useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Money, formatSar } from '@/components/ui/Money'
 import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
+import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
+import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { can } from '@/data/rbac'
 import {
   MobileCardHeader,
   MobileCardRow,
 } from '@/components/shell/MobileShell'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
+import { RepositoryError, salesTargetsApi, type SalesTargetRow } from '@/data/repository'
+import { fromHalalas, invoiceMoney, toHalalas } from '@/screens/finance/money'
 import { useInvoicesSummary } from './useFinanceReports'
+import { useSalesTargets } from './useFinanceStatements'
 
 /** Sales Management — invoices read live from `invoices`, with period totals
- *  from `GET /invoices/summary`. This used to be eight hand-written rows.
+ *  from `GET /invoices/summary`, and the organization's sales targets from
+ *  `GET /sales-targets` (V5-10).
  *
- *  Two columns from the old mock have no honest source and are dropped:
- *  "Items" (an invoice's line count is a real number, but only reachable one
- *  invoice at a time from `invoiceLines`, not on the invoice row itself —
- *  not worth an N-request fan-out for a list column) and "Payment Method"
- *  (that lives on the separate `payments` table, and one invoice can have
- *  several payments with different methods, so a single value per row would
- *  be invented). Every KPI total is `useInvoicesSummary()`'s own figure —
- *  `invoicedHalalas` and each status's own `invoicedHalalas` from
- *  `byStatus` — never a sum of the rows this screen happens to have loaded. */
+ *  A target is authored (a revenue goal for a period); the achievement beside
+ *  it is derived by the server from the invoices raised over the same period —
+ *  never stored, never summed on the client — so the two cannot drift, the
+ *  same plan-vs-actual discipline as Budget Management. A branch-scoped user's
+ *  achievement is its own branch's sales under RLS, which the list reports.
+ *
+ *  Two invoice columns from the old mock stay dropped as having no honest
+ *  source: "Items" (an invoice's line count is reachable only one invoice at a
+ *  time) and "Payment Method" (one invoice can have several payments). Every
+ *  KPI total is `useInvoicesSummary()`'s own figure, never a sum of the rows
+ *  this screen happens to hold. */
 
 type InvoiceApiRow = RowOf<'invoices'> & {
   customerName?: string
@@ -53,6 +65,7 @@ const STATUS_PALETTE: Record<string, readonly [string, string]> = {
 
 export function SalesManagement() {
   const { t } = usePreferences()
+  const { role } = useSession()
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('All')
   const { data: invoices = [], isLoading, isError, error, refetch } = useCollection('invoices')
@@ -109,10 +122,13 @@ export function SalesManagement() {
       <FeatureHeader
         icon="ShoppingCart"
         title={t('Sales Management')}
-        subtitle={t('Sales invoices and payment tracking')}
+        subtitle={t('Sales invoices, payment tracking and revenue targets')}
       />
       <StatRow stats={stats} />
 
+      <SalesTargetsSection role={role} />
+
+      <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Invoices')}</h2>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
@@ -160,5 +176,231 @@ export function SalesManagement() {
         empty={<EmptyState icon="ShoppingCart" title={t('No sales match the filter')} />}
       />
     </div>
+  )
+}
+
+/** The sales-targets panel: the organization's goals with their server-derived
+ *  achievement. Read-only when the build has no API; writable under the
+ *  `invoices` grant the whole screen is shown under. */
+function SalesTargetsSection({ role }: { role: string }) {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const client = useQueryClient()
+  const report = useSalesTargets()
+  const [creating, setCreating] = useState(false)
+  const [removing, setRemoving] = useState<SalesTargetRow | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+
+  const mayCreate = can('invoices', 'c', role)
+  const mayDelete = can('invoices', 'd', role)
+  const data = report.data
+
+  const attainment = (row: SalesTargetRow) =>
+    row.targetHalalas > 0 ? `${Math.round((row.achievementHalalas / row.targetHalalas) * 100)}%` : '—'
+
+  async function remove(row: SalesTargetRow) {
+    setBusy(row.id)
+    try {
+      await salesTargetsApi!.remove(row.id)
+      await client.invalidateQueries({ queryKey: ['sales-targets'] })
+      toast.show({ title: t('Target deleted'), description: row.code })
+    } catch (cause) {
+      toast.show({
+        title: t('The target was not removed'),
+        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        error: true,
+      })
+    } finally {
+      setBusy(null)
+      setRemoving(null)
+    }
+  }
+
+  const columns: Column<SalesTargetRow>[] = [
+    { header: 'Code', cell: (r) => r.code, code: true },
+    { header: 'Period', cell: (r) => `${r.periodStart} → ${r.periodEnd}`, code: true },
+    { header: 'Target', cell: (r) => <Money sar={fromHalalas(r.targetHalalas)} className="font-semibold" />, className: 'text-end' },
+    { header: 'Achieved', cell: (r) => <Money sar={fromHalalas(r.achievementHalalas)} />, className: 'text-end' },
+    { header: 'Attainment', cell: (r) => <span className="tabular-nums">{t(attainment(r))}</span>, className: 'text-end' },
+    ...(mayDelete
+      ? [{
+          header: 'Actions',
+          className: 'text-end',
+          cell: (r: SalesTargetRow) => (
+            <Button size="sm" variant="subtle" disabled={busy === r.id} onClick={() => setRemoving(r)}>
+              {t('Delete')}
+            </Button>
+          ),
+        } as Column<SalesTargetRow>]
+      : []),
+  ]
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Sales Targets')}</h2>
+        {salesTargetsApi && mayCreate ? (
+          <Button size="md" onClick={() => setCreating(true)}>
+            <Icon name="Plus" size={15} />
+            {t('New Target')}
+          </Button>
+        ) : null}
+      </div>
+
+      {salesTargetsApi === null ? (
+        <p className="m-0 text-[12.5px] text-muted">
+          {t('Sales targets are stored by the server. This build has no API configured, so none is shown and none can be recorded.')}
+        </p>
+      ) : report.isError ? (
+        <ErrorState description={report.error?.message} onRetry={() => void report.refetch()} />
+      ) : (
+        <>
+          <DataTable
+            caption="Sales targets"
+            columns={columns}
+            rows={data?.rows ?? []}
+            rowKey={(r) => r.id}
+            empty={<EmptyState icon="Target" title={t('No sales target set for any period yet.')} />}
+            mobileCard={(r) => (
+              <>
+                <MobileCardHeader title={`${r.code} · ${r.periodStart} → ${r.periodEnd}`} code />
+                <MobileCardRow label={t('Target')}><Money sar={fromHalalas(r.targetHalalas)} className="font-semibold text-heading" /></MobileCardRow>
+                <MobileCardRow label={t('Achieved')}><Money sar={fromHalalas(r.achievementHalalas)} /></MobileCardRow>
+                <MobileCardRow label={t('Attainment')}>{t(attainment(r))}</MobileCardRow>
+                {mayDelete ? (
+                  <Button size="sm" variant="subtle" disabled={busy === r.id} onClick={() => setRemoving(r)}>
+                    {t('Delete')}
+                  </Button>
+                ) : null}
+              </>
+            )}
+          />
+          <p className="m-0 text-[12.5px] text-muted">
+            {t('The achievement is the invoiced sales over the target’s own period, derived by the server from invoices, excluding drafts and cancelled or rejected documents.')}
+            {data && data.achievementScope === 'branch'
+              ? ` ${t('Your access covers one branch, so the achievement beside each target is your branch’s invoices.')}`
+              : ''}
+          </p>
+        </>
+      )}
+
+      {creating ? <NewTargetModal onClose={() => setCreating(false)} /> : null}
+      {removing ? (
+        <Modal
+          open
+          onClose={() => setRemoving(null)}
+          variant="lifecycle"
+          icon="Trash2"
+          title={`${t('Delete sales target')} · ${removing.code}`}
+          dismissible={busy === null}
+          footer={
+            <>
+              <Button variant="subtle" size="lg" onClick={() => setRemoving(null)} disabled={busy !== null}>
+                {t('Cancel')}
+              </Button>
+              <Button size="lg" disabled={busy !== null} onClick={() => void remove(removing)}>
+                {t('Delete')}
+              </Button>
+            </>
+          }
+        >
+          <p className="m-0 text-[13px] text-muted">
+            {t('Remove this sales target? Its achievement is only a live view of invoices, so nothing else changes.')}
+          </p>
+        </Modal>
+      ) : null}
+    </section>
+  )
+}
+
+function NewTargetModal({ onClose }: { onClose: () => void }) {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const client = useQueryClient()
+  const [periodStart, setPeriodStart] = useState('')
+  const [periodEnd, setPeriodEnd] = useState('')
+  const [amount, setAmount] = useState('')
+  const [notes, setNotes] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const targetHalalas = toHalalas(amount)
+  const valid =
+    periodStart !== '' && periodEnd !== '' && periodStart <= periodEnd && targetHalalas !== null && targetHalalas > 0
+
+  async function save() {
+    if (!valid || targetHalalas === null) return
+    setSaving(true)
+    setError(null)
+    try {
+      const row = await salesTargetsApi!.create({
+        periodStart,
+        periodEnd,
+        targetHalalas,
+        ...(notes.trim() ? { notes: notes.trim() } : {}),
+      })
+      await client.invalidateQueries({ queryKey: ['sales-targets'] })
+      toast.show({ title: t('Target recorded'), description: row.code })
+      onClose()
+    } catch (cause) {
+      setError(cause instanceof RepositoryError ? cause.message : String(cause))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      variant="crud"
+      icon="Target"
+      title={t('New Target')}
+      dismissible={!saving}
+      footer={
+        <>
+          <Button variant="subtle" size="lg" onClick={onClose} disabled={saving}>
+            {t('Cancel')}
+          </Button>
+          <Button size="lg" onClick={() => void save()} disabled={!valid || saving}>
+            {t('Save')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1" htmlFor="target-start">
+            <span className="text-[12px] font-medium text-muted">{t('Period start')}</span>
+            <Input id="target-start" type="date" inputSize="md" dir="ltr" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1" htmlFor="target-end">
+            <span className="text-[12px] font-medium text-muted">{t('Period end')}</span>
+            <Input id="target-end" type="date" inputSize="md" dir="ltr" value={periodEnd} min={periodStart || undefined} onChange={(e) => setPeriodEnd(e.target.value)} />
+          </label>
+        </div>
+        <label className="flex flex-col gap-1" htmlFor="target-amount">
+          <span className="text-[12px] font-medium text-muted">{t('Target (SAR)')}</span>
+          <Input
+            id="target-amount"
+            inputSize="md"
+            inputMode="decimal"
+            dir="ltr"
+            value={amount}
+            invalid={amount !== '' && (targetHalalas === null || targetHalalas <= 0)}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1" htmlFor="target-notes">
+          <span className="text-[12px] font-medium text-muted">{t('Notes')}</span>
+          <Input id="target-notes" inputSize="md" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </label>
+        {error ? (
+          <p role="alert" className="m-0 text-[12.5px] text-salis-orange">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </Modal>
   )
 }

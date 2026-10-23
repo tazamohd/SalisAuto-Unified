@@ -3367,7 +3367,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
    * not procurement's.
    *
    * Not deletable. A definition a run has walked is referenced by that run
-   * (0121's foreign key), and the lifecycle's own `archived` is how a chain is
+   * (0124's foreign key), and the lifecycle's own `archived` is how a chain is
    * retired — a soft delete would hide it from the builder while runs still
    * point at it. */
   define({
@@ -3386,7 +3386,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       /* Whether the runner can actually walk this definition, answered by the
        * runner's own parser rather than asserted beside it. A builder screen
        * can then say so, instead of listing a chain that silently never runs
-       * (the state every row predating 0121 is in). */
+       * (the state every row predating 0124 is in). */
       const chain = parseWorkflowSteps(row.steps)
       return {
         ...meta(row),
