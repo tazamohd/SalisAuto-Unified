@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-10-08",
-  "note": "Gaps found by inspection and test evidence in this session. GAP-001, GAP-002 and GAP-008 are closed — the fix or disposition and its verification are both recorded. The rest are open and each names what would close it. Nothing here is inferred from endpoint or screen counts alone. Reconciles against project-control/RELEASE_GATES.json (generatedAt 2026-10-08T01:39:08.704Z, 14 PASS / 0 FAIL / 0 UNCHECKABLE) and project-control/GOLDEN_PATHS.json (generatedAt 2026-10-07T18:49:47.305Z, 23/23 passing).",
+  "note": "Gaps found by inspection and test evidence in this session. GAP-001, GAP-002 and GAP-008 are closed — the fix or disposition and its verification are both recorded. The rest are open and each names what would close it. Nothing here is inferred from endpoint or screen counts alone. Reconciles against project-control/RELEASE_GATES.json (generatedAt 2026-10-13T17:42:46.156Z, 14 PASS / 0 FAIL / 0 UNCHECKABLE) and project-control/GOLDEN_PATHS.json (generatedAt 2026-10-07T18:49:47.305Z, 23/23 passing).",
   "open": 5,
   "closed": 4,
   "gaps": [

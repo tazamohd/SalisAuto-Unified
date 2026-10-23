@@ -22,6 +22,33 @@ export interface BranchRow extends EntityMeta {
   lngMicro: number | null
 }
 
+/** A fill-up, as `GET /fuel-logs` presents it (MM-04, N05). No design fixture
+ *  exists — the table is new — so the shape is declared here rather than
+ *  inferred from `generated/tables.ts`, like `BranchRow`.
+ *
+ *  `litres` is the exact quantity the pump read (three decimals) and
+ *  `priceHalalasPerLitre` is the price **per litre** in halalas — `235` is
+ *  SAR 2.35, not SAR 235. `totalHalalas` is what the fill cost, derived once
+ *  on the server so two readers cannot disagree about it.
+ *
+ *  There is no verdict on a row: the flags need the *previous* fill on the
+ *  same vehicle, which is what the reconciliation report is for. A row that
+ *  cannot be judged is not clean, and this list does not pretend otherwise. */
+export interface FuelLogRow extends EntityMeta {
+  vehicleId: string
+  vehicleLabel: string
+  litres: number
+  priceHalalasPerLitre: number
+  totalHalalas: number
+  totalFormatted: string
+  odometerKm: number | null
+  driverId: string | null
+  driverName: string | null
+  station: string
+  filledAt: string | null
+  notes: string | null
+}
+
 /** A driver, as `GET /drivers` presents it (MM-01, N03). No design fixture
  *  exists — the roster is new — so the shape is declared here rather than
  *  inferred from `generated/tables.ts`, like `BranchRow`.
@@ -338,6 +365,28 @@ export interface TimeClockEntryRow extends EntityMeta {
   correctionReason: string | null
   originalClockInAt: string | null
   originalClockOutAt: string | null
+  /* The punch-time attendance evidence (CC-05). Micro-degrees, recorded once
+   * at the instant of the punch and never between punches, so these are the
+   * only coordinates the time clock holds. `null` throughout when the garage
+   * had the location check off — an absence, not a zero.
+   *
+   * The verified credential id is deliberately absent: the server stores it
+   * but does not present it, so a screen cannot fingerprint a colleague's
+   * device from a punch list. */
+  latMicro: number | null
+  lngMicro: number | null
+  accuracyM: number | null
+  locationStatus: 'inside' | 'outside' | null
+  outsideReason: string | null
+  biometricVerified: boolean | null
+  approvalStatus: 'none' | 'pending' | 'approved' | 'rejected'
+  approvedAt: string | null
+  clockOutLatMicro: number | null
+  clockOutLngMicro: number | null
+  clockOutAccuracyM: number | null
+  clockOutLocationStatus: 'inside' | 'outside' | null
+  clockOutOutsideReason: string | null
+  clockOutBiometricVerified: boolean | null
 }
 /* ── end pack T ── */
 

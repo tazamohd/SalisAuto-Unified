@@ -106,9 +106,11 @@ export default {
         // inset padding.
         'topbar-safe': 'calc(var(--h-topbar) + var(--safe-top))',
         // `100dvh` where supported, `100vh` otherwise — see styles/index.css.
-        viewport: 'var(--vh-full)',
+        // Less whatever the impersonation banner is occupying (OC-07), which
+        // is `0px` unless one is on screen.
+        viewport: 'calc(var(--vh-full) - var(--impersonation-inset))',
       },
-      minHeight: { viewport: 'var(--vh-full)' },
+      minHeight: { viewport: 'calc(var(--vh-full) - var(--impersonation-inset))' },
       width: { sidebar: 'var(--w-sidebar)' },
       backgroundImage: {
         'salis-gradient': 'var(--salis-gradient)',

@@ -470,7 +470,7 @@ function render() {
          ['SCORE', avg > 0 ? avg.toFixed(1) : '—', avg >= 9.5 ? C.done : avg > 0 ? C.prog : '#333']]
         .map(k => `<div class="stat"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]}">${k[1]}</div></div>`).join('')}
     </div>
-    <div class="tabs">${['track', 'golden', 'waves', 'score', 'live', 'notes']
+    <div class="tabs">${['track', 'deps', 'golden', 'waves', 'score', 'live', 'notes']
       .map(t => `<button class="${panel === t ? 'on' : ''}" data-tab="${t}">${t}</button>`).join('')}</div>
     <div class="body" id="tabbody">${renderPanel()}</div>
   </div>
@@ -632,6 +632,72 @@ function renderPanel() {
       <button data-gp="${i}" style="background:none;border:1px solid ${noted ? C.prog + '66' : '#222'};color:${noted ? C.prog : '#445'};
         font:inherit;font-size:8px;letter-spacing:.08em;padding:2px 5px;border-radius:3px;cursor:pointer">${noted ? 'NOTED' : 'NOTE'}</button>
       </div>` }).join('')
+  }
+
+  if (panel === 'deps') {
+    const W = PLAN.dependencyWave
+    if (!W) return `<div class="hint">No dependency wave is recorded in plan-structure.json.</div>`
+    /* Every status in this panel is read, never judged. The mark comes from the
+     * status string the source artifact already carries, so the deck cannot
+     * show a state the repository does not hold. A status outside the table
+     * below renders as UNKNOWN rather than being quietly folded into a
+     * neighbour. */
+    const DEPS_ST = {
+      done:          { mark: '✓', col: C.done,    label: 'DONE' },
+      'in-progress': { mark: '◷', col: C.prog,    label: 'IN PROGRESS' },
+      partial:       { mark: '◐', col: C.prog,    label: 'PARTIAL' },
+      queued:        { mark: '○', col: '#556',     label: 'QUEUED' },
+      blocked:       { mark: '✕', col: C.blocked, label: 'BLOCKED' },
+      resolved:      { mark: '✓', col: C.done,    label: 'RESOLVED' },
+      unverified:    { mark: '?', col: C.mut,     label: 'UNVERIFIED' }
+    }
+    const st = (s) => DEPS_ST[s] || { mark: '·', col: '#556', label: String(s || 'UNKNOWN').toUpperCase() }
+    const depList = (t) => (t.dependsOn && t.dependsOn.length) ? t.dependsOn.join(', ') : '—'
+    const gateCard = (g) => {
+      const s = st(g.status)
+      return `<div class="row" style="align-items:flex-start">
+        <span style="color:${s.col};font-weight:700;font-size:12px;min-width:10px">${s.mark}</span>
+        <span style="flex:1">
+          <span style="font-weight:600">${esc(g.id)} · ${esc(g.title)}</span>
+          <span style="font-size:8px;letter-spacing:.08em;color:${s.col};margin-inline-start:6px">${s.label}</span>
+          ${g.resolvedOn ? `<span style="font-size:8px;color:#556;margin-inline-start:6px">closed ${esc(g.resolvedOn)}</span>` : ''}
+          ${g.why ? `<div style="font-size:9px;color:#778;margin-top:3px">${esc(g.why)}</div>` : ''}
+          ${g.evidence ? `<div style="font-size:9px;color:#556;margin-top:3px">${esc(g.evidence)}</div>` : ''}
+          ${g.note ? `<div style="font-size:9px;color:#556;margin-top:3px">${esc(g.note)}</div>` : ''}
+          ${g.blocks && g.blocks.length ? `<div style="font-size:8px;color:#445;margin-top:3px">gates ${g.blocks.length} task(s): ${esc(g.blocks.join(', '))}</div>` : ''}
+        </span></div>`
+    }
+    const taskRow = (t) => {
+      const s = st(t.status)
+      return `<div class="row" style="align-items:flex-start">
+        <span style="color:${s.col};font-weight:700;font-size:12px;min-width:10px">${s.mark}</span>
+        <span style="min-width:46px;font-weight:600;font-size:10px">${esc(t.id)}</span>
+        <span style="flex:1">
+          <span style="color:#bbb">${esc(t.title)}</span>
+          <span style="font-size:8px;letter-spacing:.08em;color:${s.col};margin-inline-start:6px">${s.label}</span>
+          ${t.next ? `<span style="font-size:8px;color:${C.prog};margin-inline-start:6px">← NEXT</span>` : ''}
+          <div style="font-size:8px;color:#445;margin-top:2px">depends on: ${esc(depList(t))}${t.owner ? ` · ${esc(t.owner)}` : ''}${t.fileCount > 0 ? ` · ${t.fileCount} files` : ''}</div>
+          ${t.evidence ? `<div style="font-size:9px;color:#556;margin-top:3px">${esc(t.evidence)}</div>` : ''}
+          ${t.note ? `<div style="font-size:9px;color:#556;margin-top:3px">${esc(t.note)}</div>` : ''}
+        </span></div>`
+    }
+    const laneCard = (L) => `
+      <div class="hint" style="margin-top:10px;font-weight:600;color:#8aa">${esc(L.title)}</div>
+      ${L.ordering ? `<div class="hint">${esc(L.ordering)}</div>` : ''}
+      ${L.statusSource ? `<div class="hint">Status source: <b>${esc(L.statusSource)}</b></div>` : ''}
+      ${L.statusNote ? `<div class="hint">${esc(L.statusNote)}</div>` : ''}
+      ${L.tasks.map(taskRow).join('')}
+      ${L.outOfSequenceDone && L.outOfSequenceDone.length
+        ? `<div class="hint" style="margin-top:8px;font-weight:600;color:#8aa">Done out of sequence</div>` +
+          L.outOfSequenceDone.map(taskRow).join('')
+        : ''}`
+    const src = (W.sources || []).map(s => `<div style="font-size:8px;color:#445">${esc(s.lane)} · ${esc(s.file)} — ${esc(s.what)}</div>`).join('')
+    return `<div class="hint">Dependency wave as of <b>${esc(W.asOf || '')}</b>. ${esc(W.note || '')}</div>` +
+      ((W.gates || []).length
+        ? `<div class="hint" style="margin-top:8px;font-weight:600;color:#8aa">Gates</div>` + W.gates.map(gateCard).join('')
+        : '') +
+      (W.lanes || []).map(laneCard).join('') +
+      (src ? `<div class="hint" style="margin-top:10px;font-weight:600;color:#8aa">Sources</div>${src}` : '')
   }
 
   if (panel === 'waves') {

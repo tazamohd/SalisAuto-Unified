@@ -72,8 +72,24 @@ export const driverRow = appRow({
   /** `YYYY-MM-DD` — the raw date, so a screen can compare it with today
    *  without parsing a display string. */
   licenceExpiresOn: z.string(),
+  /** Where the licence stands against today: `valid` inside its term and
+   *  outside the warning window, `expiring` inside it, `expired` once the date
+   *  has passed. Derived on read by `driverDerived`
+   *  (`server/src/compliance-derive.ts`) and never stored.
+   *
+   *  It is arithmetic on the date the workshop typed in. It is not a statement
+   *  that the licence is genuine — that is a separate check with its own
+   *  boundary (`docs/gov-access/REGISTER.md`, G-03). */
+  licenceState: z.enum(['valid', 'expiring', 'expired']),
+  /** The days left, negative once the expiry date has passed. */
+  licenceDaysRemaining: z.number().int().nullable(),
   iqamaNumber: z.string().nullable(),
   iqamaExpiresOn: z.string().nullable(),
+  /** The same derivation for the residence permit. Null when the driver holds
+   *  no permit on record — a state for a document nobody recorded would be a
+   *  statement about nothing. */
+  iqamaState: z.enum(['valid', 'expiring', 'expired']).nullable(),
+  iqamaDaysRemaining: z.number().int().nullable(),
   vehicleId: ulid.nullable(),
   /** The assigned vehicle, as the server resolved it: `"Toyota Camry · RUH 4821"`. */
   vehicleLabel: z.string().nullable(),

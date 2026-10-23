@@ -3,10 +3,12 @@ import {
   biReports,
   type BiOverview,
   type CustomerValueReport,
+  type FirstVisitConversionReport,
   type HeatmapReport,
   type KpiReport,
   type PeriodQuery,
   type ProfitReport,
+  type RevenueByServiceReport,
 } from '@/data/repository'
 
 /** The BI aggregates (BLK-013 wave 2, pack AA). Live only: `biReports` is null
@@ -57,6 +59,26 @@ export function useCustomerValue(query: PeriodQuery) {
   return useQuery<CustomerValueReport>({
     queryKey: key('customer-value', query),
     queryFn: () => biReports!.customerValue(query),
+    enabled: biReports !== null,
+  })
+}
+
+/** `GET /bi/reports/revenue-by-service` — the paid invoice lines, grouped by
+ *  the canned job category their description belongs to. */
+export function useRevenueByService(query: PeriodQuery) {
+  return useQuery<RevenueByServiceReport>({
+    queryKey: key('revenue-by-service', query),
+    queryFn: () => biReports!.revenueByService(query),
+    enabled: biReports !== null,
+  })
+}
+
+/** `GET /crm/reports/first-visit-conversion` — how many of the customers who
+ *  first came in came back, and whether that number is configured at all. */
+export function useFirstVisitConversion(query: PeriodQuery) {
+  return useQuery<FirstVisitConversionReport>({
+    queryKey: key('first-visit-conversion', query),
+    queryFn: () => biReports!.firstVisitConversion(query),
     enabled: biReports !== null,
   })
 }

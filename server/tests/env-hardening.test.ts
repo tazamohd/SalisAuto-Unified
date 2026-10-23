@@ -11,6 +11,9 @@
  *    Non-production is untouched, because CI runs on `ci-test-secret`.
  *  - **`PUBLIC_LEAD_ORG_ID`** — production must name its own organization;
  *    the demo org default is for development and test only.
+ *  - **`FIELD_ENCRYPTION_KEYS`** (OC-02) — production refuses to boot without
+ *    a key for the sealed identifier columns, and a malformed keyring fails
+ *    boot in every environment rather than at the first row that needs it.
  *
  *  The last describe drives a real request through `buildApp` to prove the
  *  setting reaches `request.ip`, which is what the rate limiter keys on.
@@ -29,6 +32,10 @@ const base = {
   JWT_SECRET: 'unit-test-secret',
 }
 
+/** A 32-byte field-encryption key. A literal is fine in a unit test and
+ *  nowhere else: nothing is sealed with it and no database sees it. */
+const FIELD_KEY = `1:${'k'.repeat(43)}=`
+
 /** A production environment that passes every check, for each test to break
  *  one thing in. */
 const production = {
@@ -36,6 +43,11 @@ const production = {
   NODE_ENV: 'production',
   JWT_SECRET: 'p'.repeat(32),
   PUBLIC_LEAD_ORG_ID: REAL_ORG,
+  /* OC-02: sealed identifier columns cannot be read or written without a key,
+   * so production refuses to boot without one. Part of the baseline here
+   * rather than a per-test addition, so that a test about some *other* guard
+   * is not really testing this one. */
+  FIELD_ENCRYPTION_KEYS: FIELD_KEY,
 }
 
 describe('JWT_SECRET strength in production', () => {
@@ -61,6 +73,43 @@ describe('JWT_SECRET strength in production', () => {
   it('leaves development and test alone, so CI’s short secret still boots', () => {
     expect(() => loadEnv({ ...base, NODE_ENV: 'development', JWT_SECRET: 'ci-test-secret' })).not.toThrow()
     expect(() => loadEnv({ ...base, NODE_ENV: 'test', JWT_SECRET: 'ci-test-secret' })).not.toThrow()
+  })
+})
+
+describe('FIELD_ENCRYPTION_KEYS in production (OC-02)', () => {
+  it('is required: production refuses to boot without it', () => {
+    /* The alternative is a process that boots and then mints a random key, as
+     * development deliberately does — which in production would write rows no
+     * later process could read, and would do it quietly. */
+    expect(() => loadEnv({ ...production, FIELD_ENCRYPTION_KEYS: undefined })).toThrow(
+      /FIELD_ENCRYPTION_KEYS is required in production/,
+    )
+    expect(() => loadEnv({ ...production, FIELD_ENCRYPTION_KEYS: '   ' })).toThrow(
+      /FIELD_ENCRYPTION_KEYS is required in production/,
+    )
+  })
+
+  it('refuses a malformed keyring at boot, in every environment', () => {
+    /* Not only in production: a typo that dropped a version would otherwise
+     * surface as a failed decryption of some row, long after the deploy. */
+    expect(() => loadEnv({ ...base, FIELD_ENCRYPTION_KEYS: 'no-version-prefix' })).toThrow(
+      /<version>:<key>/,
+    )
+    expect(() => loadEnv({ ...base, FIELD_ENCRYPTION_KEYS: '1:short' })).toThrow(/32 bytes/)
+    expect(() =>
+      loadEnv({ ...base, FIELD_ENCRYPTION_KEYS: FIELD_KEY, FIELD_ENCRYPTION_KEY_VERSION: '2' }),
+    ).toThrow(/does not contain/)
+  })
+
+  it('is optional outside production, where a random key is minted per process', () => {
+    /* What keeps the server suite and a first `npm run dev` working without a
+     * key ceremony. `fieldCrypto()` warns when it takes that path. */
+    expect(() => loadEnv({ ...base, NODE_ENV: 'development' })).not.toThrow()
+    expect(loadEnv({ ...base, NODE_ENV: 'test' }).FIELD_ENCRYPTION_KEYS).toBe('')
+  })
+
+  it('defaults the primary version to 1', () => {
+    expect(loadEnv({ ...production }).FIELD_ENCRYPTION_KEY_VERSION).toBe(1)
   })
 })
 

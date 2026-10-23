@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { rules } from '@contract'
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
@@ -17,6 +18,7 @@ import {
   hrReports,
   type FeedbackRow,
   type RepositoryError,
+  type TechnicianKpiFormula,
   type TechnicianLeaderboard,
 } from '@/data/repository'
 
@@ -44,11 +46,22 @@ import {
  *     leaderboard`'s to compute (§5b) and reads "—" in a build with no API
  *     rather than being summed from the page of invoices the browser holds.
  *
- *  What was removed, because nothing in the system records it:
- *   - **Efficiency.** It needs estimated-versus-actual labour hours per job.
- *     `job_cards` records neither. A column that looks like data and isn't is
- *     worse than a missing column, so it is gone rather than approximated from
- *     the completion count.
+ *  What CC-02 added, and why it could not have been added before:
+ *   - **Productivity, efficiency, rework, quality and attendance.** This
+ *     screen's comment used to say efficiency "needs estimated-versus-actual
+ *     labour hours per job, and `job_cards` records neither" — and it was
+ *     right. CC-01 then recorded the net timer minutes and CC-02 the expected
+ *     duration and the comeback link, so the five figures are now computed
+ *     from records rather than approximated from the completion count.
+ *   - They are **server figures only.** Each is a ratio over the whole tenant
+ *     scope, so a browser holding one page of job cards cannot compute any of
+ *     them honestly; they read "—" in a build with no API, exactly as the
+ *     invoiced total does, rather than being summed from the page at hand.
+ *   - Every formula is printed in the help text under the table, from the
+ *     server's own `formulas` echo (and `KPI_FORMULAS` otherwise) — so the
+ *     screen cannot describe a different division from the one performed.
+ *
+ *  What is still absent, because nothing in the system records it:
  *   - **A technician rating as such.** There is no source that rates a
  *     technician; the rating here is the job feedback above, labelled as that.
  *   - **`rank` as a stored field.** Rank is derived from the ordering, here and
@@ -73,6 +86,16 @@ interface Entry {
   avgRatingTenths: number | null
   /** Null when no server aggregate is connected — never a locally summed total. */
   invoicedHalalas: number | null
+  /** CC-02's five KPIs, in basis points (10_000 = 100%).
+   *
+   *  Null means one of two things, and the help text says which: no server
+   *  aggregate is connected, or the denominator was 0. Both print "—". Neither
+   *  is ever rendered as 0%, which would be a claim about the technician. */
+  productivityBps: number | null
+  efficiencyBps: number | null
+  reworkBps: number | null
+  qualityBps: number | null
+  attendanceBps: number | null
 }
 
 /** How much was counted to produce the rows, so no figure is read as covering
@@ -82,6 +105,12 @@ interface Counted {
   jobCards: number
   completedJobCards: number
   ratedJobCards: number
+  /** CC-02: how many job cards carry an expected duration, and how many
+   *  comeback links exist at all. Both are 0 in a build with no API, and the
+   *  help text only reads anything into a 0 when the server reported it —
+   *  "nothing was recorded" and "not connected" are different claims. */
+  jobCardsWithExpected: number
+  comebackLinks: number
   /** True when the tally is over one page of a collection rather than the
    *  whole tenant scope. */
   partial: boolean
@@ -132,6 +161,47 @@ function ratingLabel(entry: Entry): string {
   return entry.avgRatingTenths === null ? '—' : (entry.avgRatingTenths / 10).toFixed(1)
 }
 
+/** A basis-point ratio as a percentage, or an em dash when there is none.
+ *
+ *  One decimal place: the inputs are whole minutes and whole job counts, and a
+ *  second decimal would imply a precision the records do not carry. Never
+ *  clamped at 100% — efficiency above it means the work beat its expectation,
+ *  which is the figure a reader most wants to see. */
+function percentLabel(bps: number | null): string {
+  return bps === null ? '—' : `${(bps / 100).toFixed(1)}%`
+}
+
+/** The column header for each KPI the server states a formula for. Keyed by
+ *  the server's own `metric` name, so a metric added to `KPI_FORMULAS` shows up
+ *  in the help text without a change here — and one whose name this map does
+ *  not know prints the name itself rather than vanishing. */
+const KPI_LABELS: Record<string, string> = {
+  productivity: 'Productivity',
+  efficiency: 'Efficiency',
+  rework: 'Rework',
+  quality: 'Quality',
+  attendance: 'Attendance',
+  rating: 'Job Feedback',
+}
+
+/** What each figure means, printed under the table beside the arithmetic. The
+ *  arithmetic comes from the server (or `KPI_FORMULAS`); these sentences say
+ *  what the quantities in it are and what a missing figure means. */
+const KPI_NOTES: Record<string, string> = {
+  productivity:
+    'Expected job time as a share of the time clocked at work. Withheld while none of a technician’s completed jobs carries an expected duration — 0% would be a claim about the technician rather than about a missing expectation.',
+  efficiency:
+    'Expected job time against the net time the job timer recorded: clocked time less approved pauses, so a pause a supervisor rejected counts as working time. Above 100% means the work beat its expectation, and is not capped.',
+  rework:
+    'Comebacks raised against their completed jobs. A comeback is a job card linked to the job it redoes, and it counts against the technician of the original job — the only attribution that answers whether the work held.',
+  quality:
+    'The share of their completed jobs that no comeback was raised against. Not the opposite of rework: rework counts comebacks, so a job redone twice counts twice, while this counts jobs that came back at all.',
+  attendance:
+    'Clocked attendance against published rostered hours. A draft shift is not a commitment, so it is left out, and a technician with no published shift reads “—” rather than 0%.',
+  rating:
+    'The customer’s rating of the visit, averaged over the rated jobs shown in brackets — not an appraisal of the technician, and not a stored rating.',
+}
+
 export function TechnicianLeaderboards() {
   const { t } = usePreferences()
   const [search, setSearch] = useState('')
@@ -176,6 +246,13 @@ export function TechnicianLeaderboards() {
         ratedJobs: 0,
         avgRatingTenths: null,
         invoicedHalalas: null,
+        /* Null, not 0: each is a ratio over the whole tenant scope (§5b), so
+         * the browser does not compute one from the page it happens to hold. */
+        productivityBps: null,
+        efficiencyBps: null,
+        reworkBps: null,
+        qualityBps: null,
+        attendanceBps: null,
       })
     }
 
@@ -219,6 +296,10 @@ export function TechnicianLeaderboards() {
         jobCards: jobRows.length,
         completedJobCards,
         ratedJobCards,
+        /* Not counted locally: an expected duration and a comeback link are
+         * fields the fixtures' job rows do not carry. */
+        jobCardsWithExpected: 0,
+        comebackLinks: 0,
         partial: jobRows.length >= MAX_PAGE_SIZE,
       },
     }
@@ -235,6 +316,11 @@ export function TechnicianLeaderboards() {
         ratedJobs: row.ratedJobs,
         avgRatingTenths: row.avgRatingTenths,
         invoicedHalalas: row.invoicedHalalas,
+        productivityBps: row.productivityBps,
+        efficiencyBps: row.efficiencyBps,
+        reworkBps: row.reworkBps,
+        qualityBps: row.qualityBps,
+        attendanceBps: row.attendanceBps,
       }))
     : local.entries
 
@@ -244,6 +330,8 @@ export function TechnicianLeaderboards() {
         jobCards: serverRows.counted.jobCards,
         completedJobCards: serverRows.counted.completedJobCards,
         ratedJobCards: serverRows.counted.ratedJobCards,
+        jobCardsWithExpected: serverRows.counted.jobCardsWithExpected,
+        comebackLinks: serverRows.counted.comebackLinks,
         partial: false,
       }
     : local.counted
@@ -289,7 +377,20 @@ export function TechnicianLeaderboards() {
         ),
       code: true,
     },
+    /* CC-02. Rendered in plain monospace with no colour: a KPI is read against
+     * its own formula in the help text, not against a traffic light, and this
+     * product's palette has no "good" and "bad" hue to lend one. */
+    { header: KPI_LABELS.productivity!, cell: (r) => percentLabel(r.entry.productivityBps), code: true },
+    { header: KPI_LABELS.efficiency!, cell: (r) => percentLabel(r.entry.efficiencyBps), code: true },
+    { header: KPI_LABELS.rework!, cell: (r) => percentLabel(r.entry.reworkBps), code: true },
+    { header: KPI_LABELS.quality!, cell: (r) => percentLabel(r.entry.qualityBps), code: true },
+    { header: KPI_LABELS.attendance!, cell: (r) => percentLabel(r.entry.attendanceBps), code: true },
   ]
+
+  /* The arithmetic the figures above were produced by: the server's own
+   * statement of it when there is a server, and the shared rules module
+   * otherwise — never a third description written here. */
+  const formulas: readonly TechnicianKpiFormula[] = serverRows?.formulas ?? rules.KPI_FORMULAS
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
@@ -342,6 +443,21 @@ export function TechnicianLeaderboards() {
                     <Money sar={fromHalalas(r.entry.invoicedHalalas)} />
                   )}
                 </MobileCardRow>
+                <MobileCardRow label={t(KPI_LABELS.productivity!)}>
+                  {percentLabel(r.entry.productivityBps)}
+                </MobileCardRow>
+                <MobileCardRow label={t(KPI_LABELS.efficiency!)}>
+                  {percentLabel(r.entry.efficiencyBps)}
+                </MobileCardRow>
+                <MobileCardRow label={t(KPI_LABELS.rework!)}>
+                  {percentLabel(r.entry.reworkBps)}
+                </MobileCardRow>
+                <MobileCardRow label={t(KPI_LABELS.quality!)}>
+                  {percentLabel(r.entry.qualityBps)}
+                </MobileCardRow>
+                <MobileCardRow label={t(KPI_LABELS.attendance!)}>
+                  {percentLabel(r.entry.attendanceBps)}
+                </MobileCardRow>
               </>
             )}
           />
@@ -380,9 +496,40 @@ export function TechnicianLeaderboards() {
                   reports/technician-leaderboard
                 </span>
               </p>
+              <p className="font-semibold text-heading">{t('How each figure is computed')}</p>
+              <ul className="space-y-1">
+                {formulas.map((formula) => (
+                  <li key={formula.metric}>
+                    <span className="font-semibold text-body">
+                      {t(KPI_LABELS[formula.metric] ?? formula.metric)}
+                    </span>
+                    {' — '}
+                    <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">
+                      {formula.expression}
+                    </span>
+                    {formula.unit === 'tenths' ? '' : ` ${t('(shown as a percentage)')}`}
+                    {KPI_NOTES[formula.metric] ? ` ${t(KPI_NOTES[formula.metric]!)}` : ''}
+                  </li>
+                ))}
+              </ul>
               <p>
-                {t('Efficiency is not shown: it needs estimated against actual labour hours per job, which no record carries.')}
+                {t('A figure reads “—” when its denominator is zero, never 0% — a technician who clocked no time has no productivity, which is not the same as having produced nothing.')}
               </p>
+              {live && counted.jobCardsWithExpected === 0 ? (
+                <p>
+                  {t('No job card carries an expected duration yet, so productivity and efficiency are withheld. Whoever assigns a job sets its expected duration.')}
+                </p>
+              ) : null}
+              {live && counted.comebackLinks === 0 ? (
+                <p>
+                  {t('No job card has been linked to a job it redoes, so rework reads 0% and quality reads 100% because nothing was recorded — which is not the same as no work having come back.')}
+                </p>
+              ) : null}
+              {live ? null : (
+                <p>
+                  {t('Productivity, efficiency, rework, quality and attendance are ratios over every record in the workshop, so the server computes them and they read “—” until this build has an API behind it.')}
+                </p>
+              )}
             </div>
           </div>
         </>

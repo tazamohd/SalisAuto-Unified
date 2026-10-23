@@ -2,6 +2,7 @@ export * from './common'
 export * from './branch'
 export * from './customer'
 export * from './vehicle'
+export * from './vehicle-party'
 export * from './appointment'
 export * from './jobCard'
 export * from './estimate'
@@ -66,11 +67,13 @@ export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──
 export * from './document-template'
 export * from './document'
-/* `document-expiry` and `document` both declare a `documentUpdate`, and two
- * star exports of one name are an ambiguity the compiler refuses. The
- * document's is the one the writers (`writers-admin.ts`) and the screens use,
- * so it is named explicitly: an explicit re-export wins over a star export,
- * and the expiry entity's version stays reachable from its own module. */
+/* `documentUpdate` is named explicitly rather than left to the star export.
+ * `document-expiry` used to declare a second shape by that name — the one
+ * this file's writers (`writers-admin.ts`) and the screens do not use — and
+ * two star exports of one name are an ambiguity the compiler refuses. The
+ * expiry entity keeps its own shapes under their own names now
+ * (`vehicleDocumentUpdate`), so the document's stays reachable under the one
+ * name everyone already imports it by. */
 export { documentUpdate } from './document'
 export type { DocumentUpdate } from './document'
 export * from './franchise'
@@ -109,6 +112,9 @@ export * from './commission'
 export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
+/* ── OC-06: the admin IP allowlist ── */
+export * from './admin-ip-allowlist'
+/* ── end OC-06 ── */
 export * from './emerging'
 /* ── GV-02: vehicle and driver document verification ── */
 export * from './document-verification'
@@ -119,6 +125,25 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-01: business registration and verification states -- */
+export * from './registration'
+/* -- end V5-01 -- */
+/* -- V5-03: the Integration Center's one status model -- */
+export * from './integration-center'
+/* -- end V5-03 -- */
+/* -- V5-04: data retention policies and the data-class taxonomy -- */
+export * from './retention'
+/* -- end V5-04 -- */
+/* -- OC-03: consent and data-subject erasure -- */
+export * from './erasure-request'
+/* -- end OC-03 -- */
+
+/* -- OC-07: support impersonation and time-limited accounts -- */
+export * from './impersonation'
+/* -- end OC-07 -- */
+/* -- MM-05: per-vehicle cost of ownership -- */
+export * from './vehicle-cost'
+/* -- end MM-05 -- */
 /* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
 export * from './pdpl'
 /* -- end OC-03 -- */

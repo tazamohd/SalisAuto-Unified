@@ -35,7 +35,15 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
      * stage machine, the technician assignment, and the appointment this card
      * was opened from (DF-007) — and all three are part of the contract shape. */
     expect(domainKeys(res.body.rows[0])).toEqual([
-      'appointmentId', 'assignedTechId', 'cust', 'id', 'odometerKm', 'pr', 'st', 'stage', 'svc', 'veh',
+      /* Sorted, because `domainKeys` sorts: the expected duration, who set it
+       * and where it came from, and the comeback link (CC-02, drizzle/0106)
+       * sit in among the rest rather than at the end. They are server-side
+       * state the fixture has no column for, like `stage`, and null on a seeded
+       * card because nobody has estimated it; the keys are part of the contract
+       * shape either way, and this stays an exact set so a leak still fails. */
+      'appointmentId', 'assignedTechId', 'cust',
+      'expectedMinutes', 'expectedSetBy', 'expectedSource',
+      'id', 'odometerKm', 'pr', 'redoesJobCardId', 'st', 'stage', 'svc', 'veh',
       /* The vehicle label's parts and the check-in odometer (0052): null on a
        * seeded card, which was opened with a label only. */
       'vehicleBrand', 'vehicleModel', 'vehicleSeries', 'vehicleYear',

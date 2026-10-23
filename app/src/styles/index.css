@@ -110,6 +110,15 @@
      height entirely. Reach it through `h-viewport` / `min-h-viewport`. */
   :root {
     --vh-full: 100vh;
+    /* OC-07. How much of the viewport the impersonation banner is occupying.
+       Zero for every ordinary session, which is every session: the banner
+       writes its own measured height here while it is mounted and clears it on
+       unmount, and `h-viewport` / `min-h-viewport` subtract it. That is what
+       lets one fixed bar at the top of the app reserve its space in the back
+       office, both portals and the customer app without any of those shells
+       knowing the feature exists. A length, not a number, so `calc()` works
+       with no unit to remember. */
+    --impersonation-inset: 0px;
   }
   @supports (height: 100dvh) {
     :root {
