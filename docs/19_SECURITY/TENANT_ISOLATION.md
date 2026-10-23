@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**258 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 225 tenant-scoped tables, **3 lack a policy**: `organization_activities`, `organization_licences`, `organization_representatives`
+**262 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 229 tenant-scoped tables, **3 lack a policy**: `organization_activities`, `organization_licences`, `organization_representatives`
 
 ## Request context
 
@@ -797,6 +797,22 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `document_expiry_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR (SELECT app_scope()) = 'external' OR org_id = (SELECT app_org())` |
 | `r_branch` | `document_expiry_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_external` | `document_expiry_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (SELECT app_user()) = 'expiry-sweep-job'` |
+| `p_tenant` | `repair_cases` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `repair_cases` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `repair_cases` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `repair_cases` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `repair_case_lines` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `repair_case_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `repair_case_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `repair_case_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `repair_case_photos` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `repair_case_photos` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `repair_case_photos` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `repair_case_photos` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `repair_case_decisions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `repair_case_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `repair_case_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `repair_case_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `p_tenant` | `workflow_runs` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `r_branch` | `workflow_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `workflow_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
@@ -1075,8 +1091,12 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `organization_verification_platform_only` | `organization_verification_states` | `organization_verification_is_platform_only` | `server/drizzle/0114_business_registration.sql` |
 | `job_assignment_offers_bump_version` | `job_assignment_offers` | `bump_version` | `server/drizzle/0116_job_assignment_offers.sql` |
 | `workshop_tool_requests_bump_version` | `workshop_tool_requests` | `bump_version` | `server/drizzle/0117_tool_requests_and_service.sql` |
-| `workflow_runs_bump_version` | `workflow_runs` | `bump_version` | `server/drizzle/0120_workflow_runs.sql` |
-| `workflow_run_steps_bump_version` | `workflow_run_steps` | `bump_version` | `server/drizzle/0120_workflow_runs.sql` |
+| `repair_cases_bump_version` | `repair_cases` | `bump_version` | `server/drizzle/0120_repair_authorization.sql` |
+| `repair_case_lines_bump_version` | `repair_case_lines` | `bump_version` | `server/drizzle/0120_repair_authorization.sql` |
+| `repair_case_photos_bump_version` | `repair_case_photos` | `bump_version` | `server/drizzle/0120_repair_authorization.sql` |
+| `repair_case_decisions_bump_version` | `repair_case_decisions` | `bump_version` | `server/drizzle/0120_repair_authorization.sql` |
+| `workflow_runs_bump_version` | `workflow_runs` | `bump_version` | `server/drizzle/0121_workflow_runs.sql` |
+| `workflow_run_steps_bump_version` | `workflow_run_steps` | `bump_version` | `server/drizzle/0121_workflow_runs.sql` |
 
 ## Sequence: a request that reads tenant data
 

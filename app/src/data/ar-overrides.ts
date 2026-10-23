@@ -149,7 +149,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Transport security": "أمان النقل",
   "HTTPS is enforced with HSTS, a strict Content-Security-Policy, X-Frame-Options and Permissions-Policy headers on every response — checked automatically on every change.": "يُفرض بروتوكول HTTPS مع رؤوس HSTS وسياسة أمان محتوى صارمة (CSP) ورؤوس X-Frame-Options وPermissions-Policy على كل استجابة — ويُتحقق من ذلك تلقائيًا مع كل تغيير.",
   "Role-based permissions": "صلاحيات قائمة على الأدوار",
-  "14 operational roles across 37 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.": "يتحكم 14 دورًا تشغيليًا موزعة على 37 وحدة صلاحيات فيمن يمكنه رؤية كل عنصر والتصرف فيه — من مسار الفني الخاص إلى صلاحية الإدارة الكاملة.",
+  "14 operational roles across 38 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.": "يتحكم 14 دورًا تشغيليًا موزعة على 38 وحدة صلاحيات فيمن يمكنه رؤية كل عنصر والتصرف فيه — من مسار الفني الخاص إلى صلاحية الإدارة الكاملة.",
   "Branch-level access": "الوصول على مستوى الفرع",
   "A multi-branch workshop group scopes data by branch, so a branch user works with that branch’s job cards, inventory and customers, not the whole organisation’s.": "تُحدَّد البيانات حسب الفرع في مجموعات الورش متعددة الفروع، بحيث يعمل مستخدم الفرع مع بطاقات عمل ومخزون وعملاء فرعه فقط، لا مع بيانات المؤسسة بأكملها.",
   "Segregation of duties": "الفصل بين المهام",
@@ -486,7 +486,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "A rate change is a configuration change (§A37), applied server-side to new invoices.": "تغيير المعدل هو تغيير في الإعدادات (§A37)، يُطبَّق من جانب الخادم على الفواتير الجديدة.",
   "A real double-entry ledger underneath the invoice, not a report generated from it. The entry is posted from the document that caused it, so the month closes by review rather than by reassembly.": "دفتر أستاذ مزدوج القيد حقيقي تحت الفاتورة، لا تقرير مُستخرَج منها. يُرحَّل القيد من المستند الذي أنشأه، فيُقفَل الشهر بالمراجعة لا بإعادة التركيب.",
   "A requisition asks procurement to buy. It is drafted from its line items, then submitted for approval and, once approved, converted to a purchase order.": "طلب الشراء يطلب من المشتريات الشراء. يُصاغ من بنوده، ثم يُرسل للاعتماد، وبعد اعتماده يُحوَّل إلى أمر شراء.",
-  "A role is not a menu; it is a boundary. Thirty-seven permission modules, six actions each, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.": "الدور ليس قائمة خيارات؛ بل حدّ. سبع وثلاثون وحدة صلاحيات، ستة إجراءات لكل منها، تُفحَص في كل شاشة وكل عملية كتابة — ويحمل كل دور سقف اعتماد بالريال لا يجوز له فوقه أن يُلزِم الورشة بشيء. ويُسجَّل الرفض بالعناية نفسها التي يُسجَّل بها التغيير.",
+  "A role is not a menu; it is a boundary. Thirty-eight permission modules, six actions each, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.": "الدور ليس قائمة خيارات؛ بل حدّ. ثمان وثلاثون وحدة صلاحيات، ستة إجراءات لكل منها، تُفحَص في كل شاشة وكل عملية كتابة — ويحمل كل دور سقف اعتماد بالريال لا يجوز له فوقه أن يُلزِم الورشة بشيء. ويُسجَّل الرفض بالعناية نفسها التي يُسجَّل بها التغيير.",
   "A role that may approve nothing is not a lesser role — it is a boundary.": "الدور الذي لا يعتمد شيئًا ليس دورًا أدنى — بل هو حدّ.",
   "A sample tenant with twelve locations. A branch runs bays and holds stock; a service point takes bookings and hands work to the nearest branch. Every one of them reads its own rows and only its own, and the group’s books add up across all of them.": "مستأجر نموذجي باثني عشر موقعًا. الفرع يشغّل مسارات خدمة ويحتفظ بمخزون؛ ونقطة الخدمة تستقبل الحجوزات وتحوّل العمل إلى أقرب فرع. كل واحد منها يقرأ سجلاته هو فقط، ودفاتر المجموعة تتجمع عبرها جميعًا.",
   "A second signature exists": "التوقيع الثاني موجود",
@@ -802,7 +802,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Authentication": "المصادقة",
   "Authentication policies and access controls": "سياسات المصادقة وضوابط الوصول",
   "Authentication, sessions and access policies": "المصادقة والجلسات وسياسات الوصول",
-  "Authentication, the fourteen roles and the thirty-seven permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.": "المصادقة، والأدوار الأربعة عشر، ووحدات الصلاحيات السبع والثلاثون، وحزمتا اللغة العربية والإنجليزية مع تخطيط من اليمين إلى اليسار مبنيّ في الأساس لا مُلحَق لاحقًا.",
+  "Authentication, the fourteen roles and the thirty-eight permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.": "المصادقة، والأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والثلاثون، وحزمتا اللغة العربية والإنجليزية مع تخطيط من اليمين إلى اليسار مبنيّ في الأساس لا مُلحَق لاحقًا.",
   "Author": "المؤلف",
   "Authorise it on the customer’s behalf": "اعتماده نيابة عن العميل",
   "Authorise the work": "اعتماد العمل",
@@ -1714,7 +1714,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Four steps, and a different pair of hands at each end of the first two.": "أربع خطوات، وزوج يدين مختلف عند كل طرف من الخطوتين الأوليين.",
   "Four-wheel alignment": "ضبط زوايا العجلات الأربع",
   "Fourteen roles": "أربعة عشر دورًا",
-  "Fourteen roles, 37 permission modules": "أربعة عشر دورًا، و٣٧ وحدة صلاحيات",
+  "Fourteen roles, 38 permission modules": "أربعة عشر دورًا، و٣٨ وحدة صلاحيات",
   "Franchise Locations": "مواقع الامتياز",
   "Franchise Management": "إدارة الامتياز",
   "Franchise and multi-operator structure": "هيكل امتياز وتعدد مشغّلين",
@@ -2672,7 +2672,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No workflows configured": "لم تُهيَّأ سير عمل",
   "No zakat settings found": "لم يُعثر على إعدادات الزكاة",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions. Arabic copy is written for Arabic rather than translated into it, and a workshop system sold in Saudi Arabia that charged extra for that would deserve to be laughed at.": "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين إلى اليسار — المجموعة نفسها من المكوّنات، وسمتان، واتجاها قراءة. والنص العربي يُكتب للعربية لا يُترجَم إليها، ونظام ورش يُباع في السعودية ويتقاضى مقابلًا إضافيًا على ذلك يستحق أن يُضحك عليه.",
-  "No. The fourteen roles, the thirty-seven permission modules, the approval ceilings and the six separated duty pairs are identical on every plan. What scales is branches, users and support — never the boundary.": "لا. الأدوار الأربعة عشر، ووحدات الصلاحيات السبع والثلاثون، وسقوف الاعتماد، وأزواج المهام الستة المفصولة، متطابقة في كل باقة. ما يتوسع هو الفروع والمستخدمون والدعم — لا الحدود أبدًا.",
+  "No. The fourteen roles, the thirty-eight permission modules, the approval ceilings and the six separated duty pairs are identical on every plan. What scales is branches, users and support — never the boundary.": "لا. الأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والثلاثون، وسقوف الاعتماد، وأزواج المهام الستة المفصولة، متطابقة في كل باقة. ما يتوسع هو الفروع والمستخدمون والدعم — لا الحدود أبدًا.",
   "Node": "العقدة",
   "Node Status": "حالة العقدة",
   "Nodes": "العُقد",
@@ -4973,8 +4973,8 @@ export const AR_OVERRIDES: Record<string, string> = {
     "لا يُقسَّم أبدًا حسب الفئة، لأن نموذج صلاحيات أو مسار امتثال يُباع على أجزاء هو واجهة تسويقية لا حدّ فعلي.",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions, on every plan.":
     "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين لليسار — مجموعة المكونات نفسها، وسمتان، واتجاها قراءة، في كل باقة.",
-  "No. The fourteen roles and the thirty-seven permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
-    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات السبع والثلاثون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
+  "No. The fourteen roles and the thirty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
+    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات الثماني والثلاثون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
   "Reminders fire off the vehicle’s own service history, so the returning customer stops being a function of who remembered to call.":
     "تنطلق التذكيرات من سجل صيانة المركبة نفسه، فيتوقف عودة العميل عن كونه رهينًا بمن تذكّر الاتصال.",
   "Signed from the customer’s phone, in the language they read, before the car reaches the gate.": "تُوقَّع من هاتف العميل، باللغة التي يقرأها، قبل أن تصل السيارة إلى البوابة.",
@@ -5010,8 +5010,8 @@ export const AR_OVERRIDES: Record<string, string> = {
 
   // PlatformArchitecture.tsx
   "14 roles × 38 modules — the matrix": "١٤ دورًا × ٣٨ وحدة — المصفوفة",
-  "A role is not a menu; it is a boundary. Thirty-seven permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
-    "الدور ليس قائمة اختيار؛ إنه حدّ. سبع وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
+  "A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
+    "الدور ليس قائمة اختيار؛ إنه حدّ. ثمان وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
   "AR / AP, bank reconciliation and budgets": "الذمم الدائنة والمدينة، والتسوية البنكية، والموازنات",
   "Assistant — natural language": "المساعد — لغة طبيعية",
   "Audit log — every change, every refusal": "سجل التدقيق — كل تغيير، كل رفض",

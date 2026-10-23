@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1171 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1212 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>236 tables<br/>Row-level security on 258<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>240 tables<br/>Row-level security on 262<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>605 generated routes<br/>from registry.ts"]
-    explicit["566 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>617 generated routes<br/>from registry.ts"]
+    explicit["595 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -136,7 +136,7 @@ sequenceDiagram
 | estimates | 41 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
 | hr | 81 | CAP-HR |
-| insurance | 60 | CAP-ACCOUNTING |
+| insurance | 101 | CAP-ACCOUNTING |
 | inventory | 62 | CAP-INVENTORY |
 | invoices | 33 | CAP-BILLING |
 | jobcards | 143 | CAP-WORKSHOP |

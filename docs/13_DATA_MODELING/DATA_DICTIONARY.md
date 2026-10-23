@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
 
-Every column of every table, 4277 in total.
+Every column of every table, 4382 in total.
 
 ## `organizations`
 
@@ -6088,6 +6088,149 @@ One review of one employee for one period. `ratings` is `{criterionCode: 1..5}`;
 | --- | --- | --- |
 | `insurance_providers_org_code_idx` | yes | orgId, code |
 
+## `repair_cases`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `case_number` | varchar(40) | NOT NULL | — | — | — |
+| `stage` | varchar(16) | NOT NULL | — | 'intake' | — |
+| `outcome` | varchar(16) | nullable | — | — | — |
+| `insurer_name` | varchar(160) | NOT NULL | — | — | — |
+| `insurer_name_ar` | varchar(160) | nullable | — | — | — |
+| `insurer_provider_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `policy_no` | varchar(24) | NOT NULL | — | — | — |
+| `claim_ref` | varchar(24) | NOT NULL | — | — | — |
+| `najm_ref` | varchar(16) | nullable | — | — | — |
+| `loss_date` | date | NOT NULL | — | — | — |
+| `vehicle_make` | varchar(80) | NOT NULL | — | — | — |
+| `vehicle_year` | integer | NOT NULL | — | — | — |
+| `vehicle_plate` | varchar(16) | NOT NULL | — | — | — |
+| `vehicle_vin` | varchar(17) | NOT NULL | — | — | — |
+| `policy_vin` | varchar(17) | NOT NULL | — | — | — |
+| `policy_plate` | varchar(16) | NOT NULL | — | — | — |
+| `holder_name` | varchar(200) | NOT NULL | — | — | — |
+| `holder_id_last4` | varchar(4) | NOT NULL | — | — | — |
+| `holder_phone` | varchar(24) | NOT NULL | — | — | — |
+| `deductible_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `estimate_rev` | integer | NOT NULL | — | 1 | — |
+| `amendment_note` | text | nullable | — | — | — |
+| `holder_verified_at` | timestamptz | nullable | — | — | — |
+| `otp_challenge_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `otp_verified_at` | timestamptz | nullable | — | — | — |
+| `consent_share_at` | timestamptz | nullable | — | — | — |
+| `consent_share_by` | varchar(200) | nullable | — | — | — |
+| `consent_use_at` | timestamptz | nullable | — | — | — |
+| `consent_use_by` | varchar(200) | nullable | — | — | — |
+| `submitted_at` | timestamptz | nullable | — | — | — |
+| `submitted_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `approved_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `authorization_no` | varchar(40) | nullable | — | — | — |
+| `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `repair_started_at` | timestamptz | nullable | — | — | — |
+| `parts_invoice_ref` | varchar(120) | nullable | — | — | — |
+| `signoff_at` | timestamptz | nullable | — | — | — |
+| `signoff_by` | varchar(200) | nullable | — | — | — |
+| `signoff_challenge_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `insurer_invoice_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_invoice_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `insurer_paid_at` | timestamptz | nullable | — | — | — |
+| `deductible_paid_at` | timestamptz | nullable | — | — | — |
+| `closed_at` | timestamptz | nullable | — | — | — |
+| `claim_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `policy_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `incident_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `repair_cases_org_number_idx` | yes | orgId, caseNumber |
+| `repair_cases_org_claim_ref_open_idx` | yes | orgId, insurerName, claimRef |
+| `repair_cases_org_idx` | no | orgId, branchId, stage |
+
+## `repair_case_lines`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `case_id` | varchar(ULID_LENGTH) | NOT NULL | FK → repairCases | — | — |
+| `line_no` | integer | NOT NULL | — | — | — |
+| `description` | varchar(200) | NOT NULL | — | — | — |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
+| `unit_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `amount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `repair_case_lines_case_idx` | no | orgId, caseId |
+
+## `repair_case_photos`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `case_id` | varchar(ULID_LENGTH) | NOT NULL | FK → repairCases | — | — |
+| `phase` | varchar(16) | NOT NULL | — | — | — |
+| `caption` | varchar(200) | nullable | — | — | — |
+| `storage_key` | varchar(255) | NOT NULL | — | — | — |
+| `mime_type` | varchar(100) | NOT NULL | — | — | — |
+| `size_bytes` | integer | NOT NULL | — | — | — |
+| `uploaded_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `repair_case_photos_case_idx` | no | orgId, caseId, phase |
+
+## `repair_case_decisions`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `case_id` | varchar(ULID_LENGTH) | NOT NULL | FK → repairCases | — | — |
+| `decision_type` | varchar(16) | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `authorization_no` | varchar(40) | nullable | — | — | — |
+| `note` | text | nullable | — | — | — |
+| `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `rev` | integer | NOT NULL | — | 1 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `repair_case_decisions_case_idx` | no | orgId, caseId, createdAt |
+
 ## `org_access_policy`
 
 The tenant's access policy — one row per organization. Two switches, both defaulting to the behaviour that shipped, so an existing deployment changes nothing by migrating. `access_model` decides how much authority `user_access_grants` carries; `branch_confinement` decides whether a role whose scope is `all` is narrowed to its own branch at the database. See `packages/contract/src/entities/user-access.ts` for what each value means — this table stores the choice, it does not define it.
@@ -6290,7 +6433,7 @@ Workflow Builder — visual workflow designer definitions. One row per workflow 
 
 ## `workflow_runs`
 
-One subject walking one definition's steps in order (V5-09, `drizzle/0120`). `stepsSnapshot` is the chain as it stood when the run started. Editing or archiving the definition afterwards must not rewrite what a half-decided run is walking, nor what a settled one says happened — without the snapshot, inserting a step mid-run would silently un-approve a requisition that had already cleared the chain. `amountHalalas` is likewise the subject's amount as it stood at the start: it is what each step's approval ceiling is checked against, so the figure that authority was judged on has to be the figure the record keeps. `currentStep` indexes `stepsSnapshot` while the run is `running`, and equals `stepCount` once every step has been decided.
+One subject walking one definition's steps in order (V5-09, `drizzle/0121`). `stepsSnapshot` is the chain as it stood when the run started. Editing or archiving the definition afterwards must not rewrite what a half-decided run is walking, nor what a settled one says happened — without the snapshot, inserting a step mid-run would silently un-approve a requisition that had already cleared the chain. `amountHalalas` is likewise the subject's amount as it stood at the start: it is what each step's approval ceiling is checked against, so the figure that authority was judged on has to be the figure the record keeps. `currentStep` indexes `stepsSnapshot` while the run is `running`, and equals `stepCount` once every step has been decided.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

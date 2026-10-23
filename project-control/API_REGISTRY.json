@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1171,
-    "generated": 605,
-    "explicit": 566,
+    "endpoints": 1212,
+    "generated": 617,
+    "explicit": 595,
     "unauthenticated": 23,
-    "withPermissionGuard": 1061,
+    "withPermissionGuard": 1102,
     "withOtherNamedGuard": 23,
     "idempotent": 15,
-    "withTests": 1094
+    "withTests": 1115
   },
   "collections": [
     {
@@ -1334,6 +1334,122 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "repairCases",
+      "path": "repair-cases",
+      "table": "repairCases",
+      "module": "insurance",
+      "entity": "repair_case",
+      "search": [
+        "caseNumber",
+        "claimRef",
+        "policyNo",
+        "najmRef",
+        "holderName",
+        "vehiclePlate",
+        "vehicleVin",
+        "insurerName"
+      ],
+      "sortable": [
+        "caseNumber",
+        "stage",
+        "lossDate",
+        "submittedAt",
+        "createdAt"
+      ],
+      "filterable": [
+        "stage",
+        "outcome",
+        "insurerProviderId",
+        "claimId",
+        "customerId"
+      ],
+      "codeColumn": "caseNumber",
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": false,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "repairCaseLines",
+      "path": "repair-case-lines",
+      "table": "repairCaseLines",
+      "module": "insurance",
+      "entity": "repair_case_line",
+      "search": [
+        "description"
+      ],
+      "sortable": [
+        "lineNo",
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "kind"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "lineNo",
+        "dir": "asc"
+      },
+      "writable": false,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "repairCasePhotos",
+      "path": "repair-case-photos",
+      "table": "repairCasePhotos",
+      "module": "insurance",
+      "entity": "repair_case_photo",
+      "search": [
+        "caption"
+      ],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "phase"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "writable": false,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "repairCaseDecisions",
+      "path": "repair-case-decisions",
+      "table": "repairCaseDecisions",
+      "module": "insurance",
+      "entity": "repair_case_decision",
+      "search": [
+        "note",
+        "authorizationNo"
+      ],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "decisionType"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "writable": false,
       "bespoke": false,
       "deletable": true
     },
@@ -37661,6 +37777,1328 @@
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
+    },
+    {
+      "id": "API-REPAIRCASEDECISIONS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/repair-case-decisions",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "List the collection with search, sort, filter and pagination — repair_case_decision.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_decision",
+      "table": "repairCaseDecisions",
+      "search": [
+        "note",
+        "authorizationNo"
+      ],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "decisionType"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-REPAIRCASEDECISIONS-GETID",
+      "method": "GET",
+      "path": "/api/v1/repair-case-decisions/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "Read one row by ULID or business code — repair_case_decision.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_decision",
+      "table": "repairCaseDecisions",
+      "search": [
+        "note",
+        "authorizationNo"
+      ],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "decisionType"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-REPAIR-CASE-DECISIONS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/repair-case-decisions/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-REPAIRCASEDECISIONS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/repair-case-decisions/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "Export the filtered collection as a file — repair_case_decision.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_decision",
+      "table": "repairCaseDecisions",
+      "search": [
+        "note",
+        "authorizationNo"
+      ],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "decisionType"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-REPAIRCASELINES-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/repair-case-lines",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "List the collection with search, sort, filter and pagination — repair_case_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_line",
+      "table": "repairCaseLines",
+      "search": [
+        "description"
+      ],
+      "sortable": [
+        "lineNo",
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "kind"
+      ],
+      "defaultSort": {
+        "column": "lineNo",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-REPAIRCASELINES-GETID",
+      "method": "GET",
+      "path": "/api/v1/repair-case-lines/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "Read one row by ULID or business code — repair_case_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_line",
+      "table": "repairCaseLines",
+      "search": [
+        "description"
+      ],
+      "sortable": [
+        "lineNo",
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "kind"
+      ],
+      "defaultSort": {
+        "column": "lineNo",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-REPAIR-CASE-LINES-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/repair-case-lines/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-REPAIRCASELINES-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/repair-case-lines/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "Export the filtered collection as a file — repair_case_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_line",
+      "table": "repairCaseLines",
+      "search": [
+        "description"
+      ],
+      "sortable": [
+        "lineNo",
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "kind"
+      ],
+      "defaultSort": {
+        "column": "lineNo",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-REPAIRCASEPHOTOS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/repair-case-photos",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "List the collection with search, sort, filter and pagination — repair_case_photo.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_photo",
+      "table": "repairCasePhotos",
+      "search": [
+        "caption"
+      ],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "phase"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-REPAIRCASEPHOTOS-GETID",
+      "method": "GET",
+      "path": "/api/v1/repair-case-photos/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "Read one row by ULID or business code — repair_case_photo.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_photo",
+      "table": "repairCasePhotos",
+      "search": [
+        "caption"
+      ],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "phase"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-REPAIR-CASE-PHOTOS-ID-FILE",
+      "method": "GET",
+      "path": "/api/v1/repair-case-photos/:id/file",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-REPAIR-CASE-PHOTOS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/repair-case-photos/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-REPAIRCASEPHOTOS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/repair-case-photos/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "Export the filtered collection as a file — repair_case_photo.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case_photo",
+      "table": "repairCasePhotos",
+      "search": [
+        "caption"
+      ],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "caseId",
+        "phase"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-REPAIRCASES-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/repair-cases",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "List the collection with search, sort, filter and pagination — repair_case.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case",
+      "table": "repairCases",
+      "search": [
+        "caseNumber",
+        "claimRef",
+        "policyNo",
+        "najmRef",
+        "holderName",
+        "vehiclePlate",
+        "vehicleVin",
+        "insurerName"
+      ],
+      "sortable": [
+        "caseNumber",
+        "stage",
+        "lossDate",
+        "submittedAt",
+        "createdAt"
+      ],
+      "filterable": [
+        "stage",
+        "outcome",
+        "insurerProviderId",
+        "claimId",
+        "customerId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES",
+      "method": "POST",
+      "path": "/api/v1/repair-cases",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-REPAIRCASES-GETID",
+      "method": "GET",
+      "path": "/api/v1/repair-cases/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "Read one row by ULID or business code — repair_case.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case",
+      "table": "repairCases",
+      "search": [
+        "caseNumber",
+        "claimRef",
+        "policyNo",
+        "najmRef",
+        "holderName",
+        "vehiclePlate",
+        "vehicleVin",
+        "insurerName"
+      ],
+      "sortable": [
+        "caseNumber",
+        "stage",
+        "lossDate",
+        "submittedAt",
+        "createdAt"
+      ],
+      "filterable": [
+        "stage",
+        "outcome",
+        "insurerProviderId",
+        "claimId",
+        "customerId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-CLOSE",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/close",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "a"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-COMPLETE",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/complete",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-CONFIRM-REFERENCES",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/confirm-references",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-CONSENT",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/consent",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-CONSENT-OTP-REQUEST",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/consent-otp/request",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-CONSENT-OTP-VERIFY",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/consent-otp/verify",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-CONSENT-WITHDRAW",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/consent/withdraw",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-DECISION",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/decision",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "a"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireDifferentApprover"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-FINISH",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/finish",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-REPAIR-CASES-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/repair-cases/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-LINES",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/lines",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-LINK-INVOICES",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/link-invoices",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-PARTS-INVOICE",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/parts-invoice",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-PAYMENTS",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/payments",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-PHOTOS",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/photos",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-PHOTOS-PHOTOID-REMOVE",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/photos/:photoId/remove",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-SIGNOFF",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/signoff",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-SIGNOFF-OTP-REQUEST",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/signoff-otp/request",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-START-REPAIR",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/start-repair",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-SUBMIT",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/submit",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-SUPPLEMENT",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/supplement",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-VERIFICATION-COMPLETE",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/verification-complete",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-REPAIR-CASES-ID-VERIFY-HOLDER",
+      "method": "POST",
+      "path": "/api/v1/repair-cases/:id/verify-holder",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-REPAIR-CASES-ID-WORKSPACE",
+      "method": "GET",
+      "path": "/api/v1/repair-cases/:id/workspace",
+      "source": "server/src/routes/repair-cases.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-REPAIRCASES-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/repair-cases/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "insurance",
+      "purpose": "Export the filtered collection as a file — repair_case.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "insurance",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "repair_case",
+      "table": "repairCases",
+      "search": [
+        "caseNumber",
+        "claimRef",
+        "policyNo",
+        "najmRef",
+        "holderName",
+        "vehiclePlate",
+        "vehicleVin",
+        "insurerName"
+      ],
+      "sortable": [
+        "caseNumber",
+        "stage",
+        "lossDate",
+        "submittedAt",
+        "createdAt"
+      ],
+      "filterable": [
+        "stage",
+        "outcome",
+        "insurerProviderId",
+        "claimId",
+        "customerId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
     },
     {
       "id": "API-GET-REPORTS-DECLINED-JOBS",

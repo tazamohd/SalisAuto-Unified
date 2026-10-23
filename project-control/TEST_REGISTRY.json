@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 596,
-    "cases": 6535,
+    "suites": 597,
+    "cases": 6550,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 319,
       "SECURITY": 316,
-      "UNIT_OR_API": 4880,
+      "UNIT_OR_API": 4895,
       "CONTRACT": 384,
       "DATA_FIDELITY": 15
     }
@@ -29672,6 +29672,142 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS",
+      "file": "server/tests/repair-cases.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the repair-authorization stage machine"
+      ],
+      "cases": [
+        "gates the collection and the actions on the insurance module",
+        "opens a case at intake, refusing bad references and duplicates",
+        "confirms references into verify",
+        "refuses consent before the OTP, and audits a failed ID check",
+        "records both consents once the OTP fact is on the row, then completes verification",
+        "computes line amounts in integer halalas and holds submission until the evidence is complete",
+        "segregates the decision from the submitter and bounds the approval",
+        "walks the repair and the supplement loop",
+        "holds completion until the after-photos, parts invoice and sign-off exist",
+        "blocks the close on the four codes, audits the attempt, and closes once settled",
+        "keeps another tenant blind to the case",
+        "rejects a claim outright into a closed, rejected file"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/confirm-references",
+          "norm": "repair-cases/*/confirm-references"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent",
+          "norm": "repair-cases/*/consent"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/verify-holder",
+          "norm": "repair-cases/*/verify-holder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/verification-complete",
+          "norm": "repair-cases/*/verification-complete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/lines",
+          "norm": "repair-cases/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/submit",
+          "norm": "repair-cases/*/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/decision",
+          "norm": "repair-cases/*/decision"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-case-decisions",
+          "norm": "repair-case-decisions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/finish",
+          "norm": "repair-cases/*/finish"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/start-repair",
+          "norm": "repair-cases/*/start-repair"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/supplement",
+          "norm": "repair-cases/*/supplement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/complete",
+          "norm": "repair-cases/*/complete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/parts-invoice",
+          "norm": "repair-cases/*/parts-invoice"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/signoff",
+          "norm": "repair-cases/*/signoff"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/close",
+          "norm": "repair-cases/*/close"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-cases/:id/workspace",
+          "norm": "repair-cases/*/workspace"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/link-invoices",
+          "norm": "repair-cases/*/link-invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/payments",
+          "norm": "repair-cases/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent/withdraw",
+          "norm": "repair-cases/*/consent/withdraw"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "accountant",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS",
       "file": "server/tests/report-collections.test.ts",
       "kind": "UNIT_OR_API",
@@ -31843,6 +31979,8 @@
         "walking the chain",
         "a chain never relaxes the checks a single step made",
         "rejecting",
+        "a chain cannot be drawn so that nothing can decide it",
+        "a definition is the organization\\'s, not one branch\\'s",
         "an active definition cannot be edited into an idle one",
         "rejecting takes exactly what the single-step path takes",
         "the run walks the chain it started on",
@@ -31864,6 +32002,9 @@
         "refuses the step approver when they raised the request",
         "refuses a step whose amount is above the named role ceiling",
         "settles the run where it stood and skips the steps never reached",
+        "refuses a step naming a role with no approval authority on the subject module",
+        "still accepts a step naming a role that can approve",
+        "is stored with no branch even when its author is branch-scoped",
         "refuses clearing appliesTo while the definition is active",
         "lets the raiser withdraw their own request, as they can with no chain",
         "still refuses a role the current step does not name",
@@ -31872,7 +32013,7 @@
         "reports no workflow on a source that has no runner",
         "shows another organization none of the runs, and no chain for our id"
       ],
-      "caseCount": 21,
+      "caseCount": 24,
       "touches": [
         {
           "method": "POST",
@@ -31934,6 +32075,7 @@
         "owner",
         "procurement",
         "accountant",
+        "technician",
         "manager"
       ]
     },

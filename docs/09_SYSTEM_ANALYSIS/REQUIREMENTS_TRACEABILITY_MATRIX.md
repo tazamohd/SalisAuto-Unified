@@ -32,7 +32,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 62 | 9 | 11 | 5 | 29 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 32 | 8 | 15 | 4 | 17 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 54 | 9 | 10 | 0 | 58 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 18 | 127 | 5 | 35 | 0 | 38 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 22 | 168 | 5 | 35 | 0 | 39 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 39 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 103 | 7 | 30 | 0 | 33 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
@@ -72,7 +72,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (77 of 1171)
+### Endpoints with no linked test (97 of 1212)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -129,17 +129,17 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/quality/calibration/records/:id/history` | quality:v |
 | GET | `/api/v1/quality/nonconformities/:id/history` | quality:v |
 | GET | `/api/v1/reorder-rules/:id/history` | inventory:v |
-| GET | `/api/v1/safety/incidents/:id/history` | safety:v |
-| GET | `/api/v1/sales-playbook/:id/history` | crm:v |
-| GET | `/api/v1/staff-schedules/:id/history` | technicians:v |
-| GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v |
-| POST | `/api/v1/time-clock/entries/:id/location-approval` | timeclock:e |
-| GET | `/api/v1/towing/providers/:id/history` | jobcards:v |
-| GET | `/api/v1/towing/requests/:id/history` | jobcards:v |
-| GET | `/api/v1/towing/trucks/:id/history` | jobcards:v |
-| GET | `/api/v1/vehicle-documents` | vehicles:v |
+| GET | `/api/v1/repair-case-decisions/:id` | insurance:v |
+| GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v |
+| GET | `/api/v1/repair-case-decisions/export` | insurance:x |
+| GET | `/api/v1/repair-case-lines` | insurance:v |
+| GET | `/api/v1/repair-case-lines/:id` | insurance:v |
+| GET | `/api/v1/repair-case-lines/:id/history` | insurance:v |
+| GET | `/api/v1/repair-case-lines/export` | insurance:x |
+| GET | `/api/v1/repair-case-photos` | insurance:v |
+| GET | `/api/v1/repair-case-photos/:id` | insurance:v |
 
-_…and 17 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 37 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (6 of 28)
 

@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 93,
-    "withDeclaredTransitions": 53,
+    "machines": 94,
+    "withDeclaredTransitions": 54,
     "stateSetOnly": 40
   },
   "machines": [
@@ -2012,6 +2012,74 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/reorder.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-REPAIR-CASE-REPAIR_CASE_STAGE_TRANSITIONS",
+      "entity": "repair-case",
+      "name": "REPAIR_CASE_STAGE_TRANSITIONS",
+      "statement": "The stage machine (enforced server-side on every transition route). - review → evidence is the insurer's amendment, bumping the revision; - repair → evidence is a supplement for hidden damage, likewise; - review → closed is the insurer rejecting the claim outright (`outcome: 'rejected'`); every other path to closed runs through settlement and its blockers.",
+      "states": [
+        "intake",
+        "verify",
+        "evidence",
+        "review",
+        "repair",
+        "closed",
+        "completion",
+        "settlement"
+      ],
+      "transitions": [
+        {
+          "from": "intake",
+          "to": "verify"
+        },
+        {
+          "from": "verify",
+          "to": "evidence"
+        },
+        {
+          "from": "evidence",
+          "to": "review"
+        },
+        {
+          "from": "review",
+          "to": "repair"
+        },
+        {
+          "from": "review",
+          "to": "evidence"
+        },
+        {
+          "from": "review",
+          "to": "closed"
+        },
+        {
+          "from": "repair",
+          "to": "completion"
+        },
+        {
+          "from": "repair",
+          "to": "evidence"
+        },
+        {
+          "from": "completion",
+          "to": "settlement"
+        },
+        {
+          "from": "settlement",
+          "to": "closed"
+        },
+        {
+          "from": "closed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "closed"
+      ],
+      "evidence": "packages/contract/src/entities/repair-case.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",

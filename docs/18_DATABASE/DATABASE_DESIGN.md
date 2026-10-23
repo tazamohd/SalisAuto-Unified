@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-23
 
-PostgreSQL, accessed through Drizzle ORM. 236 tables, 4277 columns, 121 migrations.
+PostgreSQL, accessed through Drizzle ORM. 240 tables, 4382 columns, 122 migrations.
 
 ## Migrations
 
@@ -136,25 +136,26 @@ PostgreSQL, accessed through Drizzle ORM. 236 tables, 4277 columns, 121 migratio
 | `server/drizzle/0117_tool_requests_and_service.sql` | — |
 | `server/drizzle/0118_expected_duration_kpis.sql` | — |
 | `server/drizzle/0119_document_expiry_discovery.sql` | — |
-| `server/drizzle/0120_workflow_runs.sql` | — |
+| `server/drizzle/0120_repair_authorization.sql` | — |
+| `server/drizzle/0121_workflow_runs.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 258 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 258 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 262 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 262 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 28 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 258 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 262 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 221 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 66 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 225 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 69 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **250 of 652** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 402 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **257 of 667** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 410 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -497,6 +498,12 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `insurance_claim_supplements` | `insurance_claim_suppl_org_number_idx` | yes | orgId, supplementNumber |
 | `insurance_claim_supplements` | `insurance_claim_suppl_claim_idx` | no | orgId, claimId |
 | `insurance_providers` | `insurance_providers_org_code_idx` | yes | orgId, code |
+| `repair_cases` | `repair_cases_org_number_idx` | yes | orgId, caseNumber |
+| `repair_cases` | `repair_cases_org_claim_ref_open_idx` | yes | orgId, insurerName, claimRef |
+| `repair_cases` | `repair_cases_org_idx` | no | orgId, branchId, stage |
+| `repair_case_lines` | `repair_case_lines_case_idx` | no | orgId, caseId |
+| `repair_case_photos` | `repair_case_photos_case_idx` | no | orgId, caseId, phase |
+| `repair_case_decisions` | `repair_case_decisions_case_idx` | no | orgId, caseId, createdAt |
 | `org_access_policy` | `org_access_policy_org_idx` | yes | orgId |
 | `user_access_grants` | `user_access_grants_org_user_module_idx` | yes | orgId, userId, module |
 | `user_access_grants` | `user_access_grants_user_idx` | no | orgId, userId |

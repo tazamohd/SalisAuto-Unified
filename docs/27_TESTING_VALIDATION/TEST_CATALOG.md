@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-23
 
-596 spec files containing 6535 test cases.
+597 spec files containing 6550 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 474 | 4880 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 475 | 4895 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 23 | 319 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 258 | 3594 |
+| server | 259 | 3609 |
 | app | 287 | 2539 |
 | browser | 51 | 402 |
 
@@ -588,6 +588,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/registers-ah1.test.ts` | UNIT_OR_API | 17 | owner, customer, technician, qc, hr, manager, advisor, procurement |
 | `server/tests/registry-search-paging.test.ts` | UNIT_OR_API | 4 | owner, customer |
 | `server/tests/reorder-procurement.test.ts` | INVENTORY_INTEGRITY | 27 | procurement, owner, parts, technician, customer, accountant, hr, supplier |
+| `server/tests/repair-cases.test.ts` | UNIT_OR_API | 12 | technician, accountant, owner |
 | `server/tests/report-collections.test.ts` | UNIT_OR_API | 8 | accountant, technician, manager, owner |
 | `server/tests/repository-swap.test.ts` | UNIT_OR_API | 6 | owner, technician |
 | `server/tests/retention.test.ts` | UNIT_OR_API | 31 | owner, manager, frontdesk, technician, customer |
@@ -626,7 +627,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vin-decode.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/vin-decoder.test.ts` | UNIT_OR_API | 11 | advisor, technician, parts, owner, manager, customer, callcenter |
 | `server/tests/warehouse-zones.test.ts` | UNIT_OR_API | 16 | parts, technician, customer |
-| `server/tests/workflow-runs.test.ts` | UNIT_OR_API | 21 | owner, procurement, accountant, manager |
+| `server/tests/workflow-runs.test.ts` | UNIT_OR_API | 24 | owner, procurement, accountant, technician, manager |
 | `server/tests/workshop-ops-rules.test.ts` | CONTRACT | 9 | — |
 | `server/tests/workshop-ops.test.ts` | UNIT_OR_API | 33 | owner, technician, manager, qc, accountant, frontdesk, hr, advisor, customer |
 | `server/tests/workshop-qc.test.ts` | UNIT_OR_API | 7 | qc, manager, technician, hr |

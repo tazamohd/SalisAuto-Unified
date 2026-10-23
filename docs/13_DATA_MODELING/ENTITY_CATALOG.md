@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
 
-236 tables. 225 are tenant-scoped (carry `org_id`) and 226 have row-level security enabled and forced.
+240 tables. 229 are tenant-scoped (carry `org_id`) and 230 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -235,6 +235,10 @@
 | ENT-INSURANCE-REPAIR-AUTHORIZATIONS | `insurance_repair_authorizations` | 22 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-INSURANCE-CLAIM-SUPPLEMENTS | `insurance_claim_supplements` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSURANCE-PROVIDERS | `insurance_providers` | 25 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-REPAIR-CASES | `repair_cases` | 57 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-REPAIR-CASE-LINES | `repair_case_lines` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-REPAIR-CASE-PHOTOS | `repair_case_photos` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-REPAIR-CASE-DECISIONS | `repair_case_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-ORG-ACCESS-POLICY | `org_access_policy` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-ACCESS-GRANTS | `user_access_grants` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ADMIN-IP-ALLOWLIST | `admin_ip_allowlist` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 127 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 168 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -173,6 +173,47 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/loan-repayments/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/loan-repayments/export` | insurance:x | generated | — | 2 |
 | GET | `/api/v1/loans/summary` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/repair-case-decisions` | insurance:v | generated | — | 1 |
+| GET | `/api/v1/repair-case-decisions/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/repair-case-decisions/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/repair-case-lines` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-lines/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-lines/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/repair-case-lines/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/repair-case-photos` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-photos/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-photos/:id/file` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/repair-case-photos/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/repair-cases` | insurance:v | generated | — | 1 |
+| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 1 |
+| GET | `/api/v1/repair-cases/:id` | insurance:v | generated | — | **0** |
+| POST | `/api/v1/repair-cases/:id/close` | insurance:a | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/complete` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/consent` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/consent-otp/verify` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/consent/withdraw` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/decision` | insurance:a | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/finish` | insurance:e | explicit | — | 1 |
+| GET | `/api/v1/repair-cases/:id/history` | insurance:v | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/lines` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/link-invoices` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/parts-invoice` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/payments` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/photos` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/photos/:photoId/remove` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/signoff` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/signoff-otp/request` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/start-repair` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/submit` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 1 |
+| GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/repair-cases/export` | insurance:x | generated | — | **0** |
 | GET | `/api/v1/saved-reports` | accounting:v | generated | — | 3 |
 | POST | `/api/v1/saved-reports` | accounting:c | generated | — | 3 |
 | DELETE | `/api/v1/saved-reports/:id` | accounting:d | generated | — | 2 |
@@ -234,6 +275,24 @@ stateDiagram-v2
   due --> paid
   due --> overdue
   overdue --> paid
+```
+
+### `REPAIR_CASE_STAGE_TRANSITIONS` (repair-case)
+
+**Declared transition table** — 8 states, 11 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  intake --> verify
+  verify --> evidence
+  evidence --> review
+  review --> repair
+  review --> evidence
+  review --> closed
+  repair --> completion
+  repair --> evidence
+  completion --> settlement
+  settlement --> closed
 ```
 
 ### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
@@ -314,7 +373,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **8 of 127 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **28 of 168 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

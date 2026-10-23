@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-93 lifecycles exist in the contract. **53 declares a machine-readable transition table**; the other 40 declare a set of states with no table of legal moves.
+94 lifecycles exist in the contract. **54 declares a machine-readable transition table**; the other 40 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1222,6 +1222,43 @@ stateDiagram-v2
 | `paused` | `active` |
 
 Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## repair-case — `REPAIR_CASE_STAGE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/repair-case.ts` · 8 states, 11 legal transitions
+
+The stage machine (enforced server-side on every transition route). - review → evidence is the insurer's amendment, bumping the revision; - repair → evidence is a supplement for hidden damage, likewise; - review → closed is the insurer rejecting the claim outright (`outcome: 'rejected'`); every other path to closed runs through settlement and its blockers.
+
+```mermaid
+stateDiagram-v2
+  intake --> verify
+  verify --> evidence
+  evidence --> review
+  review --> repair
+  review --> evidence
+  review --> closed
+  repair --> completion
+  repair --> evidence
+  completion --> settlement
+  settlement --> closed
+  closed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `intake` | `verify` |
+| `verify` | `evidence` |
+| `evidence` | `review` |
+| `review` | `repair` |
+| `review` | `evidence` |
+| `review` | `closed` |
+| `repair` | `completion` |
+| `repair` | `evidence` |
+| `completion` | `settlement` |
+| `settlement` | `closed` |
+| `closed` | _terminal_ |
+
+Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## staff — `PERFORMANCE_REVIEW_STATUS_TRANSITIONS`
 

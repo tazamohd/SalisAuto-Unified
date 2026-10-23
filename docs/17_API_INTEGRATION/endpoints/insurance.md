@@ -10,7 +10,7 @@
 
 # API — insurance
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 60 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 101 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,6 +74,47 @@
 | GET | `/api/v1/loan-repayments/:id/history` | insurance:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/loan-repayments/export` | insurance:x | token | `loanRepayments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loans/summary` | insurance:v | token | — | — | 1 | `server/src/routes/product-reports.ts` |
+| GET | `/api/v1/repair-case-decisions` | insurance:v | token | `repairCaseDecisions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-case-decisions/:id` | insurance:v | token | `repairCaseDecisions` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/repair-case-decisions/export` | insurance:x | token | `repairCaseDecisions` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-case-lines` | insurance:v | token | `repairCaseLines` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-case-lines/:id` | insurance:v | token | `repairCaseLines` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-case-lines/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/repair-case-lines/export` | insurance:x | token | `repairCaseLines` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-case-photos` | insurance:v | token | `repairCasePhotos` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-case-photos/:id` | insurance:v | token | `repairCasePhotos` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-case-photos/:id/file` | insurance:v | token | — | — | — | `server/src/routes/repair-cases.ts` |
+| GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/repair-case-photos/export` | insurance:x | token | `repairCasePhotos` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-cases` | insurance:v | token | `repairCases` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/repair-cases` | insurance:c | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| GET | `/api/v1/repair-cases/:id` | insurance:v | token | `repairCases` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/repair-cases/:id/close` | insurance:a | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/complete` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/consent` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | token | — | — | — | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/consent-otp/verify` | insurance:e | token | — | — | — | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/consent/withdraw` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/decision` | insurance:a | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/finish` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| GET | `/api/v1/repair-cases/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/repair-cases/:id/lines` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/link-invoices` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/parts-invoice` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/payments` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/photos` | insurance:e | token | — | — | — | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/photos/:photoId/remove` | insurance:e | token | — | — | — | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/signoff` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/signoff-otp/request` | insurance:e | token | — | — | — | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/start-repair` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/submit` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
+| GET | `/api/v1/repair-cases/export` | insurance:x | token | `repairCases` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 
@@ -87,6 +128,10 @@
 | insuranceRepairAuthorizations | `/insurance-repair-authorizations` | `authorizationNumber`, `authorizedRepairer`, `scopeSummary`, `externalRef` | `authorizationNumber`, `authorizedHalalas`, `status`, `authorizedAt`, `createdAt` | `claimId`, `jobCardId`, `status`, `source` | authorizedAt desc | read-only |
 | insuranceClaimSupplements | `/insurance-claim-supplements` | `supplementNumber`, `description` | `supplementNumber`, `amountHalalas`, `status`, `createdAt` | `claimId`, `authorizationId`, `status`, `insurerResponse` | createdAt asc | read-only |
 | insuranceProviders | `/insurance-providers` | `code`, `name`, `category`, `owner` | `code`, `name`, `category`, `deliveryMode`, `readiness`, `createdAt` | `category`, `deliveryMode`, `readiness` | name asc | yes |
+| repairCases | `/repair-cases` | `caseNumber`, `claimRef`, `policyNo`, `najmRef`, `holderName`, `vehiclePlate`, `vehicleVin`, `insurerName` | `caseNumber`, `stage`, `lossDate`, `submittedAt`, `createdAt` | `stage`, `outcome`, `insurerProviderId`, `claimId`, `customerId` | createdAt desc | read-only |
+| repairCaseLines | `/repair-case-lines` | `description` | `lineNo`, `createdAt` | `caseId`, `kind` | lineNo asc | read-only |
+| repairCasePhotos | `/repair-case-photos` | `caption` | `createdAt` | `caseId`, `phase` | createdAt asc | read-only |
+| repairCaseDecisions | `/repair-case-decisions` | `note`, `authorizationNo` | `createdAt` | `caseId`, `decisionType` | createdAt asc | read-only |
 | loanContracts | `/loan-contracts` | `contractNumber`, `borrowerName` | `contractNumber`, `principalHalalas`, `status`, `startDate`, `createdAt` | `status`, `customerId` | createdAt asc | read-only |
 | loanRepayments | `/loan-repayments` | `contractNumber` | `sequence`, `dueDate`, `amountDueHalalas`, `status`, `createdAt` | `status`, `loanContractId` | sequence asc | read-only |
 

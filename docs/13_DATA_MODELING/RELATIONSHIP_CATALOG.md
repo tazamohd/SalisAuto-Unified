@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 652 relationships in the model, **250 are backed by a database foreign key** and **402 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 667 relationships in the model, **257 are backed by a database foreign key** and **410 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -600,6 +600,21 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INSURANCE-CLAIM-SUPPLEMENTS-CLAIM-ID | `insurance_claim_supplements` | `claim_id` | `insurance_claims` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSURANCE-PROVIDERS-ORG-ID | `insurance_providers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSURANCE-PROVIDERS-BRANCH-ID | `insurance_providers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-REPAIR-CASES-ORG-ID | `repair_cases` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-REPAIR-CASES-BRANCH-ID | `repair_cases` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-REPAIR-CASES-OTP-CHALLENGE-ID | `repair_cases` | `otp_challenge_id` | `otp_challenges` | many-to-one | optional | **INFERRED** | no |
+| REL-REPAIR-CASES-CLAIM-ID | `repair_cases` | `claim_id` | `insurance_claims` | many-to-one | optional | **INFERRED** | no |
+| REL-REPAIR-CASES-POLICY-ID | `repair_cases` | `policy_id` | `insurance_policies` | many-to-one | optional | **INFERRED** | no |
+| REL-REPAIR-CASES-CUSTOMER-ID | `repair_cases` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-REPAIR-CASE-LINES-ORG-ID | `repair_case_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-REPAIR-CASE-LINES-BRANCH-ID | `repair_case_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-REPAIR-CASE-LINES-CASE-ID | `repair_case_lines` | `case_id` | `repair_cases` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-REPAIR-CASE-PHOTOS-ORG-ID | `repair_case_photos` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-REPAIR-CASE-PHOTOS-BRANCH-ID | `repair_case_photos` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-REPAIR-CASE-PHOTOS-CASE-ID | `repair_case_photos` | `case_id` | `repair_cases` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-REPAIR-CASE-DECISIONS-ORG-ID | `repair_case_decisions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-REPAIR-CASE-DECISIONS-BRANCH-ID | `repair_case_decisions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-REPAIR-CASE-DECISIONS-CASE-ID | `repair_case_decisions` | `case_id` | `repair_cases` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ORG-ACCESS-POLICY-ORG-ID | `org_access_policy` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ORG-ACCESS-POLICY-BRANCH-ID | `org_access_policy` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-USER-ACCESS-GRANTS-ORG-ID | `user_access_grants` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -763,6 +778,11 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `performance_reviews` | `reviewer_id` |
 | `insurance_case_events` | `incident_id` |
 | `insurance_claim_supplements` | `authorization_id` |
+| `repair_cases` | `insurer_provider_id` |
+| `repair_cases` | `signoff_challenge_id` |
+| `repair_cases` | `insurer_invoice_id` |
+| `repair_cases` | `customer_invoice_id` |
+| `repair_cases` | `incident_id` |
 | `workflow_runs` | `workflow_id` |
 | `workflow_runs` | `subject_id` |
 | `workflow_run_steps` | `run_id` |

@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-249 behavioural use cases.
+272 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -231,6 +231,29 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-RECEIPTS | POST /receipts | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-RECEIPTS-ID-EMAIL | POST /receipts/:id/email | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | — | — | yes | `server/src/routes/messaging.ts` |
 | UC-POST-REGISTRATION | POST /registration | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/registration.ts` |
+| UC-POST-REPAIR-CASES | POST /repair-cases | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CLOSE | POST /repair-cases/:id/close | owner, accountant, test | insurance:a | yes | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-COMPLETE | POST /repair-cases/:id/complete | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONFIRM-REFERENCES | POST /repair-cases/:id/confirm-references | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONSENT | POST /repair-cases/:id/consent | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONSENT-OTP-REQUEST | POST /repair-cases/:id/consent-otp/request | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONSENT-OTP-VERIFY | POST /repair-cases/:id/consent-otp/verify | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONSENT-WITHDRAW | POST /repair-cases/:id/consent/withdraw | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-DECISION | POST /repair-cases/:id/decision | owner, accountant, test | insurance:a | yes | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-FINISH | POST /repair-cases/:id/finish | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-LINES | POST /repair-cases/:id/lines | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-LINK-INVOICES | POST /repair-cases/:id/link-invoices | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-PARTS-INVOICE | POST /repair-cases/:id/parts-invoice | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-PAYMENTS | POST /repair-cases/:id/payments | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-PHOTOS | POST /repair-cases/:id/photos | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-PHOTOS-PHOTOID-REMOVE | POST /repair-cases/:id/photos/:photoId/remove | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-SIGNOFF | POST /repair-cases/:id/signoff | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-SIGNOFF-OTP-REQUEST | POST /repair-cases/:id/signoff-otp/request | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-START-REPAIR | POST /repair-cases/:id/start-repair | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-SUBMIT | POST /repair-cases/:id/submit | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-SUPPLEMENT | POST /repair-cases/:id/supplement | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-VERIFICATION-COMPLETE | POST /repair-cases/:id/verification-complete | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-VERIFY-HOLDER | POST /repair-cases/:id/verify-holder | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
 | UC-POST-RETENTION-RUNS | POST /retention/runs | owner, superadmin, test | admin:e | — | — | — | — | `server/src/routes/retention.ts` |
 | UC-POST-SECURITY-ADMIN-IP-ALLOWLIST-RULES | POST /security/admin-ip-allowlist/rules | — | public / auth | — | — | — | — | `server/src/routes/security.ts` |
 | UC-DELETE-SECURITY-ADMIN-IP-ALLOWLIST-RULES-ID | DELETE /security/admin-ip-allowlist/rules/:id | — | public / auth | — | — | — | — | `server/src/routes/security.ts` |

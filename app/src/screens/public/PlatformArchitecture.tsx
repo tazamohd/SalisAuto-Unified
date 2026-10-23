@@ -164,7 +164,7 @@ export function PublicPlatformArchitecture() {
         items={[
           { value: '13', label: t('Functional domains') },
           { value: '14', label: t('Operational roles') },
-          { value: '37', label: t('Permission modules') },
+          { value: '38', label: t('Permission modules') },
           { value: '6', label: t('Separated duty pairs') },
         ]}
       />
@@ -193,7 +193,7 @@ export function PublicPlatformArchitecture() {
 
       <h2 className="mb-1.5 mt-2 font-display text-xl font-bold text-heading">{t('Fourteen roles')}</h2>
       <p className="mb-6 mt-0 text-sm text-muted">
-        {t('A role is not a menu; it is a boundary. Thirty-seven permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.')}
+        {t('A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.')}
       </p>
       <div className="mb-12 flex flex-col gap-2">
         {roles(t).map((role) => (

@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 109 collections once. `server/src/routes/collections.ts` generates 605 endpoints from those descriptions — list, export, detail, and for the 58 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 113 collections once. `server/src/routes/collections.ts` generates 617 endpoints from those descriptions — list, export, detail, and for the 58 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 221 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 225 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -99,6 +99,10 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | insuranceRepairAuthorizations | `/insurance-repair-authorizations` | insurance | read-only | 4 | 5 | 4 |
 | insuranceClaimSupplements | `/insurance-claim-supplements` | insurance | read-only | 2 | 4 | 4 |
 | insuranceProviders | `/insurance-providers` | insurance | yes | 4 | 6 | 3 |
+| repairCases | `/repair-cases` | insurance | read-only | 8 | 5 | 5 |
+| repairCaseLines | `/repair-case-lines` | insurance | read-only | 1 | 2 | 2 |
+| repairCasePhotos | `/repair-case-photos` | insurance | read-only | 1 | 1 | 2 |
+| repairCaseDecisions | `/repair-case-decisions` | insurance | read-only | 2 | 1 | 2 |
 | loanContracts | `/loan-contracts` | insurance | read-only | 2 | 5 | 2 |
 | loanRepayments | `/loan-repayments` | insurance | read-only | 1 | 5 | 2 |
 | equipmentWarranties | `/equipment-warranties` | accounting | yes | 3 | 5 | 2 |

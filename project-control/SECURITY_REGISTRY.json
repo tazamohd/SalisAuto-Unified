@@ -202,6 +202,10 @@
       "referrals",
       "registration_form_definitions",
       "reorder_rules",
+      "repair_case_decisions",
+      "repair_case_lines",
+      "repair_case_photos",
+      "repair_cases",
       "requisition_lines",
       "requisitions",
       "retention_erasures",
@@ -462,6 +466,10 @@
       "referrals",
       "registration_form_definitions",
       "reorder_rules",
+      "repair_case_decisions",
+      "repair_case_lines",
+      "repair_case_photos",
+      "repair_cases",
       "requisition_lines",
       "requisitions",
       "retention_erasures",
@@ -7389,12 +7397,156 @@
       },
       {
         "name": "p_tenant",
+        "appliesTo": "repair_cases",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "repair_cases",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "repair_cases",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "repair_cases",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "repair_case_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "repair_case_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "repair_case_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "repair_case_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "repair_case_photos",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "repair_case_photos",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "repair_case_photos",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "repair_case_photos",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "repair_case_decisions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "repair_case_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "repair_case_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "repair_case_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "p_tenant",
         "appliesTo": "workflow_runs",
         "type": "PERMISSIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       },
       {
         "name": "r_branch",
@@ -7403,7 +7555,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       },
       {
         "name": "r_self",
@@ -7412,7 +7564,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       },
       {
         "name": "r_external",
@@ -7421,7 +7573,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       },
       {
         "name": "p_tenant",
@@ -7430,7 +7582,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       },
       {
         "name": "r_branch",
@@ -7439,7 +7591,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       },
       {
         "name": "r_self",
@@ -7448,7 +7600,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       },
       {
         "name": "r_external",
@@ -7457,7 +7609,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       }
     ],
     "triggers": [
@@ -9053,16 +9205,40 @@
         "file": "server/drizzle/0117_tool_requests_and_service.sql"
       },
       {
+        "name": "repair_cases_bump_version",
+        "table": "repair_cases",
+        "function": "bump_version",
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "repair_case_lines_bump_version",
+        "table": "repair_case_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "repair_case_photos_bump_version",
+        "table": "repair_case_photos",
+        "function": "bump_version",
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
+        "name": "repair_case_decisions_bump_version",
+        "table": "repair_case_decisions",
+        "function": "bump_version",
+        "file": "server/drizzle/0120_repair_authorization.sql"
+      },
+      {
         "name": "workflow_runs_bump_version",
         "table": "workflow_runs",
         "function": "bump_version",
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       },
       {
         "name": "workflow_run_steps_bump_version",
         "table": "workflow_run_steps",
         "function": "bump_version",
-        "file": "server/drizzle/0120_workflow_runs.sql"
+        "file": "server/drizzle/0121_workflow_runs.sql"
       }
     ],
     "contextFunctions": [
@@ -9072,9 +9248,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 225,
-      "rlsEnabled": 258,
-      "forced": 258,
+      "tenantScopedTables": 229,
+      "rlsEnabled": 262,
+      "forced": 262,
       "tenantScopedWithoutRls": [
         "organization_activities",
         "organization_licences",
@@ -9203,7 +9379,8 @@
       "server/drizzle/0117_tool_requests_and_service.sql",
       "server/drizzle/0118_expected_duration_kpis.sql",
       "server/drizzle/0119_document_expiry_discovery.sql",
-      "server/drizzle/0120_workflow_runs.sql"
+      "server/drizzle/0120_repair_authorization.sql",
+      "server/drizzle/0121_workflow_runs.sql"
     ]
   },
   "authenticationSurface": [
