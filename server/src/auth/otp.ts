@@ -208,7 +208,18 @@ export async function resendCooldown(
     .orderBy(desc(otpChallenges.createdAt))
     .limit(1)
   if (!latest) return 0
-  const elapsed = Math.floor((now.getTime() - latest.createdAt.getTime()) / 1000)
+  /* `created_at` is the database's `now()` and `now` is this process's clock, so
+   * the row can sit a fraction of a millisecond *ahead* of the caller — the
+   * transaction that wrote it started just before the second request's clock
+   * was read. `Math.floor` of a negative fraction is -1, not 0, so that
+   * sub-millisecond skew used to be charged as a whole second and the answer
+   * came back one second longer than the window it is counting: a 60-second
+   * cooldown told the caller to wait 61, and `auth.test.ts` read that as the
+   * server over-reporting its own throttle. A row that is not yet a second old
+   * has had no time elapsed, so the elapsed time is floored at zero — the same
+   * `Math.max(0, Math.floor(...))` the other elapsed-time calculations in this
+   * codebase use. */
+  const elapsed = Math.max(0, Math.floor((now.getTime() - latest.createdAt.getTime()) / 1000))
   const remaining = config.OTP_RESEND_SECONDS - elapsed
   return remaining > 0 ? remaining : 0
 }

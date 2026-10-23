@@ -12,5 +12,11 @@ export const NOTIFICATION_EVENT_TITLES = [
   'Customer approved an estimate',
   'Invoice paid in full',
   'Part at or below its reorder point',
+  /* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+  'Technician accepted an assigned job',
+  'Technician rejected an assigned job',
+  'Technician asked for a change on a job',
+  'Your change request was answered',
+  /* ── end CC-03 ── */
   'A document is close to its expiry date',
 ] as const

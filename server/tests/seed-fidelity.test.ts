@@ -227,6 +227,10 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   franchiseUnits: [],
   workshopTools: [],
   workshopToolCheckouts: [],
+  /** No design fixture — a tool request is new (GL-10) and is born only from
+   *  `POST /workshop-tool-requests`, so the collection serves an empty set
+   *  until a technician asks for a tool. */
+  workshopToolRequests: [],
   salesPlaybookEntries: [],
   // ── BLK-013 wave 2 · pack AC ──
   /** Workshop operations A. No design fixture for any of these, and no seeded
@@ -444,6 +448,7 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
           'franchiseUnits',
           'workshopTools',
           'workshopToolCheckouts',
+          'workshopToolRequests',
           'salesPlaybookEntries',
         ].includes(def.key)
       ) continue

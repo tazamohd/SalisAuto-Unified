@@ -35,6 +35,7 @@ import {
   isOverdue,
   isoDateOf,
   isoTimestamp,
+  driverDerived,
 } from './compliance-derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
@@ -253,25 +254,39 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['status', 'vehicleId'],
     defaultSort: { column: 'name', dir: 'asc' },
     writable: true,
-    present: (row) => ({
-      ...meta(row),
-      name: row.name,
-      /* Sealed at rest; opened here so the roster shows what is on the card to
-       * the roles already permitted to read it. Sealing changed where the
-       * plaintext lives, not who may see it. */
-      licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
-      /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
-       * today to say whether the licence is still inside its term. */
-      licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
-      iqamaNumber: openStored(row.iqamaNumber as string | null, context('drivers', 'iqama_number')),
-      iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
-      vehicleId: row.vehicleId ?? null,
-      vehicleLabel: row.vehicleLabel ?? null,
-      vehiclePlate: row.vehiclePlate ?? null,
-      phone: row.phone ?? null,
-      status: row.status,
-      notes: row.notes ?? null,
-    }),
+    present: (row) => {
+      /* The papers' states are derived here, on read, and never stored: they
+       * are a function of the recorded date and today's date, so a stored copy
+       * would be wrong by tomorrow. `driverDerived` is the same arithmetic the
+       * expiry engine counts with. */
+      const licence = driverDerived(isoDateOf(row.licenceExpiresOn))
+      const iqama = driverDerived(isoDateOf(row.iqamaExpiresOn))
+      return {
+        ...meta(row),
+        name: row.name,
+        /* Sealed at rest; opened here so the roster shows what is on the card to
+         * the roles already permitted to read it. Sealing changed where the
+         * plaintext lives, not who may see it. */
+        licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
+        /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
+         * today to say whether the licence is still inside its term. */
+        licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
+        licenceState: licence?.state ?? 'valid',
+        licenceDaysRemaining: licence?.daysRemaining ?? null,
+        iqamaNumber: openStored(row.iqamaNumber as string | null, context('drivers', 'iqama_number')),
+        iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
+        /* Null when the driver holds no permit on record: a state for a
+         * document nobody recorded would be a statement about nothing. */
+        iqamaState: iqama?.state ?? null,
+        iqamaDaysRemaining: iqama?.daysRemaining ?? null,
+        vehicleId: row.vehicleId ?? null,
+        vehicleLabel: row.vehicleLabel ?? null,
+        vehiclePlate: row.vehiclePlate ?? null,
+        phone: row.phone ?? null,
+        status: row.status,
+        notes: row.notes ?? null,
+      }
+    },
   }),
 
   define({
@@ -353,6 +368,14 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       /* The appointment this job card was opened from (DF-007), or null for a
        * car that arrived at the counter. */
       appointmentId: row.appointmentId ?? null,
+      /* CC-02: the expected duration, where it came from and who set it, and
+       * the job this one redoes when it is a comeback. Null on a card from
+       * before the garage started setting durations — which is why the
+       * efficiency KPI is withheld per technician rather than shown as 0. */
+      expectedMinutes: row.expectedMinutes ?? null,
+      expectedSource: row.expectedSource ?? null,
+      expectedSetBy: row.expectedSetBy ?? null,
+      redoesJobCardId: row.redoesJobCardId ?? null,
     }),
   }),
 
@@ -507,6 +530,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       customerVisible: row.customerVisible,
       priceHalalas: count(row.priceHalalas),
       lineCount: count(row.lineCount),
+      /* CC-02: which job-card service this package is the garage's standard
+       * bundle for, and the standard job time a job card's expected duration
+       * prefills from. Both null on a package that makes no such claim. */
+      service: row.service ?? null,
+      standardMinutes: row.standardMinutes ?? null,
     }),
   }),
 
@@ -3141,7 +3169,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     module: 'inventory',
     entity: 'workshop_tool',
     search: ['code', 'name', 'serialNumber', 'location'],
-    sortable: ['code', 'name', 'category', 'calibrationDue', 'status', 'createdAt'],
+    sortable: ['code', 'name', 'category', 'calibrationDue', 'maintenanceDue', 'expectedReturnOn', 'status', 'createdAt'],
     filterable: ['status', 'category', 'assignedTechnicianId', 'location'],
     defaultSort: { column: 'code', dir: 'asc' },
     codeColumn: 'code',
@@ -3157,6 +3185,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       assignedTechnicianId: row.assignedTechnicianId ?? null,
       assignedTechnicianName: row.assignedTechnicianName ?? null,
       calibrationDue: row.calibrationDue ?? null,
+      maintenanceIntervalDays: row.maintenanceIntervalDays ?? null,
+      lastServicedOn: row.lastServicedOn ?? null,
+      maintenanceDue: row.maintenanceDue ?? null,
+      expectedReturnOn: row.expectedReturnOn ?? null,
       warrantyId: row.warrantyId ?? null,
       status: row.status,
       holderTechnicianId: row.holderTechnicianId ?? null,
@@ -3185,9 +3217,45 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       action: row.action,
       technicianId: row.technicianId ?? null,
       technicianName: row.technicianName ?? null,
+      expectedReturnOn: row.expectedReturnOn ?? null,
+      requestId: row.requestId ?? null,
       note: row.note ?? null,
       recordedAt: new Date(row.recordedAt as string | Date).toISOString(),
       recordedBy: row.createdBy ?? null,
+    }),
+  }),
+
+  /* Tool requests (GL-10) — read-only here. A request is created by
+   * `POST /workshop-tools/:id/requests` and decided by
+   * `POST /workshop-tool-requests/:id/approve|reject|cancel`; a generic write
+   * is refused, because the decision columns and the status move together or
+   * the approval record is not one. */
+  define({
+    key: 'workshopToolRequests',
+    path: 'workshop-tool-requests',
+    table: s.workshopToolRequests,
+    module: 'inventory',
+    entity: 'workshop_tool_request',
+    search: ['toolCode', 'toolName', 'technicianName'],
+    sortable: ['createdAt', 'expectedReturnOn', 'status', 'decidedAt'],
+    filterable: ['toolId', 'technicianId', 'status'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      toolId: row.toolId,
+      toolCode: row.toolCode,
+      toolName: row.toolName,
+      technicianId: row.technicianId,
+      technicianName: row.technicianName,
+      neededFrom: row.neededFrom ?? null,
+      expectedReturnOn: row.expectedReturnOn,
+      reason: row.reason ?? null,
+      status: row.status,
+      decidedAt: row.decidedAt ? new Date(row.decidedAt as string | Date).toISOString() : null,
+      decidedBy: row.decidedBy ?? null,
+      decisionNote: row.decisionNote ?? null,
+      checkoutId: row.checkoutId ?? null,
+      requestedBy: row.createdBy ?? null,
     }),
   }),
 

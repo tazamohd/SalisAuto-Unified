@@ -112,14 +112,24 @@ export class GovAccessNotConfigured extends Error {
   readonly messageEn: string
   readonly messageAr: string
 
-  constructor(options: { integration: string; doc: string; messageEn?: string; messageAr?: string }) {
+  constructor(options: {
+    integration: string
+    doc: string
+    /** Which port refused. Defaults to this one; V5-01's
+     *  `CommercialRegistryVerifier` passes its own, so one error type can
+     *  carry either boundary rather than two near-identical classes drifting
+     *  apart. */
+    port?: string
+    messageEn?: string
+    messageAr?: string
+  }) {
     super(
       options.messageEn ??
         `Government access for ${options.integration} is not configured, so this check cannot be run.`,
     )
     this.name = 'GovAccessNotConfigured'
     this.integration = options.integration
-    this.port = 'DocumentVerifier'
+    this.port = options.port ?? 'DocumentVerifier'
     this.doc = options.doc
     this.messageEn = options.messageEn ?? GOV_ACCESS_NOT_CONFIGURED_MESSAGE.en
     this.messageAr = options.messageAr ?? GOV_ACCESS_NOT_CONFIGURED_MESSAGE.ar

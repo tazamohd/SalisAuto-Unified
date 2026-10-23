@@ -67,8 +67,16 @@ import { registerRetentionRoutes } from './routes/retention'
 import { registerErasureRequestRoutes } from './routes/erasure-requests'
 /* ── MM-05: per-vehicle cost of ownership ── */
 import { registerVehicleCostRoutes } from './routes/vehicle-costs'
+/* ── MM-04: fuel log writes and reconciliation ── */
+import { registerFuelLogRoutes } from './routes/fuel-logs'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
+/* ── CC-03: the technician answers an assignment ── */
+import { registerJobAssignmentRoutes } from './routes/job-assignment'
+/* ── end CC-03 ── */
+
+/* CC-02: expected duration advice and the comeback link. */
+import { registerExpectedDurationRoutes } from './routes/expected-duration'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
@@ -81,6 +89,9 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+/* ── MM-02: the expiry engine's own routes — a vehicle's papers, the alerts
+ *  raised from them, and the tenant's lead times ── */
+import { registerDocumentExpiryRoutes } from './routes/document-expiry'
 /* ── GV-02: vehicle and driver document verification ── */
 import { registerDocumentVerificationRoutes } from './routes/document-verification'
 /* ── V5-03: the Integration Center ── */
@@ -170,6 +181,7 @@ import {
   type ApprovalReminderScheduler,
 } from './jobs/approval-link-reminders'
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
+import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -198,6 +210,9 @@ import { registerCallCenterRoutes } from './routes/call-center'
 import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
 import { registerAccessPolicyRoutes } from './routes/access-policy'
 import { registerFeatureFlagRoutes, registerFeatureGate } from './routes/feature-flags'
+/* ── V5-01: business registration and verification states ── */
+import { registerActivityGate, registerRegistrationRoutes } from './routes/registration'
+/* ── end V5-01 ── */
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -863,6 +878,25 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         },
       })
     }
+    /* 42501 insufficient_privilege — what PostgreSQL raises when a row-level
+     * security policy refuses the row. Every tenant table here is under RLS, so
+     * this is the database answering "not yours" to a write the caller was never
+     * entitled to make: a `self`-scoped login writing to a staff table, for
+     * instance. It is a refusal of the request, not a fault in the server, and it
+     * used to fall through to the 500 branch — which told the client the server
+     * had broken and logged a stack trace for a request that was correctly
+     * denied. The policy name is not forwarded: it names a table and a policy,
+     * which is the schema's business rather than the caller's. */
+    if (driverCode === '42501') {
+      reply.code(403)
+      return reply.send({
+        error: {
+          code: 'forbidden',
+          message: 'That record is outside what your access may reach.',
+          requestId: request.id,
+        },
+      })
+    }
     /* ── BLK-013 pack U: staff scheduling & reviews ── */
     /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
      * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
@@ -972,6 +1006,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       /* First, so every route below sits behind it. */
       registerFeatureGate(api, { db: deps.db }, API_PREFIX)
+      /* Beside it, and for the same reason: a hook only covers the routes
+       * registered after it. This one refuses a restricted activity
+       * (`BUSINESS_ACTIVITIES`) the organization has not had approved — and
+       * nothing else, so a workspace works while its registration is read. */
+      registerActivityGate(api, { db: deps.db }, API_PREFIX)
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it
@@ -1003,6 +1042,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
       })
       registerWorkshopRoutes(api, { db: deps.db, notifier })
+      /* CC-03: accept, reject or ask for a change on an assigned job. */
+      registerJobAssignmentRoutes(api, { db: deps.db, notifier })
+
+      /* ── CC-02: expected duration and the comeback link ── */
+      registerExpectedDurationRoutes(api, { db: deps.db })
+      /* ── end CC-02 ── */
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
@@ -1088,6 +1133,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVinRoutes(api, { db: deps.db })
       registerTowingRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
+      /* ── MM-02: a vehicle's papers, and the alerts raised from them ── */
+      registerDocumentExpiryRoutes(api, { db: deps.db, notifier })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
       /* ── V5-03: the Integration Center — one status model for every
@@ -1152,6 +1199,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerAccessPolicyRoutes(api, { db: deps.db })
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
+      /* ── V5-01: business registration and verification states ── */
+      registerRegistrationRoutes(api, { db: deps.db })
+      /* ── end V5-01 ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
       registerRetentionRoutes(api, { db: deps.db })
@@ -1159,6 +1209,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerErasureRequestRoutes(api, { db: deps.db })
       /* ── MM-05: per-vehicle cost of ownership ── */
       registerVehicleCostRoutes(api, { db: deps.db })
+      /* ── MM-04: fuel log writes and reconciliation ── */
+      registerFuelLogRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
@@ -1191,6 +1243,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
   app.addHook('onClose', async () => {
     retention.stop()
+  })
+
+  /* The expiry sweep (MM-02). Started unconditionally, like the retention
+   * worker above: it only reads and writes this database. The tick is hourly
+   * and each tenant is swept at most once a day — the `last_swept_on` column
+   * says which tenants have already been swept today, and the unique index on
+   * `expiry_alerts` makes a second sweep of the same tenant raise nothing.
+   * The handle is closed on shutdown so a graceful exit does not leave an
+   * interval running. */
+  const expiry: ExpiryScheduler = startExpiryScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    expiry.stop()
   })
 
   return app

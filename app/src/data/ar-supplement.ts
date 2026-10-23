@@ -1,5 +1,111 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── CC-05 attendance at punch: location, device biometric, PDPL (2026-10) ──
+  // The punch screens (TechnicianAppClock, TechnicianPortalTimeClock) and
+  // time-clock-parts.tsx. The PDPL notice wording is a privacy promise, so the
+  // Arabic states the same two limits as the English: one fix at the punch, and
+  // no biometric data ever leaving the device.
+  "Before you punch": "قبل تسجيل الحضور",
+  "Your location is read once, at the moment you punch, to check you are at the workshop. It is never tracked between punches.":
+    "يُقرأ موقعك مرة واحدة، في لحظة تسجيل الحضور، للتحقق من وجودك في الورشة. ولا يُتابع موقعك بين تسجيل وآخر.",
+  "Your device checks your fingerprint or face itself. SALIS AUTO records only that the check passed, never your fingerprint or face.":
+    "يتحقق جهازك من بصمتك أو وجهك بنفسه. ولا تسجّل SALIS AUTO سوى نجاح التحقق، ولا تسجّل بصمتك أو صورة وجهك إطلاقاً.",
+  "This garage has no attendance area set yet. Ask a manager to set it before punching.":
+    "لم تُحدَّد بعد منطقة الحضور لهذه الورشة. اطلب من المدير تحديدها قبل تسجيل الحضور.",
+
+  // Device-side refusals: each names its own remedy, so the Arabic must too.
+  "This device cannot report a location. Ask a supervisor to record your punch.":
+    "لا يستطيع هذا الجهاز تحديد الموقع. اطلب من المشرف تسجيل حضورك.",
+  "Location permission is off. Allow location for this site, then punch again.":
+    "إذن الموقع مُعطَّل. اسمح بالوصول إلى الموقع لهذا الموقع الإلكتروني، ثم أعد تسجيل الحضور.",
+  "No location fix yet. Step outside or near a window and try again.":
+    "لم يُحدَّد الموقع بعد. اخرج إلى الهواء الطلق أو اقترب من نافذة ثم حاول مرة أخرى.",
+  "This device has no fingerprint or face unlock registered for SALIS AUTO.":
+    "لا توجد بصمة أو فتح بالوجه مُسجَّل لـ SALIS AUTO على هذا الجهاز.",
+  "Device verification did not complete. Try again.":
+    "لم يكتمل التحقق من الجهاز. حاول مرة أخرى.",
+
+  // Outside the fence: a reason, then a supervisor's decision.
+  "You are outside the workshop area": "أنت خارج منطقة الورشة",
+  "This punch was taken outside the garage’s attendance area. Say why, and a supervisor will review it.":
+    "سُجّل هذا الحضور خارج منطقة حضور الورشة. وضّح السبب، وسيراجعه المشرف.",
+  "Submit for approval": "إرسال للاعتماد",
+  "Outside area": "خارج المنطقة",
+  "Device verified": "تم التحقق من الجهاز",
+
+  // ── CC-02 technician KPIs and expected duration (2026-10) ──
+  // Column headers and the help text under the Technician Leaderboards table.
+  // The column headers and the per-metric notes reach t() through KPI_LABELS /
+  // KPI_NOTES — t(variable), which check-i18n counts as dynamic and skips, so
+  // they are listed here by their English source exactly as t() resolves them
+  // at runtime. The formula expressions are not translated: they are
+  // arithmetic over named quantities and render LTR in a dir="ltr" span.
+  // "Productivity", "Efficiency", "Rework" and "Quality" are not repeated here:
+  // ar-overrides.ts already carries all four with exactly this Arabic, and an
+  // override wins over the supplement — a second copy would be a key nothing
+  // ever reads (tests/i18n-supplement.test.ts fails on one).
+  "Attendance": "الحضور",
+  "How each figure is computed": "كيف يُحسب كل رقم",
+  "(shown as a percentage)": "(يُعرض كنسبة مئوية)",
+  "Expected job time as a share of the time clocked at work. Withheld while none of a technician’s completed jobs carries an expected duration — 0% would be a claim about the technician rather than about a missing expectation.":
+    "وقت العمل المتوقع كنسبة من الوقت المسجَّل في الورشة. ويُحجب هذا الرقم ما لم يحمل أي أمر عمل مكتمل للفني مدةً متوقعة — فإظهار 0% سيكون حكمًا على الفني لا على غياب التقدير.",
+  "Expected job time against the net time the job timer recorded: clocked time less approved pauses, so a pause a supervisor rejected counts as working time. Above 100% means the work beat its expectation, and is not capped.":
+    "وقت العمل المتوقع مقابل الوقت الصافي الذي سجَّله مؤقت المهمة: الوقت المسجَّل ناقص فترات التوقف المعتمدة، فأي توقف رفضه المشرف يُحسب وقت عمل. وما زاد على 100% يعني أن العمل أُنجز في أقل من مدته المتوقعة، ولا حدّ أعلى له.",
+  "Comebacks raised against their completed jobs. A comeback is a job card linked to the job it redoes, and it counts against the technician of the original job — the only attribution that answers whether the work held.":
+    "حالات الرجوع المسجَّلة على أوامر العمل المكتملة للفني. وحالة الرجوع أمر عمل مرتبط بأمر العمل الذي يعيده، وتُحسب على فني أمر العمل الأصلي — وهو الإسناد الوحيد الذي يجيب عن سؤال: هل صمد العمل؟",
+  "The share of their completed jobs that no comeback was raised against. Not the opposite of rework: rework counts comebacks, so a job redone twice counts twice, while this counts jobs that came back at all.":
+    "نسبة أوامر العمل المكتملة التي لم تُسجَّل عليها أي حالة رجوع. وهي ليست عكس إعادة العمل: إعادة العمل تَعُدّ حالات الرجوع، فأمر العمل الذي أُعيد مرتين يُحسب مرتين، أما هذه فتَعُدّ أوامر العمل التي رجعت أصلًا.",
+  "Clocked attendance against published rostered hours. A draft shift is not a commitment, so it is left out, and a technician with no published shift reads “—” rather than 0%.":
+    "الحضور المسجَّل مقابل ساعات الجدول المنشور. ومناوبة المسودة ليست التزامًا فتُستثنى، والفني الذي لا مناوبة منشورة له يُعرض له «—» لا 0%.",
+  "The customer’s rating of the visit, averaged over the rated jobs shown in brackets — not an appraisal of the technician, and not a stored rating.":
+    "تقييم العميل للزيارة، بمتوسط أوامر العمل المقيَّمة المذكورة بين قوسين — وليس تقييمًا لأداء الفني، ولا هو التقييم المحفوظ.",
+  "A figure reads “—” when its denominator is zero, never 0% — a technician who clocked no time has no productivity, which is not the same as having produced nothing.":
+    "يُعرض «—» عندما يكون المقام صفرًا، ولا يُعرض 0% أبدًا — فالفني الذي لم يسجِّل أي وقت لا إنتاجية له، وهذا يختلف عن أن يكون قد عمل دون إنتاج.",
+  "No job card carries an expected duration yet, so productivity and efficiency are withheld. Whoever assigns a job sets its expected duration.":
+    "لا يحمل أي أمر عمل مدةً متوقعة حتى الآن، لذا تُحجب الإنتاجية والكفاءة. ومن يُسنِد أمر العمل هو من يحدد مدته المتوقعة.",
+  "No job card has been linked to a job it redoes, so rework reads 0% and quality reads 100% because nothing was recorded — which is not the same as no work having come back.":
+    "لم يُربط أي أمر عمل بأمر العمل الذي يعيده، لذا تُعرض إعادة العمل 0% والجودة 100% لأن شيئًا لم يُسجَّل — وهذا يختلف عن عدم رجوع أي عمل.",
+  "Productivity, efficiency, rework, quality and attendance are ratios over every record in the workshop, so the server computes them and they read “—” until this build has an API behind it.":
+    "الإنتاجية والكفاءة وإعادة العمل والجودة والحضور نسبٌ تُحسب على كل سجلات الورشة، لذا يحسبها الخادم وتُعرض «—» إلى أن تكون لهذه النسخة واجهة برمجية.",
+  // ── GV-02: vehicle and driver document verification (2026-10) ──
+  // The panel on the vehicle register (VehicleDriverDocumentsPanel). The
+  // refusal wording for the official check is NOT here: the server sends it in
+  // both languages (GOV_ACCESS_NOT_CONFIGURED_MESSAGE) so the button's reason
+  // cannot drift from the API's own.
+  "Documents and verification": "المستندات والتوثيق",
+  "Documents need the API": "تحتاج المستندات إلى الاتصال بالخدمة",
+  "Connect the API to read the documents on this vehicle and to record a check.":
+    "اتصل بالخدمة لقراءة مستندات هذه المركبة وتسجيل عملية تحقق.",
+  "Loading documents...": "جارٍ تحميل المستندات...",
+  "No documents on record": "لا توجد مستندات مسجلة",
+  "Registration, insurance and periodic inspection are recorded by hand.":
+    "تُسجَّل الاستمارة والتأمين والفحص الدوري يدويًا.",
+  // "Verified", "Reference" and "Expires" already carry Arabic in
+  // AR_OVERRIDES ("مُتحقَّق منه", "المرجع", "تنتهي الصلاحية"), which wins the
+  // merge — repeating them here would be a dead entry that hides the live one
+  // (tests/i18n-supplement.test.ts pins that).
+  "Unverified": "غير موثّق",
+  "Check failed": "فشل التحقق",
+  "Vehicle registration": "استمارة المركبة",
+  "Insurance policy": "وثيقة التأمين",
+  "Periodic inspection": "الفحص الدوري",
+  "Driving licence": "رخصة القيادة",
+  "Iqama": "الإقامة",
+  "No reference number recorded": "لم يُسجَّل رقم مرجعي",
+  "Nobody has checked this document yet.": "لم يتحقق أحد من هذا المستند بعد.",
+  "Checked by a staff member": "تحقَّق منه أحد الموظفين",
+  "Checked against an official source": "تم التحقق من مصدر رسمي",
+  "Source not recorded": "لم يُسجَّل المصدر",
+  "Record a check by hand": "تسجيل تحقق يدوي",
+  "What did you check, and what did you see?": "ما الذي تحققت منه، وما الذي رأيته؟",
+  "A reason is required: a verification nobody explained cannot be audited later.":
+    "السبب مطلوب: لا يمكن تدقيق توثيق بلا تفسير لاحقًا.",
+  "Mark not verified": "تحديد كغير موثّق",
+  "Document marked verified": "تم تحديد المستند كموثّق",
+  "Document marked not verified": "تم تحديد المستند كغير موثّق",
+  "Could not record the check": "لم يتم تسجيل عملية التحقق",
+  "Could not reach the official source": "لم يتم الوصول إلى المصدر الرسمي",
+
   // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
   // Stored once in English on the row; NotificationCenter renders t(title).
   "Job ready for delivery": "أمر عمل جاهز للتسليم",
@@ -10,6 +116,21 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── CC-09 workshop check-in policy (2026-10) ──
   "A check-in photo is required by this workshop before continuing.":
     "تشترط هذه الورشة التقاط صورة استلام قبل المتابعة.",
+  "This workshop requires the exterior-condition walkaround to be recorded before continuing.":
+    "تشترط هذه الورشة تسجيل جولة فحص الحالة الخارجية قبل المتابعة.",
+  "Add-On Suggestions": "اقتراحات الخدمات الإضافية",
+  "Offer these to the customer and mark what they accepted. The advisor prices them on the estimate.":
+    "اعرضها على العميل وحدِّد ما قَبِله، ويسعّرها مستشار الخدمة في عرض السعر.",
+  "No service packages on file": "لا توجد حزم خدمة مسجلة",
+  "This workshop asks the counter to offer add-ons at check-in, but no active package is priced yet. Create one under Canned Jobs.":
+    "تطلب هذه الورشة عرض الخدمات الإضافية عند الاستلام، ولا توجد حزمة مفعّلة ومسعّرة بعد. أنشئ واحدة من صفحة الأعمال الجاهزة.",
+
+  // ── CC-09 customer decline on the public approval link (2026-10) ──
+  "Tell the workshop a little more": "أخبر الورشة بالمزيد",
+  "Pick a reason to continue": "اختر سببًا للمتابعة",
+  "Add a few words for the workshop": "أضف كلمات قليلة للورشة",
+  "Send my decline": "إرسال الرفض",
+  "Send my request": "إرسال الطلب",
 
   // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
   // Clause text reaches t() by variable through LegalDocument.
@@ -3132,6 +3253,374 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Price List": "قائمة الأسعار",
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
+
+  // ── CC-03: the technician answers an assignment (W9 · N20), 2026-10 ──
+  // The four notification titles the server files (notify/events.ts), then the
+  // offer panel and the technician's three answers.
+  "Technician accepted an assigned job": "قبل الفني أمر عمل مُسنَدًا إليه",
+  "Technician rejected an assigned job": "رفض الفني أمر عمل مُسنَدًا إليه",
+  "Technician asked for a change on a job": "طلب الفني تغييرًا على أمر عمل",
+  "Your change request was answered": "تم الرد على طلب التغيير الخاص بك",
+  "Waiting for the technician to answer": "بانتظار رد الفني",
+  "Accepted by the technician": "مقبول من الفني",
+  "Rejected — back in the unassigned pool": "مرفوض — أُعيد إلى الأعمال غير المُسندة",
+  "A change was requested": "تم طلب تغيير",
+  "Reason given": "السبب المذكور",
+  "What needs to change": "ما الذي يجب تغييره",
+  "Your answer": "ردك",
+  "Answer the change request": "الرد على طلب التغيير",
+  "What you are doing about it — the technician sees this.":
+    "ما الذي ستفعله بشأنه — يرى الفني هذا الرد.",
+  "Send answer": "إرسال الرد",
+  "The job stays with this technician, who can then accept or reject it.":
+    "يبقى العمل مع هذا الفني، ويمكنه بعد ذلك قبوله أو رفضه.",
+  "This job has not been offered to a technician yet.":
+    "لم يُعرض هذا العمل على أي فني بعد.",
+  "Loading assignment...": "جارٍ تحميل الإسناد...",
+  "The assignment could not be loaded.": "تعذّر تحميل الإسناد.",
+  "The answer could not be sent.": "تعذّر إرسال الرد.",
+  "Your answer could not be sent.": "تعذّر إرسال ردك.",
+  "Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.":
+    "تأتي بيانات مَن عُرض عليه العمل وما أجاب به من الواجهة البرمجية. اضبط VITE_API_URL لعرضها.",
+  "This job was offered to you": "عُرض عليك هذا العمل",
+  "Answering an assignment needs edit on job cards, which your role does not hold.":
+    "يتطلب الرد على الإسناد صلاحية التعديل على أوامر العمل، وهي غير متاحة لدورك.",
+  "The assigner has been told. You can still accept or reject the job.":
+    "تم إبلاغ مَن أسند العمل. ولا يزال بإمكانك قبول العمل أو رفضه.",
+  "Request a change": "طلب تغيير",
+  "Why you cannot take this job": "سبب عدم قدرتك على تنفيذ هذا العمل",
+  "The assigner reads this and decides what happens next.":
+    "يقرأ مَن أسند العمل هذا النص ويقرر الخطوة التالية.",
+  "Send to the assigner": "إرسال إلى مَن أسند العمل",
+
+  // ── CC-07 technician and advisor commissions (2026-10) ──
+  // app/src/screens/hr/Commissions.tsx, on the payroll workspace.
+  "Commission rules": "قواعد العمولة",
+  "What technicians and advisors earn, and when it is earned":
+    "ما يستحقه الفنيون ومستشارو الخدمة، ومتى يُستحق",
+  "No commission rules yet": "لا توجد قواعد عمولة بعد",
+  "No commission rules to show": "لا توجد قواعد عمولة لعرضها",
+  "With no rules, no commission is accrued and payroll totals are unaffected.":
+    "بدون قواعد لا تُستحق أي عمولة، ولا تتأثر إجماليات الرواتب.",
+  "Commission rules decide what an invoice pays a technician or an advisor, and the lines they earn are derived by the server inside the invoice’s own transaction. Connect a live API to read and set them.":
+    "تحدد قواعد العمولة ما تصرفه الفاتورة للفني أو لمستشار الخدمة، وتُستخرج بنود العمولة على الخادم داخل معاملة الفاتورة نفسها. اربط واجهة برمجية فعلية لقراءتها وضبطها.",
+  "Loading commission rules...": "جارٍ تحميل قواعد العمولة...",
+  "Connect a live API to add a rule": "اربط واجهة برمجية فعلية لإضافة قاعدة",
+  "Your role cannot add a commission rule": "دورك لا يسمح بإضافة قاعدة عمولة",
+  "Your role cannot edit a commission rule": "دورك لا يسمح بتعديل قاعدة عمولة",
+  "Could not add the rule": "تعذّرت إضافة القاعدة",
+  // "Could not change the rule" is already in ar-overrides.ts, which wins.
+  "Commission rule added": "تمت إضافة قاعدة عمولة",
+  "New commission rule": "قاعدة عمولة جديدة",
+  "Earned by": "يستحقها",
+  "Applies to": "تنطبق على",
+  "Every invoice": "كل فاتورة",
+  "One canned job": "خدمة جاهزة واحدة",
+  "Select a service": "اختر خدمة",
+  "Select a canned job": "اختر خدمة جاهزة",
+  "No canned jobs are loaded to choose from.": "لا توجد خدمات جاهزة محمّلة للاختيار منها.",
+  "A percentage of the base": "نسبة من الأساس",
+  "A fixed amount": "مبلغ ثابت",
+  "Stored in basis points, so a half percent is exact.":
+    "تُخزَّن بنقاط الأساس، فنصف في المئة يكون دقيقًا.",
+  "Base": "الأساس",
+  "Invoice net is the subtotal less discount, before VAT — commission is never paid on collected tax.":
+    "صافي الفاتورة هو المجموع الجزئي ناقص الخصم قبل ضريبة القيمة المضافة — ولا تُصرف عمولة على الضريبة المحصَّلة.",
+  "Always pay this employee (optional)": "اصرفها دائمًا لهذا الموظف (اختياري)",
+  "Resolve from the job or the estimate": "يُحدَّد من أمر العمل أو عرض السعر",
+  "Left unset, the server resolves the technician from the job card and the advisor from the estimate.":
+    "إن تُرك فارغًا، يحدد الخادم الفني من أمر العمل ومستشار الخدمة من عرض السعر.",
+  "10% of labour to the technician": "10% من أجور العمل للفني",
+  "Commission statement": "كشف العمولة",
+  "Commission for this period": "عمولة هذه الفترة",
+  "Loading commission...": "جارٍ تحميل العمولة...",
+  "No commission was earned in this period. Payroll is unaffected.":
+    "لم تُستحق أي عمولة في هذه الفترة، ولا تتأثر الرواتب.",
+  "Commission is summed on the server. Connect a live API to read this period’s statement.":
+    "تُجمع العمولة على الخادم. اربط واجهة برمجية فعلية لقراءة كشف هذه الفترة.",
+  "Enter an employee’s net commission as their allowances on this run. A reversed commission lowers it.":
+    "أدخل صافي عمولة الموظف كبدلات له في هذه الدورة، والعمولة المرتجعة تخفضه.",
+  // ── V5-01 business registration and verification states (2026-10) ──
+  // Screen copy plus every English source string the API sends through
+  // t(): the six state names, the legal forms, the activity catalogue
+  // (`BUSINESS_ACTIVITIES`) and the industry forms seeded by 0103, whose
+  // labels reach t() by variable through the form renderer.
+  "Business registration":
+    "السجل التجاري للنشاط",
+  "Reading the business registration…":
+    "جارٍ قراءة السجل التجاري…",
+  "Could not read the business registration":
+    "تعذّرت قراءة السجل التجاري",
+  "Could not submit the registration":
+    "تعذّر إرسال السجل",
+  "Could not record the decision":
+    "تعذّر تسجيل القرار",
+  "Every verification state goes back to the platform for review.":
+    "تعود حالات التوثيق الست جميعها إلى المنصة للمراجعة.",
+  "Verification state recorded":
+    "تم تسجيل حالة التوثيق",
+  "Start the registration":
+    "ابدأ تسجيل النشاط",
+  "Amend the registration":
+    "تعديل السجل",
+  "Close the form":
+    "إغلاق النموذج",
+  "Submit the registration":
+    "أرسل السجل",
+  "Replace the registration":
+    "استبدل السجل",
+  "Replacing it sends all six verification states back for review.":
+    "استبداله يعيد حالات التوثيق الست جميعها إلى المراجعة.",
+  "Recording…":
+    "جارٍ التسجيل…",
+  "No registration has been submitted yet. The workspace works without one; activities that need an approval stay closed until it is submitted and verified.":
+    "لم يُرسل أي سجل بعد. مساحة العمل تعمل دونه، أما الأنشطة التي تحتاج موافقة فتبقى مغلقة حتى يُرسل السجل ويُوثَّق.",
+  "Six states, each decided on its own evidence by the platform. One being verified says nothing about the others.":
+    "ست حالات، تبتّ المنصة في كل منها بمستنداتها الخاصة. توثيق إحداها لا يقول شيئًا عن البقية.",
+  "Legal identity":
+    "الهوية النظامية",
+  "Legal name":
+    "الاسم النظامي",
+  "Legal name on the registration":
+    "الاسم النظامي في السجل",
+  "Legal name (Arabic)":
+    "الاسم النظامي (بالعربية)",
+  "Legal form":
+    "الشكل النظامي",
+  "Registration standing":
+    "حالة السجل",
+  "Registration issued on":
+    "تاريخ إصدار السجل",
+  "Registration expires on":
+    "تاريخ انتهاء السجل",
+  "Registration expires":
+    "انتهاء السجل",
+  "VAT applies to this organization":
+    "ضريبة القيمة المضافة تنطبق على هذه المنشأة",
+  "Applies, number not recorded":
+    "تنطبق، والرقم غير مسجّل",
+  "Does not apply":
+    "لا تنطبق",
+  "National address on the registration":
+    "العنوان الوطني في السجل",
+  "Building number":
+    "رقم المبنى",
+  "Street":
+    "الشارع",
+  "District":
+    "الحي",
+  "Postal code":
+    "الرمز البريدي",
+  "Additional number":
+    "الرقم الإضافي",
+  "Short address":
+    "العنوان المختصر",
+  "An address needs its building number, street, district, city and postal code together.":
+    "يحتاج العنوان إلى رقم المبنى والشارع والحي والمدينة والرمز البريدي مجتمعة.",
+  "Activities":
+    "الأنشطة",
+  "Declared activities":
+    "الأنشطة المعلنة",
+  "This registration declares no activity yet.":
+    "لا يعلن هذا السجل أي نشاط بعد.",
+  "Needs an approval:":
+    "يحتاج موافقة:",
+  "Available as soon as it is declared.":
+    "متاح بمجرد إعلانه.",
+  "no approval needed":
+    "لا يحتاج موافقة",
+  "waiting on":
+    "في انتظار",
+  "· approved":
+    "· مُعتمد",
+  "Licences held":
+    "الرخص المملوكة",
+  "Add a licence":
+    "أضف رخصة",
+  "Remove this licence":
+    "احذف هذه الرخصة",
+  "Issuing authority":
+    "الجهة المصدرة",
+  "Licence type":
+    "نوع الرخصة",
+  "Licence number":
+    "رقم الرخصة",
+  "Licence":
+    "رخصة",
+  "Expires on":
+    "تنتهي في",
+  "expires":
+    "تنتهي",
+  "Where the copy is filed":
+    "مكان حفظ النسخة",
+  "Held for the activity":
+    "مملوكة للنشاط",
+  "Not tied to one activity":
+    "غير مرتبطة بنشاط واحد",
+  "A location is a branch. Recording its national address here updates the branch.":
+    "الموقع هو فرع. تسجيل عنوانه الوطني هنا يحدّث بيانات الفرع.",
+  "Authorized representative":
+    "المفوّض بالتوقيع",
+  "Representative":
+    "المفوّض",
+  "Identity document":
+    "وثيقة الهوية",
+  "Identity number":
+    "رقم الهوية",
+  "ID ending":
+    "هوية تنتهي بـ",
+  "On record, ending":
+    "المسجّل ينتهي بـ",
+  "Type it again to amend the registration.":
+    "اكتبه مرة أخرى لتعديل السجل.",
+  "Stored for the platform to match against the document.":
+    "يُحفظ لتطابقه المنصة مع الوثيقة.",
+  "Evidence of authorization":
+    "إثبات التفويض",
+  "Where that document can be found":
+    "مكان العثور على تلك الوثيقة",
+  "Administration this person is authorized for":
+    "الإدارات المفوّض بها هذا الشخص",
+  "Permission modules, comma separated. Recorded as what the organization authorizes — it does not grant access, which stays a role on a user.":
+    "وحدات الصلاحيات، مفصولة بفواصل. تُسجَّل كما تفوّضه المنشأة — وهي لا تمنح وصولًا، فالوصول يبقى دورًا على المستخدم.",
+  "No industry questions are configured for this kind of business yet.":
+    "لا توجد أسئلة قطاعية مهيّأة لهذا النوع من النشاط بعد.",
+  "Anything else the reviewer should know":
+    "أي شيء آخر ينبغي أن يعرفه المراجع",
+  "Submitted information":
+    "المعلومات المُرسلة",
+  "Legal registration":
+    "السجل النظامي",
+  "Industry licence":
+    "رخصة القطاع",
+  "Platform approval":
+    "موافقة المنصة",
+  "Not reviewed yet":
+    "لم تُراجع بعد",
+  "Being reviewed":
+    "قيد المراجعة",
+  "Establishment":
+    "مؤسسة",
+  "Limited liability company":
+    "شركة ذات مسؤولية محدودة",
+  "Joint stock company":
+    "شركة مساهمة",
+  "Partnership":
+    "شركة تضامن",
+  "Branch of a foreign company":
+    "فرع لشركة أجنبية",
+  "Non-profit entity":
+    "جهة غير ربحية",
+  "Another legal form":
+    "شكل نظامي آخر",
+  "Residence permit (iqama)":
+    "الإقامة",
+  "Passport":
+    "جواز السفر",
+  "Named as manager on the commercial registration":
+    "مذكور كمدير في السجل التجاري",
+  "Power of attorney":
+    "وكالة شرعية",
+  "Board resolution":
+    "قرار مجلس إدارة",
+  "Delegation letter":
+    "خطاب تفويض",
+  "General vehicle repair and maintenance":
+    "إصلاح وصيانة المركبات العامة",
+  "Bodywork and paint":
+    "السمكرة والدهان",
+  "Roadside assistance and towing":
+    "المساعدة على الطريق والسحب",
+  "Spare parts retail":
+    "تجزئة قطع الغيار",
+  "Periodic technical inspection":
+    "الفحص الفني الدوري",
+  "Insurance claims handling":
+    "إدارة مطالبات التأمين",
+  "Spare parts import and distribution":
+    "استيراد قطع الغيار وتوزيعها",
+  "Workshop registration":
+    "تسجيل ورشة",
+  "Parts business registration":
+    "تسجيل نشاط قطع غيار",
+  "Insurance company registration":
+    "تسجيل شركة تأمين",
+  "Fleet operator registration":
+    "تسجيل مشغّل أسطول",
+  "Parts trade":
+    "تجارة قطع الغيار",
+  "Supervision":
+    "الإشراف",
+  "Fleet":
+    "الأسطول",
+  "Number of service bays":
+    "عدد مواقف الخدمة",
+  "Number of technicians":
+    "عدد الفنيين",
+  "Municipality licence number":
+    "رقم رخصة البلدية",
+  "Civil defence certificate held":
+    "شهادة الدفاع المدني متوفرة",
+  "Environmental permit number (paint and bodywork)":
+    "رقم التصريح البيئي (الدهان والسمكرة)",
+  "Required before bodywork and paint can be reviewed.":
+    "مطلوب قبل مراجعة نشاط السمكرة والدهان.",
+  "Number of warehouses":
+    "عدد المستودعات",
+  "Sells genuine manufacturer parts":
+    "يبيع قطعًا أصلية من المصنّع",
+  "Import licence number":
+    "رقم رخصة الاستيراد",
+  "Required before parts import and distribution can be reviewed.":
+    "مطلوب قبل مراجعة نشاط استيراد قطع الغيار وتوزيعها.",
+  "SASO conformity certificate reference":
+    "مرجع شهادة المطابقة السعودية",
+  "Insurance supervisory licence number":
+    "رقم رخصة الإشراف على التأمين",
+  "Licence expiry date":
+    "تاريخ انتهاء الرخصة",
+  "Motor lines written":
+    "فروع تأمين المركبات المكتتبة",
+  "Comprehensive":
+    "شامل",
+  "Third party liability":
+    "ضد الغير",
+  "Both":
+    "كلاهما",
+  "Claims department email":
+    "بريد إدارة المطالبات",
+  "Number of vehicles operated":
+    "عدد المركبات المُشغَّلة",
+  "Operates heavy vehicles":
+    "يشغّل مركبات ثقيلة",
+  "Transport authority permit number":
+    "رقم تصريح هيئة النقل",
+  "Required before vehicle leasing can be reviewed.":
+    "مطلوب قبل مراجعة نشاط تأجير المركبات.",
+  "Cities operated in":
+    "المدن التي يعمل بها",
+  "Check the commercial registry":
+    "تحقّق من السجل التجاري",
+  "Asking the registry…":
+    "جارٍ سؤال السجل…",
+  "The automatic check could not be run":
+    "تعذّر تشغيل التحقق التلقائي",
+  "The commercial registry answered":
+    "أجاب السجل التجاري",
+  "This organization has not submitted a business registration.":
+    "لم تُرسل هذه المنشأة سجلًا تجاريًا للنشاط.",
+  "Back to the queue":
+    "إرجاع إلى قائمة الانتظار",
+  "Start reviewing":
+    "ابدأ المراجعة",
+  "Verify":
+    "توثيق",
+  "Required. Say what was checked and what was seen.":
+    "مطلوب. اذكر ما تم فحصه وما تم رؤيته.",
+  "Optional note.":
+    "ملاحظة اختيارية.",
+  "checked by a person":
+    "تحقّق منه شخص",
   // ── V5-03 Integration Center (2026-10) ──
   // The statuses, the catalog's groups and the trail's event names. These
   // reach t() by variable, so they are here rather than found by the static

@@ -43,6 +43,54 @@ export interface TechnicianLeaderboardRow {
   ratedJobs: number
   /** Tenths (4.6 reads as 46), or null when none of their jobs is rated. */
   avgRatingTenths: number | null
+
+  /* ── CC-02: the five KPIs, and the inputs each was divided from ──────────
+   *
+   * Every ratio is in basis points (10_000 = 100%) and is **null when its
+   * denominator is 0** — a technician who clocked no time has no
+   * productivity, not 0% productivity. The screen prints "—" for null.
+   *
+   * The inputs are carried beside the ratios on purpose: a reader can check
+   * the division instead of trusting it, and a column of "—" is explained by
+   * the input that is 0 rather than looking like a bug. The formulas
+   * themselves are in `formulas` on the response, from
+   * `@salis/contract/rules`' `KPI_FORMULAS`. */
+  /** Expected minutes summed over their completed jobs that carry one. */
+  expectedMinutes: number
+  /** How many of those completed jobs carry an expected duration at all. */
+  jobsWithExpected: number
+  /** CC-01 net timer minutes on those jobs (clocked less approved pauses). */
+  netMinutes: number
+  /** Clocked attendance minutes from the punch ledger. */
+  attendedMinutes: number
+  /** Published rostered minutes, 0 when the technician is not rostered. */
+  scheduledMinutes: number
+  /** Comebacks raised against their completed jobs. */
+  comebackJobs: number
+  /** How many of their completed jobs came back at least once. */
+  jobsWithComeback: number
+  /** expectedMinutes / attendedMinutes. Withheld while no job of theirs
+   *  carries an expected duration — 0% would be a claim about them. */
+  productivityBps: number | null
+  /** expectedMinutes / netMinutes. Above 10_000 means the work beat its
+   *  expectation, and is not clamped. */
+  efficiencyBps: number | null
+  /** comebackJobs / completedJobs. Can exceed 10_000 (a job redone twice). */
+  reworkBps: number | null
+  /** (completedJobs − jobsWithComeback) / completedJobs — first-time-right. */
+  qualityBps: number | null
+  /** attendedMinutes / scheduledMinutes. Null when nothing is rostered. */
+  attendanceBps: number | null
+}
+
+/** One formula as the server states it, so the help text prints the arithmetic
+ *  the API actually performed. `expression` is arithmetic over named
+ *  quantities and is deliberately untranslated; the sentence beside it on the
+ *  screen is what carries the Arabic. */
+export interface TechnicianKpiFormula {
+  metric: string
+  unit: string
+  expression: string
 }
 
 export interface TechnicianLeaderboard {
@@ -52,6 +100,8 @@ export interface TechnicianLeaderboard {
   completedStatuses: string[]
   /** Invoice statuses left out of the invoiced total. */
   excludedInvoiceStatuses: string[]
+  /** CC-02: the formulas behind the five KPI columns. */
+  formulas: TechnicianKpiFormula[]
   counted: {
     technicians: number
     jobCards: number
@@ -59,6 +109,13 @@ export interface TechnicianLeaderboard {
     completedJobCards: number
     ratedJobCards: number
     invoices: number
+    /** How many comeback links exist at all. Zero means nothing was
+     *  recorded — which is not the same claim as "no work came back". */
+    comebackLinks: number
+    /** How many job cards carry an expected duration. Zero means the garage
+     *  has not started setting them, which is why the two expected-duration
+     *  KPIs read "—". */
+    jobCardsWithExpected: number
   }
   rows: TechnicianLeaderboardRow[]
 }

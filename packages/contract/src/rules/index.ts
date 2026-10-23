@@ -21,3 +21,13 @@ export * from './job-timer'
 /* -- MM-11: promotions and discount codes -- */
 export * from './promotions'
 /* -- end MM-11 -- */
+/* -- GL-10: tool requests, late returns and service intervals -- */
+export * from './tools'
+/* -- end GL-10 -- */
+
+/* ── CC-02: expected duration and technician KPIs ── */
+export * from './technician-kpis'
+/* ── end CC-02 ── */
+/* ── BLK-013 pack W: labour economics (v5.0 WS1) ── */
+export * from './labour'
+/* ── end pack W ── */

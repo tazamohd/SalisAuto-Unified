@@ -133,28 +133,83 @@ export function pendingThresholds(input: {
   )
 }
 
+/** One thing that expires, as the engine sees it. Deliberately narrow: an id,
+ *  a kind, and a date. Everything else — where it came from, how it is
+ *  labelled — is decoration on the way to an alert. */
+export interface ExpiringItem {
+  subjectKind: ExpirySubjectKind
+  /** The vehicle's id or the driver's id. */
+  subjectId: string
+  /** A plate for a vehicle, the holder's name for a driver. */
+  subjectLabel: string
+  kind: ExpiryDocumentKind
+  /** The document the date came from. */
+  documentId: string
+  /** `YYYY-MM-DD`. */
+  expiryDate: string
+}
+
+/** An alert the engine is about to raise, before it is given an id. */
+export interface PlannedExpiryAlert extends ExpiringItem {
+  /** The lead time this alert is for: 60, 30 or 7. */
+  thresholdDays: ExpiryLeadTime
+  /** The days remaining when it fires — the number the screen shows. */
+  daysLeft: number
+  severity: ExpirySeverity
+}
+
+/** The key a fired threshold is filed under: the subject, the document kind
+ *  and the expiry date. The date is part of the key because a renewed
+ *  document is a new thing to alert on, not the old alert again. */
+export function expiryFiredKey(
+  item: Pick<ExpiringItem, 'subjectKind' | 'subjectId' | 'kind' | 'expiryDate'>,
+): string {
+  return `${item.subjectKind}:${item.subjectId}:${item.kind}:${item.expiryDate}`
+}
+
+/**
+ * The alerts to raise right now.
+ *
+ * Pure, and the whole of "fires once per threshold": for each item, the
+ * lead times the days remaining have reached, minus the ones already fired
+ * for that item. `fired` is the map the engine read out of the database
+ * before it started; the engine writes the result back under the same keys.
+ *
+ * Two items for the same subject and kind with different expiry dates are two
+ * separate things — a renewed registration alerts again, which is the point.
+ */
+export function planExpiryAlerts(input: {
+  items: readonly ExpiringItem[]
+  leadTimes?: readonly number[] | null
+  /** Thresholds already fired, keyed by `expiryFiredKey`. */
+  fired?: ReadonlyMap<string, readonly number[]>
+  /** `YYYY-MM-DD`. The engine passes today explicitly so the result does not
+   *  depend on when the clock was read. */
+  today: string
+}): PlannedExpiryAlert[] {
+  const fired = input.fired ?? new Map<string, readonly number[]>()
+  const planned: PlannedExpiryAlert[] = []
+  for (const item of input.items) {
+    const daysLeft = daysUntilExpiry(item.expiryDate, input.today)
+    const key = expiryFiredKey(item)
+    const pending = pendingThresholds({
+      daysLeft,
+      leadTimes: input.leadTimes,
+      fired: fired.get(key) ?? [],
+    })
+    for (const thresholdDays of pending) {
+      planned.push({
+        ...item,
+        thresholdDays,
+        daysLeft,
+        severity: expirySeverityOf(daysLeft),
+      })
+    }
+  }
+  return planned
+}
+
 /* ------------------------------------------------------------------ wire shapes */
-
-/** A document as a screen receives it. `daysLeft` is negative once the date
- *  has passed; `overdue` is the plain English of that, and the screen shows
- *  which — it never infers one from the other. */
-export const expiryDocumentRow = appRow({
-  /** The subject the document belongs to: a vehicle id, or a driver id. */
-  subjectId: ulid,
-  subjectKind: expirySubjectKind,
-  kind: expiryDocumentKind,
-  /** The document's own number, as printed on it. Free text — no authority's
-   *  format is assumed here, because none has been confirmed with one. */
-  reference: z.string().nullable(),
-  issueDate: z.string().nullable(),
-  expiryDate: isoDate,
-  daysLeft: z.number().int(),
-  severity: expirySeverity,
-  expired: z.boolean(),
-  notes: z.string().nullable(),
-})
-
-export type ExpiryDocumentRow = z.infer<typeof expiryDocumentRow>
 
 /** One raised alert: a subject, a document kind, and the lead time it fired at.
  *  `acknowledgedAt` is when someone took it on; until then it stays on the
@@ -179,23 +234,6 @@ export const expiryAlertRow = appRow({
 })
 
 export type ExpiryAlertRow = z.infer<typeof expiryAlertRow>
-
-/** A document as it is written. `expiryDate` is required — a document with no
- *  expiry date has nothing for the engine to count down, and storing one would
- *  only produce a row that never fires. */
-export const documentCreate = z.object({
-  subjectId: ulid,
-  kind: expiryDocumentKind,
-  reference: z.string().trim().max(80).nullable().optional(),
-  issueDate: isoDate.nullable().optional(),
-  expiryDate: isoDate,
-  notes: z.string().trim().max(1000).nullable().optional(),
-})
-
-export const documentUpdate = documentCreate.partial().omit({ subjectId: true })
-
-export type DocumentCreate = z.infer<typeof documentCreate>
-export type DocumentUpdate = z.infer<typeof documentUpdate>
 
 /** The alert list the dashboard and the screen read. `leadTimes` is the
  *  tenant's configured list, echoed so the screen can say what the numbers on
@@ -230,3 +268,52 @@ export const expirySettings = z.object({
 })
 
 export type ExpirySettings = z.infer<typeof expirySettings>
+
+/* ------------------------------------------------------------------ vehicle papers */
+
+/** The three papers a car carries. The driver's licence and iqama are not
+ *  here: they belong to a person and come from MM-01, and the engine reads
+ *  them through the same provider interface without knowing where they were
+ *  written. */
+export const vehicleExpiryDocumentKind = z.enum(['registration', 'insurance', 'periodic_inspection'])
+export type VehicleExpiryDocumentKind = z.infer<typeof vehicleExpiryDocumentKind>
+
+/** A vehicle's paper as a screen receives it. `daysLeft` is negative once the
+ *  date has passed and `expired` says so in words — the screen shows which,
+ *  and never infers one from the other. */
+export const vehicleDocumentRow = appRow({
+  /** The car the paper belongs to. */
+  vehicleId: ulid,
+  kind: vehicleExpiryDocumentKind,
+  /** The number as printed on the paper. Free text: no authority's format is
+   *  assumed here, because none has been confirmed with one. */
+  referenceNumber: z.string().nullable(),
+  issuedOn: z.string().nullable(),
+  expiresOn: isoDate,
+  notes: z.string().nullable(),
+  /** Whole days from today to the expiry date. Negative once it has passed. */
+  daysLeft: z.number().int(),
+  severity: expirySeverity,
+  expired: z.boolean(),
+})
+
+export type VehicleDocumentRow = z.infer<typeof vehicleDocumentRow>
+
+/** A vehicle's paper as it is written. `expiresOn` is required — a paper with
+ *  no expiry date gives the engine nothing to count down to, and storing one
+ *  would only produce a row that never fires. */
+export const vehicleDocumentCreate = z.object({
+  vehicleId: ulid,
+  kind: vehicleExpiryDocumentKind,
+  referenceNumber: z.string().trim().max(80).nullable().optional(),
+  issuedOn: isoDate.nullable().optional(),
+  expiresOn: isoDate,
+  notes: z.string().trim().max(1000).nullable().optional(),
+})
+
+/** The same, minus the car: a paper is not moved between vehicles, it is
+ *  replaced by a new one. */
+export const vehicleDocumentUpdate = vehicleDocumentCreate.partial().omit({ vehicleId: true })
+
+export type VehicleDocumentCreate = z.infer<typeof vehicleDocumentCreate>
+export type VehicleDocumentUpdate = z.infer<typeof vehicleDocumentUpdate>

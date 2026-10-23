@@ -193,6 +193,24 @@ export const branches = pgTable(
     pdplNoticeAr: text('pdpl_notice_ar'),
     pdplNoticeEn: text('pdpl_notice_en'),
     /* ── end CC-05 ── */
+    /* ── V5-01: the branch's national address (0103) ──
+     *
+     *  Locations are branches, so a registration records the national address
+     *  of each site here rather than keeping a second list of places.
+     *  `address` / `city` above stay what they were — the line a screen
+     *  prints; these are the parts a licence application or a government form
+     *  asks for one at a time. All of the mandatory four or none of them
+     *  (0103's `branches_address_check`): half an address is not a shorter
+     *  address, it is one nobody can file. */
+    addrBuildingNumber: varchar('addr_building_number', { length: 4 }),
+    addrStreet: varchar('addr_street', { length: 120 }),
+    addrSecondaryNumber: varchar('addr_secondary_number', { length: 4 }),
+    addrDistrict: varchar('addr_district', { length: 120 }),
+    addrPostalCode: varchar('addr_postal_code', { length: 5 }),
+    /** The four-letter, four-digit code the postal authority derives from the
+     *  rest. Optional, because we do not compute it ourselves. */
+    addrShortAddress: varchar('addr_short_address', { length: 8 }),
+    /* ── end V5-01 ── */
   },
   (t) => ({ byOrg: index('branches_org_idx').on(t.orgId) }),
 )
@@ -612,10 +630,19 @@ export const vehicles = pgTable(
     ownerName: varchar('owner_name', { length: 200 }),
     vin: varchar('vin', { length: 17 }),
     mileageKm: integer('mileage_km').notNull().default(0),
-    /** How big the tank is (MM-04, `0088`). Recorded, never derived from a
+    /** How big the tank is (MM-04, `0096`). Recorded, never derived from a
      *  fill: null means "not recorded", and the fuel reconciliation reports a
-     *  vehicle with no tank size as **unmeasured** rather than as passing. */
-    tankCapacityMilliLitres: quantity('tank_capacity_litres'),
+     *  vehicle with no tank size as **unmeasured** rather than as passing.
+     *
+     *  **Litres**, not millilitres: the column is `numeric(12,3)` and holds
+     *  55.000 for a 55-litre tank, the same three decimals `fuel_logs.litres`
+     *  has had since 0030 — because the reconciliation compares the two and a
+     *  float comparison of 60.000 against 60.001 is not one anybody can
+     *  trust. The arithmetic that has to be exact happens in millilitres, in
+     *  `toLitresMilli`; the column keeps the unit a person reads off a
+     *  gauge. The property is named after the column, and the contract's own
+     *  field is `tankCapacityLitres` for the same reason. */
+    tankCapacityLitres: quantity('tank_capacity_litres'),
     lastServiceAt: timestamp('last_service_at', { withTimezone: true }),
     lastServiceLabel: varchar('last_service_label', { length: 64 }),
     status: varchar('status', { length: 16 }).notNull().default('active'),
@@ -797,15 +824,23 @@ export const vehicleDocuments = pgTable(
 )
 
 /** MM-02: a tenant's own expiry lead times. No row means the contract
- *  defaults; the absence of a row is a real answer. Migration 0103. */
+ *  defaults; the absence of a row is a real answer. Migration 0103.
+ *
+ *  **A null `leadTimes` means "never configured".** 0103 gave the column a
+ *  NOT NULL default of `{60,30,7}`, which made a tenant that chose those
+ *  three days and a tenant that chose nothing the same row. 0108 made the
+ *  column nullable so the absence of a choice is a value of its own; the
+ *  defaults live in the contract and are never copied into a row. */
 export const documentExpirySettings = pgTable(
   'document_expiry_settings',
   {
     ...tenant,
-    leadTimes: integer('lead_times')
-      .array()
-      .notNull()
-      .default(sql`'{60,30,7}'::integer[]`),
+    /** The tenant's own lead times, largest first. Null when it has never
+     *  configured any, in which case the contract's defaults apply. */
+    leadTimes: integer('lead_times').array(),
+    /** The day this tenant was last swept. The daily job reads it to know
+     *  which tenants still need a sweep today. */
+    lastSweptOn: date('last_swept_on'),
   },
   (t) => ({
     onePerOrg: uniqueIndex('document_expiry_settings_org_idx')
@@ -936,6 +971,7 @@ export const vehicleDriverDocuments = pgTable(
   }),
 )
 
+
 export const services = pgTable('services', {
   ...tenant,
   icon: varchar('icon', { length: 64 }).notNull(),
@@ -982,12 +1018,45 @@ export const jobCards = pgTable(
      *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
      *  from this column on a job in a live stage — see `service_bays`. */
     bayId: varchar('bay_id', { length: ULID_LENGTH }),
+    /* ── CC-02: expected duration, and the comeback link ──────────────────
+     *
+     * `expectedMinutes` is how long the work was expected to take, set by
+     * whoever assigned the job (`POST /jobs/:id/assign`). It is the numerator
+     * of the efficiency KPI, whose denominator is CC-01's net timer minutes —
+     * which is why the figure could not exist before 0094. Null on a card
+     * assigned before the garage started setting durations, and the KPI is
+     * withheld for that technician rather than reported as 0.
+     *
+     * `expectedSource` records where the number came from (`manual`,
+     * `standard` from a canned job's standard time, `suggested` from the
+     * garage's own median net time). Two identical integers mean different
+     * things, and only this column tells them apart when the efficiency
+     * figure is later disputed. CHECKs in 0118 keep the three expected_*
+     * columns from disagreeing: a minute count with no source, or a source
+     * with no minute count, is refused by the database.
+     *
+     * `redoesJobCardId` is the comeback link — this job card redoes that one.
+     * It is what the rework and quality KPIs count, and it points at
+     * `job_cards` itself (FK in 0118, never itself per a CHECK). A comeback
+     * counts against the technician of the *original* job, which is the only
+     * attribution that answers "did the work hold?". */
+    expectedMinutes: integer('expected_minutes'),
+    expectedSource: varchar('expected_source', { length: 16 }),
+    expectedSetBy: varchar('expected_set_by', { length: ULID_LENGTH }),
+    expectedSetAt: timestamp('expected_set_at', { withTimezone: true }),
+    redoesJobCardId: varchar('redoes_job_card_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
     byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
+    /** The rework KPI reads comebacks by the job they redo, so the lookup is
+     *  by the target and not by the comeback. Partial: almost no job card is a
+     *  comeback. */
+    byRedoes: index('job_cards_redoes_idx')
+      .on(t.orgId, t.redoesJobCardId)
+      .where(sql`${t.redoesJobCardId} is not null`),
   }),
 )
 
@@ -1362,9 +1431,31 @@ export const cannedJobs = pgTable(
      *  Defaults to hidden; `r_self` lets a customer read only visible, active
      *  packages. */
     customerVisible: boolean('customer_visible').notNull().default(false),
+    /* ── CC-02: the standard job time ─────────────────────────────────────
+     *
+     * `service` is which job-card service this package is the garage's
+     * standard bundle for, and `standardMinutes` is the standard job time a
+     * job card's expected duration prefills from. Both null on a package that
+     * makes no such claim, which is most of them — this catalog is a priced
+     * bundle first.
+     *
+     * The service is needed because `canned_jobs` carries no link to a job
+     * card: `category` is free text an advisor types, and a prefill cannot be
+     * resolved from it. 0118 adds a partial unique index so at most one
+     * canned job per organization states the standard time for a given
+     * service, which is what lets `GET /jobs/:id/expected-duration` return one
+     * number instead of choosing between two. */
+    service: varchar('service', { length: 32 }),
+    standardMinutes: integer('standard_minutes'),
   },
   (t) => ({
     byOrg: index('canned_jobs_org_idx').on(t.orgId, t.branchId, t.active),
+    /** One standard job time per service per organization. Partial on both
+     *  columns: a package may tag a service without claiming to be the
+     *  standard for it. */
+    standardPerService: uniqueIndex('canned_jobs_standard_service_idx')
+      .on(t.orgId, t.service)
+      .where(sql`${t.service} is not null and ${t.standardMinutes} is not null and ${t.deletedAt} is null`),
   }),
 )
 
@@ -3714,23 +3805,246 @@ export const damageAssessments = pgTable('damage_assessments', {
 
 /* --------------------------------------------- platform control plane (new) */
 
+/** The organization's business registration — its legal identity (V5-01, 0103).
+ *
+ *  0000 created this as a pre-workspace intake form and nothing ever read it.
+ *  0103 keeps those columns and makes the table the **registration record**:
+ *  one live row per organization (`garage_applications_org_key`), holding what
+ *  the organization submitted about itself.
+ *
+ *  **Claim here, record on `organizations`.** `legalName`, `crNumber` and
+ *  `vatNumber` on this row are what was *submitted*; `organizations.name`,
+ *  `.crNumber` and `.vatNumber` are what the product acts on — the invoice
+ *  path reads them and refuses to issue without the VAT number. The route
+ *  copies a claim across only when an operator verifies the state that covers
+ *  it (`legal_registration` for the CR number, `tax` for the VAT number) — the
+ *  trading name is never touched, because `organizations.name` is what the
+ *  business trades under and verifying a registration must not rename a
+ *  tenant. So
+ *  the direction of travel is one way and "which is authoritative" has an
+ *  answer.
+ *
+ *  `orgId` is nullable for the pre-workspace rows 0000 allowed; a registration
+ *  submitted from a workspace always carries one, and 0103's CHECK requires
+ *  such a row to name its entity type and the moment it was submitted. */
 export const garageApplications = pgTable('garage_applications', {
   id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+  /** The workspace this registration belongs to. Null for a pre-workspace
+   *  intake row, which the RLS policy keeps visible to the platform only. */
+  orgId: varchar('org_id', { length: ULID_LENGTH }).references(
+    (): AnyPgColumn => organizations.id,
+    { onDelete: 'restrict' },
+  ),
+  /** Which industry form was answered (`ORGANIZATION_KINDS`). */
+  kind: varchar('kind', { length: 16 }).notNull().default('garage'),
+  /** The name on the commercial registration, which is not always the name the
+   *  business trades under (`organizations.name`). Both are kept. */
   legalName: varchar('legal_name', { length: 200 }).notNull(),
+  legalNameAr: varchar('legal_name_ar', { length: 200 }),
+  legalEntityType: varchar('legal_entity_type', { length: 32 }),
   crNumber: varchar('cr_number', { length: 20 }),
+  /** How the CR stands as the organization reported it
+   *  (`REGISTRATION_STANDINGS`). Null is "it did not say", which is a
+   *  different fact from `expired`. */
+  crStanding: varchar('cr_standing', { length: 16 }),
+  crIssuedOn: date('cr_issued_on'),
+  crExpiresOn: date('cr_expires_on'),
+  /** Whether VAT applies at all — separate from the number, because "not
+   *  registered" and "registered but unrecorded" are different states and only
+   *  the second blocks invoicing. */
+  vatRequired: boolean('vat_required').notNull().default(false),
   vatNumber: varchar('vat_number', { length: 20 }),
   contactName: varchar('contact_name', { length: 200 }).notNull(),
   phone: varchar('phone', { length: 32 }).notNull(),
   email: varchar('email', { length: 254 }).notNull(),
   city: varchar('city', { length: 120 }),
+  /* The registered national address, in its parts (see `branches`). */
+  addrBuildingNumber: varchar('addr_building_number', { length: 4 }),
+  addrStreet: varchar('addr_street', { length: 120 }),
+  addrSecondaryNumber: varchar('addr_secondary_number', { length: 4 }),
+  addrDistrict: varchar('addr_district', { length: 120 }),
+  addrPostalCode: varchar('addr_postal_code', { length: 5 }),
+  addrShortAddress: varchar('addr_short_address', { length: 8 }),
   planRequested: varchar('plan_requested', { length: 40 }),
+  /** Which version of the industry form was answered, and the answers
+   *  themselves. JSON rather than columns because a form a platform operator
+   *  can add a row for cannot also be a migration;
+   *  `validateRegistrationAnswers` checks them against the definition. */
+  formVersion: integer('form_version').notNull().default(1),
+  answers: jsonb('answers').$type<Record<string, unknown>>().notNull().default({}),
   notes: text('notes'),
   status: varchar('status', { length: 16 }).notNull().default('pending'),
   reviewedBy: varchar('reviewed_by', { length: ULID_LENGTH }),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   rejectionReason: text('rejection_reason'),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }),
+  submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  version: integer('version').notNull().default(1),
 })
+
+/* ── V5-01: the registration's children, and the six verification states ── */
+
+/** What the organization declares it does (0103).
+ *
+ *  One row per activity: an organization has several, and a JSON list cannot
+ *  be joined, counted or constrained. `activityCode` is a key of
+ *  `BUSINESS_ACTIVITIES` in the contract — unconstrained text in the database
+ *  on purpose, because a CHECK naming today's codes would refuse tomorrow's,
+ *  and the route refuses a code the catalogue does not list. */
+export const organizationActivities = pgTable(
+  'organization_activities',
+  {
+    ...tenant,
+    applicationId: varchar('application_id', { length: ULID_LENGTH }).notNull(),
+    activityCode: varchar('activity_code', { length: 48 }).notNull(),
+  },
+  (t) => ({
+    byOrg: index('organization_activities_org_idx').on(t.orgId, t.applicationId),
+    onePerRegistration: uniqueIndex('organization_activities_key')
+      .on(t.applicationId, t.activityCode)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** A licence the organization holds, as it reported it (0103).
+ *
+ *  Recording a licence is not a claim that anybody checked it: that is the
+ *  `industry_licence` verification state's business, and a person decides it.
+ *  `evidenceRef` is how the copy on file is found. */
+export const organizationLicences = pgTable(
+  'organization_licences',
+  {
+    ...tenant,
+    applicationId: varchar('application_id', { length: ULID_LENGTH }).notNull(),
+    authority: varchar('authority', { length: 160 }).notNull(),
+    licenceType: varchar('licence_type', { length: 120 }).notNull(),
+    number: varchar('number', { length: 60 }).notNull(),
+    issuedOn: date('issued_on'),
+    expiresOn: date('expires_on'),
+    standing: varchar('standing', { length: 16 }),
+    evidenceRef: varchar('evidence_ref', { length: 300 }),
+    /** The activity it is held for, when it is held for one. A licence nobody
+     *  can tie to an activity cannot unblock one. */
+    activityCode: varchar('activity_code', { length: 48 }),
+  },
+  (t) => ({
+    byOrg: index('organization_licences_org_idx').on(t.orgId, t.applicationId),
+    byExpiry: index('organization_licences_expiry_idx').on(t.orgId, t.expiresOn),
+  }),
+)
+
+/** The person authorized to act for the organization (0103).
+ *
+ *  `adminPermissions` is what the organization says they may administer —
+ *  permission module ids. Recording it does **not** grant it: a grant is a
+ *  `users` row and a role, kept apart so the two can be compared rather than
+ *  conflated. `identityNumber` is personal data, stored because the operator
+ *  deciding `representative` has to match it to the document; the API returns
+ *  only its last four characters. */
+export const organizationRepresentatives = pgTable(
+  'organization_representatives',
+  {
+    ...tenant,
+    applicationId: varchar('application_id', { length: ULID_LENGTH }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    identityType: varchar('identity_type', { length: 16 }).notNull(),
+    identityNumber: varchar('identity_number', { length: 40 }).notNull(),
+    position: varchar('position', { length: 120 }).notNull(),
+    authorization: varchar('authorization', { length: 32 }).notNull(),
+    authorizationRef: varchar('authorization_ref', { length: 300 }),
+    authorizationExpiresOn: date('authorization_expires_on'),
+    phone: varchar('phone', { length: 32 }).notNull(),
+    email: varchar('email', { length: 254 }),
+    adminPermissions: jsonb('admin_permissions').$type<string[]>().notNull().default([]),
+  },
+  (t) => ({
+    byOrg: index('organization_representatives_org_idx').on(t.orgId, t.applicationId),
+    onePerRegistration: uniqueIndex('organization_representatives_key')
+      .on(t.applicationId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** One of the six verification states on a registration (0103).
+ *
+ *  Six rows, not one status column with six values: verifying a VAT number
+ *  says nothing about whether an industry licence is genuine, and a single
+ *  status would make a tenant with a sound CR and a lapsed licence
+ *  unrepresentable. Each row moves through `LIFECYCLES.verificationState` on
+ *  its own.
+ *
+ *  A tenant may create its rows at `pending` (that is what submitting does)
+ *  and may never decide one: 0103's `organization_verification_platform_only`
+ *  trigger refuses every other write outside the platform scope, the way
+ *  0036's trigger refuses a tenant moving its own `organizations.status`. */
+export const organizationVerificationStates = pgTable(
+  'organization_verification_states',
+  {
+    ...tenant,
+    applicationId: varchar('application_id', { length: ULID_LENGTH }).notNull(),
+    /** `VERIFICATION_STATES` — one of the six. */
+    state: varchar('state', { length: 24 }).notNull(),
+    /** `VERIFICATION_STATUSES`. `pending` is "nobody has looked yet", which is
+     *  where every state starts and is not a judgement. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    reason: text('reason'),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    /** The decider's name at the moment of the decision: a user who later
+     *  leaves must not take the record of their decision with them. */
+    decidedByName: varchar('decided_by_name', { length: 200 }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    /** `manual` — a person decided. `gov_api` is reserved for the adapter
+     *  GV-04 will add and is never written today. */
+    source: varchar('source', { length: 16 }),
+  },
+  (t) => ({
+    byOrg: index('organization_verification_states_org_idx').on(t.orgId, t.applicationId),
+    queue: index('organization_verification_states_queue_idx').on(t.state, t.status),
+    onePerState: uniqueIndex('organization_verification_states_key')
+      .on(t.applicationId, t.state)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The industry registration forms, as configuration (0103).
+ *
+ *  Platform-owned like `plans` and `saasPlans`: no tenant columns, readable by
+ *  every internal scope because a screen has to render the form it is asked to
+ *  fill in, writable only under the platform scope.
+ *
+ *  **Adding an industry is a row here.** Nothing in the server or the screen
+ *  enumerates the four seeded by 0103: the screen renders whatever sections it
+ *  is handed and the server validates the answers against the same definition,
+ *  so the two cannot disagree about what the form asked. */
+export const registrationFormDefinitions = pgTable(
+  'registration_form_definitions',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    version: integer('version').notNull().default(1),
+    title: varchar('title', { length: 160 }).notNull(),
+    /** `RegistrationFormSection[]`, validated by the contract on the way in
+     *  and on the way out. */
+    sections: jsonb('sections').$type<unknown[]>().notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    /* One active definition per kind; a new version supersedes the old one by
+     * deactivating it, so a registration that recorded `formVersion` can still
+     * be read against the form it answered. */
+    activeKind: uniqueIndex('registration_form_definitions_active_kind_key')
+      .on(t.kind)
+      .where(sql`${t.isActive} = true`),
+    kindVersion: uniqueIndex('registration_form_definitions_version_key').on(t.kind, t.version),
+  }),
+)
+/* ── end V5-01 ── */
 
 export const supplierApplications = pgTable('supplier_applications', {
   id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
@@ -5084,6 +5398,20 @@ export const workshopTools = pgTable(
     assignedTechnicianName: varchar('assigned_technician_name', { length: 200 }),
     /** Null when the tool is not a calibrated instrument. */
     calibrationDue: date('calibration_due'),
+    /** How often the tool is serviced, in days. Null means it is not on a
+     *  service schedule — a different fact from "due in the future"
+     *  (GL-10, `drizzle/0117`). */
+    maintenanceIntervalDays: integer('maintenance_interval_days'),
+    /** The last service recorded by `POST /workshop-tools/:id/service`. */
+    lastServicedOn: date('last_serviced_on'),
+    /** When the next service is due. Written by the service route from the
+     *  interval, or set outright when a calibration house books the visit, so
+     *  it is stored rather than always derived. */
+    maintenanceDue: date('maintenance_due'),
+    /** The date the current holder promised the tool back. Null while the tool
+     *  is in, and null for an open-ended loan — which is never late
+     *  (`rules/tools.ts`). Set and cleared only by checkout / return. */
+    expectedReturnOn: date('expected_return_on'),
     warrantyId: varchar('warranty_id', { length: ULID_LENGTH }),
     /** `available` · `checked_out` · `maintenance` · `retired`. */
     status: varchar('status', { length: 16 }).notNull().default('available'),
@@ -5111,11 +5439,57 @@ export const workshopToolCheckouts = pgTable(
     action: varchar('action', { length: 16 }).notNull(),
     technicianId: varchar('technician_id', { length: ULID_LENGTH }),
     technicianName: varchar('technician_name', { length: 200 }),
+    /** On a `checkout` row: the date promised back, as it was promised at the
+     *  time. On a `return` row: the date that had been promised, so the log
+     *  says on its own whether the return was late (GL-10). */
+    expectedReturnOn: date('expected_return_on'),
+    /** The approved request this checkout fulfilled, when there was one. */
+    requestId: varchar('request_id', { length: ULID_LENGTH }),
     note: varchar('note', { length: 500 }),
     recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
     byTool: index('workshop_tool_checkouts_tool_idx').on(t.orgId, t.toolId, t.recordedAt),
+  }),
+)
+
+/** The request-and-approve step before a checkout (GL-10).
+ *
+ *  A technician who cannot be handed a tool at the counter asks for it; whoever
+ *  runs the crib approves or refuses. The row is the decision's record: who
+ *  asked, for what, until when, who decided and what they said.
+ *
+ *  `status` moves `pending → approved → fulfilled`, or `pending → rejected`,
+ *  or `pending → cancelled`, and only through the request routes — the
+ *  collection is read-only for a generic write, the same footing the checkout
+ *  log stands on. A checkout that fulfils the request stamps `checkoutId`, so
+ *  the request and the log row point at each other. */
+export const workshopToolRequests = pgTable(
+  'workshop_tool_requests',
+  {
+    ...tenant,
+    toolId: varchar('tool_id', { length: ULID_LENGTH }).notNull(),
+    toolCode: varchar('tool_code', { length: 16 }).notNull(),
+    toolName: varchar('tool_name', { length: 200 }).notNull(),
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    /** When the technician needs it from; null means "as soon as possible". */
+    neededFrom: date('needed_from'),
+    /** Required: asking for a tool is promising a date it comes back, and that
+     *  promise is what the late-return list is built on. */
+    expectedReturnOn: date('expected_return_on').notNull(),
+    reason: varchar('reason', { length: 500 }),
+    /** `pending` · `approved` · `rejected` · `cancelled` · `fulfilled`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decisionNote: varchar('decision_note', { length: 500 }),
+    /** The `workshop_tool_checkouts` row that fulfilled it. */
+    checkoutId: varchar('checkout_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byTool: index('workshop_tool_requests_tool_idx').on(t.orgId, t.toolId, t.status),
+    queue: index('workshop_tool_requests_queue_idx').on(t.orgId, t.status, t.expectedReturnOn),
   }),
 )
 
@@ -6689,6 +7063,76 @@ export const discountCodeRedemptions = pgTable(
 
 /* ── end MM-11 ── */
 
+/* ── CC-03: the technician accepts, rejects or asks for a change (W9 · N20) ── */
+
+/** One offer of one job card to one technician (`drizzle/0116`).
+ *
+ *  **Assigning is an offer, not a fact.** `POST /jobs/:id/assign` still writes
+ *  `job_cards.assigned_tech_id` — the board, the `assigned` data scope and the
+ *  technician's own job list all key off that column and none of them change —
+ *  and it now also files a row here in `offered`. The technician answers it:
+ *  `accepted`, `rejected`, or `change_requested` with what needs to change.
+ *
+ *  **Why a table and not two columns on `job_cards`.** The answer carries a
+ *  reason, the assigner carries a reply, and both are the history of the job:
+ *  "offered to Khalid, who could not take it because the lift was down, then
+ *  offered to Omar" is three facts about three different moments. Columns on
+ *  the card would hold only the latest, and the one before it is exactly what
+ *  a supervisor asking "why is this car still here" needs.
+ *
+ *  **The live offer.** A partial unique index over `(org_id, job_card_id)`
+ *  where `superseded_at IS NULL` makes exactly one offer current per job, so a
+ *  reassignment cannot leave two offers racing to be answered. Reassigning
+ *  stamps `superseded_at` on the outgoing offer rather than deleting it.
+ *
+ *  **A rejected job returns to the unassigned pool.** The respond route clears
+ *  `job_cards.assigned_tech_id` in the same transaction as the rejection, so
+ *  the pool is never a derived view that can disagree with the offer.
+ *
+ *  `user_id` is the technician's linked login, copied at offer time, and is
+ *  what `r_own` in 0116 narrows the own/assigned scopes by — a technician sees
+ *  the offers made to them and no one else's. It is nullable because
+ *  `technicians.user_id` is: a technician with no login cannot be the one to
+ *  answer, and the route says so instead of inventing an answer. */
+export const jobAssignmentOffers = pgTable(
+  'job_assignment_offers',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /** The job's human code, copied so a notification and a list read without
+     *  a join — the same snapshot `job_time_entries` keeps. */
+    jobCode: varchar('job_code', { length: 32 }).notNull(),
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }),
+    /** `offered` · `accepted` · `rejected` · `change_requested`, moved only
+     *  through `JOB_ASSIGNMENT_STATUS_TRANSITIONS`. */
+    status: varchar('status', { length: 24 }).notNull().default('offered'),
+    /** The technician's reason. Required by a CHECK for `rejected` and
+     *  `change_requested`; null while the offer is unanswered. */
+    reason: text('reason'),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+    /** The assigner's reply to a change request. Writing it re-offers the job,
+     *  so `status` goes back to `offered` with the reply kept here. */
+    answer: text('answer'),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+    /** The user who made the offer — the one notified of the answer. */
+    offeredBy: varchar('offered_by', { length: ULID_LENGTH }).notNull(),
+    /** Set when a later offer replaces this one. Null is the live offer. */
+    supersededAt: timestamp('superseded_at', { withTimezone: true }),
+  },
+  (t) => ({
+    live: uniqueIndex('job_assignment_offers_live_idx')
+      .on(t.orgId, t.jobCardId)
+      .where(sql`${t.supersededAt} is null and ${t.deletedAt} is null`),
+    byJob: index('job_assignment_offers_job_idx').on(t.orgId, t.jobCardId),
+    byTech: index('job_assignment_offers_tech_idx').on(t.orgId, t.technicianId, t.status),
+    byUser: index('job_assignment_offers_user_idx').on(t.orgId, t.userId),
+    byOrg: index('job_assignment_offers_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/* ── end CC-03 ── */
 /* ── V5-04: data retention ─────────────────────────────────────────────────── */
 
 /** One retention policy per (tenant, data class) — V5-04.

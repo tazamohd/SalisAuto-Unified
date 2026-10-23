@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-21",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -15731,6 +15731,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "cannedJobs",
         "customers",
         "inspectionFindings",
         "inspectionMedia",
@@ -22129,10 +22130,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "time-clock/break/end",
-        "time-clock/break/start",
-        "time-clock/clock-in",
-        "time-clock/clock-out",
         "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
@@ -23086,10 +23083,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "time-clock/break/end",
-        "time-clock/break/start",
-        "time-clock/clock-in",
-        "time-clock/clock-out",
         "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
@@ -30826,10 +30819,14 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "workshop-tool-requests/:id/:id",
         "workshop-tools/:id/checkout",
+        "workshop-tools/:id/requests",
         "workshop-tools/:id/return",
+        "workshop-tools/:id/service",
         "workshop-tools/summary",
         "workshopToolCheckouts",
+        "workshopToolRequests",
         "workshopTools"
       ],
       "crud": {

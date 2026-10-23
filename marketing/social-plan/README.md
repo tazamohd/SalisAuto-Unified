@@ -172,3 +172,12 @@ Never used anywhere in this plan: the `post_testimonial_*`, `post_results_*` and
 templates in `brand-completion/editable/social/posts/` (fictional samples; no customers, no
 results, no approved offers), the store screenshot templates (`social/store/`, apps not
 published), and any partner brand logo.
+
+## The parts-shop campaign
+
+The retail parts shop (owner decision, 2026-10-21) runs its own launch week, in
+`marketing/store/`: a hand-built BMW and Toyota catalogue for Riyadh, the published terms, the
+tax-invoice gate, and nine posts over five days. It starts on the day the Salla storefront opens,
+not on the calendar above, and every post holds until the storefront link is live. Its card
+designs use the same templates and the same renderer as the posts in `posts/`, and the store page
+is `sites/salisauto/store.html`.

@@ -67,11 +67,13 @@ export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──
 export * from './document-template'
 export * from './document'
-/* `document-expiry` and `document` both declare a `documentUpdate`, and two
- * star exports of one name are an ambiguity the compiler refuses. The
- * document's is the one the writers (`writers-admin.ts`) and the screens use,
- * so it is named explicitly: an explicit re-export wins over a star export,
- * and the expiry entity's version stays reachable from its own module. */
+/* `documentUpdate` is named explicitly rather than left to the star export.
+ * `document-expiry` used to declare a second shape by that name — the one
+ * this file's writers (`writers-admin.ts`) and the screens do not use — and
+ * two star exports of one name are an ambiguity the compiler refuses. The
+ * expiry entity keeps its own shapes under their own names now
+ * (`vehicleDocumentUpdate`), so the document's stays reachable under the one
+ * name everyone already imports it by. */
 export { documentUpdate } from './document'
 export type { DocumentUpdate } from './document'
 export * from './franchise'
@@ -123,6 +125,9 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-01: business registration and verification states -- */
+export * from './registration'
+/* -- end V5-01 -- */
 /* -- V5-03: the Integration Center's one status model -- */
 export * from './integration-center'
 /* -- end V5-03 -- */
