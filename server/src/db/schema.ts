@@ -5381,6 +5381,91 @@ export const documents = pgTable(
   }),
 )
 
+// ── V5-02 · brand identity and the branded document archive ──
+/* `drizzle/0122_brand_profiles.sql` carries the CHECKs, the append-only
+ * triggers on the archive and the policies. The profile is org-owned (written
+ * with a null branch); a branch's printable details are their own table. */
+
+/** One brand per organization. Tenant colours here are for documents only —
+ *  the app UI keeps the SALIS blue and orange tokens. */
+export const brandProfiles = pgTable(
+  'brand_profiles',
+  {
+    ...tenant,
+    nameAr: varchar('name_ar', { length: 200 }).notNull(),
+    nameEn: varchar('name_en', { length: 200 }).notNull(),
+    taglineAr: varchar('tagline_ar', { length: 200 }),
+    taglineEn: varchar('tagline_en', { length: 200 }),
+    primaryColour: varchar('primary_colour', { length: 7 }).notNull(),
+    accentColour: varchar('accent_colour', { length: 7 }).notNull(),
+    textColour: varchar('text_colour', { length: 7 }).notNull(),
+    fontFamily: varchar('font_family', { length: 8 }).notNull().default('sans'),
+    baseFontPt: integer('base_font_pt').notNull().default(10),
+    paper: varchar('paper', { length: 2 }).notNull().default('a4'),
+    headerAlign: varchar('header_align', { length: 6 }).notNull().default('start'),
+    /** Soft links to `documents` rows (PNG / JPEG / WebP, at most 1 MB). */
+    logoDocumentId: varchar('logo_document_id', { length: ULID_LENGTH }),
+    stampDocumentId: varchar('stamp_document_id', { length: ULID_LENGTH }),
+    signatureDocumentId: varchar('signature_document_id', { length: ULID_LENGTH }),
+    letterheadDocumentId: varchar('letterhead_document_id', { length: ULID_LENGTH }),
+    signatoryNameAr: varchar('signatory_name_ar', { length: 120 }),
+    signatoryNameEn: varchar('signatory_name_en', { length: 120 }),
+    signatoryTitleAr: varchar('signatory_title_ar', { length: 120 }),
+    signatoryTitleEn: varchar('signatory_title_en', { length: 120 }),
+    footerNoteAr: varchar('footer_note_ar', { length: 400 }),
+    footerNoteEn: varchar('footer_note_en', { length: 400 }),
+    /** Per-kind placement of the optional blocks. Never a locked block. */
+    layouts: jsonb('layouts').notNull().default(sql`'{}'::jsonb`),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('brand_profiles_org_idx').on(t.orgId).where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The address, phone, e-mail and hours the optional branch-details block
+ *  prints for one branch (`branch_id` is that branch, never null). */
+export const brandBranchDetails = pgTable(
+  'brand_branch_details',
+  {
+    ...tenant,
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    addressAr: varchar('address_ar', { length: 300 }),
+    addressEn: varchar('address_en', { length: 300 }),
+    phone: varchar('phone', { length: 32 }),
+    email: varchar('email', { length: 254 }),
+    hoursAr: varchar('hours_ar', { length: 200 }),
+    hoursEn: varchar('hours_en', { length: 200 }),
+  },
+  (t) => ({
+    onePerBranch: uniqueIndex('brand_branch_details_branch_idx')
+      .on(t.orgId, t.branchId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The archive: the finished document as it was drawn, with its hash and the
+ *  brand version used. Append-only — the database refuses UPDATE, DELETE and
+ *  TRUNCATE. */
+export const brandedDocuments = pgTable(
+  'branded_documents',
+  {
+    ...tenant,
+    kind: varchar('kind', { length: 8 }).notNull(),
+    locale: varchar('locale', { length: 2 }).notNull(),
+    recordId: varchar('record_id', { length: ULID_LENGTH }).notNull(),
+    recordCode: varchar('record_code', { length: 32 }).notNull(),
+    templateId: varchar('template_id', { length: ULID_LENGTH }),
+    title: varchar('title', { length: 200 }).notNull(),
+    html: text('html').notNull(),
+    sha256: varchar('sha256', { length: 64 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    brandVersion: integer('brand_version'),
+  },
+  (t) => ({
+    byRecord: index('branded_documents_record_idx').on(t.orgId, t.kind, t.recordId, t.createdAt),
+  }),
+)
+
 /** Franchise units (Franchise Management). `branch_id` is the franchised
  *  branch itself — never null here — so `r_branch` narrows a branch manager to
  *  their own unit, and the royalty base is that branch's own invoices. */
