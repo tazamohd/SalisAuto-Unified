@@ -332,6 +332,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'LoanReports',
     'General-Ledger',
     'Trial-Balance',
+    'Vehicle-Cost-Report',
     'Balance-Sheet',
     'Income-Statement',
     'Cash-Flow-Statement',

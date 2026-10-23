@@ -1464,6 +1464,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "AR-Overlay": "ai",
   "Accounts-Payable": "accounting",
   "Refund-Management": "invoices",
+  "Vehicle-Cost-Report": "invoices",
   "Technician-Portal-Time-Clock": "timeclock",
   "Technician-Portal-Job-Timer": "timeclock",
   "Supervisor-Job-Timer-Approvals": "timeclock",
