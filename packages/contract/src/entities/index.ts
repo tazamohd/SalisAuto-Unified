@@ -148,3 +148,6 @@ export * from './vehicle-cost'
 /* -- repair authorization workspace: insurer-funded repairs, stage by stage -- */
 export * from './repair-case'
 /* -- end repair authorization -- */
+/* -- V5-SEG: saved customer segments -- */
+export * from './customer-segment'
+/* -- end V5-SEG -- */
