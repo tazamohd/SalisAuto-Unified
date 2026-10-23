@@ -7270,6 +7270,11 @@ export const erasureRequestItems = pgTable(
       t.requestId,
       t.dataClass,
     ),
+  }),
+)
+
+/* ── end OC-03: the erasure-request half, from V5-04/#152 ── */
+
 /* ───────────────────────────────── OC-03 (N50): PDPL consent and requests ──
  *
  * `drizzle/0103_pdpl_consent_and_requests.sql` is the source of truth for the
