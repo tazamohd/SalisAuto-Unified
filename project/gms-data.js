@@ -675,18 +675,18 @@ export const OEM_TOOLS=[
  {brand:"GM / Chevrolet", tool:"GDS2",         status:"available", vehicles:44,  protocol:"J2534 · GMLAN", licence:"Not set", expires:"—"}
 ];
 export const SYS_INTEGRATIONS=[
- {name:"ZATCA E-Invoicing", ar:"الفوترة الإلكترونية (زاتكا)", cat:"Government", icon:"Receipt",      status:"connected", detail:"Phase 2 clearance · 15% VAT · QR", ar_detail:"المرحلة الثانية · ضريبة 15% · رمز QR"},
- {name:"Absher Business",   ar:"أبشر أعمال",                  cat:"Government", icon:"BadgeCheck",   status:"connected", detail:"Vehicle & ownership verification",ar_detail:"التحقق من المركبة والملكية"},
- {name:"Najm Insurance",    ar:"نجم للتأمين",                 cat:"Insurance",  icon:"Shield",       status:"connected", detail:"Accident claims & fault reports",ar_detail:"مطالبات الحوادث وتقارير الخطأ"},
- {name:"Tawuniya",          ar:"التعاونية",                   cat:"Insurance",  icon:"ShieldCheck",  status:"connected", detail:"Direct billing · pre-approval",  ar_detail:"فوترة مباشرة · موافقة مسبقة"},
- {name:"Mada / HyperPay",   ar:"مدى / هايبر باي",             cat:"Payments",   icon:"CreditCard",   status:"connected", detail:"Card, Apple Pay, STC Pay",       ar_detail:"البطاقات وApple Pay وSTC Pay"},
- {name:"SADAD",             ar:"سداد",                        cat:"Payments",   icon:"Landmark",     status:"connected", detail:"Bill payment & settlement",      ar_detail:"سداد الفواتير والتسوية"},
- {name:"Wialon Telematics", ar:"ويالون للتتبع",               cat:"Telematics", icon:"Satellite",    status:"connected", detail:"Fleet GPS · driver behaviour",   ar_detail:"تتبع الأسطول · سلوك السائق"},
- {name:"Salla / Zid",       ar:"سلة / زد",                    cat:"Commerce",   icon:"ShoppingBag",  status:"pending",   detail:"Parts storefront sync",          ar_detail:"مزامنة متجر القطع"},
- {name:"SAP Business One",  ar:"ساب بزنس ون",                 cat:"ERP",        icon:"Database",     status:"pending",   detail:"GL, AP/AR, cost centres",        ar_detail:"دفتر الأستاذ والذمم ومراكز التكلفة"},
- {name:"QuickBooks",        ar:"كويك بوكس",                   cat:"ERP",        icon:"Calculator",   status:"available", detail:"SMB bookkeeping sync",           ar_detail:"مزامنة الدفاتر للمنشآت الصغيرة"},
- {name:"WhatsApp Business", ar:"واتساب للأعمال",              cat:"Messaging",  icon:"MessageCircle",status:"available", detail:"Approvals, reminders, invoices", ar_detail:"الاعتمادات والتذكيرات والفواتير"},
- {name:"Unifonic SMS",      ar:"يونيفونيك للرسائل",           cat:"Messaging",  icon:"MessageSquare",status:"available", detail:"OTP & transactional SMS",        ar_detail:"رموز التحقق والرسائل التشغيلية"}
+ {name:"ZATCA E-Invoicing", ar:"الفوترة الإلكترونية (زاتكا)", cat:"Government", icon:"Receipt",      status:"not_connected",detail:"Phase 2 clearance · 15% VAT · QR", ar_detail:"المرحلة الثانية · ضريبة 15% · رمز QR"},
+ {name:"Absher Business",   ar:"أبشر أعمال",                  cat:"Government", icon:"BadgeCheck",   status:"not_connected",detail:"Vehicle & ownership verification",ar_detail:"التحقق من المركبة والملكية"},
+ {name:"Najm Insurance",    ar:"نجم للتأمين",                 cat:"Insurance",  icon:"Shield",       status:"not_connected",detail:"Accident claims & fault reports",ar_detail:"مطالبات الحوادث وتقارير الخطأ"},
+ {name:"Tawuniya",          ar:"التعاونية",                   cat:"Insurance",  icon:"ShieldCheck",  status:"not_connected",detail:"Direct billing · pre-approval",  ar_detail:"فوترة مباشرة · موافقة مسبقة"},
+ {name:"Mada / HyperPay",   ar:"مدى / هايبر باي",             cat:"Payments",   icon:"CreditCard",   status:"not_connected",detail:"Card, Apple Pay, STC Pay",       ar_detail:"البطاقات وApple Pay وSTC Pay"},
+ {name:"SADAD",             ar:"سداد",                        cat:"Payments",   icon:"Landmark",     status:"not_connected",detail:"Bill payment & settlement",      ar_detail:"سداد الفواتير والتسوية"},
+ {name:"Wialon Telematics", ar:"ويالون للتتبع",               cat:"Telematics", icon:"Satellite",    status:"not_connected",detail:"Fleet GPS · driver behaviour",   ar_detail:"تتبع الأسطول · سلوك السائق"},
+ {name:"Salla / Zid",       ar:"سلة / زد",                    cat:"Commerce",   icon:"ShoppingBag",  status:"not_connected",detail:"Parts storefront sync",          ar_detail:"مزامنة متجر القطع"},
+ {name:"SAP Business One",  ar:"ساب بزنس ون",                 cat:"ERP",        icon:"Database",     status:"not_connected",detail:"GL, AP/AR, cost centres",        ar_detail:"دفتر الأستاذ والذمم ومراكز التكلفة"},
+ {name:"QuickBooks",        ar:"كويك بوكس",                   cat:"ERP",        icon:"Calculator",   status:"not_connected",detail:"SMB bookkeeping sync",           ar_detail:"مزامنة الدفاتر للمنشآت الصغيرة"},
+ {name:"WhatsApp Business", ar:"واتساب للأعمال",              cat:"Messaging",  icon:"MessageCircle",status:"not_connected",detail:"Approvals, reminders, invoices", ar_detail:"الاعتمادات والتذكيرات والفواتير"},
+ {name:"Unifonic SMS",      ar:"يونيفونيك للرسائل",           cat:"Messaging",  icon:"MessageSquare",status:"not_connected",detail:"OTP & transactional SMS",        ar_detail:"رموز التحقق والرسائل التشغيلية"}
 ];
 export const KB_PROCEDURES=[
  {id:"TSB-2411",title:"Front brake pad & rotor replacement",ar:"استبدال فحمات وأقراص الفرامل الأمامية",cat:"Brakes",     make:"Toyota Camry 2018-2024",mins:75, torque:"Caliper bolt 34 N·m · Wheel nut 103 N·m",ar_torque:"مسمار الكماشة 34 نيوتن·م · صامولة العجل 103 نيوتن·م",steps:9,  views:1204,tsb:true, media:"diagram"},

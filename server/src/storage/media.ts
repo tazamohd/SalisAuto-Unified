@@ -27,7 +27,7 @@
  */
 import { createReadStream } from 'node:fs'
 import { mkdir, stat, unlink, writeFile } from 'node:fs/promises'
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import nodePath, { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Readable } from 'node:stream'
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
@@ -158,19 +158,25 @@ export function createLocalMediaStore(configuredDir: string): MediaStore {
   }
 }
 
+/** The slice of `node:path` containment needs, so a test can hand in
+ *  `path.win32` and exercise the Windows separator on any host. */
+export type PathFlavour = Pick<typeof nodePath, 'resolve' | 'relative' | 'isAbsolute' | 'sep'>
+
 /** Refuses a `storageKey` that tries to escape `root` — defence in depth
  *  alongside the key-shape check and the fact that `storageKey` is
  *  server-generated and never taken from a request. */
-function safePath(root: string, storageKey: string): string {
-  const resolved = resolve(root, storageKey)
+export function safePath(root: string, storageKey: string, flavour: PathFlavour = nodePath): string {
+  const resolved = flavour.resolve(root, storageKey)
   /* Containment is asked of `path`, not of string concatenation. A
    * `${root}/` prefix test assumes the separator is a forward slash, so on
    * Windows — where `resolve` returns `C:\…\media\org\file.jpg` against a
    * root of `C:\…\media` — every legitimate key looked like an escape
    * attempt and every read 400'd. `relative` answers the actual question:
-   * does getting from root to resolved require climbing out of it? */
-  const offset = relative(root, resolved)
-  if (offset !== '' && (offset.startsWith('..') || isAbsolute(offset))) {
+   * does getting from root to resolved require climbing out of it? The `..`
+   * test is on a whole segment, so a name that merely starts with two dots is
+   * not mistaken for an escape. Mirrors `storage/documents.ts` (GAP-002). */
+  const offset = flavour.relative(root, resolved)
+  if (offset !== '' && (flavour.isAbsolute(offset) || offset === '..' || offset.startsWith(`..${flavour.sep}`))) {
     throw badRequest('Invalid storage key.', 'storageKey')
   }
   return resolved

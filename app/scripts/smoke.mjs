@@ -128,6 +128,7 @@ const EXPECTED_TEXT = {
   '/customer-app/profile': 'Logout',
   '/forgot-password': 'Reset Password',
   '/reset-password': 'Create New Password',
+  '/force-password-change': 'Choose a New Password',
   '/otpverification': 'OTP Verification',
   '/two-factor-verification': 'Two-Factor Verification',
   '/create-pin': 'Create PIN',
