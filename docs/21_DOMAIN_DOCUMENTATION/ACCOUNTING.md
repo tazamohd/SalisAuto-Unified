@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 34 screens, 127 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 169 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -63,7 +63,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/expenses/:id` | accounting:v | generated | — | 2 |
 | POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | explicit | — | 1 |
 | GET | `/api/v1/accounting/expenses/:id/history` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | explicit | — | 1 |
+| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | explicit | — | 2 |
 | GET | `/api/v1/accounting/expenses/export` | accounting:x | generated | — | 2 |
 | GET | `/api/v1/accounting/journal-entries` | accounting:v | generated | — | 2 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | generated | — | 2 |
@@ -80,7 +80,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/supplier-bills/:id` | accounting:v | generated | — | 1 |
 | PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | explicit | — | **0** |
-| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 1 |
+| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 2 |
 | POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 2 |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:x | generated | — | 1 |
@@ -121,7 +121,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/insurance-claim-supplements/:id` | insurance:v | generated | — | 1 |
 | GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v | explicit | — | **0** |
 | GET | `/api/v1/insurance-claim-supplements/export` | insurance:x | generated | — | 1 |
-| GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 3 |
+| GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 4 |
 | POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 8 |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | generated | — | 3 |
 | POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 4 |
@@ -173,6 +173,48 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/loan-repayments/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/loan-repayments/export` | insurance:x | generated | — | 2 |
 | GET | `/api/v1/loans/summary` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/repair-case-decisions` | insurance:v | generated | — | 1 |
+| GET | `/api/v1/repair-case-decisions/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/repair-case-decisions/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/repair-case-lines` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-lines/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-lines/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/repair-case-lines/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/repair-case-photos` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-photos/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/repair-case-photos/:id/file` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/repair-case-photos/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/repair-cases` | insurance:v | generated | — | 1 |
+| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 1 |
+| GET | `/api/v1/repair-cases/:id` | insurance:v | generated | — | **0** |
+| POST | `/api/v1/repair-cases/:id/close` | insurance:a | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/complete` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/consent` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/consent-otp/verify` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/consent/withdraw` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/decision` | insurance:a | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/finish` | insurance:e | explicit | — | 1 |
+| GET | `/api/v1/repair-cases/:id/history` | insurance:v | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/lines` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/link-invoices` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/parts-invoice` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/payments` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/photos` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/photos/:photoId/remove` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/signoff` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/signoff-otp/request` | insurance:e | explicit | — | **0** |
+| POST | `/api/v1/repair-cases/:id/start-repair` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/submit` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/void` | insurance:e | explicit | — | 1 |
+| GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/repair-cases/export` | insurance:x | generated | — | **0** |
 | GET | `/api/v1/saved-reports` | accounting:v | generated | — | 3 |
 | POST | `/api/v1/saved-reports` | accounting:c | generated | — | 3 |
 | DELETE | `/api/v1/saved-reports/:id` | accounting:d | generated | — | 2 |
@@ -234,6 +276,26 @@ stateDiagram-v2
   due --> paid
   due --> overdue
   overdue --> paid
+```
+
+### `REPAIR_CASE_STAGE_TRANSITIONS` (repair-case)
+
+**Declared transition table** — 8 states, 13 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  intake --> verify
+  intake --> closed
+  verify --> evidence
+  verify --> closed
+  evidence --> review
+  review --> repair
+  review --> evidence
+  review --> closed
+  repair --> completion
+  repair --> evidence
+  completion --> settlement
+  settlement --> closed
 ```
 
 ### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
@@ -309,11 +371,12 @@ stateDiagram-v2
 | F-184 | `/vat-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-185 | `/zakat-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
+| F-238 | `/vehicle-cost-report` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **1 of 34 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **8 of 127 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **28 of 169 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

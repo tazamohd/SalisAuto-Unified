@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-19
 
 ## Purpose and scope
 
@@ -46,7 +46,7 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/approvals` | approvals:v | explicit | — | 2 |
+| GET | `/api/v1/approvals` | approvals:v | explicit | — | 3 |
 | GET | `/api/v1/approvals/lines` | approvals:v | generated | — | 2 |
 | GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | 2 |
 | GET | `/api/v1/approvals/lines/:id/history` | approvals:v | explicit | — | 1 |

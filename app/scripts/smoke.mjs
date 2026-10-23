@@ -1519,6 +1519,8 @@ const EXPECTED_TEXT = {
   '/driver-detail': "DriverDetail",
   '/fuel-log': "Fuel Log",
   '/vehicle-cost-report': "Vehicle Cost Report",
+  '/privacy-requests': "Privacy Requests",
+  '/client-portal-privacy-requests': "Client Portal Privacy Requests",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

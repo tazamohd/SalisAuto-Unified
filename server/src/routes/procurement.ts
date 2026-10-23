@@ -68,6 +68,15 @@ import {
   suppliers,
 } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
+import {
+  activeChainProblem,
+  approveStep,
+  liveRun,
+  presentRun,
+  rejectRun,
+  runsForSubject,
+  startRun,
+} from '../workflow/runner'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
@@ -208,16 +217,37 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         submittedBy: principal.userId,
         updatedBy: principal.userId,
       })
+      /* If the organization has drawn an active approval chain for
+       * requisitions, this submission starts a run and approval walks it
+       * (V5-09). With no chain, `startRun` returns null and everything below
+       * — and the approve route — behaves exactly as it did before. */
+      const run = await startRun(tx, principal, {
+        subjectKind: 'requisition',
+        subjectId: after.id,
+        subjectReference: after.code,
+        /* The requisition's own organization, not the caller's: for a
+         * platform-scoped principal the two differ, and the chain that applies
+         * is the one belonging to the organization the request is for. */
+        orgId: after.orgId,
+        branchId: after.branchId ?? null,
+        amountHalalas: after.estimatedTotalHalalas,
+      })
       await writeAudit(tx, {
         actor: principal,
         action: 'transition',
         entity: 'requisition',
         entityId: after.id,
         before: { status: before.status },
-        after: { status: after.status },
+        after: { status: after.status, workflowRunId: run?.run.id ?? null },
         ...metaOf(request),
       })
-      return presentRow(reqDef(), principal, after as Record<string, unknown>)
+      return {
+        ...(presentRow(reqDef(), principal, after as Record<string, unknown>) as Record<
+          string,
+          unknown
+        >),
+        workflow: run ? presentRun(run) : null,
+      }
     })
   })
 
@@ -235,7 +265,69 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       if (before.status === 'approved') throw conflict('This requisition is already approved.')
       assertTransition('requisition', before.status, 'approved', { allowSame: false })
 
-      /* Ceiling first (against the estimated total), then segregation of duties —
+      /* An approval chain, if this submission started one (V5-09). The chain
+       * decides *who* approves and *in what order*; it never relaxes the two
+       * checks below, which `approveStep` applies against the amount the run
+       * froze at submission. Mid-chain the requisition deliberately stays
+       * `submitted` — a request that has cleared two of three signatures is
+       * not approved, and saying so would be the dishonest half of this
+       * feature. */
+      const run = await liveRun(tx, 'requisition', before.id, { forUpdate: true })
+      if (run) {
+        const outcome = await approveStep(tx, principal, run, MODULE, parsed.data.reason ?? null)
+        if (!outcome.finished) {
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'approve',
+            entity: 'requisition',
+            entityId: before.id,
+            before: { status: before.status, workflowStep: run.run.currentStep },
+            after: { status: before.status, workflowStep: outcome.view.run.currentStep },
+            reason: parsed.data.reason ?? null,
+            ...metaOf(request),
+          })
+          return {
+            ...(presentRow(reqDef(), principal, before as Record<string, unknown>) as Record<
+              string,
+              unknown
+            >),
+            workflow: presentRun(outcome.view),
+          }
+        }
+        /* The last step cleared: fall through and settle the requisition, so
+         * the approved state, its stamps and its audit row are written by the
+         * one path that has always written them. */
+        const after = await updateRow(tx, requisitions, before, {
+          status: 'approved',
+          approvedBy: principal.userId,
+          approvedAt: sql`now()`,
+          updatedBy: principal.userId,
+        })
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'approve',
+          entity: 'requisition',
+          entityId: after.id,
+          before: { status: before.status, estimatedTotalHalalas: before.estimatedTotalHalalas },
+          after: {
+            status: after.status,
+            approvedBy: after.approvedBy,
+            workflowRunId: outcome.view.run.id,
+          },
+          reason: parsed.data.reason ?? null,
+          ...metaOf(request),
+        })
+        return {
+          ...(presentRow(reqDef(), principal, after as Record<string, unknown>) as Record<
+            string,
+            unknown
+          >),
+          workflow: presentRun(outcome.view),
+        }
+      }
+
+      /* No chain: the single-step approval, unchanged.
+       * Ceiling first (against the estimated total), then segregation of duties —
        * the same order as the estimate approval. */
       requireApproval(principal, before.estimatedTotalHalalas, MODULE)
       requireDifferentApprover(principal, before.submittedBy)
@@ -256,7 +348,13 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         reason: parsed.data.reason ?? null,
         ...metaOf(request),
       })
-      return presentRow(reqDef(), principal, after as Record<string, unknown>)
+      return {
+        ...(presentRow(reqDef(), principal, after as Record<string, unknown>) as Record<
+          string,
+          unknown
+        >),
+        workflow: null,
+      }
     })
   })
 
@@ -274,6 +372,15 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
        * a 422 from the lifecycle table. */
       if (before.status === 'rejected') throw conflict('This requisition is already rejected.')
       assertTransition('requisition', before.status, 'rejected', { allowSame: false })
+
+      /* A rejection ends the chain wherever it had reached: the current step
+       * records who rejected it and why, and the steps after it become
+       * `skipped` rather than staying pending beside a settled run (V5-09).
+       * One rejection is enough — a chain exists to add approvers, not to make
+       * a refusal need seconding. */
+      const run = await liveRun(tx, 'requisition', before.id, { forUpdate: true })
+      const settled = run ? await rejectRun(tx, principal, run, MODULE, reason) : null
+
       const after = await updateRow(tx, requisitions, before, {
         status: 'rejected',
         updatedBy: principal.userId,
@@ -284,11 +391,44 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         entity: 'requisition',
         entityId: after.id,
         before: { status: before.status },
-        after: { status: after.status },
+        after: { status: after.status, workflowRunId: settled?.run.id ?? null },
         reason,
         ...metaOf(request),
       })
-      return presentRow(reqDef(), principal, after as Record<string, unknown>)
+      return {
+        ...(presentRow(reqDef(), principal, after as Record<string, unknown>) as Record<
+          string,
+          unknown
+        >),
+        workflow: settled ? presentRun(settled) : null,
+      }
+    })
+  })
+
+  /* The approval chain for one requisition: every run it has walked, each with
+   * its steps and their decisions, plus — when the organization has an active
+   * definition the runner cannot read — the reason it is not executable, so a
+   * screen can say "this chain does not run" rather than implying none was
+   * drawn. Gated on `procurement:v`, the same grant that shows the
+   * requisition: who had to sign off on a request is part of the request. */
+  app.get('/procurement/requisitions/:id/workflow', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) => {
+      const requisition = await loadRequisition(tx, id)
+      const runs = await runsForSubject(tx, 'requisition', requisition.id)
+      const live = runs.find((r) => r.run.status === 'running') ?? null
+      return {
+        requisitionId: requisition.id,
+        reference: requisition.code,
+        /* Null when no chain is deciding this requisition right now — either
+         * none was active when it was submitted, it has not been submitted, or
+         * the chain it walked has settled. `runs` still holds the history. */
+        current: live ? presentRun(live) : null,
+        runs: runs.map(presentRun),
+        chainProblem: await activeChainProblem(tx, 'requisition', requisition.orgId),
+      }
     })
   })
 

@@ -85,6 +85,7 @@ export type {
   InsuranceIncidentRow,
   InsuranceProviderRow,
 } from './repository/rows'
+export * from './repository/rows-repair-cases'
 export * from './repository/rows-blk013'
 export * from './repository/collections'
 export {
@@ -149,12 +150,15 @@ export type {
   WorkshopReportsApi,
 } from './repository/apis-core'
 export * from './repository/apis-lifecycle'
+export * from './repository/apis-repair-cases'
 export * from './repository/active'
 export * from './repository/ai'
 export * from './repository/accessors'
 export * from './repository/apis-finance-portal'
 export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
+/* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
+export * from './repository/apis-pdpl'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-document-verification'
 export * from './repository/apis-document-expiry'

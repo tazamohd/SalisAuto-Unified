@@ -8,7 +8,7 @@
 | Severity | **P0** (personal data of real-looking data subjects publicly downloadable) |
 | Detected | 2026-09-25, during a whole-repository audit |
 | Repository | `tazamohd/SalisAuto-Unified` — visibility **private** (verified GitHub API 2026-10-01); was public when the dump was exposed |
-| Artifact | `audits/slsdb.sql` (4.4 MB), a `pg_dump` owned by `neondb_owner` (Neon-hosted PostgreSQL), imported with the `mnus` audits during the 2026-09-05 consolidation |
+| Artifact | `slsdb.sql` at the repository root (4.2 MB; one blob, commit `7ed524e94`; no commit ever touched `audits/slsdb.sql`), a `pg_dump` owned by `neondb_owner` (Neon-hosted PostgreSQL), imported with the `mnus` audits during the 2026-09-05 consolidation |
 | Exposure window | From repository creation (2026-09-05) until the repository was made private. History purge not performed; owner accepted residual risk 2026-10-01 |
 | Owner | Repository owner (data controller for the source system) |
 | Defect ledger | `DEF-001` closed 2026-10-01 in `project-control/DEFECTS.json` |

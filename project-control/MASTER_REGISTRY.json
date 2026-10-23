@@ -3,28 +3,28 @@
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 439,
-    "product": 380,
+    "capabilities": 441,
+    "product": 382,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 439,
+    "rendered": 441,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 310,
-    "e2eCovered": 439,
-    "contentAsserted": 439,
+    "dataBacked": 312,
+    "e2eCovered": 441,
+    "contentAsserted": 441,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 313,
-    "hasErrorState": 307,
-    "hasEmptyState": 314,
+    "hasLoadingState": 315,
+    "hasErrorState": 309,
+    "hasEmptyState": 316,
     "hasSuccessState": 80,
-    "axeSwept": 439,
+    "axeSwept": 441,
     "successStateOwed": 0,
-    "tabletVerified": 439,
-    "arabicVerified": 439,
+    "tabletVerified": 441,
+    "arabicVerified": 441,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -20841,7 +20841,7 @@
       "title": "Vendor Supplier Portal",
       "route": "/vendor-supplier-portal",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalsupplier",
       "permissions": [
         "owner:v",
@@ -21134,7 +21134,7 @@
       "title": "Purchase Agent Dashboard",
       "route": "/purchase-agent-dashboard",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21209,7 +21209,7 @@
       "title": "Purchase Agent Tasks",
       "route": "/purchase-agent-tasks",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21282,7 +21282,7 @@
       "title": "Purchase Agent Quotations",
       "route": "/purchase-agent-quotations",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21356,7 +21356,7 @@
       "title": "Purchase Agent Payments",
       "route": "/purchase-agent-payments",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21429,7 +21429,7 @@
       "title": "Purchase Agent Delivery",
       "route": "/purchase-agent-delivery",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21502,7 +21502,7 @@
       "title": "Purchase Agent Orders",
       "route": "/purchase-agent-orders",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21575,7 +21575,7 @@
       "title": "Purchase Agent Suppliers",
       "route": "/purchase-agent-suppliers",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21648,7 +21648,7 @@
       "title": "Purchase Agent Inventory",
       "route": "/purchase-agent-inventory",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21721,7 +21721,7 @@
       "title": "Purchase Agent Price Compare",
       "route": "/purchase-agent-price-compare",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "network",
       "permissions": [
         "owner:vcedax",
@@ -21793,7 +21793,7 @@
       "title": "Purchase Agent Tracking",
       "route": "/purchase-agent-tracking",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21866,7 +21866,7 @@
       "title": "Purchase Agent Reports",
       "route": "/purchase-agent-reports",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21939,7 +21939,7 @@
       "title": "Technician Portal Dashboard",
       "route": "/technician-portal-dashboard",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "jobcards",
       "permissions": [
         "owner:vcedax",
@@ -22015,7 +22015,7 @@
       "title": "Technician Portal My Jobs",
       "route": "/technician-portal-my-jobs",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "jobcards",
       "permissions": [
         "owner:vcedax",
@@ -22091,7 +22091,7 @@
       "title": "Technician Portal Time Clock",
       "route": "/technician-portal-time-clock",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "timeclock",
       "permissions": [
         "owner:vcedax",
@@ -22166,7 +22166,7 @@
       "title": "Technician Portal Parts",
       "route": "/technician-portal-parts",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22238,7 +22238,7 @@
       "title": "Technician Portal Documentation",
       "route": "/technician-portal-documentation",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22310,7 +22310,7 @@
       "title": "Technician Portal Profile",
       "route": "/technician-portal-profile",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22383,7 +22383,7 @@
       "title": "Technician Portal Attendance",
       "route": "/technician-portal-attendance",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "timeclock",
       "permissions": [
         "owner:vcedax",
@@ -22456,7 +22456,7 @@
       "title": "Technician Portal Guides",
       "route": "/technician-portal-guides",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22528,7 +22528,7 @@
       "title": "Technician Portal Software",
       "route": "/technician-portal-software",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22819,7 +22819,7 @@
       "title": "Technician Mobile",
       "route": "/technician-mobile",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "jobcards",
       "permissions": [
         "owner:vcedax",
@@ -22895,7 +22895,7 @@
       "title": "Technician App Home",
       "route": "/technician-app-home",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22968,7 +22968,7 @@
       "title": "Technician App Jobs",
       "route": "/technician-app-jobs",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "jobcards",
       "permissions": [
         "owner:vcedax",
@@ -23044,7 +23044,7 @@
       "title": "Technician App Clock",
       "route": "/technician-app-clock",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "timeclock",
       "permissions": [
         "owner:vcedax",
@@ -23119,7 +23119,7 @@
       "title": "Technician App Lookup",
       "route": "/technician-app-lookup",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -23191,7 +23191,7 @@
       "title": "Technician App Profile",
       "route": "/technician-app-profile",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -23924,7 +23924,7 @@
       "title": "Customer App Booking",
       "route": "/customer-app-booking",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -23997,7 +23997,7 @@
       "title": "Customer App Vehicles",
       "route": "/customer-app-vehicles",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24070,7 +24070,7 @@
       "title": "Customer App Payments",
       "route": "/customer-app-payments",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24143,7 +24143,7 @@
       "title": "Portal Dashboard",
       "route": "/portal-dashboard",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24216,7 +24216,7 @@
       "title": "Portal Appointments",
       "route": "/portal-appointments",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24289,7 +24289,7 @@
       "title": "Portal Invoices",
       "route": "/portal-invoices",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24362,7 +24362,7 @@
       "title": "Portal Vehicles",
       "route": "/portal-vehicles",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24435,7 +24435,7 @@
       "title": "Portal Communications",
       "route": "/portal-communications",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -27037,7 +27037,9 @@
       "dataBacked": true,
       "dataSource": [
         "invoices",
-        "invoices/summary"
+        "invoices/summary",
+        "sales-targets",
+        "sales-targets/:id"
       ],
       "crud": {
         "create": false,
@@ -31267,6 +31269,152 @@
       "dataSource": [
         "vehicle-costs/export:id",
         "vehicle-costs:id"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "F-239",
+      "name": "Privacy-Requests",
+      "title": "Privacy Requests",
+      "route": "/privacy-requests",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "compliance",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": "project/spec-shots/239-Privacy-Requests.png",
+      "mobileType": "B-responsive",
+      "purpose": "Access and correction requests, the consent register, and the response period.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "pdpl/consent-register",
+        "pdpl/requests",
+        "pdpl/requests/:id",
+        "pdpl/settings"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "F-240",
+      "name": "Client-Portal-Privacy-Requests",
+      "title": "Client Portal Privacy Requests",
+      "route": "/client-portal-privacy-requests",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "frontdesk:v",
+        "callcenter:v",
+        "customer:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": "project/spec-shots/240-Client-Portal-Privacy-Requests.png",
+      "mobileType": "B-responsive",
+      "purpose": "Ask to see or correct the data the workshop holds about you.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "customer-app/privacy-requests",
+        "customer-app/privacy-requests/:id/withdraw"
       ],
       "crud": {
         "create": false,

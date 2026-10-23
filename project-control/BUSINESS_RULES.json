@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 56,
-    "guards": 21,
-    "calculations": 2,
-    "constants": 4
+    "rules": 112,
+    "guards": 25,
+    "calculations": 3,
+    "constants": 14
   },
   "rules": [
     {
@@ -64,6 +64,108 @@
       "value": "SOD",
       "enforcedIn": "packages/contract/src/rules/approvals.ts",
       "evidence": "packages/contract/src/rules/approvals.ts"
+    },
+    {
+      "id": "BR-COMMISSIONS-commissionAmountHalalas",
+      "name": "commissionAmountHalalas",
+      "domain": "commissions",
+      "kind": "HELPER",
+      "statement": "The commission a rule earns on a base amount. Non-negative; a percentage of zero is zero, and a fixed rule returns its fixed amount whatever the base.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/commissions.ts",
+      "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-COMMISSIONS-commissionBaseHalalas",
+      "name": "commissionBaseHalalas",
+      "domain": "commissions",
+      "kind": "HELPER",
+      "statement": "The value a rule's `base` reads from the invoice context. `total` is net of discount and excludes VAT, so a commission never pays on collected tax.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/commissions.ts",
+      "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-COMMISSIONS-commissionReversalHalalas",
+      "name": "commissionReversalHalalas",
+      "domain": "commissions",
+      "kind": "HELPER",
+      "statement": "The amount to reverse from one accrued commission line when a credit note credits `reversedBaseHalalas` of the line's own base. Proportional, half-up, and never larger than the original accrual, so rounding cannot invent pay. `invoiceFullyCredited` exists for the one case a proportion cannot express. A fixed-amount rule pays its amount whatever the base, so an accrual can sit on a base of zero — a labour-based fixed rule on a parts-only invoice. Its credited base is then zero too, which is indistinguishable from \"nothing was credited\" from the ratio alone, and the employee kept commission on a cancelled invoice. The caller knows which it is, so it says.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/commissions.ts",
+      "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-COMMISSIONS-computeCommission",
+      "name": "computeCommission",
+      "domain": "commissions",
+      "kind": "CALCULATION",
+      "statement": "A rule applied to an invoice: does it match, on which base, and how much?",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/commissions.ts",
+      "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-COMMISSIONS-lineKindTotalHalalas",
+      "name": "lineKindTotalHalalas",
+      "domain": "commissions",
+      "kind": "HELPER",
+      "statement": "The gross value of the invoice lines of one `kind`, before discount and tax. Used for the `labour` and `parts` bases.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/commissions.ts",
+      "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-COMMISSIONS-netCommissionHalalas",
+      "name": "netCommissionHalalas",
+      "domain": "commissions",
+      "kind": "HELPER",
+      "statement": "The net commission of a set of lines: accruals are positive, reversals negative. This is what feeds a payroll line's allowances for a period.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/commissions.ts",
+      "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-COMMISSIONS-ruleMatches",
+      "name": "ruleMatches",
+      "domain": "commissions",
+      "kind": "HELPER",
+      "statement": "Whether a rule qualifies for an invoice, before any employee is resolved.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/commissions.ts",
+      "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-FLEET-canUseContract",
+      "name": "canUseContract",
+      "domain": "fleet",
+      "kind": "HELPER",
+      "statement": "Whether a fleet's service contract may back a transaction raised on `on` (default: today). Eligible when the contract is `active` and `on` is within `[startDate, endDate]` inclusive — a `null` bound leaving that side open. Pure: the same inputs always give the same answer, and nothing is read or written. Date-only `YYYY-MM-DD` strings order correctly under `<`/`>`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet.ts",
+      "evidence": "packages/contract/src/rules/fleet.ts"
+    },
+    {
+      "id": "BR-FLEET-checkContractUsable",
+      "name": "checkContractUsable",
+      "domain": "fleet",
+      "kind": "GUARD",
+      "statement": "`canUseContract` as a `RuleFailure`, so a route surfaces the reason the way every other rule does and a form shows it on the customer field. `null` when the contract is usable. The message names which half failed — not active, or outside the term — so the refusal reads on its own.",
+      "section": null,
+      "messages": [
+        "This fleet",
+        "\"This fleet"
+      ],
+      "enforcedIn": "packages/contract/src/rules/fleet.ts",
+      "evidence": "packages/contract/src/rules/fleet.ts"
     },
     {
       "id": "BR-HR-checkShiftFree",
@@ -165,6 +267,149 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/inventory.ts",
       "evidence": "packages/contract/src/rules/inventory.ts"
+    },
+    {
+      "id": "BR-JOB-TIMER-elapsedWholeMinutes",
+      "name": "elapsedWholeMinutes",
+      "domain": "job-timer",
+      "kind": "HELPER",
+      "statement": "Whole minutes between two epoch-millisecond instants. Never negative.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-timer.ts",
+      "evidence": "packages/contract/src/rules/job-timer.ts"
+    },
+    {
+      "id": "BR-JOB-TIMER-JOB_TIMER_SETTINGS_DEFAULTS",
+      "name": "JOB_TIMER_SETTINGS_DEFAULTS",
+      "domain": "job-timer",
+      "kind": "CONSTANT",
+      "statement": "The per-garage job-timer setting an org gets before it configures one. Requiring an open shift punch is the safe default: without a shift there is no attendance record behind the labour being logged.",
+      "section": null,
+      "value": "{",
+      "enforcedIn": "packages/contract/src/rules/job-timer.ts",
+      "evidence": "packages/contract/src/rules/job-timer.ts"
+    },
+    {
+      "id": "BR-JOB-TIMER-jobNetMinutes",
+      "name": "jobNetMinutes",
+      "domain": "job-timer",
+      "kind": "HELPER",
+      "statement": "Net time on a job: clocked minutes less the approved (or automatic) pause minutes. A rejected pause is simply not in `approvedPauseMinutes`, so it counts as working time; a pending pause is not approved yet, so it does not reduce the total either. Never negative.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-timer.ts",
+      "evidence": "packages/contract/src/rules/job-timer.ts"
+    },
+    {
+      "id": "BR-LABOUR-hourlyCostHalalas",
+      "name": "hourlyCostHalalas",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "What one paid hour of a technician costs the garage, in halalas.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-idleMinutes",
+      "name": "idleMinutes",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Idle time: attendance not spent on a job and not on indirect work. A negative result means the hours were booked twice, so it is refused.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-labourContributionHalalas",
+      "name": "labourContributionHalalas",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Labour contribution: revenue left after labour cost. Negative means the job's labour lost money.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-labourCostHalalas",
+      "name": "labourCostHalalas",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Labour cost of a job: actual hands-on time at the technician's hourly cost.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-labourEfficiencyBps",
+      "name": "labourEfficiencyBps",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Efficiency in basis points: standard ÷ actual × 10 000. Null when no hands-on time was booked, because there is nothing to divide by. Named `labourEfficiencyBps` rather than plain `efficiencyBps`: the technician KPI rules already export an `efficiencyBps` measuring the same ratio from the other side — expected minutes against net minutes, rounded half-up by `Math.round` rather than half away from zero — and two feature streams that each added it independently collide in the contract barrel. The shipped technician KPI keeps the bare name; the newer labour rule takes the prefix its sibling exports here already carry (`labourCostHalalas`, `labourRevenueHalalas`, `labourContributionHalalas`).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-labourRevenueHalalas",
+      "name": "labourRevenueHalalas",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Labour revenue of a job: standard (book) time at the billing rate per hour.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-overrunMinutes",
+      "name": "overrunMinutes",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Overrun in minutes: positive means the job took longer than book time.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-plannedSlotMinutes",
+      "name": "plannedSlotMinutes",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Planned slot to book for a technician: standard time ÷ target efficiency.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-reworkRateBps",
+      "name": "reworkRateBps",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Rework rate in basis points: rework time ÷ total hands-on time. Null when no hands-on time was booked.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
+    },
+    {
+      "id": "BR-LABOUR-utilisationBps",
+      "name": "utilisationBps",
+      "domain": "labour",
+      "kind": "HELPER",
+      "statement": "Utilisation in basis points: hands-on time ÷ attendance. Null when there was no attendance.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/labour.ts",
+      "evidence": "packages/contract/src/rules/labour.ts"
     },
     {
       "id": "BR-LOANS-amortisedInstalmentHalalas",
@@ -479,6 +724,242 @@
       "evidence": "packages/contract/src/rules/procurement.ts"
     },
     {
+      "id": "BR-PROMOTIONS-checkDiscountCode",
+      "name": "checkDiscountCode",
+      "domain": "promotions",
+      "kind": "GUARD",
+      "statement": "Whether `code` may be applied to a document worth `subtotalHalalas` at `nowIso`, and if not, why — in the order a person would say it. Dates and status first (the code is not running), then the money floor, then the two caps. The failure names `code` because that is the field the request body carries; the caller renames nothing. A caller that wants a different field (a form with `promoCode`) rewrites it once, where it knows the name.",
+      "section": null,
+      "messages": [
+        "That discount code is paused.",
+        "This document already has a discount code on it.",
+        "That discount code starts on ${facts.startsAt}.",
+        "That discount code ended on ${facts.endsAt}."
+      ],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-DISCOUNT_CODE_ALPHABET",
+      "name": "DISCOUNT_CODE_ALPHABET",
+      "domain": "promotions",
+      "kind": "CONSTANT",
+      "statement": "Crockford-ish alphabet for a code that gets read aloud across a counter and typed on a phone: no `I`, `L`, `O`, `U`, so a code cannot be mistyped into a different code. Mirrors `REFERRAL_CODE_ALPHABET`, which exists for the same reason.",
+      "section": null,
+      "value": "'23456789ABCDEFGHJKMNPQRSTVWXYZ'",
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-discountAvailability",
+      "name": "discountAvailability",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-discountHalalasFor",
+      "name": "discountHalalasFor",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": "The discount a code takes off a subtotal: never negative, never more than the subtotal, and never more than the code's own ceiling. A subtotal of zero is worth 0 — a document with nothing on it is not made cheaper by a code, and a percentage of nothing is not a rounding error to be carried into a total.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-isDiscountCapRefusal",
+      "name": "isDiscountCapRefusal",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": "Whether a refusal from `checkDiscountCode` is one of the two cap refusals.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-normalizeDiscountCode",
+      "name": "normalizeDiscountCode",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": "Normalizes a typed code for lookup and for storage: trimmed, upper-cased, spaces and dashes removed. `save 10` and `SAVE-10` are the same code.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-PERCENT_MAX_BPS",
+      "name": "PERCENT_MAX_BPS",
+      "domain": "promotions",
+      "kind": "CONSTANT",
+      "statement": "100 % in basis points. A code cannot be worth more than the document.",
+      "section": null,
+      "value": "10_000",
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-quoteDiscountCode",
+      "name": "quoteDiscountCode",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": "What a code is worth right now on a document worth `subtotalHalalas`, or the failure that says why it may not be used. The route stores the `discountHalalas` from here and never a figure the client sent.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-attendanceBps",
+      "name": "attendanceBps",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "*Attendance** — clocked against rostered time. attendance = attended minutes / scheduled minutes The numerator is the same clocked attendance productivity uses; the denominator is the published roster (`staff_schedules`, draft shifts excluded — an unpublished shift is not a commitment). Null when the technician has no published shift in the window, or no `employees` row linking them to one: a garage that does not roster has no attendance percentage, and inventing a denominator would invent the number.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-avgRatingTenths",
+      "name": "avgRatingTenths",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "*Rating** — the customer's rating of the visits, in tenths. rating = sum of ratings / rated jobs Customer feedback on the jobs assigned to them (1…5 stars), summed as integers and divided once. This rates the *visit*, attributed to the technician the job was assigned to; it is not an appraisal, and it is not `technicians.rating`, which is a stored number nothing computes. Null when none of their jobs has been rated — an average over no ratings is undefined, not 0.0.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-efficiencyBps",
+      "name": "efficiencyBps",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "*Efficiency** — expected against net worked time, the brief's definition. efficiency = expected minutes of completed jobs / net minutes on them `netMinutes` is CC-01's net time, and its exact definition matters here because this is the figure that divides into it: floored whole clocked minutes less the summed minutes of the pauses whose status is `auto` or `approved`. A **pending** pause and a **rejected** pause are both working time and never enter that sum, so either pulls efficiency down — and approving a pause after the timer stopped lowers the already-stopped row's net minutes, which raises this ratio retrospectively. That is correct, not a drift: the supervisor's decision is what says whether the time was worked. `jobNetMinutes` in `rules/job-timer.ts` is the one place that sum is defined. Above 10_000 bps means the work beat its expectation. Null when no timer was ever stopped on those jobs — `net_minutes` is NULL until a stop, so there is nothing to divide by, which is exactly why this column could not exist before CC-01.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MAX",
+      "name": "EXPECTED_MINUTES_MAX",
+      "domain": "technician-kpis",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "1440",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MIN",
+      "name": "EXPECTED_MINUTES_MIN",
+      "domain": "technician-kpis",
+      "kind": "CONSTANT",
+      "statement": "Minutes a garage will accept as an expected duration for one job card. The upper bound is a day of clock time; a longer job is recorded as the work it is, not as one expectation nobody can read. Mirrored by the `job_cards_expected_minutes_chk` CHECK in drizzle/0106.",
+      "section": null,
+      "value": "1",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-KPI_FORMULAS",
+      "name": "KPI_FORMULAS",
+      "domain": "technician-kpis",
+      "kind": "CONSTANT",
+      "statement": "The formulas as the API states them and the help text prints them — one source, so the screen cannot describe a different division from the one above. `expression` is deliberately not translated: it is arithmetic over named quantities, and the sentence beside it on the screen is what gets an Arabic translation.",
+      "section": null,
+      "value": "[",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-medianMinutes",
+      "name": "medianMinutes",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "The median of a list of whole minutes, rounded half-up on an even count. A median, not a mean: one job that sat overnight because the part was late would drag a mean into a duration nobody should be held to, and the pause that made it late may well have been rejected (so it is in the net time by CC-01's rule). The median ignores it. Null for an empty list.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-productivityBps",
+      "name": "productivityBps",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "*Productivity** — how much of the time the technician was at work turned into expected job time. productivity = expected minutes of completed jobs / attended minutes `attendedMinutes` is the clocked attendance from `time_clock_entries` (`worked_minutes`, which is already net of breaks), not the job timer. This is the classic \"sold hours over attended hours\": it falls when a technician is at the workshop without booked work against them. Null when they clocked no attendance in the window.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-qualityBps",
+      "name": "qualityBps",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "*Quality** — first-time-right share. quality = (completed jobs − completed jobs with a comeback) / completed jobs Not one minus rework, and the difference is the point: rework counts *comebacks* (a job redone twice contributes two), quality counts *jobs* that came back at all (that job contributes one). A technician with few jobs each redone repeatedly scores far worse on rework than on quality, and a reader who sees both knows which it is. Always within 0…10_000 bps by construction, since `jobsWithComeback <= completedJobs`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-reworkBps",
+      "name": "reworkBps",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "*Rework** — how often work came back. rework = comeback jobs raised against their completed jobs / completed jobs A comeback is a job card whose `redoes_job_card_id` points at an earlier job card: the second visit says, as a record, which first visit it redoes. The comeback counts against the technician of the *original* job, which is the only attribution that answers \"did this work hold?\". Can exceed 10_000 bps when one job is redone more than once; not clamped.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-suggestedExpectedMinutes",
+      "name": "suggestedExpectedMinutes",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "The suggested expected duration for a service: the median net time of the garage's completed jobs of that service, once there are at least `SUGGESTION_MIN_SAMPLES` of them. Returns null below that sample size — the garage keeps setting the duration by hand, and the screen says how many more jobs are needed rather than offering a median of one job as if it were history. The caller passes the net minutes it read; this function never decides which jobs count.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-SUGGESTION_MIN_SAMPLES",
+      "name": "SUGGESTION_MIN_SAMPLES",
+      "domain": "technician-kpis",
+      "kind": "CONSTANT",
+      "statement": "How many completed jobs of the same service a garage needs before the median of their net times is offered as a suggestion. Three is the brief's number, and it is the smallest sample with a median that is not just one of two values. Below it no suggestion is produced — not a weaker one.",
+      "section": null,
+      "value": "3",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-technicianKpis",
+      "name": "technicianKpis",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "Applies all six formulas to one technician's summed inputs. Productivity and efficiency are withheld (null) when none of the completed jobs carries an expected duration: `expectedMinutes` would be 0, and 0% productivity is a claim about the technician rather than about the missing expectation. A garage that has not started setting durations therefore sees \"—\" in those two columns and the reason in the help text, which is the behaviour the old screen had for efficiency — for the same reason, now stated per row instead of brand-wide.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
       "id": "BR-TIME-CLOCK-addDays",
       "name": "addDays",
       "domain": "time-clock",
@@ -578,6 +1059,118 @@
       "evidence": "packages/contract/src/rules/time-clock.ts"
     },
     {
+      "id": "BR-TOOLS-addToolDays",
+      "name": "addToolDays",
+      "domain": "tools",
+      "kind": "HELPER",
+      "statement": "`date` moved by `days` (may be negative), as `YYYY-MM-DD`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-countToolLoans",
+      "name": "countToolLoans",
+      "domain": "tools",
+      "kind": "HELPER",
+      "statement": "Counts over the loans given — the same five standings, collapsed. `GET /workshop-tools/summary` computes these as `count(*) filter (...)` in SQL over the whole register rather than over a list, which is the only way a total can be right. This is that arithmetic stated once in code, where a test can pin it against fixed dates — the arrangement `apAgingBucket` and the payables summary already use, and the reason the two cannot drift into disagreeing about what \"late\" means.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-lateToolReturns",
+      "name": "lateToolReturns",
+      "domain": "tools",
+      "kind": "HELPER",
+      "statement": "The late-return list: every loan whose promised date has passed, longest overdue first, then by code so the order is stable between two tools that are equally late. A tool that is out with **no** promised date is not late — it is open-ended, which is a different fact and is counted separately (`countToolLoans`). Putting it in this list would make the list unusable on the day a shop starts recording return dates, because every historical checkout would appear in it.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-TOOL_LATE_CRITICAL_DAYS",
+      "name": "TOOL_LATE_CRITICAL_DAYS",
+      "domain": "tools",
+      "kind": "CONSTANT",
+      "statement": "Beyond this many days past the promised return date, a loan is critical rather than a reminder. Three days is one working weekend: a tool still out on Monday that was due Friday is a chase, not a nudge.",
+      "section": null,
+      "value": "3",
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-TOOL_MAINTENANCE_WINDOW_DAYS",
+      "name": "TOOL_MAINTENANCE_WINDOW_DAYS",
+      "domain": "tools",
+      "kind": "CONSTANT",
+      "statement": "The service horizon is deliberately the calibration horizon: a tool has one \"due soon\" window, whether what is due is a calibration certificate or an oil change on a compressor. A second number would mean two answers to the same question on the same screen.",
+      "section": null,
+      "value": "TOOL_CALIBRATION_WINDOW_DAYS",
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-toolLateSeverity",
+      "name": "toolLateSeverity",
+      "domain": "tools",
+      "kind": "HELPER",
+      "statement": "How hard to chase a loan that is `daysLate` days overdue.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-toolLoanStanding",
+      "name": "toolLoanStanding",
+      "domain": "tools",
+      "kind": "HELPER",
+      "statement": "Where one loan stands as of `asOf`. `daysLate` is 0 for everything that is not late, so a caller can print it without a branch.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-toolMaintenanceDueOn",
+      "name": "toolMaintenanceDueOn",
+      "domain": "tools",
+      "kind": "HELPER",
+      "statement": "When a tool serviced on `lastServicedOn` is next due, given its interval. Null when either is missing: a tool with no interval is not on a service schedule, and one that has never been serviced has no date to count from — `toolMaintenanceStanding` reports that as `never_serviced` rather than inventing a due date from today.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-toolMaintenanceReminders",
+      "name": "toolMaintenanceReminders",
+      "domain": "tools",
+      "kind": "HELPER",
+      "statement": "The service reminders due as of `asOf`: overdue first (most overdue at the top), then never-serviced tools, then the ones falling due inside the window. A retired tool earns no reminder — it is not in service.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
+      "id": "BR-TOOLS-toolMaintenanceStanding",
+      "name": "toolMaintenanceStanding",
+      "domain": "tools",
+      "kind": "HELPER",
+      "statement": "Where a tool stands against its service schedule as of `asOf`. `maintenanceDue` is the stored column — the date written when the service was recorded — and is trusted over a recomputation, so a crib that moved a due date by hand keeps the date it chose. When it is absent it is derived from the last service and the interval.",
+      "section": null,
+      "messages": [
+        "who is told, and how, is"
+      ],
+      "enforcedIn": "packages/contract/src/rules/tools.ts",
+      "evidence": "packages/contract/src/rules/tools.ts"
+    },
+    {
       "id": "BR-TRANSITIONS-allowedTransitions",
       "name": "allowedTransitions",
       "domain": "transitions",
@@ -624,6 +1217,19 @@
       "evidence": "packages/contract/src/rules/transitions.ts"
     },
     {
+      "id": "BR-WORKSHOP-checkAssignmentResponse",
+      "name": "checkAssignmentResponse",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Rejecting an assignment, or asking for a change, needs a reason. Accepting does not: the acceptance *is* the answer. For the other two the reason is the whole content of the response — the assigner's next move (reassign, or answer the question) is decided by it — so a blank or whitespace-only reason is refused here rather than stored as an empty string. The column carries the same rule as a CHECK, so a reason cannot be lost by a path that skips this function.",
+      "section": "§Workshop",
+      "messages": [
+        "args.action ==="
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkBayFree",
       "name": "checkBayFree",
       "domain": "workshop",
@@ -632,6 +1238,21 @@
       "section": "§Workshop",
       "messages": [
         "${candidate.bay} is already booked for that time."
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-checkCheckInPolicy",
+      "name": "checkCheckInPolicy",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records (\"whether the check-in offers add-on suggestions\") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape.",
+      "section": "§Workshop",
+      "messages": [
+        "This workshop requires the exterior-condition walkaround to be recorded before the vehicle can move to inspection.",
+        "This workshop requires the check-in walkaround photo before the vehicle can move to inspection.",
+        "This vehicle arrived ${Math.round(facts.minutesLate)} minutes after its booked time, and this workshop requires a manager to approve a late arrival before check"
       ],
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
@@ -673,6 +1294,17 @@
         "The job is already at ${to}.",
         "A job at ${from} cannot move to ${to}."
       ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-LATE_ARRIVAL_GRACE_MINUTES",
+      "name": "LATE_ARRIVAL_GRACE_MINUTES",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "How late an arrival may be before `workshop.checkInLateArrivalApproval` bites, in minutes past the booked start. A garage that turns the flag on is asking for a manager's eye on a car that missed its slot, not on one that pulled in four minutes after the hour. Stated here rather than configured: the four flags are the four questions the owner was asked (D-090 to D-093) and a grace length is not one of them, so inventing a fifth decision key would be inventing a question. The one grace the system does configure — `time_clock_policies.late_grace_minutes`, default 0 — is deliberately not reused: it is about an employee clocking in against their own shift, not a customer arriving for a booking, and binding the two would mean a garage tightening its payroll rule silently tightened what it does to its customers' cars. If a garage asks for its own number, this is the constant that becomes a decision key.",
+      "section": "§Workshop",
+      "value": "15",
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     },

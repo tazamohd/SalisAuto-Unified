@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-19
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 31 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 32 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -68,15 +68,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | generated | — | 5 |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions` | procurement:v | generated | — | 4 |
-| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 4 |
-| GET | `/api/v1/procurement/requisitions/:id` | procurement:v | generated | — | 5 |
+| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 5 |
+| GET | `/api/v1/procurement/requisitions/:id` | procurement:v | generated | — | 6 |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | 4 |
-| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 2 |
+| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 3 |
 | GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | explicit | — | 3 |
-| POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 1 |
-| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 4 |
-| GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | 5 |
+| POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 2 |
+| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 5 |
+| GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | 6 |
 | GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | 4 |
 | POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | 7 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:d | generated | — | 2 |
