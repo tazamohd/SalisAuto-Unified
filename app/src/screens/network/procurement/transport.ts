@@ -4,6 +4,7 @@ import {
   repository,
   RepositoryError,
   type RequisitionRow,
+  type RequisitionDecision,
   type PurchaseOrderRow,
   type SupplierRow,
   type RequisitionLineRow,
@@ -76,7 +77,11 @@ export interface ProcurementApi {
   createRequisition(input: NewRequisitionInput): Promise<RequisitionRow>
   updateRequisition(id: string, input: NewRequisitionInput): Promise<RequisitionRow>
   submitRequisition(id: string): Promise<RequisitionRow>
-  approveRequisition(id: string): Promise<RequisitionRow>
+  /** The row after the decision, plus the approval chain that decided it when
+   *  the organization has one running (V5-09). `workflow.pending` true means a
+   *  further signature is owed and the requisition is deliberately still
+   *  `submitted`, so a screen must not report it as approved. */
+  approveRequisition(id: string): Promise<RequisitionDecision>
   rejectRequisition(id: string, reason: string): Promise<RequisitionRow>
   requisitionLines(id: string): Promise<readonly RequisitionLineRow[]>
   listSuppliers(): Promise<readonly SupplierRow[]>

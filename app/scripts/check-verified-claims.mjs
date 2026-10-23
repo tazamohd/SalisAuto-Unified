@@ -145,7 +145,23 @@ function locate(raw, index) {
 /* ── the rules ───────────────────────────────────────────────────────────── */
 
 /** §1/§2 + the registry: no published figure may disagree with the registry. */
-const STALE_NUMBERS = ['twenty-eight', 'thirty-four', '\\b28\\b', '\\b34\\b', '٢٨', '٣٤']
+/* Every module count this product has published and outgrown. The rule is
+ * "no published figure may disagree with the registry", but the detector is a
+ * ban list, so a figure only becomes catchable once it is added here — which
+ * is why 37 shipped across the site, the courses and seven screens after main
+ * added the 38th module (`impersonation`) and regenerated nothing. Adding a
+ * number here is the step that turns the stated rule into an enforced one. */
+const STALE_NUMBERS = [
+  'twenty-eight',
+  'thirty-four',
+  'thirty-seven',
+  '\\b28\\b',
+  '\\b34\\b',
+  '\\b37\\b',
+  '٢٨',
+  '٣٤',
+  '٣٧',
+]
 const staleModuleRe = new RegExp(
   `(?:${STALE_NUMBERS.join('|')})[^\\n]{0,80}(?:permission|وحدة صلاحيات|وحدة)` +
     `|(?:permission|وحدة صلاحيات|وحدة)[^\\n]{0,80}(?:${STALE_NUMBERS.join('|')})`,
@@ -287,11 +303,11 @@ for (const { file, why } of SAMPLE_DATA_REQUIRED) {
   const registerPath = path.join(REPO, 'VERIFIED_CLAIMS.md')
   if (fs.existsSync(registerPath)) {
     const text = fs.readFileSync(registerPath, 'utf8')
-    const approved = /\|\s*(?:Thirty-seven|\d+)\s+permission modules\s*\|/i.exec(text)
+    const approved = /\|\s*\d+\s+permission modules\s*\|/i.exec(text)
     const line = text.slice(0, approved ? approved.index : 0).split('\n').length
     if (!approved) {
       report(registerPath, 'register has no approved permission-module row', { line, excerpt: '' })
-    } else if (!approved[0].includes(String(MODULES)) && !approved[0].includes('Thirty-seven')) {
+    } else if (!approved[0].includes(String(MODULES))) {
       report(registerPath, `register's approved module count disagrees with the registry (${MODULES})`, { line, excerpt: approved[0] })
     }
   }

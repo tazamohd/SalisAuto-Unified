@@ -15,6 +15,38 @@ import type {
 import { request } from './http'
 import type { TimesheetSummary } from './apis-core'
 
+/** The approval chain a requisition decision walked, mirroring
+ *  `workflowRunView` in `@salis/contract` — the server's shape, declared here
+ *  because this layer deliberately does not depend on the contract package
+ *  (the same reason `compliance-types.ts` and `useCollection.ts` restate
+ *  theirs). Only the fields these screens read are restated.
+ *
+ *  `pending` is the one that matters: true means a further signature is owed
+ *  and the requisition is deliberately still `submitted`. */
+export interface RequisitionWorkflowView {
+  id: string
+  status: string
+  pending: boolean
+  stepCount: number
+  currentStepNumber: number
+  steps: {
+    index: number
+    title: string
+    approverRole: string
+    decision: string
+    decidedBy: string | null
+    decidedAt: string | null
+    reason: string | null
+  }[]
+}
+
+/** A requisition decision's response: the row, plus the approval chain that
+ *  decided it when the organization has one running (V5-09). Null or absent
+ *  where no chain is drawn, which is the unchanged single-step case. */
+export type RequisitionDecision = RequisitionRow & {
+  workflow?: RequisitionWorkflowView | null
+}
+
 /* One slice of `../repository.ts`, the module every importer uses. Bespoke
  * live-only APIs: leaderboard, AI usage, support queue, insurance-claim and
  * procurement lifecycles, financial-product aggregates. */
@@ -429,7 +461,13 @@ export interface ProcurementApi {
     options?: MutationOptions,
   ): Promise<RequisitionRow>
   submitRequisition(id: string): Promise<RequisitionRow>
-  approveRequisition(id: string, reason?: string): Promise<RequisitionRow>
+  /** The requisition as it stands after the decision, plus the approval chain
+   *  that decided it when one is running (V5-09). `workflow.pending` true means
+   *  a further signature is owed and the requisition is deliberately still
+   *  `submitted` — a caller that reports "approved" on that is lying to the
+   *  person who just signed. Null where the organization has drawn no chain,
+   *  which is the unchanged single-step case. */
+  approveRequisition(id: string, reason?: string): Promise<RequisitionDecision>
   rejectRequisition(id: string, reason: string): Promise<RequisitionRow>
   requisitionLines(id: string): Promise<{ rows: RequisitionLineRow[] }>
   raisePurchaseOrder(input: PurchaseOrderInput, options?: MutationOptions): Promise<PurchaseOrderRow>
@@ -470,7 +508,7 @@ export function createProcurementApi(baseUrl: string): ProcurementApi {
       return request<RequisitionRow>(`${req(id)}/submit`, { method: 'POST', body: '{}' })
     },
     async approveRequisition(id, reason) {
-      return request<RequisitionRow>(`${req(id)}/approve`, {
+      return request<RequisitionDecision>(`${req(id)}/approve`, {
         method: 'POST',
         body: JSON.stringify({ reason }),
       })

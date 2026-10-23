@@ -8,7 +8,7 @@
 
 # ACCOUNTING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 5 tables
 
 ### ACCOUNTING
 
@@ -69,7 +69,7 @@ erDiagram
 | Table | Purpose |
 | --- | --- |
 | `chart_of_accounts` | — |
-| `journal_entries` | — |
+| `journal_entries` | The general-ledger entry header. A posted entry is append-only in the database (OC-01, `drizzle/0106`): triggers refuse UPDATE, DELETE and TRUNCATE once `status |
 | `expenses` | — |
 | `bank_statements` | Bank statement lines (F-028). The *bank* side of a reconciliation — one row per line on an imported statement — so BankReconciliation has something to match the |
 | `saved_reports` | Saved report definitions (F-028). Lets CustomReports persist a report — its name, the source it runs over, and the filter/column selection as JSON — so a user c |
