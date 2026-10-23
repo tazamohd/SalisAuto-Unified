@@ -983,6 +983,108 @@ export const gatePasses = pgTable(
   }),
 )
 
+/** A job waiting on parts, or on an approval no other row holds (CC-10).
+ *
+ *  Recorded, not derived: no table ties a job card to the parts it needs — a
+ *  purchase order names a supplier, not a job — so the supervisor says so, with
+ *  the person chasing it. A job waiting on its own `sent` estimate is derived by
+ *  `GET /workshop/blocked-work` and never stored here. One open hold per job
+ *  per reason (`job_holds_open_idx`); releasing one stamps `releasedAt`. */
+export const jobHolds = pgTable(
+  'job_holds',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => jobCards.id, { onDelete: 'restrict' }),
+    /** `parts` · `approval`. */
+    reason: varchar('reason', { length: 16 }).notNull(),
+    note: varchar('note', { length: 500 }),
+    /** The staff user chasing it. */
+    ownerUserId: varchar('owner_user_id', { length: ULID_LENGTH }),
+    raisedAt: timestamp('raised_at', { withTimezone: true }).notNull().defaultNow(),
+    releasedAt: timestamp('released_at', { withTimezone: true }),
+    releasedBy: varchar('released_by', { length: ULID_LENGTH }),
+    releaseNote: varchar('release_note', { length: 500 }),
+  },
+  (t) => ({
+    openPerReason: uniqueIndex('job_holds_open_idx')
+      .on(t.orgId, t.jobCardId, t.reason)
+      .where(sql`${t.releasedAt} is null and ${t.deletedAt} is null`),
+    byJob: index('job_holds_job_idx').on(t.orgId, t.jobCardId),
+    byOrg: index('job_holds_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** The reception counter's waiting order (CC-10): a walk-in, or an arrival for
+ *  a booking. `ticketNumber` counts per branch per Riyadh day and is what the
+ *  counter calls out and the waiting-room board shows — never the name. A
+ *  booking arrives once (`reception_queue_entries_appointment_idx`). */
+export const receptionQueueEntries = pgTable(
+  'reception_queue_entries',
+  {
+    ...tenant,
+    /** Not null here: a queue is one counter's. */
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    serviceDate: date('service_date').notNull(),
+    ticketNumber: integer('ticket_number').notNull(),
+    /** `walk_in` · `appointment`. */
+    source: varchar('source', { length: 16 }).notNull(),
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }).references(() => appointments.id, {
+      onDelete: 'restrict',
+    }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }),
+    plate: varchar('plate', { length: 16 }),
+    reason: varchar('reason', { length: 500 }),
+    /** `waiting` · `called` · `served` · `left` — `RECEPTION_QUEUE_TRANSITIONS`. */
+    status: varchar('status', { length: 16 }).notNull().default('waiting'),
+    arrivedAt: timestamp('arrived_at', { withTimezone: true }).notNull().defaultNow(),
+    calledAt: timestamp('called_at', { withTimezone: true }),
+    servedAt: timestamp('served_at', { withTimezone: true }),
+    leftAt: timestamp('left_at', { withTimezone: true }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).references(() => jobCards.id, {
+      onDelete: 'restrict',
+    }),
+  },
+  (t) => ({
+    ticketPerDay: uniqueIndex('reception_queue_entries_ticket_idx').on(
+      t.orgId,
+      t.branchId,
+      t.serviceDate,
+      t.ticketNumber,
+    ),
+    onePerAppointment: uniqueIndex('reception_queue_entries_appointment_idx')
+      .on(t.orgId, t.appointmentId)
+      .where(sql`${t.appointmentId} is not null and ${t.deletedAt} is null`),
+    byDay: index('reception_queue_entries_day_idx').on(t.orgId, t.branchId, t.serviceDate, t.status),
+  }),
+)
+
+/** A waiting-room board link for one branch (CC-10). Only the SHA-256 of the
+ *  token is stored, like `approvalLinks.tokenHash`; `revokedAt` is the control
+ *  (a board has no expiry — one that goes dark at midnight is the failure a
+ *  waiting room notices first). */
+export const waitingRoomDisplays = pgTable(
+  'waiting_room_displays',
+  {
+    ...tenant,
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    label: varchar('label', { length: 80 }).notNull(),
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    revokedBy: varchar('revoked_by', { length: ULID_LENGTH }),
+    revokeReason: varchar('revoke_reason', { length: 500 }),
+  },
+  (t) => ({
+    byToken: uniqueIndex('waiting_room_displays_token_idx').on(t.tokenHash),
+    byOrg: index('waiting_room_displays_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
 /** Canned Jobs — predefined, priced service packages (build-order item 5).
  *  `priceHalalas`/`lineCount` are stored, computed at write time from `lines`
  *  the same way `estimates.subtotalHalalas` is computed from `estimate_lines`

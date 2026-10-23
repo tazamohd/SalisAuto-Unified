@@ -119,3 +119,6 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- CC-10: blocked work, reception queue, waiting-room display -- */
+export * from './workshop-floor'
+/* -- end CC-10 -- */
