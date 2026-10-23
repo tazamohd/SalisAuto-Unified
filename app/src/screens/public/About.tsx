@@ -22,7 +22,7 @@ import { CornerBrackets } from './sections/CornerBrackets'
 const STATS = [
   { value: '13', label: 'Functional domains' },
   { value: '14', label: 'Operational roles' },
-  { value: '34', label: 'Permission modules' },
+  { value: '37', label: 'Permission modules' },
 ] as const
 
 export function PublicAbout() {

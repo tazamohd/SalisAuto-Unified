@@ -92,6 +92,11 @@ const CATALOGUES: readonly Catalogue[] = [
   },
 ]
 
+/** Every catalogue shows prices in the same dark instrument panel, so each one
+ *  carries this label directly — the register requires a visible, translated
+ *  "Sample data" mark on any public surface that shows figures. */
+const SAMPLE_NOTE = 'Sample data — catalogue examples, not live stock or prices.'
+
 function CatalogueSection({ catalogue }: { catalogue: Catalogue }) {
   const t = useT()
   return (
@@ -118,8 +123,9 @@ function CatalogueSection({ catalogue }: { catalogue: Catalogue }) {
             </article>
           ))}
         </div>
+        <p className="mb-0 mt-5 text-xs text-white/60">{t(SAMPLE_NOTE)}</p>
         {catalogue.footnote ? (
-          <p className="mb-0 mt-5 text-xs text-white/60">{t(catalogue.footnote)}</p>
+          <p className="mb-0 mt-2 text-xs text-white/60">{t(catalogue.footnote)}</p>
         ) : null}
       </div>
     </section>

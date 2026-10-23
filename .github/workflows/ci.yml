@@ -121,6 +121,13 @@ jobs:
       - name: Native app pages tell the truth
         run: npm run check-native
 
+      # What the public website claims, against VERIFIED_CLAIMS.md and the
+      # permission registry. The published module count has drifted twice
+      # (28 → 34 → 37, in two directions at once) and no gate noticed, so the
+      # count is now read from the registry rather than typed into the copy.
+      - name: Public claims match the verified-claims register
+        run: npm run check-claims
+
       # The App Store / Google Play listing (app/fastlane/): field limits,
       # both languages, and a privacy label derived from the code that
       # collects each item rather than asserted beside it.
