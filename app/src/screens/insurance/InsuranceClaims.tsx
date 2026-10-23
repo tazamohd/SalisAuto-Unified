@@ -33,6 +33,7 @@ import {
 } from './CaseActions'
 import { ConnectApi, ProvenanceNote, StatCard, StatusPill } from './bits'
 import { IncidentsPanel, ProvidersPanel } from './CaseBrowse'
+import { RepairAuthorizationPanel } from './RepairAuthorization'
 import { LoansPanel, PoliciesPanel } from './ProductBrowsing'
 
 /** The insurance workspace (`Insurance-Claims`, `/insurance-claims`).
@@ -60,7 +61,7 @@ const CLAIM_STATUSES: readonly InsuranceClaimRow['status'][] = [
   'paid',
 ]
 
-type Tab = 'claims' | 'incidents' | 'providers' | 'policies' | 'loans'
+type Tab = 'claims' | 'repairs' | 'incidents' | 'providers' | 'policies' | 'loans'
 
 export function InsuranceClaims() {
   const { t } = usePreferences()
@@ -68,6 +69,7 @@ export function InsuranceClaims() {
 
   const tabs: readonly [Tab, string][] = [
     ['claims', 'Claims'],
+    ['repairs', 'Repair authorization'],
     ['incidents', 'Incidents'],
     ['providers', 'Providers'],
     ['policies', 'Policies'],
@@ -92,6 +94,8 @@ export function InsuranceClaims() {
 
       {tab === 'claims' ? (
         <ClaimsPanel />
+      ) : tab === 'repairs' ? (
+        <RepairAuthorizationPanel />
       ) : tab === 'incidents' ? (
         <IncidentsPanel />
       ) : tab === 'providers' ? (

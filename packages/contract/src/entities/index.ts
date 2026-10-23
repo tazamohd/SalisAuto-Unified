@@ -145,5 +145,9 @@ export * from './impersonation'
 /* -- MM-05: per-vehicle cost of ownership -- */
 export * from './vehicle-cost'
 /* -- end MM-05 -- */
+
+/* -- repair authorization workspace: insurer-funded repairs, stage by stage -- */
+export * from './repair-case'
+/* -- end repair authorization -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'

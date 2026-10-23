@@ -652,7 +652,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   workflowBuilder: {
     create: workflowCreate,
     update: workflowUpdate,
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       if (existing) {
         const from = String(existing.status) as WorkflowStatus
         const to = typeof input.status === 'string' ? (input.status as WorkflowStatus) : from
@@ -671,16 +671,35 @@ const RAW_WRITERS: Record<string, Writer> = {
          * fallback this feature exists to prevent. An unrunnable `steps` shape
          * is already refused by `workflowUpdate`; `appliesTo` is the hole. */
         if (to === 'active') {
-          assertActivatable({
-            steps: input.steps ?? existing.steps,
-            appliesTo:
-              input.appliesTo !== undefined
-                ? (input.appliesTo as string | null)
-                : ((existing.appliesTo as string | null) ?? null),
-          })
+          assertActivatable(
+            {
+              steps: input.steps ?? existing.steps,
+              appliesTo:
+                input.appliesTo !== undefined
+                  ? (input.appliesTo as string | null)
+                  : ((existing.appliesTo as string | null) ?? null),
+            },
+            /* The tenant's own matrix, so an organization that has granted a
+             * role approval authority is judged on that and not on defaults. */
+            ctx.principal.permissionMatrix,
+          )
         }
       }
-      return { ...input }
+      /* Organization-wide, always: `branchId: null`.
+       *
+       * The generic router copies the creator's `branchId` onto a new row, and
+       * `workflow_builder` carries the restrictive branch policy every tenant
+       * table does. A definition stamped with branch A is therefore invisible
+       * to a branch-B submitter — `activeRow` finds nothing under their scope,
+       * no run starts, and approval silently falls back to a single step. That
+       * is the exact failure this feature exists to prevent, arrived at from
+       * the other direction: not an unrunnable chain, but a chain the
+       * submitter cannot see. An approval policy is the organization's, never
+       * one branch's, so the column is pinned here rather than left to
+       * whichever branch the owner happened to be scoped to when they drew it.
+       *
+       * Reported as a P1 by Codex review on this PR. */
+      return { ...input, branchId: null }
     },
   },
 

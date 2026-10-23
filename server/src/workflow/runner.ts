@@ -43,6 +43,7 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   parseWorkflowSteps,
+  workflowSubjectKind,
   type WorkflowStep,
   type WorkflowSubjectKind,
 } from '@salis/contract'
@@ -50,7 +51,7 @@ import type { ModuleId, RoleId } from '@salis/contract'
 import { workflowBuilder, workflowRunSteps, workflowRuns } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { conflict, forbidden, ruleViolated } from '../http/errors'
-import { requireApproval, requireDifferentApprover } from '../security/permissions'
+import { granted, requireApproval, requireDifferentApprover } from '../security/permissions'
 
 type RunRow = typeof workflowRuns.$inferSelect
 type StepRow = typeof workflowRunSteps.$inferSelect
@@ -492,7 +493,7 @@ export async function rejectRun(
 
 /** The step a running run is waiting on. A run whose `current_step` does not
  *  address a written step is a broken record rather than a business state —
- *  0120's CHECK and unique index make it unreachable — so this throws rather
+ *  0121's CHECK and unique index make it unreachable — so this throws rather
  *  than inventing a step to decide. */
 function currentStepOf(view: RunView): StepRow {
   const step = view.steps.find((s) => s.stepIndex === view.run.currentStep)
@@ -529,11 +530,38 @@ export function stepStanding(
   }
 }
 
+/** Which module's approval authority decides a subject kind's steps. A chain
+ *  names *which* of the roles that may approve has to approve where, so the
+ *  module here is the one the subject's own approve route gates on. */
+export const MODULE_FOR_SUBJECT: Readonly<Record<WorkflowSubjectKind, ModuleId>> = {
+  requisition: 'procurement',
+}
+
 /** Refuses a definition that cannot be activated: the runner must be able to
- *  walk it, and it must say what it applies to. Called by the writer when a
- *  definition is moved to `active`, so an unrunnable chain is refused at
- *  configuration time rather than discovered at the first submission. */
-export function assertActivatable(row: { steps: unknown; appliesTo: string | null }): void {
+ *  walk it, it must say what it applies to, and every step must name a role
+ *  that can actually decide it. Called by the writer when a definition is
+ *  moved to `active`, or edited while active, so an unusable chain is refused
+ *  at configuration time rather than discovered at the first submission.
+ *
+ *  The third check is the one that keeps a run from stranding its subject.
+ *  A step naming a role without the subject module's `a` grant — `technician`,
+ *  `qc`, `frontdesk` — is a dead end in both directions: the approve route
+ *  refuses that role outright, and `requireCurrentApprover` refuses everyone
+ *  who *does* hold approval authority, so the requisition can never leave
+ *  `submitted` and nothing short of editing the tenant's permission matrix
+ *  frees it. "A chain can only make approval harder" was the design claim;
+ *  making it impossible is a different thing, and this is where it is caught.
+ *  Reported as a P1 by Codex review on this PR.
+ *
+ *  `matrix` is the tenant's own RBAC matrix when the caller has one, so an
+ *  organization that has granted a role approval authority of its own is
+ *  judged on that rather than on the static defaults. It is a check at
+ *  configuration time: a matrix edited afterwards can still strand a run, and
+ *  that is a matrix change to notice, not something this can promise against. */
+export function assertActivatable(
+  row: { steps: unknown; appliesTo: string | null },
+  matrix?: Readonly<Record<string, Readonly<Record<string, string>>>>,
+): void {
   if (!row.appliesTo) {
     throw ruleViolated(
       'A workflow must say what it applies to before it can be activated.',
@@ -546,5 +574,20 @@ export function assertActivatable(row: { steps: unknown; appliesTo: string | nul
       `This workflow's steps are not an approval chain the runner can walk: ${parsed.reason}`,
       'steps',
     )
+  }
+  const kind = workflowSubjectKind.safeParse(row.appliesTo)
+  if (!kind.success) {
+    throw ruleViolated(`Nothing runs workflows for "${row.appliesTo}".`, 'appliesTo')
+  }
+  const module = MODULE_FOR_SUBJECT[kind.data]
+  for (const step of parsed.steps) {
+    if (!granted(module, 'a', step.approverRole, matrix)) {
+      throw ruleViolated(
+        `"${step.title}" names the ${step.approverRole} role, which cannot approve ${module} — ` +
+          'a requisition on that step could never be decided. Name a role that holds approval ' +
+          'authority, or grant it to this one first.',
+        'steps',
+      )
+    }
   }
 }

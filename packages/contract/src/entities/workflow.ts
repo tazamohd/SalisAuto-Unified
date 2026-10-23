@@ -1,5 +1,5 @@
 /** Workflow definitions and the runs that walk them (V5-09,
- *  `drizzle/0083_workflow_builder.sql` and `drizzle/0120_workflow_runs.sql`).
+ *  `drizzle/0083_workflow_builder.sql` and `drizzle/0121_workflow_runs.sql`).
  *
  *  `workflow_builder` has held definitions since 0083, with `steps` kept
  *  deliberately schemaless: "the canvas has no fixed step shape yet, and a
@@ -164,3 +164,36 @@ export type WorkflowRunStatus = z.infer<typeof workflowRunStatus>
  *  from the moment it begins, rather than appearing a step at a time. */
 export const workflowStepDecision = z.enum(['pending', 'approved', 'rejected', 'skipped'])
 export type WorkflowStepDecision = z.infer<typeof workflowStepDecision>
+
+/** One step of a run as the API presents it. */
+export const workflowRunStepView = z.object({
+  index: z.number().int().min(0),
+  key: z.string(),
+  title: z.string(),
+  approverRole: z.string(),
+  decision: workflowStepDecision,
+  decidedBy: z.string().nullable(),
+  decidedAt: z.string().nullable(),
+  reason: z.string().nullable(),
+})
+export type WorkflowRunStepView = z.infer<typeof workflowRunStepView>
+
+/** A run as the API presents it, beside the subject it is deciding.
+ *
+ *  Shared rather than declared twice: the server builds it in
+ *  `workflow/runner.ts` and the requisition screens read it to tell an
+ *  intermediate signature from a final one. `pending` is the field that
+ *  matters to a client — true means the subject's own status has deliberately
+ *  not moved yet, so "approved" is the wrong thing to say. A client that
+ *  ignores it reports a half-signed request as approved, which is what the
+ *  review of this work caught. */
+export const workflowRunView = z.object({
+  id: z.string(),
+  workflowId: z.string(),
+  status: workflowRunStatus,
+  pending: z.boolean(),
+  stepCount: z.number().int().min(1),
+  currentStepNumber: z.number().int().min(1),
+  steps: z.array(workflowRunStepView),
+})
+export type WorkflowRunView = z.infer<typeof workflowRunView>

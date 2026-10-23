@@ -85,6 +85,7 @@ export type {
   InsuranceIncidentRow,
   InsuranceProviderRow,
 } from './repository/rows'
+export * from './repository/rows-repair-cases'
 export * from './repository/rows-blk013'
 export * from './repository/collections'
 export {
@@ -149,6 +150,7 @@ export type {
   WorkshopReportsApi,
 } from './repository/apis-core'
 export * from './repository/apis-lifecycle'
+export * from './repository/apis-repair-cases'
 export * from './repository/active'
 export * from './repository/ai'
 export * from './repository/accessors'

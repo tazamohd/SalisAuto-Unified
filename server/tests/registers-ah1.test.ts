@@ -203,7 +203,7 @@ describe('workflow builder (D-WorkflowBuilder)', () => {
   })
 
   it('refuses steps that are not an approval chain', async () => {
-    /* The column stays schemaless on purpose (0083, kept by 0120), but the
+    /* The column stays schemaless on purpose (0083, kept by 0121), but the
      * API will not store a shape the runner cannot walk as a definition. */
     const res = await call('POST', '/workflow-builder', owner, {
       title: 'A drawing',

@@ -453,7 +453,7 @@ This document contains the assessment question bank for SALIS AUTO training cert
 
 - A) Invoices and payments only
 - B) Customers, vehicles, appointments, feedback, leads, opportunities
-- C) All 32 modules
+- C) All 37 modules
 - D) Dashboard only
 
 **Correct**: B | Call center agents access customers, vehicles, appointments, feedback, leads, and opportunities.
@@ -511,7 +511,7 @@ This document contains the assessment question bank for SALIS AUTO training cert
 
 - A) hr and staff only
 - B) hr, staff, and reports
-- C) All 32 modules
+- C) All 37 modules
 - D) hr only
 
 **Correct**: B | The HR Manager accesses hr (v,c,e,a), staff (v,c,e,a), and reports (v,x).
@@ -579,9 +579,9 @@ This document contains the assessment question bank for SALIS AUTO training cert
 - A) 14
 - B) 21
 - C) 32
-- D) 35
+- D) 37
 
-**Correct**: C | There are 32 RBAC modules in the platform.
+**Correct**: D | There are 37 RBAC modules in the platform.
 
 **A03.** How many SOD pairs are enforced by the system?
 

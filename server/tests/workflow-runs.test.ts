@@ -1,4 +1,4 @@
-/** The workflow runner (V5-09, `drizzle/0120_workflow_runs.sql`).
+/** The workflow runner (V5-09, `drizzle/0121_workflow_runs.sql`).
  *
  *  What is pinned:
  *   - **the default path is unchanged**: with no active chain, a requisition is
@@ -27,6 +27,7 @@
  *   - another organization sees none of it.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { sql } from 'drizzle-orm'
 import { IF_MATCH_VERSION_HEADER } from '@salis/contract'
 import { SEED, startHarness, type Harness } from './harness'
 
@@ -193,7 +194,7 @@ describe('activating a definition', () => {
       title: 'A drawing',
       /* The shape a canvas might store, which the runner cannot walk. The
        * contract refuses it at the door for a definition sent through the
-       * API; 0120 deliberately keeps the column itself schemaless. */
+       * API; 0121 deliberately keeps the column itself schemaless. */
       steps: [{ shape: 'circle', x: 10, y: 20 }],
       appliesTo: 'requisition',
     })
@@ -404,6 +405,83 @@ describe('rejecting', () => {
     /* Never reached, and recorded as such rather than left pending beside a
      * settled run. */
     expect(rejected.body.workflow.steps[1]).toMatchObject({ decision: 'skipped', decidedBy: null })
+  })
+})
+
+describe('a chain cannot be drawn so that nothing can decide it', () => {
+  it('refuses a step naming a role with no approval authority on the subject module', async () => {
+    await deactivateAll()
+    const owner = await h.token('owner')
+    const created = await call('POST', '/workflow-builder', owner, {
+      title: 'Technician sign-off',
+      /* `technician` holds no `procurement:a`. Left unchecked, a requisition
+       * on this step could never be decided by anyone: the approve route
+       * refuses technicians, and `requireCurrentApprover` refuses everyone who
+       * does hold approval authority. The requisition would sit in
+       * `submitted` with no legal move. */
+      steps: [{ key: 'tech', title: 'Technician sign-off', approverRole: 'technician' }],
+      appliesTo: 'requisition',
+    })
+    expect(created.status, JSON.stringify(created.body)).toBe(201)
+    const activated = await call(
+      'PATCH',
+      `/workflow-builder/${created.body._id ?? created.body.id}`,
+      owner,
+      { status: 'active' },
+      created.body._version,
+    )
+    expect(activated.status).toBe(422)
+    expect(JSON.stringify(activated.body)).toMatch(/cannot approve procurement/i)
+  })
+
+  it('still accepts a step naming a role that can approve', async () => {
+    await deactivateAll()
+    await expect(activateChain()).resolves.toBeTruthy()
+  })
+})
+
+describe('a definition is the organization\'s, not one branch\'s', () => {
+  it('is stored with no branch even when its author is branch-scoped', async () => {
+    await deactivateAll()
+    /* The generic router copies the creator's `branchId` onto a new row, and
+     * `workflow_builder` carries the restrictive branch policy every tenant
+     * table does. A definition stamped with one branch is hidden from a
+     * branch-scoped submitter in another, so `activeRow` finds nothing, no run
+     * starts, and approval silently falls back to one step — the failure this
+     * feature exists to prevent, reached from the other side.
+     *
+     * The stored column is what this asserts, because it is what the writer
+     * controls and what the RLS policy reads. It is deliberately not asserted
+     * through a branch-scoped submission: under the default matrix no
+     * branch-scoped role holds `procurement:e`, so no such caller can submit a
+     * requisition at all, and the leak needs a tenant that has granted one
+     * that letter. That makes this a latent fault rather than a reachable one
+     * today — which is a reason to pin the column, not to leave it to the
+     * first organization that edits its matrix. */
+    const branchOwner = await h.token('owner', { branchId: SEED.secondBranchId })
+    const created = await call('POST', '/workflow-builder', branchOwner, {
+      title: 'Branch-authored chain',
+      steps: [{ key: 'one', title: 'Finance sign-off', approverRole: 'accountant' }],
+      appliesTo: 'requisition',
+    })
+    expect(created.status, JSON.stringify(created.body)).toBe(201)
+    const id = created.body._id ?? created.body.id
+
+    /* Read under an explicit tenant context: without one, FORCE ROW LEVEL
+     * SECURITY hides every row and the assertion would pass on an empty
+     * result rather than on the column. */
+    const found = await h.handle.db.transaction(async (tx) => {
+      await tx.execute(
+        sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true), set_config('app.user_id', ${SEED.systemUserId}, true)`,
+      )
+      const out = (await tx.execute(
+        sql`select id, branch_id from workflow_builder where id = ${id}`,
+      )) as unknown as { id: string; branch_id: string | null }[]
+      return Array.isArray(out) ? out : ((out as { rows?: unknown[] }).rows ?? [])
+    })
+    const row = (found as { id: string; branch_id: string | null }[])[0]
+    expect(row, 'the definition must be readable under its own org context').toBeDefined()
+    expect(row.branch_id, 'an approval policy belongs to the organization').toBeNull()
   })
 })
 

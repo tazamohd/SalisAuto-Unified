@@ -4854,6 +4854,11 @@ export const TENANT_TABLES = [
   'insurance_repair_authorizations',
   'insurance_claim_supplements',
   'insurance_providers',
+  /* ── repair authorization workspace ── */
+  'repair_cases',
+  'repair_case_lines',
+  'repair_case_photos',
+  'repair_case_decisions',
   /* ── OC-04: per-tenant feature flags ── */
   'tenant_feature_flags',
 ] as const
@@ -6439,6 +6444,158 @@ export const insuranceProviders = pgTable(
 
 /* ── end NS7 ── */
 
+/* ── Repair authorization workspace ──
+ *
+ *  The garage's side of an insurer-funded repair, stage by stage (contract:
+ *  `entities/repair-case.ts`). Where the NS7 tables model the adjuster's
+ *  ledger, these model the bodyshop's file: references captured at intake,
+ *  identity and PDPL consent verified before anything is shared, the estimate
+ *  (lines + photos) with its revision counter, the insurer's decisions, and a
+ *  settlement that reads the linked invoices' ZATCA state before it will
+ *  close. Only the ID's last four digits are stored, ever. All four tables are
+ *  read-only through the generic router; every write is a named action on
+ *  `routes/repair-cases.ts`. */
+
+export const repairCases = pgTable(
+  'repair_cases',
+  {
+    ...tenant,
+    /** `RAC-0001` — the human case number (`nextDocumentCode`). */
+    caseNumber: varchar('case_number', { length: 40 }).notNull(),
+    /** `intake` · `verify` · `evidence` · `review` · `repair` · `completion`
+     *  · `settlement` · `closed`. */
+    stage: varchar('stage', { length: 16 }).notNull().default('intake'),
+    /** `completed` · `rejected` · null while open. */
+    outcome: varchar('outcome', { length: 16 }),
+    insurerName: varchar('insurer_name', { length: 160 }).notNull(),
+    insurerNameAr: varchar('insurer_name_ar', { length: 160 }),
+    insurerProviderId: varchar('insurer_provider_id', { length: ULID_LENGTH }),
+    policyNo: varchar('policy_no', { length: 24 }).notNull(),
+    claimRef: varchar('claim_ref', { length: 24 }).notNull(),
+    najmRef: varchar('najm_ref', { length: 16 }),
+    lossDate: date('loss_date').notNull(),
+    vehicleMake: varchar('vehicle_make', { length: 80 }).notNull(),
+    vehicleYear: integer('vehicle_year').notNull(),
+    vehiclePlate: varchar('vehicle_plate', { length: 16 }).notNull(),
+    vehicleVin: varchar('vehicle_vin', { length: 17 }).notNull(),
+    /** What the policy schedule says, stored beside what the vehicle says so
+     *  the verify stage shows a match or a mismatch instead of trusting either. */
+    policyVin: varchar('policy_vin', { length: 17 }).notNull(),
+    policyPlate: varchar('policy_plate', { length: 16 }).notNull(),
+    holderName: varchar('holder_name', { length: 200 }).notNull(),
+    /** Last four digits only — the full number is never accepted (PDPL). */
+    holderIdLast4: varchar('holder_id_last4', { length: 4 }).notNull(),
+    holderPhone: varchar('holder_phone', { length: 24 }).notNull(),
+    deductibleHalalas: money('deductible_halalas').notNull().default(0),
+    estimateRev: integer('estimate_rev').notNull().default(1),
+    /** The insurer's amendment (or the supplement note) the current revision
+     *  answers; cleared on resubmission. */
+    amendmentNote: text('amendment_note'),
+    holderVerifiedAt: timestamp('holder_verified_at', { withTimezone: true }),
+    otpChallengeId: varchar('otp_challenge_id', { length: ULID_LENGTH }),
+    otpVerifiedAt: timestamp('otp_verified_at', { withTimezone: true }),
+    consentShareAt: timestamp('consent_share_at', { withTimezone: true }),
+    consentShareBy: varchar('consent_share_by', { length: 200 }),
+    consentUseAt: timestamp('consent_use_at', { withTimezone: true }),
+    consentUseBy: varchar('consent_use_by', { length: 200 }),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    /** The segregation-of-duties pair: whoever submitted the estimate may not
+     *  record the insurer's decision on it. */
+    submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
+    approvedHalalas: money('approved_halalas'),
+    authorizationNo: varchar('authorization_no', { length: 40 }),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    repairStartedAt: timestamp('repair_started_at', { withTimezone: true }),
+    partsInvoiceRef: varchar('parts_invoice_ref', { length: 120 }),
+    signoffAt: timestamp('signoff_at', { withTimezone: true }),
+    signoffBy: varchar('signoff_by', { length: 200 }),
+    /** The verified bound challenge the sign-off was confirmed against —
+     *  like the estimate signature, the fact lives on the record (DF-007). */
+    signoffChallengeId: varchar('signoff_challenge_id', { length: ULID_LENGTH }),
+    insurerInvoiceId: varchar('insurer_invoice_id', { length: ULID_LENGTH }),
+    customerInvoiceId: varchar('customer_invoice_id', { length: ULID_LENGTH }),
+    insurerPaidAt: timestamp('insurer_paid_at', { withTimezone: true }),
+    deductiblePaidAt: timestamp('deductible_paid_at', { withTimezone: true }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    claimId: varchar('claim_id', { length: ULID_LENGTH }),
+    policyId: varchar('policy_id', { length: ULID_LENGTH }),
+    incidentId: varchar('incident_id', { length: ULID_LENGTH }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('repair_cases_org_number_idx').on(t.orgId, t.caseNumber),
+    /** One *open* case per insurer claim reference: a second intake with the
+     *  same reference from the same insurer is a duplicate, but two insurers
+     *  may legitimately coin the same CLM number, and a closed file does not
+     *  block a genuinely new claim that reuses one. */
+    openClaimRefPerOrg: uniqueIndex('repair_cases_org_claim_ref_open_idx')
+      .on(t.orgId, t.insurerName, t.claimRef)
+      .where(sql`${t.closedAt} is null and ${t.deletedAt} is null`),
+    byOrg: index('repair_cases_org_idx').on(t.orgId, t.branchId, t.stage),
+  }),
+)
+
+export const repairCaseLines = pgTable(
+  'repair_case_lines',
+  {
+    ...tenant,
+    caseId: varchar('case_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    lineNo: integer('line_no').notNull(),
+    description: varchar('description', { length: 200 }).notNull(),
+    /** `part` · `labour` · `paint`. */
+    kind: varchar('kind', { length: 16 }).notNull(),
+    qty: quantity('qty').notNull(),
+    unitHalalas: money('unit_halalas').notNull().default(0),
+    /** Computed on write by the server's integer money rules; stored so the
+     *  submitted revision's figures are the figures the insurer decided on. */
+    amountHalalas: money('amount_halalas').notNull().default(0),
+  },
+  (t) => ({ byCase: index('repair_case_lines_case_idx').on(t.orgId, t.caseId) }),
+)
+
+export const repairCasePhotos = pgTable(
+  'repair_case_photos',
+  {
+    ...tenant,
+    caseId: varchar('case_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    /** `damage` (before work) · `after` (completion evidence). */
+    phase: varchar('phase', { length: 16 }).notNull(),
+    caption: varchar('caption', { length: 200 }),
+    /** Bytes live in the A1 media store; served only through
+     *  `GET /repair-case-photos/:id/file`. */
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byCase: index('repair_case_photos_case_idx').on(t.orgId, t.caseId, t.phase) }),
+)
+
+export const repairCaseDecisions = pgTable(
+  'repair_case_decisions',
+  {
+    ...tenant,
+    caseId: varchar('case_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    /** `approve` · `amend` · `reject` · `supplement`. */
+    decisionType: varchar('decision_type', { length: 16 }).notNull(),
+    amountHalalas: money('amount_halalas'),
+    authorizationNo: varchar('authorization_no', { length: 40 }),
+    note: text('note'),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    /** Which estimate revision the decision answered. */
+    rev: integer('rev').notNull().default(1),
+  },
+  (t) => ({ byCase: index('repair_case_decisions_case_idx').on(t.orgId, t.caseId, t.createdAt) }),
+)
+
+/* ── end repair authorization workspace ── */
+
 /* ── RBAC matrix (admin) ──
  *
  *  Editable PERMS cells: one row per (org, module, role). Authorization reads
@@ -6607,7 +6764,7 @@ export const workflowBuilder = pgTable('workflow_builder', {
   title: varchar('title', { length: 200 }).notNull(),
   nameAr: varchar('name_ar', { length: 200 }),
   description: text('description'),
-  /** Schemaless by design (0083), and still so after 0120 gave one shape a
+  /** Schemaless by design (0083), and still so after 0121 gave one shape a
    *  runner: the canvas may hold designs this server does not execute. The
    *  contract's `workflowSteps` describes the shape that runs, and
    *  `workflow/runner.ts` refuses the others by name rather than part-running
@@ -6616,15 +6773,15 @@ export const workflowBuilder = pgTable('workflow_builder', {
   status: varchar('status', { length: 32 }).notNull().default('draft'),
   /** What this definition runs against (`workflowSubjectKind`), or null for a
    *  stored drawing that never starts a run — which is every row written
-   *  before 0120. At most one `active` definition per kind per organization
-   *  (0120's partial unique index). */
+   *  before 0121. At most one `active` definition per kind per organization
+   *  (0121's partial unique index). */
   appliesTo: varchar('applies_to', { length: 32 }),
-  /** Incremented by the runner when a run starts (0120). Before that nothing
+  /** Incremented by the runner when a run starts (0121). Before that nothing
    *  could run, so a 0 meant "nothing can"; now it means "not yet run". */
   runCount: integer('run_count').notNull().default(0),
 }, (t) => ({ byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
 
-/** One subject walking one definition's steps in order (V5-09, `drizzle/0120`).
+/** One subject walking one definition's steps in order (V5-09, `drizzle/0121`).
  *
  *  `stepsSnapshot` is the chain as it stood when the run started. Editing or
  *  archiving the definition afterwards must not rewrite what a half-decided
@@ -6653,7 +6810,7 @@ export const workflowRuns = pgTable('workflow_runs', {
   amountHalalas: money('amount_halalas').notNull(),
   startedBy: varchar('started_by', { length: ULID_LENGTH }),
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
-  /** Set with, and only with, a settled `status` (0120's CHECK). */
+  /** Set with, and only with, a settled `status` (0121's CHECK). */
   settledAt: timestamp('settled_at', { withTimezone: true }),
 }, (t) => ({
   byOrg: index('workflow_runs_org_idx').on(t.orgId, t.branchId, t.status),
