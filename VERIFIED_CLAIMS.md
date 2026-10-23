@@ -7,6 +7,8 @@
 
 > Correction history: on 2026-10-04 the site still published "28 permission modules" in three places (`About.tsx`, `PlatformArchitecture.tsx`, `ProofBand.tsx`) while `project-control/PERMISSION_REGISTRY.json` listed 34. The figure drifted as modules were added and no register existed to catch it. This file exists so the next drift is caught by a check, not by a reader.
 
+A second drift was found on 2026-10-23, in the opposite direction: **this register's own §2 row was the stale one.** It still said 34 while `project-control/PERMISSION_REGISTRY.json` said 37, and the site had followed the register faithfully — so the site was right and the register was wrong, which no review of the site alone could reveal. A register that only states what is true does not catch a register that has itself gone stale, so the published figure is now **derived from the registry at build time** and checked by `app/scripts/check-verified-claims.mjs`, which fails on any drift instead of recording it.
+
 ---
 
 ## 1. Claims to remove immediately
@@ -118,3 +120,4 @@ Any screen, chart, map, invoice or counter on the public site that shows figures
 | Customer reference permissions | Owner | Open — no named references until signed |
 | ZATCA production onboarding status | Owner | Open — determines §5 wording |
 | MVP-18 public-claims sweep (FAQ, ZATCA wording, Privacy/Security internal-filename references, Arabic overrides, 28 → 34 drift in `ComparePlans`, `ReleaseTimeline`, `PlatformArchitecture`, `Security`, `/2030` landing, `site/`) | Engineering | Done 2026-10-19 |
+| 34 → 37 permission-module correction — this register's §2 row was itself stale, so the published site was faithful and the register was wrong | Engineering | Done 2026-10-23 — §2 corrected to 37; the published count is now derived from `project-control/PERMISSION_REGISTRY.json` and gated by `app/scripts/check-verified-claims.mjs` (zero-gate, wired into `npm run certify` and the CI `build` job) |
