@@ -405,7 +405,10 @@ describe("the customer's answer", () => {
 
   it('a staff-recorded line decline declines the finding and feeds declined jobs', async () => {
     const { estimateId, findingId, lineId } = await releasedOnFreshEstimate('GL06-ANS-1')
-    const res = await call('POST', `/estimates/${estimateId}/lines/${lineId}/decline`, await advisor(), {
+    /* Recording a line decline is gated on `estimates:a` (manager, owner),
+     * which advisor does not hold — `declined-jobs.test.ts` pins that refusal.
+     * So the staff decline is recorded by the manager persona. */
+    const res = await call('POST', `/estimates/${estimateId}/lines/${lineId}/decline`, await supervisor(), {
       reasonCategory: 'cost',
       safetySeverity: 'attention',
     })
@@ -414,7 +417,7 @@ describe("the customer's answer", () => {
     const row = await findingRow(findingId)
     expect(row.reviewStatus).toBe('customer_declined')
     expect(row.customerDecisionSource).toBe('staff')
-    expect(row.customerDecidedBy).toBe(ADVISOR)
+    expect(row.customerDecidedBy).toBe(SUPERVISOR)
     expect(row.customerDecidedAt).toBeInstanceOf(Date)
 
     const tracked = await inSeedOrg((tx) =>
