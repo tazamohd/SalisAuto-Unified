@@ -62,6 +62,10 @@ The open items are unchanged in substance but no longer include the retired serv
 - **T-BIZ-LEGAL-01** — legal, pricing, support, onboarding and marketing rows still need named owner/status/evidence.
 - **P1 breaking migrations** — T-RB09-02 (Tailwind 4), T-RB09-03 (React Router 7), T-RB09-04 (Capacitor CLI/uuid path).
 
+### 2026-10-23 Amendment (T-SYNC-03)
+
+The reconciliation was re-verified against the tree that actually ships now, after the document-expiry / fuel-logs / vehicle-costs lane landed (HEAD `c1f70b849`, tree clean, `origin/main` in sync). Fresh commands on the current tree: app typecheck exit 0, server typecheck exit 0, app tests **287 files / 5849 passed + 1 expected fail (5850), exit 0, 260.61s** under Vitest 5.0.4. The `app-test` record was updated from the pre-merge numbers (276 files / 5604+1 under Vitest 5.0.3, measured before that lane landed) to the current ones. The `server/d.key` standing risk is retired — it was present untracked on 2026-10-20 and is gone as of 2026-10-23. **No gate status changed**, and no release or pilot readiness is claimed.
+
 ## 0. 2026-10-08 Full Review Feedback And Plan Update
 
 Reviewer: Codex local review, `feat/rbac-matrix`, dirty working tree. This addendum is the current controller note for anyone using this plan after 2026-10-08. The original plan below remains useful for scope, sequencing, and whole-business coverage, but several day-zero blocker statements are stale against newer generated artifacts and must be read through this review.

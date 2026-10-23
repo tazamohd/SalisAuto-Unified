@@ -1,9 +1,9 @@
 # SALIS MVP — Execution Status
 
-Updated 2026-10-20 · branch `main` @ `283731357`
+Updated 2026-10-23 · branch `main` @ `c1f70b849`
 Machine-readable twin: `EXECUTION_STATUS.json`
 
-Reconciled 2026-10-20 against `RELEASE_GATES.json` (2026-10-13T17:42:46.156Z, **14 PASS / 0 FAIL / 0 UNCHECKABLE**, certifiable true) and `GOLDEN_PATHS.json` (2026-10-07T18:49:47.305Z, **23/23 passing**), plus fresh commands run in this worktree on 2026-10-20.
+Reconciled 2026-10-23 against `RELEASE_GATES.json` (2026-10-13T17:42:46.156Z, **14 PASS / 0 FAIL / 0 UNCHECKABLE**, certifiable true) and `GOLDEN_PATHS.json` (2026-10-07T18:49:47.305Z, **23/23 passing**), plus fresh commands run in this worktree on 2026-10-23.
 
 Sequencing rule now in force: **loop-driven P0 execution.** Every completed
 step must update this dashboard and queue the next runnable task before the
@@ -66,7 +66,7 @@ measurable and the certification floor is no longer blocked on a broken runner.
 | Gate | Result |
 | --- | --- |
 | typecheck (app, server) | app **PASS** / server PASS — fresh 2026-10-20 commands: `tsc --noEmit` → exit 0; the second-writer cross-stream files have landed, so tracked and working trees typecheck identically |
-| app test | PASS — 276 files, 5604 passed + 1 expected fail (5605), exit 0, 167.92s (fresh 2026-10-20, Vitest 5.0.3) |
+| app test | PASS — 287 files, 5849 passed + 1 expected fail (5850), exit 0, 260.61s (fresh 2026-10-23, Vitest 5.0.4) |
 | server test | **PASS** — 3100/3100, 0 failed, 0 skipped, exit 0, 200 files, 1116.1s (2026-10-13 release-gates run, non-superuser role `salis_app`) |
 | check-migrations | PASS — 107 tracked migrations, 107 journal entries, tip snapshot `0106_snapshot.json` (fresh 2026-10-20 on the committed tree) |
 | registry generator | PASS, idempotent |
@@ -121,6 +121,7 @@ pending the scope splits named by `GAP-005`/`GAP-006`/`GAP-007`.
 | `FIX-008` / `T-RB09-01` | Audit JSON captured (app 0c/5h/7m, server 0c/1h/6m, contract clean; highs dev-only); `npm install` synced stale `app/node_modules` to vitest 5.0.3 (old tinypool/mocker chain was still installed after the lockfile-only fix); gates regenerated and RB-09 PASS; decision recorded: breaking-migration tasks T-RB09-02/03/04 queued, `@capacitor/cli` 8.4.3 downgrade rejected, draft unaccepted contingency exception in `P0_BLOCKERS.md` | `npm audit --json` ×3 workspaces; `npm audit --omit=dev` (0 high); `node project-control/release-gates.mjs` (RB-09 PASS, generatedAt 2026-10-07T13:22:44.554Z); focused vitest slice 9/9 under Vitest 5.0.3; tracked-tree typecheck 0 errors excluding untracked cross-stream paths |
 | `FIX-009` / `RB-10` | `T-SEC-01`: both secret-scan findings classified as docs false positives (verified against line content); reviewed allowlist added to the release-gates scanner (exact rule+line+path, fails safe on drift); PAT-rotation recorded (BLK-003 closed, R-03 mitigated) | `node project-control/release-gates.mjs` → RB-10 **PASS**, 0 findings; totals 6 PASS / 1 FAIL / 7 UNCHECKABLE |
 | `T-SYNC-01` | A00 Evidence/control: reconciled `EXECUTION_STATUS.*`, `P0_BLOCKERS.*` and `MVP_GAPS.json` against `RELEASE_GATES.json` (14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true) and `GOLDEN_PATHS.json` (23/23); all four P0 blockers RESOLVED; GAP-008 closed; server-suite disposition preserved at 4940/4943 | `RELEASE_GATES.json` generatedAt 2026-10-08T01:39:08.704Z; `GOLDEN_PATHS.json` generatedAt 2026-10-07T18:49:47.305Z |
+| `T-SYNC-03` | A00 Evidence/control: re-verified the reconciliation against the tree that actually ships now, after the document-expiry / fuel-logs / vehicle-costs lane landed (HEAD `c1f70b849`, tree clean, `origin/main` in sync). App-test record updated from the pre-merge numbers (276 files / 5604+1 under Vitest 5.0.3) to the current ones (287 files / 5849+1 under 5.0.4); server/d.key standing risk retired — present untracked on 2026-10-20, gone as of 2026-10-23. No gate status changed; no release or pilot readiness claimed | `tsc --noEmit` (app) → exit 0; `npm run typecheck` (server/) → exit 0; `npm test` → 287 files, 5849 passed + 1 expected fail (5850), exit 0, 260.61s |
 | `T-SYNC-02` | A00 Evidence/control: re-reconciled `EXECUTION_STATUS.*` against `RELEASE_GATES.json` 2026-10-13T17:42:46.156Z (14 PASS / 0 FAIL / 0 UNCHECKABLE) and fresh 2026-10-20 commands. `typecheck-app` FAIL → PASS; `server-test` FAIL_ENVIRONMENT → PASS (the 2026-10-13 run is 3100/3100, 0 failed, exit 0 — the three 2026-10-07 environmental failures are gone); resolved `RB-09-TYPECHECK-CROSS-STREAM` blocker removed; app-test and check-migrations details refreshed | `tsc --noEmit` → exit 0; `npm test` → 276 files, 5604 passed + 1 expected fail, exit 0, 167.92s; `npm run check-migrations` (server/) → exit 0 on the committed tree, 107 migrations / 107 journal entries, tip `0106_snapshot.json` |
 
 Net: the full server suite now runs to completion at **3100/3100, 0 failed,
@@ -141,9 +142,9 @@ are certifiable at 14/14.
 ## Standing risks
 
 - **`BLK-M03`** — a second writer stashed this worktree mid-session. Until that process is confirmed stopped, work here can be swept again. `stash@{0}` must be kept until the AH1 stream is committed.
-- **Second-writer `app/src` cross-stream files have landed** — the `typecheck-app` gate is clean (fresh 2026-10-20: `tsc --noEmit` exit 0). The 2026-10-07 blocker is retired.
-- **The working tree is dirty from a concurrent lane** (document-expiry, fuel-logs, vehicle-costs, gov-access docs, plus an untracked `server/d.key`). None of it is part of this reconciliation and none of it is committed by it. One writer per worktree still applies.
-- **`server/d.key`** — **present as an untracked file again on 2026-10-20** (the 2026-10-07 check had it absent). It is not committed, but a key-shaped secret in a shared worktree is a standing risk until that lane clears it.
+- **Second-writer `app/src` cross-stream files have landed** — the `typecheck-app` gate is clean (fresh 2026-10-23: `tsc --noEmit` exit 0, re-verified after the document-expiry / fuel-logs / vehicle-costs lane landed). The 2026-10-07 blocker is retired.
+- **The working tree is clean** as of 2026-10-23 at `c1f70b849`; the concurrent lane's work is committed and pushed, and none of it is part of this reconciliation.
+- **`server/d.key`** — was present as an untracked file again on 2026-10-20; **no longer present as of 2026-10-23** and the tree is clean. Risk retired.
 - **Windows-developed, Linux-gated.** Three of the four defects fixed here were invisible on Linux and would never have surfaced in CI. Expect more of this class until CI gains a Windows job or the dev loop moves into the container.
 - **Backup-restore drill is 8 days old** (ran 2026-10-05 against `salis@localhost:5445/salis_drill_scale`). A drill of a local drill database proves the procedure, not production restorability.
 - **No release or pilot readiness is claimed here.** `build`, `smoke`, `e2e-live`, `rbac-lab`, `schema-parity` and `audit-arabic` remain NOT RUN, the provider register is unwritten, and GAP-003…GAP-007 remain open.
