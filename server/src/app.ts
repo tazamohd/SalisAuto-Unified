@@ -161,6 +161,7 @@ import { registerMarketingAutomationRoutes } from './routes/marketing-automation
 import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
 /* ── MM-10: recurring appointments ── */
 import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
+import { registerMaintenanceScheduleRoutes } from './routes/maintenance-schedules'
 import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { createLocalDocumentStore } from './storage/documents'
@@ -870,6 +871,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVinRoutes(api, { db: deps.db })
       registerTowingRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
+      /* ── MM-03: maintenance schedules and service-due reminders ── */
+      registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })

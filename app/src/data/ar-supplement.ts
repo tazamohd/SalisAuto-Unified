@@ -6,6 +6,21 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Customer approved an estimate": "وافق العميل على عرض سعر",
   "Invoice paid in full": "سُددت الفاتورة بالكامل",
   "Part at or below its reorder point": "قطعة عند حد إعادة الطلب أو دونه",
+  "Vehicle service is due": "حان موعد صيانة المركبة",
+  "Vehicle service is overdue": "تأخر موعد صيانة المركبة",
+
+  // ── MM-03 maintenance schedule on the vehicle screen (2026-10) ──
+  "Next service due": "موعد الصيانة القادم",
+  "On schedule": "ضمن الجدول",
+  "Overdue": "متأخرة",
+  "Due": "مستحقة",
+  "Due at": "مستحقة عند",
+  "Due on": "مستحقة في",
+  "remaining": "متبقية",
+  "Reminders held until": "التذكيرات موقوفة حتى",
+  "Snooze 7 days": "تأجيل 7 أيام",
+  "Resume reminders": "استئناف التذكيرات",
+  "No service schedule is set for this vehicle.": "لم يُضبط جدول صيانة لهذه المركبة.",
 
   // ── CC-09 workshop check-in policy (2026-10) ──
   "A check-in photo is required by this workshop before continuing.":

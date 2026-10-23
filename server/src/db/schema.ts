@@ -438,6 +438,10 @@ export const vehicles = pgTable(
     lastServiceAt: timestamp('last_service_at', { withTimezone: true }),
     lastServiceLabel: varchar('last_service_label', { length: 64 }),
     status: varchar('status', { length: 16 }).notNull().default('active'),
+    /** `MAINTENANCE_VEHICLE_TYPES` in the contract (0106's CHECK). Null is
+     *  "not classified": the vehicle then gets only the templates written for
+     *  every vehicle. */
+    vehicleType: varchar('vehicle_type', { length: 16 }),
   },
   (t) => ({
     byOrg: index('vehicles_org_idx').on(t.orgId, t.branchId),
@@ -573,6 +577,50 @@ export const vehicleDriverDocuments = pgTable(
       t.subjectId,
       t.documentType,
     ),
+  }),
+)
+
+/** A kind of service that comes round on a km and/or day interval (MM-03,
+ *  0106). `vehicleType` null means the template applies to every vehicle. */
+export const maintenanceTemplates = pgTable(
+  'maintenance_templates',
+  {
+    ...tenant,
+    name: varchar('name', { length: 120 }).notNull(),
+    vehicleType: varchar('vehicle_type', { length: 16 }),
+    intervalKm: integer('interval_km'),
+    intervalDays: integer('interval_days'),
+    active: boolean('active').notNull().default(true),
+  },
+  (t) => ({
+    byOrg: index('maintenance_templates_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** A template attached to one vehicle, with the last service it has seen
+ *  (MM-03, 0106). `remindedStatus` is the rung last reminded for the current
+ *  cycle (`due` · `overdue`); recording a service clears it. */
+export const vehicleMaintenanceSchedules = pgTable(
+  'vehicle_maintenance_schedules',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    templateId: varchar('template_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => maintenanceTemplates.id, { onDelete: 'restrict' }),
+    lastServiceKm: integer('last_service_km'),
+    lastServiceAt: date('last_service_at'),
+    snoozedUntil: date('snoozed_until'),
+    remindedStatus: varchar('reminded_status', { length: 16 }),
+    remindedAt: timestamp('reminded_at', { withTimezone: true }),
+  },
+  (t) => ({
+    livePerTemplate: uniqueIndex('vehicle_maintenance_schedules_live_idx')
+      .on(t.orgId, t.vehicleId, t.templateId)
+      .where(sql`${t.deletedAt} is null`),
+    byVehicle: index('vehicle_maintenance_schedules_vehicle_idx').on(t.orgId, t.vehicleId),
   }),
 )
 

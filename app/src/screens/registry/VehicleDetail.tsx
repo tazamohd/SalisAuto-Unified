@@ -17,6 +17,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
+import { VehicleMaintenance } from './VehicleMaintenance'
+import { maintenanceApi } from '@/data/repository'
 import { derived, rowId } from './writes'
 
 /** Vehicle 360 — `VehicleDetail.dc.html` and `.Mobile.dc.html`.
@@ -264,8 +266,20 @@ export function VehicleDetail() {
             <Attachments files={attachments} title={t('Documents')} />
           ) : undefined
         }
-        sections={
-          mediaItems.length > 0 && !isMobile
+        sections={[
+          /* Live builds only: the due dates are the server's calculation. */
+          ...(maintenanceApi !== null && id
+            ? [
+                {
+                  id: 'maintenance',
+                  title: 'Next service due',
+                  icon: 'Wrench',
+                  span: 'full' as const,
+                  children: <VehicleMaintenance vehicleId={id} canEdit={can('vehicles', 'e')} />,
+                },
+              ]
+            : []),
+          ...(mediaItems.length > 0 && !isMobile
             ? [
                 {
                   id: 'photos',
@@ -276,8 +290,8 @@ export function VehicleDetail() {
                   children: <MediaGallery items={mediaItems} columns={4} />,
                 },
               ]
-            : undefined
-        }
+            : []),
+        ]}
         related={[
           {
             id: 'jobs',

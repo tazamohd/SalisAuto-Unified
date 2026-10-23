@@ -39,6 +39,8 @@ export const EVENT_TITLES = {
   estimateSigned: 'Customer approved an estimate',
   invoicePaid: 'Invoice paid in full',
   stockLow: 'Part at or below its reorder point',
+  serviceDue: 'Vehicle service is due',
+  serviceOverdue: 'Vehicle service is overdue',
 } as const
 
 export interface EventTarget {
@@ -108,6 +110,16 @@ export const events = {
     message: sku,
     link: '/inventory',
     recipientRoles: ['parts', 'procurement', 'manager'],
+  }),
+  /** A vehicle's scheduled service has reached its due point (MM-03). Filed
+   *  once per rung — `due`, then `overdue` — by the maintenance sweep. */
+  serviceDue: (plate: string, serviceName: string, status: 'due' | 'overdue'): NotificationEvent => ({
+    category: 'appointment',
+    severity: status === 'overdue' ? 'critical' : 'warning',
+    title: status === 'overdue' ? EVENT_TITLES.serviceOverdue : EVENT_TITLES.serviceDue,
+    message: `${plate} · ${serviceName}`,
+    link: '/vehicles',
+    recipientRoles: ['advisor', 'frontdesk', 'manager'],
   }),
 }
 

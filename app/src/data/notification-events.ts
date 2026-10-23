@@ -12,4 +12,6 @@ export const NOTIFICATION_EVENT_TITLES = [
   'Customer approved an estimate',
   'Invoice paid in full',
   'Part at or below its reorder point',
+  'Vehicle service is due',
+  'Vehicle service is overdue',
 ] as const
