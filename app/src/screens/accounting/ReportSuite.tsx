@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { FeatureHeader, Section } from '@/components/shell/FeatureScreen'
 import { EmptyState } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'

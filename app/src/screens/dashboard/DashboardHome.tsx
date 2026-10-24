@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { dateLocale } from '@/lib/format'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { FeatureHeader, StatRow } from '@/components/shell/FeatureScreen'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'

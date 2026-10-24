@@ -1,6 +1,6 @@
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import { render, type RenderResult } from '@testing-library/react'
 import { PreferencesProvider } from '@/providers/PreferencesProvider'
 import { SessionProvider } from '@/providers/SessionProvider'

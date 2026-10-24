@@ -35,7 +35,7 @@ All four P0 blockers RESOLVED (2026-10-08). Release gates certifiable: 14/14.
    ├── RB-09  Dependency security — PASS (0 critical, no high reaching production)
    ├── RB-11  Data-loss/cascade — PASS (0 CASCADE, 0 destructive, RLS enforced)
    ├── RB-03  Golden paths — PASS (23/23), RB-13 mobile — PASS (6/6 phone paths)
-   └── Remaining: P1 breaking-migrations T-RB09-02/03/04, plus MVP freeze (GAP-005/006/007)
+   └── Remaining: P1 breaking-migrations T-RB09-02/03/04 (MVP freeze written: MVP_FREEZE.md)
 ```
 
 Phase 2 (domain convergence) and Phase 3 (platform primitives) are both large.
@@ -47,10 +47,10 @@ measurable and the certification floor is no longer blocked on a broken runner.
 | Phase | State | Note |
 | --- | --- | --- |
 | 0 — Establish current truth | **DONE** | Gates run and recorded; release gates certifiable (14/14). Step 1 (fetch main) impossible — `EXT-001`. Screen-level classification done via tablet sweep (435/435). |
-| 1 — Freeze MVP | IN PROGRESS | `MVP_CAPABILITY_MATRIX` done at 18-capability granularity; freeze document not yet written, and three scope splits must land first (`GAP-005`, `GAP-006`, `GAP-007`). |
+| 1 — Freeze MVP | **DONE** | Scope splits landed (`GAP-005`, `GAP-006`, `GAP-007` closed) and `MVP_FREEZE.md` written 2026-10-23: frozen capability set, evidence and OUT list for GP-MVP-01/02/03. A scope freeze only; owner approval of SA-MVP-SCOPE-001 is still PENDING and no release or pilot readiness is claimed. |
 | 2 — Domain ownership convergence | PENDING | Not started. Deliberately deferred behind `BLK-M01`. |
 | 3 — Minimum platform primitives | PENDING | Not started. `OrganizationVerification` depends on `EXT-006`; the provider interface itself does not. |
-| 4 — Core product certification | IN PROGRESS | Golden-path runner produces a report (23/23 passing); `RB-03`/`RB-13` PASS. Freeze of GP-MVP-01/02/03 still pending behind `GAP-005`/`GAP-006`/`GAP-007`. |
+| 4 — Core product certification | IN PROGRESS | Golden-path runner produces a report (23/23 passing); `RB-03`/`RB-13` PASS. Freeze of GP-MVP-01/02/03 written (`MVP_FREEZE.md`); real-data and two-tenant journey runs still pending. |
 | 5 — External integrations | BLOCKED | `EXT-003`…`EXT-006`. No provider implementation was audited this session; the integration register is unwritten rather than empty. |
 | 6 — Security | PARTIAL | Two security-class findings closed (`GAP-001`, `GAP-002`); `GAP-003`, `GAP-004` open. The brief's red-team suites not run. |
 | 7 — Production operations | PENDING | Not started. |
@@ -98,14 +98,15 @@ without reading the implementations would be manufactured evidence.
 
 | ID | Journey | State |
 | --- | --- | --- |
-| GP-MVP-01 | Individual → Garage | MEASURED (23/23 passing) · freeze pending `GAP-005`/`006`/`007` |
-| GP-MVP-02 | Full garage cycle | MEASURED (23/23 passing) · freeze pending `GAP-005`/`006`/`007` |
-| GP-MVP-03 | Garage → Supplier | MEASURED (23/23 passing) · freeze pending `GAP-005`/`006`/`007` |
+| GP-MVP-01 | Individual → Garage | MEASURED (23/23 passing) · scope FROZEN in `MVP_FREEZE.md` |
+| GP-MVP-02 | Full garage cycle | MEASURED (23/23 passing) · scope FROZEN in `MVP_FREEZE.md` |
+| GP-MVP-03 | Garage → Supplier | MEASURED (23/23 passing) · scope FROZEN in `MVP_FREEZE.md` |
 
 All 23 golden paths are now measured and passing (GOLDEN_PATHS.json
 2026-10-07T18:49:47.305Z, projects `desktop` + `mobile`). The three MVP-freeze
-journeys above are distinct from the 23 measured paths; their freeze is still
-pending the scope splits named by `GAP-005`/`GAP-006`/`GAP-007`.
+journeys above are distinct from the 23 measured paths; `GOLDEN_PATHS.json` does
+not tag them, so the spec-to-journey mapping is the one written in `MVP_FREEZE.md`
+section 4. Their scope is frozen; certification with real data is not claimed.
 
 ## Closed this session
 
@@ -121,6 +122,7 @@ pending the scope splits named by `GAP-005`/`GAP-006`/`GAP-007`.
 | `FIX-008` / `T-RB09-01` | Audit JSON captured (app 0c/5h/7m, server 0c/1h/6m, contract clean; highs dev-only); `npm install` synced stale `app/node_modules` to vitest 5.0.3 (old tinypool/mocker chain was still installed after the lockfile-only fix); gates regenerated and RB-09 PASS; decision recorded: breaking-migration tasks T-RB09-02/03/04 queued, `@capacitor/cli` 8.4.3 downgrade rejected, draft unaccepted contingency exception in `P0_BLOCKERS.md` | `npm audit --json` ×3 workspaces; `npm audit --omit=dev` (0 high); `node project-control/release-gates.mjs` (RB-09 PASS, generatedAt 2026-10-07T13:22:44.554Z); focused vitest slice 9/9 under Vitest 5.0.3; tracked-tree typecheck 0 errors excluding untracked cross-stream paths |
 | `FIX-009` / `RB-10` | `T-SEC-01`: both secret-scan findings classified as docs false positives (verified against line content); reviewed allowlist added to the release-gates scanner (exact rule+line+path, fails safe on drift); PAT-rotation recorded (BLK-003 closed, R-03 mitigated) | `node project-control/release-gates.mjs` → RB-10 **PASS**, 0 findings; totals 6 PASS / 1 FAIL / 7 UNCHECKABLE |
 | `T-SYNC-01` | A00 Evidence/control: reconciled `EXECUTION_STATUS.*`, `P0_BLOCKERS.*` and `MVP_GAPS.json` against `RELEASE_GATES.json` (14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true) and `GOLDEN_PATHS.json` (23/23); all four P0 blockers RESOLVED; GAP-008 closed; server-suite disposition preserved at 4940/4943 | `RELEASE_GATES.json` generatedAt 2026-10-08T01:39:08.704Z; `GOLDEN_PATHS.json` generatedAt 2026-10-07T18:49:47.305Z |
+| `T-FREEZE-01` | A00 Evidence/control: TARGET Phase 1 freeze. CHANGE `GAP-005/006/007` closed through explicit capability scope slices in `build-capability-matrix.mjs` (matrix recounted at 441 screens: CAP-CUSTOMERAPP 11 screens / 16 endpoints, CAP-WEBSITE 40 / 2, CAP-PLATFORM core 48 + 28 reference + 6 external, CAP-HR 12 mechanics / 3 payroll / 5 admin / 2 external); `MVP_FREEZE.md` written. RESULT done. NEXT owner approval of the scope; real-data journey runs. | `node project-control/mvp/scripts/build-capability-matrix.mjs` run twice, identical output; `npm run registry` (app/) 13 unchanged; `node tools/docs/generate.mjs` settled, 441/441 screens and 1226/1226 endpoints mapped; `npm run gates` (app/) exit 0 |
 | `T-SYNC-03` | A00 Evidence/control: re-verified the reconciliation against the tree that actually ships now, after the document-expiry / fuel-logs / vehicle-costs lane landed (HEAD `c1f70b849`, tree clean, `origin/main` in sync). App-test record updated from the pre-merge numbers (276 files / 5604+1 under Vitest 5.0.3) to the current ones (287 files / 5849+1 under 5.0.4); server/d.key standing risk retired — present untracked on 2026-10-20, gone as of 2026-10-23. No gate status changed; no release or pilot readiness claimed | `tsc --noEmit` (app) → exit 0; `npm run typecheck` (server/) → exit 0; `npm test` → 287 files, 5849 passed + 1 expected fail (5850), exit 0, 260.61s |
 | `T-SYNC-02` | A00 Evidence/control: re-reconciled `EXECUTION_STATUS.*` against `RELEASE_GATES.json` 2026-10-13T17:42:46.156Z (14 PASS / 0 FAIL / 0 UNCHECKABLE) and fresh 2026-10-20 commands. `typecheck-app` FAIL → PASS; `server-test` FAIL_ENVIRONMENT → PASS (the 2026-10-13 run is 3100/3100, 0 failed, exit 0 — the three 2026-10-07 environmental failures are gone); resolved `RB-09-TYPECHECK-CROSS-STREAM` blocker removed; app-test and check-migrations details refreshed | `tsc --noEmit` → exit 0; `npm test` → 276 files, 5604 passed + 1 expected fail, exit 0, 167.92s; `npm run check-migrations` (server/) → exit 0 on the committed tree, 107 migrations / 107 journal entries, tip `0106_snapshot.json` |
 
@@ -147,4 +149,4 @@ are certifiable at 14/14.
 - **`server/d.key`** — was present as an untracked file again on 2026-10-20; **no longer present as of 2026-10-23** and the tree is clean. Risk retired.
 - **Windows-developed, Linux-gated.** Three of the four defects fixed here were invisible on Linux and would never have surfaced in CI. Expect more of this class until CI gains a Windows job or the dev loop moves into the container.
 - **Backup-restore drill is 8 days old** (ran 2026-10-05 against `salis@localhost:5445/salis_drill_scale`). A drill of a local drill database proves the procedure, not production restorability.
-- **No release or pilot readiness is claimed here.** `build`, `smoke`, `e2e-live`, `rbac-lab`, `schema-parity` and `audit-arabic` remain NOT RUN, the provider register is unwritten, and GAP-003…GAP-007 remain open.
+- **No release or pilot readiness is claimed here.** `build`, `smoke`, `e2e-live`, `rbac-lab`, `schema-parity` and `audit-arabic` remain NOT RUN, the provider register is unwritten, and GAP-003 and GAP-004 remain open.

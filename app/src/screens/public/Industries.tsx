@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useT, usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from '@/components/ui/Icon'
 import { usePageMeta } from './usePageMeta'
