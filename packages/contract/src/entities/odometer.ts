@@ -17,8 +17,9 @@ export const odometerSource = z.enum(['checkin', 'walkaround', 'delivery'])
 export type OdometerSource = z.infer<typeof odometerSource>
 
 /** The supervisor override a rollback reading must carry. The reason is what
- *  the supervisor records; `supervisorId` is optional and defaults to the
- *  acting principal when it is omitted. */
+ *  the supervisor records; `supervisorId` is optional and, when given, must be
+ *  the signed-in supervisor (the server stamps the principal, never a named
+ *  user). */
 export const odometerOverride = z.object({
   reason: z.string().trim().min(1).max(500),
   supervisorId: ulid.optional(),

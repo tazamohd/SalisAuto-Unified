@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthLayout } from '@/components/shell/AuthLayout'
 import { AuthCard, Field } from '@/components/shell/AuthCard'
 import { Input } from '@/components/ui/Input'

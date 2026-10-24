@@ -1,4 +1,42 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── GL-06 · Workshop > Vehicle Inspections > findings review ──
+  // Photo finding → supervisor → service advisor → customer. Stage labels,
+  // the three action forms, and their toasts (several reach `t()` through a
+  // variable, so check-i18n cannot see them; they are listed all the same).
+  "Awaiting advisor": "بانتظار مستشار الخدمة",
+  "Not told to customer": "لم يُبلَّغ العميل",
+  "With customer": "لدى العميل",
+  "Customer approved": "وافق العميل",
+  "Customer declined": "رفض العميل",
+  "Check requested": "طُلبت المراجعة",
+  "Supervisor decided": "قرّر المشرف",
+  "Released by advisor": "أصدره مستشار الخدمة",
+  "Customer answered": "ردّ العميل",
+  "Nothing for you to do at this stage.": "لا يوجد إجراء مطلوب منك في هذه المرحلة.",
+  "Attach at least one photo, then ask a supervisor whether the customer should hear about this.":
+    "أرفق صورة واحدة على الأقل، ثم اسأل المشرف هل ينبغي إبلاغ العميل بهذه الملاحظة.",
+  "Note to supervisor": "ملاحظة للمشرف",
+  "Ask supervisor": "اسأل المشرف",
+  "Could not request a check": "تعذّر طلب المراجعة",
+  "Decide whether the customer should be told. Saying no needs a note explaining why.":
+    "قرّر هل يُبلَّغ العميل. الرفض يتطلب ملاحظة توضّح السبب.",
+  "Supervisor note": "ملاحظة المشرف",
+  "Not worth telling": "لا يستحق الإبلاغ",
+  "Worth telling": "يستحق الإبلاغ",
+  "Kept from the customer": "لن يُبلَّغ العميل",
+  "Sent to the advisor": "أُرسلت إلى مستشار الخدمة",
+  "Rewrite the wording for the customer and set the price. It goes on the estimate as one line, and the customer answers it there.":
+    "أعد صياغة النص للعميل وحدّد السعر. يُضاف إلى عرض السعر كبند واحد، ويردّ عليه العميل هناك.",
+  "No open estimate on this job": "لا يوجد عرض سعر مفتوح لهذا الأمر",
+  "Customer wording": "النص الموجّه للعميل",
+  "Estimate line": "بند عرض السعر",
+  "Estimate line (Arabic)": "بند عرض السعر (بالعربية)",
+  "Price (SAR)": "السعر (ريال)",
+  "Release to customer": "إصدار للعميل",
+  "Released to the customer": "أُصدرت للعميل",
+  "Could not release the finding": "تعذّر إصدار الملاحظة",
+  // ── MM-09 · Gate pass ──
+  "Gate pass QR code": "رمز QR لتصريح الخروج",
   // ── OC-05 · ForcePasswordChange — after an administrator reset ──
   // The temporary password is "كلمة المرور المؤقتة" rather than "الحالية": the
   // person did not choose it and would not recognise it as theirs.
@@ -6193,7 +6231,34 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Parts quoted or billed on the jobs assigned to you appear here.": "تظهر هنا القطع المسعّرة أو المفوترة في الأعمال المسندة إليك.",
   "Parts the workshop sources from the network for your jobs appear here.": "تظهر هنا القطع التي تطلبها الورشة من الشبكة لأعمالك.",
   "Quoted on estimate": "مسعّرة في عرض السعر",
-  "Requesting a part from here is not offered: no approval flow for a technician’s parts request is recorded yet.": "طلب قطعة من هنا غير متاح: لا يوجد مسار اعتماد مسجّل لطلب القطع من الفني بعد.",
+  // GL-05: technician part requests — the request form on Technician-Portal-Parts
+  // and the approve / issue panel on Inventory-Management.
+  "Approved — awaiting issue": "معتمد — بانتظار الصرف",
+  "Request more parts": "طلب قطع إضافية",
+  "No open jobs to request parts for": "لا توجد أعمال مفتوحة لطلب قطع لها",
+  "Parts can be requested on your jobs that are pending or in progress.": "يمكن طلب القطع على أعمالك المعلّقة أو قيد التنفيذ.",
+  "Your part requests": "طلبات القطع الخاصة بك",
+  "No part requests yet": "لا توجد طلبات قطع بعد",
+  "Parts you request appear here with their approval and issue status.": "تظهر هنا القطع التي تطلبها مع حالة اعتمادها وصرفها.",
+  "Part needed": "القطعة المطلوبة",
+  "SKU (if known)": "رمز الصنف (إن كان معروفًا)",
+  "The request could not be sent.": "تعذّر إرسال الطلب.",
+  "Request sent for approval.": "أُرسل الطلب للاعتماد.",
+  "Technician part requests": "طلبات القطع من الفنيين",
+  "Approve requests for more parts on a job, then issue them from stock.": "اعتمد طلبات القطع الإضافية على أمر العمل، ثم اصرفها من المخزون.",
+  "Part requests need a live server": "طلبات القطع تحتاج إلى خادم مباشر",
+  "Who approves part requests": "من يعتمد طلبات القطع",
+  "The request could not be approved.": "تعذّر اعتماد الطلب.",
+  "No open part requests": "لا توجد طلبات قطع مفتوحة",
+  "Requests technicians raise on their jobs appear here.": "تظهر هنا الطلبات التي يرفعها الفنيون على أعمالهم.",
+  "You raised this request, so someone else must decide it.": "أنت من رفع هذا الطلب، لذا يجب أن يبتّ فيه شخص آخر.",
+  "Issue from stock": "صرف من المخزون",
+  "The request could not be declined.": "تعذّر رفض الطلب.",
+  "Part SKU": "رمز صنف القطعة",
+  "Issuing books a stock-out movement and reduces on-hand stock.": "الصرف يسجّل حركة إخراج من المخزون ويُنقص الكمية المتوفرة.",
+  "The part could not be issued.": "تعذّر صرف القطعة.",
+  "Decline part request": "رفض طلب القطعة",
+  "Issue part from stock": "صرف القطعة من المخزون",
   "No diagnostic tools recorded": "لا توجد أدوات تشخيص مسجّلة",
   "OEM tools and the jobs they cover": "أدوات الشركات المصنّعة والأعمال التي تغطيها",
   "OEM tools the workshop records appear here.": "تظهر هنا أدوات الشركات المصنّعة التي تسجّلها الورشة.",
@@ -8700,6 +8765,18 @@ export const AR_OVERRIDES: Record<string, string> = {
   // supplement's entry). The translations there are the ones these screens use.
 // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
   "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
+  // ── CC-04 odometer history and rollback check (2026-10) ───────────────────
+  "A supervisor must record why this reading is lower, then save again.":
+    "يجب أن يسجّل المشرف سبب انخفاض هذه القراءة، ثم يحفظ مرة أخرى.",
+  "Registered vehicle": "المركبة المسجّلة",
+  "Not in the vehicle register": "غير مدرجة في سجل المركبات",
+  "Pick the vehicle on file so its odometer history is kept.":
+    "اختر المركبة المسجّلة ليُحفظ سجل قراءات عدّادها.",
+  "Odometer rollback tolerance": "هامش السماح بانخفاض قراءة العداد",
+  "Allowed drop below the highest earlier reading (km)":
+    "الانخفاض المسموح به عن أعلى قراءة سابقة (كم)",
+  "A lower reading beyond this needs a supervisor override with a reason. Blank means any drop needs one.":
+    "القراءة الأقل من ذلك تتطلب تجاوزًا من المشرف مع ذكر السبب. وإذا تُرك الحقل فارغًا فكل انخفاض يتطلب تجاوزًا.",
   // ── OC-06 · Administrator sign-in networks (the IP allowlist) ─────────────
   // The editor lives on Roles & Permissions; Security Settings reports the
   // state read-only. "الشبكات" is used for the ranges throughout rather than
@@ -8756,6 +8833,57 @@ export const AR_OVERRIDES: Record<string, string> = {
   // stays red for everyone until someone does, and the translation is not in
   // doubt — see the PR, which flags it as not belonging to this change.
   // (The key itself is translated above, with the Workflow Builder block.)
+  // ── GL-07: customer part warranties, part photos and supplier/OEM claims ──
+  "Replaced parts and warranty": "القطع المستبدلة والضمان",
+  "Record a part": "تسجيل قطعة",
+  "This garage requires a photo of the new part and of the old part before a part line is closed.":
+    "تشترط هذه الورشة صورة للقطعة الجديدة وصورة للقطعة القديمة قبل إغلاق بند القطعة.",
+  "Invoice part line": "بند القطعة في الفاتورة",
+  "Not billed yet": "لم تُفوتر بعد",
+  "Part number as invoiced": "رقم القطعة كما في الفاتورة",
+  "Manufacture date": "تاريخ التصنيع",
+  "Warranty start": "بداية الضمان",
+  "Warranty end": "نهاية الضمان",
+  "Labour warranty end (optional)": "نهاية ضمان العمل (اختياري)",
+  "Labour warranty end": "نهاية ضمان العمل",
+  "No replaced parts recorded": "لا توجد قطع مستبدلة مسجلة",
+  "Each part fitted on this job card is recorded here with its warranty.":
+    "تُسجَّل هنا كل قطعة رُكّبت في أمر العمل هذا مع ضمانها.",
+  "Not fitted yet": "لم تُركَّب بعد",
+  "New part, before fitting": "القطعة الجديدة قبل التركيب",
+  "Old part removed": "القطعة القديمة المنزوعة",
+  "Add both photos to close this part line.": "أضف الصورتين لإغلاق بند القطعة هذا.",
+  "Close part line": "إغلاق بند القطعة",
+  "Part recorded": "تم تسجيل القطعة",
+  "Part line closed": "تم إغلاق بند القطعة",
+  "Warranty claims": "مطالبات الضمان",
+  "Raise a claim": "رفع مطالبة",
+  "No claims raised": "لا توجد مطالبات",
+  "Claim against": "المطالبة ضد",
+  "What failed": "ما الذي تعطّل",
+  "Settled by": "طريقة التسوية",
+  "Replacement part": "قطعة بديلة",
+  "Submit claim": "إرسال المطالبة",
+  "Mark accepted": "تسجيل القبول",
+  "Mark rejected": "تسجيل الرفض",
+  "Mark settled": "تسجيل التسوية",
+  "Cancel claim": "إلغاء المطالبة",
+  "Claim raised": "تم رفع المطالبة",
+  "Claim updated": "تم تحديث المطالبة",
+  "Under warranty": "ضمن الضمان",
+  "Warranty ending soon": "الضمان ينتهي قريبًا",
+  "Warranty expired": "انتهى الضمان",
+  "Warranty not started": "لم يبدأ الضمان",
+  "Warranty until": "الضمان حتى",
+  "Labour warranty until": "ضمان العمل حتى",
+  "Part Warranties": "ضمانات القطع",
+  "Part warranties": "ضمانات القطع",
+  "Loading part warranties...": "جارٍ تحميل ضمانات القطع...",
+  "No part warranties yet": "لا توجد ضمانات قطع بعد",
+  "A part fitted on a job card appears here with its warranty expiry.":
+    "تظهر هنا كل قطعة رُكّبت في أمر عمل مع تاريخ انتهاء ضمانها.",
+  "The part warranties could not be loaded": "تعذّر تحميل ضمانات القطع",
+  "Cover": "التغطية",
   // ── GL-10 · Tools: requests, late returns, service intervals ──────────────
   // "Late" and "due" are the shop's own calendar day, so the Arabic says
   // "متأخرة" of the loan and not of the technician: the register records a
@@ -9351,4 +9479,87 @@ export const AR_OVERRIDES: Record<string, string> = {
     "الهوية التجارية تحتاج إلى الخادم",
   "The brand profile, its images and the archive of branded documents are stored on the server, so there is nothing honest to show without it.":
     "تُحفظ الهوية التجارية وصورها وأرشيف المستندات على الخادم، فلا يوجد ما يمكن عرضه بصدق من دونه.",
+  // ── V5-SEG: saved customer segments ───────────────────────────────────────
+  "A segment is a saved filter over your customers. The list shows when each count was taken; open a segment to see who matches today. Only customers who agreed to marketing on a channel — and have not switched it off — are in that channel’s audience. Nothing is sent from here.":
+    "الشريحة فلتر محفوظ على عملائك. تعرض القائمة وقت أخذ كل عدد؛ افتح الشريحة لترى من يطابقها اليوم. لا يدخل جمهور القناة إلا العملاء الذين وافقوا على التسويق عبرها ولم يوقفوه. لا يُرسل شيء من هنا.",
+  "At least this many vehicles":
+    "عدد المركبات لا يقل عن",
+  "Audience exported":
+    "تم تصدير الجمهور",
+  "Choose criteria to make it real.":
+    "اختر المعايير لتصبح الشريحة حقيقية.",
+  "Could not recount":
+    "تعذّر إعادة العدّ",
+  "Count who matches":
+    "احسب من يطابق",
+  "Counted on":
+    "حُسب بتاريخ",
+  "Counting...":
+    "جارٍ العدّ...",
+  "Create one to save a group of customers you want to reach.":
+    "أنشئ شريحة لحفظ مجموعة العملاء الذين تريد الوصول إليهم.",
+  "Create segment":
+    "إنشاء شريحة",
+  "Criteria":
+    "المعايير",
+  "Customer type":
+    "نوع العميل",
+  "Customers who match all of these:":
+    "العملاء الذين يطابقون كل ما يلي:",
+  "Customers who never visited are not included.":
+    "لا يدخل العملاء الذين لم يزوروا قط.",
+  "Delete segment?":
+    "حذف الشريحة؟",
+  "Edit segment":
+    "تعديل الشريحة",
+  "Export the audience: only customers who agreed to marketing on that channel, with the address to use.":
+    "تصدير الجمهور: العملاء الذين وافقوا على التسويق عبر تلك القناة فقط، مع العنوان المستخدم.",
+  "Exporting...":
+    "جارٍ التصدير...",
+  "Fleet account":
+    "حساب أسطول",
+  "Give the segment a name.":
+    "أعطِ الشريحة اسمًا.",
+  "Individual":
+    "فرد",
+  "Invoiced for a line containing":
+    "فُوتر بند يتضمن",
+  "Leave empty for any time.":
+    "اتركه فارغًا لأي مدة.",
+  "Marketing consent on":
+    "موافقة تسويقية عبر",
+  "Matches the text exactly, in Arabic or English; draft and cancelled invoices are ignored.":
+    "يطابق النص حرفيًا بالعربية أو الإنجليزية؛ وتُتجاهل الفواتير المسودة والملغاة.",
+  "May be marketed to:":
+    "يمكن التسويق إليهم:",
+  "No visit for more than (days)":
+    "لم يزر منذ أكثر من (أيام)",
+  "Nobody matches today":
+    "لا أحد يطابق اليوم",
+  "Not required":
+    "غير مطلوبة",
+  "Recount":
+    "أعد العدّ",
+  "Segment name":
+    "اسم الشريحة",
+  "Segment recounted":
+    "تمت إعادة عدّ الشريحة",
+  "Segment updated":
+    "تم تحديث الشريحة",
+  "Spent at least (SAR)":
+    "أنفق ما لا يقل عن (ريال)",
+  "Spent at most (SAR)":
+    "أنفق ما لا يزيد على (ريال)",
+  "This segment only has typed rules, which nothing computes:":
+    "هذه الشريحة لها قواعد مكتوبة فقط ولا شيء يحسبها:",
+  "Typed rules — not computed":
+    "قواعد مكتوبة — غير محسوبة",
+  "customers match today":
+    "عميل يطابقون اليوم",
+  "list was cut at the limit":
+    "قُطعت القائمة عند الحد الأقصى",
+  "…within the last (months)":
+    "…خلال آخر (أشهر)",
+  "Segment members":
+    "أعضاء الشريحة",
 }

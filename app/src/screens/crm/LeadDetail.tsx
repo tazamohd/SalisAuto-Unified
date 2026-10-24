@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
 import { DetailPage, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
 import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'

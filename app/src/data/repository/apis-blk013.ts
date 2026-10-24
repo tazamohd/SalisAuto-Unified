@@ -51,6 +51,9 @@ export interface OrgSettingsValues {
   timezone: string | null
   calendar: 'gregory' | 'islamic-umalqura' | null
   displayPrefixes: Partial<Record<DisplayPrefixDoc, string>> | null
+  /** Whole km a reading may fall below a vehicle's highest before it counts as
+   *  an odometer rollback (CC-04). Null reads as zero. Org-level only. */
+  odometerRollbackToleranceKm: number | null
 }
 
 export interface OrgSettingsRow extends OrgSettingsValues {

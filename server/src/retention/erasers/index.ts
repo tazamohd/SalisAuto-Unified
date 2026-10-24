@@ -42,6 +42,7 @@ import {
   leads,
   loanerAgreements,
   portalMessages,
+  receptionQueueEntries,
   retentionErasures,
   storedItems,
   towRequests,
@@ -1108,6 +1109,36 @@ export const gatePassContactEraser: DataClassEraser = operationalEraser({
   )`,
 })
 
+/* ── reception_queue_contact ───────────────────────────────────────────────── */
+
+/** What a visitor gave at the reception counter (CC-10).
+ *
+ *  **Cleared:** `customer_name`, `phone`, `plate` and the free-text `reason`.
+ *  A queue entry is a short-lived counter record, so unlike a booking it keeps
+ *  no plate: nothing in the workshop's history is filed under the queue.
+ *
+ *  **Kept:** the ticket number, the times and the status — the counter's own
+ *  record of how long people waited, which names nobody once the fields above
+ *  are gone.
+ *
+ *  **Subject:** `customer_id`, set when the visitor is a known customer or an
+ *  arriving booking. A walk-in entered by name alone has none, and is reached
+ *  only by the retention clock, the way `leads` are.
+ *
+ *  **Counted from** `served_at`, then `left_at`, then `arrived_at`. */
+export const receptionQueueContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'reception_queue_contact',
+  sourceTable: 'reception_queue_entries',
+  table: receptionQueueEntries,
+  id: receptionQueueEntries.id,
+  orgId: receptionQueueEntries.orgId,
+  deletedAt: receptionQueueEntries.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: receptionQueueEntries.customerId,
+  clock: sql`coalesce(${receptionQueueEntries.servedAt}, ${receptionQueueEntries.leftAt}, ${receptionQueueEntries.arrivedAt})`,
+  clear: () => ({ customerName: 'Erased customer', phone: null, plate: null, reason: null }),
+})
+
 /* ── stored_item_detail ────────────────────────────────────────────────────── */
 
 /** Notes on an item the workshop is holding.
@@ -1150,5 +1181,6 @@ export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   feedbackContactEraser,
   loanerContactEraser,
   gatePassContactEraser,
+  receptionQueueContactEraser,
   storedItemDetailEraser,
 ]

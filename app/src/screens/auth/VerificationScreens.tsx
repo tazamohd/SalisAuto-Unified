@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/shell/AuthLayout'
 import { AuthCard } from '@/components/shell/AuthCard'
 import { CodeInput } from '@/components/ui/CodeInput'

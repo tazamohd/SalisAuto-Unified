@@ -46,6 +46,10 @@ describe('samePathFor', () => {
     )
   })
 
+  it('never returns a protocol-relative path from a same-origin link', () => {
+    expect(samePathFor(`${origin}//evil.example.com/x`)).toBe('/evil.example.com/x')
+  })
+
   it('refuses a link to another origin', () => {
     expect(samePathFor('https://evil.example.com/job-cards')).toBeNull()
   })

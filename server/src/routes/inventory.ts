@@ -101,123 +101,9 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
       })
       if (replay) return replay
 
-      /* SELECT … FOR UPDATE: the quantity we check is the quantity we write
-       * against. Without the lock, two concurrent movements both read the old
-       * on-hand and both pass a check that only one of them should. */
-      const part = await lockPart(tx, id)
-
-      /* "Issue stock" / "Adjust stock count" is the SOD pair the permission
-       * matrix cannot express at all — both duties are `inventory:e`, so no
-       * grant separates them. The audit log does: the movement type is on the
-       * row, so the person who issued stock from this part cannot also be the
-       * one who later adjusts its count to make the shortfall disappear. */
-      const activity = sodActivityOf(input.type)
-      if (activity) {
-        await requireSodClear(deps.db, tx, principal, {
-          activity,
-          entity: 'part',
-          entityId: part.id,
-          ...metaOf(request),
-        })
-      }
-
-      const failure = checkMovement({
-        type: input.type,
-        qty: input.qty,
-        onHand: part.onHand,
-        reserved: part.reserved,
-        backorderable: part.backorderable,
-        fromReservation: input.fromReservation,
-      })
-      if (failure) throw ruleViolated(failure.message, failure.field)
-
-      const delta = movementDelta(input.type, input.qty)
-      const isTransfer = input.type === 'transfer'
-
-      if (isTransfer) {
-        /* The destination must be a real branch of this organization — looked
-         * up under the caller's RLS context, so another tenant's branch id is
-         * simply invisible — and moving stock to where it already is would
-         * book a pair of rows that mean nothing. */
-        const [destination] = await tx
-          .select({ id: branches.id })
-          .from(branches)
-          .where(and(eq(branches.id, input.toBranchId as string), isNull(branches.deletedAt)))
-          .limit(1)
-        if (!destination) {
-          throw ruleViolated('That destination branch does not exist.', 'toBranchId')
-        }
-        if (destination.id === part.branchId) {
-          throw ruleViolated('Stock is already at that branch.', 'toBranchId')
-        }
-      }
-
-      /* A transfer relocates stock; it does not consume it. The debit and the
-       * paired credit sum to zero, so the organization's on-hand is unchanged
-       * and `TransferIn` stops being structurally zero. Consuming from a
-       * reservation releases it as it goes. */
-      const onHandDelta = isTransfer ? 0 : delta
-      const reservedDelta = input.type === 'out' && input.fromReservation ? -input.qty : 0
-
-      const [updated] = await tx
-        .update(parts)
-        .set({
-          onHand: part.onHand + onHandDelta,
-          reserved: part.reserved + reservedDelta,
-          updatedBy: principal.userId,
-        })
-        .where(eq(parts.id, part.id))
-        .returning()
-      if (!updated) throw notFound('Part')
-      if (crossedReorderPoint(part.onHand, updated.onHand, updated.reorderLevel)) {
-        lowStock = { sku: updated.sku, branchId: updated.branchId }
-      }
-
-      const common = {
-        orgId: principal.orgId,
-        branchId: principal.branchId,
-        partId: part.id,
-        qty: input.qty,
-        ref: input.ref ?? null,
-        reason: input.reason ?? null,
-        toBranchId: input.toBranchId ?? null,
-        createdBy: principal.userId,
-        updatedBy: principal.userId,
-      }
-      const transferId = isTransfer ? ulid() : null
-      await tx.insert(inventoryMovements).values({
-        id: ulid(),
-        ...common,
-        type: input.type,
-        delta,
-        transferId,
-      })
-      if (isTransfer) {
-        await tx.insert(inventoryMovements).values({
-          id: ulid(),
-          ...common,
-          type: 'transfer',
-          delta: input.qty,
-          transferId,
-        })
-      }
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'movement',
-        entity: 'part',
-        entityId: part.id,
-        before: { onHand: part.onHand, reserved: part.reserved },
-        after: {
-          onHand: updated.onHand,
-          reserved: updated.reserved,
-          type: input.type,
-          qty: input.qty,
-          ...(transferId ? { transferId, toBranchId: input.toBranchId } : {}),
-        },
-        reason: input.reason ?? null,
-        ...metaOf(request),
-      })
+      const booked = await bookMovement(deps.db, tx, principal, metaOf(request), id, input)
+      const updated = booked.updated
+      lowStock = booked.lowStock
 
       const body = presentRow(def(), principal, updated as Record<string, unknown>)
       await recordResult(tx, {
@@ -315,6 +201,157 @@ async function lockPart(tx: Tx, ref: string): Promise<PartRow> {
     .for('update')
   if (!row) throw notFound('Part')
   return row
+}
+
+export interface BookedMovement {
+  /** The part as it was locked, before the movement. */
+  before: PartRow
+  /** The part after the movement. */
+  updated: PartRow
+  /** The ledger row this movement wrote (the debit, for a transfer). */
+  movementId: string
+  /** Set only when the movement took the part to or below its reorder point. */
+  lowStock: { sku: string; branchId: string | null } | null
+}
+
+/** Books one stock movement against the part `ref` (id or SKU): the row lock,
+ *  the segregation-of-duties check, the stock rule, the on-hand update, the
+ *  ledger row(s) and the audit entry, all in the caller's transaction.
+ *
+ *  The only writer of `inventory_movements`. `POST /inventory/:id/movement`
+ *  wraps it in its idempotency record; issuing an approved part request
+ *  (`routes/part-requests.ts`) calls it with an `out` movement, so a part
+ *  issued against a job obeys exactly the rules a counter issue does and
+ *  leaves the same ledger and audit trail — including the "Issue stock" SOD
+ *  evidence that a later count adjustment is checked against. */
+export async function bookMovement(
+  db: RouteDeps['db'],
+  tx: Tx,
+  principal: Principal,
+  meta: ReturnType<typeof metaOf>,
+  ref: string,
+  input: MovementCreate,
+): Promise<BookedMovement> {
+  /* SELECT … FOR UPDATE: the quantity we check is the quantity we write
+   * against. Without the lock, two concurrent movements both read the old
+   * on-hand and both pass a check that only one of them should. */
+  const part = await lockPart(tx, ref)
+
+  /* "Issue stock" / "Adjust stock count" is the SOD pair the permission
+   * matrix cannot express at all — both duties are `inventory:e`, so no
+   * grant separates them. The audit log does: the movement type is on the
+   * row, so the person who issued stock from this part cannot also be the
+   * one who later adjusts its count to make the shortfall disappear. */
+  const activity = sodActivityOf(input.type)
+  if (activity) {
+    await requireSodClear(db, tx, principal, {
+      activity,
+      entity: 'part',
+      entityId: part.id,
+      ...meta,
+    })
+  }
+
+  const failure = checkMovement({
+    type: input.type,
+    qty: input.qty,
+    onHand: part.onHand,
+    reserved: part.reserved,
+    backorderable: part.backorderable,
+    fromReservation: input.fromReservation,
+  })
+  if (failure) throw ruleViolated(failure.message, failure.field)
+
+  const delta = movementDelta(input.type, input.qty)
+  const isTransfer = input.type === 'transfer'
+
+  if (isTransfer) {
+    /* The destination must be a real branch of this organization — looked
+     * up under the caller's RLS context, so another tenant's branch id is
+     * simply invisible — and moving stock to where it already is would
+     * book a pair of rows that mean nothing. */
+    const [destination] = await tx
+      .select({ id: branches.id })
+      .from(branches)
+      .where(and(eq(branches.id, input.toBranchId as string), isNull(branches.deletedAt)))
+      .limit(1)
+    if (!destination) {
+      throw ruleViolated('That destination branch does not exist.', 'toBranchId')
+    }
+    if (destination.id === part.branchId) {
+      throw ruleViolated('Stock is already at that branch.', 'toBranchId')
+    }
+  }
+
+  /* A transfer relocates stock; it does not consume it. The debit and the
+   * paired credit sum to zero, so the organization's on-hand is unchanged
+   * and `TransferIn` stops being structurally zero. Consuming from a
+   * reservation releases it as it goes. */
+  const onHandDelta = isTransfer ? 0 : delta
+  const reservedDelta = input.type === 'out' && input.fromReservation ? -input.qty : 0
+
+  const [updated] = await tx
+    .update(parts)
+    .set({
+      onHand: part.onHand + onHandDelta,
+      reserved: part.reserved + reservedDelta,
+      updatedBy: principal.userId,
+    })
+    .where(eq(parts.id, part.id))
+    .returning()
+  if (!updated) throw notFound('Part')
+  const lowStock = crossedReorderPoint(part.onHand, updated.onHand, updated.reorderLevel)
+    ? { sku: updated.sku, branchId: updated.branchId }
+    : null
+
+  const common = {
+    orgId: principal.orgId,
+    branchId: principal.branchId,
+    partId: part.id,
+    qty: input.qty,
+    ref: input.ref ?? null,
+    reason: input.reason ?? null,
+    toBranchId: input.toBranchId ?? null,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  }
+  const transferId = isTransfer ? ulid() : null
+  const movementId = ulid()
+  await tx.insert(inventoryMovements).values({
+    id: movementId,
+    ...common,
+    type: input.type,
+    delta,
+    transferId,
+  })
+  if (isTransfer) {
+    await tx.insert(inventoryMovements).values({
+      id: ulid(),
+      ...common,
+      type: 'transfer',
+      delta: input.qty,
+      transferId,
+    })
+  }
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'movement',
+    entity: 'part',
+    entityId: part.id,
+    before: { onHand: part.onHand, reserved: part.reserved },
+    after: {
+      onHand: updated.onHand,
+      reserved: updated.reserved,
+      type: input.type,
+      qty: input.qty,
+      ...(transferId ? { transferId, toBranchId: input.toBranchId } : {}),
+    },
+    reason: input.reason ?? null,
+    ...meta,
+  })
+
+  return { before: part, updated, movementId, lowStock }
 }
 
 async function loadPart(tx: Tx, ref: string): Promise<PartRow> {
