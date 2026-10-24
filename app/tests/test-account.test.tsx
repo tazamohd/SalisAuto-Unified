@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 import { ORGANIZATION_KINDS, ORGANIZATION_KIND_META, organizationKind } from '@contract'
 import {
   ORGANIZATION_KINDS as APP_ORGANIZATION_KINDS,

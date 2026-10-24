@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'

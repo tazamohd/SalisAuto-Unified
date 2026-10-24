@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { useT } from '@/providers/PreferencesProvider'
 import { cn } from '@/lib/cn'

@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router'
 import { useEffect, type ReactNode } from 'react'
 import { useSession } from '@/providers/SessionProvider'
 import { AppShell } from '@/components/shell/AppShell'

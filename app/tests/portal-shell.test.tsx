@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router'
 import { PortalShell, portalShellFor } from '@/components/shell/PortalShell'
 import { renderWithProviders } from './helpers/render'
 

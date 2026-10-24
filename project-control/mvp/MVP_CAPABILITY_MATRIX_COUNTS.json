@@ -1,14 +1,216 @@
 {
-  "total": 435,
+  "total": 441,
   "counts": {
     "DONE": 157,
-    "NEEDS OWNERSHIP FIX": 214,
+    "NEEDS OWNERSHIP FIX": 220,
     "MVP GAP": 5,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
   },
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-23",
+  "capabilitySlices": [
+    {
+      "capability": "CAP-ACCOUNTING",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 35,
+      "dataBacked": 34,
+      "endpoints": 169
+    },
+    {
+      "capability": "CAP-AI",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 22,
+      "dataBacked": 13,
+      "endpoints": 42
+    },
+    {
+      "capability": "CAP-BILLING",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 10,
+      "dataBacked": 9,
+      "endpoints": 58
+    },
+    {
+      "capability": "CAP-CRM",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 30,
+      "dataBacked": 25,
+      "endpoints": 102
+    },
+    {
+      "capability": "CAP-CUSTOMERAPP",
+      "slice": "ADJACENT",
+      "scope": "NOT_FROZEN",
+      "screens": 4,
+      "dataBacked": 4,
+      "endpoints": 6
+    },
+    {
+      "capability": "CAP-CUSTOMERAPP",
+      "slice": "JOURNEY",
+      "scope": "MVP_REQUIRED",
+      "screens": 7,
+      "dataBacked": 6,
+      "endpoints": 10
+    },
+    {
+      "capability": "CAP-CUSTOMERS",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 4,
+      "dataBacked": 4,
+      "endpoints": 24
+    },
+    {
+      "capability": "CAP-GOVERNANCE",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 8,
+      "dataBacked": 8,
+      "endpoints": 71
+    },
+    {
+      "capability": "CAP-HR",
+      "slice": "EXTERNAL",
+      "scope": "EXTERNAL_DEPENDENCY",
+      "screens": 2,
+      "dataBacked": 0,
+      "endpoints": 0
+    },
+    {
+      "capability": "CAP-HR",
+      "slice": "HR_ADMIN",
+      "scope": "NOT_FROZEN",
+      "screens": 5,
+      "dataBacked": 5,
+      "endpoints": 63
+    },
+    {
+      "capability": "CAP-HR",
+      "slice": "MINIMUM_MECHANICS",
+      "scope": "MVP_REQUIRED",
+      "screens": 12,
+      "dataBacked": 12,
+      "endpoints": 48
+    },
+    {
+      "capability": "CAP-HR",
+      "slice": "PAYROLL",
+      "scope": "POST_MVP",
+      "screens": 3,
+      "dataBacked": 3,
+      "endpoints": 19
+    },
+    {
+      "capability": "CAP-IDENTITY",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 0,
+      "dataBacked": 0,
+      "endpoints": 23
+    },
+    {
+      "capability": "CAP-IDENTITY",
+      "slice": "AUTH",
+      "scope": "MVP_REQUIRED",
+      "screens": 30,
+      "dataBacked": 2,
+      "endpoints": 0
+    },
+    {
+      "capability": "CAP-INVENTORY",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 11,
+      "dataBacked": 11,
+      "endpoints": 62
+    },
+    {
+      "capability": "CAP-PLATFORM",
+      "slice": "CORE",
+      "scope": "MVP_REQUIRED",
+      "screens": 48,
+      "dataBacked": 46,
+      "endpoints": 227
+    },
+    {
+      "capability": "CAP-PLATFORM",
+      "slice": "EXTERNAL",
+      "scope": "EXTERNAL_DEPENDENCY",
+      "screens": 6,
+      "dataBacked": 1,
+      "endpoints": 0
+    },
+    {
+      "capability": "CAP-PLATFORM",
+      "slice": "REFERENCE",
+      "scope": "REFERENCE_ONLY",
+      "screens": 28,
+      "dataBacked": 0,
+      "endpoints": 0
+    },
+    {
+      "capability": "CAP-PORTALS",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 40,
+      "dataBacked": 38,
+      "endpoints": 5
+    },
+    {
+      "capability": "CAP-PROCUREMENT",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 15,
+      "dataBacked": 15,
+      "endpoints": 32
+    },
+    {
+      "capability": "CAP-REPORTING",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 17,
+      "dataBacked": 17,
+      "endpoints": 5
+    },
+    {
+      "capability": "CAP-VEHICLES",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 18,
+      "dataBacked": 13,
+      "endpoints": 52
+    },
+    {
+      "capability": "CAP-WEBSITE",
+      "slice": "ACQUISITION_ENTRY",
+      "scope": "MVP_REQUIRED",
+      "screens": 4,
+      "dataBacked": 1,
+      "endpoints": 2
+    },
+    {
+      "capability": "CAP-WEBSITE",
+      "slice": "MARKETING_CONTENT",
+      "scope": "NOT_FROZEN",
+      "screens": 36,
+      "dataBacked": 0,
+      "endpoints": 0
+    },
+    {
+      "capability": "CAP-WORKSHOP",
+      "slice": "ALL",
+      "scope": "UNSPLIT",
+      "screens": 46,
+      "dataBacked": 45,
+      "endpoints": 206
+    }
+  ],
   "source": "project-control/MASTER_REGISTRY.json (app/scripts/build-registry.mjs)",
   "classificationRule": {
     "PRODUCTION_READY/TESTED": "DONE",

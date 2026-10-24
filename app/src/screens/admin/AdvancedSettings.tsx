@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
 import { Button } from '@/components/ui/Button'

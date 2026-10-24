@@ -71,7 +71,13 @@ export default {
         display: 'var(--font-display)',
         mono: 'var(--font-mono)',
       },
+      // Tailwind 4 shifted the named scales down one step (v3 `sm` -> v4 `xs`,
+      // v3 blur/backdrop-blur `sm` 4px -> 8px). Pinning `sm` keeps the v3 size
+      // for the existing `rounded-sm` / `backdrop-blur-sm` call sites.
+      blur: { sm: '4px' },
+      backdropBlur: { sm: '4px' },
       borderRadius: {
+        sm: '0.125rem',
         DEFAULT: 'var(--radius)',
         md: 'var(--radius-md)',
         lg: 'var(--radius-lg)',
