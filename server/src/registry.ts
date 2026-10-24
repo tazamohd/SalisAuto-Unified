@@ -40,6 +40,7 @@ import {
   driverDerived,
 } from './compliance-derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
+import { FUEL_COLLECTIONS } from './registry-fuel'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { context, openStored } from './security/encrypted-fields'
 
@@ -3714,6 +3715,12 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       actions: row.actions,
     }),
   }),
+
+  /* Fuel log (MM-04) — the fills a vehicle records. Read-only through the
+   * generic router (the list the Fuel Log screen reads); writes and the
+   * reconciliation are owned end-to-end by `routes/fuel-logs.ts`. Defined in
+   * `registry-fuel.ts`. */
+  ...FUEL_COLLECTIONS,
 
 ]
 
