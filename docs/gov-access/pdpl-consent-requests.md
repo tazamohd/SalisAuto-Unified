@@ -14,7 +14,7 @@ for an API.
 |---|---|---|
 | Consent register | `GET /pdpl/consent-register` in `server/src/routes/pdpl.ts` | Reads three sources and writes one. `ai_processing` comes from `ai_org_settings` (0041), `marketing` from `marketing_consent_records` (0091), and `consent_records` (0125) stores only `attendance_location`. Its CHECK refuses the other two purposes so there is never a second copy of a consent. The table is append-only: a withdrawal is a new row. |
 | Data-subject requests | `data_subject_requests`; staff queue `GET/PATCH /pdpl/requests`; portal `GET/POST /customer-app/privacy-requests` and `POST /customer-app/privacy-requests/:id/withdraw` | Types are `access` and `correction` only. Status moves `received → verifying → in_progress → completed`, with `refused` and `withdrawn` from any live state. A closed request must carry an outcome note. The product records and tracks the request. It does not compile an access export or apply a correction for the handler. |
-| Response period | `pdpl_request_settings.response_days`, `GET/PATCH /pdpl/settings` | Nullable, no default, 1–365. Unset means no due date (`data_subject_requests_due_on_requires_period_check`). Every response carries `counselConfirmationRequired: true`. The staff screen tells the handler to confirm the period with counsel, and the portal screen shows a due date only when a period is set, presented as the workshop's own figure. |
+| Response period | `pdpl_request_settings.response_days`, `GET/PATCH /pdpl/settings` | Nullable, no default, 1–365. Unset means no due date (`data_subject_requests_due_on_requires_period_check`). The settings and request-list responses carry `counselConfirmationRequired: true`; a single-request response (an update, a withdrawal, a new portal request) does not. The staff screen tells the handler to confirm the period with counsel, and the portal screen shows a due date only when a period is set, presented as the workshop's own figure. |
 | Screens | `app/src/screens/compliance/PrivacyRequests.tsx` (`Privacy-Requests`), `app/src/screens/portals/client/ClientPortalPrivacyRequests.tsx` (`Client-Portal-Privacy-Requests`) | Arabic and English. |
 
 ## The questions
@@ -62,8 +62,8 @@ to the open owner decision on employee/org erasure noted on #156.
 
 ## Neighbours checked
 
-- **G-01 (identity verification):** not used today. Question 2 asks whether it
-  should be.
+- **G-01 (identity verification):** used by erasure today, not yet by access or
+  correction requests. Question 2 asks whether those should reuse it.
 - **G-06 (ZATCA):** untouched. No invoice is read or written, and an access or
   correction request cannot change a tax invoice.
 - **MM-08 marketing consent** and **OC-14 AI opt-in:** read, never written. Each
