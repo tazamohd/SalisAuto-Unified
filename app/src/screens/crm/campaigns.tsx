@@ -60,18 +60,24 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
    *  a fabricated "Sent". With a `segmentId`, the server resolves that
    *  segment's consent-filtered audience at the moment of sending and answers
    *  with the counts; addresses never pass through this client. */
-  const handleSend = async (campaign: Campaign, segmentId?: string) => {
+  const handleSend = async (campaign: Campaign, options: { segmentId?: string; message?: string } = {}) => {
     const id = rowId(campaign)
     if (!id) return
     setSendingId(id)
     try {
-      const result = await sendCampaign(id, { segmentId })
+      const result = await sendCampaign(id, options)
       await queryClient.invalidateQueries({ queryKey: queryKeys.all('campaigns') })
+      /* The provider's own answer when there is one: accepted is an
+       * acceptance, never a delivery, and a refusal is said, not hidden. */
+      const providerNote =
+        result.dispatch && !result.dispatch.mock
+          ? ` — ${result.dispatch.accepted} ${t('accepted by the provider')}${result.dispatch.refused ? `, ${result.dispatch.refused} ${t('refused')}` : ''}`
+          : ''
       toast.show({
         title: t('Campaign dispatched'),
         description: result.segment
-          ? `${t(campaign.name)} — ${result.segment.dispatched} / ${result.segment.matched} ${t('members had consent on this channel')}`
-          : t(campaign.name),
+          ? `${t(campaign.name)} — ${result.segment.dispatched} / ${result.segment.matched} ${t('members had consent on this channel')}${providerNote}`
+          : `${t(campaign.name)}${providerNote}`,
       })
       setSendTarget(null)
     } catch (cause) {
@@ -170,10 +176,11 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
     <CampaignSendModal
       open={sendTarget !== null}
       campaignName={sendTarget?.name ?? null}
+      channel={sendTarget?.type ?? null}
       sending={sendingId !== null}
       onClose={() => setSendTarget(null)}
-      onSend={(segmentId) => {
-        if (sendTarget) void handleSend(sendTarget, segmentId)
+      onSend={(options) => {
+        if (sendTarget) void handleSend(sendTarget, options)
       }}
     />
   ) : null
