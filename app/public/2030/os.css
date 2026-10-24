@@ -410,8 +410,8 @@ footer .links a{color:var(--steel)}footer .links a:hover{color:var(--cyan)}
 .stats .v em{font-style:normal;color:var(--cyan);font-size:12px}
 
 /* ── Generic card grid ──────────────────────────────────────────────── */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.cards.wide{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.cards.wide{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr))}
 .card{padding:24px;transition:transform var(--med) var(--ease),border-color var(--med) var(--ease)}
 .card:hover{transform:translateY(-4px);border-color:var(--hair-strong)}
 .card .idx{font-family:'SalisMono',monospace;font-size:9.5px;letter-spacing:.24em;color:var(--dim);
@@ -604,3 +604,6 @@ table.matrix tr:last-child th,table.matrix tr:last-child td{border-bottom:0}
 [dir="rtl"] .dlist > div{direction:rtl}
 [dir="rtl"] .dlist .v{text-align:start}
 [dir="rtl"] .hero-kicker{flex-direction:row-reverse}
+/* Tracking pulls Arabic letters apart and breaks their joins; Arabic text sets with none.
+   The Latin wordmark keeps its tracking. */
+[dir="rtl"] body *:not(.brand b):not(.boot-mark b){letter-spacing:0 !important}
