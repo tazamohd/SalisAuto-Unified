@@ -323,6 +323,28 @@ Migrations live in `server/drizzle/` as numbered SQL files. Key migrations inclu
 - `drizzle-kit push` skips the migration files, and with them every RLS policy. Never use it against a database you care about.
 - Migrations run automatically before the application starts in deployment, using `DATABASE_ADMIN_URL` when available.
 
+### 7.4 What the Migration Role Needs
+
+`DATABASE_ADMIN_URL` is a different role from `DATABASE_URL` on purpose: migrations run as the owner, the API runs as a role that RLS applies to. Beyond ownership of the `public` schema the owner role needs exactly one grant, and it is **not `SUPERUSER` or `BYPASSRLS`** — granting those to the migration role hides both failures below instead of fixing them, and makes a misconfigured DSN able to serve traffic with tenant isolation silently off.
+
+1. **`GRANT SET ON PARAMETER "app.scope" TO <role>`.** Migrations 0031, 0040 and 0106 create trigger functions carrying `SET app.scope = 'platform'` in the function definition, and PostgreSQL 15+ checks `pg_parameter_acl` for a parameter named that way. Only a superuser can grant this, so it is a provisioning step, not something `scripts/migrate.ts` can do for itself. Without it the run aborts at 0031 with `permission denied to set parameter "app.scope"`.
+
+   ```sql
+   GRANT SET ON PARAMETER "app.scope" TO salis_owner;
+   ```
+
+   Note that an ordinary session-level `SET app.scope = '...'` needs no grant — `app.scope` is a placeholder GUC. It is naming it *in a function definition* that is privileged.
+
+2. **Nothing more — but a migration that seeds must raise its own scope.** Tables carrying `FORCE ROW LEVEL SECURITY` apply their policies to the table owner too, so a seed INSERT is subject to them. The house pattern is for the migration to raise the scope for its own seed and reset it afterwards, as 0029, 0034, 0047, 0061, 0074 and 0114 do:
+
+   ```sql
+   SELECT set_config('app.scope', 'platform', true);--> statement-breakpoint
+   INSERT INTO "..." ...;--> statement-breakpoint
+   SELECT set_config('app.scope', '', true);
+   ```
+
+   It has to be done per migration rather than once on the connection: `set_config(..., true)` is transaction-local, drizzle applies every pending migration in **one** transaction, and each of those migrations resets the scope to `''` when it is done — so the last reset wins for everything that follows. A migration that seeds a FORCE-RLS table without raising the scope fails with `new row violates row-level security policy`, and only on a least-privilege owner: with `BYPASSRLS` or `SUPERUSER` it passes and the gap stays hidden until someone provisions the role properly. `tests/registration-form-definitions-seed.test.ts` pins both sides of this for 0114.
+
 ---
 
 ## 8. Debugging Setup

@@ -27,6 +27,12 @@ export type ListQueryInput = z.input<typeof listQuery>
 export const pageMeta = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1),
+  /** `total` is exact unless this is true, in which case the set holds
+   *  *at least* `total` rows and the count stopped at the server's ceiling
+   *  (DEF-012: a whole-tenant `count(*)` on every page is O(all rows), which
+   *  is what put the big lists over their p95 budget). Render it as
+   *  "5000+", never as an exact figure. */
+  totalIsLowerBound: z.boolean().default(false),
   total: z.number().int().min(0),
   totalPages: z.number().int().min(0),
 })

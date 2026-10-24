@@ -37,6 +37,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core'
@@ -1571,6 +1572,37 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
+  }),
+)
+
+/** The `/invoices/summary` totals, kept as invoices change (DEF-012,
+ *  `drizzle/0129`): one row per (org, branch, status) over live invoices,
+ *  written only by statement triggers on `invoices` — the application role
+ *  holds no INSERT, UPDATE or DELETE on it. It carries the same `p_tenant`
+ *  and `r_branch` policies as `invoices`, so summing the rows a principal can
+ *  see equals aggregating the invoices it can see, for every scope but
+ *  `self`. The migration header records why this is a trigger-maintained
+ *  rollup and not a cache. */
+export const invoiceSummaryRollup = pgTable(
+  'invoice_summary_rollup',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: varchar('branch_id', { length: ULID_LENGTH }),
+    status: varchar('status', { length: 20 }).notNull(),
+    invoiceCount: bigint('invoice_count', { mode: 'number' }).notNull().default(0),
+    totalHalalas: money('total_halalas').notNull().default(0),
+    subtotalHalalas: money('subtotal_halalas').notNull().default(0),
+    taxHalalas: money('tax_halalas').notNull().default(0),
+    discountHalalas: money('discount_halalas').notNull().default(0),
+    paidHalalas: money('paid_halalas').notNull().default(0),
+    creditedHalalas: money('credited_halalas').notNull().default(0),
+    creditAppliedHalalas: money('credit_applied_halalas').notNull().default(0),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    key: unique('invoice_summary_rollup_key').on(t.orgId, t.branchId, t.status).nullsNotDistinct(),
   }),
 )
 

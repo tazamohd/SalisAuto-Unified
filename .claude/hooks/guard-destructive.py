@@ -12,6 +12,7 @@ so normal branch work is unaffected. Standard library only.
 
 import json
 import os
+import posixpath
 import re
 import shlex
 import sys
@@ -25,6 +26,7 @@ READERS = frozenset(
      "xxd", "strings", "base64", "openssl", "jq", "bat", "tac", "nl", "od"}
 )
 SQL_DESTRUCTIVE = re.compile(r"\b(drop\s+(table|schema|database|index)|truncate)\b", re.I)
+ASSIGNMENT_PREFIX = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*")
 SECRET_BASENAMES = frozenset(
     {".envrc", ".npmrc", ".pypirc", ".netrc", ".pgpass", ".my.cnf", ".htpasswd",
      "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "authorized_keys"}
@@ -52,7 +54,13 @@ def is_secret_path(arg: str) -> bool:
 def outside_cwd(path: str, cwd: str) -> bool:
     if re.search(r"[$*?\[`]", path) or path in ("{", "}", "{}"):  # find/xargs placeholder
         return True  # cannot be resolved statically: fail closed
-    resolved = os.path.normpath(os.path.join(cwd, os.path.expanduser(path)))
+    expanded = path
+    if expanded.startswith("~"):
+        home = os.environ.get("HOME")
+        if not home:
+            return True  # cannot expand ~ without HOME: fail closed
+        expanded = home + expanded[1:]
+    resolved = posixpath.normpath(posixpath.join(cwd, expanded))
     root = cwd.rstrip("/")
     return not (resolved == root or resolved.startswith(root + "/"))
 
@@ -82,6 +90,8 @@ def check_git(rest: list[str]) -> str:
 
 
 def check_segment(tokens: list[str], cwd: str, depth: int) -> str:
+    while tokens and ASSIGNMENT_PREFIX.fullmatch(tokens[0]):
+        tokens = tokens[1:]
     if not tokens:
         return ""
     cmd, rest = tokens[0], tokens[1:]
