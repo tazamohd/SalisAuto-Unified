@@ -9351,4 +9351,87 @@ export const AR_OVERRIDES: Record<string, string> = {
     "الهوية التجارية تحتاج إلى الخادم",
   "The brand profile, its images and the archive of branded documents are stored on the server, so there is nothing honest to show without it.":
     "تُحفظ الهوية التجارية وصورها وأرشيف المستندات على الخادم، فلا يوجد ما يمكن عرضه بصدق من دونه.",
+  // ── V5-SEG: saved customer segments ───────────────────────────────────────
+  "A segment is a saved filter over your customers. The list shows when each count was taken; open a segment to see who matches today. Only customers who agreed to marketing on a channel — and have not switched it off — are in that channel’s audience. Nothing is sent from here.":
+    "الشريحة فلتر محفوظ على عملائك. تعرض القائمة وقت أخذ كل عدد؛ افتح الشريحة لترى من يطابقها اليوم. لا يدخل جمهور القناة إلا العملاء الذين وافقوا على التسويق عبرها ولم يوقفوه. لا يُرسل شيء من هنا.",
+  "At least this many vehicles":
+    "عدد المركبات لا يقل عن",
+  "Audience exported":
+    "تم تصدير الجمهور",
+  "Choose criteria to make it real.":
+    "اختر المعايير لتصبح الشريحة حقيقية.",
+  "Could not recount":
+    "تعذّر إعادة العدّ",
+  "Count who matches":
+    "احسب من يطابق",
+  "Counted on":
+    "حُسب بتاريخ",
+  "Counting...":
+    "جارٍ العدّ...",
+  "Create one to save a group of customers you want to reach.":
+    "أنشئ شريحة لحفظ مجموعة العملاء الذين تريد الوصول إليهم.",
+  "Create segment":
+    "إنشاء شريحة",
+  "Criteria":
+    "المعايير",
+  "Customer type":
+    "نوع العميل",
+  "Customers who match all of these:":
+    "العملاء الذين يطابقون كل ما يلي:",
+  "Customers who never visited are not included.":
+    "لا يدخل العملاء الذين لم يزوروا قط.",
+  "Delete segment?":
+    "حذف الشريحة؟",
+  "Edit segment":
+    "تعديل الشريحة",
+  "Export the audience: only customers who agreed to marketing on that channel, with the address to use.":
+    "تصدير الجمهور: العملاء الذين وافقوا على التسويق عبر تلك القناة فقط، مع العنوان المستخدم.",
+  "Exporting...":
+    "جارٍ التصدير...",
+  "Fleet account":
+    "حساب أسطول",
+  "Give the segment a name.":
+    "أعطِ الشريحة اسمًا.",
+  "Individual":
+    "فرد",
+  "Invoiced for a line containing":
+    "فُوتر بند يتضمن",
+  "Leave empty for any time.":
+    "اتركه فارغًا لأي مدة.",
+  "Marketing consent on":
+    "موافقة تسويقية عبر",
+  "Matches the text exactly, in Arabic or English; draft and cancelled invoices are ignored.":
+    "يطابق النص حرفيًا بالعربية أو الإنجليزية؛ وتُتجاهل الفواتير المسودة والملغاة.",
+  "May be marketed to:":
+    "يمكن التسويق إليهم:",
+  "No visit for more than (days)":
+    "لم يزر منذ أكثر من (أيام)",
+  "Nobody matches today":
+    "لا أحد يطابق اليوم",
+  "Not required":
+    "غير مطلوبة",
+  "Recount":
+    "أعد العدّ",
+  "Segment name":
+    "اسم الشريحة",
+  "Segment recounted":
+    "تمت إعادة عدّ الشريحة",
+  "Segment updated":
+    "تم تحديث الشريحة",
+  "Spent at least (SAR)":
+    "أنفق ما لا يقل عن (ريال)",
+  "Spent at most (SAR)":
+    "أنفق ما لا يزيد على (ريال)",
+  "This segment only has typed rules, which nothing computes:":
+    "هذه الشريحة لها قواعد مكتوبة فقط ولا شيء يحسبها:",
+  "Typed rules — not computed":
+    "قواعد مكتوبة — غير محسوبة",
+  "customers match today":
+    "عميل يطابقون اليوم",
+  "list was cut at the limit":
+    "قُطعت القائمة عند الحد الأقصى",
+  "…within the last (months)":
+    "…خلال آخر (أشهر)",
+  "Segment members":
+    "أعضاء الشريحة",
 }

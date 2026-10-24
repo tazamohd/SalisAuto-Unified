@@ -158,3 +158,6 @@ export * from './pdpl'
 /* -- end OC-03 -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'
+/* -- V5-SEG: saved customer segments -- */
+export * from './customer-segment'
+/* -- end V5-SEG -- */

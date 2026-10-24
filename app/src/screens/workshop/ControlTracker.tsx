@@ -16,19 +16,35 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
+import { railLabelFor, type JobStage } from './stages'
 
-const PIPELINE_STAGES = [
-  { id: 'check_in', label: 'Check-In', icon: 'ClipboardList' },
-  { id: 'inspection', label: 'Inspection', icon: 'SearchCheck' },
-  { id: 'estimate', label: 'Estimate', icon: 'FileText' },
-  { id: 'in_progress', label: 'Repair', icon: 'Wrench' },
-  { id: 'qc', label: 'Quality Check', icon: 'ShieldCheck' },
-  { id: 'delivery', label: 'Delivery', icon: 'Car' },
-] as const
+/** The pipeline's six columns are the rail steps the job walks before the
+ *  paperwork stages (`invoiced`/`closed` stay off the board — stages.ts maps
+ *  both onto Delivery). Ids are `JobStage` values, the vocabulary the API
+ *  speaks: this board once bucketed on `check_in`/`in_progress`, spellings no
+ *  job row or transition carries. Labels come from the shared stepper through
+ *  `railLabelFor`, so a rename lands in one file; only the icons are ours. */
+const PIPELINE_COLUMNS = [
+  { id: 'checkin', icon: 'ClipboardList' },
+  { id: 'inspection', icon: 'SearchCheck' },
+  { id: 'estimate', icon: 'FileText' },
+  { id: 'repair', icon: 'Wrench' },
+  { id: 'qc', icon: 'ShieldCheck' },
+  { id: 'delivery', icon: 'Car' },
+] as const satisfies readonly { id: JobStage; icon: string }[]
 
-const STAGE_FOR_STATUS: Record<string, string> = {
-  pending: 'check_in',
-  in_progress: 'in_progress',
+const PIPELINE_STAGES = PIPELINE_COLUMNS.map(({ id, icon }) => ({
+  id,
+  icon,
+  label: railLabelFor(id),
+}))
+
+/** The board projection: list rows carry `st` (the status), and the pipeline
+ *  buckets a job into the stage column that status projects onto — the same
+ *  projection `STATUS_FOR_STAGE` makes server-side, read backwards. */
+const STAGE_FOR_STATUS: Record<string, (typeof PIPELINE_COLUMNS)[number]['id']> = {
+  pending: 'checkin',
+  in_progress: 'repair',
   completed: 'qc',
   delivered: 'delivery',
 }
