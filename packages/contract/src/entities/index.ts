@@ -171,3 +171,6 @@ export * from './workflow'
 /* -- V5-SEG: saved customer segments -- */
 export * from './customer-segment'
 /* -- end V5-SEG -- */
+/* -- 2030-XBS: stock per branch and the cross-branch view -- */
+export * from './branch-stock'
+/* -- end 2030-XBS -- */

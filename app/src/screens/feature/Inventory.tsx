@@ -10,7 +10,14 @@ import { useCollection } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { type Part, reservedOf, priceHalalasOf } from './inventory/part-row'
-import { type MovementApi, movementUnavailableReason, httpMovementApi } from './inventory/transport'
+import {
+  type BranchStockApi,
+  type MovementApi,
+  movementUnavailableReason,
+  httpBranchStockApi,
+  httpMovementApi,
+} from './inventory/transport'
+import { BranchStockTab } from './inventory/branch-stock'
 import { OverviewTab, AlertsTab, AutoReorderTab, PricingTab } from './inventory/tabs'
 import { LedgerTab } from './inventory/ledger-views'
 import { PartLedgerModal, AddPartModal } from './inventory/part-modals'
@@ -42,6 +49,7 @@ export { MOVEMENT_KINDS } from './inventory/movement-modal'
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: 'Package' },
+  { id: 'branches', label: 'By Branch', icon: 'Warehouse' },
   { id: 'alerts', label: 'Alerts', icon: 'AlertTriangle' },
   { id: 'reorder', label: 'Auto-Reorder', icon: 'Settings' },
   { id: 'transfers', label: 'Transfers', icon: 'ArrowLeftRight' },
@@ -66,9 +74,12 @@ const TABS = [
  *  forbidden brand-wide (handoff README §7), and blue already carries positive
  *  state everywhere else in this app.
  *
- *  `api` is injected only by tests. Production renders `<Inventory />` and gets
- *  the real transport. */
-export function Inventory({ api }: { api?: MovementApi | null } = {}) {
+ *  `api` and `branchStockApi` are injected only by tests. Production renders
+ *  `<Inventory />` and gets the real transports. */
+export function Inventory({
+  api,
+  branchStockApi,
+}: { api?: MovementApi | null; branchStockApi?: BranchStockApi | null } = {}) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { can, fieldHidden, user } = useSession()
@@ -88,6 +99,10 @@ export function Inventory({ api }: { api?: MovementApi | null } = {}) {
   // different statement and must not be overwritten by the real one.
   const movements = useMemo(() => (api === undefined ? httpMovementApi() : api), [api])
   const unavailable = movements ? null : movementUnavailableReason()
+  const branchStock = useMemo(
+    () => (branchStockApi === undefined ? httpBranchStockApi() : branchStockApi),
+    [branchStockApi]
+  )
 
   const mayEdit = can('inventory', 'e')
   const mayCreate = can('inventory', 'c')
@@ -160,6 +175,13 @@ export function Inventory({ api }: { api?: MovementApi | null } = {}) {
         onRetry={() => void refetch()}
       />
     </Section>
+  ) : tab === 'branches' ? (
+    <BranchStockTab
+      api={branchStock}
+      movements={movements}
+      unavailable={unavailable ?? movementUnavailableReason()}
+      mayEdit={mayEdit}
+    />
   ) : tab === 'alerts' ? (
     <AlertsTab
       parts={lowStock}

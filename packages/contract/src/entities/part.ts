@@ -61,6 +61,16 @@ export const movementCreate = z
     ref: z.string().max(64).optional(),
     reason: z.string().max(500).optional(),
     toBranchId: z.string().length(26).optional(),
+    /** The branch whose shelf this movement touches (`part_branch_stock`,
+     *  0137). Omitted, it is a branch-scoped caller's own branch, or for an
+     *  organization-wide caller the part's home branch, then the session's.
+     *  A branch-scoped account may name only its own branch. Not used by a
+     *  transfer, which names its source in `fromBranchId`. */
+    branchId: z.string().length(26).optional(),
+    /** A transfer's source branch, defaulted like `branchId`. `null` sends from
+     *  the stock not yet allocated to any branch — an organization-wide
+     *  account's way of placing that stock on a branch's shelf. */
+    fromBranchId: z.string().length(26).nullable().optional(),
     /** A consumption that draws down a reservation instead of competing with
      *  it: `reserved` falls with `onHand`, and the quantity is bounded by the
      *  reservation rather than by the unreserved balance. */
@@ -72,6 +82,20 @@ export const movementCreate = z
         code: z.ZodIssueCode.custom,
         path: ['toBranchId'],
         message: 'A transfer needs a destination branch.',
+      })
+    }
+    if (value.type === 'transfer' && value.branchId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['branchId'],
+        message: 'A transfer names its source in fromBranchId.',
+      })
+    }
+    if (value.type !== 'transfer' && value.fromBranchId !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['fromBranchId'],
+        message: 'Only a transfer has a source branch.',
       })
     }
     if (value.fromReservation && value.type !== 'out') {
