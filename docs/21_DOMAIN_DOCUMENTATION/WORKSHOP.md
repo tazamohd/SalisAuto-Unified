@@ -163,7 +163,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | **0** |
 | GET | `/api/v1/estimate-videos/export` | estimates:x | generated | — | 1 |
-| GET | `/api/v1/estimates` | estimates:v | generated | — | 9 |
+| GET | `/api/v1/estimates` | estimates:v | generated | — | 10 |
 | POST | `/api/v1/estimates` | estimates:c | explicit | — | 22 |
 | GET | `/api/v1/estimates/:id` | estimates:v | generated | — | 7 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 6 |
@@ -209,7 +209,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | 4 |
 | POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 4 |
-| GET | `/api/v1/jobs` | jobcards:v | generated | — | 14 |
+| GET | `/api/v1/jobs` | jobcards:v | generated | — | 15 |
 | POST | `/api/v1/jobs` | jobcards:c | generated | — | 17 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:d | generated | — | 4 |
 | GET | `/api/v1/jobs/:id` | jobcards:v | generated | — | 10 |

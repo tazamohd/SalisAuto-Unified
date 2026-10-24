@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 94,
-    "withDeclaredTransitions": 54,
+    "machines": 95,
+    "withDeclaredTransitions": 55,
     "stateSetOnly": 40
   },
   "machines": [
@@ -1794,6 +1794,78 @@
         "cancelled"
       ],
       "evidence": "packages/contract/src/entities/parts-network.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PDPL-DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS",
+      "entity": "pdpl",
+      "name": "DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS",
+      "statement": "The request lifecycle (enforced by `checkTransition('dataSubjectRequest', …)`). Forward only, and the three endings are terminal. A closed request is not reopened: the answer was given, or refused on a stated ground, or the person withdrew it, and reopening would blur which of those happened. A person who asks again raises a new request, which is the honest record of a second ask. `withdrawn` is reachable from every live state, because the person may change their mind at any point before the work is finished.",
+      "states": [
+        "received",
+        "verifying",
+        "refused",
+        "withdrawn",
+        "in_progress",
+        "completed"
+      ],
+      "transitions": [
+        {
+          "from": "received",
+          "to": "verifying"
+        },
+        {
+          "from": "received",
+          "to": "refused"
+        },
+        {
+          "from": "received",
+          "to": "withdrawn"
+        },
+        {
+          "from": "verifying",
+          "to": "in_progress"
+        },
+        {
+          "from": "verifying",
+          "to": "refused"
+        },
+        {
+          "from": "verifying",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in_progress",
+          "to": "completed"
+        },
+        {
+          "from": "in_progress",
+          "to": "refused"
+        },
+        {
+          "from": "in_progress",
+          "to": "withdrawn"
+        },
+        {
+          "from": "completed",
+          "to": null
+        },
+        {
+          "from": "refused",
+          "to": null
+        },
+        {
+          "from": "withdrawn",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "refused",
+        "withdrawn",
+        "completed"
+      ],
+      "evidence": "packages/contract/src/entities/pdpl.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",

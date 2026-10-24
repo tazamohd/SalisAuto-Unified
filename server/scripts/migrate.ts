@@ -142,7 +142,7 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
 
       /* DEF-012: the invoice summary rollup is derived data whose only writer
        * is the SECURITY DEFINER statement trigger on `invoices`
-       * (`drizzle/0128_invoice_summary_rollup.sql`). A direct write by the
+       * (`drizzle/0129_invoice_summary_rollup.sql`). A direct write by the
        * application role could only make the dashboard totals disagree with
        * the invoices, so it holds SELECT and nothing else. */
       await db.execute(sql.raw(`revoke insert, update, delete on invoice_summary_rollup from "${role}"`))

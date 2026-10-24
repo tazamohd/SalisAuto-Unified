@@ -1,4 +1,4 @@
-/** DEF-012 — `/invoices/summary` from the trigger-maintained rollup (0128).
+/** DEF-012 — `/invoices/summary` from the trigger-maintained rollup (0129).
  *
  *  The rollup is only an optimisation if it is never wrong, so every test here
  *  checks it two independent ways:

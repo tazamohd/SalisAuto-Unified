@@ -142,7 +142,7 @@ interface SummaryStatusRow {
   outstanding: number
 }
 
-/** The summary from the trigger-maintained rollup (drizzle/0128). Rows whose
+/** The summary from the trigger-maintained rollup (drizzle/0129). Rows whose
  *  count has fallen to zero stay in the table — every invoice of that status
  *  moved on or was deleted — and are dropped here so the split lists the same
  *  statuses the live aggregate's `group by` would. Outstanding is derived
@@ -223,7 +223,7 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
 
     return withTenant(deps.db, principal, async (tx) => {
       /* Two sources, one answer. Without a date range the figures come from
-       * `invoice_summary_rollup` (DEF-012, drizzle/0128): totals kept per
+       * `invoice_summary_rollup` (DEF-012, drizzle/0129): totals kept per
        * (org, branch, status) by triggers on `invoices` in the same
        * transaction as every invoice write, so this reads a handful of rows
        * instead of aggregating every invoice. The rollup carries the same

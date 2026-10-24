@@ -175,7 +175,7 @@ export async function scale(sql: Sql, options: { factor: number; dryRun: boolean
       options.log(`${target.table}: ${before} → ${after} rows in ${Date.now() - started} ms`)
     }
     /* The copies above skipped every trigger, including the ones that keep
-     * `invoice_summary_rollup` (drizzle/0128) equal to the invoices. Without
+     * `invoice_summary_rollup` (drizzle/0129) equal to the invoices. Without
      * this the scaled database would answer /invoices/summary from the
      * pre-scale totals, and a load test would time a correct-looking wrong
      * figure. Recomputed inside the same transaction, so it commits with the

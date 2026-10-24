@@ -168,6 +168,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/project-management/resource-management.md`](../project-management/resource-management.md) | SALIS AUTO -- Resource Management Plan | `MOVE` |
 | [`docs/salis/AUTHZ_MATRIX.md`](../salis/AUTHZ_MATRIX.md) | Authorization matrix over routes — recorded result (P7 readiness, V5-25) | `KEEP` |
 | [`docs/salis/BACKUP_RESTORE_DRILL.json`](../salis/BACKUP_RESTORE_DRILL.json) | BACKUP_RESTORE_DRILL.json | `KEEP` |
+| [`docs/salis/DECISIONS.md`](../salis/DECISIONS.md) | SALIS decisions | `KEEP` |
 | [`docs/salis/DEPLOYMENT_PROCEDURE.md`](../salis/DEPLOYMENT_PROCEDURE.md) | Deployment procedure — recorded result (P7 readiness, V5-25) | `KEEP` |
 | [`docs/salis/DISCOVERY.md`](../salis/DISCOVERY.md) | Discovery — security gate re-check (V5-00, checklist P0-01 step 0) | `KEEP` |
 | [`docs/salis/HUMAN_ACTIONS.md`](../salis/HUMAN_ACTIONS.md) | Human actions — security gate re-check (V5-00) | `KEEP` |
