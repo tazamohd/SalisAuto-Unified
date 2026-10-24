@@ -647,7 +647,7 @@ export const vehicles = pgTable(
     lastServiceAt: timestamp('last_service_at', { withTimezone: true }),
     lastServiceLabel: varchar('last_service_label', { length: 64 }),
     status: varchar('status', { length: 16 }).notNull().default('active'),
-    /** `MAINTENANCE_VEHICLE_TYPES` in the contract (0132's CHECK). Null is
+    /** `MAINTENANCE_VEHICLE_TYPES` in the contract (0133's CHECK). Null is
      *  "not classified": the vehicle then gets only the templates written for
      *  every vehicle. */
     vehicleType: varchar('vehicle_type', { length: 16 }),
@@ -977,7 +977,7 @@ export const vehicleDriverDocuments = pgTable(
 )
 
 /** A kind of service that comes round on a km and/or day interval (MM-03,
- *  0132). `vehicleType` null means the template applies to every vehicle. */
+ *  0133). `vehicleType` null means the template applies to every vehicle. */
 export const maintenanceTemplates = pgTable(
   'maintenance_templates',
   {
@@ -994,7 +994,7 @@ export const maintenanceTemplates = pgTable(
 )
 
 /** A template attached to one vehicle, with the last service it has seen
- *  (MM-03, 0132). `remindedStatus` is the rung last reminded for the current
+ *  (MM-03, 0133). `remindedStatus` is the rung last reminded for the current
  *  cycle (`due` · `overdue`); recording a service clears it. */
 export const vehicleMaintenanceSchedules = pgTable(
   'vehicle_maintenance_schedules',
@@ -1375,7 +1375,7 @@ export const inspectionFindings = pgTable(
     recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
     /** GL-06 review flow — `INSPECTION_FINDING_REVIEW_TRANSITIONS` in the
      *  contract. Each stage stamps its own actor and time; the CHECKs in
-     *  `drizzle/0130_inspection_finding_review.sql` refuse a state whose
+     *  `drizzle/0131_inspection_finding_review.sql` refuse a state whose
      *  earlier stamps are missing, and RLS shows a customer only the
      *  advisor-released states. */
     reviewStatus: varchar('review_status', { length: 24 }).notNull().default('recorded'),
@@ -1750,6 +1750,8 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
+    /* V5-SEG: a segment's "invoiced for…" criterion walks a customer's invoices. */
+    byCustomer: index('invoices_customer_idx').on(t.orgId, t.customerId).where(sql`${t.deletedAt} is null`),
   }),
 )
 
@@ -2365,9 +2367,18 @@ export const campaigns = pgTable('campaigns', {
 export const segments = pgTable('segments', {
   ...tenant,
   name: varchar('name', { length: 200 }).notNull(),
+  /** A snapshot of how many customers matched at `countedAt`. Legacy rows hold
+   *  a number somebody typed, with no `countedAt`. */
   memberCount: integer('member_count').notNull().default(0),
+  /** Legacy free text. New segments leave it null and carry `criteria`. */
   rules: text('rules'),
   lastUpdatedLabel: varchar('last_updated_label', { length: 64 }),
+  /* ── V5-SEG (`drizzle/0130_customer_segments.sql`) ── */
+  /** The structured filter (`segmentCriteria` in the contract), validated on
+   *  every write. Null on a legacy segment. */
+  criteria: jsonb('criteria'),
+  /** When `memberCount` was last computed from the data. */
+  countedAt: timestamp('counted_at', { withTimezone: true }),
 })
 
 export const crmTasks = pgTable('crm_tasks', {
@@ -5883,9 +5894,9 @@ export const workshopPhotos = pgTable(
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
     walkaroundId: varchar('walkaround_id', { length: ULID_LENGTH }),
     /** The part line a `part_new` / `part_old` photo evidences (GL-07,
-     *  `drizzle/0135`). Such a photo also carries `jobCardId`, so it stays
+     *  `drizzle/0136`). Such a photo also carries `jobCardId`, so it stays
      *  with the job card in the vehicle's history. Null for QC and walkaround
-     *  photos; 0135's parent CHECK holds the pairing. */
+     *  photos; 0136's parent CHECK holds the pairing. */
     partWarrantyId: varchar('part_warranty_id', { length: ULID_LENGTH }),
     caption: varchar('caption', { length: 200 }),
     storageKey: varchar('storage_key', { length: 255 }).notNull(),
@@ -5900,7 +5911,7 @@ export const workshopPhotos = pgTable(
   }),
 )
 
-/** Customer part warranties (GL-07, `drizzle/0135`) — one row per part fitted
+/** Customer part warranties (GL-07, `drizzle/0136`) — one row per part fitted
  *  to a customer's car on a job card: the part number as invoiced, the
  *  invoice line it was billed on, its manufacture date, the warranty window
  *  and, optionally on the same record, the labour warranty on the fitting.
@@ -7590,7 +7601,7 @@ export const jobServiceMoves = pgTable(
 
 /* ── GL-05 · Technician part requests ── */
 
-/** A technician's request for more parts on a job (`drizzle/0134`).
+/** A technician's request for more parts on a job (`drizzle/0135`).
  *
  *  `requested → approved | declined`, then `approved → issued`. The approver
  *  holds a role the organization lists under D-096 and is never the

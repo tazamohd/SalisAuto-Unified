@@ -46,7 +46,7 @@
       }
 
       if (drift && now - lastDrift > 900) {
-        drift.textContent = between(0.02, 0.94).toFixed(2);
+        drift.textContent = between(0.02, 0.94).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         lastDrift = now;
       }
       raf = requestAnimationFrame(frame);
@@ -55,7 +55,7 @@
     var raf = 0;
     resize();
     window.addEventListener('resize', resize);
-    if (reduced) { frame(performance.now()); cancelAnimationFrame(raf); if (drift) drift.textContent = '0.00'; }
+    if (reduced) { frame(performance.now()); cancelAnimationFrame(raf); if (drift) drift.textContent = '٠٫٠٠'; }
     else raf = requestAnimationFrame(frame);
   }
 

@@ -56,7 +56,7 @@ const lookupPrincipal: Principal = {
 }
 
 /** The board's own context: the display's org and branch, read-only by
- *  policy (0133). */
+ *  policy (0134). */
 export function boardPrincipal(orgId: string, branchId: string): Principal {
   return {
     userId: 'public-waiting-room',

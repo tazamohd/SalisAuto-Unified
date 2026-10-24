@@ -1,5 +1,5 @@
 /** Customer part warranties and the claims a workshop raises against the
- *  part's supplier or its manufacturer (GL-07, `drizzle/0135`).
+ *  part's supplier or its manufacturer (GL-07, `drizzle/0136`).
  *
  *  **Not the equipment warranty.** `warranty.ts` is cover on the shop's own
  *  tools and fixed assets; this is the cover the shop gives a customer on a

@@ -224,7 +224,7 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
    * Photo finding → supervisor → service advisor → customer. Each route below
    * moves `review_status` exactly one step, through the declared lifecycle,
    * and stamps that stage's actor and time. The generic PATCH carries no
-   * `reviewStatus`, the CHECKs in `drizzle/0130` refuse a state whose earlier
+   * `reviewStatus`, the CHECKs in `drizzle/0131` refuse a state whose earlier
    * stamps are missing, and RLS shows a customer only what an advisor
    * released — so there is no path round a gate. The customer's answer is
    * settled by the estimate's approval paths (`services/finding-review.ts`). */
@@ -375,7 +375,7 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
             eq(inspectionFindings.jobCardId, jobCardId),
             isNull(inspectionFindings.deletedAt),
             /* GL-06: a customer reads only what an advisor released. RLS
-             * (`r_self`, drizzle/0130) is the boundary; this predicate is the
+             * (`r_self`, drizzle/0131) is the boundary; this predicate is the
              * planner-side echo of it. Staff keep the full live report — the
              * workshop reads every finding (`jobcard-evidence.test.ts`). */
             principal.scope === 'self'

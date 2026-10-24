@@ -15,6 +15,8 @@
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isAr = document.documentElement.lang === 'ar';
+  // Arabic pages live one folder deeper (/2030/ar/), so shared assets sit one more level up.
+  var LOGO = (isAr ? '../../' : '../') + 'assets/logo-blue-orange.png';
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -84,7 +86,7 @@
     top.className = 'hud hud-top';
     top.innerHTML =
       '<a class="brand" href="index.html" aria-label="SALIS AUTO 2030 home">' +
-        '<img src="../assets/logo-blue-orange.png" alt="" />' +
+        '<img src="' + LOGO + '" alt="" />' +
         '<b>SALIS&nbsp;AUTO</b><span class="opt">/ 2030</span>' +
       '</a>' +
       '<nav class="nav" aria-label="Site">' + navHtml + '</nav>' +
@@ -255,7 +257,7 @@
     el.setAttribute('aria-live', 'polite');
     el.innerHTML =
       '<div class="boot-inner">' +
-        '<div class="boot-mark"><img src="../assets/logo-blue-orange.png" alt="" /><b>SALIS AUTO</b></div>' +
+        '<div class="boot-mark"><img src="' + LOGO + '" alt="" /><b>SALIS AUTO</b></div>' +
         '<div class="boot-log mono" id="bootLog"></div>' +
         '<div class="boot-bar"><span id="bootBar"></span></div>' +
         '<div class="boot-cta">' +

@@ -5,7 +5,7 @@ import type { PartWarrantyRow } from '@/data/repository'
 
 /** Where a part warranty stands today. The end date is inclusive — the
  *  server stores `warranty_end` as the last covered calendar day
- *  (`drizzle/0135`) — and the last 30 days read as `expiring`, so a customer
+ *  (`drizzle/0136`) — and the last 30 days read as `expiring`, so a customer
  *  can be told before the cover lapses rather than after. */
 export type PartWarrantyCover = 'active' | 'expiring' | 'expired' | 'not_started'
 

@@ -213,6 +213,7 @@ import { createLocalDocumentStore } from './storage/documents'
 import { registerDocumentRoutes } from './routes/documents'
 import { registerBrandProfileRoutes } from './routes/brand-profile'
 import { registerBrandedDocumentRoutes } from './routes/branded-documents'
+import { registerCustomerSegmentRoutes } from './routes/customer-segments'
 import { registerDocumentTemplateRoutes } from './routes/document-templates'
 import { registerFranchiseRoutes } from './routes/franchise'
 import { registerWorkshopToolRoutes } from './routes/workshop-tools'
@@ -1104,6 +1105,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerInventoryRoutes(api, { db: deps.db, notifier })
       registerPartRequestRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
+      /* ── V5-SEG: saved customer segments ── */
+      registerCustomerSegmentRoutes(api, { db: deps.db })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
       registerInsuranceClaimRoutes(api, { db: deps.db })

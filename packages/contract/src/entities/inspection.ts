@@ -108,7 +108,7 @@ export const inspectionFindingCreate = z.never()
  *    (with a note saying why). A declined finding stays shop-internal.
  *  - `advisor_released` — the advisor rewrote the customer wording, set the
  *    price and put it on an estimate line. Only from here can a customer see
- *    the finding at all (RLS, `drizzle/0130_inspection_finding_review.sql`).
+ *    the finding at all (RLS, `drizzle/0131_inspection_finding_review.sql`).
  *  - `customer_approved` / `customer_declined` — settled by the estimate's own
  *    approval paths; a decline also lands in `declined_jobs`. */
 export const inspectionFindingReviewStatus = z.enum([
