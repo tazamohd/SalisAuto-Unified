@@ -3,11 +3,16 @@
    (_ds/salis-auto-design-system-.../tokens). Do not hand-edit them; re-copy
    when the design system ships new values. */
 
+/* Layer order: the design-system base styles sit BELOW Tailwind's layers so
+   that preflight and utilities override them by layer, exactly as they did by
+   source order under Tailwind 3 (unlayered rules would outrank every layer). */
+@layer salis-tokens, theme, base, components, utilities;
+
 @import './tokens/colors.css';
 @import './tokens/typography.css';
 @import './tokens/spacing.css';
 @import './tokens/effects.css';
-@import './tokens/base.css';
+@import './tokens/base.css' layer(salis-tokens);
 
 /* Self-hosted fonts — latin subset only (woff2). Arabic text uses the system
    font stack defined in tokens/typography.css. */
@@ -84,9 +89,46 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* `source(none)` turns off v4's automatic whole-project scan (tests, e2e,
+   scripts, docs would all be mined for class-like words); the two @source lines
+   restore exactly the v3 `content` globs. */
+@import 'tailwindcss' source(none);
+@source '../../index.html';
+@source '../**/*.{ts,tsx}';
+
+/* Tailwind 4 compatibility route: the theme (token-backed colors, the 861px
+   `desktop` screen, radii, shadows, spacing, heights) stays in
+   tailwind.config.js, which points every value at the token files. */
+@config '../../tailwind.config.js';
+
+/* `darkMode: 'class'` in the JS config is not read by v4; this is its
+   equivalent — `.dark` on an ancestor, as tokens/colors.css expects. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tailwind 4 defaults that changed from v3, restored so existing markup renders
+   as before: a bare `border`/`divide` took the default border colour (v3 gray-200,
+   v4 currentColor) - now the `--border-default` token, so no foreign grey enters
+   the palette. Buttons also regain the pointer cursor v4 removed. */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--border-default);
+  }
+  button:not(:disabled), [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* v3 `outline-none` kept a transparent 2px outline so Windows forced-colors
+   mode still drew a focus ring; v4 renamed that behaviour `outline-hidden`
+   and made `outline-none` `outline-style: none`. Restore the v3 meaning. */
+@utility outline-none {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+/* `border-card${...}` sits against a template-literal brace, which the v4
+   scanner does not tokenize as a class; v3 did. */
+@source inline("border-card");
 
 /* The prototypes animate transform only — never opacity. Animating opacity
    risked content rendering invisible on throttled tabs (handoff README §11). */
@@ -110,6 +152,15 @@
      height entirely. Reach it through `h-viewport` / `min-h-viewport`. */
   :root {
     --vh-full: 100vh;
+    /* OC-07. How much of the viewport the impersonation banner is occupying.
+       Zero for every ordinary session, which is every session: the banner
+       writes its own measured height here while it is mounted and clears it on
+       unmount, and `h-viewport` / `min-h-viewport` subtract it. That is what
+       lets one fixed bar at the top of the app reserve its space in the back
+       office, both portals and the customer app without any of those shells
+       knowing the feature exists. A length, not a number, so `calc()` works
+       with no unit to remember. */
+    --impersonation-inset: 0px;
   }
   @supports (height: 100dvh) {
     :root {

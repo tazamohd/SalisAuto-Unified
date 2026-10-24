@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { DetailPage, type DetailSection } from '@/components/shell/DetailPage'

@@ -14,6 +14,7 @@
  */
 import { z } from 'zod'
 import { halalas, isoDateTime, nonEmpty, ulid } from '../primitives'
+import { declinedJobReasonCategory } from './declined-job'
 
 /** `approve` · `reject` · `request_changes`. Distinct actions because they are
  *  distinct outcomes: approve flips the estimate, reject closes it, and
@@ -50,6 +51,10 @@ export const approvalLinkSign = z
     acceptedLineIds: z.array(ulid).max(500).optional(),
     /** Required for `reject` and `request_changes`. */
     reason: z.string().max(2_000).optional(),
+    /** Required for `reject`: the declined-job reason code the rejection is
+     *  recorded under, so the public link feeds the same reporting categories
+     *  as the staff reject route. */
+    reasonCategory: declinedJobReasonCategory.optional(),
     /** The OTP challenge that proved the customer owned the phone. The server
      *  refuses a sign without a matching, unverified-but-just-verified
      *  challenge bound to the same estimate. */
@@ -66,6 +71,10 @@ export const approvalLinkSign = z
   .refine(
     (v) => (v.action === 'reject' || v.action === 'request_changes') ? typeof v.reason === 'string' && v.reason.length > 0 : true,
     { message: 'A reason is required when declining or requesting changes.', path: ['reason'] },
+  )
+  .refine(
+    (v) => (v.action === 'reject' ? v.reasonCategory !== undefined : true),
+    { message: 'A decline reason code is required when rejecting.', path: ['reasonCategory'] },
   )
 
 export type ApprovalLinkAction = z.infer<typeof approvalLinkAction>

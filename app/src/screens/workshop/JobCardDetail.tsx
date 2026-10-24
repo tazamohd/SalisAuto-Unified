@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -15,6 +15,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
+/* ── CC-03: who the job was offered to, and what they answered ── */
+import { AssignmentOfferPanel } from './AssignmentOffer'
+/* ── end CC-03 ── */
 
 /** The job card as one record: who, what vehicle, which stage, what it costs.
  *
@@ -267,6 +270,9 @@ function MobileLayout({
           )}
         </Card>
 
+        {/* CC-03: the same offer the desktop panel shows, under the name. */}
+        <AssignmentOfferPanel jobRef={job._id ?? job.id} />
+
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
         <CostSummary invoice={invoice} />
@@ -432,6 +438,10 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
           />
         </div>
       )}
+
+      {/* CC-03: the offer behind the name above — accepted, rejected, or
+          waiting on an answer the office owes the technician. */}
+      <AssignmentOfferPanel jobRef={job._id ?? job.id} />
 
       <div className="grid grid-cols-2 gap-2.5">
         {/* Check-In Time is the record's own creation stamp. The design's other

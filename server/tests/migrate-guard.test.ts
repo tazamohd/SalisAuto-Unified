@@ -18,6 +18,11 @@ describe('migrate --reset in production', () => {
     vi.stubEnv('DATABASE_ADMIN_URL', 'postgresql://example.invalid/salis')
     vi.stubEnv('JWT_SECRET', 'p'.repeat(32))
     vi.stubEnv('PUBLIC_LEAD_ORG_ID', '01JZZZZZZZZZZZZZZZZZZZZZZ9')
+    /* OC-02: production also refuses to boot without a field-encryption key,
+     * and `runMigrations` calls `loadEnv()` first — so without this the test
+     * would pass on the wrong refusal and stop proving anything about
+     * `--reset`. Nothing is sealed with it; the run never reaches a database. */
+    vi.stubEnv('FIELD_ENCRYPTION_KEYS', `1:${'k'.repeat(43)}=`)
     await expect(runMigrations({ reset: true })).rejects.toThrow(/refuses to run with NODE_ENV=production/)
   })
 })

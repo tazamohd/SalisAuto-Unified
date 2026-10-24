@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import type { Action } from '@/data/types'
+import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 import { hapticSelection } from '@/lib/native'
 import { Avatar } from '@/components/ui/Avatar'
@@ -62,6 +63,17 @@ export interface PortalNavItem {
    *  belong on the bar. When no item in a surface sets this, every item is a
    *  phone tab — which is what the short portals below rely on. */
   primary?: boolean
+  /** A module action the role must hold on top of `screen`.
+   *
+   *  `screen` resolves through `canScreen`, which asks for the screen module's
+   *  `v`. That is the right question for a screen whose whole content is a
+   *  read, and the wrong one for a screen that exists to take a decision: the
+   *  pause-approval queue is gated server-side on `timeclock:a`, which a
+   *  technician's `vc` does not include, so filtering on `v` alone would put a
+   *  tab in their nav that opens on "No approval access" — a dead end wearing
+   *  chrome, which the note above says this shell does not ship. Naming the
+   *  action keeps the nav and the route's own guard asking the same thing. */
+  requires?: { module: string; action: Action }
 }
 
 export interface PortalConfig {
@@ -108,6 +120,8 @@ const SURFACES: readonly PortalConfig[] = [
       '/technician-portal-my-jobs',
       '/technician-portal-attendance',
       '/technician-portal-time-clock',
+      '/technician-portal-job-timer',
+      '/supervisor-job-timer-approvals',
       '/technician-portal-parts',
       '/technician-portal-guides',
       '/technician-portal-software',
@@ -136,6 +150,24 @@ const SURFACES: readonly PortalConfig[] = [
         label: 'Time Clock',
         screen: 'Technician-Portal-Time-Clock',
         primary: true,
+      },
+      {
+        to: '/technician-portal-job-timer',
+        icon: 'Clock',
+        label: 'Job Timer',
+        screen: 'Technician-Portal-Job-Timer',
+      },
+      /* The approval queue sits in the technician surface because that is where
+       * the pauses are raised; `requires` is what keeps it out of a
+       * technician's nav. The screen maps to `timeclock`, which a technician
+       * holds as `vc`, so the screen-module check alone would show them a tab
+       * they cannot act on. */
+      {
+        to: '/supervisor-job-timer-approvals',
+        icon: 'CheckCircle',
+        label: 'Pause Approvals',
+        screen: 'Supervisor-Job-Timer-Approvals',
+        requires: { module: 'timeclock', action: 'a' },
       },
       {
         to: '/technician-portal-parts',
@@ -331,9 +363,13 @@ export function portalShellFor(config: PortalConfig) {
 
 function PortalFrame({ config, children }: { config: PortalConfig; children: ReactNode }) {
   const { t, theme, toggleTheme, rtl, toggleLanguage } = usePreferences()
-  const { userName, roleLabel, canScreen } = useSession()
+  const { userName, roleLabel, can, canScreen } = useSession()
 
-  const nav = config.nav.filter((item) => !item.screen || canScreen(item.screen))
+  const nav = config.nav.filter(
+    (item) =>
+      (!item.screen || canScreen(item.screen)) &&
+      (!item.requires || can(item.requires.module, item.requires.action)),
+  )
   const tabbed = nav.length > 1
   /* Past the threshold the destinations go down the side on desktop, as the
    *  technician workspace's design draws them, and the phone bar narrows to

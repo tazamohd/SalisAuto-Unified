@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { useT, usePreferences } from '@/providers/PreferencesProvider'
 import { usePageMeta } from './usePageMeta'
@@ -22,7 +22,7 @@ import { CornerBrackets } from './sections/CornerBrackets'
 const STATS = [
   { value: '13', label: 'Functional domains' },
   { value: '14', label: 'Operational roles' },
-  { value: '34', label: 'Permission modules' },
+  { value: '38', label: 'Permission modules' },
 ] as const
 
 export function PublicAbout() {

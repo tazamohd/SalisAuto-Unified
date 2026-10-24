@@ -16,8 +16,9 @@
  *    §40 "SMS not connected" state — never a fake success. */
 import { useState, type ReactNode } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
@@ -35,6 +36,24 @@ import {
   type PublicSignResult,
 } from '@/data/repository'
 import { isExternalDependency } from '@/screens/workshop/api'
+
+/** The declined-job reason codes, mirrored from `declinedJobReasonCategory`
+ *  (`packages/contract/src/entities/declined-job.ts`) because this layer does
+ *  not depend on `@salis/contract` (see `data/useCollection.ts`). The server
+ *  refuses a reject without one of them (CC-09 W10): every line of a declined
+ *  estimate is filed as a `declined_jobs` row under the code the customer
+ *  picked, and that is the column `GET /reports/declined-jobs` groups the
+ *  shop's lost revenue by. Free text alone would land all of it in `other`. */
+const DECLINE_REASON_CODES = [
+  { code: 'cost', label: 'Too expensive' },
+  { code: 'timing', label: 'Not a good time' },
+  { code: 'second_opinion', label: 'Want a second opinion' },
+  { code: 'not_urgent', label: 'Does not feel urgent' },
+  { code: 'trust', label: 'Not sure the work is needed' },
+  { code: 'other', label: 'Another reason' },
+] as const
+
+type DeclineReasonCode = (typeof DECLINE_REASON_CODES)[number]['code']
 
 const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = {
   critical: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange)', label: 'Critical' },
@@ -69,7 +88,10 @@ export function EstimateApproval() {
   const [drawnPath, setDrawnPath] = useState('')
   const [typedName, setTypedName] = useState('')
   const [typedConsent, setTypedConsent] = useState(false)
+  const [declineOpen, setDeclineOpen] = useState(false)
   const [declineReason, setDeclineReason] = useState('')
+  const [declineCode, setDeclineCode] = useState<DeclineReasonCode | null>(null)
+  const [changesOpen, setChangesOpen] = useState(false)
   const [changesReason, setChangesReason] = useState('')
   const [challengeId, setChallengeId] = useState<string | null>(null)
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' })
@@ -125,7 +147,9 @@ export function EstimateApproval() {
   const subtotalHalalas = included.reduce((sum, line) => sum + line.lineTotalHalalas, 0)
 
   function handleSign(action: PublicSignInput['action']) {
-    if (action === 'reject' && !declineReason.trim()) return
+    /* The same two conditions the server's `approvalLinkSign` refine enforces,
+     * so the button is only offered once the request would be accepted. */
+    if (action === 'reject' && (!declineReason.trim() || declineCode === null)) return
     if (action === 'request_changes' && !changesReason.trim()) return
 
     if (signatureMode === 'drawn' && !drawnPath) return
@@ -140,8 +164,10 @@ export function EstimateApproval() {
       ...(signatureMode === 'drawn' ? { signatureSvgPath: drawnPath } : {}),
       ...(signatureMode === 'typed' ? { fullName: typedName.trim(), consent: typedConsent } : {}),
       ...(action === 'approve' ? { acceptedLineIds: included.map((line) => line.id) } : {}),
-      ...(action === 'reject' ? { reason: declineReason } : {}),
-      ...(action === 'request_changes' ? { reason: changesReason } : {}),
+      ...(action === 'reject' && declineCode !== null
+        ? { reason: declineReason.trim(), reasonCategory: declineCode }
+        : {}),
+      ...(action === 'request_changes' ? { reason: changesReason.trim() } : {}),
     }
 
     sign.mutate(body)
@@ -233,7 +259,10 @@ export function EstimateApproval() {
               variant="outline"
               size="md"
               disabled={!signatureReady || !challengeId || outcome.kind === 'submitting'}
-              onClick={() => setChangesReason(changesReason || ' ')}
+              onClick={() => {
+                setChangesOpen(true)
+                setDeclineOpen(false)
+              }}
               className="border-salis-blue/40 text-salis-blue hover:bg-salis-blue/[.07]"
             >
               <Icon name="MessageSquare" size={13} />
@@ -244,28 +273,89 @@ export function EstimateApproval() {
               size="md"
               className="border-salis-orange/40 text-salis-orange hover:bg-salis-orange/[.07]"
               disabled={!signatureReady || !challengeId || outcome.kind === 'submitting'}
-              onClick={() => setDeclineReason(declineReason || ' ')}
+              onClick={() => {
+                setDeclineOpen(true)
+                setChangesOpen(false)
+              }}
             >
               <Icon name="X" size={13} />
               {t('Decline')}
             </Button>
           </div>
 
-          {declineReason.trim().length > 0 ? (
-            <Input
-              value={declineReason}
-              onChange={(event) => setDeclineReason(event.target.value)}
-              placeholder={t('Why are you declining?')}
-              inputSize="sm"
-            />
+          {/* Declining takes a reason code and the customer's own words, and
+            * only then offers the button that sends it. Pressing Decline used
+            * to reveal this field and nothing else: there was no control that
+            * submitted a reject, so the answer the customer typed never left
+            * the page. */}
+          {declineOpen ? (
+            <Card className="flex flex-col gap-2.5 border-salis-orange/30 p-3">
+              <span className="font-action text-[11px] font-medium text-heading">
+                {t('Why are you declining?')}
+              </span>
+              <ChipGroup label={t('Why are you declining?')}>
+                {DECLINE_REASON_CODES.map((reason) => (
+                  <Chip
+                    key={reason.code}
+                    label={t(reason.label)}
+                    selected={declineCode === reason.code}
+                    onToggle={() => setDeclineCode(reason.code)}
+                  />
+                ))}
+              </ChipGroup>
+              <Input
+                value={declineReason}
+                onChange={(event) => setDeclineReason(event.target.value)}
+                placeholder={t('Tell the workshop a little more')}
+                inputSize="sm"
+                aria-label={t('Why are you declining?')}
+              />
+              <Button
+                size="md"
+                variant="outline"
+                className="w-full border-salis-orange/40 text-salis-orange hover:bg-salis-orange/[.07]"
+                disabled={
+                  declineCode === null ||
+                  declineReason.trim().length === 0 ||
+                  outcome.kind === 'submitting'
+                }
+                onClick={() => handleSign('reject')}
+              >
+                <Icon name={outcome.kind === 'submitting' ? 'Loader' : 'X'} size={13} />
+                {t('Send my decline')}
+              </Button>
+              <p className="min-h-[15px] text-[11px] text-muted">
+                {declineCode === null
+                  ? t('Pick a reason to continue')
+                  : declineReason.trim().length === 0
+                    ? t('Add a few words for the workshop')
+                    : ''}
+              </p>
+            </Card>
           ) : null}
-          {changesReason.trim().length > 0 ? (
-            <Input
-              value={changesReason}
-              onChange={(event) => setChangesReason(event.target.value)}
-              placeholder={t('What would you like changed?')}
-              inputSize="sm"
-            />
+          {changesOpen ? (
+            <Card className="flex flex-col gap-2.5 border-salis-blue/30 p-3">
+              <span className="font-action text-[11px] font-medium text-heading">
+                {t('What would you like changed?')}
+              </span>
+              <Input
+                value={changesReason}
+                onChange={(event) => setChangesReason(event.target.value)}
+                placeholder={t('What would you like changed?')}
+                inputSize="sm"
+                aria-label={t('What would you like changed?')}
+              />
+              <Button
+                size="md"
+                variant="outline"
+                className="w-full border-salis-blue/40 text-salis-blue hover:bg-salis-blue/[.07]"
+                disabled={changesReason.trim().length === 0 || outcome.kind === 'submitting'}
+                onClick={() => handleSign('request_changes')}
+              >
+                <Icon name={outcome.kind === 'submitting' ? 'Loader' : 'MessageSquare'} size={13} />
+                {t('Send my request')}
+              </Button>
+            </Card>
           ) : null}
 
           {outcome.kind === 'failed' ? (

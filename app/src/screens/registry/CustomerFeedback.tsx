@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Textarea } from '@/components/ui/Textarea'

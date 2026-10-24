@@ -101,7 +101,7 @@ SALIS AUTO minimizes the use of third-party cookies. The following third-party i
 
 | Third Party           | Cookie Purpose                               | Category        | Control              |
 |-----------------------|----------------------------------------------|-----------------|----------------------|
-| Stripe                | Payment processing session and fraud prevention | Essential     | Required for payments |
+| Moyasar               | Payment processing session and fraud prevention | Essential     | Required for payments |
 | SMS provider          | Delivery tracking for OTP messages            | Essential       | Required for OTP     |
 
 4.3. SALIS AUTO does not permit third-party advertising cookies or tracking cookies on the Service. No cookies are used for cross-site tracking or behavioral advertising.

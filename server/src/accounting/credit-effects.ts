@@ -26,6 +26,7 @@ import { applyCreditToInvoice } from '@salis/contract/rules'
 import { eq } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { writeAudit, type AuditInput } from '../audit/audit'
+import { reverseForCreditNote } from '../commissions'
 import { chartOfAccounts, creditNotes, debitNotes, invoices } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers'
@@ -139,6 +140,11 @@ export async function applyCreditNoteEffects(
       { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, creditHalalas: settle.refundableHalalas },
     ],
   })
+
+  /* CC-07: the credit note reverses accrued commission in proportion, in the
+   *  same transaction as the ledger reversal — at issue for an immediate note,
+   *  at clearance for a standard one. */
+  await reverseForCreditNote(tx, principal, invoice, note)
 
   await writeAudit(tx, {
     actor: { ...principal, orgId: invoice.orgId, branchId: invoice.branchId },

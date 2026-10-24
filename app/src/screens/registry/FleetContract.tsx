@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import {
   DetailPage,
@@ -10,11 +11,20 @@ import {
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { useCollection, useRecord, type RowOf } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { FleetContractBadge, VehicleStatusBadge } from './badges'
 import { rowId } from './writes'
 import { FleetRenewModal } from './FleetRenewModal'
+import { FleetRevisionModal } from './FleetRevisionModal'
+import { FleetDecisionModal } from './FleetDecisionModal'
+import {
+  FleetPricingTiers,
+  FleetUtilisationSla,
+  FleetVersionHistory,
+} from './FleetContractExtras'
+import { fetchFleetMetrics, fetchFleetVersions } from '../crm/api'
 
 /** Fleet Contract detail — `FleetContract.dc.html` and `.Mobile.dc.html`, on
  *  the shared `DetailPage` frame.
@@ -41,7 +51,16 @@ import { FleetRenewModal } from './FleetRenewModal'
  *  Service history still depends on a join that is not modelled (a job card is
  *  keyed to a vehicle by make, not to a fleet), so it keeps its honest empty
  *  state. Against the fixtures the Renew action refuses honestly with the "set
- *  VITE_API_URL" state rather than faking a renewal. */
+ *  VITE_API_URL" state rather than faking a renewal.
+ *
+ *  MM-06 added the three things a contract file has and the row does not: the
+ *  **price list**, the **service promise** with today's utilisation, and the
+ *  **history** of both. They come from the server rather than from a
+ *  collection, so they are fetched with `useQuery` against the fleet's own
+ *  routes and they are read-only on this screen apart from two actions —
+ *  proposing a revision and deciding one. A revision is a proposal: it waits
+ *  in the history until an approver (somebody other than its author) accepts
+ *  it, and only then do the terms move. */
 /** Entity metadata is typed on `Repository` itself now (F-020); the rest
  *  below are columns `fleets`/`customers` carry that have no F-020 entry of
  *  their own yet (`vehicles`' `customerId` does — see `VehicleRow`). */
@@ -70,6 +89,8 @@ export function FleetContract() {
   const { can } = useSession()
   const [params] = useSearchParams()
   const [renewing, setRenewing] = useState(false)
+  const [proposing, setProposing] = useState(false)
+  const [deciding, setDeciding] = useState<{ id: string; versionNo: number } | null>(null)
   const ref = params.get('id') ?? params.get('name') ?? ''
 
   /* Fetched by id, falling back to a server search on the name (the fleet
@@ -78,6 +99,21 @@ export function FleetContract() {
   const fleets = useRecord('fleets', ref, { naturalKey: (row) => row.name })
   const fleet = fleets.data as Fleet | undefined
   const fleetId = fleet ? rowId(fleet) : undefined
+
+  /* The contract's history and its metrics are not a collection read — the
+   * server assembles them from the version tables — so they are fetched from
+   * the fleet's own routes. Without an API behind this build they stay idle
+   * and the panels say so rather than inventing a history. */
+  const versions = useQuery({
+    queryKey: ['fleet-versions', fleetId],
+    queryFn: () => fetchFleetVersions(fleetId as string),
+    enabled: Boolean(fleetId) && isLive,
+  })
+  const metrics = useQuery({
+    queryKey: ['fleet-metrics', fleetId],
+    queryFn: () => fetchFleetMetrics(fleetId as string),
+    enabled: Boolean(fleetId) && isLive,
+  })
 
   // The fleet → vehicles hop: its customers, then the vehicles they own. The
   // filter runs server-side once the fleet id is known; the fixtures carry no
@@ -194,6 +230,42 @@ export function FleetContract() {
   }))
 
   const canRenew = can('customers', 'e')
+  const canDecide = can('customers', 'e')
+
+  /* The three panels of the contract's extras. */
+  const tiersSection: DetailSection = {
+    id: 'pricing',
+    title: 'Price List',
+    icon: 'Coins',
+    span: 'half',
+    children: (
+      <FleetPricingTiers versions={versions.data} loading={versions.isLoading} />
+    ),
+  }
+
+  const slaSection: DetailSection = {
+    id: 'sla',
+    title: 'Utilisation & SLA',
+    icon: 'Gauge',
+    span: 'half',
+    children: <FleetUtilisationSla metrics={metrics.data} loading={metrics.isLoading} />,
+  }
+
+  const historySection: DetailSection = {
+    id: 'history',
+    title: 'Contract History',
+    icon: 'History',
+    span: 'full',
+    children: (
+      <FleetVersionHistory
+        versions={versions.data}
+        loading={versions.isLoading}
+        canDecide={canDecide}
+        decidingId={deciding?.id ?? null}
+        onDecide={(version) => setDeciding({ id: version._id, versionNo: version.versionNo })}
+      />
+    ),
+  }
 
   return (
     <>
@@ -205,14 +277,20 @@ export function FleetContract() {
         status={<FleetContractBadge value={fleet.contract} />}
         actions={
           canRenew ? (
-            <Button onClick={() => setRenewing(true)}>
-              <Icon name="RefreshCw" size={14} />
-              {t('Renew Contract')}
-            </Button>
+            <>
+              <Button variant="subtle" onClick={() => setProposing(true)}>
+                <Icon name="ScrollText" size={14} />
+                {t('Propose a revision')}
+              </Button>
+              <Button onClick={() => setRenewing(true)}>
+                <Icon name="RefreshCw" size={14} />
+                {t('Renew Contract')}
+              </Button>
+            </>
           ) : undefined
         }
         summary={summary}
-        sections={[contractSection]}
+        sections={[contractSection, tiersSection, slaSection, historySection]}
         related={[
           {
             id: 'vehicles',
@@ -250,6 +328,26 @@ export function FleetContract() {
           onClose={() => setRenewing(false)}
           fleetRef={fleetId ?? fleet.name}
           fleetName={fleet.name}
+        />
+      ) : null}
+
+      {proposing ? (
+        <FleetRevisionModal
+          open
+          onClose={() => setProposing(false)}
+          fleetRef={fleetId ?? fleet.name}
+          fleetName={fleet.name}
+        />
+      ) : null}
+
+      {deciding && fleetId ? (
+        <FleetDecisionModal
+          open
+          onClose={() => setDeciding(null)}
+          onDone={() => setDeciding(null)}
+          fleetRef={fleetId}
+          versionId={deciding.id}
+          versionNo={deciding.versionNo}
         />
       ) : null}
     </>

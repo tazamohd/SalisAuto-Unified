@@ -71,7 +71,13 @@ export default {
         display: 'var(--font-display)',
         mono: 'var(--font-mono)',
       },
+      // Tailwind 4 shifted the named scales down one step (v3 `sm` -> v4 `xs`,
+      // v3 blur/backdrop-blur `sm` 4px -> 8px). Pinning `sm` keeps the v3 size
+      // for the existing `rounded-sm` / `backdrop-blur-sm` call sites.
+      blur: { sm: '4px' },
+      backdropBlur: { sm: '4px' },
       borderRadius: {
+        sm: '0.125rem',
         DEFAULT: 'var(--radius)',
         md: 'var(--radius-md)',
         lg: 'var(--radius-lg)',
@@ -106,9 +112,11 @@ export default {
         // inset padding.
         'topbar-safe': 'calc(var(--h-topbar) + var(--safe-top))',
         // `100dvh` where supported, `100vh` otherwise — see styles/index.css.
-        viewport: 'var(--vh-full)',
+        // Less whatever the impersonation banner is occupying (OC-07), which
+        // is `0px` unless one is on screen.
+        viewport: 'calc(var(--vh-full) - var(--impersonation-inset))',
       },
-      minHeight: { viewport: 'var(--vh-full)' },
+      minHeight: { viewport: 'calc(var(--vh-full) - var(--impersonation-inset))' },
       width: { sidebar: 'var(--w-sidebar)' },
       backgroundImage: {
         'salis-gradient': 'var(--salis-gradient)',

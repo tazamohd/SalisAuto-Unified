@@ -7,7 +7,7 @@
 
 # Master diagram index
 
-**Sources as of:** 2026-10-05 · 67 diagrams across 18 documents
+**Sources as of:** 2026-10-23 · 75 diagrams across 18 documents
 
 ## Format
 
@@ -20,7 +20,7 @@ The pre-existing `docs/visualizations/` HTML pages and `docs/mermaid/` documents
 | Document | Diagrams | Types | Generated |
 | --- | --- | --- | --- |
 | `docs/07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md` | 1 | flowchart | yes |
-| `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md` | 47 | stateDiagram-v2 | yes |
+| `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md` | 55 | stateDiagram-v2 | yes |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/C4_MODEL.md` | 4 | flowchart, sequenceDiagram | yes |
 | `docs/19_SECURITY/TENANT_ISOLATION.md` | 1 | sequenceDiagram | yes |
 | `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/ACCOUNTING_ERD.md` | 1 | erDiagram | yes |

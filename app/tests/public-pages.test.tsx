@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import type { ComponentType, ReactElement } from 'react'
 import { PreferencesProvider } from '@/providers/PreferencesProvider'
 import { PublicShell } from '@/components/shell/PublicShell'
@@ -9,6 +9,7 @@ import { SCREENS as GENERATED_SCREENS } from '@/data/generated/screens'
 import { entryOf } from '@/screens/registry'
 import { STORAGE_KEYS } from '@/lib/storage'
 import { setViewportWidth } from '@/test-setup'
+import registry from '../../project-control/PERMISSION_REGISTRY.json'
 
 /** Every Tier A page, mounted the way an anonymous visitor gets it: inside
  *  PublicShell, with PreferencesProvider and a router and nothing else. No
@@ -151,10 +152,14 @@ describe('Tier A public pages', () => {
     const Page = componentOf('PublicPortal.Landing')
     renderPublic(<Page />)
     // The same figures already used on About/SystemPage — 13 domains, the
-    // 14×34 role/permission matrix, 6 separation-of-duty pairs — not new
-    // numbers invented for the homepage.
+    // 14×N role/permission matrix, 6 separation-of-duty pairs — not new
+    // numbers invented for the homepage. N is read from the registry rather
+    // than typed in: this assertion read "14 × 34" while the registry said 37,
+    // which is the drift VERIFIED_CLAIMS.md exists to prevent. `test` is the
+    // all-access demo account, not an operational role, so roles = totals - 1.
+    const operationalRoles = registry.totals.roles - 1
     expect(screen.getByText('13')).toBeInTheDocument()
-    expect(screen.getByText('14 × 34')).toBeInTheDocument()
+    expect(screen.getByText(`${operationalRoles} × ${registry.totals.modules}`)).toBeInTheDocument()
     expect(screen.getByText('6')).toBeInTheDocument()
   })
 

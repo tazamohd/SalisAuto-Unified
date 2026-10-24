@@ -11,8 +11,11 @@ import helmet from '@fastify/helmet'
 import multipart from '@fastify/multipart'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyInstance } from 'fastify'
-import { INSPECTION_MEDIA_MAX_BYTES } from '@salis/contract'
-import { ApiError } from './http/errors'
+import { and, eq, isNull } from 'drizzle-orm'
+import { INSPECTION_MEDIA_MAX_BYTES, accountExpired } from '@salis/contract'
+import { ApiError, accountExpired as accountExpiredError, unauthenticated } from './http/errors'
+import { impersonationSessions, users } from './db/schema'
+import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
@@ -30,6 +33,7 @@ import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
 import { registerBudgetRoutes } from './routes/budgets'
+import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
@@ -45,23 +49,40 @@ import { registerHistoryRoutes } from './routes/history'
 import { registerMetrics } from './observability/plugin'
 import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
 import { registerInsuranceCaseRoutes } from './routes/insurance-incidents'
+import { registerRepairCaseRoutes } from './routes/repair-cases'
 import { registerInspectionRoutes } from './routes/inspection'
 import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+import { registerCommissionRoutes } from './routes/commissions'
 import { registerReorderRoutes } from './routes/reorder'
 import { registerProcurementReportRoutes } from './routes/procurement-reports'
 import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
+/* ── V5-04: data retention ── */
+import { registerRetentionRoutes } from './routes/retention'
+/* ── OC-03: consent and data-subject erasure ── */
+import { registerErasureRequestRoutes } from './routes/erasure-requests'
+/* ── MM-05: per-vehicle cost of ownership ── */
+import { registerVehicleCostRoutes } from './routes/vehicle-costs'
+/* ── MM-04: fuel log writes and reconciliation ── */
+import { registerFuelLogRoutes } from './routes/fuel-logs'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
+/* ── CC-03: the technician answers an assignment ── */
+import { registerJobAssignmentRoutes } from './routes/job-assignment'
+/* ── end CC-03 ── */
+
+/* CC-02: expected duration advice and the comeback link. */
+import { registerExpectedDurationRoutes } from './routes/expected-duration'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
+import { registerGatePassRoutes } from './routes/gate-pass'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
@@ -69,6 +90,13 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+/* ── MM-02: the expiry engine's own routes — a vehicle's papers, the alerts
+ *  raised from them, and the tenant's lead times ── */
+import { registerDocumentExpiryRoutes } from './routes/document-expiry'
+/* ── GV-02: vehicle and driver document verification ── */
+import { registerDocumentVerificationRoutes } from './routes/document-verification'
+/* ── V5-03: the Integration Center ── */
+import { registerIntegrationCenterRoutes } from './routes/integration-center'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -77,6 +105,9 @@ import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
 /* ── BLK-013 pack Q: platform administration ── */
 import { registerPlatformRoutes } from './routes/platform'
+/* ── OC-07: support impersonation ── */
+import { registerImpersonationRoutes } from './routes/platform-impersonation'
+/* ── end OC-07 ── */
 /* ── end pack Q ── */
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
@@ -85,12 +116,16 @@ import { registerPayablesRoutes } from './routes/payables'
 import { registerTimeClockRoutes } from './routes/time-clock'
 import { registerTechnicianProfileRoutes } from './routes/technician-profile'
 /* ── end pack T ── */
+/* ── CC-01: per-job timer with pause reasons ── */
+import { registerJobTimerRoutes } from './routes/job-timer'
+/* ── end CC-01 ── */
 import { registerAiRoutes } from './routes/ai'
 import { AutomationEngine } from './ai/automation'
 import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
+import { assertNotImpersonating } from './security/impersonation'
 import { loadPermissionMatrix } from './security/permission-matrix'
 import {
   applyUserGrants,
@@ -105,7 +140,14 @@ import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
 /* ── end ── */
-import { buildAuth, isPublicAuthPath, loadAuthConfig, registerAuth, type AuthModule } from './auth'
+import {
+  buildAuth,
+  isPublicAuthPath,
+  loadAuthConfig,
+  registerAuth,
+  type AuthModule,
+  type SecurityAlertSink,
+} from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
 import type { FatooraClient } from './zatca/fatoora'
@@ -121,6 +163,7 @@ import {
   type MessagingTransport,
 } from './integrations/messaging'
 import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
+import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
@@ -134,27 +177,37 @@ import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 // ── MVP-12 · Quality Control (F-045) ──
 import { registerQualityControlRoutes } from './routes/quality-control'
 import { visionScorerFor, type VisionScorer } from './integrations/vision'
-import { govAccessStatuses } from './integrations/gov'
 import {
   startApprovalReminderScheduler,
   type ApprovalReminderScheduler,
 } from './jobs/approval-link-reminders'
+import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
+import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
+/* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
+import { registerPdplRoutes } from './routes/pdpl'
+/* ── end OC-03 ── */
 import { registerBackupDrillRoutes } from './routes/backup-drills'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
 import { registerLoyaltyRoutes } from './routes/loyalty'
 import { registerReferralRoutes } from './routes/referrals'
+import { registerPromotionRoutes } from './routes/promotions'
 import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
 import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+/* ── MM-10: recurring appointments ── */
+import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
 import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { createLocalDocumentStore } from './storage/documents'
 import { registerDocumentRoutes } from './routes/documents'
+import { registerBrandProfileRoutes } from './routes/brand-profile'
+import { registerBrandedDocumentRoutes } from './routes/branded-documents'
 import { registerDocumentTemplateRoutes } from './routes/document-templates'
 import { registerFranchiseRoutes } from './routes/franchise'
 import { registerWorkshopToolRoutes } from './routes/workshop-tools'
@@ -163,6 +216,9 @@ import { registerCallCenterRoutes } from './routes/call-center'
 import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
 import { registerAccessPolicyRoutes } from './routes/access-policy'
 import { registerFeatureFlagRoutes, registerFeatureGate } from './routes/feature-flags'
+/* ── V5-01: business registration and verification states ── */
+import { registerActivityGate, registerRegistrationRoutes } from './routes/registration'
+/* ── end V5-01 ── */
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -316,6 +372,9 @@ export interface AppDeps {
   /** Overrides the transactional email sender. Only the test suite passes
    *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
   emailSender?: EmailSender
+  /** Where new-device sign-in alerts go (OC-05/T22). A test passes
+   *  `memoryAlerts()`; omitted, it is built from `emailSender`. */
+  securityAlerts?: SecurityAlertSink
   // ── BLK-013 wave 2 · pack AH1 ──
   /** Overrides the payment tokeniser. Only the test suite passes one;
    *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
@@ -468,7 +527,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     integration: integrationConfig,
     auth: loadAuthConfig(),
   })
-  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport, liveTransport })
+  /* New-device sign-in alerts (OC-05/T22) ride the same SMTP sender, ledger and
+   * per-recipient budget as every other transactional mail. Unconfigured, it
+   * refuses and the sign-in is audited as unalerted rather than claiming a
+   * mail nobody sent — `integrations/security-alerts.ts`. */
+  const securityAlerts =
+    deps.securityAlerts ?? emailSecurityAlerts({ email: emailSender, integration: integrationConfig })
+  const auth = buildAuth({
+    db: deps.db,
+    env: deps.env,
+    transport: deps.otpTransport,
+    liveTransport,
+    alerts: securityAlerts,
+  })
   app.decorate('auth', auth)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
@@ -491,6 +562,110 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    *  authority. The one exception is stated where it lives: under the
    *  `assigned` model, no grants means no access, which is the honest
    *  consequence of a model where silence is denial. */
+  /** Refuses a request from an account that has passed its expiry (OC-07).
+   *
+   *  This is the "enforced on live sessions" half of time-limited accounts.
+   *  `auth/service.ts` stops an expired account at login and at every refresh,
+   *  which bounds a lapsed account to the lifetime of the access token it was
+   *  already holding — up to `ACCESS_TOKEN_TTL_MINUTES`. For an account whose
+   *  end date was decided in advance that bound is invisible, because
+   *  `signAccessToken` caps the token's own `exp` to the expiry. What is left
+   *  is the case an administrator actually cares about: an expiry moved to
+   *  *now*, mid-shift, on a session already open. This closes it.
+   *
+   *  One indexed primary-key read per authenticated request, and deliberately
+   *  **not** cached: a cached expiry is an expiry that keeps working after it
+   *  was brought forward, which is the one thing this check exists to prevent.
+   *  Nor is it caught and degraded the way the three reads below are — a
+   *  failed read here propagates as a 500. Degrading to "allow" would make the
+   *  check optional in exactly the conditions an attacker would arrange, and
+   *  degrading to "deny" would take a whole deployment down over one query;
+   *  since every handler downstream needs the same database anyway, failing
+   *  loudly costs nothing real and says what happened.
+   *
+   *  `organizations.status` is deliberately not read here. A suspended
+   *  tenant's live access tokens staying valid until they expire is pack Q's
+   *  own recorded decision, left open rather than changed in passing by this
+   *  task. */
+  const assertAccountLive = async (principal: Principal): Promise<void> => {
+    const [row] = await withTenant(deps.db, principal, (tx) =>
+      tx
+        .select({ expiresAt: users.expiresAt })
+        .from(users)
+        .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+        .limit(1),
+    )
+    /* No row is not this check's business: a token whose user is gone is
+     * handled where it always was — `/auth/me` answers "not signed in" and a
+     * tenant read returns nothing — and inventing a refusal here would change
+     * the behaviour of an unrelated case. */
+    if (row && accountExpired(row.expiresAt)) {
+      throw accountExpiredError(
+        'This account has reached its end date. Ask an administrator to extend it.',
+      )
+    }
+  }
+
+  /** Is the impersonation this request claims still live, and is the operator
+   *  behind it still an operator? (OC-07; two reviewer findings on #154.)
+   *
+   *  The signed `imp_exp` claim closes the window on time with no read at all,
+   *  and that is still the common path. It cannot answer two things:
+   *
+   *   1. **Ended early.** Ending an impersonation marks the row and revokes
+   *      the refresh family, but an access token already issued keeps its
+   *      signature and its deadline. Without this read, an operator who ends a
+   *      session they have become suspicious of leaves whoever holds that token
+   *      up to a full access-token lifetime of permitted tenant requests — the
+   *      one window a one-click control exists to shut.
+   *   2. **The operator themselves revoked.** The actor is reconstructed
+   *      entirely from claims, and every other check here reads the *subject*.
+   *      So disabling, expiring or deleting the operator's own account left the
+   *      subject-owned refresh family rotating happily until the four-hour
+   *      deadline.
+   *
+   *  Both reads run under the operator's own identity rather than the
+   *  subject's, because the operator's `users` row is normally in another
+   *  organization and the subject's context cannot see it — the same reason
+   *  the row snapshots their name. The impersonation row itself is read under
+   *  the subject's context, which `p_subject_read` admits.
+   *
+   *  Two extra reads, on impersonated requests only. Every ordinary request
+   *  pays nothing: the whole function is behind `principal.impersonation`. */
+  const assertImpersonationLive = async (principal: Principal): Promise<void> => {
+    const active = principal.impersonation
+    if (!active) return
+
+    const [row] = await withTenant(deps.db, principal, (tx) =>
+      tx
+        .select({ endedAt: impersonationSessions.endedAt, expiresAt: impersonationSessions.expiresAt })
+        .from(impersonationSessions)
+        .where(eq(impersonationSessions.id, active.id))
+        .limit(1),
+    )
+    /* A missing row fails closed, unlike the account check above. There the
+     * absence is an unrelated case with its own handling; here the row *is*
+     * the authority, and a token naming an authority that cannot be found is
+     * not one this server would honour. */
+    if (!row || row.endedAt || row.expiresAt.getTime() <= Date.now()) {
+      throw unauthenticated('That impersonation has ended.')
+    }
+
+    const [operator] = await withTenant(
+      deps.db,
+      { ...principal, userId: active.actorUserId, orgId: active.actorOrgId, role: active.actorRole, scope: 'platform' },
+      (tx) =>
+        tx
+          .select({ status: users.status, expiresAt: users.expiresAt })
+          .from(users)
+          .where(and(eq(users.id, active.actorUserId), isNull(users.deletedAt)))
+          .limit(1),
+    )
+    if (!operator || operator.status !== 'active' || accountExpired(operator.expiresAt)) {
+      throw unauthenticated('The operator account behind this impersonation is no longer active.')
+    }
+  }
+
   const withAccessContext = async (principal: Principal): Promise<Principal> => {
     const matrix = await loadPermissionMatrix(deps.db, principal)
     /* The tenant's access policy decides two things that have to be settled
@@ -512,6 +687,32 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     }
   }
 
+  /** The routes an account whose password an administrator reset may still
+   *  reach (OC-05/T13).
+   *
+   *  Exactly two, and both are needed for the flag to be escapable:
+   *
+   *  - **`POST /auth/change-password`** is the way out. Refusing it would lock
+   *    the account out permanently, which is a worse outcome than the shared
+   *    credential the flag exists to end.
+   *  - **`GET /auth/me`** is how the client learns who it is after a reload.
+   *    Without it the app cannot render the change-password screen's own
+   *    chrome, and the user sees a spinner instead of a form.
+   *
+   *  `POST /auth/logout` and `POST /auth/refresh` are not listed because they
+   *  never reach this hook at all — `isPublicAuthPath` returns before it, so
+   *  signing out always works. Everything else is refused: a temporary
+   *  password somebody else chose buys the chance to replace it and nothing
+   *  more.
+   *
+   *  Keyed on method **and** path, not path alone: `/auth/me` is a GET that
+   *  reads and a PATCH that renames the account, and a credential two people
+   *  hold has no business editing a profile. */
+  const PASSWORD_CHANGE_ALLOWED = new Set([
+    `POST ${API_PREFIX}/auth/change-password`,
+    `GET ${API_PREFIX}/auth/me`,
+  ])
+
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
@@ -528,7 +729,52 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       return
     }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
+    /* OC-07, before the access context rather than after: an expired account
+     * must not have a permission matrix resolved for it, and the refusal must
+     * not depend on three cached reads having succeeded first. */
+    await assertAccountLive(request.principal)
+    await assertImpersonationLive(request.principal)
     request.principal = await withAccessContext(request.principal)
+
+    /* OC-07: no deletes while acting as somebody else — centrally, on the
+     * verb, rather than route by route (reviewer finding on #154).
+     *
+     * The first pass guarded the generic collection router, which left every
+     * bespoke `app.delete` reachable: automation rules, per-user access
+     * grants, RBAC overrides, branch settings, push tokens, saved cards. A
+     * list of those is a list somebody forgets to add the next one to, and the
+     * contract promises "records cannot be deleted" without qualification.
+     *
+     * It deliberately over-reaches in two places rather than under-reach: a
+     * couple of routes spell an *edit* as a DELETE (removing a discount code
+     * from an estimate, releasing an inventory reservation). Refusing those
+     * while impersonating costs support a round trip and protects the
+     * invariant; the reverse trade would not. */
+    if (request.method === 'DELETE') {
+      assertNotImpersonating(request.principal, 'delete')
+    }
+
+    /* Authenticated, and confined to replacing the password (OC-05/T13).
+     *
+     * Here rather than in each route for the reason every other decision in
+     * this hook is: a route that had to remember to check would be a route
+     * that one day forgot. A distinct error code rather than a plain 403, so
+     * the client sends the user to the change-password screen instead of
+     * showing "you may not open this page" — see `password_change_required` in
+     * the contract's error taxonomy.
+     *
+     * `GET` is not exempt: the credential is shared, and a shared credential
+     * reading the customer list is the disclosure, not the write that might
+     * follow it. */
+    if (
+      request.principal.mustChangePassword &&
+      !PASSWORD_CHANGE_ALLOWED.has(`${request.method} ${path}`)
+    ) {
+      throw new ApiError(
+        'password_change_required',
+        'Your password was reset by an administrator. Choose a new password before continuing.',
+      )
+    }
   })
 
   const aiConfig = deps.aiConfig ?? loadAiConfig()
@@ -634,6 +880,25 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         error: {
           code: 'rule_violated',
           message: 'That reference does not exist.',
+          requestId: request.id,
+        },
+      })
+    }
+    /* 42501 insufficient_privilege — what PostgreSQL raises when a row-level
+     * security policy refuses the row. Every tenant table here is under RLS, so
+     * this is the database answering "not yours" to a write the caller was never
+     * entitled to make: a `self`-scoped login writing to a staff table, for
+     * instance. It is a refusal of the request, not a fault in the server, and it
+     * used to fall through to the 500 branch — which told the client the server
+     * had broken and logged a stack trace for a request that was correctly
+     * denied. The policy name is not forwarded: it names a table and a policy,
+     * which is the schema's business rather than the caller's. */
+    if (driverCode === '42501') {
+      reply.code(403)
+      return reply.send({
+        error: {
+          code: 'forbidden',
+          message: 'That record is outside what your access may reach.',
           requestId: request.id,
         },
       })
@@ -747,6 +1012,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       /* First, so every route below sits behind it. */
       registerFeatureGate(api, { db: deps.db }, API_PREFIX)
+      /* Beside it, and for the same reason: a hook only covers the routes
+       * registered after it. This one refuses a restricted activity
+       * (`BUSINESS_ACTIVITIES`) the organization has not had approved — and
+       * nothing else, so a workspace works while its registration is read. */
+      registerActivityGate(api, { db: deps.db }, API_PREFIX)
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it
@@ -759,6 +1029,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerFinanceStatementRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
+      registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
@@ -778,8 +1049,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
       })
       registerWorkshopRoutes(api, { db: deps.db, notifier })
+      /* CC-03: accept, reject or ask for a change on an assigned job. */
+      registerJobAssignmentRoutes(api, { db: deps.db, notifier })
+
+      /* ── CC-02: expected duration and the comeback link ── */
+      registerExpectedDurationRoutes(api, { db: deps.db })
+      /* ── end CC-02 ── */
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
+      /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
+      registerGatePassRoutes(api, { db: deps.db })
       registerCannedJobRoutes(api, { db: deps.db })
       registerHistoryRoutes(api, { db: deps.db })
       registerAuditLogRoutes(api, { db: deps.db })
@@ -797,9 +1076,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
           paymentsStatus(integrationConfig, paymentGateway),
           emailStatus(integrationConfig, emailSender),
           storageStatus(integrationConfig, mediaStore),
-          /* Government / regulated-provider ports (GV-01): one honest
-           * `configured: false` row each, no keys claimed. */
-          ...govAccessStatuses(),
         ],
       })
       registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
@@ -822,7 +1098,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── NS7 insurance cases ── */
       registerInsuranceCaseRoutes(api, { db: deps.db })
       /* ── end NS7 ── */
+      /* ── repair authorization workspace ── */
+      registerRepairCaseRoutes(api, { db: deps.db, mediaStore })
+      /* ── end repair authorization ── */
       registerPayrollRoutes(api, { db: deps.db })
+      registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
       registerLeaveRoutes(api, { db: deps.db })
       registerProcurementRoutes(api, { db: deps.db })
@@ -846,16 +1126,36 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerBackupDrillRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
+      registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
+      /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
+      registerPdplRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AG ──
       registerLoyaltyRoutes(api, { db: deps.db })
       registerReferralRoutes(api, { db: deps.db })
+      registerPromotionRoutes(api, { db: deps.db })
       registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
       registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      /* ── MM-10: recurring appointments ── */
+      registerAppointmentSeriesRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AD ──
       registerVinRoutes(api, { db: deps.db })
       registerTowingRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
+      /* ── MM-02: a vehicle's papers, and the alerts raised from them ── */
+      registerDocumentExpiryRoutes(api, { db: deps.db, notifier })
+      /* ── GV-02: vehicle and driver document verification ── */
+      registerDocumentVerificationRoutes(api, { db: deps.db })
+      /* ── V5-03: the Integration Center — one status model for every
+       * integration. Reads the same config, gateway and transport the rest of
+       * the app already uses; it reports on them and changes nothing. */
+      registerIntegrationCenterRoutes(api, {
+        db: deps.db,
+        config: integrationConfig,
+        authConfig: auth.config,
+        gateway: paymentGateway,
+        messaging: messagingTransport,
+      })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })
@@ -865,6 +1165,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
       })
+      /* ── V5-02: brand identity and the branded document engine ── */
+      const brandDocumentStore = createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR)
+      registerBrandProfileRoutes(api, { db: deps.db })
+      registerBrandedDocumentRoutes(api, { db: deps.db, documentStore: brandDocumentStore, email: emailSender, env: deps.env })
+      /* ── end V5-02 ── */
       registerFranchiseRoutes(api, { db: deps.db })
       registerWorkshopToolRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AC ──
@@ -882,13 +1187,24 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack Q: platform administration ── */
       registerPlatformRoutes(api, { db: deps.db })
       /* ── end pack Q ── */
+      /* ── OC-07: support impersonation and time-limited accounts ── */
+      registerImpersonationRoutes(api, {
+        db: deps.db,
+        service: auth.service,
+        config: auth.config,
+        production: auth.production,
+      })
+      /* ── end OC-07 ── */
       /* ── BLK-013 pack R: call center ── */
       registerCallCenterRoutes(api, { db: deps.db })
       /* ── end pack R ── */
       /* ── BLK-013 pack T: time & attendance ── */
-      registerTimeClockRoutes(api, { db: deps.db })
+      registerTimeClockRoutes(api, { db: deps.db, webauthn: auth.webauthn })
       registerTechnicianProfileRoutes(api, { db: deps.db })
       /* ── end pack T ── */
+      /* ── CC-01: per-job timer with pause reasons ── */
+      registerJobTimerRoutes(api, { db: deps.db })
+      /* ── end CC-01 ── */
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
       /* ── end pack U ── */
@@ -897,7 +1213,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerAccessPolicyRoutes(api, { db: deps.db })
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
+      /* ── V5-01: business registration and verification states ── */
+      registerRegistrationRoutes(api, { db: deps.db })
+      /* ── end V5-01 ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
+      /* ── V5-04: data retention ── */
+      registerRetentionRoutes(api, { db: deps.db })
+      /* ── OC-03: consent and data-subject erasure ── */
+      registerErasureRequestRoutes(api, { db: deps.db })
+      /* ── MM-05: per-vehicle cost of ownership ── */
+      registerVehicleCostRoutes(api, { db: deps.db })
+      /* ── MM-04: fuel log writes and reconciliation ── */
+      registerFuelLogRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
@@ -919,6 +1246,30 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       reminders.stop()
     })
   }
+
+  /* Data retention (V5-04). Started unconditionally, unlike the reminder
+   *  worker above: that one needs a message transport it may not have, while
+   *  this one only reads and writes this database. It is still inert for a
+   *  tenant that has set no policy — discovery visits only tenants with a
+   *  policy row, and a policy acts only once it carries a period, is enabled
+   *  and has counsel's confirmation recorded. The handle is closed on
+   *  shutdown so a graceful exit does not leave a worker anonymising rows. */
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  app.addHook('onClose', async () => {
+    retention.stop()
+  })
+
+  /* The expiry sweep (MM-02). Started unconditionally, like the retention
+   * worker above: it only reads and writes this database. The tick is hourly
+   * and each tenant is swept at most once a day — the `last_swept_on` column
+   * says which tenants have already been swept today, and the unique index on
+   * `expiry_alerts` makes a second sweep of the same tenant raise nothing.
+   * The handle is closed on shutdown so a graceful exit does not leave an
+   * interval running. */
+  const expiry: ExpiryScheduler = startExpiryScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    expiry.stop()
+  })
 
   return app
 }

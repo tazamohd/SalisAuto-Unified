@@ -138,7 +138,15 @@ export function registerVehicleHealthRoutes(app: FastifyInstance, deps: RouteDep
           openDtcs: signals.openDtcs,
           highDtcs: signals.highDtcs,
           lastServiceAt: lastService ? lastService.toISOString() : null,
-          daysSinceService: lastService ? Math.floor((now - lastService.getTime()) / 86_400_000) : null,
+          /* Floored at zero, like the other elapsed-time calculations in this
+           * codebase. `last_service_at` is the database's clock and `now` is
+           * this process's, so the service can be recorded a fraction of a
+           * millisecond ahead of the caller; `Math.floor` of a negative
+           * fraction is -1, and "−1 days since the service" is not a number
+           * any report should print. */
+          daysSinceService: lastService
+            ? Math.max(0, Math.floor((now - lastService.getTime()) / 86_400_000))
+            : null,
         }
       })
 

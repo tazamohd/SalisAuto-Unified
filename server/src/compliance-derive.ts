@@ -11,7 +11,7 @@
  *  and procurement routes). Dates are compared as `YYYY-MM-DD` strings, which
  *  order correctly, so no time-of-day or timezone arithmetic is involved.
  */
-import type { CalibrationState } from '@salis/contract'
+import { DEFAULT_EXPIRY_LEAD_TIMES, daysUntilExpiry, type CalibrationState } from '@salis/contract'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -103,4 +103,52 @@ export function calibrationStateOf(
     return { state: 'due_soon', nextDueOn }
   }
   return { state: 'valid', nextDueOn }
+}
+
+/* --------------------------------------------------------------- driver papers */
+
+/** How many days before it runs out a licence or an iqama counts as
+ *  `expiring`.
+ *
+ *  The **outermost** of the expiry engine's default lead times, so the roster
+ *  and the alert engine cannot disagree: whenever the engine would have raised
+ *  an alert for this document, the roster already says `expiring`. The value
+ *  is read from the contract's defaults rather than written out here, so the
+ *  two cannot drift apart (`docs/gov-access/driver-licence-and-iqama.md`,
+ *  "What reuses this": MM-02's window is the tenant's, MM-01's is this
+ *  constant, and they must agree). */
+export const DRIVER_EXPIRING_DAYS = DEFAULT_EXPIRY_LEAD_TIMES[0]
+
+/** Where one of a driver's papers stands against today. */
+export type DriverDocumentState = 'valid' | 'expiring' | 'expired'
+
+export interface DriverDocumentDerived {
+  state: DriverDocumentState
+  daysRemaining: number
+}
+
+/** A driver's licence or iqama, measured against today.
+ *
+ *  **Arithmetic on a date the workshop typed in.** It says what the recorded
+ *  date says; it says nothing about whether the document is genuine — that is
+ *  a separate check with its own boundary (`docs/gov-access/REGISTER.md`,
+ *  G-03), and nothing here may be read as a verification.
+ *
+ *  The day a document runs out is still **inside** its term: a licence that
+ *  runs out today has not run out today, so it is `expiring` with zero days
+ *  left, and only once the date has passed is it `expired` and the count
+ *  negative. The same arithmetic as the expiry engine's `daysUntilExpiry`, so
+ *  the two count the same days the same way.
+ *
+ *  A document nobody recorded has no state: the answer is null, not
+ *  `valid`. */
+export function driverDerived(
+  expiresOn: string | null,
+  today = todayIso(),
+): DriverDocumentDerived | null {
+  if (!expiresOn) return null
+  const daysRemaining = daysUntilExpiry(expiresOn, today)
+  const state: DriverDocumentState =
+    daysRemaining < 0 ? 'expired' : daysRemaining <= DRIVER_EXPIRING_DAYS ? 'expiring' : 'valid'
+  return { state, daysRemaining }
 }

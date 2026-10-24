@@ -25,6 +25,9 @@ import { ClientPortalVehicles } from '../portals/client/ClientPortalVehicles'
 import { ClientPortalAppointments } from '../portals/client/ClientPortalAppointments'
 import { ClientPortalInvoices } from '../portals/client/ClientPortalInvoices'
 import { ClientPortalProfile } from '../portals/client/ClientPortalProfile'
+import { ClientPortalNotificationPreferences } from '../portals/client/ClientPortalNotificationPreferences'
+/* -- OC-03: PDPL data-subject requests -- */
+import { ClientPortalPrivacyRequests } from '../portals/client/ClientPortalPrivacyRequests'
 import { ClientPortalServiceHistory } from '../portals/client/ClientPortalServiceHistory'
 import { ClientPortalLiveTracking } from '../portals/client/ClientPortalLiveTracking'
 import { ClientPortalReminders } from '../portals/client/ClientPortalReminders'
@@ -32,6 +35,8 @@ import { ClientPortalReviewChat } from '../portals/client/ClientPortalReviewChat
 import { TechnicianPortalDashboard } from '../portals/technician/TechnicianPortalDashboard'
 import { TechnicianPortalMyJobs } from '../portals/technician/TechnicianPortalMyJobs'
 import { TechnicianPortalTimeClock } from '../portals/technician/TechnicianPortalTimeClock'
+import { TechnicianPortalJobTimer } from '../portals/technician/TechnicianPortalJobTimer'
+import { SupervisorJobTimerApprovals } from '../portals/technician/SupervisorJobTimerApprovals'
 import { TechnicianPortalParts } from '../portals/technician/TechnicianPortalParts'
 import { TechnicianPortalDocumentation } from '../portals/technician/TechnicianPortalDocumentation'
 import { TechnicianPortalProfile } from '../portals/technician/TechnicianPortalProfile'
@@ -84,9 +89,13 @@ export const SCREENS: DomainScreens = {
   'Client-Portal-Live-Tracking': { component: ClientPortalLiveTracking, shell: PortalShell },
   'Client-Portal-Reminders': { component: ClientPortalReminders, shell: PortalShell },
   'Client-Portal-Review-Chat': { component: ClientPortalReviewChat, shell: PortalShell },
+  'Client-Portal-Notification-Preferences': { component: ClientPortalNotificationPreferences, shell: PortalShell },
+  'Client-Portal-Privacy-Requests': { component: ClientPortalPrivacyRequests, shell: PortalShell },
   'Technician-Portal-Dashboard': { component: TechnicianPortalDashboard, shell: PortalShell },
   'Technician-Portal-My-Jobs': { component: TechnicianPortalMyJobs, shell: PortalShell },
   'Technician-Portal-Time-Clock': { component: TechnicianPortalTimeClock, shell: PortalShell },
+  'Technician-Portal-Job-Timer': { component: TechnicianPortalJobTimer, shell: PortalShell },
+  'Supervisor-Job-Timer-Approvals': { component: SupervisorJobTimerApprovals, shell: PortalShell },
   'Technician-Portal-Parts': { component: TechnicianPortalParts, shell: PortalShell },
   'Technician-Portal-Documentation': { component: TechnicianPortalDocumentation, shell: PortalShell },
   'Technician-Portal-Profile': { component: TechnicianPortalProfile, shell: PortalShell },

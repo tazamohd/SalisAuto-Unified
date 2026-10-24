@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge } from '@/components/ui/Badge'
+import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -738,15 +738,7 @@ export function AdvancedSettings() {
             {(integrations.data ?? []).map((row) => (
               <div key={row._id ?? row.name} className="flex items-center justify-between gap-2 text-sm">
                 <span className="text-heading">{language === 'ar' && row.ar ? row.ar : row.name}</span>
-                {row.status === 'connected' ? (
-                  <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                    {t('Connected')}
-                  </Badge>
-                ) : (
-                  <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
-                    {t('Not connected')}
-                  </Badge>
-                )}
+                <IntegrationStatusBadge status={row.status} />
               </div>
             ))}
           </div>

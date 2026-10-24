@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useT } from '@/providers/PreferencesProvider'
 import { Icon } from '@/components/ui/Icon'
 import { usePageMeta } from './usePageMeta'
@@ -38,7 +38,7 @@ const IMPLEMENTED: readonly Control[] = [
     icon: 'Users',
     title: 'Role-based permissions',
     description:
-      '14 operational roles across 34 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.',
+      '14 operational roles across 38 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.',
     status: 'live',
   },
   {

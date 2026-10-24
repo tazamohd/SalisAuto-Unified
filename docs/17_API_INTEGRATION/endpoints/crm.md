@@ -10,14 +10,14 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-10-08 · 82 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 83 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/crm/automation/rules` | crm:v | token | — | — | 1 | `server/src/routes/marketing-automation.ts` |
-| POST | `/api/v1/crm/automation/rules` | crm:c | token | — | — | 1 | `server/src/routes/marketing-automation.ts` |
+| POST | `/api/v1/crm/automation/rules` | crm:c | token | — | — | 2 | `server/src/routes/marketing-automation.ts` |
 | PATCH | `/api/v1/crm/automation/rules/:id` | crm:e | token | — | — | 1 | `server/src/routes/marketing-automation.ts` |
-| POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | token | — | — | 1 | `server/src/routes/marketing-automation.ts` |
+| POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | token | — | — | 2 | `server/src/routes/marketing-automation.ts` |
 | GET | `/api/v1/crm/automation/runs` | crm:v | token | — | — | 1 | `server/src/routes/marketing-automation.ts` |
 | GET | `/api/v1/crm/campaigns` | crm:v | token | `campaigns` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/campaigns` | crm:c | token | `campaigns` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -62,7 +62,8 @@
 | POST | `/api/v1/crm/referrals/:id/reward` | crm:e | token | — | — | 1 | `server/src/routes/referrals.ts` |
 | POST | `/api/v1/crm/referrals/codes` | crm:c | token | — | — | 1 | `server/src/routes/referrals.ts` |
 | GET | `/api/v1/crm/reports/customer-value` | crm:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
-| GET | `/api/v1/crm/reports/feedback-summary` | crm:v | token | — | — | 1 | `server/src/routes/crm-reports.ts` |
+| GET | `/api/v1/crm/reports/feedback-summary` | crm:v | token | — | — | 2 | `server/src/routes/crm-reports.ts` |
+| GET | `/api/v1/crm/reports/first-visit-conversion` | crm:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/crm/segments` | crm:v | token | `segments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/segments/:id` | crm:v | token | `segments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | token | — | — | 1 | `server/src/routes/history.ts` |

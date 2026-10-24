@@ -9,13 +9,15 @@
 
 # Product
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-23
 
 Product requirements, personas, journeys, product capability model.
 
 ## In this section
 
-_No document has been written in this section yet. Until one is, the material listed below is the section’s content._
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`MVP_SCOPE_AND_ACCEPTANCE.md`](MVP_SCOPE_AND_ACCEPTANCE.md) | Phase 1 Workshop MVP — Scope and Acceptance | authored |
 
 ## Canonical registers
 

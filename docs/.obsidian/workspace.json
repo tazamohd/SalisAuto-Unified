@@ -1,0 +1,241 @@
+{
+  "main": {
+    "id": "83bc85bc9ed70268",
+    "type": "split",
+    "children": [
+      {
+        "id": "aa57f6c62c3ca00f",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4b35ce31e17f9255",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
+            }
+          },
+          {
+            "id": "d975d623ae49292e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "MVP_SCOPE_AND_ACCEPTANCE"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "b43266f4a02b27e2",
+    "type": "split",
+    "children": [
+      {
+        "id": "bbf76983850584f1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "dd27993dcbccfbc3",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "92afbb8f6f0acd16",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "08f0e1b7b28f1b3c",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "3c7adbdf5f79b886",
+    "type": "split",
+    "children": [
+      {
+        "id": "043321c8c464a811",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "8b99cf5168f67f92",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "df7dc48353852223",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "8eced36984179658",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "5c047f1b290d73fe",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "dd5c02dddf41c27e",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "d975d623ae49292e",
+  "lastOpenFiles": [
+    "_WRITING/04_wave2_discoveries/theme_11_audit_compliance_playbooks/07_iso_31000_risk_audit_prep.md",
+    "_WRITING/04_wave2_discoveries/theme_10_risk_management/08_sales_pipeline_risk.md",
+    "_WRITING/04_wave2_discoveries/theme_02_vertical_plays/27_salisauto_problem_solution_script.md",
+    "_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/56_package_lock_1776762801.md",
+    "_WRITING/03_wave1_expansion/theme_09_hr_talent_strategy/04_career_ladder.md",
+    "_WRITING/03_wave1_expansion/New folder/34_document_structure.md",
+    "_WRITING/03_wave1_expansion/New folder/28_salisauto_automotive_solution_overview.md",
+    "_WRITING/03_wave1_expansion/New folder/08_press_pr_kit.md",
+    "_WRITING/03_wave1_expansion/New folder/03_nca_ecc_cybersecurity_controls.md",
+    "project-management/pmp/New folder/16_CLOSURE/HANDOVER_PLAN.md",
+    "_WRITING/03_wave1_expansion/theme_07_partner_channel/11_salisauto_general_document_detailed_processing_rep.md",
+    "_WRITING/_PROJECT_PLANS/28_public_affairs_government_relations.md",
+    "_WRITING/03_wave1_expansion/New folder/11_platform_architecture.md",
+    "_WRITING/03_wave1_expansion/New folder/21_brand_audit_cadence.md",
+    "_WRITING/03_wave1_expansion/theme_14_process_excellence/05_upsell_cross_sell_scripts.md",
+    "_WRITING/03_wave1_expansion/New folder/02_customer_onboarding_playbook.md",
+    "_WRITING/_PROJECT_PLANS/76_decade_roadmap_milestone_by_milestone.md",
+    "_WRITING/04_wave2_discoveries/theme_03_devops_engineering/34_prototype_variants_development_assistance.md",
+    "_WRITING/02_full_topics/29_data_model.md",
+    "_WRITING/03_wave1_expansion/theme_12_dr_bcp_tabletop/09_salisauto_general_document_jetpack_ar_69677086a93f.md",
+    "_WRITING/01_briefs/16_accounting_and_finance.md",
+    "_WRITING/03_wave1_expansion/New folder/35_load_the_binary_excel_file_and_check_the_sheet_nam.md",
+    "_WRITING/03_wave1_expansion/theme_05_customer_lifecycle/00_theme_overview.md",
+    "_WRITING/_PROJECT_PLANS/84_reseller_channel_enablement_manual.md",
+    "_WRITING/proj_documentation/pm_doc/scrum/artifacts.md",
+    "_WRITING/04_wave2_discoveries/theme_13_hardware_infrastructure/03_server_room_design.md",
+    "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/02_human_rights_impact.pdf",
+    "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/11_employee_training.pdf",
+    "_WRITING/proj_documentation/pm_doc.7z",
+    "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/10_fairness_equality.pdf",
+    "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/09_transparency.pdf",
+    "_WRITING/_WRITING.zip",
+    "_WRITING/_PROJECT_PLANS.zip",
+    "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/ادارة_المخاطر.docx",
+    "_WRITING/_PROJECT_PLANS.rar",
+    "_WRITING/04_wave2_discoveries/theme_16_specific_user_journeys/theme_16_specific_user_journeys.rar"
+  ]
+}

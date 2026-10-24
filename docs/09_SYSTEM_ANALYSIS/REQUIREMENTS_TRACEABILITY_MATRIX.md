@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-10-17
+**Status:** GENERATED · **Sources as of:** 2026-10-23
 
 ## The chain
 
@@ -26,21 +26,21 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 23 | 183 | 12 | 46 | 0 | 73 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 20 | 9 | 4 | 0 | 35 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 2 | 18 | 11 | 17 | 0 | 21 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 5 | 53 | 9 | 11 | 5 | 28 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 31 | 8 | 15 | 4 | 16 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 52 | 9 | 10 | 0 | 51 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 18 | 127 | 5 | 34 | 0 | 36 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 115 | 10 | 22 | 3 | 37 |
-| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 102 | 7 | 30 | 0 | 32 |
-| OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 4 | 10 | 17 | 0 | 1 |
-| OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 65 | 10 | 7 | 4 | 14 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 6 | 14 | 49 | 0 | 5 |
-| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 39 | 6 | 22 | 0 | 12 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 187 | 14 | 151 | 0 | 76 |
-| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 24 | 0 | 0 | 0 | 26 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 25 | 206 | 12 | 46 | 0 | 87 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 41 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 4 | 52 | 11 | 18 | 0 | 32 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 62 | 9 | 11 | 5 | 29 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 32 | 8 | 15 | 4 | 17 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 61 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 22 | 169 | 5 | 35 | 0 | 39 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 39 |
+| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 103 | 7 | 30 | 0 | 33 |
+| OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
+| OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 16 |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 6 | 14 | 51 | 0 | 5 |
+| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 6 | 22 | 0 | 16 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 250 | 14 | 152 | 0 | 91 |
+| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 24 | 0 | 0 | 0 | 30 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 0 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 0 | 0 | **0** |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 0 | 0 | **0** |
@@ -72,7 +72,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (41 of 1026)
+### Endpoints with no linked test (97 of 1234)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -81,23 +81,46 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v |
 | GET | `/api/v1/admin/rbac-matrix/:module` | — |
-| GET | `/api/v1/admin/rbac-matrix/:module/:role` | — |
 | POST | `/api/v1/admin/rbac-matrix/bulk` | — |
+| GET | `/api/v1/appointment-series/:id` | appointments:v |
+| GET | `/api/v1/appointment-series/:id/history` | appointments:v |
+| GET | `/api/v1/appointment-series/export` | appointments:x |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v |
+| GET | `/api/v1/commissions/rules` | hr:v |
+| POST | `/api/v1/commissions/rules` | hr:c |
+| PATCH | `/api/v1/commissions/rules/:id` | hr:e |
+| GET | `/api/v1/commissions/statement` | hr:v |
 | GET | `/api/v1/compliance/obligations/:id/history` | compliance:v |
 | GET | `/api/v1/contracts/:id/history` | accounting:v |
+| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e |
+| GET | `/api/v1/document-expiry/settings` | vehicles:v |
+| POST | `/api/v1/document-expiry/sweep` | vehicles:e |
 | GET | `/api/v1/document-templates/:id/history` | admin:v |
 | GET | `/api/v1/documents/:id/history` | admin:v |
+| DELETE | `/api/v1/drivers/:id` | vehicles:d |
+| GET | `/api/v1/drivers/:id/history` | vehicles:v |
+| POST | `/api/v1/drivers/bulk-delete` | vehicles:d |
+| POST | `/api/v1/drivers/bulk-update` | vehicles:e |
 | GET | `/api/v1/emerging-technologies/:id/history` | ai:v |
 | GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v |
 | GET | `/api/v1/franchise/units/:id/history` | admin:v |
+| POST | `/api/v1/fuel-logs/import` | vehicles:c |
+| GET | `/api/v1/gate-passes/:id` | jobcards:v |
+| GET | `/api/v1/gate-passes/:id/history` | jobcards:v |
+| GET | `/api/v1/gate-passes/export` | jobcards:x |
 | GET | `/api/v1/insurance-case-events/:id/history` | insurance:v |
 | GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v |
 | GET | `/api/v1/insurance-incident-parties/:id/history` | insurance:v |
 | GET | `/api/v1/insurance-incidents/:id/history` | insurance:v |
 | GET | `/api/v1/insurance-providers/:id/history` | insurance:v |
 | GET | `/api/v1/insurance-repair-authorizations/:id/history` | insurance:v |
+| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c |
+| GET | `/api/v1/job-timer/reasons` | timeclock:v |
+| GET | `/api/v1/job-timer/settings` | timeclock:v |
+| GET | `/api/v1/jobs/:id/assignment` | jobcards:v |
+| POST | `/api/v1/jobs/:id/assignment/answer` | jobcards:e |
+| POST | `/api/v1/jobs/:id/assignment/respond` | jobcards:e |
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v |
 | GET | `/api/v1/performance-reviews/:id/history` | performance:v |
 | GET | `/api/v1/performance/criteria/:id/history` | hr:v |
@@ -106,25 +129,25 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/quality/calibration/records/:id/history` | quality:v |
 | GET | `/api/v1/quality/nonconformities/:id/history` | quality:v |
 | GET | `/api/v1/reorder-rules/:id/history` | inventory:v |
-| GET | `/api/v1/safety/incidents/:id/history` | safety:v |
-| GET | `/api/v1/sales-playbook/:id/history` | crm:v |
-| GET | `/api/v1/staff-schedules/:id/history` | technicians:v |
-| GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v |
-| GET | `/api/v1/towing/providers/:id/history` | jobcards:v |
-| GET | `/api/v1/towing/requests/:id/history` | jobcards:v |
-| GET | `/api/v1/towing/trucks/:id/history` | jobcards:v |
-| GET | `/api/v1/vin/decodes/:id/history` | vehicles:v |
-| GET | `/api/v1/workflow-builder/:id` | aiadmin:v |
-| GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v |
-| GET | `/api/v1/workflow-builder/export` | aiadmin:x |
-| GET | `/api/v1/workshop-tool-checkouts/:id/history` | inventory:v |
-| GET | `/api/v1/workshop-tools/:id/history` | inventory:v |
+| GET | `/api/v1/repair-case-decisions/:id` | insurance:v |
+| GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v |
+| GET | `/api/v1/repair-case-decisions/export` | insurance:x |
+| GET | `/api/v1/repair-case-lines` | insurance:v |
+| GET | `/api/v1/repair-case-lines/:id` | insurance:v |
+| GET | `/api/v1/repair-case-lines/:id/history` | insurance:v |
+| GET | `/api/v1/repair-case-lines/export` | insurance:x |
+| GET | `/api/v1/repair-case-photos` | insurance:v |
+| GET | `/api/v1/repair-case-photos/:id` | insurance:v |
 
+_…and 37 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
-### Rule guards with no test naming them (3 of 23)
+### Rule guards with no test naming them (6 of 28)
 
 | Rule | Statement | Enforced in |
 | --- | --- | --- |
 | BR-APPROVALS-checkApprovalCeiling | A value above the role's ceiling must escalate rather than be approved. | `packages/contract/src/rules/approvals.ts` |
+| BR-FLEET-checkContractUsable | `canUseContract` as a `RuleFailure`, so a route surfaces the reason the way every other rule does and a form shows it on the customer field. `null` when the contract is usable. The message names which half failed — not active, or outside the term — so the refusal reads on its own. | `packages/contract/src/rules/fleet.ts` |
 | BR-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | `packages/contract/src/rules/hr.ts` |
 | BR-INVENTORY-checkReceipt | Receiving quantity ≤ ordered quantity; over-receipt needs approval. | `packages/contract/src/rules/inventory.ts` |
+| BR-PROMOTIONS-checkDiscountCode | Whether `code` may be applied to a document worth `subtotalHalalas` at `nowIso`, and if not, why — in the order a person would say it. Dates and status first (the code is not running), then the money floor, then the two caps. The failure names `code` because that is the field the request body carries; the caller renames nothing. A caller that wants a different field (a form with `promoCode`) rewrites it once, where it knows the name. | `packages/contract/src/rules/promotions.ts` |
+| BR-WORKSHOP-checkCheckInPolicy | Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records ("whether the check-in offers add-on suggestions") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape. | `packages/contract/src/rules/workshop.ts` |

@@ -13,6 +13,7 @@ import {
   eq,
   getTableColumns,
   ilike,
+  inArray,
   isNull,
   or,
   type SQL,
@@ -21,6 +22,8 @@ import type { PgColumn } from 'drizzle-orm/pg-core'
 import type { ListQuery, PageMeta } from '@salis/contract'
 import { badRequest, notFound } from './http/errors'
 import type { CollectionDef } from './registry'
+/* OC-02: sealed columns are searched through a keyed blind index. */
+import { contextOf, fieldCrypto, sealedFieldFor } from './security/encrypted-fields'
 import type { Tx } from './db/tenant'
 
 type Columns = Record<string, PgColumn>
@@ -65,6 +68,16 @@ export interface ListResult {
   page: PageMeta
 }
 
+/** Where counting stops (DEF-012). An exact `count(*)` walks every live row
+ *  the tenant can see — at drill scale (150k rows a table) that scan was most
+ *  of a list request's latency, so the big lists missed their p95 budget.
+ *  Counts run inside a `limit (ceiling + 1)` instead: at or under the ceiling
+ *  the total is exact, above it the total is the ceiling and
+ *  `page.totalIsLowerBound` says so. The ceiling also rises with the page
+ *  offset (two pages of lookahead), so "next page exists" is always a fact
+ *  and not a guess, however deep the caller has paged. */
+export const COUNT_CEILING = 5_000
+
 export async function listRows(
   tx: Tx,
   def: CollectionDef,
@@ -80,10 +93,29 @@ export async function listRows(
 
   if (query.q) {
     const term = `%${query.q.replace(/[%_]/g, (m: string) => `\\${m}`)}%`
-    const matches = def.search
-      .map((name) => cols[name])
-      .filter((col): col is PgColumn => Boolean(col))
-      .map((col) => ilike(col, term))
+    const matches: SQL[] = []
+    for (const name of def.search) {
+      /* A sealed column (OC-02) holds ciphertext, so `ilike` over it matches
+       * nothing — and would do so *silently*, which is the failure mode worth
+       * spending code to avoid: the roster would simply stop finding people by
+       * licence number with no error anywhere. Such a column is matched
+       * through its blind index instead, and a sealed column with no blind
+       * index is not searchable at all and is skipped rather than pretended
+       * at. */
+      const sealed = sealedFieldFor(def.table, name)
+      if (sealed) {
+        if (!sealed.blindIndexProperty) continue
+        const indexCol = cols[sealed.blindIndexProperty]
+        if (!indexCol) continue
+        /* Whole-value match, and across every configured key version so that
+         * rotating the key does not black out search while
+         * `reencrypt-fields` is still running. */
+        matches.push(inArray(indexCol, fieldCrypto().blindIndexCandidates(query.q, contextOf(sealed))))
+        continue
+      }
+      const col = cols[name]
+      if (col) matches.push(ilike(col, term))
+    }
     if (matches.length > 0) {
       const combined = or(...matches)
       if (combined) conditions.push(combined)
@@ -103,12 +135,22 @@ export async function listRows(
   const sort = parseSort(def, query.sort)
   const sortColumn = column(def, sort.column)
 
-  const [{ value: total }] = await tx
-    .select({ value: countRows() })
-    .from(def.table)
-    .where(where)
-
   const offset = (query.page - 1) * query.pageSize
+  /* Count no further than the ceiling (plus the one row that says "there is
+   * more"), lifted when the caller has paged past it so the envelope can
+   * still answer "does page N+1 exist?". */
+  const ceiling = Math.max(COUNT_CEILING, offset + 2 * query.pageSize + 1)
+  const [{ value: counted }] = await tx
+    .select({ value: countRows() })
+    .from(tx
+      .select({ id: cols.id as PgColumn })
+      .from(def.table)
+      .where(where)
+      .limit(ceiling + 1)
+      .as('capped'))
+  const totalIsLowerBound = counted > ceiling
+  const total = totalIsLowerBound ? ceiling : counted
+
   const rows = (await tx
     .select()
     .from(def.table)
@@ -122,6 +164,7 @@ export async function listRows(
     page: {
       page: query.page,
       pageSize: query.pageSize,
+      totalIsLowerBound,
       total,
       totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
     },

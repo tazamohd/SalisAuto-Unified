@@ -1,80 +1,37 @@
-# AGENTS.md — working rules for SALIS AUTO
+# SALIS AUTO — rules for every coding agent
 
-`CLAUDE.md` imports this file. It is short on purpose: the long version of each
-rule lives in the skill or document it points at, and the code is authoritative
-over both.
+You are working in a git worktree of SalisAuto-Unified. Work only on the task you were given.
 
-## 1. Where things are
+## Layout
+- `app/` React 18 + Vite 6 + Capacitor 8 (own package.json)
+- `server/` Fastify 5 + Drizzle + Postgres 16 (own package.json), migrations in `server/drizzle`
+- `packages/contract/` zod contract shared by both (own package.json)
+- There is no root workspace: run npm commands inside each package.
 
-| Package | Path | What it is |
-| --- | --- | --- |
-| app | `app/` | React + Vite frontend, bilingual AR/EN, guarded by ten static gates |
-| server | `server/` | Fastify + Drizzle + PostgreSQL (row-level security) API |
-| contract | `packages/contract/` | Shared zod schemas and the error envelope |
-| docs | `docs/` | Engineering documentation; `docs/DOCS_INDEX.md` indexes it |
-| ledger | `project-control/` | Registries and ratchets CI reads; numbers fall, never rise |
+## Server rules
+- Every route uses `requirePermission(...)`. Every tenant table gets row-level security and is read/written through `withTenant()`. Copy the policy style of the latest migrations (0085, 0086).
+- Migrations are hand-written SQL. After writing one and its journal entry run `npm run db:snapshot`, then `npm run check-migrations`. Use the migration number range given in your task brief.
+- Add or extend the zod entity in `packages/contract` first, then the route, then the screen.
+- Tests: `npm test` in `server/` needs Postgres. If no database is reachable, say so; never claim it passed.
 
-## 2. Checks that must pass for every package you touched
+## Frontend rules (CI enforces these)
+- Colors: only blue and orange hues from the tokens in `app/src/styles/tokens/*.css`. No green, red, yellow, purple. Success = blue, warning/error = orange, plus icon and text.
+- No hex literals; use tokens. Logical CSS only (`margin-inline-start`, never `margin-left`).
+- Arabic and English for every string. aria-labels are translated strings.
+- No TODO, FIXME, lorem, fake data, stub returns, or "coming soon".
+- Register new screens the way neighbouring screens are registered, then `npm run registry`.
 
-Run them yourself and read the output. Never report a check as green without
-having run it; if PostgreSQL is unreachable, say so in the result.
+## Always
+- Before finishing, from `app/`: `npm run gates && npm run typecheck && npm test`. From `server/` and `packages/contract/`: `npm run typecheck && npm test`. Fix red; report real output.
+- Do not run `git add`, `git commit` or `git push`. Leave changes in the working tree for the orchestrator.
+- Do not add dependencies. Do not edit `project-control/BASELINE.json`. Do not touch `.env*` or secrets; the only exception is adding variable NAMES (no values) to `.env.example`.
 
-- **`app/`**: `npm run gates && npm run typecheck && npm test`
-- **`server/`**: `npm run typecheck && npm test` (the suite needs PostgreSQL;
-  `tests/global-setup.ts` says how to start it)
-- **`packages/contract/`**: `npm run typecheck && npm test`
-
-Details and the reasoning: `.claude/skills/salis-verify/SKILL.md`. Frontend rules
-that the gates enforce (brand hues, tokens, RTL, i18n, no placeholders):
-`.claude/skills/salis-frontend/SKILL.md`.
-
-## 3. Migrations
-
-A new migration takes the next free number after the highest file in
-`server/drizzle/` at the moment you start, re-checked just before you commit.
-Then, in `server/`: `npm run db:snapshot` and `npm run check-migrations`.
-
-## 4. Honesty rules that apply everywhere
-
-- No fabricated results. A feature with no real backing refuses (503
-  `external_dependency_unavailable`) or is absent; it never returns a plausible
-  value nothing produced. `server/src/integrations/config.ts` describes the
-  three-state idiom (`unconfigured` / `mock` / live).
-- No placeholder markers (`TODO`, "coming soon", stub returns) in shipped code.
-- Secrets come from the environment only, named by key in `server/.env.example`
-  and `docs/17_API_INTEGRATION/PROVIDERS.md`, never by value anywhere.
-
-## 5. Government or third-party access
-
-Some of what this product is designed around sits behind a Saudi authority or a
-licensed provider (accident reports, vehicle registration, damage assessment,
-vehicle history, e-invoicing beyond what ZATCA already publishes). When a task
-reaches one of them and the project holds no access agreement, credentials or
-published interface for it, **build up to the boundary and stop**:
-
-1. **Define our own port and types** in `server/src/integrations/gov/<authority>.ts`,
-   in this product's vocabulary. Every method of the only implementation throws
-   `GovAccessNotConfigured` (`server/src/integrations/gov-access.ts`); a route
-   maps it with `govAccessUnavailable` to the shared 503 envelope.
-2. **No real calls.** Nothing in the repository contacts the authority, and no
-   test does either.
-3. **No guessed endpoints or fields.** No URL, path, credential name, header,
-   request or response field that the authority has not given us in writing.
-   Our own types may exist; theirs may not be invented. A `mock` transport is
-   not allowed for a government port, because a mock would have to invent their
-   answer's shape.
-4. **No fake results.** Nothing persisted, displayed or returned may look like
-   an answer from the authority. The Integration Center row is `not_connected`,
-   and `GET /diagnostics/integrations` reports `configured: false` with no
-   environment keys claimed.
-5. **Write the doc** `docs/gov-access/<authority>.md` with an `## Open questions`
-   section: what we need from them, what we do not know, who decides.
-6. **Update the register** `docs/gov-access/REGISTER.md`: one row per
-   dependency — authority, status, the source file where the code stops, the
-   port, the doc file, and the tasks that use it. Read it before you start:
-   if the authority already has a row, extend it rather than adding a second.
-7. **Report it.** The final report of any task that touched this section says
-   "Gov access found" and lists the rows; otherwise it says "none, checked".
-
-`server/tests/gov-access.test.ts` pins the shape: every port refuses, every
-status row is honest, and the register names every port.
+## Government and third-party access
+- Never call a real government or payment endpoint, never guess an endpoint, field name or signing scheme, and never return a made-up 'verified' result.
+- Build our own port (interface and types), the tables, the screens and the tests up to the boundary. An unconfigured integration returns an explicit `GovAccessNotConfigured` error with a localized message.
+- All such code lives under `server/src/gov/` (`ports/` for our interfaces, `adapters/` for provider code). Before building anything that talks to a government or regulated authority, read `docs/gov-access/REGISTER.md` and reuse an existing port and the `gov_integrations` table instead of making a new one.
+- When you finish, add or update rows in `docs/gov-access/REGISTER.md` for every government dependency you found or touched, including ones you only discovered on the way: the authority, the exact source file where our code stops, the port it implements, the doc file with the open questions, and which other tasks or screens use or would reuse it (search the code and `docs/` for similar needs and list them). Do this even when the answer is 'none found' (write one line saying you checked).
+- Test servers exist only inside test files. Write what is still needed to `docs/gov-access/<name>.md` as open questions, not as TODO comments in code.
+- Do not change files outside your task's scope. If you need a shared file (contract index, route registration, i18n catalog), add the smallest possible edit.
+- If something blocks you, stop and report exactly what and why. Do not guess.
+- Final report: outcome (done | blocked | needs_human), files changed, commands run with results, anything not verified.

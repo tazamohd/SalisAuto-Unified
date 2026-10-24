@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -11,6 +11,9 @@ import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { OrganizationProfileSection } from './OrganizationProfile'
+/* ── V5-01: business registration and verification states ── */
+import { BusinessRegistrationSection } from './BusinessRegistration'
+/* ── end V5-01 ── */
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -354,6 +357,11 @@ export function Settings() {
       />
 
       <OrganizationProfileSection />
+
+      {/* V5-01: the legal identity behind the profile above — activities,
+          licences, the authorized representative, and the six verification
+          states, which only the platform may decide. */}
+      <BusinessRegistrationSection />
     </>,
   )
 }

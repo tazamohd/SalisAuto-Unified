@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router'
 import { PortalShell, portalShellFor } from '@/components/shell/PortalShell'
 import { renderWithProviders } from './helpers/render'
 
@@ -125,8 +125,16 @@ describe('PortalShell', () => {
     mount('/technician-portal', 'technician')
     const rail = document.querySelector('[data-shell-nav="rail"]')
     expect(rail).not.toBeNull()
-    // Every built technician portal destination, down the side.
-    expect(within(rail as HTMLElement).getAllByRole('link')).toHaveLength(10)
+    /* Every built technician portal destination a technician may open, down
+     * the side. Eleven, not ten, since CC-01 added the job timer; the twelfth
+     * item in the surface, the pause-approval queue, is deliberately absent —
+     * it carries `requires: timeclock:a`, which a technician's `vc` does not
+     * include, so the nav does not offer a tab that opens on "No approval
+     * access". */
+    const railLinks = within(rail as HTMLElement).getAllByRole('link')
+    expect(railLinks).toHaveLength(11)
+    expect(railLinks.map((link) => link.textContent)).toContain('Job Timer')
+    expect(within(rail as HTMLElement).queryByText('Pause Approvals')).toBeNull()
     // Inline header tabs would not fit beside the identity block, so a railed
     // surface does not render them.
     expect(document.querySelector('[data-shell-nav="inline"]')).toBeNull()

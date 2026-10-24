@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Modal, DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -29,8 +29,10 @@ import {
   vehicleInitialValues,
   vehicleIsLegacy,
   vehicleSave,
+  type VehiclePayload,
 } from './VehicleFields'
 import { VinAutofill } from './VinAutofill'
+import { AppointmentSeriesPanel } from './AppointmentSeriesPanel'
 
 type Appointment = AppointmentRow
 
@@ -59,31 +61,59 @@ type Appointment = AppointmentRow
  *  one for a new booking or one saved with its parts, the lenient one for a
  *  booking saved before the parts existed (see `vehicleFormFieldsLenient`). */
 const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
-  z.object({
-    customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
-    plate: z.string().trim().min(3, 'Enter the plate.').max(16),
-    vin: z
-      .string()
-      .optional()
-      .refine((value) => !value || normalizeVin(value).length === 0 || normalizeVin(value).length === 17, {
-        message: 'A VIN is 17 characters.',
-      })
-      .refine((value) => !value || vinAcceptable(value), {
-        message: "The VIN's check digit does not match. One character is misread or mistyped.",
-      }),
-    ...vehicle,
-    serviceLabel: z.string().trim().min(1, 'Select the service.').max(80),
-    scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date.'),
-    timeLabel: z.string().trim().refine(isValidTimeLabel, 'Pick a time.'),
-    durationMins: z
-      .string()
-      .trim()
-      .regex(/^\d{1,4}$/, 'Enter a duration of at least 5 minutes.')
-      .transform(Number)
-      .pipe(z.number().int().min(5, 'Enter a duration of at least 5 minutes.').max(24 * 60)),
-    bay: z.string().trim().min(1, 'Pick a bay.').max(32),
-    technicianId: z.string().optional(),
-  })
+  z
+    .object({
+      customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
+      plate: z.string().trim().min(3, 'Enter the plate.').max(16),
+      vin: z
+        .string()
+        .optional()
+        .refine((value) => !value || normalizeVin(value).length === 0 || normalizeVin(value).length === 17, {
+          message: 'A VIN is 17 characters.',
+        })
+        .refine((value) => !value || vinAcceptable(value), {
+          message: "The VIN's check digit does not match. One character is misread or mistyped.",
+        }),
+      ...vehicle,
+      serviceLabel: z.string().trim().min(1, 'Select the service.').max(80),
+      scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date.'),
+      timeLabel: z.string().trim().refine(isValidTimeLabel, 'Pick a time.'),
+      durationMins: z
+        .string()
+        .trim()
+        .regex(/^\d{1,4}$/, 'Enter a duration of at least 5 minutes.')
+        .transform(Number)
+        .pipe(z.number().int().min(5, 'Enter a duration of at least 5 minutes.').max(24 * 60)),
+      bay: z.string().trim().min(1, 'Pick a bay.').max(32),
+      technicianId: z.string().optional(),
+      /* The series the booking repeats (MM-10). `none` books one date, the
+       * way a garage always has; the other two make it repeat until the last
+       * date, and the server books every date it can and reports the ones
+       * whose bay is taken. */
+      repeat: z.enum(['none', 'weekly', 'monthly']),
+      repeatUntil: z.string(),
+      onConflict: z.enum(['skip', 'fail']),
+    })
+    .superRefine((values, ctx) => {
+      if (values.repeat === 'none') return
+      const lastDate = values.repeatUntil ?? ''
+      const firstDate = values.scheduledDate ?? ''
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(lastDate)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['repeatUntil' as string],
+          message: 'Pick the last date of the series.',
+        })
+        return
+      }
+      if (lastDate < firstDate) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['repeatUntil' as string],
+          message: 'The last date of the series cannot be before its first date.',
+        })
+      }
+    })
 
 const appointmentForm = appointmentSchema(vehicleFormFields)
 const appointmentFormLenient = appointmentSchema(vehicleFormFieldsLenient)
@@ -137,6 +167,22 @@ const PRIORITY_OPTIONS: readonly FieldOption[] = [
   { value: 'medium', label: 'medium' },
   { value: 'high', label: 'high' },
   { value: 'urgent', label: 'urgent' },
+]
+
+/** How often a booking repeats (MM-10). Two cadences and no more: a garage
+ *  states its service interval in weeks or months, and an interval of every
+ *  three weeks is a conversation, not a form field. */
+const REPEAT_OPTIONS: readonly FieldOption[] = [
+  { value: 'none', label: 'Does Not Repeat' },
+  { value: 'weekly', label: 'Every Week' },
+  { value: 'monthly', label: 'Every Month' },
+]
+
+/** What to do about a date whose bay is already taken. Neither books over an
+ *  existing booking — that is the server's bay rule and it does not bend. */
+const CONFLICT_OPTIONS: readonly FieldOption[] = [
+  { value: 'skip', label: 'Skip The Clashing Date' },
+  { value: 'fail', label: 'Refuse The Whole Series' },
 ]
 
 /** The garage's booking label that most plainly names a job-card service, so
@@ -226,14 +272,32 @@ export function AppointmentForm({
       durationMins: existingRecord?.mins != null ? String(existingRecord.mins) : '60',
       bay: existingRecord?.bay ?? '',
       technicianId: existingRecord?.technicianId ?? '',
+      repeat: 'none',
+      repeatUntil: '',
+      onConflict: 'skip',
     } satisfies AppointmentFormValues,
     async onSubmit(values) {
       const startMinute = parseTimeLabel(values.timeLabel)
       if (startMinute === null) throw new ServerValidationError({ timeLabel: 'Pick a time.' })
-      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vin, technicianId, ...rest } = values
+      const {
+        vehicleBrand,
+        vehicleSeries,
+        vehicleModel,
+        vehicleYear,
+        vin,
+        technicianId,
+        repeat,
+        repeatUntil,
+        onConflict,
+        ...rest
+      } = values
       const technician = technicianOptions.find((option) => option.value === technicianId)
       const customerId = pickedCustomer && pickedCustomer.name === values.customerName ? pickedCustomer.id : null
       const normalisedVin = vin ? normalizeVin(vin) : ''
+      const vehicle = vehicleSave(
+        { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
+        { legacy: legacyVehicle, dirtyFields: form.dirtyFields }
+      ) as Partial<VehiclePayload>
       /* Cleared is sent as `null`, never left out: an edit is a PATCH, and a
        * key that is not there keeps what the row has — so "Unassigned" would
        * not unassign, and a VIN erased would stay. */
@@ -241,10 +305,7 @@ export function AppointmentForm({
         ...rest,
         plate: values.plate.toUpperCase(),
         startMinute,
-        ...vehicleSave(
-          { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
-          { legacy: legacyVehicle, dirtyFields: form.dirtyFields }
-        ),
+        ...vehicle,
         vin: normalisedVin || null,
         customerId,
         /* Both or neither: an id with no name would show "—" on the board, a
@@ -263,6 +324,44 @@ export function AppointmentForm({
           const id = rowId(existingRecord)
           if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
           await update.mutateAsync({ id, patch: input })
+        } else if (repeat !== 'none') {
+          /* A repeating booking is one write, not many: the server books every
+           * date the plan names, checks the bay for each of them and answers
+           * what it booked and what clashed. Booking them one by one from here
+           * would put the bay rule in the client, and a client that is wrong
+           * about the rule double-books a bay. */
+          if (!appointmentsApi) {
+            throw new ServerValidationError({ repeat: t('Recurring bookings need a live server.') })
+          }
+          const series = await appointmentsApi.createSeries({
+            customerName: values.customerName,
+            vehicleLabel: vehicle.vehicleLabel ?? '',
+            plate: values.plate.toUpperCase(),
+            serviceLabel: values.serviceLabel,
+            bay: values.bay,
+            timeLabel: values.timeLabel,
+            durationMins: values.durationMins,
+            scheduledDate: values.scheduledDate,
+            frequency: repeat,
+            endDate: repeatUntil,
+            onConflict,
+            status: 'awaiting',
+            customerId,
+            vehicleId: null,
+            vehicleBrand: vehicle.vehicleBrand ?? null,
+            vehicleSeries: vehicle.vehicleSeries ?? null,
+            vehicleModel: vehicle.vehicleModel ?? null,
+            vehicleYear: vehicle.vehicleYear ?? null,
+            vin: normalisedVin || null,
+            technicianId: technician ? technician.value : null,
+            technicianName: technician ? technician.label : null,
+          })
+          toast.show({
+            title: t('Recurring booking made'),
+            description: series.conflicts.length
+              ? t(`${series.booked} dates booked. ${series.conflicts.length} dates clash with an existing booking.`)
+              : t(`${series.booked} dates booked.`),
+          })
         } else {
           await create.mutateAsync({ input })
         }
@@ -273,10 +372,12 @@ export function AppointmentForm({
         }
         throw cause
       }
-      toast.show({
-        title: t(editing ? 'Appointment updated' : 'Appointment booked'),
-        description: values.customerName,
-      })
+      if (existingRecord || repeat === 'none') {
+        toast.show({
+          title: t(editing ? 'Appointment updated' : 'Appointment booked'),
+          description: values.customerName,
+        })
+      }
       form.reset()
       onClose()
     },
@@ -468,10 +569,48 @@ export function AppointmentForm({
           hint={technicianOptions.length === 0 && !technicians.isLoading ? 'No technicians on the roster yet.' : undefined}
         />
 
+        {/* The booking that repeats (MM-10). Only offered where the server can
+            actually book a series: a fixture board has no series behind it,
+            and a repeat control that quietly did nothing would be worse than
+            no repeat control at all. */}
+        {!editing && isLive && appointmentsApi !== null ? (
+          <section aria-labelledby="repeat-booking-heading" className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Icon name="RefreshCw" size={16} className="text-salis-blue" />
+              <h3 id="repeat-booking-heading" className="font-display text-sm font-bold text-heading">
+                {t('Repeat This Booking')}
+              </h3>
+            </div>
+            <p className="text-xs text-muted">
+              {t(
+                'The same booking is made for every date the series names. A date whose bay is already taken is not booked over — it is reported back to you.',
+              )}
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field name="repeat" label="Repeat" kind="select" options={REPEAT_OPTIONS} />
+              <Field name="repeatUntil" label="Repeat Until" kind="date" />
+            </div>
+            <Field
+              name="onConflict"
+              label="When A Date Clashes"
+              kind="select"
+              options={CONFLICT_OPTIONS}
+              hint={t('Skipping books the dates it can and reports the rest. Refusing books none of them.')}
+            />
+          </section>
+        ) : null}
+
         <button type="submit" className="sr-only" tabIndex={-1}>
           {t(editing ? 'Save Changes' : 'Book Appointment')}
         </button>
       </Form>
+
+      {editing && existingRecord?.seriesId ? (
+        <AppointmentSeriesPanel
+          seriesId={existingRecord.seriesId}
+          date={existingRecord.scheduledDate ?? ''}
+        />
+      ) : null}
 
       {canOpenJobCard ? (
         <section

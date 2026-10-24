@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import type { SpecScreen } from '@/data/types'
+import type { SpecScreenRef } from '@/data/types'
 
 /** A feature-map screen, loaded on the navigation that first reaches it.
  *
@@ -20,13 +20,18 @@ import type { SpecScreen } from '@/data/types'
  *  built the real screen outranks the kit — because that comes from
  *  `SCREEN_ENTRIES`, which the route table already holds. */
 export const FeatureScreenRoute = lazy(async () => {
-  const [{ FEATURE_DEF_BY_ROUTE }, { FeatureScreenView }, { PendingScreen }] = await Promise.all([
-    import('@/screens/feature/definitions'),
-    import('@/screens/feature/FeatureScreenView'),
-    import('@/screens/PendingScreen'),
-  ])
+  const [{ FEATURE_DEF_BY_ROUTE }, { FeatureScreenView }, { PendingScreen }, { SPEC_SCREEN_DETAILS }] =
+    await Promise.all([
+      import('@/screens/feature/definitions'),
+      import('@/screens/feature/FeatureScreenView'),
+      import('@/screens/PendingScreen'),
+      // The feature map's prose (purpose, roles, screenshot) rides the same
+      // lazy boundary: the route table holds only the slim refs, so the entry
+      // chunk never pays for 232 screens' descriptions (check-bundle.mjs).
+      import('@/data/generated/spec-screen-details'),
+    ])
   return {
-    default: function FeatureScreenOrPending({ spec }: { spec: SpecScreen }) {
+    default: function FeatureScreenOrPending({ spec }: { spec: SpecScreenRef }) {
       const def = FEATURE_DEF_BY_ROUTE.get(spec.route)
       if (def) return <FeatureScreenView def={def} />
       return (
@@ -35,7 +40,7 @@ export const FeatureScreenRoute = lazy(async () => {
             name: spec.title,
             route: spec.route,
             hasMobile: false,
-            purpose: spec.purpose,
+            purpose: SPEC_SCREEN_DETAILS[spec.id]?.purpose ?? null,
           }}
           specId={spec.id}
         />

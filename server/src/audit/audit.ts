@@ -124,5 +124,21 @@ export async function writeAudit(tx: Tx, input: AuditInput): Promise<void> {
     requestId: input.requestId ?? null,
     ip: input.ip ?? null,
     userAgent: input.userAgent ?? null,
+    /* OC-07. `actorId` above stays what it has always been — the identity the
+     * act was performed as — and these three are the other half: who was
+     * actually at the keyboard, and under which authorisation. Null on every
+     * row written outside an impersonation, which is every row the system
+     * wrote before this feature existed, so no existing query changes meaning
+     * and `impersonator_id IS NOT NULL` is exactly the set of acts support
+     * took wearing somebody else's identity.
+     *
+     * Read off the principal, which reads it off the signed token
+     * (`security/principal.ts`), so a handler cannot forget to pass it and a
+     * caller cannot assert it. That is the reason this is not an `AuditInput`
+     * field: an optional field is a field a route can omit, and a route that
+     * omitted this one would write a row claiming the subject acted alone. */
+    impersonatorId: input.actor.impersonation?.actorUserId ?? null,
+    impersonatorRole: input.actor.impersonation?.actorRole ?? null,
+    impersonationId: input.actor.impersonation?.id ?? null,
   })
 }

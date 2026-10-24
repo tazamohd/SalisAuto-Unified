@@ -36,8 +36,6 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 
 **Deferred, not built:** a live OBD bridge (`OBD_TRANSPORT` has no live value; device commands keep refusing) and BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only.
 
-**Behind an access agreement, not a key:** Najm, Taqdeer, Moroor, TAM and MOJAZ. They have no selector and no keys here because no credential format has been agreed; their ports refuse with `GovAccessNotConfigured` and are listed in §8.
-
 ---
 
 ## 3. V — Card payments (Moyasar)
@@ -267,11 +265,3 @@ Contract tests run each live adapter against a local HTTP (or SMTP) mock of the 
 | `server/tests/mfa-sso.test.ts` | RFC 6238 vectors, TOTP enrol/confirm/verify/replay/recovery/disable, software-authenticator passkeys (origin, clone, forged key), OIDC with PKCE, linking, cross-tenant and unverified-email refusal, nonce, redirect allow-list |
 
 The pre-existing suites still assert the unconfigured 503 for every provider.
-
----
-
-## 8. Government and regulated-provider access
-
-Some dependencies cannot be configured with a key at all, because the project holds no access agreement, credentials or published interface for them. They follow the boundary rule in the root `AGENTS.md` §5 rather than the three-state idiom above: our own port and types exist (`server/src/integrations/gov/`), the only implementation throws `GovAccessNotConfigured` (`server/src/integrations/gov-access.ts`), a route maps it to the same 503 `external_dependency_unavailable` envelope, and `GET /api/v1/diagnostics/integrations` lists each one as `configured: false` with `requires: []`.
-
-There is deliberately no `mock` for these: a mock would have to invent the authority's answer. The register of every such dependency — status, the source file where the code stops, the port, the doc with open questions, and the tasks that use it — is `docs/gov-access/REGISTER.md`.

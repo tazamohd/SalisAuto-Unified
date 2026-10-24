@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { useT, usePreferences } from '@/providers/PreferencesProvider'
 import { usePageMeta } from './usePageMeta'
@@ -67,7 +67,7 @@ function portals(t: T): readonly Portal[] {
     {
       key: 'admin', name: t('The admin door'), then: t('Super admin · المشرف العام'),
       body: t('Tenants, branches, roles and the audit log. The most powerful door in the building and the most heavily recorded one.'),
-      sees: [t('Tenants and branches'), t('The 14 × 34 permission matrix'), t('Every change and every refusal')],
+      sees: [t('Tenants and branches'), t('The 14 × 38 permission matrix'), t('Every change and every refusal')],
       to: null,
     },
   ]

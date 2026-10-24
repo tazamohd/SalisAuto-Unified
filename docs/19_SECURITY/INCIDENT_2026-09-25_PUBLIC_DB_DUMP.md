@@ -8,7 +8,7 @@
 | Severity | **P0** (personal data of real-looking data subjects publicly downloadable) |
 | Detected | 2026-09-25, during a whole-repository audit |
 | Repository | `tazamohd/SalisAuto-Unified` — visibility **private** (verified GitHub API 2026-10-01); was public when the dump was exposed |
-| Artifact | `audits/slsdb.sql` (4.4 MB), a `pg_dump` owned by `neondb_owner` (Neon-hosted PostgreSQL), imported with the `mnus` audits during the 2026-09-05 consolidation |
+| Artifact | `slsdb.sql` at the repository root (4.2 MB; one blob, commit `7ed524e94`; no commit ever touched `audits/slsdb.sql`), a `pg_dump` owned by `neondb_owner` (Neon-hosted PostgreSQL), imported with the `mnus` audits during the 2026-09-05 consolidation |
 | Exposure window | From repository creation (2026-09-05) until the repository was made private. History purge not performed; owner accepted residual risk 2026-10-01 |
 | Owner | Repository owner (data controller for the source system) |
 | Defect ledger | `DEF-001` closed 2026-10-01 in `project-control/DEFECTS.json` |
@@ -95,17 +95,24 @@ pip install git-filter-repo
 git clone --mirror https://github.com/tazamohd/SalisAuto-Unified.git salis-purge.git
 cd salis-purge.git
 
-# 2. Confirm where it lives before rewriting
-git log --all --oneline -- audits/slsdb.sql
+# 2. Confirm where it lives before rewriting. The blob has been seen under two
+#    paths — `audits/slsdb.sql` and repository-root `slsdb.sql` (MVP-19 review,
+#    2026-10-19) — so check BOTH, and purge every path this prints. A runbook
+#    that names only one path purges nothing when the blob sits at the other,
+#    and its verify step then "passes" vacuously.
+git log --all --oneline -- audits/slsdb.sql slsdb.sql
+git rev-list --all --objects | grep slsdb.sql   # the authoritative list of paths to purge
 
 # 3. Remove it (plus the other known leaked-shaped files) from every ref
 git filter-repo --invert-paths \
   --path audits/slsdb.sql \
+  --path slsdb.sql \
   --path-glob '*user_credentials.csv' \
   --force
 
-# 4. Verify it is gone everywhere
-git log --all --oneline -- audits/slsdb.sql   # must print nothing
+# 4. Verify it is gone everywhere — the object-level grep is the real check;
+#    the path-scoped log alone can false-pass if the path list was wrong
+git log --all --oneline -- audits/slsdb.sql slsdb.sql   # must print nothing
 git rev-list --all --objects | grep -c slsdb.sql   # must print 0
 
 # 5. Push the rewritten history (all branches and tags)

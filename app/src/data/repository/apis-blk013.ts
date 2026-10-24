@@ -1,5 +1,4 @@
 import type { EntityMeta, Paged, Query } from './types'
-import type { TimeClockEntryRow } from './rows'
 import type { CallLogRow } from './rows-blk013'
 import { apiUrl, buildUrl, request } from './http'
 import { API_URL } from './active'
@@ -109,6 +108,35 @@ export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
 
 export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
 /* ── end pack P ── */
+
+/* ── CC-09: workshop check-in policy ── */
+
+/** The effective per-garage check-in policy, read from
+ *  `GET /workshop/check-in-policy` (`server/src/routes/workshop.ts`). Every
+ *  flag is a boolean; false means the rule is off. Live only, with no fixture
+ *  mock — an invented policy would be a gate the real workshop never set. */
+export interface CheckInPolicy {
+  requirePhoto: boolean
+  conditionLog: boolean
+  addOnSuggestions: boolean
+  lateArrivalApproval: boolean
+}
+
+export interface CheckInPolicyApi {
+  read(): Promise<CheckInPolicy>
+}
+
+export function createCheckInPolicyApi(baseUrl: string): CheckInPolicyApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async read() {
+      return request<CheckInPolicy>(`${root}/workshop/check-in-policy`)
+    },
+  }
+}
+
+export const checkInPolicyApi: CheckInPolicyApi | null = API_URL ? createCheckInPolicyApi(API_URL) : null
+/* ── end CC-09 ── */
 
 /* ── BLK-013 pack Q: platform administration ── */
 
@@ -559,136 +587,6 @@ export function createCreditNotesApi(baseUrl: string): CreditNotesApi {
 export const creditNotesApi: CreditNotesApi | null = API_URL ? createCreditNotesApi(API_URL) : null
 /* ── end pack S ── */
 
-/* ── BLK-013 pack T: time & attendance ── */
-
-/** The org's attendance policy as the time-clock routes report it. `null` on
- *  the shift start or the standard day means lateness or overtime is not
- *  tracked, and a screen says "Not configured" rather than showing a zero. */
-export interface TimeClockPolicy {
-  timeZone: string
-  weekStartsOn: number
-  shiftStartMinute: number | null
-  lateGraceMinutes: number
-  standardDayMinutes: number | null
-  paidBreaks: boolean
-  maxShiftMinutes: number
-  configured: boolean
-}
-
-/** `GET /time-clock/current` — the caller's live shift, if any, read with the
- *  server's own clock beside it so a running timer is anchored to it. */
-export interface TimeClockCurrent {
-  serverNow: string
-  linked: boolean
-  technician: { id: string; name: string } | null
-  entry: TimeClockEntryRow | null
-  needsCorrection: boolean
-  policy: TimeClockPolicy
-}
-
-export interface TimeClockSummaryDay {
-  date: string
-  technicianId: string
-  technicianName: string
-  shifts: number
-  firstInAt: string
-  lastOutAt: string | null
-  workedMinutes: number
-  breakMinutes: number
-  openShift: boolean
-  late: boolean | null
-  overtimeMinutes: number | null
-}
-
-/** `GET /time-clock/summary` — attendance aggregated on the server (§A10), so a
- *  screen never sums the page of entries it happens to hold. Minutes only. */
-export interface TimeClockSummary {
-  from: string
-  to: string
-  timeZone: string
-  weekStartsOn: number
-  lateTracked: boolean
-  overtimeTracked: boolean
-  days: TimeClockSummaryDay[]
-  weeks: { weekStart: string; technicianId: string; workedMinutes: number; overtimeMinutes: number | null }[]
-  totals: {
-    presentDays: number
-    workedMinutes: number
-    breakMinutes: number
-    lateDays: number | null
-    overtimeMinutes: number | null
-    openShifts: number
-    needsCorrection: number
-  }
-}
-
-export interface TimeClockCorrectionInput {
-  clockInAt?: string
-  clockOutAt?: string
-  breakMinutes?: number
-  reason: string
-}
-
-export interface TimeClockApi {
-  current(): Promise<TimeClockCurrent>
-  clockIn(note?: string): Promise<TimeClockEntryRow>
-  clockOut(note?: string): Promise<TimeClockEntryRow>
-  startBreak(): Promise<TimeClockEntryRow>
-  endBreak(): Promise<TimeClockEntryRow>
-  correct(id: string, input: TimeClockCorrectionInput, version?: number): Promise<TimeClockEntryRow>
-  voidEntry(id: string, reason: string): Promise<TimeClockEntryRow>
-  summary(q?: { from?: string; to?: string; technicianId?: string }): Promise<TimeClockSummary>
-  policy(): Promise<TimeClockPolicy>
-}
-
-export function createTimeClockApi(baseUrl: string): TimeClockApi {
-  const root = baseUrl.replace(/\/$/, '')
-  const punch = (note?: string) => JSON.stringify(note ? { note } : {})
-  return {
-    async current() {
-      return request<TimeClockCurrent>(`${root}/time-clock/current`)
-    },
-    async clockIn(note) {
-      return request<TimeClockEntryRow>(`${root}/time-clock/clock-in`, { method: 'POST', body: punch(note) })
-    },
-    async clockOut(note) {
-      return request<TimeClockEntryRow>(`${root}/time-clock/clock-out`, { method: 'POST', body: punch(note) })
-    },
-    async startBreak() {
-      return request<TimeClockEntryRow>(`${root}/time-clock/break/start`, { method: 'POST', body: '{}' })
-    },
-    async endBreak() {
-      return request<TimeClockEntryRow>(`${root}/time-clock/break/end`, { method: 'POST', body: '{}' })
-    },
-    async correct(id, input, version) {
-      return request<TimeClockEntryRow>(`${root}/time-clock/entries/${encodeURIComponent(id)}/correct`, {
-        method: 'POST',
-        body: JSON.stringify(input),
-        version,
-      })
-    },
-    async voidEntry(id, reason) {
-      return request<TimeClockEntryRow>(`${root}/time-clock/entries/${encodeURIComponent(id)}/void`, {
-        method: 'POST',
-        body: JSON.stringify({ reason }),
-      })
-    },
-    async summary(q = {}) {
-      const params = new URLSearchParams()
-      for (const [key, value] of Object.entries(q)) if (value) params.set(key, value)
-      return request<TimeClockSummary>(`${root}/time-clock/summary?${params.toString()}`)
-    },
-    async policy() {
-      return request<TimeClockPolicy>(`${root}/time-clock/policy`)
-    },
-  }
-}
-
-/** The technician time clock (BLK-013), live only. Null on the fixtures and
- *  with no mock: an invented punch or an invented "hours today" is exactly the
- *  defect the gap state refused, and a demo Clock In that "worked" would be a
- *  false success. The clock screens show a read-only notice when this is null. */
-export const timeClockApi: TimeClockApi | null = API_URL ? createTimeClockApi(API_URL) : null
 
 /** `GET /technician-profile/me`. `linked: false` when the account maps to no
  *  technician row. `profile` is null until the technician first saves one. */
@@ -805,3 +703,147 @@ export interface PerformanceReviewRow extends EntityMeta {
 }
 
 /* ── end pack U ── */
+
+/* ── CC-01: per-job timer with pause reasons ── */
+
+export type JobTimerStatus = 'running' | 'paused' | 'stopped'
+export type JobPauseStatus = 'auto' | 'pending' | 'approved' | 'rejected'
+
+/** A job timer, as `GET /job-timer/current` presents it. Minutes only. */
+export interface JobTimerEntryRow extends EntityMeta {
+  technicianId: string
+  technicianName: string
+  jobCardId: string
+  jobCode: string
+  startedAt: string
+  endedAt: string | null
+  status: JobTimerStatus
+  pausedMinutes: number
+  netMinutes: number | null
+}
+
+export interface JobPauseRow extends EntityMeta {
+  jobTimeEntryId: string
+  reasonCode: string
+  reasonLabelEn: string
+  reasonLabelAr: string
+  note: string | null
+  status: JobPauseStatus
+  startedAt: string
+  endedAt: string | null
+  minutes: number | null
+  approvedAt: string | null
+  rejectedAt: string | null
+  rejectionNote: string | null
+}
+
+export interface JobPauseReasonRow {
+  _id: string | null
+  code: string
+  labelEn: string
+  labelAr: string
+  needsApproval: boolean
+  requiresNote: boolean
+  sort: number
+}
+
+export interface JobTimerCurrent {
+  serverNow: string
+  linked: boolean
+  technician: { id: string; name: string } | null
+  entry: JobTimerEntryRow | null
+  activePause: JobPauseRow | null
+  settings: { requireOpenShift: boolean; configured: boolean }
+}
+
+export interface JobTimerSettings {
+  requireOpenShift: boolean
+  configured: boolean
+}
+
+export interface JobTimerPauseInput {
+  reasonCode: string
+  note?: string
+}
+
+export interface JobTimerApi {
+  current(): Promise<JobTimerCurrent>
+  reasons(): Promise<{ reasons: JobPauseReasonRow[] }>
+  settings(): Promise<JobTimerSettings>
+  updateSettings(input: { requireOpenShift: boolean }): Promise<JobTimerSettings>
+  start(jobCardId: string): Promise<JobTimerEntryRow>
+  pause(input: JobTimerPauseInput): Promise<{ entry: JobTimerEntryRow; pause: JobPauseRow }>
+  resume(): Promise<{ entry: JobTimerEntryRow; pause: JobPauseRow }>
+  stop(): Promise<{ entry: JobTimerEntryRow }>
+  pendingPauses(): Promise<{ rows: Array<JobPauseRow & { technicianName: string; jobCode: string }> }>
+  approvePause(id: string, note?: string): Promise<JobPauseRow>
+  rejectPause(id: string, note: string): Promise<JobPauseRow>
+}
+
+export function createJobTimerApi(baseUrl: string): JobTimerApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async current() {
+      return request<JobTimerCurrent>(`${root}/job-timer/current`)
+    },
+    async reasons() {
+      return request<{ reasons: JobPauseReasonRow[] }>(`${root}/job-timer/reasons`)
+    },
+    async settings() {
+      return request<JobTimerSettings>(`${root}/job-timer/settings`)
+    },
+    async updateSettings(input) {
+      return request<JobTimerSettings>(`${root}/job-timer/settings`, {
+        method: 'PUT',
+        body: JSON.stringify(input),
+      })
+    },
+    async start(jobCardId) {
+      return request<JobTimerEntryRow>(`${root}/job-timer/start`, {
+        method: 'POST',
+        body: JSON.stringify({ jobCardId }),
+      })
+    },
+    async pause(input) {
+      return request<{ entry: JobTimerEntryRow; pause: JobPauseRow }>(`${root}/job-timer/pause`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async resume() {
+      return request<{ entry: JobTimerEntryRow; pause: JobPauseRow }>(`${root}/job-timer/resume`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async stop() {
+      return request<{ entry: JobTimerEntryRow }>(`${root}/job-timer/stop`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async pendingPauses() {
+      return request<{ rows: Array<JobPauseRow & { technicianName: string; jobCode: string }> }>(
+        `${root}/job-timer/pauses/pending`,
+      )
+    },
+    async approvePause(id, note) {
+      return request<JobPauseRow>(`${root}/job-timer/pauses/${encodeURIComponent(id)}/approve`, {
+        method: 'POST',
+        body: JSON.stringify(note ? { note } : {}),
+      })
+    },
+    async rejectPause(id, note) {
+      return request<JobPauseRow>(`${root}/job-timer/pauses/${encodeURIComponent(id)}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ note }),
+      })
+    },
+  }
+}
+
+/** The per-job timer (CC-01), live only. Null on the fixtures with no mock: an
+ *  invented running timer is exactly the defect the gap state refuses. */
+export const jobTimerApi: JobTimerApi | null = API_URL ? createJobTimerApi(API_URL) : null
+
+/* ── end CC-01 ── */

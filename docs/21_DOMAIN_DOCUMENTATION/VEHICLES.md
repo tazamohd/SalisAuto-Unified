@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 17 screens, 18 API endpoints and 1 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 52 API endpoints and 2 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -41,7 +41,8 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `vehicles` | 22 | yes | yes | yes | yes | — |
+| `vehicles` | 23 | yes | yes | yes | yes | — |
+| `drivers` | 21 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -50,6 +51,9 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `vehicles` | `org_id` | `organizations` | mandatory | FK |
 | `vehicles` | `branch_id` | `branches` | optional | **convention only** |
 | `vehicles` | `customer_id` | `customers` | optional | **convention only** |
+| `drivers` | `org_id` | `organizations` | mandatory | FK |
+| `drivers` | `branch_id` | `branches` | optional | **convention only** |
+| `drivers` | `vehicle_id` | `vehicles` | optional | **convention only** |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -58,16 +62,50 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/document-expiries` | vehicles:v | explicit | — | 1 |
+| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | explicit | — | **0** |
+| GET | `/api/v1/document-expiry/settings` | vehicles:v | explicit | — | **0** |
+| PUT | `/api/v1/document-expiry/settings` | vehicles:e | explicit | — | 1 |
+| POST | `/api/v1/document-expiry/sweep` | vehicles:e | explicit | — | **0** |
+| GET | `/api/v1/drivers` | vehicles:v | generated | — | 3 |
+| POST | `/api/v1/drivers` | vehicles:c | generated | — | 3 |
+| DELETE | `/api/v1/drivers/:id` | vehicles:d | generated | — | **0** |
+| GET | `/api/v1/drivers/:id` | vehicles:v | generated | — | 2 |
+| PATCH | `/api/v1/drivers/:id` | vehicles:e | generated | — | 1 |
+| GET | `/api/v1/drivers/:id/history` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/drivers/bulk-delete` | vehicles:d | generated | — | **0** |
+| POST | `/api/v1/drivers/bulk-update` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/drivers/export` | vehicles:x | generated | — | 2 |
+| POST | `/api/v1/fuel-logs` | vehicles:c | explicit | — | 1 |
+| POST | `/api/v1/fuel-logs/import` | vehicles:c | explicit | — | **0** |
+| GET | `/api/v1/fuel-logs/reconciliation` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicle-costs` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicle-costs/export` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicle-documents` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/vehicle-documents` | vehicles:c | explicit | — | **0** |
+| DELETE | `/api/v1/vehicle-documents/:id` | vehicles:d | explicit | — | **0** |
+| PATCH | `/api/v1/vehicle-documents/:id` | vehicles:e | explicit | — | **0** |
+| GET | `/api/v1/vehicle-driver-documents` | vehicles:v | explicit | — | 1 |
+| POST | `/api/v1/vehicle-driver-documents` | vehicles:c | explicit | — | 2 |
 | GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 15 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 14 |
+| GET | `/api/v1/vehicle-parties` | vehicles:v | generated | — | 1 |
+| POST | `/api/v1/vehicle-parties` | vehicles:c | generated | — | 1 |
+| DELETE | `/api/v1/vehicle-parties/:id` | vehicles:d | generated | — | **0** |
+| GET | `/api/v1/vehicle-parties/:id` | vehicles:v | generated | — | **0** |
+| PATCH | `/api/v1/vehicle-parties/:id` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/vehicle-parties/:id/history` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/vehicle-parties/bulk-delete` | vehicles:d | generated | — | **0** |
+| POST | `/api/v1/vehicle-parties/bulk-update` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/vehicle-parties/export` | vehicles:x | generated | — | **0** |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 16 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 18 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | 2 |
-| GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 5 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 4 |
+| GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 7 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 5 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | 2 |
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 3 |
-| GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 5 |
+| GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 7 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
 | GET | `/api/v1/vin/decodes` | vehicles:v | generated | — | 1 |
 | GET | `/api/v1/vin/decodes/:id` | vehicles:v | generated | — | 1 |
@@ -81,6 +119,26 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 _No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
 
 ## Lifecycles
+
+### `DRIVER_STATUS_TRANSITIONS` (driver)
+
+**Declared transition table** — 4 states, 12 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> on_leave
+  active --> suspended
+  active --> inactive
+  on_leave --> active
+  on_leave --> suspended
+  on_leave --> inactive
+  suspended --> active
+  suspended --> on_leave
+  suspended --> inactive
+  inactive --> active
+  inactive --> on_leave
+  inactive --> suspended
+```
 
 ### `VEHICLE_STATUS_TRANSITIONS` (vehicle)
 
@@ -122,13 +180,14 @@ stateDiagram-v2
 | F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
 | F-039 | `/predictive-maintenance` | app | yes | yes | yes | yes | verified | yes |
 | F-211 | `/blockchain-service-history` | app | **mock** | — | — | — | verified | yes |
+| F-237 | `/fuel-log` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **5 of 17 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **1 of 18 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **5 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **20 of 52 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
@@ -137,7 +196,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/vehicle-health.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/document-expiry.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

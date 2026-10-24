@@ -1,8 +1,56 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── OC-05 · ForcePasswordChange — after an administrator reset ──
+  // The temporary password is "كلمة المرور المؤقتة" rather than "الحالية": the
+  // person did not choose it and would not recognise it as theirs.
+  "Choose a New Password": "اختر كلمة مرور جديدة",
+  "An administrator reset your password, so the one you just used is known to somebody else. Choose your own to continue.":
+    "قام أحد المسؤولين بإعادة تعيين كلمة المرور الخاصة بك، لذلك فإن الكلمة التي استخدمتها الآن معروفة لشخص آخر. اختر كلمة مرور خاصة بك للمتابعة.",
+  "Temporary Password": "كلمة المرور المؤقتة",
+  "Set New Password": "تعيين كلمة المرور الجديدة",
+  "Sign out instead": "تسجيل الخروج بدلاً من ذلك",
+  "Enter the temporary password you were given": "أدخل كلمة المرور المؤقتة التي أُعطيت لك",
+  "The new password must differ from the temporary one": "يجب أن تختلف كلمة المرور الجديدة عن المؤقتة",
+  "You are not signed in, so no password was changed. Sign in and try again.":
+    "لم تسجّل الدخول، لذلك لم تُغيَّر أي كلمة مرور. سجّل الدخول وحاول مرة أخرى.",
+  // ── end OC-05 ──
+  // ── MM-08 · Client Portal > Notification preferences ──
+  // The per-channel, per-event grid and the marketing consent. The grid labels
+  // are full sentences ("Invoices by WhatsApp") rather than the row and column
+  // headers joined, because each switch is a control in its own right and a
+  // screen reader has to be able to name it without seeing the table around it.
+  "Notification Preferences": "تفضيلات الإشعارات",
+  "Choose what the workshop may contact you about, and how.": "اختر ما يمكن للورشة إخبارك به، وكيف.",
+  "Turning a switch off means the workshop will not use that channel for that kind of message.":
+    "إيقاف المفتاح يعني أن الورشة لن تستخدم هذه القناة لهذا النوع من الرسائل.",
+  "Service updates": "تحديثات الخدمة",
+  "Service updates by SMS": "تحديثات الخدمة عبر الرسائل النصية",
+  "Service updates by email": "تحديثات الخدمة عبر البريد الإلكتروني",
+  "Service updates by WhatsApp": "تحديثات الخدمة عبر واتساب",
+  "Estimates by SMS": "التقديرات عبر الرسائل النصية",
+  "Estimates by email": "التقديرات عبر البريد الإلكتروني",
+  "Estimates by WhatsApp": "التقديرات عبر واتساب",
+  "Invoices by SMS": "الفواتير عبر الرسائل النصية",
+  "Invoices by email": "الفواتير عبر البريد الإلكتروني",
+  "Invoices by WhatsApp": "الفواتير عبر واتساب",
+  "Appointments by SMS": "المواعيد عبر الرسائل النصية",
+  "Appointments by email": "المواعيد عبر البريد الإلكتروني",
+  "Appointments by WhatsApp": "المواعيد عبر واتساب",
+  "Messages by SMS": "رسائل الورشة عبر الرسائل النصية",
+  "Messages by email": "رسائل الورشة عبر البريد الإلكتروني",
+  "Messages by WhatsApp": "رسائل الورشة عبر واتساب",
+  "Marketing contact needs your consent, so it stays off until you allow it here. Allowing it is recorded with the date and the notice it was given against, and you can withdraw it at any time.":
+    "يحتاج التواصل التسويقي إلى موافقتك، لذلك يبقى معطلًا حتى تسمح به هنا. يُسجَّل السماح مع التاريخ ونص الإشعار الذي أُعطيت بموافقته، ويمكنك سحبه في أي وقت.",
+  "Allow marketing": "السماح بالتسويق",
+  "Allow marketing by SMS": "السماح بالتسويق عبر الرسائل النصية",
+  "Allow marketing by email": "السماح بالتسويق عبر البريد الإلكتروني",
+  "Allow marketing by WhatsApp": "السماح بالتسويق عبر واتساب",
+  "No decision recorded yet.": "لم يُسجَّل أي قرار بعد.",
+  "Your marketing consent was recorded.": "تم تسجيل موافقتك على التواصل التسويقي.",
+  "Your marketing consent was withdrawn.": "تم سحب موافقتك على التواصل التسويقي.",
+  // ── end MM-08 ──
   // ── Workflow Builder draft hint (BLK-013) ──────────────────────────────────
   "A draft is saved on this device and survives a reload. Executing a workflow needs the API.":
     "تُحفظ المسودة على هذا الجهاز وتبقى بعد إعادة التحميل. أما تنفيذ سير العمل فيتطلب الاتصال بالـ API.",
-
   // ── Account deletion (App Store 5.1.1(v), 2026-09) ─────────────────────────
   "Delete account": "حذف الحساب",
   "Delete my account": "حذف حسابي",
@@ -101,7 +149,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Transport security": "أمان النقل",
   "HTTPS is enforced with HSTS, a strict Content-Security-Policy, X-Frame-Options and Permissions-Policy headers on every response — checked automatically on every change.": "يُفرض بروتوكول HTTPS مع رؤوس HSTS وسياسة أمان محتوى صارمة (CSP) ورؤوس X-Frame-Options وPermissions-Policy على كل استجابة — ويُتحقق من ذلك تلقائيًا مع كل تغيير.",
   "Role-based permissions": "صلاحيات قائمة على الأدوار",
-  "14 operational roles across 34 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.": "يتحكم 14 دورًا تشغيليًا موزعة على 34 وحدة صلاحيات فيمن يمكنه رؤية كل عنصر والتصرف فيه — من مسار الفني الخاص إلى صلاحية الإدارة الكاملة.",
+  "14 operational roles across 38 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.": "يتحكم 14 دورًا تشغيليًا موزعة على 38 وحدة صلاحيات فيمن يمكنه رؤية كل عنصر والتصرف فيه — من مسار الفني الخاص إلى صلاحية الإدارة الكاملة.",
   "Branch-level access": "الوصول على مستوى الفرع",
   "A multi-branch workshop group scopes data by branch, so a branch user works with that branch’s job cards, inventory and customers, not the whole organisation’s.": "تُحدَّد البيانات حسب الفرع في مجموعات الورش متعددة الفروع، بحيث يعمل مستخدم الفرع مع بطاقات عمل ومخزون وعملاء فرعه فقط، لا مع بيانات المؤسسة بأكملها.",
   "Segregation of duties": "الفصل بين المهام",
@@ -335,7 +383,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "We share data with service providers who help us operate the platform — such as hosting, payment processing and messaging providers — under agreements that require them to protect it and process it only on our instructions.": "نشارك البيانات مع مزودي خدمات يساعدوننا في تشغيل المنصة — مثل مزودي الاستضافة ومعالجة المدفوعات وخدمات المراسلة — بموجب اتفاقيات تُلزمهم بحمايتها ومعالجتها وفق تعليماتنا فقط.",
   "We may disclose information where required by Saudi law or a competent authority, or to protect the rights, property or safety of our users, workshops or the public.": "قد نفصح عن المعلومات عندما يقتضي ذلك النظام السعودي أو جهة مختصة، أو لحماية حقوق مستخدمينا أو الورش أو الجمهور أو ممتلكاتهم أو سلامتهم.",
   "Where a service provider we use processes data outside the Kingdom of Saudi Arabia, we take steps consistent with PDPL requirements for cross-border transfer, including assessing the safeguards the receiving party applies before any such transfer takes place.": "عندما يعالج أحد مزودي الخدمة الذين نستخدمهم البيانات خارج المملكة العربية السعودية، نتخذ خطوات تتوافق مع متطلبات نظام حماية البيانات الشخصية (PDPL) الخاصة بالنقل عبر الحدود، بما في ذلك تقييم الضمانات التي تطبقها الجهة المستقبِلة قبل إجراء أي عملية نقل من هذا النوع.",
-  "The specific hosting regions and sub-processors involved are still being confirmed, and this clause will be updated with confirmed details once that is complete.": "لا تزال مناطق الاستضافة المحددة والجهات الفرعية المعالِجة للبيانات قيد التأكيد، وسيُحدَّث هذا البند بتفاصيل مؤكدة بمجرد اكتمال ذلك.",
+  "Where a provider processes data outside the Kingdom, we assess the safeguards it applies before that transfer takes place. The specific hosting region and the sub-processors involved are published in this policy once those arrangements are confirmed; until then we make no claim about where data sits.": "عندما يعالج أحد المزوّدين البيانات خارج المملكة، نقيّم الضوابط التي يطبّقها قبل حدوث هذا النقل. وتُنشر في هذه السياسة منطقة الاستضافة المحددة والجهات الفرعية المعالِجة للبيانات بمجرد تأكيد ترتيباتها؛ وإلى ذلك لا ندّعي أي شيء عن مكان وجود البيانات.",
   "We keep personal data only as long as needed for the purpose it was collected for, or as required by law — for example, invoicing and tax records are retained for the period Saudi tax regulation requires — and delete or anonymise it afterward.": "نحتفظ بالبيانات الشخصية فقط للمدة اللازمة للغرض الذي جُمعت من أجله، أو وفقًا لما تقتضيه الأنظمة — فعلى سبيل المثال، تُحفظ سجلات الفوترة والضرائب للمدة التي تقتضيها الأنظمة الضريبية السعودية — ثم تُحذف أو تُجهّل هويتها بعد ذلك.",
   "We apply organisational and technical measures — including access controls, role-based permissions, encryption in transit and audit logging — to protect data against unauthorised access, loss or misuse.": "نطبق تدابير تنظيمية وتقنية — تشمل ضوابط الوصول والصلاحيات القائمة على الأدوار والتشفير أثناء النقل وسجلات التدقيق — لحماية البيانات من الوصول غير المصرح به أو الفقدان أو سوء الاستخدام.",
   "Subject to the Saudi PDPL and its implementing regulations, you may request access to the personal data we hold about you, ask us to correct or delete it, request its transfer, withdraw consent, or object to certain processing.": "وفقًا لنظام حماية البيانات الشخصية السعودي (PDPL) ولوائحه التنفيذية، يمكنك طلب الاطلاع على البيانات الشخصية التي نحتفظ بها عنك، أو طلب تصحيحها أو حذفها، أو طلب نقلها، أو سحب موافقتك، أو الاعتراض على معالجة معينة.",
@@ -396,7 +444,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "1 branch · up to 5 users · 10 GB of documents": "فرع واحد · حتى ٥ مستخدمين · ١٠ غيغابايت من المستندات",
   "1 copy": "نسخة واحدة",
   "12 of 12 lines": "١٢ من ١٢ بندًا",
-  "14 roles × 34 modules": "١٤ دورًا × ٣٤ وحدة",
+  "14 roles × 38 modules": "١٤ دورًا × ٣٨ وحدة",
   "18 SKUs": "١٨ صنفًا",
   "24 hours": "٢٤ ساعة",
   "24 hours, email": "٢٤ ساعة، عبر البريد",
@@ -438,7 +486,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "A rate change is a configuration change (§A37), applied server-side to new invoices.": "تغيير المعدل هو تغيير في الإعدادات (§A37)، يُطبَّق من جانب الخادم على الفواتير الجديدة.",
   "A real double-entry ledger underneath the invoice, not a report generated from it. The entry is posted from the document that caused it, so the month closes by review rather than by reassembly.": "دفتر أستاذ مزدوج القيد حقيقي تحت الفاتورة، لا تقرير مُستخرَج منها. يُرحَّل القيد من المستند الذي أنشأه، فيُقفَل الشهر بالمراجعة لا بإعادة التركيب.",
   "A requisition asks procurement to buy. It is drafted from its line items, then submitted for approval and, once approved, converted to a purchase order.": "طلب الشراء يطلب من المشتريات الشراء. يُصاغ من بنوده، ثم يُرسل للاعتماد، وبعد اعتماده يُحوَّل إلى أمر شراء.",
-  "A role is not a menu; it is a boundary. Twenty-eight permission modules, five actions each, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.": "الدور ليس قائمة خيارات؛ بل حدّ. ثمانٍ وعشرون وحدة صلاحيات، خمسة إجراءات لكل منها، تُفحَص في كل شاشة وكل عملية كتابة — ويحمل كل دور سقف اعتماد بالريال لا يجوز له فوقه أن يُلزِم الورشة بشيء. ويُسجَّل الرفض بالعناية نفسها التي يُسجَّل بها التغيير.",
+  "A role is not a menu; it is a boundary. Thirty-eight permission modules, six actions each, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.": "الدور ليس قائمة خيارات؛ بل حدّ. ثمان وثلاثون وحدة صلاحيات، ستة إجراءات لكل منها، تُفحَص في كل شاشة وكل عملية كتابة — ويحمل كل دور سقف اعتماد بالريال لا يجوز له فوقه أن يُلزِم الورشة بشيء. ويُسجَّل الرفض بالعناية نفسها التي يُسجَّل بها التغيير.",
   "A role that may approve nothing is not a lesser role — it is a boundary.": "الدور الذي لا يعتمد شيئًا ليس دورًا أدنى — بل هو حدّ.",
   "A sample tenant with twelve locations. A branch runs bays and holds stock; a service point takes bookings and hands work to the nearest branch. Every one of them reads its own rows and only its own, and the group’s books add up across all of them.": "مستأجر نموذجي باثني عشر موقعًا. الفرع يشغّل مسارات خدمة ويحتفظ بمخزون؛ ونقطة الخدمة تستقبل الحجوزات وتحوّل العمل إلى أقرب فرع. كل واحد منها يقرأ سجلاته هو فقط، ودفاتر المجموعة تتجمع عبرها جميعًا.",
   "A second signature exists": "التوقيع الثاني موجود",
@@ -461,7 +509,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "AI Suggestions": "اقتراحات الذكاء الاصطناعي",
   "AI agent runtime and throughput": "زمن تشغيل وكيل الذكاء الاصطناعي وإنتاجيته",
   "AI conversation logs": "سجلات محادثات الذكاء الاصطناعي",
-  "AI-Powered": "مدعوم بالذكاء الاصطناعي",
+  "Decision Support": "دعم القرار",
   "AI-Powered Pricing": "تسعير بالذكاء الاصطناعي",
   "AI-optimized pricing based on market data": "تسعير مُحسَّن بالذكاء الاصطناعي بناءً على بيانات السوق",
   "AI-powered pricing optimization for services": "تحسين الأسعار بالذكاء الاصطناعي للخدمات",
@@ -754,7 +802,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Authentication": "المصادقة",
   "Authentication policies and access controls": "سياسات المصادقة وضوابط الوصول",
   "Authentication, sessions and access policies": "المصادقة والجلسات وسياسات الوصول",
-  "Authentication, the fourteen roles and the thirty-four permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.": "المصادقة، والأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والعشرون، وحزمتا اللغة العربية والإنجليزية مع تخطيط من اليمين إلى اليسار مبنيّ في الأساس لا مُلحَق لاحقًا.",
+  "Authentication, the fourteen roles and the thirty-eight permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.": "المصادقة، والأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والثلاثون، وحزمتا اللغة العربية والإنجليزية مع تخطيط من اليمين إلى اليسار مبنيّ في الأساس لا مُلحَق لاحقًا.",
   "Author": "المؤلف",
   "Authorise it on the customer’s behalf": "اعتماده نيابة عن العميل",
   "Authorise the work": "اعتماد العمل",
@@ -1012,8 +1060,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Chat with our support team in real-time": "تحدّث مع فريق الدعم لدينا في الوقت الفعلي",
   "Chatbot Configurations": "إعدادات روبوت المحادثة",
   "Chatbots": "روبوتات المحادثة",
-  "Check In": "تسجيل دخول",
-  "Check Out": "تسجيل خروج",
+  "Check In": "إيداع",
+  "Check Out": "إخراج",
   "Check a vehicle in to open the first job card.": "سجّل دخول مركبة لفتح أول بطاقة عمل.",
   "Check-In": "التسجيل",
   "Check-In Complete": "اكتمل تسجيل الوصول",
@@ -1485,7 +1533,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Escalate to a role with a higher ceiling; the server re-checks the same limit.": "صعّد إلى دور بحد أعلى؛ يعيد الخادم التحقق من الحد نفسه.",
   "Est. Cost": "التكلفة المقدرة",
   "Est. Hours": "الساعات المقدرة",
-  "Est. Return": "الوقت المتوقع",
+  "Est. Return": "موعد العودة المتوقع",
   "Est. Time": "الوقت المقدر",
   "Est. Unit SAR": "سعر الوحدة التقديري SAR",
   "Estimate / Quotation": "عرض سعر / تسعيرة",
@@ -1666,7 +1714,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Four steps, and a different pair of hands at each end of the first two.": "أربع خطوات، وزوج يدين مختلف عند كل طرف من الخطوتين الأوليين.",
   "Four-wheel alignment": "ضبط زوايا العجلات الأربع",
   "Fourteen roles": "أربعة عشر دورًا",
-  "Fourteen roles, 34 permission modules": "أربعة عشر دورًا، و٣٤ وحدة صلاحيات",
+  "Fourteen roles, 38 permission modules": "أربعة عشر دورًا، و٣٨ وحدة صلاحيات",
   "Franchise Locations": "مواقع الامتياز",
   "Franchise Management": "إدارة الامتياز",
   "Franchise and multi-operator structure": "هيكل امتياز وتعدد مشغّلين",
@@ -2080,6 +2128,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Loading invoices...": "جارٍ تحميل الفواتير...",
   "Loading job card...": "جارٍ تحميل بطاقة العمل...",
   "Loading job cards...": "جارٍ تحميل بطاقات العمل...",
+  "Loading job timer...": "جارٍ تحميل مؤقت العمل...",
   "Loading movements...": "جارٍ تحميل الحركات...",
   "Loading organization details...": "جارٍ تحميل بيانات المنشأة...",
   "Loading parts...": "جارٍ تحميل القطع...",
@@ -2623,7 +2672,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No workflows configured": "لم تُهيَّأ سير عمل",
   "No zakat settings found": "لم يُعثر على إعدادات الزكاة",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions. Arabic copy is written for Arabic rather than translated into it, and a workshop system sold in Saudi Arabia that charged extra for that would deserve to be laughed at.": "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين إلى اليسار — المجموعة نفسها من المكوّنات، وسمتان، واتجاها قراءة. والنص العربي يُكتب للعربية لا يُترجَم إليها، ونظام ورش يُباع في السعودية ويتقاضى مقابلًا إضافيًا على ذلك يستحق أن يُضحك عليه.",
-  "No. The fourteen roles, the thirty-four permission modules, the approval ceilings and the six separated duty pairs are identical on every plan. What scales is branches, users and support — never the boundary.": "لا. الأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والعشرون، وسقوف الاعتماد، وأزواج المهام الستة المفصولة، متطابقة في كل باقة. ما يتوسع هو الفروع والمستخدمون والدعم — لا الحدود أبدًا.",
+  "No. The fourteen roles, the thirty-eight permission modules, the approval ceilings and the six separated duty pairs are identical on every plan. What scales is branches, users and support — never the boundary.": "لا. الأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والثلاثون، وسقوف الاعتماد، وأزواج المهام الستة المفصولة، متطابقة في كل باقة. ما يتوسع هو الفروع والمستخدمون والدعم — لا الحدود أبدًا.",
   "Node": "العقدة",
   "Node Status": "حالة العقدة",
   "Nodes": "العُقد",
@@ -3248,6 +3297,11 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Required to reject; optional to approve": "مطلوب للرفض؛ اختياري للاعتماد",
   "Required: Admin Role": "مطلوب: دور المسؤول",
   "Requisition approved": "تم اعتماد طلب الشراء",
+  /* V5-09: a multi-step approval chain records one signature at a time, so
+     these say what happened without claiming the request is approved. */
+  "Signature recorded": "تم تسجيل التوقيع",
+  "Signatures recorded": "تم تسجيل التواقيع",
+  "still awaiting approval": "ما زال بانتظار الاعتماد",
   "Requisition raised": "رُفع طلب شراء",
   "Requisition rejected": "تم رفض طلب الشراء",
   "Requisition submitted": "تم إرسال طلب الشراء",
@@ -3270,7 +3324,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Retain chat history for auditing": "الاحتفاظ بسجل المحادثات للتدقيق",
   "Retake": "إعادة التقاط",
   "Retention": "الاستبقاء",
-  "Return": "العائد",
+  "Return": "إرجاع",
   "Returns": "المرتجعات",
   "Revenue": "الإيرادات",
   "Revenue Heatmap": "خريطة حرارية للإيرادات",
@@ -3853,7 +3907,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "That code is not correct.": "هذا الرمز غير صحيح.",
   "That slot was just taken — pick another time.": "حُجز هذا الموعد للتو — اختر وقتًا آخر.",
   "The": "",
-  "The 14 × 34 permission matrix": "مصفوفة الصلاحيات ١٤ × ٣٤",
+  "The 14 × 38 permission matrix": "مصفوفة الصلاحيات ١٤ × ٣٨",
   "The AI era": "عصر الذكاء الاصطناعي",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها — اربط واجهة برمجة تطبيقات حية لعرض الأرقام. الشاشات أدناه لا تزال تعمل.",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها.",
@@ -4701,7 +4755,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "with approval ceilings": "بسقوف اعتماد",
   "with loyalty": "مع الولاء",
   "with reason code": "برمز سبب",
-  "workshop operations, parts and inventory, ZATCA-compliant invoicing and": "عمليات الورشة، وقطع الغيار والمخزون، والفوترة المتوافقة مع ZATCA،",
+  "workshop operations, parts and inventory, ZATCA Phase 2 invoicing and": "عمليات الورشة، وقطع الغيار والمخزون، وفوترة مرحلة ZATCA الثانية،",
   "“That phone is already in use” beats “Duplicate record detected”. Name the field, the amount, the id — and when something fails, hand over a request id rather than an apology.": "«هذا الهاتف مستخدم بالفعل» أفضل من «تم رصد سجل مكرر». سمِّ الحقل، والمبلغ، والمعرّف — وحين يفشل شيء، سلّم معرّف الطلب لا اعتذارًا.",
   "…and also": "…وأن يقوم كذلك بـ",
 
@@ -4919,8 +4973,8 @@ export const AR_OVERRIDES: Record<string, string> = {
     "لا يُقسَّم أبدًا حسب الفئة، لأن نموذج صلاحيات أو مسار امتثال يُباع على أجزاء هو واجهة تسويقية لا حدّ فعلي.",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions, on every plan.":
     "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين لليسار — مجموعة المكونات نفسها، وسمتان، واتجاها قراءة، في كل باقة.",
-  "No. The fourteen roles and the thirty-four permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
-    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات الثمانية والعشرون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
+  "No. The fourteen roles and the thirty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
+    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات الثماني والثلاثون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
   "Reminders fire off the vehicle’s own service history, so the returning customer stops being a function of who remembered to call.":
     "تنطلق التذكيرات من سجل صيانة المركبة نفسه، فيتوقف عودة العميل عن كونه رهينًا بمن تذكّر الاتصال.",
   "Signed from the customer’s phone, in the language they read, before the car reaches the gate.": "تُوقَّع من هاتف العميل، باللغة التي يقرأها، قبل أن تصل السيارة إلى البوابة.",
@@ -4955,9 +5009,9 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Where to find a human.": "أين تجد إنسانًا.",
 
   // PlatformArchitecture.tsx
-  "14 roles × 34 modules — the matrix": "١٤ دورًا × ٣٤ وحدة — المصفوفة",
-  "A role is not a menu; it is a boundary. Twenty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
-    "الدور ليس قائمة اختيار؛ إنه حدّ. أربع وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
+  "14 roles × 38 modules — the matrix": "١٤ دورًا × ٣٨ وحدة — المصفوفة",
+  "A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
+    "الدور ليس قائمة اختيار؛ إنه حدّ. ثمان وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
   "AR / AP, bank reconciliation and budgets": "الذمم الدائنة والمدينة، والتسوية البنكية، والموازنات",
   "Assistant — natural language": "المساعد — لغة طبيعية",
   "Audit log — every change, every refusal": "سجل التدقيق — كل تغيير، كل رفض",
@@ -8366,13 +8420,935 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Steps (comma-separated)": "الخطوات (مفصولة بفواصل)",
   "What this workflow is for": "الغرض من سير العمل هذا",
   "Workflow saved on this device": "تم حفظ سير العمل على هذا الجهاز",
-  // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
+  // ── MM-11 · Promotions and discount codes ──
+  // The running offers: what a code is worth, when it runs, and how much of it
+  // is left. "Unlimited" is written out rather than shown as an empty figure —
+  // a cap that cannot be seen is a cap nobody can respect.
+  "Discount Codes": "أكواد الخصم",
+  "Offers with caps": "عروض بحدود استخدام",
+  "Codes": "الأكواد",
+  "Running": "قيد التشغيل",
+  "Capped": "محدود",
+  "Worth": "قيمته",
+  "Paused": "متوقف",
+  "No uses left": "لا توجد استخدامات متبقية",
+  "Unlimited": "غير محدود",
+  "used": "مستخدم",
+  "From": "من",
+  "Until": "حتى",
+  "Always on": "مفعّل دائمًا",
+  "Discount codes this organization runs": "أكواد الخصم التي تشغّلها هذه المنشأة",
+  "No discount codes yet": "لا توجد أكواد خصم بعد",
+  "Create one below and it can be typed on any estimate or draft invoice.":
+    "أنشئ كودًا بالأسفل ليُكتب على أي تقدير أو فاتورة مسودة.",
+  "What the caps count": "ما الذي تحسبه الحدود",
+  "A total cap counts every use across the company; a per-customer cap counts one customer’s uses. A cap is spent when a code is applied to an estimate or an invoice, and given back if the code is removed again before the document is approved or issued.":
+    "الحد الإجمالي يحسب كل استخدام في المنشأة، وحد لكل عميل يحسب استخدامات عميل واحد. ويُستهلك الحد عند تطبيق الكود على تقدير أو فاتورة، ويُعاد إذا أُزيل الكود قبل اعتماد المستند أو إصداره.",
+  "Reading the discount codes…": "جارٍ قراءة أكواد الخصم…",
+  "Could not read the discount codes": "تعذر قراءة أكواد الخصم",
+  "Discount code saved": "تم حفظ كود الخصم",
+  "Could not save the discount code": "تعذر حفظ كود الخصم",
+  "Pause discount code": "إيقاف كود الخصم مؤقتًا",
+  "Resume discount code": "استئناف كود الخصم",
+  "Creating or pausing a code needs the settings edit permission.":
+    "إنشاء كود أو إيقافه مؤقتًا يتطلب صلاحية تعديل الإعدادات.",
+  "New discount code": "كود خصم جديد",
+  "Discount code created": "تم إنشاء كود الخصم",
+  "Could not create the discount code": "تعذر إنشاء كود الخصم",
+  "Creating…": "جارٍ الإنشاء…",
+  "Create code": "إنشاء الكود",
+  "Percentage": "نسبة مئوية",
+  "Percentage off": "النسبة المخصومة",
+  "Fixed amount (SAR)": "مبلغ ثابت (ريال)",
+  "Amount off in SAR": "المبلغ المخصوم بالريال",
+  "Maximum off one document (SAR)": "أقصى خصم لمستند واحد (ريال)",
+  "Maximum off one document in SAR": "أقصى خصم لمستند واحد بالريال",
+  "Maximum uses in total": "أقصى عدد استخدامات إجمالًا",
+  "Maximum uses per customer": "أقصى عدد استخدامات لكل عميل",
+  "Minimum subtotal (SAR)": "أدنى إجمالي فرعي (ريال)",
+  "Minimum subtotal in SAR": "أدنى إجمالي فرعي بالريال",
+  "Starts on": "يبدأ في",
+  "Ends on": "ينتهي في",
+  "Any": "الكل",
+  "No ceiling": "بدون حد أقصى",
+  "SPRING10": "SPRING10",
+  "Spring offer": "عرض الربيع",
+  "A code needs four characters, a label and a value above zero.":
+    "الكود يحتاج أربعة أحرف على الأقل ووصفًا وقيمة أكبر من صفر.",
+  "Discount codes need the live API": "أكواد الخصم تتطلب واجهة API المتصلة",
+  "A code’s remaining uses are counted in the database beside the code itself, so they cannot be listed from fixtures without inventing the one number that matters.":
+    "تُحسب الاستخدامات المتبقية للكود في قاعدة البيانات بجوار الكود نفسه، لذا لا يمكن عرضها من بيانات تجريبية دون اختلاق الرقم الوحيد المهم.",
+
+  // ── Job timer · workflow builder: the Arabic the screens ask for (2026-10) ──
+  // Added here so the Arabic-completeness gate covers the job-timer and
+  // workflow-builder screens while their own tasks are in flight.
+  "Approve or reject job-timer pauses": "اعتماد أو رفض إيقاف مؤقت لمؤقت العمل",
+  "No approval access": "لا يوجد وصول للاعتمادات",
+  "Only supervisors can approve job-timer pauses.":
+    "المشرفون وحدهم يمكنهم اعتماد إيقاف مؤقت لمؤقت العمل.",
+  "Pause Approvals": "اعتمادات الإيقاف المؤقت",
+  "Pauses that need approval appear here.":
+    "تظهر هنا الإيقافات المؤقتة التي تحتاج إلى اعتماد.",
+  "The job timer needs a live server": "مؤقت العمل يحتاج إلى خادم يعمل",
+  "Choose a job": "اختر مهمة عمل",
+  "Choose a reason": "اختر سببًا",
+  "Job Timer": "مؤقت العمل",
+  "Jobs assigned to you appear here.": "تظهر هنا مهام العمل المسندة إليك.",
+  "No assigned jobs": "لا توجد مهام مسندة",
+  "Pause reason": "سبب الإيقاف المؤقت",
+  "Paused for": "متوقف منذ",
+  "Reject pause": "رفض الإيقاف المؤقت",
+  "Track time on an assigned job": "سجّل الوقت على مهمة عمل مسندة",
+
+  // ── Appointment series: skipping and cancelling one date of a series ──
+  // Added here so the coverage snapshot and the Arabic-completeness gate both
+  // hold while the appointment-series task is in flight.
+  "Skip this date?": "تخطَّ هذا التاريخ؟",
+  "The booking on this date is called off. The rest of the series carries on.":
+    "يُلغى الحجز في هذا التاريخ. وتستمر بقية السلسلة.",
+  "Date skipped": "تم تخطّي التاريخ",
+  "Cancel this date?": "إلغاء هذا التاريخ؟",
+  "The booking on this date is called off and stands cancelled. The rest of the series carries on.":
+    "يُلغى الحجز في هذا التاريخ ويبقى ملغى. وتستمر بقية السلسلة.",
+  "Date cancelled": "تم إلغاء التاريخ",
+  "Stop repeating after this date?": "إيقاف التكرار بعد هذا التاريخ؟",
+  "The series ends here and the bookings after this date are called off.":
+    "تنتهي السلسلة هنا وتُلغى الحجوزات بعد هذا التاريخ.",
+  "Stop Repeating": "إيقاف التكرار",
+  "Series ended": "انتهت السلسلة",
+  "No later bookings were called off.": "لم تُلغَ أي حجوزات لاحقة.",
+  "This booking repeats": "هذا الحجز متكرر",
+  "Loading the series...": "جارٍ تحميل السلسلة...",
+  "Repeats every month": "يتكرر كل شهر",
+  "Repeats every week": "يتكرر كل أسبوع",
+  "Booked dates": "التواريخ المحجوزة",
+  "Skip This Date": "تخطَّ هذا التاريخ",
+  "Cancel This Date": "ألغِ هذا التاريخ",
+
+  // ── Appointment series: booking one that repeats ──
+  // The repeat controls on the booking form, and what the server answers
+  // when it books the dates a series names.
+  "Repeat": "التكرار",
+  "Repeat Until": "التكرار حتى",
+  "When A Date Clashes": "عند تعارض تاريخ",
+  "Repeat This Booking": "كرّر هذا الحجز",
+  "Does Not Repeat": "لا يتكرر",
+  "Every Week": "كل أسبوع",
+  "Every Month": "كل شهر",
+  "Skip The Clashing Date": "تخطَّ التاريخ المتعارض",
+  "Refuse The Whole Series": "ارفض السلسلة كاملة",
+  "The same booking is made for every date the series names. A date whose bay is already taken is not booked over — it is reported back to you.":
+    "يُنشأ الحجز نفسه لكل تاريخ تسمّيه السلسلة. ولا يُحجز فوق تاريخ مشغول رَفه، بل يُبلَّغ عنه.",
+  "Skipping books the dates it can and reports the rest. Refusing books none of them.":
+    "التخطّي يحجز ما يمكنه ويبلّغ عن الباقي. والرفض لا يحجز أيًّا منها.",
+  "Recurring booking made": "تم إنشاء حجز متكرر",
+  "Recurring bookings need a live server.": "الحجوزات المتكررة تحتاج إلى خادم يعمل",
+  // ── OC-03 · Privacy Requests (admin) and Client Portal > Privacy requests ──
+  "what they asked for": "ما طلبه",
+  "Asking to be erased": "طلب المحو",
+  "An erasure is handled separately, because the workshop has to establish that the request came from you before it removes anything. Ask the workshop directly — by phone, by email or in person — and they will record it and come back to you. Invoices and the accounting records the law requires them to keep are not deleted.":
+    "يُعالَج طلب المحو على حدة، لأن على الورشة أن تتأكد أن الطلب صادر منك قبل أن تحذف أي شيء. اطلب ذلك من الورشة مباشرةً — هاتفيًا أو بالبريد الإلكتروني أو حضوريًا — وستسجّل الطلب وتعود إليك. أما الفواتير والسجلات المحاسبية التي يُلزمها النظام بحفظها فلا تُحذف.",
+  "Withdraw this request": "سحب هذا الطلب",
+  // The PDPL consent register, the data-subject queue, and the subject's own
+  // screen for asking.
+  //
+  // Two things about this block are deliberate. The status, type, purpose and
+  // origin labels below are translated here even though `check-i18n` cannot see
+  // them: the screens read them out of label maps (`STATUS_LABEL[row.status]`),
+  // which the scanner cannot resolve statically, so without these entries an
+  // Arabic reader would see English statuses and the gate would stay green
+  // about it. And the counsel warning is translated in full rather than
+  // shortened, because a hedge that survives only in English is not a hedge.
+  "Privacy Requests": "طلبات الخصوصية",
+  "Consent on record, and what data subjects have asked for":
+    "الموافقات المسجّلة، وما طلبه أصحاب البيانات",
+
+  // The response period — this tenant's own figure, never a legal constant.
+  "Response period": "مدة الاستجابة",
+  "Requests are due this many days after they are received:":
+    "تُستحق الردود على الطلبات بعد هذا العدد من الأيام من تاريخ استلامها:",
+  "No response period is configured, so requests are recorded with no due date. This product does not assume a legal deadline.":
+    "لم تُحدَّد مدة استجابة، لذلك تُسجَّل الطلبات بدون تاريخ استحقاق. لا يفترض هذا النظام مهلة نظامية من تلقاء نفسه.",
+  "Confirm this period with legal counsel": "أكّد هذه المدة مع المستشار القانوني",
+  "The number of days is a setting, not a figure this product knows. Confirm the statutory response period for your jurisdiction with counsel before relying on these due dates in a report or a reply to a data subject.":
+    "عدد الأيام إعداد يحدده المنشأة، وليس رقمًا يعرفه هذا النظام. أكّد مدة الاستجابة النظامية في نطاقك القضائي مع المستشار القانوني قبل الاعتماد على تواريخ الاستحقاق هذه في تقرير أو في رد على صاحب بيانات.",
+  "Days from receipt": "الأيام من تاريخ الاستلام",
+  "Response period in days from receipt": "مدة الاستجابة بالأيام من تاريخ الاستلام",
+  "Save Period": "حفظ المدة",
+  "Clear the response period": "مسح مدة الاستجابة",
+  "Response period saved": "تم حفظ مدة الاستجابة",
+  "Response period cleared": "تم مسح مدة الاستجابة",
+  "Confirm the period with counsel before relying on these due dates.":
+    "أكّد المدة مع المستشار القانوني قبل الاعتماد على تواريخ الاستحقاق هذه.",
+  "New requests will carry no due date until a period is set again.":
+    "لن تحمل الطلبات الجديدة تاريخ استحقاق حتى تُحدَّد المدة مرة أخرى.",
+  "A request already raised keeps the due date it was given, together with the period it was computed from, so changing this does not rewrite what was promised.":
+    "يحتفظ الطلب المُقدَّم مسبقًا بتاريخ الاستحقاق الذي أُعطي له، ومعه المدة التي حُسب منها، فتغيير هذا الإعداد لا يعيد كتابة ما وُعد به.",
+
+  // The consent register: read from three stores, never copied into one.
+  "Consent register": "سجل الموافقات",
+  "Every purpose this workshop relies on consent for, and the standing decision on each. Two of them are recorded where they are taken and read from there, so they cannot be granted from this screen:":
+    "كل غرض تعتمد الورشة على الموافقة من أجله، والقرار السائد في كل منها. يُسجَّل اثنان منها في المكان الذي تُؤخذ فيه الموافقة ويُقرآن من هناك، فلا يمكن منحهما من هذه الشاشة:",
+  "No consent decisions recorded yet": "لم تُسجَّل أي قرارات موافقة بعد",
+  "A decision appears here once the AI opt-in is taken, a customer answers the marketing notice in their portal, or a consent is recorded against a purpose this register holds.":
+    "يظهر القرار هنا بعد الموافقة على استخدام الذكاء الاصطناعي، أو رد عميل على إشعار التسويق في بوابته، أو تسجيل موافقة على غرض يحتفظ به هذا السجل.",
+  "Recorded in": "مُسجَّل في",
+  "Decided": "تاريخ القرار",
+  "No consent": "لا توجد موافقة",
+  "Notice version": "إصدار الإشعار",
+  "In the product": "داخل النظام",
+  "This organization": "هذه المنشأة",
+  // Null `subjectLabel` has two causes — the subject was erased, or the reader
+  // is branch-narrowed and cannot see their customer row — so the label claims
+  // neither. `server/src/routes/pdpl.ts` (`labelCustomers`) says why.
+  "No name shown": "الاسم غير معروض",
+  // Purposes (read out of PURPOSE_LABEL).
+  "AI processing": "معالجة الذكاء الاصطناعي",
+  "Marketing contact": "التواصل التسويقي",
+  "Location at punch": "الموقع عند تسجيل الحضور",
+  // Where each register row was read from (ORIGIN_LABEL).
+  "AI settings": "إعدادات الذكاء الاصطناعي",
+  "Marketing consent log": "سجل موافقات التسويق",
+
+  // The data-subject queue.
+  // `"Subject"` is already taken for an email subject line, so the person the
+  // data is about needs a key of its own rather than a second meaning.
+  "Data subject": "صاحب البيانات",
+  "Asking For": "المطلوب",
+  "Handled By": "تمت المعالجة بواسطة",
+  "Open Requests": "الطلبات المفتوحة",
+  "Still being worked on": "لا يزال العمل عليها جاريًا",
+  "Past Their Due Date": "تجاوزت تاريخ الاستحقاق",
+  "Counted only where a period is configured": "تُحتسب فقط عند تحديد مدة استجابة",
+  "Completed, refused or withdrawn": "مكتملة أو مرفوضة أو مسحوبة",
+  "Search privacy requests": "البحث في طلبات الخصوصية",
+  "Subject, request or outcome": "صاحب البيانات أو الطلب أو النتيجة",
+  "No privacy requests yet": "لا توجد طلبات خصوصية بعد",
+  "A request appears here when a customer submits one from their portal.":
+    "يظهر الطلب هنا عندما يقدّمه عميل من بوابته.",
+  // Request types (TYPE_LABEL, admin side).
+  "Correction": "التصحيح",
+  "Erasure": "المحو",
+  // Request statuses (STATUS_LABEL, admin side).
+  "Verifying identity": "التحقق من الهوية",
+  "Withdrawn": "مسحوب",
+  // The moves offered on a row (MOVE_LABEL).
+  "Start verifying": "بدء التحقق",
+  "Accept identity": "قبول الهوية",
+  "Carry out and complete": "التنفيذ والإكمال",
+
+  // Closing a request, and what an erasure keeps.
+  "Complete this request": "إكمال هذا الطلب",
+  "Refuse this request": "رفض هذا الطلب",
+  "Complete Request": "إكمال الطلب",
+  "Refuse Request": "رفض الطلب",
+  "Outcome to record": "النتيجة المراد تسجيلها",
+  "Outcome to record for this request": "النتيجة المراد تسجيلها لهذا الطلب",
+  "What was done, and on what basis": "ما تم عمله، وعلى أي أساس",
+  "A closed request has to say what was done and on what ground, so the record is a decision rather than a row that stopped.":
+    "يجب أن يبيّن الطلب المُغلق ما تم عمله وعلى أي أساس، ليكون السجل قرارًا لا مجرد صف توقف عنده العمل.",
+  "Request moved": "تم تحديث الطلب",
+
+  // ── Client Portal > Privacy requests (the data subject's own screen) ──
+  "Ask to see, correct or erase the data the workshop holds about you.":
+    "اطلب الاطلاع على البيانات التي تحفظها الورشة عنك أو تصحيحها أو محوها.",
+  "Make a request": "تقديم طلب",
+  "The request is about you and the workshop takes your identity from this account, so there is nothing to fill in about who you are.":
+    "الطلب يتعلق بك، وتأخذ الورشة هويتك من هذا الحساب، فلا حاجة لإدخال أي بيانات عن شخصك.",
+  "What you are asking for": "ما تطلبه",
+  "See what you hold about me": "الاطلاع على ما تحفظونه عني",
+  "Correct something you hold about me": "تصحيح شيء تحفظونه عني",
+  "In your own words": "بكلماتك",
+  "Describe your request in your own words": "اوصف طلبك بكلماتك",
+  "For example: please correct the spelling of my name on my invoices.":
+    "مثال: الرجاء تصحيح كتابة اسمي في فواتيري.",
+  "Send Request": "إرسال الطلب",
+  "The workshop aims to answer within": "تهدف الورشة إلى الرد خلال",
+  "The workshop has not published a response time.": "لم تنشر الورشة مدة للرد.",
+  "Your request could not be sent.": "تعذّر إرسال طلبك.",
+  "Your request was received. You can follow it below.":
+    "تم استلام طلبك. يمكنك متابعته بالأسفل.",
+  "Your requests": "طلباتك",
+  "You have not made a request yet": "لم تقدّم أي طلب بعد",
+  "Anything you ask for above appears here, with where the workshop has got to.":
+    "يظهر هنا كل ما تطلبه بالأعلى، مع ما وصلت إليه الورشة فيه.",
+  "Asked on": "تاريخ الطلب",
+  "answer due": "الرد مستحق في",
+  "no response date set": "لم يُحدَّد تاريخ للرد",
+  "What the workshop did": "ما فعلته الورشة",
+  // Statuses as the subject reads them (STATUS_LABEL / STATUS_NOTE, portal).
+  "Checking it is you": "التحقق من أنك أنت",
+  "Done": "تم",
+  "Declined": "مرفوض",
+  "The workshop has your request and has not started on it yet.":
+    "وصل طلبك إلى الورشة ولم تبدأ العمل عليه بعد.",
+  "The workshop is making sure the request came from you.":
+    "تتأكد الورشة من أن الطلب صادر منك.",
+  "The workshop is carrying out your request.": "تنفّذ الورشة طلبك الآن.",
+  "The workshop has finished and recorded what was done.":
+    "أنهت الورشة العمل وسجّلت ما تم عمله.",
+  "The workshop declined the request and recorded why.":
+    "رفضت الورشة الطلب وسجّلت السبب.",
+  "This request was withdrawn.": "تم سحب هذا الطلب.",
+  
+  // Removed with the erasure half: V5-04 owns erasure now, so the strings
+  // for carrying one out are gone from the screens and their overrides go with
+  // them — `ar-coverage.test.ts` ratchets on overrides no source asks for.
+  // "Outcome", "In progress" and "Being worked on" are deliberately absent:
+  // `ar-supplement.ts` already carries all three, and `i18n-supplement.test.ts`
+  // fails on a key that appears in both (an override wins and hides the
+  // supplement's entry). The translations there are the ones these screens use.
+// ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
   "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
+  // ── OC-06 · Administrator sign-in networks (the IP allowlist) ─────────────
+  // The editor lives on Roles & Permissions; Security Settings reports the
+  // state read-only. "الشبكات" is used for the ranges throughout rather than
+  // "عناوين IP", because a rule is a network and not one address.
+  "Administrator sign-in networks": "شبكات دخول المسؤولين",
+  "Administrator Sign-in Networks": "شبكات دخول المسؤولين",
+  "allowed networks": "شبكة مسموح بها",
+  "Off — administrators may sign in from anywhere": "متوقفة — يمكن للمسؤولين الدخول من أي مكان",
+  "Not shown for your role": "غير معروضة لدورك",
+  "While this is in force, the roles below may only sign in from one of the networks listed here, and an attempt from anywhere else is refused and recorded. Every other role is unaffected.":
+    "ما دامت سارية، لا يمكن للأدوار أدناه الدخول إلا من إحدى الشبكات المدرجة هنا، وأي محاولة من غيرها تُرفض وتُسجَّل. ولا تتأثر بها بقية الأدوار.",
+  "Roles this applies to": "الأدوار التي تنطبق عليها",
+  "Allowed networks": "الشبكات المسموح بها",
+  "No networks yet.": "لا توجد شبكات بعد.",
+  "Add a network": "إضافة شبكة",
+  "Add network": "أضف الشبكة",
+  "Address or range": "العنوان أو النطاق",
+  "203.0.113.0/24 or a single address": "203.0.113.0/24 أو عنوان واحد",
+  "What this network is": "ما هذه الشبكة",
+  "Head office, for example": "المركز الرئيسي، مثلًا",
+  "A range is stored as the network it covers, so it reads back as what it actually matches. IPv6 is accepted in the same form.":
+    "يُحفظ النطاق على هيئة الشبكة التي يغطيها، فيُقرأ كما يُطابِق فعلًا. ويُقبل IPv6 بالصيغة نفسها.",
+  "Write an address or a range first": "اكتب عنوانًا أو نطاقًا أولًا",
+  "Turn the allowlist on": "تشغيل قائمة السماح",
+  "Turn the allowlist off": "إيقاف قائمة السماح",
+  "Anyone this organization has separately granted administrative access to is held to the list too, whatever their role is called.":
+    "ويخضع للقائمة أيضًا كل من منحته هذه المنشأة صلاحيات إدارية بصورة منفصلة، مهما كان مسمى دوره.",
+  "Add at least one network first — an empty list in force refuses everyone.":
+    "أضف شبكة واحدة على الأقل — قائمة سارية وفارغة ترفض الجميع.",
+  "Allowlist in force": "قائمة السماح سارية",
+  "Allowlist turned off": "تم إيقاف قائمة السماح",
+  "Network added": "تمت إضافة الشبكة",
+  "Network removed": "تمت إزالة الشبكة",
+  "The network was not added.": "لم تُضَف الشبكة.",
+  "The network was not removed.": "لم تُزَل الشبكة.",
+  "The allowlist was not changed.": "لم تُغيَّر قائمة السماح.",
+  "Could not load the IP allowlist.": "تعذّر تحميل قائمة السماح.",
+  "Loading the IP allowlist…": "جارٍ تحميل قائمة السماح…",
+  "You are on this list.": "عنوانك مدرج في هذه القائمة.",
+  "Your current address is not on this list.": "عنوانك الحالي غير مدرج في هذه القائمة.",
+  "Your next sign-in from here will be refused. Add this address, or ask the platform operator to turn the list off.":
+    "سيُرفض دخولك القادم من هنا. أضف هذا العنوان، أو اطلب من مشغّل المنصة إيقاف القائمة.",
+  "Add it before turning the list on, or you will be refused from here.":
+    "أضفه قبل تشغيل القائمة، وإلا فسيُرفض دخولك من هنا.",
+  "The server cannot tell which address this request came from, so no rule can match it. Turning the list on would refuse your own next sign-in.":
+    "لا يستطيع الخادم تحديد العنوان الذي وصل منه هذا الطلب، فلا يمكن لأي قاعدة مطابقته. وتشغيل القائمة سيرفض دخولك القادم.",
+  "The allowlist is stored by the server and read on every administrator sign-in. This build has no API configured, so there is nothing to read and a switch here would protect nothing.":
+    "تُحفظ قائمة السماح في الخادم وتُقرأ عند كل دخول لمسؤول. ولا يوجد في هذه النسخة واجهة برمجية مهيّأة، فلا شيء يُقرأ ولن يحمي أي مفتاح هنا شيئًا.",
+  "This organization only allows administrator sign-ins from its own networks. This address is not one of them.":
+    "لا تسمح هذه المنشأة بدخول المسؤولين إلا من شبكاتها. وهذا العنوان ليس منها.",
   // ── Not this change's string: `main` is red on check-i18n without it ───────
   // WorkflowBuilder.tsx landed with this literal and no Arabic, so the gate
   // fails on an untouched checkout of main. Added here because a shared gate
   // stays red for everyone until someone does, and the translation is not in
   // doubt — see the PR, which flags it as not belonging to this change.
-  "A draft is saved on this device and survives a reload. Executing a workflow needs the API.":
-    "تُحفظ المسودة على هذا الجهاز وتبقى بعد إعادة التحميل، ويحتاج تنفيذ سير العمل إلى واجهة برمجية.",
+  // (The key itself is translated above, with the Workflow Builder block.)
+  // ── GL-10 · Tools: requests, late returns, service intervals ──────────────
+  // "Late" and "due" are the shop's own calendar day, so the Arabic says
+  // "متأخرة" of the loan and not of the technician: the register records a
+  // tool that has not come back, never a judgement about who has it.
+  "Service every": "الصيانة كل",
+  "Leave empty for a tool that is not on a service schedule. Record a service to move its next due date.":
+    "اتركه فارغًا للأداة غير المدرجة في جدول صيانة. سجّل صيانة لتحديث موعدها القادم.",
+  "Request tool": "طلب أداة",
+  "Request": "طلب",
+  "Send request": "إرسال الطلب",
+  "Tool requested": "تم طلب الأداة",
+  "Tool requests": "طلبات الأدوات",
+  "No tool has been requested yet.": "لم تُطلب أي أداة بعد.",
+  "The tool requests could not be loaded.": "تعذّر تحميل طلبات الأدوات.",
+  "A request is decided here, never edited: approving one is what lets the tool be checked out to that technician.":
+    "يُحسم الطلب من هنا ولا يُحرَّر: الموافقة عليه هي ما يسمح بإعارة الأداة لذلك الفني.",
+  "Request approved": "تمت الموافقة على الطلب",
+  "Request rejected": "تم رفض الطلب",
+  "Request withdrawn": "تم سحب الطلب",
+  "The decision was not recorded": "لم يُسجَّل القرار",
+  "Waiting for a decision": "في انتظار القرار",
+  "Choose the technician asking for the tool.": "اختر الفني الذي يطلب الأداة.",
+  "Give the date the tool comes back. A request is a promise to return it.":
+    "حدِّد تاريخ إعادة الأداة؛ فالطلب تعهّد بإرجاعها.",
+  "Your role cannot read the technician roster, so it cannot name who is asking.":
+    "لا يمكن لدورك قراءة قائمة الفنيين، فلا يستطيع تحديد صاحب الطلب.",
+  "Needed from (optional)": "مطلوبة من تاريخ (اختياري)",
+  "What it is for (optional)": "الغرض منها (اختياري)",
+  "Due back": "موعد الإرجاع",
+  "Was due back": "كان موعد إرجاعها",
+  "Days late": "أيام التأخير",
+  "Late returns": "إرجاعات متأخرة",
+  "Every tool that is out is still within its date.": "كل أداة معارة لا تزال داخل موعدها.",
+  "The late-return list could not be loaded.": "تعذّر تحميل قائمة الإرجاعات المتأخرة.",
+  "Leave empty for a tool handed over for a few minutes. A loan with no date is never counted late.":
+    "اتركه فارغًا للأداة التي تُسلَّم لدقائق. والإعارة بلا تاريخ لا تُحسب متأخرة أبدًا.",
+  "As of": "حتى تاريخ",
+  "Record service": "تسجيل صيانة",
+  "Service recorded": "تم تسجيل الصيانة",
+  "Serviced on": "تاريخ الصيانة",
+  "Service every (days)": "الصيانة كل (أيام)",
+  "Next service due (optional)": "موعد الصيانة القادمة (اختياري)",
+  "Leave empty for today, as the workshop’s own calendar reads it.":
+    "اتركه فارغًا ليكون تاريخ اليوم بحسب تقويم الورشة نفسها.",
+  "Leave empty to keep the interval this tool already has.": "اتركه فارغًا للإبقاء على المدة الحالية لهذه الأداة.",
+  "A booked visit wins over the interval. Leave empty to count the interval from the service date.":
+    "الزيارة المحجوزة تتقدّم على حساب المدة. اتركه فارغًا لحساب المدة من تاريخ الصيانة.",
+  "A service interval is a whole number of days, at least one.": "مدة الصيانة عدد صحيح من الأيام، يوم واحد على الأقل.",
+  "Service overdue": "صيانة متأخرة",
+  "Past the service date": "تجاوزت موعد الصيانة",
+  "Past the promised date": "تجاوزت الموعد المتفق عليه",
+  "No tool on a service schedule is due.": "لا توجد أداة مستحقة الصيانة في جدولها.",
+  "The service reminders could not be loaded.": "تعذّر تحميل تنبيهات الصيانة.",
+  "No service recorded yet": "لم تُسجَّل صيانة بعد",
+  "Never serviced": "لم تُصان مطلقًا",
+  "Counted as due soon within": "تُحسب قريبة الاستحقاق خلال",
+  "Not tracked": "غير متتبّعة",
+  "Due": "الاستحقاق",
+
+  // ── MM-09: the QR gate pass — the barrier where a vehicle is released ─────
+  "Gate Pass": "تصريح الخروج",
+  "Scan the pass the customer shows to release their vehicle.":
+    "امسح التصريح الذي يعرضه العميل للإفراج عن مركبته.",
+  "Scan a gate pass": "امسح تصريح خروج",
+  "Each pass releases one vehicle. A pass cannot be used twice.":
+    "كل تصريح يُخرج مركبة واحدة، ولا يمكن استخدامه مرتين.",
+  "Gate pass code": "رمز تصريح الخروج",
+  "Gate pass code required": "رمز تصريح الخروج مطلوب",
+  "Release vehicle": "الإفراج عن المركبة",
+  "Vehicle released": "تم الإفراج عن المركبة",
+  "The pass was not accepted": "لم يتم قبول التصريح",
+  "Unknown error": "خطأ غير معروف",
+  "Gate passes": "تصاريح الخروج",
+  "Passes issued to vehicles, and the ones that have left the yard.":
+    "التصاريح الصادرة للمركبات، وتلك التي غادرت الساحة.",
+  "Loading gate passes...": "جارٍ تحميل تصاريح الخروج...",
+  "Couldn't load the gate passes": "تعذر تحميل تصاريح الخروج",
+  "No gate passes yet": "لا توجد تصاريح خروج بعد",
+  "A pass appears here once an advisor issues one at the delivery desk.":
+    "يظهر التصريح هنا بمجرد أن يصدره مستشار عند مكتب التسليم.",
+  "Waiting at the gate": "في انتظار البوابة",
+  "Loading gate pass...": "جارٍ تحميل تصريح الخروج...",
+  "The gate pass could not be loaded": "تعذر تحميل تصريح الخروج",
+  "Gate pass issued": "تم إصدار تصريح الخروج",
+  "Could not issue the gate pass": "تعذر إصدار تصريح الخروج",
+  "The gate pass could not be issued.": "تعذر إصدار تصريح الخروج.",
+  "Show this code to the guard at the gate.": "اعرض هذا الرمز لحارس البوابة.",
+  "Issue a pass the customer shows at the gate to collect the vehicle.":
+    "أصدر تصريحًا يعرضه العميل عند البوابة لاستلام مركبته.",
+  "Issue Gate Pass": "إصدار تصريح خروج",
+  // ── MM-01 · The driver master record ───────────────────────────────────────
+  // The roster of who may drive, under which licence, and until when. A
+  // record, not an account: nothing here signs anybody in.
+  "Drivers": "السائقون",
+  "All Drivers": "كل السائقين",
+  "Roster": "قائمة السائقين",
+  "Search drivers...": "ابحث في السائقين...",
+  "Loading drivers...": "جارٍ تحميل السائقين...",
+  "Total Drivers": "إجمالي السائقين",
+  "No drivers found": "لم يتم العثور على سائقين",
+  "Driver roster": "سجل السائقين",
+  "Add Driver": "إضافة سائق",
+  "Add New Driver": "إضافة سائق جديد",
+  "Edit Driver": "تعديل السائق",
+  "Driver added": "تمت إضافة السائق",
+  "Driver updated": "تم تحديث السائق",
+  "Driver deleted": "تم حذف السائق",
+  "Delete Driver?": "حذف السائق؟",
+  "Driver not found": "السائق غير موجود",
+  "Licence Number": "رقم الرخصة",
+  "Licence Expiry": "انتهاء الرخصة",
+  "Iqama Number": "رقم الإقامة",
+  "Iqama Expiry": "انتهاء الإقامة",
+  "Assigned Vehicle": "المركبة المسندة",
+  "Days Left": "الأيام المتبقية",
+  "Driving Licence": "رخصة القيادة",
+  "Residence Permit": "الإقامة",
+  "Expires On": "تنتهي في",
+  "Number": "الرقم",
+  "Documents held for this driver": "المستندات المسجلة لهذا السائق",
+  "No documents on record for this driver.": "لا توجد مستندات مسجلة لهذا السائق.",
+  "No vehicle assigned": "لا توجد مركبة مسندة",
+  "The number as printed on the licence.": "الرقم كما هو مطبوع على الرخصة.",
+  "The last day the licence is inside its term.": "آخر يوم تكون فيه الرخصة سارية.",
+  "Read-only — your role can view this driver but not change it.":
+    "للقراءة فقط — يمكن لدورك عرض هذا السائق لكنه لا يستطيع تعديله.",
+  "The vehicle keeps its record and returns to no assigned driver":
+    "المركبة تحتفظ بسجلها وتعود إلى عدم إسناد سائق",
+  "The licence number is freed for another driver": "رقم الرخصة يصبح متاحًا لسائق آخر",
+  "Expires Soon": "تنتهي قريبًا",
+  // ── end MM-01 ──
+  // ── GV-02 · Document verification ──
+  // The paper behind a car and behind the person who drives it: what has been
+  // checked, by whom, and what the official source would say if the workshop
+  // could reach one. "Not checked" is the honest state for a document nobody
+  // has looked at, and it is never dressed up as a pass.
+  "Document verification": "توثيق المستندات",
+  "Verification is recorded by the server": "التوثيق يُسجَّل بواسطة الخادم",
+  "Who checked a document, when, and why is a recorded act with an auditor, which this build cannot fake:":
+    "من راجع المستند ومتى ولماذا هو فعل موثّق يمكن تدقيقه، وهذا البناء لا يستطيع اختلاقه:",
+  "Loading the documents…": "جارٍ تحميل المستندات…",
+  "The documents could not be read": "تعذّرت قراءة المستندات",
+  "The server did not answer. Nothing here is a statement about the documents.":
+    "لم يستجب الخادم. لا شيء هنا يُعبّر عن المستندات.",
+  "Periodic Inspection": "الفحص الدوري",
+  "Not checked": "لم يُراجع",
+  "Checked on": "تاريخ المراجعة",
+  "Check by hand": "مراجعة يدوية",
+  "What was checked, and what you saw": "ما الذي راجعته وما الذي رأيته",
+  "The note is required — an unexplained verification cannot be audited.":
+    "الملاحظة مطلوبة — لا يمكن تدقيق توثيق بلا سبب.",
+  "Mark verified": "تحديد كموثّق",
+  "Mark failed": "تحديد كغير موثّق",
+  "Verify with official source": "التحقق من المصدر الرسمي",
+  "Official verification needs government access.": "التحقق الرسمي يحتاج إلى وصول حكومي.",
+  "Verification recorded": "تم تسجيل التوثيق",
+  "Verification failed": "تعذّر التوثيق",
+  "The verification was not recorded.": "لم يُسجَّل التوثيق.",
+  // ── end GV-02 ──
+  // ── MM-04 · The fuel log ──────────────────────────────────────────────────
+  // What each vehicle was put in, and the two ways a fill fails to add up. The
+  // reconciliation flags; it never refuses. "Unmeasured" is a real state here
+  // and is never dressed up as a pass: a vehicle with no recorded tank size
+  // cannot be checked against a tank at all.
+  "Fuel Log": "سجل الوقود",
+  "What each vehicle was put in, and what does not add up":
+    "ما الذي أُضيف إلى كل مركبة، وما الذي لا يتطابق",
+  "Import fuel file": "استيراد ملف الوقود",
+  "The reconciliation is computed by the server":
+    "المطابقة يحسبها الخادم",
+  "It reads the fills of every vehicle against the previous fill on the same car, which needs the API this build does not have:":
+    "يقرأ تعبئة كل مركبة مقارنةً بالتعبئة السابقة على السيارة نفسها، وهذا يحتاج واجهة برمجية لا يملكها هذا البناء:",
+  "Fills": "عمليات التعبئة",
+  "Odometer went backwards": "عداد المسافة تراجع",
+  "Above tank size": "أكبر من سعة الخزان",
+  "Reconciliation": "المطابقة",
+  "Fuel reconciliation": "مطابقة الوقود",
+  "Fuel fills": "تعبئات الوقود",
+  "How a fill is judged": "كيف تُحكم على التعبئة",
+  "Two rules, each a comparison with something else: an odometer lower than the previous fill on the same vehicle, and more litres than that vehicle’s recorded tank size. A receipt that breaks a rule is still a receipt — it is flagged, never refused.":
+    "قاعدتان، كلتاهما مقارنة بشيء آخر: عداد مسافة أقل من التعبئة السابقة على المركبة نفسها، وعدد لترات أكثر من سعة الخزان المسجَّلة لتلك المركبة. الإيصال الذي يخالف قاعدة يبقى إيصالًا — يُعلَّم ولا يُرفَض.",
+  "Unmeasured vehicles": "مركبات غير مقيسة",
+  "Some vehicles have no recorded tank size, so their fills cannot be checked against a tank.":
+    "بعض المركبات ليس لها سعة خزان مسجَّلة، لذلك لا يمكن مقارنة تعبئتها بخزان.",
+  "A vehicle with no recorded tank size cannot be checked against its tank, and a fill with no odometer has nothing to be compared to. Neither is a pass: they are counted as unmeasured. There is no consumption figure — litres per 100 km needs a full tank at both ends, and nothing records when a tank was last full.":
+    "لا يمكن مقارنة مركبة ليس لها سعة خزان مسجَّلة بخزانها، وتعبئة بلا عداد مسافة لا شيء تقارَن به. أيٌّ منهما ليس نجاحًا: كلاهما يُحسب غير مقيس. ولا يوجد مؤشر استهلاك — اللترات لكل 100 كم يحتاج خزانًا ممتلئًا في الطرفين، ولا شيء يسجّل متى كان الخزان ممتلئًا آخر مرة.",
+  "Nothing flagged": "لا شيء معلَّم",
+  "Every fill that could be checked adds up.": "كل تعبئة أمكن التحقق منها متطابقة.",
+  "No fills yet": "لا توجد تعبئات بعد",
+  "A fill appears here when a fuel file is imported, or when one is recorded.":
+    "تظهر التعبئة هنا عند استيراد ملف وقود أو عند تسجيل تعبئة.",
+  "Search by vehicle, station or driver...": "ابحث بالمركبة أو المحطة أو السائق...",
+  "Search fuel fills": "ابحث في تعبئات الوقود",
+  "Odometer": "عداد المسافة",
+  "Station": "المحطة",
+  "What does not add up": "ما الذي لا يتطابق",
+  "Price per litre": "سعر اللتر",
+  "Total": "الإجمالي",
+  "Import fuel file columns": "أعمدة ملف الوقود",
+  "The columns a fuel file carries": "الأعمدة التي يحملها ملف الوقود",
+  "One row per fill. The plate names the car, and the date is the day of the fill.":
+    "صف واحد لكل تعبئة. اللوحة تسمّي السيارة، والتاريخ هو يوم التعبئة.",
+  "Paste the file": "ألصق الملف",
+  "What the file contains": "محتوى الملف",
+  "What was imported": "ما تم استيراده",
+  "Rows read, ready to import, and written.": "الصفوف المقروءة، والجاهزة للاستيراد، والمكتوبة.",
+  "Problems found.": "المشاكل الموجودة.",
+  "A file with any problem in it is refused whole — nothing is imported from it.":
+    "يُرفَض الملف بالكامل إذا كان فيه أي خلل — ولا يُستورد منه شيء.",
+  "Your role may check a fuel file but not write one — writing a file of fills is an administrative act.":
+    "يمكن لدورك فحص ملف الوقود لكنه لا يستطيع كتابته — فكتابة ملف تعبئات عمل إداري.",
+  "Line": "السطر",
+  // ── end MM-04 ──
+
+  // ── Repair authorization workspace (insurance tab) ──
+  "Repair authorization": "اعتماد الإصلاح",
+  "New repair case": "ملف إصلاح جديد",
+  "Repair case": "ملف الإصلاح",
+  "Repair case opened": "فُتح ملف الإصلاح",
+  "Open repair case": "فتح ملف الإصلاح",
+  "Could not open the case": "تعذر فتح الملف",
+  "Your role cannot open repair cases": "دورك لا يسمح بفتح ملفات الإصلاح",
+  "No repair cases to show": "لا توجد ملفات إصلاح لعرضها",
+  "Repair authorizations live on the server: identity checks, consent OTPs, insurer decisions and the ZATCA-gated close cannot be faked. Connect a live API to work insurer-funded repairs.":
+    "تعيش ملفات اعتماد الإصلاح على الخادم: فالتحقق من الهوية ورموز الموافقة وقرارات شركة التأمين والإغلاق المشروط بزاتكا لا يمكن تمثيلها. اربط واجهة برمجة حية للعمل على الإصلاحات الممولة من شركات التأمين.",
+  "Loading repair cases...": "جارٍ تحميل ملفات الإصلاح...",
+  "Loading repair case...": "جارٍ تحميل ملف الإصلاح...",
+  "No repair cases here": "لا توجد ملفات إصلاح هنا",
+  "No insurer-funded repairs are on file yet. Open one to start the workflow.": "لا توجد إصلاحات ممولة من شركات التأمين بعد. افتح ملفًا لبدء سير العمل.",
+  "No repair cases are at this stage.": "لا توجد ملفات إصلاح في هذه المرحلة.",
+  "Filter by stage": "تصفية حسب المرحلة",
+  "The repair case could not be loaded.": "تعذر تحميل ملف الإصلاح.",
+  "Decision history": "سجل القرارات",
+  "rev": "مراجعة",
+  "Capture the references exactly as printed on the policy schedule and the accident report. The server checks formats and duplicates before the case can move on.":
+    "سجل المراجع تمامًا كما هي مطبوعة في جدول الوثيقة وتقرير الحادث. يتحقق الخادم من الصيغ والتكرار قبل أن يتقدم الملف.",
+  // stage names
+  "Claim references": "مراجع المطالبة",
+  "Verification & consent": "التحقق والموافقة",
+  "Damage evidence & estimate": "أدلة الضرر والتقدير",
+  "Insurer decision": "قرار شركة التأمين",
+  "Authorized repair": "الإصلاح المعتمد",
+  "Completion evidence": "إثبات الإنجاز",
+  "Settlement & invoicing": "التسوية والفوترة",
+  // references and facts
+  "Claim ref.": "مرجع المطالبة",
+  "Policy no.": "رقم الوثيقة",
+  "Accident report no.": "رقم تقرير الحادث",
+  "Loss date": "تاريخ الحادث",
+  "Authorization no.": "رقم الاعتماد",
+  "Policyholder": "حامل الوثيقة",
+  "Policyholder phone": "هاتف حامل الوثيقة",
+  "ID / Iqama": "الهوية / الإقامة",
+  "Insurer (Arabic)": "شركة التأمين (بالعربية)",
+  "Vehicle make": "ماركة المركبة",
+  "Vehicle year": "سنة الصنع",
+  "VIN on vehicle": "رقم الهيكل على المركبة",
+  "VIN on policy": "رقم الهيكل في الوثيقة",
+  "Plate on policy": "اللوحة في الوثيقة",
+  "Deductible (SAR)": "مبلغ التحمل (ر.س)",
+  "Confirm references": "تأكيد المراجع",
+  "References confirmed": "تم تأكيد المراجع",
+  // verification & consent
+  "Last 4 digits of ID / Iqama": "آخر 4 أرقام من الهوية / الإقامة",
+  "Policyholder verified": "تم التحقق من حامل الوثيقة",
+  "OTP to the policyholder": "رمز تحقق إلى حامل الوثيقة",
+  "Send OTP": "إرسال رمز التحقق",
+  "Verify OTP": "تأكيد رمز التحقق",
+  "OTP sent to the policyholder": "أُرسل رمز التحقق إلى حامل الوثيقة",
+  "OTP verified": "تم تأكيد رمز التحقق",
+  "Incorrect or expired code": "الرمز غير صحيح أو منتهي الصلاحية",
+  "Consent": "الموافقة",
+  "Record consent": "تسجيل الموافقة",
+  "Share claim data, photos and the estimate with the insurer for this claim": "مشاركة بيانات المطالبة والصور والتقدير مع شركة التأمين لهذه المطالبة",
+  "Use vehicle and contact data to process this repair only (PDPL)": "استخدام بيانات المركبة والتواصل لمعالجة هذا الإصلاح فقط (نظام حماية البيانات الشخصية)",
+  "Consent can be recorded only after the policyholder confirms the OTP.": "لا يمكن تسجيل الموافقة إلا بعد تأكيد حامل الوثيقة لرمز التحقق.",
+  "Verification complete": "اكتمل التحقق",
+  // evidence & estimate
+  "Damage photos": "صور الضرر",
+  "After-repair photos": "صور ما بعد الإصلاح",
+  "Add photo": "إضافة صورة",
+  "Photo added": "أُضيفت الصورة",
+  "Photo removed": "أُزيلت الصورة",
+  "Remove photo": "إزالة الصورة",
+  "Evidence photo": "صورة إثبات",
+  "The insurer asked for an amendment": "طلبت شركة التأمين تعديلًا",
+  "Evidence cannot be shared with the insurer until the customer consents again.": "لا يمكن مشاركة الأدلة مع شركة التأمين حتى يوافق العميل مجددًا.",
+  "Line type": "نوع البند",
+  "Quantity": "الكمية",
+  "Unit price (SAR)": "سعر الوحدة (ر.س)",
+  "Save estimate lines": "حفظ بنود التقدير",
+  "Estimate saved": "حُفظ التقدير",
+  "Saved subtotal": "المجموع المحفوظ قبل الضريبة",
+  "Submit to insurer": "إرسال لشركة التأمين",
+  "Estimate marked ready for the insurer": "تم تجهيز التقدير لشركة التأمين",
+  "Typed the wrong VIN, plate, ID or phone? Void the file and open a corrected one; the claim reference is freed.": "أدخلت رقم هيكل أو لوحة أو هوية أو هاتفًا خاطئًا؟ ألغِ الملف وافتح ملفًا مصححًا؛ يتحرر مرجع المطالبة.",
+  "Why this file is void (at least ten characters)": "سبب إلغاء هذا الملف (عشرة أحرف على الأقل)",
+  "Void case": "إلغاء الملف",
+  "Repair case voided": "أُلغي ملف الإصلاح",
+  "Voided before verification; the claim reference is free for a corrected intake.": "أُلغي قبل التحقق؛ مرجع المطالبة متاح لفتح ملف مصحح.",
+  "Needs at least 4 damage photos.": "يلزم 4 صور ضرر على الأقل.",
+  "part": "قطعة",
+  "labour": "عمالة",
+  "paint": "دهان",
+  // insurer decision
+  "Awaiting the insurer decision on revision": "بانتظار قرار شركة التأمين على المراجعة",
+  "Estimate revision": "مراجعة التقدير",
+  "excl. VAT": "دون الضريبة",
+  "Approved amount (SAR, excl. VAT)": "المبلغ المعتمد (ر.س، دون الضريبة)",
+  "Reason / note": "السبب / الملاحظة",
+  "Required for rejection or amendment": "مطلوب عند الرفض أو طلب التعديل",
+  "Request amendment": "طلب تعديل",
+  "Sent back for amendment": "أُعيد للتعديل",
+  "Claim rejected": "رُفضت المطالبة",
+  "Amendment and rejection need a reason of at least 10 characters. The approval must exceed the deductible and cannot exceed the submitted estimate.":
+    "يتطلب التعديل والرفض سببًا من 10 أحرف على الأقل. ويجب أن يتجاوز المبلغ المعتمد مبلغ التحمل وألا يتجاوز التقدير المقدم.",
+  "Recording the decision needs the insurance approval authority, and the estimate submitter may not decide it (segregation of duties).":
+    "يتطلب تسجيل القرار صلاحية اعتماد التأمين، ولا يجوز لمن قدّم التقدير أن يبت فيه (فصل المهام).",
+  // repair
+  "Deductible": "التحمل",
+  "Start repair": "بدء الإصلاح",
+  "Repair started": "بدأ الإصلاح",
+  "Mark repair finished": "إنهاء الإصلاح",
+  "Repair finished": "انتهى الإصلاح",
+  "Request supplement": "طلب ملحق",
+  "Supplement note (hidden damage)": "ملاحظة الملحق (ضرر خفي)",
+  "Work paused for the supplement": "توقف العمل لطلب الملحق",
+  "Work is limited to the approved lines. Hidden damage found during repair goes back to the insurer as a supplement before any extra work.":
+    "يقتصر العمل على البنود المعتمدة. وأي ضرر خفي يُكتشف أثناء الإصلاح يعود إلى شركة التأمين كملحق قبل أي عمل إضافي.",
+  // completion
+  "Parts invoice reference": "مرجع فاتورة القطع",
+  "Attach": "إرفاق",
+  "Parts invoice attached": "أُرفقت فاتورة القطع",
+  "Customer sign-off": "توقيع العميل",
+  "Capture customer sign-off": "تسجيل توقيع العميل",
+  "Sign-off captured": "سُجل توقيع العميل",
+  "Submit completion": "إرسال الإنجاز",
+  "Completion submitted": "أُرسل الإنجاز",
+  // settlement & close
+  "Insurer tax invoice": "الفاتورة الضريبية لشركة التأمين",
+  "Customer invoice for the deductible": "فاتورة العميل لمبلغ التحمل",
+  "The invoices themselves are raised in the invoicing module, which owns ZATCA clearance and reporting. Link the two live documents here; closing reads their state.":
+    "تُصدر الفواتير نفسها في وحدة الفوترة المسؤولة عن الاعتماد والإبلاغ لدى زاتكا. اربط المستندين الساريين هنا؛ ويقرأ الإغلاق حالتهما.",
+  "Link insurer tax invoice": "ربط الفاتورة الضريبية لشركة التأمين",
+  "Link deductible invoice": "ربط فاتورة التحمل",
+  "Link invoices": "ربط الفواتير",
+  "Invoices linked": "رُبطت الفواتير",
+  "Not linked yet": "لم تُربط بعد",
+  "Not submitted to ZATCA": "لم تُرسل إلى زاتكا",
+  "Cleared by ZATCA": "معتمدة من زاتكا",
+  "Reported to ZATCA": "مُبلّغ عنها لدى زاتكا",
+  "Rejected by ZATCA": "مرفوضة من زاتكا",
+  "Awaiting ZATCA": "بانتظار زاتكا",
+  "Insurer payment": "دفعة شركة التأمين",
+  "Deductible payment": "دفعة التحمل",
+  "Insurer payment recorded": "سُجلت دفعة شركة التأمين",
+  "Deductible payment recorded": "سُجلت دفعة التحمل",
+  "Closing is blocked": "الإغلاق محظور",
+  "A blocked close attempt is recorded in the audit log.": "تُسجل محاولة الإغلاق المحظورة في سجل التدقيق.",
+  "The insurer tax invoice is not cleared by ZATCA": "الفاتورة الضريبية لشركة التأمين غير معتمدة من زاتكا",
+  "The customer invoice for the deductible is not reported to ZATCA": "فاتورة العميل لمبلغ التحمل غير مُبلّغ عنها لدى زاتكا",
+  "The insurer payment is not recorded": "دفعة شركة التأمين غير مسجلة",
+  "The deductible payment is not recorded": "دفعة التحمل غير مسجلة",
+  "Close repair case": "إغلاق ملف الإصلاح",
+  "Repair case closed": "أُغلق ملف الإصلاح",
+  "Closed with the e-invoices cleared or reported and both payments recorded.": "أُغلق الملف بعد اعتماد الفواتير الإلكترونية أو الإبلاغ عنها وتسجيل الدفعتين.",
+  "Rejected by insurer": "مرفوضة من شركة التأمين",
+  "The customer can continue as a self-pay job; no insurer invoice will be issued from this file.": "يمكن للعميل المتابعة كعمل على نفقته الخاصة؛ ولن تصدر فاتورة لشركة التأمين من هذا الملف.",
+  // shared
+  "The action was refused": "رُفض الإجراء",
+  "Your role cannot perform this step.": "دورك لا يسمح بتنفيذ هذه الخطوة.",
+  "Amendment requested": "طُلب تعديل",
+  "Supplement requested": "طُلب ملحق",
+  "Send sign-off OTP": "إرسال رمز توقيع العميل",
+  "Confirm sign-off": "تأكيد التوقيع",
+  "This amount is above your approval ceiling.": "هذا المبلغ يتجاوز سقف الاعتماد لدورك.",
+  "The damage photos no longer meet the minimum": "صور الضرر لم تعد تفي بالحد الأدنى",
+  "The after-repair photos no longer meet the minimum": "صور ما بعد الإصلاح لم تعد تفي بالحد الأدنى",
+  // ── end repair authorization ──
+  // ── Claims-register corrections (2026-10-16 public audit) ──
+  // Copy replaced so the published figure matches PERMISSION_REGISTRY.json
+  // (37 modules) and so no public surface claims an unverified control.
+  "Sample data — catalogue examples, not live stock or prices.": "بيانات توضيحية — أمثلة على الكتالوج، وليست مخزونًا أو أسعارًا حية.",
+  "Suggestions the technician confirms or dismisses": "اقتراحات يؤكدها الفني أو يتجاهلها",
+  "Status, photos and signatures on the job card": "الحالة والصور والتوقيعات على بطاقة العمل",
+  "Model-assisted": "مدعوم بنموذج",
+  "Too expensive": "السعر مرتفع",
+  "Not a good time": "الوقت غير مناسب",
+  "Want a second opinion": "أريد رأيًا ثانيًا",
+  "Does not feel urgent": "لا يبدو عاجلًا",
+  "Not sure the work is needed": "لست متأكدًا أن العمل مطلوب",
+  "Another reason": "سبب آخر",
+  // ── V5-02: brand identity and the branded document engine ──────────────────
+  "A sample, drawn from labelled placeholder text, with the saved brand. Save to see your changes here.":
+    "عيّنة مرسومة من نصوص توضيحية معنونة بالعلامة المحفوظة. احفظ لتظهر تغييراتك هنا.",
+  "Above the legal section":
+    "أعلى القسم النظامي",
+  "Accent colour (rules and markers)":
+    "اللون المميّز (الخطوط والعلامات)",
+  "Add a block:":
+    "أضف كتلة:",
+  "Address (Arabic)":
+    "العنوان (بالعربية)",
+  "Address (English)":
+    "العنوان (بالإنجليزية)",
+  "Archived copies of this document":
+    "النسخ المؤرشفة من هذا المستند",
+  "Archiving...":
+    "جارٍ الأرشفة...",
+  "Below the legal section":
+    "أسفل القسم النظامي",
+  "Blocks in the layout with nothing to show yet:":
+    "كتل في التخطيط ليس لديها ما تعرضه بعد:",
+  "Body size (pt)":
+    "حجم النص (نقطة)",
+  "Branch details":
+    "تفاصيل الفرع",
+  "Branch details saved":
+    "تم حفظ تفاصيل الفرع",
+  "Brand Identity":
+    "الهوية التجارية",
+  "Brand identity":
+    "الهوية التجارية",
+  "Brand identity saved":
+    "تم حفظ الهوية التجارية",
+  "Brand name (Arabic)":
+    "اسم العلامة (بالعربية)",
+  "Brand name (English)":
+    "اسم العلامة (بالإنجليزية)",
+  "Branded document":
+    "مستند بهوية المنشأة",
+  "Branded documents need the API — set VITE_API_URL.":
+    "المستندات ذات الهوية التجارية تحتاج إلى الخادم — اضبط VITE_API_URL.",
+  "Centre":
+    "الوسط",
+  "Colours and type":
+    "الألوان والخط",
+  "Document archived":
+    "تمت أرشفة المستند",
+  "Document kind":
+    "نوع المستند",
+  "Document layouts":
+    "تخطيطات المستندات",
+  "Document preview":
+    "معاينة المستند",
+  "Document sent":
+    "تم إرسال المستند",
+  "Download archived copy":
+    "تنزيل النسخة المؤرشفة",
+  "Drawing the document...":
+    "جارٍ رسم المستند...",
+  "Footer note (Arabic)":
+    "ملاحظة التذييل (بالعربية)",
+  "Footer note (English)":
+    "ملاحظة التذييل (بالإنجليزية)",
+  "Header alignment":
+    "محاذاة الترويسة",
+  "Image attached":
+    "تم إرفاق الصورة",
+  "Images":
+    "الصور",
+  "Invalid":
+    "غير صالح",
+  "Kufi":
+    "كوفي",
+  "Letterhead":
+    "الورق الرسمي",
+  "Locked by law — cannot be moved, hidden or restyled":
+    "مقفل نظامًا — لا يمكن نقله أو إخفاؤه أو تغيير شكله",
+  "Locked by law, in this order:":
+    "مقفل نظامًا، بهذا الترتيب:",
+  "Locked text is never printed below 9 pt.":
+    "لا يُطبع النص المقفل بأقل من 9 نقاط.",
+  "Move above":
+    "انقل إلى الأعلى",
+  "Move below":
+    "انقل إلى الأسفل",
+  "Move down":
+    "حرّك لأسفل",
+  "Move up":
+    "حرّك لأعلى",
+  "Names":
+    "الأسماء",
+  "Naskh":
+    "نسخ",
+  "No image":
+    "لا توجد صورة",
+  "No template wording":
+    "بدون صياغة قالب",
+  "Nothing placed here":
+    "لا شيء هنا",
+  "Opening hours (Arabic)":
+    "ساعات العمل (بالعربية)",
+  "Opening hours (English)":
+    "ساعات العمل (بالإنجليزية)",
+  "PNG, JPEG or WebP, at most 1 MB each.":
+    "PNG أو JPEG أو WebP، بحد أقصى 1 ميغابايت لكل صورة.",
+  "Paper":
+    "الورق",
+  "Preview of the saved brand":
+    "معاينة الهوية المحفوظة",
+  "Primary colour (table headings)":
+    "اللون الأساسي (عناوين الجداول)",
+  "Print a document":
+    "اطبع مستندًا",
+  "Readable on white":
+    "مقروء على الأبيض",
+  "Record number":
+    "رقم السجل",
+  "Recorded by the test mailer — not delivered":
+    "سُجّل لدى بريد الاختبار — لم يُسلَّم",
+  "Refresh preview":
+    "حدّث المعاينة",
+  "Sample document preview":
+    "معاينة مستند تجريبي",
+  "Sans-serif":
+    "بلا زوائد",
+  "Save branch details":
+    "احفظ تفاصيل الفرع",
+  "Save brand identity":
+    "احفظ الهوية التجارية",
+  "Saved brand preview":
+    "معاينة الهوية المحفوظة",
+  "Send to (leave empty to use the customer’s email on file)":
+    "أرسل إلى (اتركه فارغًا لاستخدام بريد العميل المسجّل)",
+  "Serif":
+    "بزوائد",
+  "Shown in the “Branch details” block of a document issued from that branch.":
+    "تظهر في كتلة «تفاصيل الفرع» في المستند الصادر من ذلك الفرع.",
+  "Signatory and footer":
+    "المفوّض بالتوقيع والتذييل",
+  "Signatory name (Arabic)":
+    "اسم الموقّع (بالعربية)",
+  "Signatory name (English)":
+    "اسم الموقّع (بالإنجليزية)",
+  "Signatory title (Arabic)":
+    "صفة الموقّع (بالعربية)",
+  "Signatory title (English)":
+    "صفة الموقّع (بالإنجليزية)",
+  "Stamp":
+    "الختم",
+  "Tagline (Arabic)":
+    "الشعار اللفظي (بالعربية)",
+  "Tagline (English)":
+    "الشعار اللفظي (بالإنجليزية)",
+  "Template wording":
+    "صياغة القالب",
+  "Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.":
+    "تُحفظ القوالب وتُفحص هنا. ويمكن رسم قالب الفاتورة أو عرض السعر أو أمر العمل على سجل فعلي بهوية منشأتك. أما الرسائل (SMS وواتساب والبريد) فلا تُرسل من القوالب بعد.",
+  "Text colour":
+    "لون النص",
+  "The brand name is the document’s header. The seller block below it always carries the registered name.":
+    "اسم العلامة هو ترويسة المستند. أما كتلة البائع تحتها فتحمل دائمًا الاسم المسجّل.",
+  "The image may not exceed 1 MB.":
+    "يجب ألا تتجاوز الصورة 1 ميغابايت.",
+  "The number printed on the document":
+    "الرقم المطبوع على المستند",
+  "Too light to read on white paper":
+    "فاتح جدًا للقراءة على الورق الأبيض",
+  "Typeface":
+    "نوع الخط",
+  "Use a PNG, JPEG or WebP image.":
+    "استخدم صورة بصيغة PNG أو JPEG أو WebP.",
+  "You can view the brand identity. Changing it needs an owner.":
+    "يمكنك عرض الهوية التجارية. أما تغييرها فيحتاج إلى مالك.",
+  "Your brand changes how a document looks. It never changes the seller’s registered name and VAT number, the document number and date, the customer, the lines, the totals or the ZATCA QR payload — those are fixed by law and are printed exactly as the record holds them.":
+    "هويتك تغيّر شكل المستند فقط. ولا تغيّر اسم البائع المسجّل ورقمه الضريبي ولا رقم المستند وتاريخه ولا العميل ولا البنود ولا الإجماليات ولا رمز QR الخاص بهيئة الزكاة — فهذه ثابتة بحكم النظام وتُطبع كما هي في السجل.",
+  "Your brand on every document":
+    "هويتك على كل مستند",
+  "Your brand on the document; the legal fields stay exactly as the law requires.":
+    "هويتك على المستند، وتبقى الحقول النظامية كما يوجبها النظام تمامًا.",
+  "Logo and names":
+    "الشعار والأسماء",
+  "Letterhead image":
+    "صورة الورق الرسمي",
+  "Footer note":
+    "ملاحظة التذييل",
+  "Document title":
+    "عنوان المستند",
+  "Seller name and VAT number":
+    "اسم البائع ورقمه الضريبي",
+  "Document number":
+    "رقم المستند",
+  "Issue date and time":
+    "تاريخ الإصدار ووقته",
+  "Totals and VAT":
+    "الإجماليات والضريبة",
+  "ZATCA QR payload":
+    "بيانات رمز QR الخاص بهيئة الزكاة",
+  "Opening hours":
+    "ساعات العمل",
+  "Brand identity needs the live API":
+    "الهوية التجارية تحتاج إلى الخادم",
+  "The brand profile, its images and the archive of branded documents are stored on the server, so there is nothing honest to show without it.":
+    "تُحفظ الهوية التجارية وصورها وأرشيف المستندات على الخادم، فلا يوجد ما يمكن عرضه بصدق من دونه.",
 }

@@ -55,6 +55,7 @@ import {
   requireDifferentApprover,
   requirePermission,
 } from '../security/permissions'
+import { assertNotImpersonating } from '../security/impersonation'
 import { presentRow, type RouteDeps } from './collections'
 
 const EXPENSE_MODULE = 'accounting'
@@ -113,6 +114,15 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
   /* ---------------------------------------------------------- pay an expense */
   app.post('/accounting/expenses/:id/pay', async (request) => {
     const principal = principalOf(request)
+    /* OC-07, and *before* the grant check: paying an expense moves money
+     * outward, and the rule is that an impersonated session cannot do it —
+     * not "cannot do it if its role could have". Checked first, every money
+     * route in this change answers the same way whatever the subject's
+     * grants, which is also what makes the refusal testable. Gated on the
+     * expense module's `e` rather than `payments:c`, which is why the first
+     * pass's sweep of `payments:c` call sites missed it entirely. Reviewer
+     * finding on #154. */
+    assertNotImpersonating(principal, 'payments')
     requirePermission(principal, EXPENSE_MODULE, 'e')
     const { id } = request.params as { id: string }
 

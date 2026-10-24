@@ -1162,7 +1162,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "الفوترة الإلكترونية (زاتكا)",
     "cat": "Government",
     "icon": "Receipt",
-    "status": "connected",
+    "status": "not_connected",
     "detail": "Phase 2 clearance · 15% VAT · QR",
     "ar_detail": "المرحلة الثانية · ضريبة 15% · رمز QR"
   },
@@ -1171,7 +1171,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "أبشر أعمال",
     "cat": "Government",
     "icon": "BadgeCheck",
-    "status": "connected",
+    "status": "not_connected",
     "detail": "Vehicle & ownership verification",
     "ar_detail": "التحقق من المركبة والملكية"
   },
@@ -1181,51 +1181,15 @@ export const SYS_INTEGRATIONS = [
     "cat": "Insurance",
     "icon": "Shield",
     "status": "not_connected",
-    "detail": "Accident report lookup · access not granted",
-    "ar_detail": "الاستعلام عن تقرير الحادث · لم يُمنح الوصول"
-  },
-  {
-    "name": "Taqdeer",
-    "ar": "تقدير",
-    "cat": "Insurance",
-    "icon": "ClipboardCheck",
-    "status": "not_connected",
-    "detail": "Damage assessment reference · access not granted",
-    "ar_detail": "مرجع تقدير الأضرار · لم يُمنح الوصول"
-  },
-  {
-    "name": "Moroor",
-    "ar": "المرور",
-    "cat": "Government",
-    "icon": "Car",
-    "status": "not_connected",
-    "detail": "Vehicle registration & inspection status · access not granted",
-    "ar_detail": "حالة استمارة المركبة والفحص الدوري · لم يُمنح الوصول"
-  },
-  {
-    "name": "TAM",
-    "ar": "تم",
-    "cat": "Government",
-    "icon": "FileCheck",
-    "status": "not_connected",
-    "detail": "Vehicle ownership & authorisation check · access not granted",
-    "ar_detail": "التحقق من ملكية المركبة والتفويض · لم يُمنح الوصول"
-  },
-  {
-    "name": "MOJAZ",
-    "ar": "موجز",
-    "cat": "Vehicle data",
-    "icon": "History",
-    "status": "not_connected",
-    "detail": "Vehicle history report · access not granted",
-    "ar_detail": "تقرير تاريخ المركبة · لم يُمنح الوصول"
+    "detail": "Accident claims & fault reports",
+    "ar_detail": "مطالبات الحوادث وتقارير الخطأ"
   },
   {
     "name": "Tawuniya",
     "ar": "التعاونية",
     "cat": "Insurance",
     "icon": "ShieldCheck",
-    "status": "connected",
+    "status": "not_connected",
     "detail": "Direct billing · pre-approval",
     "ar_detail": "فوترة مباشرة · موافقة مسبقة"
   },
@@ -1234,7 +1198,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "مدى / هايبر باي",
     "cat": "Payments",
     "icon": "CreditCard",
-    "status": "connected",
+    "status": "not_connected",
     "detail": "Card, Apple Pay, STC Pay",
     "ar_detail": "البطاقات وApple Pay وSTC Pay"
   },
@@ -1243,7 +1207,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "سداد",
     "cat": "Payments",
     "icon": "Landmark",
-    "status": "connected",
+    "status": "not_connected",
     "detail": "Bill payment & settlement",
     "ar_detail": "سداد الفواتير والتسوية"
   },
@@ -1252,7 +1216,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "ويالون للتتبع",
     "cat": "Telematics",
     "icon": "Satellite",
-    "status": "connected",
+    "status": "not_connected",
     "detail": "Fleet GPS · driver behaviour",
     "ar_detail": "تتبع الأسطول · سلوك السائق"
   },
@@ -1261,7 +1225,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "سلة / زد",
     "cat": "Commerce",
     "icon": "ShoppingBag",
-    "status": "pending",
+    "status": "not_connected",
     "detail": "Parts storefront sync",
     "ar_detail": "مزامنة متجر القطع"
   },
@@ -1270,7 +1234,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "ساب بزنس ون",
     "cat": "ERP",
     "icon": "Database",
-    "status": "pending",
+    "status": "not_connected",
     "detail": "GL, AP/AR, cost centres",
     "ar_detail": "دفتر الأستاذ والذمم ومراكز التكلفة"
   },
@@ -1279,7 +1243,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "كويك بوكس",
     "cat": "ERP",
     "icon": "Calculator",
-    "status": "available",
+    "status": "not_connected",
     "detail": "SMB bookkeeping sync",
     "ar_detail": "مزامنة الدفاتر للمنشآت الصغيرة"
   },
@@ -1288,7 +1252,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "زيرو",
     "cat": "ERP",
     "icon": "BookOpen",
-    "status": "available",
+    "status": "not_connected",
     "detail": "Cloud invoicing & reconciliation",
     "ar_detail": "الفوترة السحابية والتسوية"
   },
@@ -1297,7 +1261,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "أوراكل للشؤون المالية",
     "cat": "ERP",
     "icon": "HardDrive",
-    "status": "available",
+    "status": "not_connected",
     "detail": "GL consolidation & multi-entity close",
     "ar_detail": "دمج دفتر الأستاذ وإقفال متعدد الكيانات"
   },
@@ -1306,7 +1270,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "سيج",
     "cat": "ERP",
     "icon": "Briefcase",
-    "status": "available",
+    "status": "not_connected",
     "detail": "Payroll & fixed-asset ledgers",
     "ar_detail": "دفاتر الرواتب والأصول الثابتة"
   },
@@ -1315,7 +1279,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "واتساب للأعمال",
     "cat": "Messaging",
     "icon": "MessageCircle",
-    "status": "available",
+    "status": "not_connected",
     "detail": "Approvals, reminders, invoices",
     "ar_detail": "الاعتمادات والتذكيرات والفواتير"
   },
@@ -1324,7 +1288,7 @@ export const SYS_INTEGRATIONS = [
     "ar": "يونيفونيك للرسائل",
     "cat": "Messaging",
     "icon": "MessageSquare",
-    "status": "available",
+    "status": "not_connected",
     "detail": "OTP & transactional SMS",
     "ar_detail": "رموز التحقق والرسائل التشغيلية"
   }

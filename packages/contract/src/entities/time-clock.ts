@@ -57,6 +57,56 @@ export const timeClockPunch = z
   .strict()
 export type TimeClockPunch = z.infer<typeof timeClockPunch>
 
+/** Where a punch's location falls relative to the branch's geofence. `null` on
+ *  a row when the punch carried no location. */
+export const timeClockLocationStatus = z.enum(['inside', 'outside'])
+export type TimeClockLocationStatus = z.infer<typeof timeClockLocationStatus>
+
+/** A supervisor's decision on an outside-the-fence punch. `none` while the
+ *  punch needs no decision; an outside punch is born `pending`. */
+export const timeClockApprovalStatus = z.enum(['none', 'pending', 'approved', 'rejected'])
+export type TimeClockApprovalStatus = z.infer<typeof timeClockApprovalStatus>
+
+const punchLatMicro = z.number().int().min(-90_000_000).max(90_000_000)
+const punchLngMicro = z.number().int().min(-180_000_000).max(180_000_000)
+
+/** A single coordinate fix, recorded at punch time only. Integer micro-degrees,
+ *  like `branches.latMicro`, so a coordinate never rounds into a float. */
+export const punchLocation = z
+  .object({
+    latMicro: punchLatMicro,
+    lngMicro: punchLngMicro,
+    /** The device's reported horizontal accuracy, in whole metres. */
+    accuracyM: z.number().int().min(0).max(100_000),
+  })
+  .strict()
+export type PunchLocation = z.infer<typeof punchLocation>
+
+/** The WebAuthn assertion that proved the punching technician on their own
+ *  device. `response` is the raw `AuthenticationResponseJSON` from
+ *  `@simplewebauthn/browser`; the server verifies it and stores only the
+ *  credential id, never biometric data. */
+export const punchBiometric = z
+  .object({
+    challengeId: z.string().min(10).max(40),
+    response: z.record(z.unknown()),
+  })
+  .strict()
+export type PunchBiometric = z.infer<typeof punchBiometric>
+
+/** The body of clock-in and clock-out. It extends the plain punch (break start
+ *  and end stay note-only) with the optional location fix, the optional
+ *  biometric assertion, and the reason a technician gives when punching outside
+ *  the fence. Strict, so any client-supplied time remains a 400. */
+export const timeClockAttendancePunch = timeClockPunch
+  .extend({
+    location: punchLocation.optional(),
+    biometric: punchBiometric.optional(),
+    outsideReason: z.string().trim().max(500).optional(),
+  })
+  .strict()
+export type TimeClockAttendancePunch = z.infer<typeof timeClockAttendancePunch>
+
 /** No generic create: an entry is born only from `POST /time-clock/clock-in`,
  *  where the server stamps `now()`. */
 export const timeClockEntryCreate = z.never()
@@ -82,6 +132,20 @@ export type TimeClockCorrection = z.infer<typeof timeClockCorrection>
 /** Voiding needs a reason too; the row keeps it. */
 export const timeClockVoid = z.object({ reason: nonEmpty.max(500) }).strict()
 export type TimeClockVoid = z.infer<typeof timeClockVoid>
+
+/** A supervisor's decision on an outside-the-fence punch. `approved: true`
+ *  accepts the exception; `false` rejects it and then requires a reason. */
+export const timeClockLocationApproval = z
+  .object({
+    approved: z.boolean(),
+    reason: z.string().trim().max(500).optional(),
+  })
+  .strict()
+  .refine((value) => value.approved || (value.reason?.trim().length ?? 0) > 0, {
+    message: 'A reason is required when rejecting an outside punch.',
+    path: ['reason'],
+  })
+export type TimeClockLocationApproval = z.infer<typeof timeClockLocationApproval>
 
 /** `GET /time-clock/summary`. Omitted dates default to the current policy
  *  week; the server refuses a range longer than 62 days. */
@@ -156,5 +220,21 @@ export const timeClockEntryRow = appRow({
   correctionReason: z.string().nullable(),
   originalClockInAt: isoDateTime.nullable(),
   originalClockOutAt: isoDateTime.nullable(),
+  /** The punch-time coordinate fix, micro-degrees; null when the punch carried
+   *  no location. Never a continuous track. */
+  latMicro: z.number().int().nullable(),
+  lngMicro: z.number().int().nullable(),
+  accuracyM: z.number().int().nullable(),
+  locationStatus: timeClockLocationStatus.nullable(),
+  outsideReason: z.string().nullable(),
+  biometricVerified: z.boolean().nullable(),
+  approvalStatus: timeClockApprovalStatus,
+  approvedAt: isoDateTime.nullable(),
+  clockOutLatMicro: z.number().int().nullable(),
+  clockOutLngMicro: z.number().int().nullable(),
+  clockOutAccuracyM: z.number().int().nullable(),
+  clockOutLocationStatus: timeClockLocationStatus.nullable(),
+  clockOutOutsideReason: z.string().nullable(),
+  clockOutBiometricVerified: z.boolean().nullable(),
 })
 export type TimeClockEntryRow = z.infer<typeof timeClockEntryRow>

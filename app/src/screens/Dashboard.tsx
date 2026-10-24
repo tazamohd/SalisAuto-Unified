@@ -1,13 +1,17 @@
 import { PriorityBadge, StatusBadge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/shell/AppShell'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import type { RoleId } from '@/data/types'
+import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
 import { OperationalDashboard } from './dashboard/OperationalDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
+import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
 
 /** Every internal staff role reaches this route (`PERMS.dashboard`); customer
  *  and supplier land on their own portal instead and never do. What each of
@@ -49,11 +53,51 @@ export function Dashboard() {
 }
 
 
+/** The heading every role dashboard opens with. On a phone it is the compact
+ *  `MobilePageHeader` of `Dashboard.Mobile.dc.html` — the 48px gradient
+ *  heading does not fit — and on a desktop the full `PageHeader`. */
+function RoleHeader() {
+  const { t } = usePreferences()
+  const { userName, roleMeta } = useSession()
+  const isMobile = useIsMobile()
+  const subtitle = (
+    <>
+      {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
+    </>
+  )
+  return isMobile ? (
+    <MobilePageHeader icon={roleMeta.icon} title={t('Dashboard')} subtitle={subtitle} />
+  ) : (
+    <PageHeader icon={roleMeta.icon} title={t('Dashboard')} subtitle={subtitle} />
+  )
+}
+
+/** The metric cards of a role dashboard. Desktop keeps the grid; a phone gets
+ *  the design's horizontal strip — one card ~78% of the viewport so the next
+ *  one peeks in and says the row scrolls — bleeding to the screen edge across
+ *  the 16px gutter. The list under it is already a card list (`MiniList`). */
+function MetricGrid({ className, children }: { className: string; children: ReactNode }) {
+  const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  if (isMobile) {
+    return (
+      <div
+        role="region"
+        aria-label={t('Metrics')}
+        tabIndex={0}
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue [&>*]:flex-[0_0_78%] [&>*]:snap-start"
+      >
+        {children}
+      </div>
+    )
+  }
+  return <div className={`grid grid-cols-1 gap-6 ${className}`}>{children}</div>
+}
+
 /** Branch Manager — floor operations rather than the financial view: what's
  *  running, who's assigned, what's waiting on a decision. */
 function ManagerDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const jobs = useCollection('jobs')
   const appointments = useCollection('appointments')
   const technicians = useCollection('technicians')
@@ -70,17 +114,9 @@ function ManagerDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
@@ -121,7 +157,7 @@ function ManagerDashboard() {
           orbIcon="AlertTriangle"
           orbShadow="rgba(249,115,22,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('Active Job Cards')}
@@ -148,7 +184,6 @@ function ManagerDashboard() {
  *  waiting on a decision, and the declined lines that need a follow-up call. */
 function AdvisorDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const jobs = useCollection('jobs')
   const estimates = useCollection('estimates')
   const appointments = useCollection('appointments')
@@ -166,17 +201,9 @@ function AdvisorDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
@@ -217,7 +244,7 @@ function AdvisorDashboard() {
           orbIcon="PhoneCall"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('Pending Estimates')}
@@ -238,6 +265,11 @@ function AdvisorDashboard() {
           </div>
         )}
       />
+
+      {/* The documents coming up for expiry — the daily job's list, read as
+       * it stands. The manager is the one who has to act on it, so it sits
+       * here and not on a screen only the owner can open. */}
+      <ExpiryAlertsCard />
     </>
   )
 }
@@ -248,7 +280,6 @@ function AdvisorDashboard() {
  *  no customer roster — this role holds neither. */
 function TechnicianDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
 
   if (isLoading) return <Loading label="Loading dashboard..." />
@@ -259,17 +290,9 @@ function TechnicianDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <MetricGrid className="sm:grid-cols-3">
         <MetricCard
           icon="ClipboardList"
           iconTint="var(--tint-blue)"
@@ -300,7 +323,7 @@ function TechnicianDashboard() {
           orbIcon="CheckCircle"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('My Jobs')}
@@ -330,7 +353,6 @@ function TechnicianDashboard() {
  *  the honest proxy for "not yet signed off." */
 function QCDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
 
   if (isLoading) return <Loading label="Loading dashboard..." />
@@ -342,17 +364,9 @@ function QCDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <MetricGrid className="sm:grid-cols-3">
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-orange)"
@@ -383,7 +397,7 @@ function QCDashboard() {
           orbIcon="Activity"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('Jobs In Progress')}
@@ -410,7 +424,6 @@ function QCDashboard() {
  *  against it. */
 function PartsDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const { data: parts = [], isLoading, isError, error, refetch } = useCollection('parts')
   const purchaseOrders = useCollection('purchaseOrders')
 
@@ -424,17 +437,9 @@ function PartsDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <MetricGrid className="sm:grid-cols-3">
         <MetricCard
           icon="AlertTriangle"
           iconTint="var(--tint-orange)"
@@ -465,7 +470,7 @@ function PartsDashboard() {
           orbIcon="Truck"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('Low Stock')}
@@ -492,7 +497,6 @@ function PartsDashboard() {
  *  carries (`accounting: "vcedax"`, `invoices: "vcedax"`). */
 function AccountantDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const invoices = useCollection('invoices')
   const revenue = useRevenueMetric()
 
@@ -507,17 +511,9 @@ function AccountantDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <MetricGrid className="sm:grid-cols-3">
         <MetricCard
           icon="DollarSign"
           iconTint="var(--tint-blue)"
@@ -549,7 +545,7 @@ function AccountantDashboard() {
           orbIcon="AlertTriangle"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('Outstanding Invoices')}
@@ -576,7 +572,6 @@ function AccountantDashboard() {
  *  are deliberately absent: this role's grant is on `hr`, not payroll money. */
 function HRDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const employees = usePagedCollection('employees', { pageSize: 1 })
   const pendingLeave = usePagedCollection('leaveRequests', { pageSize: 1, filter: { status: 'submitted' } })
   const leaveRows = useCollection('leaveRequests')
@@ -594,17 +589,9 @@ function HRDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <MetricGrid className="sm:grid-cols-3">
         <MetricCard
           icon="Users"
           iconTint="var(--tint-blue)"
@@ -635,7 +622,7 @@ function HRDashboard() {
           orbIcon="Building2"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('Pending Leave Requests')}
@@ -661,7 +648,6 @@ function HRDashboard() {
 /** Receptionist — the front-of-house queue: who's booked, who's arriving. */
 function FrontdeskDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const appointments = useCollection('appointments')
   const jobs = useCollection('jobs')
   const customers = usePagedCollection('customers', { pageSize: 1 })
@@ -677,17 +663,9 @@ function FrontdeskDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <MetricGrid className="sm:grid-cols-3">
         <MetricCard
           icon="Calendar"
           iconTint="var(--tint-blue)"
@@ -718,7 +696,7 @@ function FrontdeskDashboard() {
           orbIcon="Target"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('Appointments')}
@@ -748,7 +726,6 @@ function FrontdeskDashboard() {
  *  what it can honestly report. */
 function CallCenterDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const leads = useCollection('leads')
   const opportunities = useCollection('opportunities')
 
@@ -761,17 +738,9 @@ function CallCenterDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <MetricGrid className="sm:grid-cols-3">
         <MetricCard
           icon="Target"
           iconTint="var(--tint-blue)"
@@ -802,7 +771,7 @@ function CallCenterDashboard() {
           orbIcon="TrendingUp"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('New Leads')}
@@ -829,7 +798,6 @@ function CallCenterDashboard() {
  *  (`procurement: "vcedax"`). */
 function ProcurementDashboard() {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
   const requisitions = useCollection('requisitions')
   const purchaseOrders = useCollection('purchaseOrders')
   const suppliers = useCollection('suppliers')
@@ -847,17 +815,9 @@ function ProcurementDashboard() {
 
   return (
     <>
-      <PageHeader
-        icon={roleMeta.icon}
-        title={t('Dashboard')}
-        subtitle={
-          <>
-            {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-          </>
-        }
-      />
+      <RoleHeader />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <MetricGrid className="sm:grid-cols-3">
         <MetricCard
           icon="FileText"
           iconTint="var(--tint-blue)"
@@ -888,7 +848,7 @@ function ProcurementDashboard() {
           orbIcon="ShoppingCart"
           orbShadow="rgba(11,31,59,.2)"
         />
-      </div>
+      </MetricGrid>
 
       <MiniList
         title={t('Open Requisitions')}

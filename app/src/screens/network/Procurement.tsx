@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { FeatureHeader, Section, StatRow } from '@/components/shell/FeatureScreen'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'

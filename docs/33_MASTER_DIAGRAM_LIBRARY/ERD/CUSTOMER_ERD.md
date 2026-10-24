@@ -8,7 +8,7 @@
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 5 tables
 
 ### CUSTOMER
 
@@ -54,9 +54,9 @@ erDiagram
     varchar owner_name
     varchar vin
     integer mileage_km
+    numeric tank_capacity_litres
     timestamptz last_service_at
     varchar last_service_label
-    varchar status
   }
   public_leads {
     varchar id PK

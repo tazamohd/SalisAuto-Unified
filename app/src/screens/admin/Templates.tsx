@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -14,6 +15,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
+import { BrandedDocumentModal } from './BrandedDocumentModal'
 import { TEMPLATE_KIND_OPTIONS, TemplateFormModal } from './TemplateFormModal'
 
 /** Templates (BLK-013). Was an honest gap naming a `documentTemplates`
@@ -26,13 +28,19 @@ import { TEMPLATE_KIND_OPTIONS, TemplateFormModal } from './TemplateFormModal'
  *  form and on the server alike, so a `{{name}}` that would print as literal
  *  braces in front of a customer cannot be saved.
  *
- *  **What this does not do, said on the screen:** nothing in this build renders
- *  a real invoice, estimate, job card or message from a stored template yet —
- *  printing and sending still use their fixed layouts. The preview renders the
- *  draft with labelled sample values only. */
+ *  **Branded documents (V5-02).** An invoice, estimate or job-card template
+ *  can be drawn onto a real record in the organization's brand — preview,
+ *  print, download, archive and send — through `BrandedDocumentModal`. The
+ *  legally fixed blocks of the document (ZATCA fields included) are not the
+ *  template's to move. SMS, WhatsApp and email templates are wording only and
+ *  carry no layout. The text preview in the form still renders the draft with
+ *  labelled sample values only. */
 type Template = RowOf<'documentTemplates'>
 
 const KIND_LABEL: Record<string, string> = Object.fromEntries(TEMPLATE_KIND_OPTIONS.map((o) => [o.value, o.label]))
+
+/** The kinds that print as a document and so can be branded; the rest are messages. */
+const isPrintable = (r: Template): boolean => r.kind === 'invoice' || r.kind === 'estimate' || r.kind === 'job-card'
 
 const STATUS_PALETTE: Record<string, readonly [string, string]> = {
   draft: ['var(--tint-neutral)', 'var(--text-muted)'],
@@ -52,6 +60,7 @@ export function Templates() {
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Template | null>(null)
+  const [branding, setBranding] = useState<Template | null>(null)
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -77,19 +86,25 @@ export function Templates() {
         </span>
       ),
     },
-    ...(mayEdit
-      ? [
-          {
-            header: 'Actions',
-            cell: (r: Template) => (
-              <Button size="sm" variant="subtle" onClick={() => setEditing(r)}>
-                <Icon name="Pencil" size={13} />
-                {t('Edit')}
-              </Button>
-            ),
-          },
-        ]
-      : []),
+    {
+      header: 'Actions',
+      cell: (r: Template) => (
+        <span className="flex flex-wrap gap-2">
+          {isPrintable(r) ? (
+            <Button size="sm" variant="subtle" onClick={() => setBranding(r)}>
+              <Icon name="Printer" size={13} />
+              {t('Branded document')}
+            </Button>
+          ) : null}
+          {mayEdit ? (
+            <Button size="sm" variant="subtle" onClick={() => setEditing(r)}>
+              <Icon name="Pencil" size={13} />
+              {t('Edit')}
+            </Button>
+          ) : null}
+        </span>
+      ),
+    },
   ]
 
   const notice = (
@@ -98,7 +113,10 @@ export function Templates() {
         <Icon name="Info" size={16} />
       </span>
       <p className="m-0 text-[13px] text-body">
-        {t('Templates are stored and checked here. Nothing in this build prints an invoice, estimate or job card, or sends a message, from them yet — those still use their fixed layouts.')}
+        {t('Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.')}{' '}
+        <Link to="/brand-identity" className="font-medium text-salis-blue hover:underline">
+          {t('Brand identity')}
+        </Link>
       </p>
     </Card>
   )
@@ -137,6 +155,12 @@ export function Templates() {
           <MobileCardHeader title={r.name} trailing={statusBadge(r)} />
           <MobileCardRow label={t('Kind')} value={t(KIND_LABEL[r.kind] ?? r.kind)} />
           <MobileCardRow label={t('Language')} value={(r.locale === 'ar' ? t('Arabic') : t('English'))} />
+          {isPrintable(r) ? (
+            <Button size="sm" variant="subtle" onClick={() => setBranding(r)}>
+              <Icon name="Printer" size={13} />
+              {t('Branded document')}
+            </Button>
+          ) : null}
           {mayEdit ? (
             <Button size="sm" variant="subtle" onClick={() => setEditing(r)}>
               <Icon name="Pencil" size={13} />
@@ -159,6 +183,19 @@ export function Templates() {
     <>
       <TemplateFormModal open={creating} onClose={() => setCreating(false)} />
       <TemplateFormModal open={Boolean(editing)} onClose={() => setEditing(null)} existingRecord={editing ?? undefined} />
+      <BrandedDocumentModal
+        open={Boolean(branding)}
+        onClose={() => setBranding(null)}
+        initial={
+          branding
+            ? {
+                kind: branding.kind as 'invoice' | 'estimate' | 'job-card',
+                locale: branding.locale as 'ar' | 'en',
+                templateId: rowId(branding),
+              }
+            : undefined
+        }
+      />
     </>
   )
 

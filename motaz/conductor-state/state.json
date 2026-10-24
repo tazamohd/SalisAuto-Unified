@@ -1,0 +1,1006 @@
+{
+  "version": 1,
+  "createdAt": "2026-10-06T07:34:49.2709527Z",
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Inventory both devices: host label, RAM, CPU, free SSD, OS, Node/npm/Git, Docker, browsers and coding tools.",
+      "module": "devices-and-coordination",
+      "owner": "C/A, Q supplies B inventory",
+      "preferredProvider": "Codex",
+      "dependencies": [],
+      "acceptance": "Redacted inventory for A and B; physical roles confirmed.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T02",
+      "title": "Preserve shared-tree changes, stash list and migration inventory; inspect server/d.key without outputting contents.",
+      "module": "devices-and-coordination",
+      "owner": "C/A",
+      "preferredProvider": "Codex",
+      "dependencies": [
+        "T01"
+      ],
+      "acceptance": "Recovery manifest and explicit d.key disposition; unexplained/non-empty key blocks commits.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T03",
+      "title": "Freeze the three journeys and define minimal required platform/technician/admin/provider behavior using project-control/mvp/COMPLETE_EXECUTION_PLAN_2026-10-06.md.",
+      "module": "devices-and-coordination",
+      "owner": "H/A",
+      "preferredProvider": "Human",
+      "dependencies": [
+        "T01"
+      ],
+      "acceptance": "Approved scope and acceptance list; supplier journey retained.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T04",
+      "title": "Create ownership board and isolated integration/backend/frontend/QA worktrees; record base SHAs and path boundaries.",
+      "module": "devices-and-coordination",
+      "owner": "C/A",
+      "preferredProvider": "Codex",
+      "dependencies": [
+        "T02"
+      ],
+      "acceptance": "One writer per worktree; non-overlapping file owners.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T05",
+      "title": "Confirm repository identity and establish approved history/patch transfer between A and B.",
+      "module": "devices-and-coordination",
+      "owner": "C/A",
+      "preferredProvider": "Codex",
+      "dependencies": [
+        "T02",
+        "T04"
+      ],
+      "acceptance": "B reproduces the exact baseline SHA and assigned patch hashes.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T06",
+      "title": "Prepare Dell PostgreSQL 16 QA instance, non-superuser application role, disposable DB, client binaries and OpenSSL.",
+      "module": "devices-and-coordination",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T01",
+        "T05"
+      ],
+      "acceptance": "Reachability; role lacks superuser/BYPASSRLS; binary versions; secret-free env manifest.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T07",
+      "title": "Verify coding subscriptions actually usable on each required device. Command Code/OpenCode first; defer extra purchases pending quota need.",
+      "module": "devices-and-coordination",
+      "owner": "H/A",
+      "preferredProvider": "Human",
+      "dependencies": [
+        "T01"
+      ],
+      "acceptance": "One bounded inference per activated provider; renewal/limits recorded; no automatic paid fallback.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T08",
+      "title": "Set evidence folders, test scheduler and compact handoff format on both machines.",
+      "module": "devices-and-coordination",
+      "owner": "C/A",
+      "preferredProvider": "Codex",
+      "dependencies": [
+        "T04",
+        "T05"
+      ],
+      "acceptance": "Durable run IDs; one DB-reset suite per target; artifact-transfer checksums.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T09",
+      "title": "Compare local e1b6f988 baseline, Claude 261416e7 history and supplied Sprint A patch. Verify exact refs, ancestry, file diffs and reachable branch divergence.",
+      "module": "integration-and-validation",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T05"
+      ],
+      "acceptance": "Integration decision and reviewed inclusion list; no blind merge of divergent history.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T10",
+      "title": "Reconcile 0077 collision and all migration/journal/snapshot entries. Preserve applied migrations; choose a forward migration after the actual candidate tip.",
+      "module": "integration-and-validation",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T09"
+      ],
+      "acceptance": "check-migrations, snapshot/schema parity, upgrade-path test and push FK RESTRICT test.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T11",
+      "title": "Integrate dependency security fixes in app/package.json and lockfile, then verify app/build compatibility.",
+      "module": "integration-and-validation",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T09"
+      ],
+      "acceptance": "Audits satisfy unchanged RB-09 policy; typecheck, tests, build; intentional lockfile diff.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T12",
+      "title": "Review project-control/release-gates.mjs cascade replay. Test schema/table/constraint identity, unresolved cascades and valid DROP+ADD.",
+      "module": "integration-and-validation",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T10"
+      ],
+      "acceptance": "Positive and negative scanner tests; historical cascade cannot be falsely cleared.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T13",
+      "title": "Make complete-suite execution finish reliably and certification fail closed on suite failure, missing files/reports/shards. Keep selectors/minima unchanged.",
+      "module": "integration-and-validation",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T06",
+        "T09"
+      ],
+      "acceptance": "Reproduce one unmapped failure; fix verified cause; discovery equals execution; negative certification tests.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T14",
+      "title": "Validate Windows ACL protection in server/tests/deploy-migrate.test.ts and OpenSSL/PG_BIN resolution. Retain POSIX checks.",
+      "module": "integration-and-validation",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T06",
+        "T09"
+      ],
+      "acceptance": "Windows success and deliberately insecure ACL rejection; localized/inherited principals covered; Linux checks independently run.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T15",
+      "title": "Reproduce typecheck on clean per-package installs. Resolve missing contract dependencies and any actual candidate errors.",
+      "module": "integration-and-validation",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T09",
+        "T11"
+      ],
+      "acceptance": "npm ci in contract/server/app where lockfiles exist; zero typecheck errors; exact commands and installation state.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T16",
+      "title": "Obtain first independent complete candidate validation and classify each failure.",
+      "module": "integration-and-validation",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15"
+      ],
+      "acceptance": "Full logs and exit codes; all discovered tests accounted for; no fabricated PASS.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T17",
+      "title": "Correct MVP attribution for customer-app/website, platform required/reference split, and minimum mechanics versus payroll. Start in app/scripts/build-registry.mjs and project-control/mvp.",
+      "module": "platform-and-security",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T03",
+        "T09"
+      ],
+      "acceptance": "Scope entries map to real screens/endpoints; counts reconcile; no behavior refactor solely for ownership labels.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T18",
+      "title": "Verify organization type, branch, users/membership and onboarding persistence. Implement only missing journey prerequisites.",
+      "module": "platform-and-security",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T03",
+        "T16"
+      ],
+      "acceptance": "Real DB persists setup; unauthorized org/branch changes rejected.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T19",
+      "title": "Verify person/customer/vehicle linkage, organization-owned CRM boundaries and cross-party visibility/consent.",
+      "module": "platform-and-security",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T18"
+      ],
+      "acceptance": "Reload persistence; cross-org private records inaccessible; correlation does not transfer ownership.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T20",
+      "title": "Resolve rbac_matrix self-scope decision and test matrix grants, loader behavior, roles-permissions persistence and audit.",
+      "module": "platform-and-security",
+      "owner": "S/A",
+      "preferredProvider": "Claude",
+      "dependencies": [
+        "T18"
+      ],
+      "acceptance": "Explicit product/security decision; rbac-matrix-enforcement and customer-self-scope evidence.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T21",
+      "title": "Verify customer-app/profile and user-settings persistence and privacy.",
+      "module": "platform-and-security",
+      "owner": "F/B",
+      "preferredProvider": "Antigravity",
+      "dependencies": [
+        "T19",
+        "T20"
+      ],
+      "acceptance": "Saved profile/settings survive reload; mobile/Arabic and unauthorized-change tests.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T22",
+      "title": "Verify media containment and documents/uploads on Windows; review existing media-windows-paths work before editing.",
+      "module": "platform-and-security",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T09"
+      ],
+      "acceptance": "Traversal rejection, valid uploads, and Windows media/document tests on B.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T23",
+      "title": "Rotate exposed DB/JWT credentials and update incident/rotation evidence; reconcile DEF-001 residual-history and notification action status.",
+      "module": "platform-and-security",
+      "owner": "H/A with S review",
+      "preferredProvider": "Human",
+      "dependencies": [
+        "T02"
+      ],
+      "acceptance": "Actual reset evidence, old credentials/tokens rejected where applicable; decisions/filing status truthful; no secrets in logs.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T24",
+      "title": "Verify OTP/reset/file/payment/webhook security and tenant guards needed by all journeys.",
+      "module": "platform-and-security",
+      "owner": "S/A",
+      "preferredProvider": "Claude",
+      "dependencies": [
+        "T19",
+        "T20",
+        "T22",
+        "T23"
+      ],
+      "acceptance": "Negative tests: expiry, replay, unauthorized operations, cross-tenant access and audit integrity.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T25",
+      "title": "Verify registration, OTP, login, profile and account recovery with configured provider mode.",
+      "module": "customer-and-garage",
+      "owner": "F/B",
+      "preferredProvider": "Antigravity",
+      "dependencies": [
+        "T21",
+        "T24"
+      ],
+      "acceptance": "Real API-backed lifecycle; safe unconfigured state; failed/expired OTP and reset cases.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T26",
+      "title": "Verify vehicle claim, garage discovery, booking/request and authoritative appointment linkage.",
+      "module": "customer-and-garage",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T19",
+        "T25"
+      ],
+      "acceptance": "Customer request creates correct garage-owned appointment; status/reload/cancellation and visibility tests.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T27",
+      "title": "Verify inspection/diagnosis and media linkage; server/src/routes and workshop screens.",
+      "module": "customer-and-garage",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T22",
+        "T26"
+      ],
+      "acceptance": "Persisted inspection links customer/vehicle/job; upload retry does not create corrupt/orphan state.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T28",
+      "title": "Verify estimate totals, expiry, OTP/signature, partial approvals and invoice mapping. Start estimates.ts, estimate-otp.ts and estimate lifecycle tests.",
+      "module": "customer-and-garage",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T24",
+        "T27"
+      ],
+      "acceptance": "Server-computed totals; approved lines only; terminal-state mutation rejected; audit and customer visibility.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T29",
+      "title": "Verify technician profile/skills, assignment, workload/time, job execution and inventory consumption.",
+      "module": "customer-and-garage",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T20",
+        "T28"
+      ],
+      "acceptance": "Technician allowed operations work; consumption occurs exactly once; stock and time persist.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T30",
+      "title": "Verify mandatory QC, delivery/signature and service history. Start delivery.ts, quality-control and technician screens.",
+      "module": "customer-and-garage",
+      "owner": "F/B",
+      "preferredProvider": "Antigravity",
+      "dependencies": [
+        "T29"
+      ],
+      "acceptance": "Invalid QC bypass rejected by server; history and delivery visible after reload.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T31",
+      "title": "Verify customer invoice/payment/refund/accounting linkage. Start payments.ts and invoice-payment-flow/payment-idempotency tests.",
+      "module": "customer-and-garage",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T28",
+        "T29"
+      ],
+      "acceptance": "Duplicate payment/webhook cannot double-post; amounts reconcile; refunds and balances correct.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T32",
+      "title": "Author/run GP-MVP-01 and GP-MVP-02 against the actual API/DB, English/Arabic, desktop/mobile, failure/retry cases.",
+      "module": "customer-and-garage",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T29",
+        "T30",
+        "T31"
+      ],
+      "acceptance": "Persisted record IDs, reload proof, state transitions, browser logs/screenshots; fixture-only success excluded.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T33",
+      "title": "Verify supplier organization/membership and permitted request visibility. Start portal-supplier.test.ts and supplier portal screens.",
+      "module": "supplier-and-erp",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T18",
+        "T19",
+        "T20"
+      ],
+      "acceptance": "Supplier sees permitted requests only; buyer/seller private records remain isolated.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T34",
+      "title": "Verify parts requirement -> RFQ -> quotation -> comparison.",
+      "module": "supplier-and-erp",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T29",
+        "T33"
+      ],
+      "acceptance": "Linked persisted records; quote revisions and permissions correct.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T35",
+      "title": "Verify acceptance -> buyer PO and seller SO linkage.",
+      "module": "supplier-and-erp",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T34"
+      ],
+      "acceptance": "Separate ownership; invalid/duplicate acceptance rejected; correct cross-system references.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T36",
+      "title": "Verify delivery -> goods receipt -> stock movements. Start inventory-receiving.spec.ts and relevant server inventory tests.",
+      "module": "supplier-and-erp",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T35"
+      ],
+      "acceptance": "Duplicate receipt cannot duplicate stock; quantities and movement history reconcile.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T37",
+      "title": "Verify supplier bill/AP, customer receipt/refund, VAT and balanced posting. Start supplier-bills.test.ts and finance/inventory integrity tests.",
+      "module": "supplier-and-erp",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T31",
+        "T36"
+      ],
+      "acceptance": "PO/receipt/bill match; journals balance; no orphan financial rows or unauthorized posting.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T38",
+      "title": "Author/run GP-MVP-03 across buyer and supplier tenants.",
+      "module": "supplier-and-erp",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T33",
+        "T34",
+        "T35",
+        "T36",
+        "T37"
+      ],
+      "acceptance": "Complete real API/DB journey, negative visibility tests, duplicate/retry cases, Arabic/mobile coverage.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T39",
+      "title": "Audit ZATCA, Moyasar, Unifonic, email, object storage, Wathq and map/discovery behavior. Split code/account/sandbox/live status in one register.",
+      "module": "providers-and-operations",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T03",
+        "T05"
+      ],
+      "acceptance": "Exact implementation locations; required pilot operations identified; no live labels without transaction/log proof.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T40",
+      "title": "Acquire required accounts, credentials, sender/domain/merchant approval and define pilot operating mode for each provider.",
+      "module": "providers-and-operations",
+      "owner": "H/A",
+      "preferredProvider": "Human",
+      "dependencies": [
+        "T03",
+        "T39"
+      ],
+      "acceptance": "Owner/action/date; provision through secrets management; blockers visible before final validation.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T41",
+      "title": "Verify OTP/SMS and required email/WhatsApp messaging.",
+      "module": "providers-and-operations",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T25",
+        "T40"
+      ],
+      "acceptance": "Actual required sends/delivery evidence; expiry/rate/retry tests; unavailable channels do not appear successful.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T42",
+      "title": "Verify payment transaction/webhook/refund and ZATCA sandbox/onboarding workflows as required by the chosen pilot.",
+      "module": "providers-and-operations",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T31",
+        "T37",
+        "T40"
+      ],
+      "acceptance": "Signed/replay-safe callbacks, reconciliation and actual provider receipts; sandbox and live kept distinct.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T43",
+      "title": "Verify durable media storage, backup storage, map/discovery mode and Wathq/manual verification policy where approved.",
+      "module": "providers-and-operations",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T22",
+        "T39",
+        "T40"
+      ],
+      "acceptance": "Persistence/retrieval/permissions; manual verification never masquerades as provider verification.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T44",
+      "title": "Establish build identity, structured logs, request/DB/provider errors, uptime and one real alert destination.",
+      "module": "providers-and-operations",
+      "owner": "I/A",
+      "preferredProvider": "Copilot",
+      "dependencies": [
+        "T16"
+      ],
+      "acceptance": "Injected safe failure reaches operator; secrets redacted; release/build identity visible.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T45",
+      "title": "Execute backup/clean restore drill plus app startup and critical journey-data checks.",
+      "module": "providers-and-operations",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T06",
+        "T37",
+        "T43"
+      ],
+      "acceptance": "Fresh RB-12 evidence; restored row/journal/RLS checks; measured RPO/RTO against owner-approved targets.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T46",
+      "title": "Prepare privacy/security decision records, legal review queue, support escalation, role training and onboarding/import procedure.",
+      "module": "providers-and-operations",
+      "owner": "H/A",
+      "preferredProvider": "Human",
+      "dependencies": [
+        "T03",
+        "T23",
+        "T39"
+      ],
+      "acceptance": "Actual owner/security actions; legal review by qualified owner; sample import reconciles and support contact works.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T47",
+      "title": "Freeze a reviewed candidate and transfer it to B/staging with source/patch/build hashes and provider mode manifest.",
+      "module": "certification-and-pilot",
+      "owner": "C/A",
+      "preferredProvider": "Codex",
+      "dependencies": [
+        "T32",
+        "T38",
+        "T41",
+        "T42",
+        "T43",
+        "T44",
+        "T45",
+        "T46"
+      ],
+      "acceptance": "Source identity matches everywhere; no unexplained dirty source; commit/merge/deploy approval requested only after reviewable result exists.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T48",
+      "title": "Run full server/app suites, migrations, typechecks, audits, build and canonical release gates on candidate.",
+      "module": "certification-and-pilot",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T47"
+      ],
+      "acceptance": "Complete discovered file/test inventory; zero failures/missing reports; all required gates PASS.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T49",
+      "title": "Run declared golden paths through canonical runner with workers=1; regenerate STATUS/GOLDEN_PATHS/gates from the candidate run.",
+      "module": "certification-and-pilot",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T48"
+      ],
+      "acceptance": "Counts and evidence agree; no stale fixture-derived claim substituted for GP-MVP-01..03 evidence.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T50",
+      "title": "Verify Arabic/RTL, accessibility, desktop/mobile/tablet and critical states against real API staging.",
+      "module": "certification-and-pilot",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T47"
+      ],
+      "acceptance": "Core screens readable/operable; no blocking overlap, untranslated action or permission mismatch.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T51",
+      "title": "Run defined load/recovery checks: provider timeout, duplicate callback, DB interruption, retry, rollback and alert.",
+      "module": "certification-and-pilot",
+      "owner": "Q/B",
+      "preferredProvider": "GLM",
+      "dependencies": [
+        "T44",
+        "T47"
+      ],
+      "acceptance": "Owner-approved budgets met; integrity preserved; rollback and recovery evidence.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T52",
+      "title": "Review P0/P1 ledger, incident/provider/evidence register and obtain actual owner/security/RS5 signatures.",
+      "module": "certification-and-pilot",
+      "owner": "H/A",
+      "preferredProvider": "Human",
+      "dependencies": [
+        "T48",
+        "T49",
+        "T50",
+        "T51"
+      ],
+      "acceptance": "No open release P0/P1; signatories name exact candidate and evidence; NOT CERTIFIABLE otherwise.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T53",
+      "title": "After pilot approval, onboard one garage and one supplier; run actual customer and procurement journeys under supervision.",
+      "module": "certification-and-pilot",
+      "owner": "H/A, Q/B evidence",
+      "preferredProvider": "Human",
+      "dependencies": [
+        "T52"
+      ],
+      "acceptance": "Real operating records, training/support proof, feedback and incident register; no public deployment without approval.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    },
+    {
+      "id": "T54",
+      "title": "Fix pilot blockers, rerun affected and required certification checks, expand pilot only after approval, then decide production launch.",
+      "module": "certification-and-pilot",
+      "owner": "C/A",
+      "preferredProvider": "Codex",
+      "dependencies": [
+        "T53"
+      ],
+      "acceptance": "Updated source-bound evidence and go/no-go; remaining P2 explicitly dispositioned; launch approval and post-MVP backlog.",
+      "status": "pending",
+      "worktree": null,
+      "baseSha": null,
+      "writableFiles": [],
+      "receipt": null
+    }
+  ],
+  "quotas": {
+    "Kimi": {
+      "usedPercent": null,
+      "evidence": null,
+      "source": "unknown",
+      "observedAt": null
+    },
+    "CommandCode": {
+      "usedPercent": null,
+      "evidence": null,
+      "source": "unknown",
+      "observedAt": null
+    },
+    "Copilot": {
+      "usedPercent": null,
+      "evidence": null,
+      "source": "unknown",
+      "observedAt": null
+    },
+    "GLM": {
+      "usedPercent": null,
+      "evidence": null,
+      "source": "unknown",
+      "observedAt": null
+    },
+    "Codex": {
+      "observedAt": "2026-10-24T06:06:05.2110416Z",
+      "usedPercent": 4.0,
+      "evidence": "Live get_usage_limits heartbeat 2026-10-24T06:02:52Z: secondary weekly=4%, window=10080 minutes, reset=1793382634; primary five-hour=3%, reset=1792839947. No token totals inferred.",
+      "source": "operator-or-tool-receipt"
+    },
+    "MiniMax": {
+      "usedPercent": null,
+      "evidence": null,
+      "source": "unknown",
+      "observedAt": null
+    },
+    "Claude": {
+      "usedPercent": 75.0,
+      "observedAt": "2026-10-06T07:36:02.0613474Z",
+      "evidence": "User-reported weekly usage in this conversation on 2026-10-06; not a live Claude account reading",
+      "source": "operator-or-tool-receipt"
+    },
+    "BytePlus": {
+      "usedPercent": null,
+      "evidence": null,
+      "source": "unknown",
+      "observedAt": null
+    },
+    "OpenCodeGo": {
+      "usedPercent": null,
+      "evidence": null,
+      "source": "unknown",
+      "observedAt": null
+    }
+  },
+  "policy": {
+    "hardLimitPercent": 85,
+    "automaticPush": false,
+    "softLimitPercent": 70,
+    "maxHeavyJobsPerDevice": 1,
+    "claudeRole": "specialist-review",
+    "automaticCommit": false,
+    "automaticMerge": false,
+    "codexRole": "single-conductor",
+    "automaticWorkerLaunch": false,
+    "quotaFreshnessHours": 6
+  },
+  "devices": {
+    "A": {
+      "verified": false,
+      "role": "control-and-integration"
+    },
+    "B": {
+      "role": "independent-qa",
+      "ramGBReported": 32,
+      "verified": false
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { CHART_COLORS } from '@/components/ui/Charts'
 import { Button } from '@/components/ui/Button'
@@ -14,6 +14,7 @@ import { useCollection, usePagedCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useRevenueMetric, useJobStatusCounts } from './kpis'
 import { MetricCard } from '@/components/dashboard/DashboardCards'
+import { ExpiryAlertsCard } from './ExpiryAlertsCard'
 
 /** Owner / Super Admin / Test — the reference implementation every other
  *  operational screen follows: PageHeader → metric row → pipeline strip →
@@ -220,6 +221,10 @@ export function OperationalDashboard() {
           </div>
         </div>
 
+        {/* The documents coming up for expiry — the daily job's list, read as
+         * it stands. */}
+        <ExpiryAlertsCard />
+
         {/* ── Charts, stacked ──────────────────────────────────────────── */}
         <Card className="p-4">
           <CardHeader icon="TrendingUp" title={t('Revenue Trend')} className="mb-4" />
@@ -413,6 +418,10 @@ export function OperationalDashboard() {
           </div>
         </Card>
       </div>
+
+      {/* The documents coming up for expiry — the daily job's list, read as
+       * it stands. */}
+      <ExpiryAlertsCard />
 
       {/* ── Charts ──────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

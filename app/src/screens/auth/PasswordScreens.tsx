@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthLayout } from '@/components/shell/AuthLayout'
 import { AuthCard, Field } from '@/components/shell/AuthCard'
 import { Input } from '@/components/ui/Input'
@@ -10,10 +10,14 @@ import { useSession } from '@/providers/SessionProvider'
 import { API_URL } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
 
-/** Password recovery. Both screens share the same bordered-card shape.
+/** Password recovery, and the forced change after an administrative reset.
+ *  All three screens share the same bordered-card shape.
  *
- *  Changing a password while signed in is not a separate screen in the design
- *  — Profile carries it inline — so there is no ChangePassword here.
+ *  Changing a password *by choice* while signed in is not a separate screen in
+ *  the design — Profile carries it inline. `ForcePasswordChange` is a screen
+ *  because it is not a choice: the server refuses every other route to the
+ *  session until it is done (OC-05/T13), so there is nowhere else for such a
+ *  session to be.
  *
  *  With an API configured these post to `POST /auth/forgot-password` and
  *  `POST /auth/reset-password`. Without one they say plainly that nothing was
@@ -236,6 +240,169 @@ export function ResetPassword() {
           ) : null}
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {busy ? t('Saving…') : t('Reset Password')}
+          </Button>
+        </form>
+      </AuthCard>
+    </AuthLayout>
+  )
+}
+
+/** The only screen a session whose password an administrator reset may open
+ *  (OC-05/T13).
+ *
+ *  Three things it does differently from `ResetPassword` above, each because
+ *  the situation is different:
+ *
+ *  - **It asks for the temporary password**, not a token. The person was handed
+ *    one by whoever reset it, and the server verifies it — the same check
+ *    `POST /auth/change-password` makes for anybody.
+ *  - **There is no way out of it but through.** No "back to sign in" link: the
+ *    session is already signed in and every other route answers 403, so a link
+ *    away from here leads to a refusal. Signing out is offered instead, which
+ *    is honest about what it does.
+ *  - **It says why.** A screen that demanded a new password without explaining
+ *    that an administrator reset it reads as a system malfunction, and the
+ *    person's first move is to call the administrator who already knows.
+ *
+ *  On success the server has revoked every session, this one included, so
+ *  `changePassword` has already signed out locally by the time this returns —
+ *  there is no authenticated state left to route with, and the next step
+ *  really is signing in again.
+ */
+export function ForcePasswordChange() {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const navigate = useNavigate()
+  const { live, signedIn, changePassword, signOut } = useSession()
+  const isMobile = useIsMobile()
+  const [current, setCurrent] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  const tooShort = password.length > 0 && password.length < MIN_PASSWORD_LENGTH
+  const mismatch = confirm.length > 0 && password !== confirm
+  /* Refusing the old password here rather than letting the server refuse it
+   * saves a round trip on a mistake the form can see. */
+  const unchanged = password.length > 0 && password === current
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setSubmitted(true)
+    setProblem(null)
+    if (!current || password.length < MIN_PASSWORD_LENGTH || password !== confirm || unchanged) return
+    if (!live || !signedIn) {
+      /* Nothing to change a password on. Saying "password updated" here would
+       * be a success message for work that did not happen. */
+      setProblem(t('You are not signed in, so no password was changed. Sign in and try again.'))
+      return
+    }
+    setBusy(true)
+    const result = await changePassword(current, password)
+    setBusy(false)
+    if (!result.ok) {
+      setProblem(result.message)
+      return
+    }
+    toast.show({
+      title: t('Success'),
+      description: t('Password updated. Every device has been signed out.'),
+    })
+    setTimeout(() => navigate('/login', { replace: true }), 700)
+  }
+
+  return (
+    <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
+      <AuthCard
+        logo
+        title={t('Choose a New Password')}
+        description={t(
+          'An administrator reset your password, so the one you just used is known to somebody else. Choose your own to continue.'
+        )}
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              signOut()
+              navigate('/login', { replace: true })
+            }}
+            className="mt-4 block w-full text-center font-action text-[13px] font-medium"
+          >
+            {t('Sign out instead')}
+          </button>
+        }
+        className={isMobile ? 'p-4' : undefined}
+      >
+        <form onSubmit={(event) => void submit(event)} noValidate className="flex flex-col gap-4">
+          <Field label={t('Temporary Password')} htmlFor="force-current-pw">
+            <Input
+              id="force-current-pw"
+              type="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+              invalid={submitted && !current}
+              dir="ltr"
+            />
+          </Field>
+          <Field
+            label={t('New Password')}
+            htmlFor="force-new-pw"
+            hint={`${t('Must be at least')} ${MIN_PASSWORD_LENGTH} ${t('characters')}`}
+          >
+            <Input
+              id="force-new-pw"
+              type="password"
+              autoComplete="new-password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              invalid={submitted && (tooShort || unchanged)}
+              dir="ltr"
+            />
+          </Field>
+          <Field label={t('Confirm Password')} htmlFor="force-confirm-pw">
+            <Input
+              id="force-confirm-pw"
+              type="password"
+              autoComplete="new-password"
+              placeholder="••••••••"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              invalid={mismatch}
+              dir="ltr"
+            />
+          </Field>
+          {submitted && !current ? (
+            <p role="alert" className="text-xs text-salis-orange-ink">
+              {t('Enter the temporary password you were given')}
+            </p>
+          ) : null}
+          {submitted && tooShort ? (
+            <p role="alert" className="text-xs text-salis-orange-ink">
+              {`${t('Must be at least')} ${MIN_PASSWORD_LENGTH} ${t('characters')}`}
+            </p>
+          ) : null}
+          {unchanged ? (
+            <p role="alert" className="text-xs text-salis-orange-ink">
+              {t('The new password must differ from the temporary one')}
+            </p>
+          ) : null}
+          {mismatch ? (
+            <p role="alert" className="text-xs text-salis-orange-ink">
+              {t('Passwords do not match')}
+            </p>
+          ) : null}
+          {problem ? (
+            <p role="alert" className="text-xs text-salis-orange-ink">
+              {problem}
+            </p>
+          ) : null}
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
+            {busy ? t('Saving…') : t('Set New Password')}
           </Button>
         </form>
       </AuthCard>
