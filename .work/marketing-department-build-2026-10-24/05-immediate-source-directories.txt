@@ -1,0 +1,36 @@
+COMMAND: non-recursive source directory listing 
+## sites\salisauto 
+assets
+resources
+## app\src 
+components
+data
+lib
+providers
+routes
+screens
+styles
+## server\src 
+accounting
+ai
+audit
+auth
+billing
+branding
+db
+expiry
+gov
+http
+integrations
+jobs
+notifications
+notify
+observability
+registration
+retention
+routes
+security
+services
+storage
+workflow
+zatca

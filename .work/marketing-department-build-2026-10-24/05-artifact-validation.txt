@@ -1,0 +1,16 @@
+﻿COMMAND: ASCII-safe structural validation of 05 prepared artifacts
+PASS exists/non-empty: 05-acquisition-sales-foundation.md (19560 bytes)
+PASS exists/non-empty: 05-website-copy-draft.md (27487 bytes)
+PASS exists/non-empty: 05-lead-lifecycle.csv (9024 bytes)
+PASS required wording: Current source and domain decision
+PASS required wording: Request a workflow walkthrough
+PASS required wording: DRAFT
+PASS required wording: not approved for publication
+PASS required wording: Your request has been received.
+PASS required wording: Your request has not been sent.
+PASS required wording: Open an email draft
+PASS end-to-end acceptance checklist explicitly marked not run
+PASS no TODO/FIXME/lorem placeholder marker in Markdown artifacts
+PASS CSV parsed: 12 unique lifecycle states with definitions, human owners, entry/exit and source requirements
+INFO Arabic CTA verified by file-reader evidence at 05-website-copy-draft.md:15; terminal literal checks were avoided because of its code-page issue.
+PASS no product source, deployment, provider, form, CRM, or live test action performed by this validation
