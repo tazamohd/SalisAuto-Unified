@@ -3,11 +3,16 @@
    (_ds/salis-auto-design-system-.../tokens). Do not hand-edit them; re-copy
    when the design system ships new values. */
 
+/* Layer order: the design-system base styles sit BELOW Tailwind's layers so
+   that preflight and utilities override them by layer, exactly as they did by
+   source order under Tailwind 3 (unlayered rules would outrank every layer). */
+@layer salis-tokens, theme, base, components, utilities;
+
 @import './tokens/colors.css';
 @import './tokens/typography.css';
 @import './tokens/spacing.css';
 @import './tokens/effects.css';
-@import './tokens/base.css';
+@import './tokens/base.css' layer(salis-tokens);
 
 /* Self-hosted fonts — latin subset only (woff2). Arabic text uses the system
    font stack defined in tokens/typography.css. */
