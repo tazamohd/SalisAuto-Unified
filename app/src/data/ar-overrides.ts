@@ -9481,6 +9481,12 @@ export const AR_OVERRIDES: Record<string, string> = {
     "تُحفظ الهوية التجارية وصورها وأرشيف المستندات على الخادم، فلا يوجد ما يمكن عرضه بصدق من دونه.",
   // ── V5-SEG: saved customer segments ───────────────────────────────────────
   // Campaign send over a segment audience (the V5-SEG → campaigns wiring)
+  "accepted by the provider":
+    "قبلها المزوِّد",
+  "refused":
+    "مرفوضة",
+  "An SMS needs this text. WhatsApp uses it as the template variable; left empty, the campaign name is used.":
+    "تحتاج رسالة SMS إلى هذا النص. يستخدمه واتساب كمتغير القالب؛ وإذا تُرك فارغًا يُستخدم اسم الحملة.",
   "A segment audience is resolved when you send: only customers with marketing consent on this channel, with the consent checked at that moment.":
     "يُحدَّد جمهور الشريحة عند الإرسال: فقط العملاء الذين لديهم موافقة تسويقية على هذه القناة، وتُفحص الموافقة في تلك اللحظة.",
   "Handled by the provider (no list sent from here)":

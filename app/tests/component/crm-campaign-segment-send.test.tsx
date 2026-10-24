@@ -104,9 +104,27 @@ describe('Campaigns — send to a segment audience (live API)', () => {
     await user.click(screen.getByRole('button', { name: 'Send now' }))
 
     await waitFor(() => expect(sendCampaignMock).toHaveBeenCalledTimes(1))
-    expect(sendCampaignMock).toHaveBeenCalledWith('01CAMPAIGNROWTEST00000001X', { segmentId: COMPUTED.id })
+    expect(sendCampaignMock).toHaveBeenCalledWith('01CAMPAIGNROWTEST00000001X', { segmentId: COMPUTED.id, message: undefined })
     expect(await screen.findByText('Campaign dispatched')).toBeInTheDocument()
     expect(screen.getByText(/5 \/ 9/)).toBeInTheDocument()
+  })
+
+  it('carries the typed message and surfaces the provider’s accepted count', async () => {
+    sendCampaignMock.mockResolvedValue({
+      segment: { segmentId: COMPUTED.id, channel: 'whatsapp', matched: 9, consented: 5, dispatched: 5 },
+      dispatch: { accepted: 3, refused: 2, mock: false },
+    })
+    const { user } = await openSendDialog()
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Recipients' }), COMPUTED.id)
+    await user.type(screen.getByRole('textbox', { name: 'Message' }), 'Your brakes are due')
+    await user.click(screen.getByRole('button', { name: 'Send now' }))
+
+    await waitFor(() => expect(sendCampaignMock).toHaveBeenCalledTimes(1))
+    expect(sendCampaignMock).toHaveBeenCalledWith('01CAMPAIGNROWTEST00000001X', {
+      segmentId: COMPUTED.id,
+      message: 'Your brakes are due',
+    })
+    expect(await screen.findByText(/3 accepted by the provider, 2 refused/)).toBeInTheDocument()
   })
 
   it('the provider default sends no segment at all', async () => {
@@ -115,6 +133,6 @@ describe('Campaigns — send to a segment audience (live API)', () => {
     await user.click(screen.getByRole('button', { name: 'Send now' }))
 
     await waitFor(() => expect(sendCampaignMock).toHaveBeenCalledTimes(1))
-    expect(sendCampaignMock).toHaveBeenCalledWith('01CAMPAIGNROWTEST00000001X', { segmentId: undefined })
+    expect(sendCampaignMock).toHaveBeenCalledWith('01CAMPAIGNROWTEST00000001X', { segmentId: undefined, message: undefined })
   })
 })
