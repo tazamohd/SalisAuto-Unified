@@ -25,7 +25,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Worth telling": "يستحق الإبلاغ",
   "Kept from the customer": "لن يُبلَّغ العميل",
   "Sent to the advisor": "أُرسلت إلى مستشار الخدمة",
-  "Could not record the decision": "تعذّر تسجيل القرار",
   "Rewrite the wording for the customer and set the price. It goes on the estimate as one line, and the customer answers it there.":
     "أعد صياغة النص للعميل وحدّد السعر. يُضاف إلى عرض السعر كبند واحد، ويردّ عليه العميل هناك.",
   "No open estimate on this job": "لا يوجد عرض سعر مفتوح لهذا الأمر",
@@ -38,42 +37,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Could not release the finding": "تعذّر إصدار الملاحظة",
   // ── MM-09 · Gate pass ──
   "Gate pass QR code": "رمز QR لتصريح الخروج",
-  "Gate Pass Scanner": "ماسح تصريح الخروج",
-  "No gate pass has been issued for this vehicle yet.": "لم يُصدَر تصريح خروج لهذه المركبة بعد.",
-  "No gate pass matches this code.": "لا يوجد تصريح خروج مطابق لهذا الرمز.",
-  "This pass was already used or has expired, or the vehicle is not ready for collection.":
-    "هذا التصريح استُخدم من قبل أو انتهت صلاحيته، أو أن المركبة غير جاهزة للتسليم.",
-  "Your role cannot release vehicles.": "دورك لا يتيح تسليم المركبات.",
-  "The request could not be completed.": "تعذّر إتمام الطلب.",
-  "Vehicle left the yard": "غادرت المركبة الساحة",
-  "Ready to scan": "جاهز للمسح",
-  "Left the yard at": "وقت المغادرة",
-  "Point the camera at the gate pass QR code.": "وجّه الكاميرا نحو رمز QR الخاص بتصريح الخروج.",
-  "Scan QR": "مسح رمز QR",
-  "Release Vehicle": "تسليم المركبة",
-  // ── MM-05 · Vehicle Cost Report ──
-  // The cost of keeping a vehicle or a fleet on the road: workshop invoices
-  // (parts, labour, fees, net of credit notes) plus fuel, summed by the server.
-  "Vehicle Cost Report": "تقرير تكلفة المركبات",
-  "Vehicle cost report": "تقرير تكلفة المركبات",
-  "Invoices and fuel per vehicle and per fleet": "الفواتير والوقود لكل مركبة ولكل أسطول",
-  "Vehicle costs are summed by the server over your whole organization. Connect the API to see them — no figures are estimated here.":
-    "يجمع الخادم تكاليف المركبات على مستوى مؤسستك كلها. اربط واجهة البرمجة لعرضها — لا تُقدَّر أي أرقام هنا.",
-  "Group by": "تجميع حسب",
-  "All fleets": "كل الأساطيل",
-  "All vehicles": "كل المركبات",
-  "Filter by fleet": "تصفية حسب الأسطول",
-  "Filter by vehicle": "تصفية حسب المركبة",
-  "Loading the vehicle costs…": "جارٍ تحميل تكاليف المركبات…",
-  "No costs in this range": "لا توجد تكاليف في هذه الفترة",
-  "Invoices that name no vehicle or job are not in the table:": "الفواتير التي لا تحدد مركبة أو أمر عمل ليست ضمن الجدول:",
-  "This device cannot save files.": "لا يمكن لهذا الجهاز حفظ الملفات.",
-  "Total cost": "إجمالي التكلفة",
-  "Workshop invoices": "فواتير الورشة",
-  "Invoices net of credits, plus fuel": "الفواتير بعد الإشعارات الدائنة، مضافًا إليها الوقود",
-  "Including VAT": "شاملة ضريبة القيمة المضافة",
-  "With costs in range": "لها تكاليف في الفترة",
-  "Credited": "المُخصَّم بإشعار دائن",
   // ── OC-05 · ForcePasswordChange — after an administrator reset ──
   // The temporary password is "كلمة المرور المؤقتة" rather than "الحالية": the
   // person did not choose it and would not recognise it as theirs.
@@ -8803,12 +8766,6 @@ export const AR_OVERRIDES: Record<string, string> = {
 // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
   "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
   // ── CC-04 odometer history and rollback check (2026-10) ───────────────────
-  "Odometer History": "سجل قراءات العداد",
-  "No odometer readings yet": "لا توجد قراءات للعداد بعد",
-  "A reading is recorded at check-in, walkaround and delivery.":
-    "تُسجَّل قراءة العداد عند الاستلام وعند الجولة حول المركبة وعند التسليم.",
-  "Lower than earlier reading": "أقل من قراءة سابقة",
-  "Supervisor override reason": "سبب تجاوز المشرف",
   "A supervisor must record why this reading is lower, then save again.":
     "يجب أن يسجّل المشرف سبب انخفاض هذه القراءة، ثم يحفظ مرة أخرى.",
   "Registered vehicle": "المركبة المسجّلة",
@@ -8876,54 +8833,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   // stays red for everyone until someone does, and the translation is not in
   // doubt — see the PR, which flags it as not belonging to this change.
   // (The key itself is translated above, with the Workflow Builder block.)
-  // ── V5-05: vehicle party roles ─────────────────────────────────────────────
-  // The nine roles, the party registers and the responsible-payer card
-  // (`screens/registry/VehicleParties.tsx`). Most reach `t()` through a lookup
-  // table, so check-i18n cannot see them; they are listed here regardless.
-  "Vehicle roles": "أدوار المركبة",
-  "Loading roles...": "جارٍ تحميل الأدوار...",
-  "Add role": "إضافة دور",
-  "Edit role": "تعديل الدور",
-  "Add vehicle role": "إضافة دور للمركبة",
-  "Edit vehicle role": "تعديل دور المركبة",
-  "Role added": "تمت إضافة الدور",
-  "Role updated": "تم تحديث الدور",
-  "Role removed": "تمت إزالة الدور",
-  "Remove this role?": "إزالة هذا الدور؟",
-  "Remove failed": "تعذّرت الإزالة",
-  "No roles recorded": "لا توجد أدوار مسجّلة",
-  "Record who owns, operates, drives and pays for this vehicle. Until then the vehicle’s customer is billed.":
-    "سجّل من يملك هذه المركبة ومن يشغّلها ويقودها ويدفع عنها. وإلى أن يُسجَّل ذلك تُصدر الفاتورة باسم عميل المركبة.",
-  "Vehicle roles are recorded by the server, which checks each party. Set VITE_API_URL to see and edit them.":
-    "تُسجَّل أدوار المركبة عبر الخادم الذي يتحقق من كل طرف. اضبط VITE_API_URL لعرضها وتعديلها.",
-  "Couldn't load the vehicle roles": "تعذّر تحميل أدوار المركبة",
-  "Party type": "نوع الطرف",
-  "Search by name": "ابحث بالاسم",
-  "The name is copied from the party’s own record.": "يُنسخ الاسم من سجل الطرف نفسه.",
-  "Optional. Leave empty if not known.": "اختياري. اتركه فارغًا إن لم يكن معروفًا.",
-  "Optional. Leave empty while the role holds.": "اختياري. اتركه فارغًا ما دام الدور قائمًا.",
-  "Choose a role": "اختر دورًا",
-  "Choose a party type": "اختر نوع الطرف",
-  "Choose the party": "اختر الطرف",
-  "Outside its dates": "خارج تواريخه",
-  "not recorded": "غير مسجّل",
-  "Legal owner": "المالك القانوني",
-  "Registered operator": "المشغّل المسجّل",
-  "Authorized driver": "السائق المفوّض",
-  "Responsible payer": "الجهة المسؤولة عن الدفع",
-  "Beneficiary": "المستفيد",
-  "Approval authority": "جهة الاعتماد",
-  "Warranty provider": "مزوّد الضمان",
-  "Insurance provider": "مزوّد التأمين",
-  "Fleet account": "حساب أسطول",
-  "Recorded as the responsible payer": "مسجّلة بوصفها الجهة المسؤولة عن الدفع",
-  "No payer recorded — the legal owner pays": "لا توجد جهة دفع مسجّلة — يدفع المالك القانوني",
-  "No role recorded — the vehicle’s customer pays": "لا توجد أدوار مسجّلة — يدفع عميل المركبة",
-  "The vehicle names nobody who pays": "لا تحدد المركبة أي جهة تدفع",
-  "No vehicle on this record": "لا توجد مركبة في هذا السجل",
-  "Couldn't load the responsible payer": "تعذّر تحميل الجهة المسؤولة عن الدفع",
-  "Differs from the customer on this record": "تختلف عن العميل المذكور في هذا السجل",
-
   // ── GL-07: customer part warranties, part photos and supplier/OEM claims ──
   "Replaced parts and warranty": "القطع المستبدلة والضمان",
   "Record a part": "تسجيل قطعة",

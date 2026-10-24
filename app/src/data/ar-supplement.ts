@@ -119,7 +119,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Next service due": "موعد الصيانة القادم",
   "On schedule": "ضمن الجدول",
   "Overdue": "متأخرة",
-  "Due": "مستحقة",
   "Due at": "مستحقة عند",
   "Due on": "مستحقة في",
   "remaining": "متبقية",
