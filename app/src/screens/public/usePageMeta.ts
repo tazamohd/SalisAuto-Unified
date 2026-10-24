@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 
 /** Per-page `<title>`, meta description, canonical URL, Open Graph/Twitter
  *  tags, and optional JSON-LD structured data for the public marketing pages.

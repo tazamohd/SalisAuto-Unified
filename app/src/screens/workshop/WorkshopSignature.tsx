@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { DATE_TIME, formatDate } from '@/lib/format'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { BackLink } from '@/components/ui/BackLink'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/lib/cn'

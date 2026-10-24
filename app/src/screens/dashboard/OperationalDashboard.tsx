@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { CHART_COLORS } from '@/components/ui/Charts'
 import { Button } from '@/components/ui/Button'
