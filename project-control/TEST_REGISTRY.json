@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 627,
-    "cases": 6880,
+    "suites": 628,
+    "cases": 6886,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 339,
       "SECURITY": 321,
-      "UNIT_OR_API": 5193,
+      "UNIT_OR_API": 5199,
       "CONTRACT": 388,
       "DATA_FIDELITY": 18
     }
@@ -3907,9 +3907,10 @@
       "cases": [
         "offers only computed segments beside the provider default",
         "sends the chosen segmentId and reports the server’s consent arithmetic",
+        "carries the typed message and surfaces the provider’s accepted count",
         "the provider default sends no segment at all"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -8497,6 +8498,25 @@
       "touchesRoles": [
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-PORT-DESIGN-GUARDS-TEST-TS",
+      "file": "app/tests/port-design-guards.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the generator refuses to drop curated navigation"
+      ],
+      "cases": [
+        "reports the nav entry it would lose instead of writing the file",
+        "reports the spec screens it would lose",
+        "reports the spec details it would lose",
+        "leaves the guarded files exactly as they were",
+        "names the missing design source, so the fix is actionable"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-PORTAL-BOOKING-LIVE-TEST-TSX",
