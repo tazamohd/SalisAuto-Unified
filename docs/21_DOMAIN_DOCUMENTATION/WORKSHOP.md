@@ -304,7 +304,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ### `APPOINTMENT_STATUS_TRANSITIONS` (appointment)
 
-**Declared transition table** — 5 states, 10 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -320,7 +320,7 @@ stateDiagram-v2
 
 ### `DECLINED_JOB_STATUS_TRANSITIONS` (declined-job)
 
-**Declared transition table** — 7 states, 24 legal transitions, enforced for every caller.
+**Declared transition table** — 7 states, 22 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -350,7 +350,7 @@ stateDiagram-v2
 
 ### `ESTIMATE_STATUS_TRANSITIONS` (estimate)
 
-**Declared transition table** — 5 states, 12 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 10 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -368,7 +368,7 @@ stateDiagram-v2
 
 ### `INSPECTION_MEDIA_STAGE_TRANSITIONS` (inspection)
 
-**Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
+**Declared transition table** — 2 states, 0 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -376,7 +376,7 @@ stateDiagram-v2
 
 ### `INSPECTION_FINDING_REVIEW_TRANSITIONS` (inspection)
 
-**Declared transition table** — 7 states, 9 legal transitions, enforced for every caller.
+**Declared transition table** — 7 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2

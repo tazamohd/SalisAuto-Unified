@@ -219,8 +219,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-PATCH-ORG-SETTINGS-BRANCHES-BRANCHID | PATCH /org-settings/branches/:branchId | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/org-settings.ts` |
 | UC-PATCH-ORG-SETTINGS-ORG | PATCH /org-settings/org | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/org-settings.ts` |
 | UC-PATCH-ORGANIZATION | PATCH /organization | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/org-admin.ts` |
-| UC-POST-PART-REQUESTS-ID-APPROVE | POST /part-requests/:id/approve | owner, superadmin, manager, advisor, technician +7 | jobcards:v | — | — | — | — | `server/src/routes/part-requests.ts` |
-| UC-POST-PART-REQUESTS-ID-DECLINE | POST /part-requests/:id/decline | owner, superadmin, manager, advisor, technician +7 | jobcards:v | — | — | — | — | `server/src/routes/part-requests.ts` |
+| UC-POST-PART-REQUESTS-ID-APPROVE | POST /part-requests/:id/approve | owner, superadmin, manager, advisor, technician +7 | jobcards:v | yes | — | — | — | `server/src/routes/part-requests.ts` |
+| UC-POST-PART-REQUESTS-ID-DECLINE | POST /part-requests/:id/decline | owner, superadmin, manager, advisor, technician +7 | jobcards:v | yes | — | — | — | `server/src/routes/part-requests.ts` |
 | UC-POST-PART-REQUESTS-ID-ISSUE | POST /part-requests/:id/issue | owner, manager, parts, procurement, test | inventory:e | — | — | — | — | `server/src/routes/part-requests.ts` |
 | UC-POST-PART-WARRANTIES-ID-CLAIMS | POST /part-warranties/:id/claims | owner, manager, parts, procurement, test | procurement:c | — | — | — | — | `server/src/routes/part-warranties.ts` |
 | UC-POST-PART-WARRANTIES-ID-CLOSE | POST /part-warranties/:id/close | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/part-warranties.ts` |

@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-24
 
 ## Purpose and scope
 
@@ -102,7 +102,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ### `WORKFLOW_TRANSITIONS` (workflow)
 
-**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2

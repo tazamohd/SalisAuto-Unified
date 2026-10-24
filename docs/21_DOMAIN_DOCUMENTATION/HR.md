@@ -221,7 +221,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ### `PERFORMANCE_REVIEW_STATUS_TRANSITIONS` (staff)
 
-**Declared transition table** — 3 states, 3 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -244,7 +244,7 @@ stateDiagram-v2
 
 ### `TRAINING_ENROLMENT_STATUS_TRANSITIONS` (training)
 
-**Declared transition table** — 4 states, 7 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2

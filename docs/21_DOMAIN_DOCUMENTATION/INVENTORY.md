@@ -142,7 +142,7 @@ stateDiagram-v2
 
 ### `WAREHOUSE_ZONE_STATUS_TRANSITIONS` (warehouse)
 
-**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -154,7 +154,7 @@ stateDiagram-v2
 
 ### `RECEPTION_QUEUE_TRANSITIONS` (workshop-floor)
 
-**Declared transition table** — 4 states, 7 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 5 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2

@@ -18,7 +18,7 @@
 | In the numbered architecture | 264 |
 | In the pre-existing folders (classified, not yet migrated) | 1788 |
 | Machine-generated from source | 143 |
-| Authored | 1888 |
+| Authored | 640 |
 | Substantive (> 1.2 kB) | 1919 |
 | Thin — placeholder or stub | 133 |
 | Required documents present | 37 of 37 |

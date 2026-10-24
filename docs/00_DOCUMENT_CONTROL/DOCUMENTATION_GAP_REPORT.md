@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 1888 |
+| Documents authored by hand | 640 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 257 of 257 |
 | Relationships documented | 722 (279 FK-backed, 443 convention only) |
@@ -209,7 +209,7 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 132 documents are thin
+### 116 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
@@ -220,24 +220,8 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/17_API_INTEGRATION/endpoints/portalcustomer.md` | 1161 |
 | `docs/17_API_INTEGRATION/endpoints/portaltech.md` | 950 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
-| `docs/2026-10-20.md` | 0 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
 | `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 940 |
-| `docs/_WRITING/_PROJECT_PLANS/83_garage_marketing_toolkit.md` | 2 |
-| `docs/_WRITING/proj_documentation/pm_doc/agile/ceremonies.md` | 1074 |
-| `docs/_WRITING/proj_documentation/pm_doc/agile/roles.md` | 877 |
-| `docs/_WRITING/proj_documentation/pm_doc/devops/artifacts.md` | 808 |
-| `docs/_WRITING/proj_documentation/pm_doc/devops/ceremonies.md` | 964 |
-| `docs/_WRITING/proj_documentation/pm_doc/lean/case_studies.md` | 853 |
-| `docs/_WRITING/proj_documentation/pm_doc/lean/metrics.md` | 837 |
-| `docs/_WRITING/proj_documentation/pm_doc/prince2/README.md` | 1 |
-| `docs/_WRITING/proj_documentation/pm_doc/safe/artifacts.md` | 804 |
-| `docs/_WRITING/proj_documentation/pm_doc/safe/case_studies.md` | 586 |
-| `docs/_WRITING/proj_documentation/pm_doc/scrum/artifacts.md` | 859 |
-| `docs/_WRITING/proj_documentation/pm_doc/scrum/case_studies.md` | 1058 |
-| `docs/_WRITING/proj_documentation/pm_doc/scrum/roles.md` | 560 |
-| `docs/_WRITING/proj_documentation/pm_doc/waterfall/roles.md` | 885 |
-| `docs/_WRITING/proj_documentation/pm_doc/xp/ceremonies.md` | 760 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/DECISION_AUTHORITY.md` | 836 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/GOVERNANCE_MODEL.md` | 805 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/SUCCESS_CRITERIA.md` | 1100 |
@@ -265,8 +249,24 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/AI_AUTOMATION.md` | 891 |
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/ARABIC_RTL.md` | 846 |
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/CRM_CUSTOMERS.md` | 806 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/DOCUMENTATION.md` | 809 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/FLEET_INSURANCE_LOANS.md` | 822 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/FOUNDATION.md` | 988 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/HR_PAYROLL.md` | 781 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/MOBILE.md` | 754 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/PARTS_INVENTORY.md` | 833 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/PORTALS.md` | 748 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/PROCUREMENT.md` | 780 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/SECURITY.md` | 861 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/TESTING_QA.md` | 807 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/WEBSITE.md` | 751 |
+| `docs/project-management/pmp/New folder/04_WORKSTREAMS/WORKSHOP_MINI_ERP.md` | 857 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/ACTIVE_TASKS.md` | 399 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/BLOCKED_TASKS.md` | 439 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/COMPLETED_TASKS.md` | 404 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/MASTER_TASK_REGISTER.md` | 460 |
 
-_…and 82 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 66 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 

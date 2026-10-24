@@ -111,14 +111,18 @@ export function inventory() {
       }
       const generated = content.includes('GENERATED FILE — DO NOT EDIT BY HAND')
       const section = path.includes('/') ? path.split('/')[0] : '(root)'
+      // Archived by place (99_ARCHIVE/) or by disposition: a document whose
+      // migration rule is ARCHIVE is historical while it waits to be moved,
+      // and must not count as current documentation in the meantime.
+      const archived = section === '99_ARCHIVE' || classify(path)?.action === 'ARCHIVE'
       return {
         path,
         abs,
         section,
         bytes: content.length,
         lines: content.split('\n').length,
-        type: generated ? 'GENERATED' : section === '99_ARCHIVE' ? 'HISTORICAL' : 'NORMATIVE_OR_AUTHORED',
-        archived: section === '99_ARCHIVE',
+        type: generated ? 'GENERATED' : archived ? 'HISTORICAL' : 'NORMATIVE_OR_AUTHORED',
+        archived,
         // A document with almost nothing in it is a placeholder, whatever its
         // title says. Counting those as "written" is how a set reports 300
         // documents and delivers 40.

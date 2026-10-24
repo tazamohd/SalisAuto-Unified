@@ -31015,9 +31015,13 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "v"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApprover"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
@@ -31045,9 +31049,13 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "v"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApprover"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,

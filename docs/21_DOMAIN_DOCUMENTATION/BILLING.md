@@ -133,7 +133,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ### `INVOICE_STATUS_TRANSITIONS` (invoice)
 
-**Declared transition table** — 9 states, 19 legal transitions, enforced for every caller.
+**Declared transition table** — 9 states, 16 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -157,7 +157,7 @@ stateDiagram-v2
 
 ### `INVOICE_ZATCA_TRANSITIONS` (invoice)
 
-**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 5 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2

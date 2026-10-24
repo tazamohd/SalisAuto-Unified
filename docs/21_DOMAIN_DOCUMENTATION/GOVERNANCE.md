@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-24
 
 ## Purpose and scope
 
@@ -147,7 +147,7 @@ stateDiagram-v2
 
 ### `NONCONFORMITY_TRANSITIONS` (compliance)
 
-**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -161,7 +161,7 @@ stateDiagram-v2
 
 ### `WASTE_DISPOSAL_TRANSITIONS` (compliance)
 
-**Declared transition table** — 4 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -172,7 +172,7 @@ stateDiagram-v2
 
 ### `SAFETY_INCIDENT_TRANSITIONS` (compliance)
 
-**Declared transition table** — 4 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 4 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -184,7 +184,7 @@ stateDiagram-v2
 
 ### `CALIBRATION_EQUIPMENT_TRANSITIONS` (compliance)
 
-**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -196,7 +196,7 @@ stateDiagram-v2
 
 ### `CONTRACT_TRANSITIONS` (compliance)
 
-**Declared transition table** — 4 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2

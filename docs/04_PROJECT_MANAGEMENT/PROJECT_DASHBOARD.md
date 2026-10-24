@@ -37,7 +37,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 0 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
-| Release gates passing | 14 of 14 | `RELEASE_GATES.json` |
+| Release gates passing | 14 of 14 (measured 2026-10-13) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 

@@ -103,7 +103,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
 
-**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
