@@ -902,6 +902,13 @@
       "when": 1795615326141,
       "tag": "0128_brand_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1795615326142,
+      "tag": "0129_invoice_summary_rollup",
+      "breakpoints": true
     }
   ]
 }

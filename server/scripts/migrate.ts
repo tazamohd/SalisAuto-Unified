@@ -139,6 +139,13 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
        * DELETE and TRUNCATE for every role including the owner; this makes the
        * intent visible in the grant table too. The job only ever inserts. */
       await db.execute(sql.raw(`revoke update, delete on retention_erasures from "${role}"`))
+
+      /* DEF-012: the invoice summary rollup is derived data whose only writer
+       * is the SECURITY DEFINER statement trigger on `invoices`
+       * (`drizzle/0129_invoice_summary_rollup.sql`). A direct write by the
+       * application role could only make the dashboard totals disagree with
+       * the invoices, so it holds SELECT and nothing else. */
+      await db.execute(sql.raw(`revoke insert, update, delete on invoice_summary_rollup from "${role}"`))
     }
   } finally {
     await client.end({ timeout: 5 })
