@@ -2,11 +2,16 @@
  *
  *  F-202 `/emerging-technologies`, F-203 `/next-gen-technologies`, F-045
  *  `/quality-control` and D-WorkflowBuilder `/workflow-builder` each read a
- *  real register through the generic collection router. Every one of them is
+ *  real register through the generic collection router. Three of them are
  *  read-only through that router (like `branches` before 0053): rows are
  *  curated by a future administration flow, so there is no writer to test —
  *  what is tested is that the API serves the rows it holds, to the roles that
  *  hold the grant, and to nobody else.
+ *
+ *  `/workflow-builder` is the exception since V5-09, which gave its
+ *  definitions a runner (`server/src/workflow/runner.ts`) and therefore a
+ *  writer: the "future administration flow" arrived for that one collection.
+ *  Its block below tests the writes instead of their absence.
  *
  *  Each block proves the same four properties, because each is a way the
  *  wiring could be false while looking wired:
@@ -16,7 +21,8 @@
  *   3. another organization's rows are invisible (RLS), and a direct read of
  *      one is a 404, not a leak;
  *   4. a role with no grant on the module is refused (403), and writes do not
- *      exist (no POST route — 404, not a silent accept).
+ *      exist (no POST route — 404, not a silent accept) — except for
+ *      `/workflow-builder`, where they do and are tested as such.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ulid } from 'ulid'
@@ -173,7 +179,51 @@ describe('workflow builder (D-WorkflowBuilder)', () => {
     expect((await get('/workflow-builder', await harness.token('advisor'))).statusCode).toBe(403)
   })
 
-  it('takes no writes through the generic router', async () => {
-    expect((await call('POST', '/workflow-builder', owner, { title: 'X' })).statusCode).toBe(404)
+  /* V5-09 gave this one collection a writer, because it gave it a runner:
+   * `workflow/runner.ts` walks an approval chain, and a runner with no way to
+   * author what it runs is unusable outside a seeded fixture. The other three
+   * registers in this file are still read-only, and each still asserts the 404
+   * above. What is tested here instead is that the write exists, that it is
+   * behind the same `aiadmin` grant as the read, and that it refuses a
+   * definition the runner could not walk. */
+  it('takes writes from the aiadmin roles and refuses the rest', async () => {
+    const created = await call('POST', '/workflow-builder', owner, {
+      title: 'Requisition sign-off',
+      steps: [{ key: 'one', title: 'Sign off', approverRole: 'procurement' }],
+      appliesTo: 'requisition',
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    expect((created.json() as { runnable: boolean }).runnable).toBe(true)
+
+    const asManager = await call('POST', '/workflow-builder', await harness.token('manager'), {
+      title: 'Not allowed',
+      steps: [{ key: 'one', title: 'Sign off', approverRole: 'procurement' }],
+    })
+    expect(asManager.statusCode).toBe(403)
+  })
+
+  it('refuses steps that are not an approval chain', async () => {
+    /* The column stays schemaless on purpose (0083, kept by 0124), but the
+     * API will not store a shape the runner cannot walk as a definition. */
+    const res = await call('POST', '/workflow-builder', owner, {
+      title: 'A drawing',
+      steps: [{ shape: 'circle' }],
+    })
+    expect(res.statusCode).toBe(400)
+  })
+
+  it('is not deletable, because a run references its definition', async () => {
+    /* Created here rather than read from the list: `workflow_builder` has no
+     * seed rows, so `rows[0]` existed only because an earlier test in this
+     * file had left one behind — run alone, this threw a TypeError instead of
+     * failing with a message. */
+    const made = await call('POST', '/workflow-builder', owner, {
+      title: 'Not deletable',
+      steps: [{ key: 'one', title: 'Sign off', approverRole: 'procurement' }],
+      appliesTo: 'requisition',
+    })
+    expect(made.statusCode, made.body).toBe(201)
+    const id = (made.json() as { _id: string })._id
+    expect((await call('DELETE', `/workflow-builder/${id}`, owner)).statusCode).toBe(404)
   })
 })

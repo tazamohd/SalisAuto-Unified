@@ -8,7 +8,7 @@
  *        └──────decline──▶ declined
  *
  *  - **The approver** is whoever holds a role the organization lists under
- *    `inventory.partRequestApproverRoles` (D-094). Unset, nobody can approve —
+ *    `inventory.partRequestApproverRoles` (D-096). Unset, nobody can approve —
  *    the catalog carries no default, so the route says the decision is open
  *    rather than picking an approver on the organization's behalf. The person
  *    who raised a request can never decide it, whatever their role.
@@ -80,7 +80,7 @@ export const jobPartRequestIssue = z
  *  configuration, it is a breach. */
 export const partRequestApproverRole = roleId.exclude(['customer', 'supplier'])
 
-/** The org-decision key that names the approver roles (D-094). */
+/** The org-decision key that names the approver roles (D-096). */
 export const PART_REQUEST_APPROVER_ROLES_KEY = 'inventory.partRequestApproverRoles' as const
 
 /** One request as both the technician portal and the staff queue read it. */

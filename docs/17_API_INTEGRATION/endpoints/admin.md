@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-10-08 · 49 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 69 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,15 +18,20 @@
 | POST | `/api/v1/admin/rbac-matrix` | — | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/admin/rbac-matrix/:module` | — | token | — | — | — | `server/src/routes/rbac-matrix.ts` |
-| DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
-| GET | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | — | `server/src/routes/rbac-matrix.ts` |
-| PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | 2 | `server/src/routes/rbac-matrix.ts` |
+| GET | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | 2 | `server/src/routes/rbac-matrix.ts` |
 | POST | `/api/v1/admin/rbac-matrix/bulk` | — | token | — | — | — | `server/src/routes/rbac-matrix.ts` |
-| GET | `/api/v1/admin/staff` | admin:v | token | — | — | 1 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 4 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/admin/staff` | admin:v | token | — | — | 2 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 6 | `server/src/auth/routes.ts` |
+| PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | token | — | — | 1 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | token | — | — | 2 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/brand-profile` | admin:v | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
+| PUT | `/api/v1/brand-profile` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
+| PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
 | POST | `/api/v1/data-import/:entity` | admin:c | token | — | — | 1 | `server/src/routes/data-import.ts` |
 | GET | `/api/v1/document-templates` | admin:v | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/document-templates` | admin:c | token | `documentTemplates` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/document-templates` | admin:c | token | `documentTemplates` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/document-templates/:id` | admin:d | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/document-templates/:id` | admin:v | token | `documentTemplates` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/document-templates/:id` | admin:e | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -45,7 +50,15 @@
 | POST | `/api/v1/documents/bulk-delete` | admin:d | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/documents/bulk-update` | admin:e | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/documents/export` | admin:x | token | `documents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/documents/upload` | admin:c | token | — | — | 2 | `server/src/routes/documents.ts` |
+| POST | `/api/v1/documents/upload` | admin:c | token | — | — | 3 | `server/src/routes/documents.ts` |
+| GET | `/api/v1/erasure-requests` | admin:v | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| GET | `/api/v1/erasure-requests/:id` | admin:v | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/identify` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/refuse` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/verify-identity-official` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | token | — | — | 1 | `server/src/routes/franchise.ts` |
 | GET | `/api/v1/franchise/units` | admin:v | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/franchise/units` | admin:c | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -57,6 +70,13 @@
 | POST | `/api/v1/franchise/units/bulk-update` | admin:e | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/franchise/units/export` | admin:x | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/organization` | admin:e | token | — | — | 1 | `server/src/routes/org-admin.ts` |
+| GET | `/api/v1/registration` | admin:v | token | — | — | 1 | `server/src/routes/registration.ts` |
+| POST | `/api/v1/registration` | admin:e | token | — | — | 1 | `server/src/routes/registration.ts` |
+| GET | `/api/v1/registration/form` | admin:v | token | — | — | 1 | `server/src/routes/registration.ts` |
+| GET | `/api/v1/retention/policies` | admin:v | token | — | — | 1 | `server/src/routes/retention.ts` |
+| PUT | `/api/v1/retention/policies/:dataClass` | admin:e | token | — | — | 1 | `server/src/routes/retention.ts` |
+| GET | `/api/v1/retention/runs` | admin:v | token | — | — | 1 | `server/src/routes/retention.ts` |
+| POST | `/api/v1/retention/runs` | admin:e | token | — | — | 1 | `server/src/routes/retention.ts` |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |

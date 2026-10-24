@@ -12,11 +12,11 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 17 screens, 4 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 17 screens, 5 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
 
 
 ## Actors
@@ -50,6 +50,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/bi/reports/kpis` | execreports:v | explicit | — | 1 |
 | GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 1 |
 | GET | `/api/v1/bi/reports/profit` | execreports:v | explicit | — | 1 |
+| GET | `/api/v1/bi/reports/revenue-by-service` | execreports:v | explicit | — | 1 |
 
 ## Business rules
 

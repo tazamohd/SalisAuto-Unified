@@ -1,6 +1,6 @@
 import * as T from '../generated/tables'
 import { type EntityMeta, RepositoryError, type RepositoryErrorCode } from './types'
-import type { VehiclePartyKind, WithMeta } from './rows'
+import type { WithMeta } from './rows'
 import { accessToken, apiUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 
@@ -760,6 +760,14 @@ export interface WorkshopToolRow extends EntityMeta {
   assignedTechnicianId: string | null
   assignedTechnicianName: string | null
   calibrationDue: string | null
+  /** Null when the tool is not on a service schedule — which is a different
+   *  fact from "its next service is in the future" (GL-10). */
+  maintenanceIntervalDays: number | null
+  lastServicedOn: string | null
+  maintenanceDue: string | null
+  /** The date the current holder promised it back; null for an open-ended
+   *  loan, which is never late. */
+  expectedReturnOn: string | null
   warrantyId: string | null
   status: 'available' | 'checked_out' | 'maintenance' | 'retired'
   holderTechnicianId: string | null
@@ -774,9 +782,34 @@ export interface WorkshopToolCheckoutRow extends EntityMeta {
   action: 'checkout' | 'return'
   technicianId: string | null
   technicianName: string | null
+  /** What was promised at the time, on both the checkout and the return row,
+   *  so the log says on its own whether a return was late. */
+  expectedReturnOn: string | null
+  requestId: string | null
   note: string | null
   recordedAt: string
   recordedBy: string | null
+}
+
+/** A technician's ask for a tool, and the decision on it (GL-10). Read-only
+ *  over the collection: it is created by `POST /workshop-tools/:id/requests`
+ *  and moved only by approve / reject / cancel, or by the checkout that
+ *  fulfils it. */
+export interface WorkshopToolRequestRow extends EntityMeta {
+  toolId: string
+  toolCode: string
+  toolName: string
+  technicianId: string
+  technicianName: string
+  neededFrom: string | null
+  expectedReturnOn: string
+  reason: string | null
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'fulfilled'
+  decidedAt: string | null
+  decidedBy: string | null
+  decisionNote: string | null
+  checkoutId: string | null
+  requestedBy: string | null
 }
 
 /** A sales playbook entry. No win rate or score: nothing records which entry
@@ -844,6 +877,47 @@ export interface WorkshopToolSummary {
     asOf: string | null
     timezone: string
   }
+  /** Loans in flight. `openEnded` is counted and never called late: a tool
+   *  issued with no promised date has nothing to be late against (GL-10). */
+  loans: { onLoan: number; late: number; dueToday: number; openEnded: number }
+  maintenance: { overdue: number; dueSoon: number; neverServiced: number; notTracked: number; windowDays: number }
+  requests: { pending: number; approved: number }
+}
+
+/** `GET /workshop-tools/late-returns` — every checked-out tool past its
+ *  promised date, longest overdue first, over the whole register. */
+export interface WorkshopToolLateReturns {
+  asOf: string
+  timezone: string
+  rows: {
+    id: string
+    code: string
+    name: string
+    status: string
+    holderTechnicianId: string | null
+    holderTechnicianName: string | null
+    expectedReturnOn: string
+    daysLate: number
+    severity: 'warning' | 'critical'
+  }[]
+  totals: { late: number; onLoanWithDate: number }
+}
+
+/** `GET /workshop-tools/maintenance-due` — the service reminders due today. */
+export interface WorkshopToolMaintenanceDue {
+  asOf: string
+  timezone: string
+  windowDays: number
+  rows: {
+    toolId: string
+    toolCode: string
+    toolName: string
+    dueOn: string | null
+    daysLeft: number | null
+    standing: 'overdue' | 'due_soon' | 'never_serviced'
+    severity: 'warning' | 'critical'
+  }[]
+  totals: { due: number; onSchedule: number }
 }
 
 export interface DocumentUploadInput {
@@ -866,8 +940,26 @@ export interface AdminRemainderApi {
   uploadDocument(file: File, input: DocumentUploadInput): Promise<DocumentRow>
   royaltySummary(range?: { from?: string; to?: string }): Promise<RoyaltySummary>
   toolSummary(): Promise<WorkshopToolSummary>
-  checkoutTool(id: string, input: { technicianId: string; note?: string }): Promise<WorkshopToolRow>
+  toolLateReturns(): Promise<WorkshopToolLateReturns>
+  toolMaintenanceDue(): Promise<WorkshopToolMaintenanceDue>
+  checkoutTool(
+    id: string,
+    input: { technicianId: string; expectedReturnOn?: string; requestId?: string; note?: string },
+  ): Promise<WorkshopToolRow>
   returnTool(id: string, input: { note?: string }): Promise<WorkshopToolRow>
+  requestTool(
+    id: string,
+    input: { technicianId: string; expectedReturnOn: string; neededFrom?: string; reason?: string },
+  ): Promise<WorkshopToolRequestRow>
+  decideToolRequest(
+    id: string,
+    outcome: 'approve' | 'reject' | 'cancel',
+    input?: { decisionNote?: string },
+  ): Promise<WorkshopToolRequestRow>
+  serviceTool(
+    id: string,
+    input: { servicedOn?: string; maintenanceIntervalDays?: number; nextDueOn?: string; note?: string },
+  ): Promise<WorkshopToolRow>
 }
 
 export function createAdminRemainderApi(baseUrl: string): AdminRemainderApi {
@@ -920,11 +1012,29 @@ export function createAdminRemainderApi(baseUrl: string): AdminRemainderApi {
     async toolSummary() {
       return request<WorkshopToolSummary>(`${root}/workshop-tools/summary`)
     },
+    async toolLateReturns() {
+      return request<WorkshopToolLateReturns>(`${root}/workshop-tools/late-returns`)
+    },
+    async toolMaintenanceDue() {
+      return request<WorkshopToolMaintenanceDue>(`${root}/workshop-tools/maintenance-due`)
+    },
     async checkoutTool(id, input) {
       return request<WorkshopToolRow>(`${root}/workshop-tools/${encodeURIComponent(id)}/checkout`, json(input))
     },
     async returnTool(id, input) {
       return request<WorkshopToolRow>(`${root}/workshop-tools/${encodeURIComponent(id)}/return`, json(input))
+    },
+    async requestTool(id, input) {
+      return request<WorkshopToolRequestRow>(`${root}/workshop-tools/${encodeURIComponent(id)}/requests`, json(input))
+    },
+    async decideToolRequest(id, outcome, input = {}) {
+      return request<WorkshopToolRequestRow>(
+        `${root}/workshop-tool-requests/${encodeURIComponent(id)}/${outcome}`,
+        json(input),
+      )
+    },
+    async serviceTool(id, input) {
+      return request<WorkshopToolRow>(`${root}/workshop-tools/${encodeURIComponent(id)}/service`, json(input))
     },
   }
 }
@@ -934,40 +1044,7 @@ export function createAdminRemainderApi(baseUrl: string): AdminRemainderApi {
  *  than substituting a figure. */
 export const adminRemainderApi: AdminRemainderApi | null = API_URL ? createAdminRemainderApi(API_URL) : null
 
-/* ── V5-05: vehicle party roles ── */
-
-/** `GET /jobs/:id/responsible-payer` · `GET /invoices/:id/responsible-payer`.
- *  `source` says how the payer was decided: a recorded `responsible_payer`, the
- *  recorded `legal_owner`, or — when the vehicle has no role recorded — the
- *  vehicle record's own customer (`vehicle_customer`). `payer` is null when
- *  the record names no vehicle, or the vehicle names nobody. */
-export interface ResponsiblePayer {
-  vehicleId: string | null
-  onDate: string
-  payer: {
-    partyKind: VehiclePartyKind
-    partyId: string
-    partyName: string
-    source: 'responsible_payer' | 'legal_owner' | 'vehicle_customer'
-    vehiclePartyId: string | null
-  } | null
-}
-
-export interface ResponsiblePayerApi {
-  /** `record` names the job card or invoice by its ULID or business code. */
-  forRecord(kind: 'jobs' | 'invoices', record: string): Promise<ResponsiblePayer>
-}
-
-export function createResponsiblePayerApi(baseUrl: string): ResponsiblePayerApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async forRecord(kind, record) {
-      return request<ResponsiblePayer>(`${root}/${kind}/${encodeURIComponent(record)}/responsible-payer`)
-    },
-  }
-}
-
-/** Live only. Null on the fixture build: who pays is decided by the server
- *  from the vehicle's recorded roles, and the screens say so rather than
- *  guessing from the customer name on the record. */
-export const responsiblePayerApi: ResponsiblePayerApi | null = API_URL ? createResponsiblePayerApi(API_URL) : null
+/* ── MM-05: per-vehicle cost of ownership ── */
+/* Its own file: `apis-vehicle.ts` had reached the 1,000-line budget the UX
+ * ratchet enforces. The names are unchanged for every importer. */
+export * from './apis-vehicle-cost'

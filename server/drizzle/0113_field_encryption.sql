@@ -1,0 +1,92 @@
+-- OC-02 (N51): field-level encryption for the identifiers a person cannot change.
+--
+-- A national ID, an iqama number and a driving licence number are not secrets
+-- the way a password is — their holder hands them over at a counter in the
+-- course of a normal week. What makes them worth sealing is that they are
+-- permanent: a leaked phone number is an annoyance, a leaked iqama number
+-- follows someone for as long as they live in the country and cannot be
+-- rotated. A database dump must therefore not be a list of them.
+--
+-- Three columns hold that data today (`security/encrypted-fields.ts` is the
+-- single list the code, the backfill, the rotation script and the at-rest test
+-- all read):
+--
+--   drivers.iqama_number                      — the residence permit number
+--   drivers.licence_number                    — in Saudi Arabia, normally the
+--                                               same digits as the holder's
+--                                               national ID or iqama
+--   vehicle_driver_documents.reference_number — the number on the document,
+--                                               which for document_type
+--                                               'iqama' / 'driving_licence' is
+--                                               the same data arriving through
+--                                               a different door
+--
+-- Columns the brief for this work expected and this schema does not have:
+-- there is no national identifier and no bank detail on `customers`,
+-- `employees` or `suppliers`, and no IBAN column anywhere.
+-- `bank_statements.bank_account` is the nearest thing and is not one — it holds
+-- a human label for which account a statement came from ('SNB Current 1000'),
+-- written by no route and grouped on by the reconciliation screen. Sealing a
+-- label would break that grouping and protect nothing.
+--
+-- ## Why the types change
+--
+-- The stored value becomes `fc.<version>.<iv>.<tag>.<ciphertext>`, which is
+-- longer than the number it carries and varies in length with it, so the
+-- `varchar(n)` ceilings have to go. The limit on what a *caller may enter* is
+-- unchanged and still enforced, in `packages/contract` — moving it off the
+-- column does not widen the API.
+--
+-- ## Why uniqueness moves
+--
+-- `drivers_org_licence_idx` was UNIQUE (org_id, licence_number), and a UNIQUE
+-- over randomised ciphertext silently stops constraining: the same licence
+-- sealed twice is two different strings, so two drivers could hold one card and
+-- the index would be satisfied. The constraint moves to `licence_number_bidx`,
+-- a keyed HMAC of the normalised number, which is deterministic and therefore
+-- can carry it. The same column is what `?q=` now matches on — exactly, not by
+-- substring, which is the deliberate cost of not leaking substring structure
+-- for a government identifier.
+--
+-- The new index is PARTIAL (`WHERE licence_number_bidx IS NOT NULL`) because
+-- this migration runs before `scripts/encrypt-backfill.ts`. Without the
+-- predicate every not-yet-backfilled row would hold NULL and — since NULLs do
+-- not collide in a UNIQUE index — that part is fine, but stating the predicate
+-- keeps the intent legible next to the `deleted_at` clause, which is the part
+-- that matters: a soft-deleted driver must not hold a live licence's slot.
+--
+-- ## Order of operations for a deployment with data
+--
+--   1. this migration (columns widen, blind-index column appears, empty)
+--   2. `npm run db:encrypt-backfill` (seals in place, fills the blind index)
+--   3. `npm run db:encrypt-backfill -- --verify` (proves no plaintext remains)
+--
+-- Between 1 and 2 a column may hold either plaintext or ciphertext, which the
+-- read path tolerates deliberately (`openStored`) so that step 1 is not an
+-- outage. Dropping that tolerance is a follow-up migration's job, once every
+-- environment has been through step 3 — see
+-- `docs/gov-access/field-encryption.md`.
+--
+-- No policy, grant or trigger changes: both tables already carry their RLS
+-- from 0092 and 0102, the grants in `scripts/migrate.ts` are table-level and
+-- so already cover a new column, and sealing changes what a column holds, not
+-- who may read it.
+
+ALTER TABLE "drivers" ALTER COLUMN "licence_number" TYPE text;
+--> statement-breakpoint
+ALTER TABLE "drivers" ALTER COLUMN "iqama_number" TYPE text;
+--> statement-breakpoint
+ALTER TABLE "vehicle_driver_documents" ALTER COLUMN "reference_number" TYPE text;
+--> statement-breakpoint
+ALTER TABLE "drivers" ADD COLUMN IF NOT EXISTS "licence_number_bidx" varchar(64);
+--> statement-breakpoint
+-- The old uniqueness, which the sealed column can no longer enforce.
+DROP INDEX IF EXISTS "drivers_org_licence_idx";
+--> statement-breakpoint
+-- Named for the column it makes unique, not for the column it is built on:
+-- `uniqueViolationField` in `src/app.ts` parses `<table>_org_<column>_idx` to
+-- tell a form which control collided, and `drivers_org_licence_bidx_idx` would
+-- have put the internal `licenceBidx` into a user-facing 409.
+CREATE UNIQUE INDEX IF NOT EXISTS "drivers_org_licence_number_idx"
+  ON "drivers" (org_id, licence_number_bidx)
+  WHERE licence_number_bidx IS NOT NULL AND deleted_at IS NULL;

@@ -253,6 +253,31 @@ export interface LoanerAgreementRow extends EntityMeta {
  *  for an empty link; the links, `endedAt`, `durationSeconds`, `followUpDue`
  *  and `resolvedAt` are `null` when unknown — a call logged without an end time
  *  has no duration, not a zero one. */
+/** A vehicle party role (V5-05) — who holds a role on a vehicle, independent
+ *  of every other role. Mirrors the server's `vehiclePartyRow` contract. */
+export type VehiclePartyRole =
+  | 'legal_owner'
+  | 'registered_operator'
+  | 'authorized_driver'
+  | 'company'
+  | 'responsible_payer'
+  | 'beneficiary'
+  | 'approval_authority'
+  | 'warranty_provider'
+  | 'insurance_provider'
+
+export interface VehiclePartyRow extends EntityMeta {
+  vehicleId: string
+  role: VehiclePartyRole
+  partyType: 'customer' | 'organization'
+  partyId: string
+  partyName: string | null
+  startDate: string | null
+  endDate: string | null
+  active: boolean
+  notes: string | null
+}
+
 export interface CallLogRow extends EntityMeta {
   id: string
   code: string

@@ -85,12 +85,8 @@ export type {
   InsuranceSupplementRespondInput,
   InsuranceIncidentRow,
   InsuranceProviderRow,
-  /* ── V5-05: vehicle party roles ── */
-  DriverRow,
-  VehiclePartyKind,
-  VehiclePartyRole,
-  VehiclePartyRow,
 } from './repository/rows'
+export * from './repository/rows-repair-cases'
 export * from './repository/rows-blk013'
 export * from './repository/collections'
 export {
@@ -155,6 +151,7 @@ export type {
   WorkshopReportsApi,
 } from './repository/apis-core'
 export * from './repository/apis-lifecycle'
+export * from './repository/apis-repair-cases'
 export * from './repository/active'
 export * from './repository/ai'
 export * from './repository/accessors'
@@ -162,7 +159,30 @@ export * from './repository/apis-finance-portal'
 export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
 export * from './repository/apis-workshop-floor'
-export * from './repository/apis-gate-pass'
-export * from './repository/apis-vehicle-costs'
+export * from './repository/apis-branding'
+/* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
+export * from './repository/apis-pdpl'
 export * from './repository/apis-vehicle'
+export * from './repository/apis-document-verification'
+export * from './repository/apis-document-expiry'
+export * from './repository/apis-fuel'
 export * from './repository/apis-blk013'
+export * from './repository/apis-time-clock'
+/* ── V5-01: business registration and verification states ──
+ *
+ *  Deliberately NOT re-exported here. `repository.ts` is reached from the
+ *  entry chunk, which `check-bundle` holds to 300 kB and which every first
+ *  paint downloads; the registration client is needed by two lazily loaded
+ *  admin screens and nothing else, so they import
+ *  `@/data/repository/apis-registration` directly and it lands in their chunk
+ *  instead of everybody's. The types and the two clients live there.
+ *  ── end V5-01 ── */
+/* OC-07's client is deliberately NOT re-exported here. `repository.ts` is in
+ * the entry chunk, so anything it re-exports is downloaded on every first
+ * paint — and the impersonation client is reached from one lazily loaded
+ * admin screen. `ImpersonationPanel` imports `./repository/apis-oc07`
+ * directly, which keeps it in that screen's chunk where it belongs.
+ * `check-bundle` is the gate that cares; the entry budget is the one cost no
+ * route can avoid. */
+/* ── V5-03: the Integration Center ── */
+export * from './repository/apis-integration-center'

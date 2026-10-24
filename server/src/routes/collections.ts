@@ -26,6 +26,7 @@ import { metaOf, parseListQuery, principalOf } from '../http/context'
 import { findOne, listRows } from '../query'
 import { COLLECTIONS, REDACTIONS, type CollectionDef } from '../registry'
 import { redact, requirePermission } from '../security/permissions'
+import { assertNotImpersonating } from '../security/impersonation'
 import { WRITERS, type Writer } from '../writers'
 
 export interface RouteDeps {
@@ -255,27 +256,32 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
      * list route — an export is not a back door around that check. */
     if (query.includeDeleted) requirePermission(principal, def.module, 'd')
 
-    const { rows, truncated, total } = await withTenant(deps.db, principal, async (tx) => {
+    const { rows, truncated, total, totalIsLowerBound } = await withTenant(deps.db, principal, async (tx) => {
       /* Gather the *whole* scoped set, not a single page. `listRows` is paged
        * (its ceiling is the contract's 200), so an export that took only page
        * one would silently ship the first 200 rows and drop the rest — the kind
-       * of quiet truncation §5 forbids. Walk the pages until the set is complete
+       * of quiet truncation §5 forbids. Walk until a page comes back short
+       * (the only end-of-set signal that survives DEF-012's capped `total`:
+       * `totalPages` now stops at the count ceiling, but the rows keep coming)
        * or the egress cap is reached, and report the cap rather than hide it. */
       const gathered: Record<string, unknown>[] = []
       let page = 1
       let total = 0
+      let totalIsLowerBound = false
+      let truncated = false
       for (;;) {
         const result = await listRows(tx, def, { ...query, page, pageSize: EXPORT_PAGE_SIZE })
         total = result.page.total
+        totalIsLowerBound = result.page.totalIsLowerBound
         for (const row of result.rows) gathered.push(row)
         if (gathered.length >= MAX_EXPORT_ROWS) {
           gathered.length = MAX_EXPORT_ROWS
+          truncated = true
           break
         }
-        if (result.rows.length === 0 || page >= result.page.totalPages) break
+        if (result.rows.length < EXPORT_PAGE_SIZE) break
         page += 1
       }
-      const truncated = total > gathered.length
       /* DEF-010: a platform export may span tenants. Each organization gets its
        * own `export` row, under its own org, counting only its own rows; a
        * tenant export is one group, its own. */
@@ -306,6 +312,10 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
             format: 'csv',
             rowCount,
             totalInScope: platform ? rowCount : total,
+            /* DEF-012: the capped count means `totalInScope` may itself be a
+             * *lower bound* — the log must not read as an exact figure when
+             * the set held more rows than the count ceiling. */
+            totalInScopeIsLowerBound: !platform && totalIsLowerBound,
             truncated,
             /* What narrowed the set. An export of "every customer" and an export
              * of one branch's customers are different disclosures, and the log
@@ -329,7 +339,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
           ...metaOf(request),
         })
       }
-      return { rows: gathered, truncated, total }
+      return { rows: gathered, truncated, total, totalIsLowerBound }
     })
 
     const presented = rows.map((row) => presentRow(def, principal, row))
@@ -348,7 +358,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
        * not a data-integrity mystery three weeks later. */
       reply.header('x-export-truncated', 'true')
       request.log.warn(
-        { collection: def.key, cap: MAX_EXPORT_ROWS, total },
+        { collection: def.key, cap: MAX_EXPORT_ROWS, total, totalIsLowerBound },
         'export truncated at the egress row cap',
       )
     }
@@ -368,9 +378,31 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   if (!writer) return
 
+  /** The generic router's share of OC-07's blocked actions.
+   *
+   *  Two rules, applied on every collection rather than named collection by
+   *  collection, because a list of exceptions is a list somebody forgets to
+   *  add the next collection to:
+   *
+   *   - **every delete** is refused while impersonating. A soft delete is
+   *     recoverable by someone who knows the row was there; the person whose
+   *     identity performed it does not, and `includeDeleted` needs the same
+   *     `d` grant to go looking.
+   *   - **every write to the `payments` module** — `payments` and `receipts`
+   *     today — is refused. Recording a payment that did not happen, or one
+   *     that did against the wrong invoice, moves money in the ledger as
+   *     surely as the gateway routes do.
+   *
+   *  Reads are untouched on purpose. Support seeing the tenant's payments
+   *  through the subject's eyes is the feature working; writing them is not. */
+  const blockedWhileImpersonating = (principal: Principal) => {
+    if (def.module === 'payments') assertNotImpersonating(principal, 'payments')
+  }
+
   app.post(base, async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'c')
+    blockedWhileImpersonating(principal)
     rejectServerOwnedKeys(request.body)
     const parsed = parseOr422(writer.create, request.body)
 
@@ -410,6 +442,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
   app.patch(`${base}/:id`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'e')
+    blockedWhileImpersonating(principal)
     rejectServerOwnedKeys(request.body)
     const parsed = parseOr422(writer.update, request.body)
     const { id } = request.params as { id: string }
@@ -441,6 +474,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
   app.post(`${base}/bulk-update`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'e')
+    blockedWhileImpersonating(principal)
     const body = bulkUpdateBody.safeParse(request.body)
     if (!body.success) throw badRequest('Expected { ids: [...], patch: {...} }.')
     rejectServerOwnedKeys(body.data.patch)
@@ -486,6 +520,8 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
      * job cards, estimates, inventory and the audit log, technician on the
      * technician portal, customer on the customer portal. */
     requirePermission(principal, def.module, 'd')
+    /* OC-07: no deletes while acting as somebody else, on any collection. */
+    assertNotImpersonating(principal, 'delete')
     const { id } = request.params as { id: string }
 
     await withTenant(deps.db, principal, async (tx) => {
@@ -509,6 +545,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
   app.post(`${base}/bulk-delete`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'd')
+    assertNotImpersonating(principal, 'delete')
     const body = bulkDeleteBody.safeParse(request.body)
     if (!body.success) throw badRequest('Expected { ids: [...] }.')
 

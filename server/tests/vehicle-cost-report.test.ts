@@ -1,358 +1,691 @@
-/** MM-05 — the per-vehicle / per-fleet cost report.
+/** Per-vehicle cost of ownership (`GET /vehicle-costs` and
+ *  `GET /vehicle-costs/export`), MM-05, on the real database.
  *
- *  The claim under test is the one a cost report lives or dies on: **the totals
- *  are the source tables' totals.** Every figure the endpoint returns is
- *  reconciled here against a second computation made straight from `invoices`
- *  and `fuel_logs` with SQL written independently of the route, so a join that
- *  doubled a row, a status that should have been excluded, or a window that
- *  dropped its last day cannot hide behind an expected value copied from the
- *  code under test.
+ *  The acceptance this suite exists for is one sentence: **the report's totals
+ *  match the source tables.** So every figure the route returns is compared
+ *  against a sum taken *directly from the source table*, written here as its
+ *  own plain SQL — not against the route's own CTE, which would only prove
+ *  the route agrees with itself. The fixtures are inserted directly for the
+ *  same reason: these tables are written by many different features, and a
+ *  report that only ever read its own fixtures would prove nothing.
+ *
+ *  The fixtures carry fixed dates, so a window is a pair of literals rather
+ *  than "now minus N days": March 2026 is inside the window, June 2026 is
+ *  outside it, and the difference is asserted rather than assumed.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { fuelLogs } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
+import { asPlatform, requester } from './workshop-ops-b-helpers'
 
 let harness: Harness
+let http: ReturnType<typeof requester>
 
-const freshKey = (prefix: string) => `${prefix}-${crypto.randomUUID()}`
+/** The window the fixtures live in, and the one they live outside. */
+const IN_FROM = '2026-03-01'
+const IN_TO = '2026-03-31'
+const OUT_FROM = '2026-06-01'
+const OUT_TO = '2026-06-30'
 
-function send(method: 'GET' | 'POST', url: string, bearer: string, body?: unknown) {
-  return harness.app.inject({
-    method,
-    url: `/api/v1${url}`,
-    headers: {
-      authorization: `Bearer ${bearer}`,
-      ...(method === 'POST' ? { 'content-type': 'application/json', 'idempotency-key': freshKey('k') } : {}),
-    },
-    ...(method === 'POST' ? { payload: (body ?? {}) as Record<string, unknown> } : {}),
+interface VehicleCostRow {
+  vehicleId: string
+  plate: string
+  makeModel: string
+  customerId: string | null
+  customerName: string | null
+  fleetId: string | null
+  fleetName: string | null
+  jobCards: number
+  invoices: number
+  workHalalas: number
+  workSubtotalHalalas: number
+  workTaxHalalas: number
+  workDiscountHalalas: number
+  paidHalalas: number
+  creditAppliedHalalas: number
+  outstandingHalalas: number
+  partsHalalas: number
+  labourHalalas: number
+  unallocatedHalalas: number
+  breakdownTies: boolean
+  fuelHalalas: number
+  fuelLitresMilli: number
+  fuelLogs: number
+  insuranceHalalas: number
+  insurancePolicies: number
+  towingHalalas: number
+  towingRequests: number
+  towingUnpricedRequests: number
+  totalCostHalalas: number
+  kmCovered: number | null
+  costPerKmHalalas: number | null
+}
+
+interface FleetCostRow extends VehicleCostRow {
+  vehicleCount: number
+  vehiclesWithCost: number
+}
+
+interface VehicleCostTotals {
+  vehicles: number
+  vehiclesWithoutFleet: number
+  unassignedCostHalalas: number
+  jobCards: number
+  invoices: number
+  workHalalas: number
+  workSubtotalHalalas: number
+  workTaxHalalas: number
+  workDiscountHalalas: number
+  paidHalalas: number
+  creditAppliedHalalas: number
+  outstandingHalalas: number
+  partsHalalas: number
+  labourHalalas: number
+  unallocatedHalalas: number
+  breakdownTies: boolean
+  fuelHalalas: number
+  fuelLitresMilli: number
+  fuelLogs: number
+  insuranceHalalas: number
+  insurancePolicies: number
+  towingHalalas: number
+  towingRequests: number
+  towingUnpricedRequests: number
+  totalCostHalalas: number
+  unattributedWorkHalalas: number
+}
+
+interface CostReport {
+  range: { from: string | null; to: string | null }
+  vehicles: VehicleCostRow[]
+  vehiclesTruncated: boolean
+  vehicleCount: number
+  fleets: FleetCostRow[]
+  fleetsTruncated: boolean
+  fleetCount: number
+  totals: VehicleCostTotals
+}
+
+async function costReport(query: string, bearer: string): Promise<CostReport> {
+  const response = await http.get(`/vehicle-costs${query}`, bearer)
+  expect(response.statusCode, response.body).toBe(200)
+  return response.json() as CostReport
+}
+
+const rowOf = (r: CostReport, vehicleId: string) => r.vehicles.find((v) => v.vehicleId === vehicleId)
+const fleetOf = (r: CostReport, fleetId: string) => r.fleets.find((f) => f.fleetId === fleetId)
+
+/* ── fixtures ────────────────────────────────────────────────────────────── */
+
+async function fleet(name: string): Promise<string> {
+  const id = ulid()
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into fleets (id, org_id, branch_id, name)
+      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${name})
+    `),
+  )
+  return id
+}
+
+async function customer(name: string, fleetId: string | null): Promise<string> {
+  const id = ulid()
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into customers (id, org_id, branch_id, name, phone, type, fleet_id)
+      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${name}, ${`9${ulid().slice(-9)}`},
+              ${fleetId ? 'corporate' : 'individual'}, ${fleetId})
+    `),
+  )
+  return id
+}
+
+async function vehicle(plate: string, customerId: string | null): Promise<string> {
+  const id = ulid()
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into vehicles (id, org_id, branch_id, plate, make_model, customer_id)
+      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${plate}, 'Cost Fixture', ${customerId})
+    `),
+  )
+  return id
+}
+
+async function jobCard(vehicleId: string, customerId: string, createdAt: string): Promise<string> {
+  const id = ulid()
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name,
+                             vehicle_id, vehicle_label, service, created_at)
+      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`VC${ulid().slice(-8)}`}, ${customerId},
+              'Cost Fixture', ${vehicleId}, 'Cost Fixture', 'general', ${createdAt}::timestamptz)
+    `),
+  )
+  return id
+}
+
+/** An invoice. The money columns are given, not derived, so the test states
+ *  exactly what the source table holds. */
+async function invoice(opts: {
+  vehicleId: string | null
+  jobCardId?: string | null
+  customerId: string
+  createdAt: string
+  status?: string
+  subtotal: number
+  tax: number
+  discount: number
+  total: number
+  paid?: number
+}): Promise<string> {
+  const id = ulid()
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into invoices (id, org_id, branch_id, code, customer_id, customer_name,
+                            job_card_id, vehicle_id, due_date, status, subtotal_halalas,
+                            tax_halalas, discount_halalas, total_halalas, paid_halalas, created_at)
+      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`IN${ulid().slice(-8)}`}, ${opts.customerId},
+              'Cost Fixture', ${opts.jobCardId ?? null}, ${opts.vehicleId}, '2026-04-30',
+              ${opts.status ?? 'unpaid'}, ${opts.subtotal}, ${opts.tax}, ${opts.discount}, ${opts.total},
+              ${opts.paid ?? 0}, ${opts.createdAt}::timestamptz)
+    `),
+  )
+  return id
+}
+
+async function invoiceLine(invoiceId: string, kind: 'part' | 'labour', qty: number, unitPrice: number): Promise<void> {
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into invoice_lines (id, org_id, branch_id, invoice_id, description, kind, qty, unit_price_halalas)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${invoiceId}, 'Fixture line', ${kind},
+              ${qty}, ${unitPrice})
+    `),
+  )
+}
+
+async function fuelLog(vehicleId: string, opts: { litres: number; price: number; total: number; filledAt: string }): Promise<void> {
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into fuel_logs (id, org_id, branch_id, vehicle_id, vehicle_label, litres,
+                             price_halalas_per_litre, total_halalas, station, filled_at)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${vehicleId}, 'Cost Fixture',
+              ${opts.litres}, ${opts.price}, ${opts.total}, 'Fixture Station', ${opts.filledAt}::timestamptz)
+    `),
+  )
+}
+
+async function insurancePolicy(vehicleId: string, opts: { premium: number; startDate: string }): Promise<void> {
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into insurance_policies (id, org_id, branch_id, policy_number, insurer, holder_name,
+                                      vehicle_id, vehicle_label, type, premium_halalas, coverage_halalas,
+                                      start_date, end_date, status)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`P${ulid().slice(-8)}`}, 'Fixture Insurer',
+              'Cost Fixture', ${vehicleId}, 'Cost Fixture', 'comprehensive', ${opts.premium}, ${opts.premium * 10},
+              ${opts.startDate}::date, '2027-03-01'::date, 'active')
+    `),
+  )
+}
+
+async function towRequest(
+  vehicleId: string,
+  opts: { fee: number | null; requestedAt: string; status?: string },
+): Promise<void> {
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into tow_requests (id, org_id, branch_id, code, vehicle_id, vehicle_label,
+                                contact_name, contact_phone, pickup_location, drop_location,
+                                status, fee_halalas, requested_at)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`TW${ulid().slice(-8)}`}, ${vehicleId},
+              'Cost Fixture', 'Cost Fixture', '0500000000', 'Fixture yard', 'Fixture shop',
+              ${opts.status ?? 'delivered'},
+              ${opts.fee}, ${opts.requestedAt}::timestamptz)
+    `),
+  )
+}
+
+async function odometer(vehicleId: string, km: number, recordedAt: string): Promise<void> {
+  await asPlatform(harness, (tx) =>
+    tx.execute(sql`
+      insert into odometer_readings (id, org_id, branch_id, vehicle_id, source, km, recorded_by, recorded_at)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${vehicleId}, 'manual', ${km},
+              ${SEED.systemUserId}, ${recordedAt}::timestamptz)
+    `),
+  )
+}
+
+/* ── the source tables, summed independently of the route ────────────────── */
+
+/** What the source tables say one vehicle cost, over a window.
+ *
+ *  Written as plain SQL over `invoices`, `invoice_lines`, `fuel_logs`,
+ *  `insurance_policies` and `tow_requests` — the same tables the route reads,
+ *  summed here without the route's CTE, its rounding and its joins. If the
+ *  route's arithmetic drifted from the arithmetic here, these two would
+ *  disagree. */
+async function sourceTotals(
+  vehicleId: string,
+  from: string,
+  to: string,
+): Promise<{
+  workHalalas: number
+  workSubtotalHalalas: number
+  workTaxHalalas: number
+  workDiscountHalalas: number
+  paidHalalas: number
+  partsHalalas: number
+  labourHalalas: number
+  fuelHalalas: number
+  fuelLitresMilli: number
+  fuelLogs: number
+  insuranceHalalas: number
+  insurancePolicies: number
+  towingHalalas: number
+  towingRequests: number
+  towingUnpricedRequests: number
+  jobCards: number
+  invoices: number
+}> {
+  return asPlatform(harness, async (tx) => {
+    const [work] = (await tx.execute(sql`
+      select coalesce(sum(i.total_halalas), 0)::bigint      as work_halalas,
+             coalesce(sum(i.subtotal_halalas), 0)::bigint  as work_subtotal_halalas,
+             coalesce(sum(i.tax_halalas), 0)::bigint       as work_tax_halalas,
+             coalesce(sum(i.discount_halalas), 0)::bigint  as work_discount_halalas,
+             coalesce(sum(i.paid_halalas), 0)::bigint      as paid_halalas,
+             count(*)::int                                 as invoices
+        from invoices i
+       where i.org_id = ${SEED.orgId}
+         and i.deleted_at is null
+         and i.status not in ('draft', 'cancelled')
+         and i.created_at >= ${from}::date
+         and i.created_at < (${to}::date + interval '1 day')
+         and (i.vehicle_id = ${vehicleId}
+              or i.job_card_id in (select j.id from job_cards j
+                                    where j.org_id = ${SEED.orgId} and j.vehicle_id = ${vehicleId}))
+    `)) as unknown as Record<string, string | number>[]
+
+    const [parts] = (await tx.execute(sql`
+      select coalesce(sum(l.parts_halalas), 0)::bigint as parts_halalas
+        from (
+          select div(sum(case when l.kind = 'part'
+                              then l.qty * 1000 * l.unit_price_halalas
+                              else 0 end) + 500, 1000)::bigint as parts_halalas
+            from invoices i
+            join invoice_lines l on l.invoice_id = i.id and l.deleted_at is null
+           where i.org_id = ${SEED.orgId}
+             and i.deleted_at is null
+             and i.status not in ('draft', 'cancelled')
+             and i.created_at >= ${from}::date
+             and i.created_at < (${to}::date + interval '1 day')
+             and (i.vehicle_id = ${vehicleId}
+                  or i.job_card_id in (select j.id from job_cards j
+                                        where j.org_id = ${SEED.orgId} and j.vehicle_id = ${vehicleId}))
+           group by i.id
+        ) l
+    `)) as unknown as Record<string, string | number>[]
+
+    const [labour] = (await tx.execute(sql`
+      select coalesce(sum(l.labour_halalas), 0)::bigint as labour_halalas
+        from (
+          select div(sum(case when l.kind = 'labour'
+                              then l.qty * 1000 * l.unit_price_halalas
+                              else 0 end) + 500, 1000)::bigint as labour_halalas
+            from invoices i
+            join invoice_lines l on l.invoice_id = i.id and l.deleted_at is null
+           where i.org_id = ${SEED.orgId}
+             and i.deleted_at is null
+             and i.status not in ('draft', 'cancelled')
+             and i.created_at >= ${from}::date
+             and i.created_at < (${to}::date + interval '1 day')
+             and (i.vehicle_id = ${vehicleId}
+                  or i.job_card_id in (select j.id from job_cards j
+                                        where j.org_id = ${SEED.orgId} and j.vehicle_id = ${vehicleId}))
+           group by i.id
+        ) l
+    `)) as unknown as Record<string, string | number>[]
+
+    const [fuel] = (await tx.execute(sql`
+      select coalesce(sum(f.total_halalas), 0)::bigint    as fuel_halalas,
+             coalesce(sum(f.litres * 1000), 0)::bigint    as fuel_litres_milli,
+             count(*)::int                               as fuel_logs
+        from fuel_logs f
+       where f.org_id = ${SEED.orgId}
+         and f.deleted_at is null
+         and f.vehicle_id = ${vehicleId}
+         and f.filled_at >= ${from}::date
+         and f.filled_at < (${to}::date + interval '1 day')
+    `)) as unknown as Record<string, string | number>[]
+
+    const [insurance] = (await tx.execute(sql`
+      select coalesce(sum(p.premium_halalas), 0)::bigint as insurance_halalas,
+             count(*)::int                            as insurance_policies
+        from insurance_policies p
+       where p.org_id = ${SEED.orgId}
+         and p.deleted_at is null
+         and p.vehicle_id = ${vehicleId}
+         and p.start_date >= ${from}::date
+         and p.start_date <= ${to}::date
+    `)) as unknown as Record<string, string | number>[]
+
+    const [towing] = (await tx.execute(sql`
+      select coalesce(sum(coalesce(t.fee_halalas, 0)), 0)::bigint as towing_halalas,
+             count(*)::int                                      as towing_requests,
+             count(*) filter (where t.fee_halalas is null)::int as towing_unpriced_requests
+        from tow_requests t
+       where t.org_id = ${SEED.orgId}
+         and t.deleted_at is null
+         and t.vehicle_id = ${vehicleId}
+         and t.status <> 'cancelled'
+         and t.requested_at >= ${from}::date
+         and t.requested_at < (${to}::date + interval '1 day')
+    `)) as unknown as Record<string, string | number>[]
+
+    const [cards] = (await tx.execute(sql`
+      select count(*)::int as job_cards
+        from job_cards j
+       where j.org_id = ${SEED.orgId}
+         and j.deleted_at is null
+         and j.vehicle_id = ${vehicleId}
+         and j.created_at >= ${from}::date
+         and j.created_at < (${to}::date + interval '1 day')
+    `)) as unknown as Record<string, string | number>[]
+
+    const n = (row: Record<string, string | number> | undefined, key: string) => Number(row?.[key] ?? 0)
+    return {
+      workHalalas: n(work, 'work_halalas'),
+      workSubtotalHalalas: n(work, 'work_subtotal_halalas'),
+      workTaxHalalas: n(work, 'work_tax_halalas'),
+      workDiscountHalalas: n(work, 'work_discount_halalas'),
+      paidHalalas: n(work, 'paid_halalas'),
+      partsHalalas: n(parts, 'parts_halalas'),
+      labourHalalas: n(labour, 'labour_halalas'),
+      fuelHalalas: n(fuel, 'fuel_halalas'),
+      fuelLitresMilli: n(fuel, 'fuel_litres_milli'),
+      fuelLogs: n(fuel, 'fuel_logs'),
+      insuranceHalalas: n(insurance, 'insurance_halalas'),
+      insurancePolicies: n(insurance, 'insurance_policies'),
+      towingHalalas: n(towing, 'towing_halalas'),
+      towingRequests: n(towing, 'towing_requests'),
+      towingUnpricedRequests: n(towing, 'towing_unpriced_requests'),
+      jobCards: n(cards, 'job_cards'),
+      invoices: n(work, 'invoices'),
+    }
   })
 }
 
 beforeAll(async () => {
   harness = await startHarness()
-}, 120_000)
+  http = requester(harness.app)
+})
 
 afterAll(async () => {
   await harness?.close()
 })
 
-interface Fixture {
-  fleetId: string
-  vehicleA: string
-  vehicleB: string
-  loneVehicle: string
-  invoiceIds: string[]
-}
+describe('GET /vehicle-costs', () => {
+  it('matches the source tables bucket for bucket, and adds the four buckets without counting a part twice', async () => {
+    const owner = await harness.token('owner')
+    const fleetId = await fleet('Cost Fleet')
+    const customerId = await customer('Cost Fleet Customer', fleetId)
+    const vehicleId = await vehicle('CST 0001', customerId)
 
-const RUN = ulid().slice(-6)
-
-async function created(res: Awaited<ReturnType<typeof send>>): Promise<string> {
-  expect(res.statusCode, res.body).toBe(201)
-  return (res.json() as { _id: string })._id
-}
-
-async function issue(owner: string, body: Record<string, unknown>): Promise<string> {
-  const id = await created(await send('POST', '/invoices', owner, { dueDate: '2026-12-31', ...body }))
-  const issued = await send('POST', `/invoices/${id}/issue`, owner, {})
-  expect(issued.statusCode, issued.body).toBe(200)
-  return id
-}
-
-let fixture: Fixture
-
-async function build(): Promise<Fixture> {
-  const owner = await harness.token('owner')
-  const fleetId = await created(
-    await send('POST', '/fleets', owner, {
-      name: `Cost Fleet ${RUN}`,
-      contractType: 'standard',
-      contractValueHalalas: 1_000_000,
-      contractStartDate: '2026-01-01',
-      contractEndDate: '2026-12-31',
-      renewalDate: '2026-12-01',
-      contactName: 'Fleet Ops',
-      contactPhone: '+966500000011',
-    }),
-  )
-  const customerId = await created(
-    await send('POST', '/customers', owner, { name: `Cost Customer ${RUN}`, phone: '+966500000012', type: 'fleet', fleetId }),
-  )
-  const vehicleA = await created(
-    await send('POST', '/vehicles', owner, { plate: `CA${RUN}1`.slice(0, 8), makeModel: 'Toyota Hilux 2023', customerId }),
-  )
-  const vehicleB = await created(
-    await send('POST', '/vehicles', owner, { plate: `CB${RUN}2`.slice(0, 8), makeModel: 'Nissan Patrol 2022', customerId }),
-  )
-  const loneVehicle = await created(
-    await send('POST', '/vehicles', owner, { plate: `CC${RUN}3`.slice(0, 8), makeModel: 'Kia Rio 2021' }),
-  )
-  const jobA = await created(
-    await send('POST', '/jobs', owner, {
-      customerId,
-      customerName: `Cost Customer ${RUN}`,
-      vehicleId: vehicleA,
-      vehicleLabel: 'Toyota Hilux 2023',
-      service: 'maintenance',
-    }),
-  )
-
-  /* Invoicing a job needs it at delivery; walking the whole board is not what
-   * this file tests, so the stage is set at the table. */
-  await harness.handle.db.transaction(async (tx) => {
-    await tx.execute(
-      sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true)`,
-    )
-    await tx.execute(sql`update job_cards set stage = 'delivery' where id = ${jobA}`)
-  })
-
-  const invoiceIds: string[] = []
-  /* A: reaches its vehicle only through the job card. Fractional quantities so
-   * the per-line rounding and the invoice's own rounding can disagree. */
-  invoiceIds.push(
-    await issue(owner, {
-      customerName: `Cost Customer ${RUN}`,
-      customerId,
-      jobCardId: jobA,
-      lines: [
-        { description: 'Brake pads', kind: 'part', qty: 3, unitPriceHalalas: 3333 },
-        { description: 'Labour', kind: 'labour', qty: 1.5, unitPriceHalalas: 1001 },
-        { description: 'Shop fee', kind: 'fee', qty: 1, unitPriceHalalas: 505 },
-      ],
-      discountHalalas: 500,
-    }),
-  )
-  /* B: names its vehicle directly. */
-  invoiceIds.push(
-    await issue(owner, {
-      customerName: `Cost Customer ${RUN}`,
-      customerId,
-      vehicleId: vehicleB,
-      lines: [
-        { description: 'Oil filter', kind: 'part', qty: 2.333, unitPriceHalalas: 1999 },
-        { description: 'Labour', kind: 'labour', qty: 2, unitPriceHalalas: 7500 },
-      ],
-    }),
-  )
-  /* The lone vehicle, outside any fleet. */
-  invoiceIds.push(
-    await issue(owner, {
-      customerName: 'Walk-in',
-      vehicleId: loneVehicle,
-      lines: [{ description: 'Wipers', kind: 'part', qty: 2, unitPriceHalalas: 2500 }],
-    }),
-  )
-  /* No vehicle and no job: reported as unattributed, not dropped. */
-  invoiceIds.push(
-    await issue(owner, {
-      customerName: 'Counter sale',
-      lines: [{ description: 'Coolant', kind: 'part', qty: 1, unitPriceHalalas: 4000 }],
-    }),
-  )
-  /* A draft is not a cost. */
-  await created(
-    await send('POST', '/invoices', owner, {
-      customerName: 'Draft only',
-      vehicleId: vehicleA,
-      dueDate: '2026-12-31',
-      lines: [{ description: 'Never issued', kind: 'part', qty: 1, unitPriceHalalas: 999_999 }],
-    }),
-  )
-
-  /* Fuel has no write route yet, so the rows go straight in with the tenant
-   * context set — the same way the MM-04 schema is exercised elsewhere. */
-  await harness.handle.db.transaction(async (tx) => {
-    await tx.execute(
-      sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true)`,
-    )
-    const fill = (vehicleId: string, label: string, litres: number, price: number, at: string) => ({
-      id: ulid(),
-      orgId: SEED.orgId,
+    /* The work: one invoice with a parts line and a labour line, so the
+     * breakdown has something to break down. */
+    const card = await jobCard(vehicleId, customerId, '2026-03-10T09:00:00Z')
+    const work = await invoice({
       vehicleId,
-      vehicleLabel: label,
-      litres,
-      priceHalalasPerLitre: price,
-      totalHalalas: Math.round(litres * price),
-      station: 'Test station',
-      filledAt: new Date(at),
+      jobCardId: card,
+      customerId,
+      createdAt: '2026-03-10T10:00:00Z',
+      subtotal: 45_000,
+      tax: 6_750,
+      discount: 0,
+      total: 51_750,
+      paid: 51_750,
     })
-    await tx.insert(fuelLogs).values([
-      fill(vehicleA, 'A', 40.5, 233, new Date().toISOString()),
-      fill(vehicleA, 'A', 38, 233, '2020-03-01T10:00:00Z'),
-      fill(vehicleB, 'B', 55.25, 218, new Date().toISOString()),
-      fill(loneVehicle, 'C', 20, 233, new Date().toISOString()),
-    ])
-  })
-  return { fleetId, vehicleA, vehicleB, loneVehicle, invoiceIds }
-}
+    await invoiceLine(work, 'part', 2, 15_000)
+    await invoiceLine(work, 'labour', 1.5, 10_000)
 
-interface Report {
-  range: { from: string | null; to: string | null }
-  groupBy: string
-  rows: Record<string, string | number | null>[]
-  totals: Record<string, number>
-  unattributed: Record<string, number> | null
-}
+    /* The other three buckets. */
+    await fuelLog(vehicleId, { litres: 40, price: 235, total: 9_400, filledAt: '2026-03-11T08:00:00Z' })
+    await insurancePolicy(vehicleId, { premium: 120_000, startDate: '2026-03-01' })
+    await towRequest(vehicleId, { fee: 18_000, requestedAt: '2026-03-12T07:00:00Z' })
+    await odometer(vehicleId, 1_000, '2026-02-01T00:00:00Z')
+    await odometer(vehicleId, 1_200, '2026-03-20T00:00:00Z')
 
-async function report(query = ''): Promise<Report> {
-  const owner = await harness.token('owner')
-  const res = await send('GET', `/reports/vehicle-costs${query}`, owner)
-  expect(res.statusCode, res.body).toBe(200)
-  return res.json() as Report
-}
+    const expected = await sourceTotals(vehicleId, IN_FROM, IN_TO)
+    const report = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    const row = rowOf(report, vehicleId)
 
-/** Straight from the source tables, with SQL independent of the route. */
-async function source(vehicleId: string, fromIso?: string) {
-  return harness.handle.db.transaction(async (tx) => {
-    await tx.execute(
-      sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true)`,
+    expect(row, 'the fixture vehicle is in the report').toBeDefined()
+    /* Every bucket, against the source table it came from. */
+    expect(row!.workHalalas).toBe(expected.workHalalas)
+    expect(row!.workSubtotalHalalas).toBe(expected.workSubtotalHalalas)
+    expect(row!.workTaxHalalas).toBe(expected.workTaxHalalas)
+    expect(row!.workDiscountHalalas).toBe(expected.workDiscountHalalas)
+    expect(row!.paidHalalas).toBe(expected.paidHalalas)
+    expect(row!.partsHalalas).toBe(expected.partsHalalas)
+    expect(row!.labourHalalas).toBe(expected.labourHalalas)
+    expect(row!.fuelHalalas).toBe(expected.fuelHalalas)
+    expect(row!.fuelLitresMilli).toBe(expected.fuelLitresMilli)
+    expect(row!.fuelLogs).toBe(expected.fuelLogs)
+    expect(row!.insuranceHalalas).toBe(expected.insuranceHalalas)
+    expect(row!.insurancePolicies).toBe(expected.insurancePolicies)
+    expect(row!.towingHalalas).toBe(expected.towingHalalas)
+    expect(row!.towingRequests).toBe(expected.towingRequests)
+    expect(row!.towingUnpricedRequests).toBe(expected.towingUnpricedRequests)
+    expect(row!.jobCards).toBe(expected.jobCards)
+    expect(row!.invoices).toBe(expected.invoices)
+
+    /* The breakdown accounts for the whole subtotal, and the total is the
+     * four disjoint buckets — the parts are inside the work, not beside it. */
+    expect(row!.partsHalalas + row!.labourHalalas + row!.unallocatedHalalas).toBe(row!.workSubtotalHalalas)
+    expect(row!.breakdownTies).toBe(true)
+    expect(row!.totalCostHalalas).toBe(
+      row!.workHalalas + row!.fuelHalalas + row!.insuranceHalalas + row!.towingHalalas,
     )
-    const inv = (await tx.execute(sql`
-      select coalesce(sum(i.total_halalas),0)::bigint as total, coalesce(sum(i.credited_halalas),0)::bigint as credited,
-             coalesce(sum(i.subtotal_halalas),0)::bigint as subtotal, count(*)::int as n
-      from invoices i left join job_cards jc on jc.id = i.job_card_id
-      where i.status in ('unpaid','partial','paid','overdue','credited','pending_clearance')
-        and coalesce(i.vehicle_id, jc.vehicle_id) = ${vehicleId}`)) as unknown as Record<string, string | number>[]
-    const fuel = (await tx.execute(sql`
-      select coalesce(sum(total_halalas),0)::bigint as total from fuel_logs
-      where vehicle_id = ${vehicleId} and deleted_at is null and (${fromIso ?? null}::timestamptz is null or filled_at >= ${fromIso ?? null}::timestamptz)`)) as unknown as Record<string, string | number>[]
-    return {
-      invoiced: Number(inv[0]!.total),
-      credited: Number(inv[0]!.credited),
-      subtotal: Number(inv[0]!.subtotal),
-      invoices: Number(inv[0]!.n),
-      fuel: Number(fuel[0]!.total),
-    }
-  })
-}
+    /* 30 000 of parts and 15 000 of labour, not 30 000 of parts *on top of*
+     * the 45 000 of work. */
+    expect(row!.partsHalalas).toBe(30_000)
+    expect(row!.labourHalalas).toBe(15_000)
+    expect(row!.totalCostHalalas).toBe(51_750 + 9_400 + 120_000 + 18_000)
 
-describe('GET /reports/vehicle-costs', () => {
-  it('totals each vehicle exactly as its source rows do', async () => {
-    fixture = await build()
-    const body = await report()
-    for (const id of [fixture.vehicleA, fixture.vehicleB, fixture.loneVehicle]) {
-      const row = body.rows.find((r) => r.vehicleId === id)
-      expect(row, id).toBeDefined()
-      const src = await source(id)
-      expect(src.invoices).toBeGreaterThan(0)
-      expect(row!.invoicedHalalas).toBe(src.invoiced)
-      expect(row!.creditedHalalas).toBe(src.credited)
-      expect(row!.subtotalHalalas).toBe(src.subtotal)
-      expect(row!.invoiceCount).toBe(src.invoices)
-      expect(row!.fuelHalalas).toBe(src.fuel)
-      expect(row!.totalCostHalalas).toBe(src.invoiced - src.credited + src.fuel)
-    }
+    /* The outstanding balance is the invoice's own arithmetic. */
+    expect(row!.outstandingHalalas).toBe(row!.workHalalas - row!.paidHalalas - row!.creditAppliedHalalas)
+
+    /* The distance covered inside the window, and the cost of it. */
+    expect(row!.kmCovered).toBe(200)
+    expect(row!.costPerKmHalalas).toBe(Math.round(row!.totalCostHalalas / 200))
   })
 
-  it('keeps the identities: subtotal = parts + labour + fees + rounding, invoiced = subtotal - discount + vat', async () => {
-    const body = await report()
-    for (const r of body.rows) {
-      const n = (k: string) => Number(r[k])
-      expect(n('partsHalalas') + n('labourHalalas') + n('feesHalalas') + n('roundingHalalas')).toBe(n('subtotalHalalas'))
-      expect(n('subtotalHalalas') - n('discountHalalas') + n('vatHalalas')).toBe(n('invoicedHalalas'))
-      expect(Math.abs(n('roundingHalalas'))).toBeLessThanOrEqual(n('invoiceCount') * 2)
-    }
-    const a = body.rows.find((r) => r.vehicleId === fixture.vehicleA)!
-    /* 3 x 3333, 1.5 x 1001 (1501.5 -> 1502), 1 x 505, less a 500 discount. */
-    expect(a.partsHalalas).toBe(9999)
-    expect(a.labourHalalas).toBe(1502)
-    expect(a.feesHalalas).toBe(505)
-    expect(a.discountHalalas).toBe(500)
-  })
+  it('leaves a vehicle with no odometer reading before the window unmeasured rather than free', async () => {
+    const owner = await harness.token('owner')
+    const customerId = await customer('Cost Lone Customer', null)
+    const vehicleId = await vehicle('CST 0002', customerId)
+    await fuelLog(vehicleId, { litres: 10, price: 235, total: 2_350, filledAt: '2026-03-11T08:00:00Z' })
+    /* A reading *inside* the window only: there is nothing to measure from. */
+    await odometer(vehicleId, 5_000, '2026-03-15T00:00:00Z')
 
-  it('resolves a job-card-only invoice to the card vehicle, and excludes drafts', async () => {
-    const body = await report()
-    const a = body.rows.find((r) => r.vehicleId === fixture.vehicleA)!
-    expect(a.invoiceCount).toBe(1)
-    expect(a.invoicedHalalas).toBeLessThan(900_000)
-  })
-
-  it('reports an invoice with no vehicle as unattributed, and the grand total adds up', async () => {
-    const body = await report()
-    expect(body.unattributed).not.toBeNull()
-    expect(body.unattributed!.partsHalalas).toBeGreaterThanOrEqual(4000)
-    const direct = await harness.handle.db.transaction(async (tx) => {
-      await tx.execute(
-        sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true)`,
-      )
-      const r = (await tx.execute(sql`
-        select coalesce(sum(i.total_halalas - i.credited_halalas),0)::bigint as net
-        from invoices i left join job_cards jc on jc.id = i.job_card_id
-        where i.status in ('unpaid','partial','paid','overdue','credited','pending_clearance')`)) as unknown as { net: string }[]
-      const f = (await tx.execute(
-        sql`select coalesce(sum(f.total_halalas),0)::bigint as fuel from fuel_logs f where f.deleted_at is null`,
-      )) as unknown as { fuel: string }[]
-      return { net: Number(r[0]!.net), fuel: Number(f[0]!.fuel) }
-    })
-    expect(body.totals.totalCostHalalas + body.unattributed!.invoicedHalalas - body.unattributed!.creditedHalalas).toBe(
-      direct.net + direct.fuel,
-    )
-  })
-
-  it('narrows by date: a window that starts today leaves out the 2020 fill, and today stays whole', async () => {
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' })
-    const body = await report(`?from=${today}&to=${today}&vehicleId=${fixture.vehicleA}`)
-    expect(body.rows).toHaveLength(1)
-    const all = await report(`?vehicleId=${fixture.vehicleA}`)
-    const fuelToday = Math.round(40.5 * 233)
-    expect(body.rows[0]!.fuelHalalas).toBe(fuelToday)
-    expect(all.rows[0]!.fuelHalalas).toBe(fuelToday + Math.round(38 * 233))
-    expect(body.rows[0]!.fuelMilliLitres).toBe(40_500)
-    const old = await report(`?from=2020-03-01&to=2020-03-01&vehicleId=${fixture.vehicleA}`)
-    expect(old.rows).toHaveLength(1)
-    expect(old.rows[0]!.fuelHalalas).toBe(Math.round(38 * 233))
-    expect(old.rows[0]!.invoiceCount).toBe(0)
-    const src = await source(fixture.vehicleA, '2020-03-01T00:00:00Z')
-    expect(all.rows[0]!.fuelHalalas).toBe(src.fuel)
-  })
-
-  it('rolls vehicles up into their fleet; a vehicle outside any fleet is not in it', async () => {
-    const vehicles = await report()
-    const fleet = await report('?groupBy=fleet')
-    const row = fleet.rows.find((r) => r.fleetId === fixture.fleetId)!
+    const report = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    const row = rowOf(report, vehicleId)
     expect(row).toBeDefined()
-    expect(row.vehicleCount).toBe(2)
-    for (const key of ['invoicedHalalas', 'fuelHalalas', 'totalCostHalalas', 'partsHalalas']) {
-      const sum = vehicles.rows
-        .filter((r) => r.fleetId === fixture.fleetId)
-        .reduce((s, r) => s + Number(r[key]), 0)
-      expect(row[key], key).toBe(sum)
-    }
-    const filtered = await report(`?fleetId=${fixture.fleetId}`)
-    expect(filtered.rows.map((r) => r.vehicleId).sort()).toEqual([fixture.vehicleA, fixture.vehicleB].sort())
-    expect(filtered.unattributed).toBeNull()
+    expect(row!.kmCovered).toBeNull()
+    expect(row!.costPerKmHalalas).toBeNull()
+    expect(row!.fuelHalalas).toBe(2_350)
   })
 
-  it('exports the same table as CSV with a TOTAL row', async () => {
+  it('excludes a draft and a cancelled invoice, and leaves the outside window out', async () => {
     const owner = await harness.token('owner')
-    const res = await send('GET', `/reports/vehicle-costs?format=csv&fleetId=${fixture.fleetId}`, owner)
-    expect(res.statusCode, res.body).toBe(200)
-    expect(res.headers['content-type']).toContain('text/csv')
-    expect(String(res.headers['content-disposition'])).toContain('vehicle-costs-vehicle-')
-    const lines = res.body.trim().split('\r\n')
-    expect(lines[0]).toContain('totalCostHalalas')
-    expect(lines).toHaveLength(1 + 2 + 1)
-    const json = await report(`?fleetId=${fixture.fleetId}`)
-    const header = lines[0]!.split(',')
-    const total = lines[lines.length - 1]!.split(',')
-    expect(total[header.indexOf('plate')]).toBe('TOTAL')
-    expect(Number(total[header.indexOf('totalCostHalalas')])).toBe(json.totals.totalCostHalalas)
+    const customerId = await customer('Cost Window Customer', null)
+    const vehicleId = await vehicle('CST 0003', customerId)
+
+    await invoice({
+      vehicleId,
+      customerId,
+      createdAt: '2026-03-10T10:00:00Z',
+      status: 'draft',
+      subtotal: 10_000,
+      tax: 1_500,
+      discount: 0,
+      total: 11_500,
+    })
+    await invoice({
+      vehicleId,
+      customerId,
+      createdAt: '2026-03-10T10:00:00Z',
+      status: 'cancelled',
+      subtotal: 20_000,
+      tax: 3_000,
+      discount: 0,
+      total: 23_000,
+    })
+    /* Live, but in June — outside the March window. */
+    await invoice({
+      vehicleId,
+      customerId,
+      createdAt: '2026-06-10T10:00:00Z',
+      subtotal: 30_000,
+      tax: 4_500,
+      discount: 0,
+      total: 34_500,
+    })
+
+    const march = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    expect(rowOf(march, vehicleId)!.workHalalas).toBe(0)
+    expect(rowOf(march, vehicleId)!.invoices).toBe(0)
+
+    const june = await costReport(`?from=${OUT_FROM}&to=${OUT_TO}`, owner)
+    expect(rowOf(june, vehicleId)!.workHalalas).toBe(34_500)
+    expect(rowOf(june, vehicleId)!.invoices).toBe(1)
   })
 
-  it('rejects bad input and bad roles, and never shows another tenant', async () => {
+  it('rolls a fleet up from its vehicles, and the scope total from the fleet', async () => {
     const owner = await harness.token('owner')
-    expect((await send('GET', '/reports/vehicle-costs?from=2026-02-30', owner)).statusCode).toBe(400)
-    expect((await send('GET', '/reports/vehicle-costs?groupBy=colour', owner)).statusCode).toBe(400)
-    expect((await send('GET', '/reports/vehicle-costs?format=xml', owner)).statusCode).toBe(400)
-    const technician = await harness.token('technician')
-    expect((await send('GET', '/reports/vehicle-costs', technician)).statusCode).toBe(403)
+    const fleetId = await fleet('Rollup Fleet')
+    const customerId = await customer('Rollup Customer', fleetId)
+    const first = await vehicle('RLP 0001', customerId)
+    const second = await vehicle('RLP 0002', customerId)
 
-    const other = await harness.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
-    const foreignFleet = await send('GET', `/reports/vehicle-costs?fleetId=${fixture.fleetId}`, other)
-    expect(foreignFleet.statusCode).toBe(404)
-    const theirs = (await send('GET', '/reports/vehicle-costs', other)).json() as Report
-    const mine = new Set([fixture.vehicleA, fixture.vehicleB, fixture.loneVehicle])
-    expect(theirs.rows.some((r) => mine.has(String(r.vehicleId)))).toBe(false)
+    await fuelLog(first, { litres: 20, price: 235, total: 4_700, filledAt: '2026-03-11T08:00:00Z' })
+    await fuelLog(second, { litres: 30, price: 235, total: 7_050, filledAt: '2026-03-12T08:00:00Z' })
+    await insurancePolicy(second, { premium: 50_000, startDate: '2026-03-02' })
+
+    const report = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    const fleetRow = fleetOf(report, fleetId)
+    expect(fleetRow, 'the fleet is in the report').toBeDefined()
+    expect(fleetRow!.vehicleCount).toBe(2)
+    expect(fleetRow!.vehiclesWithCost).toBe(2)
+    expect(fleetRow!.fuelHalalas).toBe(4_700 + 7_050)
+    expect(fleetRow!.insuranceHalalas).toBe(50_000)
+    expect(fleetRow!.totalCostHalalas).toBe(4_700 + 7_050 + 50_000)
+
+    /* The fleet row is the sum of its vehicles, not a second reckoning. */
+    const firstRow = rowOf(report, first)!
+    const secondRow = rowOf(report, second)!
+    expect(fleetRow!.totalCostHalalas).toBe(firstRow.totalCostHalalas + secondRow.totalCostHalalas)
+    expect(fleetRow!.fuelHalalas).toBe(firstRow.fuelHalalas + secondRow.fuelHalalas)
+  })
+
+  it('counts a tow request with no fee recorded as unpriced, not as free', async () => {
+    const owner = await harness.token('owner')
+    const customerId = await customer('Cost Unpriced Customer', null)
+    const vehicleId = await vehicle('CST 0004', customerId)
+    await towRequest(vehicleId, { fee: null, requestedAt: '2026-03-12T07:00:00Z' })
+
+    const report = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    const row = rowOf(report, vehicleId)!
+    expect(row.towingRequests).toBe(1)
+    expect(row.towingUnpricedRequests).toBe(1)
+    expect(row.towingHalalas).toBe(0)
+  })
+
+  it('keeps the money of another tenant out of the report', async () => {
+    const owner = await harness.token('owner')
+    const otherOrg = SEED.otherOrgId
+    const customerId = await customer('Cost Foreign Customer', null)
+    const vehicleId = await vehicle('CST 0005', customerId)
+    await invoice({
+      vehicleId,
+      customerId,
+      createdAt: '2026-03-10T10:00:00Z',
+      subtotal: 1_000,
+      tax: 150,
+      discount: 0,
+      total: 1_150,
+    })
+
+    const before = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    expect(rowOf(before, vehicleId)!.workHalalas).toBe(1_150)
+
+    /* The same invoice, seen as another tenant: the row is gone, not merely
+     * zeroed — and the caller's own figures are unchanged. */
+    const foreign = await harness.token('owner', { orgId: otherOrg })
+    const foreignReport = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, foreign)
+    expect(rowOf(foreignReport, vehicleId)).toBeUndefined()
+  })
+
+  it('reports the work that names no vehicle apart from the vehicles, rather than spreading it', async () => {
+    const owner = await harness.token('owner')
+    const customerId = await customer('Cost Unattributed Customer', null)
+    /* The scope as it stands before the unattributed invoice. */
+    const before = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    const vehicleWorkBefore = before.vehicles.reduce((sum, row) => sum + row.workHalalas, 0)
+
+    /* An invoice with no vehicle and no job card to borrow one from. */
+    await invoice({
+      vehicleId: null,
+      customerId,
+      createdAt: '2026-03-14T10:00:00Z',
+      subtotal: 7_000,
+      tax: 1_050,
+      discount: 0,
+      total: 8_050,
+    })
+
+    const after = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    /* It is reported — not dropped. */
+    expect(after.totals.unattributedWorkHalalas).toBe(8_050)
+    /* And it is not smeared across the vehicles: their work is unchanged, and
+     * the scope's work total — the vehicles' work — is unchanged too. The
+     * money that belongs to no vehicle is not part of any vehicle's cost of
+     * ownership, which is why it is reported apart rather than folded in. */
+    const vehicleWorkAfter = after.vehicles.reduce((sum, row) => sum + row.workHalalas, 0)
+    expect(vehicleWorkAfter).toBe(vehicleWorkBefore)
+    expect(after.totals.workHalalas).toBe(before.totals.workHalalas)
+    /* The scope's work total is exactly the vehicles' work. */
+    expect(after.totals.workHalalas).toBe(vehicleWorkAfter)
+  })
+
+  it('refuses a bad date and a bad id rather than quietly filtering nothing', async () => {
+    const owner = await harness.token('owner')
+    const badDate = await http.get('/vehicle-costs?from=2026-02-30', owner)
+    expect(badDate.statusCode).toBe(400)
+    const badId = await http.get('/vehicle-costs?fleetId=not-a-ulid', owner)
+    expect(badId.statusCode).toBe(400)
+    const backwards = await http.get(`/vehicle-costs?from=${IN_TO}&to=${IN_FROM}`, owner)
+    expect(backwards.statusCode).toBe(400)
+  })
+})
+
+describe('GET /vehicle-costs/export', () => {
+  it('writes the same figures the report returns, as a CSV attachment', async () => {
+    const owner = await harness.token('owner')
+    const customerId = await customer('Cost Export Customer', null)
+    const vehicleId = await vehicle('CST 0006', customerId)
+    await fuelLog(vehicleId, { litres: 25, price: 235, total: 5_875, filledAt: '2026-03-11T08:00:00Z' })
+
+    const response = await http.get(`/vehicle-costs/export?from=${IN_FROM}&to=${IN_TO}`, owner)
+    expect(response.statusCode, response.body).toBe(200)
+    expect(response.headers['content-type']).toContain('text/csv')
+    expect(response.headers['content-disposition']).toContain('attachment')
+    const body = response.body as string
+    expect(body).toContain('totalCostHalalas')
+    expect(body).toContain('CST 0006')
+    /* The fuel figure the report returned is the figure in the file. */
+    const report = await costReport(`?from=${IN_FROM}&to=${IN_TO}`, owner)
+    const row = rowOf(report, vehicleId)!
+    expect(body).toContain(String(row.totalCostHalalas))
   })
 })

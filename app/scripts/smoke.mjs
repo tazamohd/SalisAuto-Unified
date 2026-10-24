@@ -128,6 +128,7 @@ const EXPECTED_TEXT = {
   '/customer-app/profile': 'Logout',
   '/forgot-password': 'Reset Password',
   '/reset-password': 'Create New Password',
+  '/force-password-change': 'Choose a New Password',
   '/otpverification': 'OTP Verification',
   '/two-factor-verification': 'Two-Factor Verification',
   '/create-pin': 'Create PIN',
@@ -1512,6 +1513,15 @@ const EXPECTED_TEXT = {
   '/find-a-garage': "PublicPortal · FindGarage",
   '/customer-register': "CustomerRegister",
   '/client-portal-notification-preferences': "Client Portal Notification Preferences",
+  '/technician-portal-job-timer': "Technician-Portal-Job-Timer",
+  '/supervisor-job-timer-approvals': "Supervisor-Job-Timer-Approvals",
+  '/gate-pass': "GatePass",
+  '/driver-detail': "DriverDetail",
+  '/fuel-log': "Fuel Log",
+  '/vehicle-cost-report': "Vehicle Cost Report",
+  '/brand-identity': "Brand Identity",
+  '/privacy-requests': "Privacy Requests",
+  '/client-portal-privacy-requests': "Client Portal Privacy Requests",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1519,6 +1529,10 @@ const EXPECTED_TEXT = {
 // registry uses PascalCase component names (e.g., "CustomerDetail") but the
 // actual screens render human-readable headings (e.g., "Customers").
 Object.assign(EXPECTED_TEXT, {
+  // CC-01: both screens render their own heading, so the generated
+  // screen-name assertion above has to be shadowed here like the rest.
+  '/technician-portal-job-timer': 'Job Timer',
+  '/supervisor-job-timer-approvals': 'Pause Approvals',
   '/customer-detail': 'Customers',
   '/error404': '404',
   '/estimate-detail': 'Estimate',

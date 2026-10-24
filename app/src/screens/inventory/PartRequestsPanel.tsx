@@ -19,13 +19,13 @@ import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from '../portals/technician/pa
  *
  *  A technician asks for more parts on a job from their portal. Here:
  *
- *  - a person whose role the organization lists under D-094 approves or
+ *  - a person whose role the organization lists under D-096 approves or
  *    declines a request (a decline needs a note, which the technician reads);
  *    nobody may decide their own request, so those rows offer no decision;
  *  - a storekeeper (`inventory:e`) issues an approved request, which books an
  *    `out` movement in the inventory ledger and reduces on-hand stock.
  *
- *  While D-094 is unset the queue says so and offers no decision, rather than
+ *  While D-096 is unset the queue says so and offers no decision, rather than
  *  assuming who approves. With no live API it says that too — a fixture queue
  *  would be requests nobody raised. */
 type Dialog =

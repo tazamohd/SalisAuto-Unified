@@ -194,7 +194,7 @@ export const mockAudit = `
 /* ---------------------------------------------------------------- security */
 export const mockRoles = `
 <div class="mock" aria-label="Roles and modules, illustrative">
-  <div class="bar"><b>${t('Access by role', 'الوصول بحسب الدور')}</b><span class="mono" dir="ltr">14 ${t('roles', 'دوراً')} · 34 ${t('modules', 'وحدة')}</span></div>
+  <div class="bar"><b>${t('Access by role', 'الوصول بحسب الدور')}</b><span class="mono" dir="ltr">14 ${t('roles', 'دوراً')} · 37 ${t('modules', 'وحدة')}</span></div>
   <div class="row head"><span>${t('Role', 'الدور')}</span><span>${t('Module', 'الوحدة')}</span><span>${t('Actions', 'الإجراءات')}</span></div>
   <div class="row"><span>${t('Owner', 'المالك')}</span><span>${t('Accounting', 'المحاسبة')}</span>${chip('View, edit, post', 'عرض، تعديل، ترحيل')}</div>
   <div class="row"><span>${t('Service advisor', 'مستشار الخدمة')}</span><span>${t('Accounting', 'المحاسبة')}</span>${chip('No access', 'بلا وصول', 'o')}</div>

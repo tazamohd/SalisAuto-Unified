@@ -12,7 +12,6 @@ import type { DamageMarkRow } from '@/data/repository'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { OdometerOverrideField, isOdometerRollback, odometerOverrideOf } from '../workshop/OdometerOverrideField'
 import { AbsentNote, JobSelect, KpiGrid, Labeled, OpsPage, Section, ServerTotalsNote, VehicleSelect, useOpsAction, when } from './OpsKit'
 import { PhotoGrid } from './PhotoGrid'
 import { fuelLabel, liveOnly, opsApi } from './ops-api'
@@ -67,6 +66,10 @@ interface Draft {
   damageKind: string
   note: string
   notes: string
+  /* The reason a supervisor gave for recording a reading below the vehicle's
+   * highest earlier one (CC-04). Empty until someone writes one: the server
+   * refuses the reading without it. */
+  overrideReason: string
 }
 
 const BLANK: Draft = {
@@ -81,6 +84,7 @@ const BLANK: Draft = {
   damageKind: 'scratch',
   note: '',
   notes: '',
+  overrideReason: '',
 }
 
 function WalkaroundDetail({ walkaround, mayRecord }: { walkaround: Walkaround; mayRecord: boolean }) {
@@ -147,9 +151,6 @@ export function DigitalVehicleWalkaround() {
 
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(BLANK)
-  /* Set when the server refused a reading lower than the vehicle's highest. */
-  const [rollbackMessage, setRollbackMessage] = useState<string | null>(null)
-  const [overrideReason, setOverrideReason] = useState('')
   const [viewing, setViewing] = useState<Walkaround | null>(null)
 
   const rows = (walkarounds.data ?? []) as readonly Walkaround[]
@@ -172,29 +173,21 @@ export function DigitalVehicleWalkaround() {
   const record = async () => {
     const odometer = draft.odometer.trim() === '' ? undefined : Number.parseInt(draft.odometer, 10)
     const fuel = draft.fuel === '' ? undefined : Number(draft.fuel)
-    const override = rollbackMessage ? odometerOverrideOf(overrideReason) : undefined
     const created = await action.run(async () => {
       if (!opsApi) throw liveOnly()
-      try {
-        return await opsApi.recordWalkaround({
-          ...(draft.subject === 'vehicle' ? { vehicleId: draft.vehicleId } : { jobCardId: draft.jobCardId }),
-          kind: draft.kind,
-          ...(odometer !== undefined && Number.isFinite(odometer) ? { odometerKm: odometer } : {}),
-          ...(override ? { odometerOverride: override } : {}),
-          ...(fuel !== undefined ? { fuelEighths: fuel } : {}),
-          damage: draft.damage,
-          ...(draft.notes.trim() ? { notes: draft.notes.trim() } : {}),
-        })
-      } catch (cause) {
-        /* The reading is lower than the vehicle's highest: keep the dialog open
-         * and ask for the supervisor's reason. The action still toasts why. */
-        if (isOdometerRollback(cause)) setRollbackMessage(cause.message)
-        throw cause
-      }
+      return opsApi.recordWalkaround({
+        ...(draft.subject === 'vehicle' ? { vehicleId: draft.vehicleId } : { jobCardId: draft.jobCardId }),
+        kind: draft.kind,
+        ...(odometer !== undefined && Number.isFinite(odometer) ? { odometerKm: odometer } : {}),
+        ...(fuel !== undefined ? { fuelEighths: fuel } : {}),
+        damage: draft.damage,
+        ...(draft.notes.trim() ? { notes: draft.notes.trim() } : {}),
+        /* Only sent when a supervisor has written a reason: the server refuses
+         * a reading below the vehicle's highest earlier one without it. */
+        ...(draft.overrideReason.trim() ? { odometerOverride: { reason: draft.overrideReason.trim() } } : {}),
+      })
     }, 'Walkaround recorded')
     if (created) {
-      setRollbackMessage(null)
-      setOverrideReason('')
       setOpen(false)
       setDraft(BLANK)
       setViewing(created)
@@ -315,14 +308,18 @@ export function DigitalVehicleWalkaround() {
               </Select>
             </Labeled>
           </div>
-          {rollbackMessage ? (
-            <OdometerOverrideField
-              id="walkaround-odometer-override"
-              message={rollbackMessage}
-              reason={overrideReason}
-              onReason={setOverrideReason}
+          {/* A reading below the vehicle's highest earlier one is a rollback:
+           * the server refuses it unless a supervisor gives a reason. The
+           * field sits under the reading it explains. */}
+          <Labeled label={t('Supervisor override reason')}>
+            <Input
+              value={draft.overrideReason}
+              onChange={(e) => setDraft({ ...draft, overrideReason: e.target.value })}
+              maxLength={500}
+              placeholder={t('Only if the reading is lower than the vehicle’s last one.')}
+              aria-label={t('Supervisor override reason')}
             />
-          ) : null}
+          </Labeled>
           <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
             <p className="m-0 text-[12.5px] font-semibold text-heading">{t('Damage Marks')}</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

@@ -32,7 +32,7 @@
  *  view checks the *arithmetic*, and neither of them refuses the other's work.
  *
  *  **What is not measured, and is named rather than zeroed.** A vehicle whose
- *  tank size was never recorded (`vehicles.tank_capacity_milli_litres` is null)
+ *  tank size was never recorded (`vehicles.tank_capacity_litres` is null)
  *  cannot be judged on litres at all, so the entry reports `tankSizeRecorded:
  *  false` and the summary counts those vehicles separately. It is not reported
  *  as passing: an unmeasured fill is unmeasured. The same goes for an entry
@@ -166,7 +166,7 @@ export const FUEL_LOG_IMPORT_SPEC: ImportSpec = {
   columns: [
     { name: 'plate', kind: 'text' },
     { name: 'filledAt', kind: 'text' },
-    { name: 'litres', kind: 'text' },
+    { name: 'litres', kind: 'decimal' },
     { name: 'priceHalalasPerLitre', kind: 'int' },
     { name: 'odometerKm', kind: 'int' },
     { name: 'driverName', kind: 'text' },

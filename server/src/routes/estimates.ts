@@ -17,6 +17,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
+import { assertFleetContractUsable } from '../fleet-contract'
 import { assertTransition } from '../writers'
 import {
   requireApproval,
@@ -50,6 +51,11 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     const input = parsed.data
 
     const created = await withTenant(deps.db, principal, async (tx) => {
+      /* SALIS §12 rule 2: an estimate for a fleet customer is a transaction
+       * raised against its service contract, so the contract must be usable
+       * now. A no-op for a walk-in or an individual customer. */
+      await assertFleetContractUsable(tx, input.customerId)
+
       const totals = computeInvoiceTotals(
         input.lines.map((line: (typeof input.lines)[number]) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
       )

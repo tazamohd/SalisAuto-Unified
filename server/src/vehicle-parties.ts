@@ -1,142 +1,92 @@
-/** Vehicle party roles (V5-05): resolving a party, and deciding who pays.
+/** Reading the responsible payer off a vehicle's party roles (V5-05).
  *
- *  Every read here runs inside the caller's transaction, under RLS. A party in
- *  another tenant and a party that does not exist come back the same way —
- *  absent — so the writer's 404 cannot be used to probe for another
- *  organization's customers.
- */
-import { and, asc, eq, isNull, ne } from 'drizzle-orm'
-import {
-  pickResponsiblePayer,
-  vehiclePartyWindowsOverlap,
-  type ResponsiblePayerResponse,
-  type VehiclePartyKind,
-} from '@salis/contract'
-import {
-  customers,
-  drivers,
-  fleets,
-  insuranceProviders,
-  suppliers,
-  vehicleParties,
-  vehicles,
-} from './db/schema'
+ *  A driver is not necessarily the owner and the owner is not necessarily the
+ *  payer, so "who do we bill for this car?" is a question about the party roles
+ *  in `vehicle_parties`, not about `vehicles.customer_id`. The job card and the
+ *  invoice read the answer from here: the live `responsible_payer`, or the
+ *  `legal_owner` when none is set.
+ *
+ *  Every lookup runs on the caller's transaction, so FORCE'd RLS keeps it to
+ *  the caller's own tenant — another organization's parties are invisible, the
+ *  same way they are to every other read on the request path. */
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+import { customers, organizations, vehicleParties } from './db/schema'
 import type { Tx } from './db/tenant'
-import { conflict } from './http/errors'
-import { isoDateOf } from './compliance-derive'
 
-/** The register behind each party kind. All five carry `id`, `name` and
- *  `deletedAt`, which is all a party lookup reads. */
-const PARTY_REGISTERS = {
-  customer: customers,
-  fleet: fleets,
-  insurance_provider: insuranceProviders,
-  supplier: suppliers,
-  driver: drivers,
-} as const satisfies Record<VehiclePartyKind, unknown>
-
-/** The party's name, read from its own row under the caller's RLS context, or
- *  `null` when the caller cannot see a live row with that id. */
-export async function partyNameOf(tx: Tx, kind: VehiclePartyKind, id: string): Promise<string | null> {
-  const table = PARTY_REGISTERS[kind]
-  const [row] = await tx
-    .select({ name: table.name })
-    .from(table)
-    .where(and(eq(table.id, id), isNull(table.deletedAt)))
-    .limit(1)
-  return row ? row.name : null
+/** The party a role resolves to, before it is turned into billing fields. */
+export interface ResolvedParty {
+  role: string
+  partyType: string
+  partyId: string
+  partyName: string | null
 }
 
-/** Refuses a responsible-payer window that shares a day with another active
- *  payer on the same vehicle. One payer per day: an invoice has one buyer, so
- *  two overlapping windows would leave "who pays" with two answers. The caller
- *  holds the vehicle row locked, so two writers cannot both pass this check. */
-export async function assertNoOverlappingPayer(
-  tx: Tx,
-  args: { vehicleId: string; window: { startsOn: string | null; endsOn: string | null }; exceptId: string | null },
-): Promise<void> {
-  const others = await tx
-    .select({ startsOn: vehicleParties.startsOn, endsOn: vehicleParties.endsOn })
+/** Who a job card or invoice for this vehicle should be billed to: the live
+ *  `responsible_payer`, falling back to the `legal_owner`. Several parties may
+ *  be recorded against either role (co-owners, a succession of payers), so a
+ *  single current one is chosen deterministically — the latest by start date,
+ *  then by creation — and the payer always wins over the owner. `null` when the
+ *  vehicle has neither role recorded, which is the signal to leave the caller's
+ *  own customer fields untouched. */
+export async function resolveResponsibleParty(tx: Tx, vehicleId: string): Promise<ResolvedParty | null> {
+  const rows = await tx
+    .select({
+      role: vehicleParties.role,
+      partyType: vehicleParties.partyType,
+      partyId: vehicleParties.partyId,
+      partyName: vehicleParties.partyName,
+    })
     .from(vehicleParties)
     .where(
       and(
-        eq(vehicleParties.vehicleId, args.vehicleId),
-        eq(vehicleParties.role, 'responsible_payer'),
-        eq(vehicleParties.isActive, true),
+        eq(vehicleParties.vehicleId, vehicleId),
+        sql`${vehicleParties.role} in ('responsible_payer','legal_owner')`,
+        eq(vehicleParties.active, true),
         isNull(vehicleParties.deletedAt),
-        args.exceptId ? ne(vehicleParties.id, args.exceptId) : undefined,
       ),
     )
-  const clash = others.some((other) =>
-    vehiclePartyWindowsOverlap(args.window, { startsOn: isoDateOf(other.startsOn), endsOn: isoDateOf(other.endsOn) }),
-  )
-  if (clash) {
-    throw conflict('This vehicle already has a responsible payer for these dates. End or deactivate that role first.')
-  }
-}
-
-/** The live party rows on one vehicle, in a stable order. */
-export async function partiesOfVehicle(tx: Tx, vehicleId: string) {
-  return tx
-    .select()
-    .from(vehicleParties)
-    .where(and(eq(vehicleParties.vehicleId, vehicleId), isNull(vehicleParties.deletedAt)))
-    .orderBy(asc(vehicleParties.createdAt), asc(vehicleParties.id))
-}
-
-/** Who pays for work on `vehicleId` on `onDate`.
- *
- *  `pickResponsiblePayer` decides between the recorded roles (payer, then
- *  legal owner). When the vehicle has neither, the vehicle record's own
- *  `customerId` answers — a vehicle registered after 0107 names its owner
- *  there until somebody records a role, and billing that customer is exactly
- *  what the job card and the invoice did before this table existed. */
-export async function responsiblePayerFor(
-  tx: Tx,
-  vehicleId: string | null,
-  onDate: string,
-): Promise<ResponsiblePayerResponse> {
-  if (!vehicleId) return { vehicleId: null, onDate, payer: null }
-
-  const rows = await partiesOfVehicle(tx, vehicleId)
-  const picked = pickResponsiblePayer(
-    rows.map((row) => ({
-      ...row,
-      startsOn: isoDateOf(row.startsOn),
-      endsOn: isoDateOf(row.endsOn),
-    })),
-    onDate,
-  )
-  if (picked) {
-    return {
-      vehicleId,
-      onDate,
-      payer: {
-        partyKind: picked.party.partyKind as VehiclePartyKind,
-        partyId: picked.party.partyId,
-        partyName: picked.party.partyName,
-        source: picked.source,
-        vehiclePartyId: picked.party.id,
-      },
-    }
-  }
-
-  const [vehicle] = await tx
-    .select({ customerId: vehicles.customerId, ownerName: vehicles.ownerName })
-    .from(vehicles)
-    .where(and(eq(vehicles.id, vehicleId), isNull(vehicles.deletedAt)))
+    /* `responsible_payer` sorts before `legal_owner` alphabetically, so it
+     *  wins the role tie; within a role the most recent row leads. */
+    .orderBy(
+      sql`case ${vehicleParties.role} when 'responsible_payer' then 0 else 1 end`,
+      desc(vehicleParties.startDate),
+      desc(vehicleParties.createdAt),
+    )
     .limit(1)
-  if (!vehicle?.customerId) return { vehicleId, onDate, payer: null }
-  const name = (await partyNameOf(tx, 'customer', vehicle.customerId)) ?? vehicle.ownerName ?? ''
-  return {
-    vehicleId,
-    onDate,
-    payer: {
-      partyKind: 'customer',
-      partyId: vehicle.customerId,
-      partyName: name,
-      source: 'vehicle_customer',
-      vehiclePartyId: null,
-    },
+  return rows[0] ?? null
+}
+
+/** The resolved payer as the `customerId` / `customerName` a job card or invoice
+ *  carries. A `customer` party yields its id and name (the stored label, or the
+ *  customer's current name read under RLS); an `organization` party bills by
+ *  name with no customer id, the way the system already stores an insurer by
+ *  name. `null` when the vehicle names no payer or owner. */
+export async function resolvePayerForBilling(
+  tx: Tx,
+  vehicleId: string,
+): Promise<{ customerId: string | null; customerName: string } | null> {
+  const party = await resolveResponsibleParty(tx, vehicleId)
+  if (!party) return null
+  if (party.partyType === 'customer') {
+    let name = party.partyName ?? ''
+    if (!name) {
+      const [row] = await tx
+        .select({ name: customers.name })
+        .from(customers)
+        .where(and(eq(customers.id, party.partyId), isNull(customers.deletedAt)))
+        .limit(1)
+      name = row?.name ?? ''
+    }
+    return { customerId: party.partyId, customerName: name }
   }
+  let name = party.partyName ?? ''
+  if (!name) {
+    const [row] = await tx
+      .select({ name: organizations.name })
+      .from(organizations)
+      .where(and(eq(organizations.id, party.partyId), isNull(organizations.deletedAt)))
+      .limit(1)
+    name = row?.name ?? ''
+  }
+  return { customerId: null, customerName: name }
 }

@@ -18,6 +18,10 @@ export interface Query {
 export interface PageMeta {
   page: number
   pageSize: number
+  /** The set holds *at least* `total` rows: the server stopped counting at
+   *  its ceiling (DEF-012). Absent on bespoke endpoints and the mock, whose
+   *  totals are exact. Render as "5000+", never as an exact figure. */
+  totalIsLowerBound?: boolean
   total: number
   totalPages: number
 }
@@ -85,11 +89,15 @@ export class RepositoryError extends Error {
   readonly field?: string
   readonly status?: number
   readonly requestId?: string
+  /** The reason in both languages, when the server sent one. Present on the
+   *  refusals that are meant to be read by a person — an integration or a
+   *  government dependency that is not configured — and absent otherwise. */
+  readonly messages?: { en: string; ar: string }
 
   constructor(
     code: RepositoryErrorCode,
     message: string,
-    options: { field?: string; status?: number; requestId?: string } = {},
+    options: { field?: string; status?: number; requestId?: string; messages?: { en: string; ar: string } } = {},
   ) {
     super(message)
     this.name = 'RepositoryError'
@@ -97,6 +105,7 @@ export class RepositoryError extends Error {
     this.field = options.field
     this.status = options.status
     this.requestId = options.requestId
+    this.messages = options.messages
   }
 }
 

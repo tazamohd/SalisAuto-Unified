@@ -1,5 +1,6 @@
 export * from './money'
 export * from './approvals'
+export * from './fleet'
 export * from './inventory'
 export * from './workshop'
 export * from './loans'
@@ -23,3 +24,13 @@ export * from './promotions'
 /* -- CC-08: customer service-move notifications and live ETA -- */
 export * from './service-tracking'
 /* -- end CC-08 -- */
+/* -- GL-10: tool requests, late returns and service intervals -- */
+export * from './tools'
+/* -- end GL-10 -- */
+
+/* ── CC-02: expected duration and technician KPIs ── */
+export * from './technician-kpis'
+/* ── end CC-02 ── */
+/* ── BLK-013 pack W: labour economics (v5.0 WS1) ── */
+export * from './labour'
+/* ── end pack W ── */

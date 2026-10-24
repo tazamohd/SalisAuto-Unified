@@ -96,13 +96,18 @@ async function newWorld(options: {
     await tx.execute(sql`
       insert into customers (id, org_id, branch_id, name, phone)
       values (${customerId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Tracking Customer', ${phone})`)
+    /* 0118 (CC-02) records who set an expected duration, when, and from what
+     * source, and its CHECKs refuse a minute count without the other three. */
+    const expected = options.expectedMinutes ?? null
     await tx.execute(sql`
       insert into job_cards
         (id, org_id, branch_id, code, customer_id, customer_name, vehicle_label, service, status, stage, priority,
-         assigned_tech_id, expected_minutes)
+         assigned_tech_id, expected_minutes, expected_source, expected_set_by, expected_set_at)
       values
         (${jobId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobCode}, ${customerId}, 'Tracking Customer', 'Test Vehicle',
-         'oil_change', 'in_progress', 'repair', 'medium', ${techId}, ${options.expectedMinutes ?? null})`)
+         'oil_change', 'in_progress', 'repair', 'medium', ${techId}, ${expected},
+         ${expected === null ? null : 'manual'}, ${expected === null ? null : techSub},
+         ${expected === null ? null : sql`now()`})`)
     if (options.prefs) {
       const userId = ulid()
       await tx.execute(sql`

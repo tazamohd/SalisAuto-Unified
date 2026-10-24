@@ -18,7 +18,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { RepositoryError, isLive } from '@/data/repository'
 import type { JobRow } from './stages'
-import { isOdometerRollback } from './OdometerOverrideField'
+import { isOdometerRollback } from './odometer-rollback'
 import {
   VehicleFields,
   vehicleFormFields,

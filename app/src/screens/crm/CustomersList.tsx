@@ -36,17 +36,22 @@ export function CustomersList() {
   const { isLoading, isError, error, refetch } = paged
   const filtered = (paged.data?.rows ?? []) as unknown as readonly Record<string, string>[]
   const matched = paged.data?.page.total ?? filtered.length
+  const matchedIsLowerBound = paged.data?.page.totalIsLowerBound ?? false
   const total = everyone.data?.page.total ?? matched
+  /* DEF-012: over the server's count ceiling the registry's size is a lower
+   * bound, and the KPI must say so ("5000+") rather than pass 5000 off as
+   * the count. */
+  const totalIsLowerBound = everyone.data ? everyone.data.page.totalIsLowerBound ?? false : matchedIsLowerBound
 
   if (isLoading) return <Loading label={t('Loading customers...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   const kpis = [
-    { label: t('Total Customers'), value: String(total), icon: 'Users', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Total Customers'), value: `${total}${totalIsLowerBound ? '+' : ''}`, icon: 'Users', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     /* A row with no status counts as active, as before. The API sends no
      * customer status at all, so live this is the total; only a status
      * other than Active on the visible page is taken off it. */
-    { label: t('Active'), value: String(total - filtered.filter((r) => r.status && r.status !== 'Active').length), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Active'), value: `${total - filtered.filter((r) => r.status && r.status !== 'Active').length}${totalIsLowerBound ? '+' : ''}`, icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
 
   const columns: Column<Record<string, string>>[] = [
@@ -82,7 +87,7 @@ export function CustomersList() {
         rowKey={(r, i) => r.name ?? String(i)}
         empty={t('No customers found')}
         pagination={
-          matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, onPageChange: setPage } : undefined
+          matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage } : undefined
         }
         mobileCard={(r) => (
           <>

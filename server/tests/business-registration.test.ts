@@ -1,0 +1,592 @@
+/** V5-01: business registration and the six verification states.
+ *
+ *  What these tests pin down, in one line each:
+ *
+ *  - a registration is submitted once per organization: resubmitting
+ *    **replaces** it, and the superseded row keeps what was checked;
+ *  - the six states start `pending` and **move independently** — verifying the
+ *    tax registration leaves the other five exactly where they were;
+ *  - a **restricted activity is refused** until every state it requires is
+ *    verified, and allowed the moment they are, with the OC-04 flag
+ *    (`tenant_feature_flags`) written by the approval and read by the gate;
+ *  - an **unrestricted** activity is never gated: the workspace works while
+ *    the registration is still being read;
+ *  - a **tenant cannot verify itself** — not through the route (403) and not
+ *    through the database either (0103's trigger, SQLSTATE 42501);
+ *  - verifying `legal_registration` copies the CR number onto the
+ *    organization and verifying `tax` copies the VAT number;
+ *  - the **automatic registry check is refused explicitly**: 503, the
+ *    contract's `external_dependency_unavailable`, a reason in both languages,
+ *    and the registration left exactly as it was;
+ *  - the industry form is **configuration**: it comes from the table, and an
+ *    answer it does not ask for is refused.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { eq, sql } from 'drizzle-orm'
+import { withAuthPlane } from '../src/auth/context'
+import { garageApplications, organizationVerificationStates, organizations } from '../src/db/schema'
+import { applyTenantContext } from '../src/db/tenant'
+import { platformRegistrationRow, registrationRow } from '@salis/contract'
+import {
+  registerCommercialRegistryVerifier,
+  unregisterCommercialRegistryVerifier,
+} from '../src/gov/ports/commercial-registry'
+import { startHarness, SEED, type Harness } from './harness'
+import { requester } from './workshop-ops-b-helpers'
+
+let harness: Harness
+let api: ReturnType<typeof requester>
+let owner: string
+let operator: string
+/** The CR numbers the fake adapter was asked about. */
+const asked: string[] = []
+
+/** A whole valid submission. Each case overrides the part it is about. */
+function submission(overrides: Record<string, unknown> = {}) {
+  return {
+    legalName: 'Al Salis Workshop Establishment',
+    legalNameAr: 'مؤسسة ورشة الساليس',
+    legalEntityType: 'establishment',
+    crNumber: '1010101010',
+    crStanding: 'active',
+    crIssuedOn: '2024-01-01',
+    crExpiresOn: '2027-01-01',
+    vatRequired: true,
+    vatNumber: '300000000000003',
+    nationalAddress: {
+      buildingNumber: '1234',
+      street: 'King Abdullah Road',
+      district: 'Al Olaya',
+      city: 'Riyadh',
+      postalCode: '12211',
+    },
+    activities: ['general_repair', 'periodic_inspection'],
+    licences: [
+      {
+        authority: 'Vehicle inspection authority',
+        licenceType: 'Periodic inspection licence',
+        number: 'PI-55512',
+        issuedOn: '2025-02-01',
+        expiresOn: '2027-02-01',
+        standing: 'active',
+        evidenceRef: 'cabinet 3, file 12',
+        activityCode: 'periodic_inspection',
+      },
+    ],
+    locations: [
+      {
+        branchId: SEED.mainBranchId,
+        address: {
+          buildingNumber: '4321',
+          street: 'Industrial Street',
+          district: 'Al Sulay',
+          city: 'Riyadh',
+          postalCode: '14271',
+          shortAddress: 'RRAB4321',
+        },
+      },
+    ],
+    representative: {
+      name: 'Motaz Al-Harbi',
+      identityType: 'national_id',
+      identityNumber: '1098765432',
+      position: 'General manager',
+      authorization: 'cr_manager',
+      phone: '0551234567',
+      email: 'motaz@example.sa',
+      adminPermissions: ['admin', 'workshop'],
+    },
+    answers: {
+      bay_count: 6,
+      technician_count: 11,
+      civil_defence_certificate: true,
+      municipality_licence_number: 'MUN-7781',
+    },
+    ...overrides,
+  }
+}
+
+/** Submits a registration as the owner and returns its id. */
+async function submit(overrides: Record<string, unknown> = {}): Promise<string> {
+  const response = await api.post('/registration', owner, submission(overrides))
+  expect(response.statusCode, response.body).toBe(201)
+  return response.json().registration.id as string
+}
+
+/** Decides one state as the platform operator. */
+function decide(id: string, state: string, body: Record<string, unknown>) {
+  return api.post(`/platform/registrations/${id}/verification/${state}`, operator, body)
+}
+
+/** The six states of a registration, as `{ state: status }`. */
+async function statuses(id: string): Promise<Record<string, string>> {
+  const response = await api.get(`/platform/registrations/${id}`, operator)
+  expect(response.statusCode, response.body).toBe(200)
+  const rows = response.json().registration.verification as { state: string; status: string }[]
+  return Object.fromEntries(rows.map((row) => [row.state, row.status]))
+}
+
+/** Verifies every state a restricted activity requires. */
+async function approve(id: string, states: string[]): Promise<void> {
+  for (const state of states) {
+    const response = await decide(id, state, { status: 'verified', reason: 'documents seen' })
+    expect(response.statusCode, response.body).toBe(200)
+  }
+}
+
+/** Clears the registration between cases, so each starts from "never
+ *  submitted". Done through the platform plane: the rows are the tenant's, and
+ *  0103's trigger reserves a verification-state write to the platform scope. */
+async function clearRegistrations(): Promise<void> {
+  await withAuthPlane(harness.handle.db, async (tx) => {
+    await tx.execute(sql`delete from organization_verification_states`)
+    await tx.execute(sql`delete from organization_activities`)
+    await tx.execute(sql`delete from organization_licences`)
+    await tx.execute(sql`delete from organization_representatives`)
+    await tx.execute(sql`delete from garage_applications`)
+    await tx.execute(sql`delete from tenant_feature_flags where source = 'override'`)
+  })
+}
+
+beforeAll(async () => {
+  harness = await startHarness()
+  api = requester(harness.app)
+  owner = await harness.token('owner')
+  operator = await harness.token('superadmin')
+}, 180_000)
+
+afterAll(async () => {
+  await harness?.close()
+})
+
+describe('business registration (V5-01)', () => {
+  it('serves the industry form from the table, not from the code', async () => {
+    const response = await api.get('/registration/form', owner)
+    expect(response.statusCode, response.body).toBe(200)
+    const body = response.json()
+    expect(body.organizationKind).toBe('garage')
+    expect(body.form.title).toBe('Workshop registration')
+    const keys = body.form.sections.flatMap((section: { fields: { key: string }[] }) =>
+      section.fields.map((field) => field.key),
+    )
+    expect(keys).toContain('bay_count')
+    /* The activity catalogue travels with the form, so no screen hard-codes
+     * which activities a garage may declare or what each one needs. */
+    const inspection = body.activities.find((a: { code: string }) => a.code === 'periodic_inspection')
+    expect(inspection.restricted).toBe(true)
+    expect(inspection.requires).toEqual(['industry_licence', 'platform_approval'])
+  })
+
+  it('refuses an answer the form does not ask for', async () => {
+    await clearRegistrations()
+    const response = await api.post(
+      '/registration',
+      owner,
+      submission({ answers: { bay_count: 4, civil_defence_certificate: true, secret_field: 'x' } }),
+    )
+    expect(response.statusCode).toBe(400)
+    expect(response.json().error.field).toBe('answers.secret_field')
+  })
+
+  it('refuses a registration that says VAT applies but names no number', async () => {
+    await clearRegistrations()
+    const response = await api.post(
+      '/registration',
+      owner,
+      submission({ vatRequired: true, vatNumber: undefined }),
+    )
+    expect(response.statusCode).toBe(400)
+    expect(response.json().error.field).toBe('vatNumber')
+  })
+
+  it('refuses an activity another industry registers', async () => {
+    await clearRegistrations()
+    const response = await api.post(
+      '/registration',
+      owner,
+      submission({ activities: ['general_repair', 'parts_import'], licences: [] }),
+    )
+    expect(response.statusCode).toBe(400)
+    expect(response.json().error.field).toBe('activities')
+  })
+
+  it('answers in the shape the contract declares', async () => {
+    await clearRegistrations()
+    const id = await submit()
+    const tenantView = await api.get('/registration', owner)
+    expect(tenantView.statusCode, tenantView.body).toBe(200)
+    /* Parsed, not spot-checked: a field the route stops sending, or sends in
+     * another shape, fails here rather than in a screen. */
+    const parsed = registrationRow.safeParse(tenantView.json().registration)
+    expect(parsed.success ? [] : parsed.error.issues).toEqual([])
+
+    const queue = await api.get('/platform/registrations', operator)
+    const row = queue.json().rows.find((candidate: { id: string }) => candidate.id === id)
+    const parsedRow = platformRegistrationRow.safeParse(row)
+    expect(parsedRow.success ? [] : parsedRow.error.issues).toEqual([])
+  })
+
+  it('starts every one of the six states at pending', async () => {
+    await clearRegistrations()
+    const id = await submit()
+    expect(await statuses(id)).toEqual({
+      submitted_info: 'pending',
+      legal_registration: 'pending',
+      tax: 'pending',
+      representative: 'pending',
+      industry_licence: 'pending',
+      platform_approval: 'pending',
+    })
+  })
+
+  it('keeps one legal identity per organization: resubmitting replaces it', async () => {
+    await clearRegistrations()
+    const first = await submit()
+    await approve(first, ['submitted_info'])
+
+    const second = await submit({ legalName: 'Al Salis Workshop Company' })
+    expect(second).not.toBe(first)
+
+    /* One live row, and it is the new one. */
+    const live = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ id: garageApplications.id, legalName: garageApplications.legalName })
+        .from(garageApplications)
+        .where(sql`${garageApplications.deletedAt} is null and ${garageApplications.orgId} = ${SEED.orgId}`),
+    )
+    expect(live).toHaveLength(1)
+    expect(live[0]!.legalName).toBe('Al Salis Workshop Company')
+
+    /* The replacement is back to pending across the board — what was checked
+     * is no longer what is on record. */
+    expect(Object.values(await statuses(second)).every((status) => status === 'pending')).toBe(true)
+
+    /* And the superseded registration keeps its own record of what had been
+     * verified, rather than the tenant erasing it by resubmitting. */
+    const retired = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ state: organizationVerificationStates.state, status: organizationVerificationStates.status })
+        .from(organizationVerificationStates)
+        .where(eq(organizationVerificationStates.applicationId, first)),
+    )
+    expect(retired.find((row) => row.state === 'submitted_info')?.status).toBe('verified')
+  })
+
+  it('moves each state independently of the other five', async () => {
+    await clearRegistrations()
+    const id = await submit()
+
+    expect((await decide(id, 'tax', { status: 'verified', reason: 'VAT certificate seen' })).statusCode).toBe(200)
+    expect(await statuses(id)).toEqual({
+      submitted_info: 'pending',
+      legal_registration: 'pending',
+      tax: 'verified',
+      representative: 'pending',
+      industry_licence: 'pending',
+      platform_approval: 'pending',
+    })
+
+    expect((await decide(id, 'representative', { status: 'in_review' })).statusCode).toBe(200)
+    expect(
+      (await decide(id, 'industry_licence', { status: 'rejected', reason: 'licence expired last month' }))
+        .statusCode,
+    ).toBe(200)
+
+    const after = await statuses(id)
+    expect(after).toEqual({
+      submitted_info: 'pending',
+      legal_registration: 'pending',
+      tax: 'verified',
+      representative: 'in_review',
+      industry_licence: 'rejected',
+      platform_approval: 'pending',
+    })
+  })
+
+  it('needs a reason to verify or reject, and none to put a state back', async () => {
+    await clearRegistrations()
+    const id = await submit()
+    const noReason = await decide(id, 'tax', { status: 'verified' })
+    expect(noReason.statusCode).toBe(400)
+    expect(noReason.json().error.field).toBe('reason')
+
+    await approve(id, ['tax'])
+    expect((await decide(id, 'tax', { status: 'in_review' })).statusCode).toBe(200)
+  })
+
+  it('refuses a move the lifecycle does not allow, and a repeat of the same answer', async () => {
+    await clearRegistrations()
+    const id = await submit()
+    await approve(id, ['tax'])
+
+    /* `verified` has no edge back to `pending`: re-opening is `in_review`. */
+    const wrong = await decide(id, 'tax', { status: 'pending' })
+    expect(wrong.statusCode).toBe(422)
+    expect(wrong.json().error.code).toBe('rule_violated')
+
+    const repeat = await decide(id, 'tax', { status: 'verified', reason: 'again' })
+    expect(repeat.statusCode).toBe(409)
+  })
+
+  it('copies the CR number across when the legal registration is verified, and the VAT number when tax is', async () => {
+    await clearRegistrations()
+    /* Blank both on the organization first, so the copy is visible rather than
+     * coinciding with what the seed already carried. */
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.update(organizations).set({ crNumber: null, vatNumber: null }).where(eq(organizations.id, SEED.orgId)),
+    )
+    const id = await submit()
+
+    await approve(id, ['legal_registration'])
+    let org = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ crNumber: organizations.crNumber, vatNumber: organizations.vatNumber, name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, SEED.orgId)),
+    )
+    expect(org[0]!.crNumber).toBe('1010101010')
+    /* The VAT number is the tax state's business, not this one's. */
+    expect(org[0]!.vatNumber).toBeNull()
+    /* And the trading name is never overwritten by the legal name. */
+    expect(org[0]!.name).not.toBe('Al Salis Workshop Establishment')
+
+    await approve(id, ['tax'])
+    org = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ crNumber: organizations.crNumber, vatNumber: organizations.vatNumber, name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, SEED.orgId)),
+    )
+    expect(org[0]!.vatNumber).toBe('300000000000003')
+  })
+
+  it('blocks a restricted activity until every state it requires is verified', async () => {
+    await clearRegistrations()
+    /* Before any registration exists the organization is outside the regime
+     * and the gate refuses nothing — a workspace works before verification. */
+    const ungoverned = await api.get('/insurance-claims', owner)
+    expect(ungoverned.statusCode).toBe(200)
+
+    const id = await submit({
+      activities: ['general_repair', 'insurance_claims_handling'],
+      licences: [
+        {
+          authority: 'Insurance authority',
+          licenceType: 'Claims handling licence',
+          number: 'CH-9001',
+          standing: 'active',
+          evidenceRef: 'cabinet 1, file 4',
+          activityCode: 'insurance_claims_handling',
+        },
+      ],
+    })
+
+    const blocked = await api.get('/insurance-claims', owner)
+    expect(blocked.statusCode).toBe(403)
+    expect(blocked.json().error.code).toBe('feature_not_enabled')
+    expect(blocked.json().error.message).toContain('industry_licence')
+
+    /* One of the two is not enough: the states are independent, so the gate
+     * waits for both. */
+    await approve(id, ['industry_licence'])
+    const half = await api.get('/insurance-claims', owner)
+    expect(half.statusCode).toBe(403)
+    expect(half.json().error.message).toContain('platform_approval')
+
+    await approve(id, ['platform_approval'])
+    const allowed = await api.get('/insurance-claims', owner)
+    expect(allowed.statusCode, allowed.body).toBe(200)
+
+    /* The approval wrote the OC-04 flag, which is what the rest of the
+     * product reads. */
+    const flags = await withAuthPlane(harness.handle.db, (tx) =>
+      tx.execute(
+        sql`select key, enabled, source from tenant_feature_flags
+             where org_id = ${SEED.orgId} and key = 'activity.insurance_claims_handling'`,
+      ),
+    )
+    expect(flags).toHaveLength(1)
+    expect((flags as unknown as { enabled: boolean; source: string }[])[0]).toMatchObject({
+      enabled: true,
+      source: 'override',
+    })
+
+    /* And it closes again the moment the licence is rejected: the flag is not
+     * the authority, the states are. */
+    expect(
+      (await decide(id, 'industry_licence', { status: 'rejected', reason: 'licence withdrawn' })).statusCode,
+    ).toBe(200)
+    const closed = await api.get('/insurance-claims', owner)
+    expect(closed.statusCode).toBe(403)
+    expect(closed.json().error.code).toBe('feature_not_enabled')
+  })
+
+  it('never gates an activity that is not restricted', async () => {
+    await clearRegistrations()
+    await submit({ activities: ['general_repair'], licences: [] })
+    /* `general_repair` has an empty `requires`, and job cards are its surface:
+     * nothing about a pending registration closes the workshop's own work. */
+    const jobs = await api.get('/jobs', owner)
+    expect(jobs.statusCode, jobs.body).toBe(200)
+  })
+
+  it('refuses a restricted activity the registration never declared', async () => {
+    await clearRegistrations()
+    await submit({ activities: ['general_repair'], licences: [] })
+    const response = await api.get('/insurance-claims', owner)
+    expect(response.statusCode).toBe(403)
+    expect(response.json().error.message).toContain('not one of the activities')
+  })
+
+  it('does not let a tenant verify itself — through the route or the database', async () => {
+    await clearRegistrations()
+    const id = await submit()
+
+    /* The route is the platform operator's. An owner holding `admin:vcedax`
+     * still gets 403, because the guard asks for the platform scope too. */
+    const viaRoute = await api.post(`/platform/registrations/${id}/verification/tax`, owner, {
+      status: 'verified',
+      reason: 'I checked it myself',
+    })
+    expect(viaRoute.statusCode).toBe(403)
+
+    /* And 0103's trigger refuses the write even with the row in reach:
+     * 42501 insufficient_privilege, not a policy violation and not a success. */
+    const state = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ id: organizationVerificationStates.id })
+        .from(organizationVerificationStates)
+        .where(eq(organizationVerificationStates.applicationId, id))
+        .limit(1),
+    )
+    const sqlstate = await harness.handle.db
+      .transaction(async (tx) => {
+        await applyTenantContext(tx as never, {
+          userId: SEED.systemUserId,
+          orgId: SEED.orgId,
+          branchId: null,
+          role: 'owner',
+          scope: 'all',
+        })
+        await tx.execute(
+          sql`update organization_verification_states set status = 'verified', reason = 'self',
+                 decided_by = ${SEED.systemUserId}, decided_at = now(), source = 'manual'
+               where id = ${state[0]!.id}`,
+        )
+        return null
+      })
+      .catch((error: unknown) => codeOf(error))
+    expect(sqlstate).toBe('42501')
+  })
+
+  it('refuses the automatic registry check explicitly, and changes nothing', async () => {
+    await clearRegistrations()
+    const id = await submit()
+
+    const response = await api.post(`/platform/registrations/${id}/registry-check`, operator, {})
+    expect(response.statusCode).toBe(503)
+    const error = response.json().error
+    expect(error.code).toBe('external_dependency_unavailable')
+    /* The reason travels in both languages, because "this cannot be run" is a
+     * different thing to tell a user than "this failed". */
+    expect(error.messages.en).toContain('government access')
+    expect(error.messages.ar.length).toBeGreaterThan(10)
+
+    /* Nothing about the registration moved: no state was decided, and no
+     * verification was invented. */
+    expect(Object.values(await statuses(id)).every((status) => status === 'pending')).toBe(true)
+
+    /* The detail view says the check is unavailable, so the screen can
+     * disable the button with a reason instead of offering an action that
+     * always fails. */
+    const detail = await api.get(`/platform/registrations/${id}`, operator)
+    expect(detail.json().registryCheck).toMatchObject({
+      available: false,
+      port: 'CommercialRegistryVerifier',
+      doc: 'docs/gov-access/commercial-registry.md',
+    })
+  })
+
+  it('runs the check through the port once an adapter exists, and leaves the state to a person', async () => {
+    await clearRegistrations()
+    const id = await submit()
+
+    /* What GV-04 will register. Installed here to prove the boundary swaps
+     * without the route changing: the same endpoint that answers 503 today
+     * returns the registry's answer with an adapter in place — and still does
+     * not decide the verification state, which stays a person's to move. */
+    registerCommercialRegistryVerifier({
+      id: 'gov_api',
+      async check(query) {
+        asked.push(query.crNumber)
+        return {
+          status: 'verified',
+          standing: 'active',
+          registeredName: 'Al Salis Workshop Establishment',
+          issuedOn: '2024-01-01',
+          expiresOn: '2027-01-01',
+          note: 'fake adapter, test only',
+          providerReference: 'TEST-REF-1',
+          checkedAt: new Date().toISOString(),
+        }
+      },
+    })
+    try {
+      const response = await api.post(`/platform/registrations/${id}/registry-check`, operator, {})
+      expect(response.statusCode, response.body).toBe(200)
+      expect(response.json().check).toMatchObject({ status: 'verified', standing: 'active' })
+      expect(asked).toEqual(['1010101010'])
+      /* The answer is evidence, not a decision. */
+      expect(Object.values(await statuses(id)).every((status) => status === 'pending')).toBe(true)
+    } finally {
+      /* Put the refusal back, so every suite after this one sees the boundary
+       * as it actually ships. */
+      unregisterCommercialRegistryVerifier('gov_api')
+    }
+
+    const afterRemoval = await api.post(`/platform/registrations/${id}/registry-check`, operator, {})
+    expect(afterRemoval.statusCode).toBe(503)
+  })
+
+  it('lists the queue for the platform, and only for the platform', async () => {
+    await clearRegistrations()
+    const id = await submit()
+    await approve(id, ['submitted_info', 'legal_registration'])
+
+    const queue = await api.get('/platform/registrations', operator)
+    expect(queue.statusCode, queue.body).toBe(200)
+    const row = queue.json().rows.find((candidate: { id: string }) => candidate.id === id)
+    expect(row).toMatchObject({ orgName: expect.any(String), verified: 2, pending: 4, approved: false })
+
+    /* Filtering by one state's status is an EXISTS over the state rows, so a
+     * registration matches once however many of its six states do. */
+    const pending = await api.get('/platform/registrations?state=tax&status=pending', operator)
+    expect(pending.statusCode, pending.body).toBe(200)
+    expect(pending.json().rows.filter((r: { id: string }) => r.id === id)).toHaveLength(1)
+    const verifiedTax = await api.get('/platform/registrations?state=tax&status=verified', operator)
+    expect(verifiedTax.json().rows.some((r: { id: string }) => r.id === id)).toBe(false)
+
+    expect((await api.get('/platform/registrations', owner)).statusCode).toBe(403)
+  })
+
+  it('keeps the registration out of a customer-portal login', async () => {
+    await clearRegistrations()
+    await submit()
+    const customer = await harness.token('customer', { customerId: null })
+    const response = await api.get('/registration', customer)
+    expect(response.statusCode).toBe(403)
+  })
+})
+
+/** The PostgreSQL SQLSTATE a rejected statement failed with, whether the
+ *  driver error arrives bare or wrapped by the query builder — the same reader
+ *  `platform-admin.test.ts` uses. */
+function codeOf(error: unknown): string | null {
+  let e: unknown = error
+  for (let depth = 0; e && depth < 5; depth += 1) {
+    const code = (e as { code?: unknown }).code
+    if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) return code
+    e = (e as { cause?: unknown }).cause
+  }
+  return null
+}

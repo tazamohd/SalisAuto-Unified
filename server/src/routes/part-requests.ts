@@ -1,10 +1,10 @@
 /** A technician's request for more parts on a job, and the two people who act
- *  on it (GL-05, `drizzle/0109_job_part_requests.sql`).
+ *  on it (GL-05, `drizzle/0134_job_part_requests.sql`).
  *
  *    POST /portal/technician/part-requests   technician  raise a request on an assigned job
  *    GET  /part-requests                     jobcards:v  the approval and issue queue
- *    POST /part-requests/:id/approve         D-094 role  approve
- *    POST /part-requests/:id/decline         D-094 role  decline, with a note
+ *    POST /part-requests/:id/approve         D-096 role  approve
+ *    POST /part-requests/:id/decline         D-096 role  decline, with a note
  *    POST /part-requests/:id/issue           inventory:e issue an approved request from stock
  *
  *  The technician reads their own requests on `GET /portal/technician/parts`
@@ -12,7 +12,7 @@
  *  on their jobs.
  *
  *  **Who approves is the organization's decision.** The approver must hold a
- *  role listed under `inventory.partRequestApproverRoles` (D-094). The catalog
+ *  role listed under `inventory.partRequestApproverRoles` (D-096). The catalog
  *  carries no default, so until the organization names one, no request can be
  *  decided and the refusal names the open decision — picking "the manager" on
  *  the organization's behalf would be the fabricated default the catalog
@@ -61,7 +61,7 @@ const ENTITY = 'job_part_request'
 
 /** The audit verb each decided state is reached by. */
 const AUDIT_ACTION = { approved: 'approve', declined: 'decline', issued: 'issue' } as const
-const DECISION_ID = 'D-094'
+const DECISION_ID = 'D-096'
 
 /** A job still being worked on. A delivered or cancelled job needs no more
  *  parts, and a completed one is waiting for QC or the customer, not a fitter. */
@@ -115,12 +115,12 @@ async function lockRequest(tx: Tx, id: string): Promise<RequestRow> {
   return row
 }
 
-/** The approver roles the organization configured, or null when D-094 is open. */
+/** The approver roles the organization configured, or null when D-096 is open. */
 async function approverRoles(tx: Tx, principal: Principal): Promise<readonly string[] | null> {
   return readOrgDecision(tx, principal.orgId, PART_REQUEST_APPROVER_ROLES_KEY)
 }
 
-/** Throws unless `principal` may decide `row`: D-094 configured, the
+/** Throws unless `principal` may decide `row`: D-096 configured, the
  *  principal's role listed in it, and the principal not the requester. */
 function requireApprover(principal: Principal, roles: readonly string[] | null, row: RequestRow): void {
   if (roles === null) {

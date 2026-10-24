@@ -57,7 +57,11 @@
  *
  *  Pure: no I/O and no clock. Creation is not a transition — the initial state
  *  is decided by the create path, not checked here. */
-import { JOB_STAGE_TRANSITIONS, JOB_STATUS_TRANSITIONS } from '../entities/jobCard'
+import {
+  JOB_ASSIGNMENT_STATUS_TRANSITIONS,
+  JOB_STAGE_TRANSITIONS,
+  JOB_STATUS_TRANSITIONS,
+} from '../entities/jobCard'
 import { ESTIMATE_STATUS_TRANSITIONS } from '../entities/estimate'
 import { INVOICE_STATUS_TRANSITIONS, INVOICE_ZATCA_TRANSITIONS } from '../entities/invoice'
 import { CREDIT_NOTE_STATUS_TRANSITIONS } from '../entities/creditNote'
@@ -96,10 +100,19 @@ import { SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS } from '../entities/subscriptio
 import { FLEET_CONTRACT_STATUS_TRANSITIONS } from '../entities/fleet'
 import { VEHICLE_STATUS_TRANSITIONS } from '../entities/vehicle'
 import { DRIVER_STATUS_TRANSITIONS } from '../entities/driver'
+/* ── V5-01: business registration and verification states ── */
+import { VERIFICATION_STATUS_TRANSITIONS } from '../entities/registration'
+/* ── end V5-01 ── */
+/* ── OC-03: PDPL data-subject requests ── */
+import { DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS } from '../entities/pdpl'
+/* ── end OC-03 ── */
 import {
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
 } from '../entities/insurance'
+/* ── repair authorization workspace ── */
+import { REPAIR_CASE_STAGE_TRANSITIONS } from '../entities/repair-case'
+/* ── end repair authorization ── */
 import {
   LOAN_CONTRACT_STATUS_TRANSITIONS,
   LOAN_REPAYMENT_STATUS_TRANSITIONS,
@@ -142,9 +155,15 @@ export type LifecycleKey =
   | 'payrollRun'
   | 'insurancePolicy'
   | 'insuranceClaim'
+  /* ── repair authorization workspace ── */
+  | 'repairCase'
+  /* ── end repair authorization ── */
   | 'loanContract'
   | 'loanRepayment'
   | 'jobStatus'
+  /* ── CC-03: the technician answers an assignment ── */
+  | 'jobAssignment'
+  /* ── end CC-03 ── */
   | 'appointment'
   | 'inspectionMediaStage'
   /* ── GL-06: findings review flow ── */
@@ -194,6 +213,12 @@ export type LifecycleKey =
   /* ── GL-07: part warranty claims against a supplier or the OEM ── */
   | 'partWarrantyClaim'
   /* ── end GL-07 ── */
+  /* ── V5-01: business registration and verification states ── */
+  | 'verificationState'
+  /* ── end V5-01 ── */
+  /* ── OC-03: PDPL data-subject requests ── */
+  | 'dataSubjectRequest'
+  /* ── end OC-03 ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -307,6 +332,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editable: [],
     editHint: 'It follows the stage; use POST /jobs/:id/transition.',
   },
+  /* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+  jobAssignment: {
+    table: JOB_ASSIGNMENT_STATUS_TRANSITIONS,
+    label: 'An assignment',
+    field: 'status',
+    /* No PATCH reaches this table: it is not a registered collection, and the
+     * two routes that move it (`respond`, `answer`) each carry their own
+     * identity check — only the technician the job was offered to answers it,
+     * and only a caller with `jobcards:e` answers the change request. */
+    editable: [],
+    editHint: 'Use Accept, Reject or Request change on the job, or answer the change request.',
+  },
+  /* ── end CC-03 ── */
   appointment: {
     table: APPOINTMENT_STATUS_TRANSITIONS,
     label: 'An appointment',
@@ -499,6 +537,24 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
   },
   /* ── end pack Q ── */
 
+  /* ── V5-01: business registration and verification states ── */
+  /* One of the six verification states on a business registration. Six rows
+   * move through this table independently: verifying the tax registration is
+   * not a statement about the industry licence, so there is no combined status
+   * and no order between them. Nothing is terminal (R4) — a verified CR
+   * expires, a licence lapses, a representative leaves — and every move but
+   * the one back to `pending` carries a mandatory reason, enforced by
+   * `verificationDecision`. Nothing is editable: the only path is the
+   * platform's own decision route. */
+  verificationState: {
+    table: VERIFICATION_STATUS_TRANSITIONS,
+    label: 'A verification state',
+    field: 'status',
+    editable: [],
+    editHint: 'The platform decides each verification state.',
+  },
+  /* ── end V5-01 ── */
+
   /* ── BLK-013 pack R: call center ── */
   callLog: {
     table: CALL_LOG_STATUS_TRANSITIONS,
@@ -571,6 +627,31 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Submit, decide, settle or cancel it with the claim actions.',
   },
   /* ── end GL-07 ── */
+  /* ── repair authorization workspace ── */
+  repairCase: {
+    table: REPAIR_CASE_STAGE_TRANSITIONS,
+    label: 'A repair case',
+    field: 'stage',
+    /* Every move is a named action on routes/repair-cases.ts: verification,
+     * consent, submission, the insurer's decision, completion and the close
+     * each carry their own controls. Nothing is set by an edit. */
+    editable: [],
+    editHint: 'Use the stage actions on the repair-authorization workspace.',
+  },
+  /* ── end repair authorization ── */
+  /* ── OC-03: PDPL data-subject requests ── */
+  dataSubjectRequest: {
+    table: DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,
+    label: 'A data-subject request',
+    field: 'status',
+    /* Nothing is set by a plain edit. Every move carries something an edit
+     * cannot: accepting the identity, recording who handled it, or stating the
+     * outcome that closing one requires. */
+    editable: [],
+    editHint:
+      'Move it with the request action, which records who handled it and what was done.',
+  },
+  /* ── end OC-03 ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

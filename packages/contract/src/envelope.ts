@@ -27,6 +27,12 @@ export type ListQueryInput = z.input<typeof listQuery>
 export const pageMeta = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1),
+  /** `total` is exact unless this is true, in which case the set holds
+   *  *at least* `total` rows and the count stopped at the server's ceiling
+   *  (DEF-012: a whole-tenant `count(*)` on every page is O(all rows), which
+   *  is what put the big lists over their p95 budget). Render it as
+   *  "5000+", never as an exact figure. */
+  totalIsLowerBound: z.boolean().default(false),
   total: z.number().int().min(0),
   totalPages: z.number().int().min(0),
 })
@@ -65,11 +71,29 @@ export const errorCode = z.enum([
   // which of the two it was, in the user's language.
   'plan_limit_exceeded',
   'feature_not_enabled',
+  // The caller is acting as another user (OC-07) and this is one of the
+  // actions an impersonated session may not take. 403, and its own code rather
+  // than plain `forbidden`, because the two need different words: `forbidden`
+  // means "your role does not allow this" and sends the user to ask for a
+  // grant, while this one means "end the impersonation and do it as
+  // yourself" — a different instruction, and the only one that works.
+  'impersonation_blocked',
+  // The account has passed its `expires_at` (OC-07). 401, beside
+  // `unauthenticated`, so a client can tell "sign in again" from "this account
+  // has reached its end date and signing in again will not help".
+  'account_expired',
   // An integration exists as an adapter but has no credentials configured, so
   // the route refuses rather than pretending. The auth work emits this for SSO,
   // WebAuthn, social login and TOTP; without it in the enum, a client parsing
   // with `errorEnvelope` rejects a response the server legitimately sends.
   'external_dependency_unavailable',
+  // The caller is authenticated and their password must be changed before
+  // anything else (OC-05/T13): an administrator reset it, so the credential
+  // they just signed in with is one somebody else chose and knows. 403, and a
+  // code of its own rather than a plain `forbidden`, because the client's
+  // response is specific — send them to the change-password screen — and
+  // indistinguishable from "you may not open this screen" without it.
+  'password_change_required',
   'internal',
 ])
 
@@ -106,6 +130,9 @@ export const HTTP_STATUS_FOR_CODE: Record<ErrorCode, number> = {
   rate_limited: 429,
   plan_limit_exceeded: 403,
   feature_not_enabled: 403,
+  impersonation_blocked: 403,
+  account_expired: 401,
+  password_change_required: 403,
   // 503, not 500: the service is fine, the integration is not configured. A
   // client should tell the user the feature is unavailable, not that something
   // broke.

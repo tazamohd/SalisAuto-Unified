@@ -14,7 +14,7 @@
  *  the matching `[D]` row to DECISIONS.md. Nothing else changes — the route,
  *  the table and the settings screen read this catalog. */
 import { z } from 'zod'
-import type { ModuleId } from '../rbac'
+import { roleId, type ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
 import { partRequestApproverRole } from './job-part-request'
 
@@ -225,16 +225,45 @@ export const ORG_DECISIONS = {
     decision: 'D-093',
     description: 'Whether a late arrival needs approval before check-in proceeds.',
   },
+  /* CC-02 expected duration. Who may assign a job and set its expected
+   * duration, and whether an omitted duration is auto-filled from the garage's
+   * own median net time.
+   *
+   * The roles are this system's own `roleId` values, not the four job titles
+   * the brief names — `advisor` is `advisor`, a *mechanic* is `technician`, and
+   * a *team leader* or *supervisor* is whichever of `manager` and `qc` the
+   * garage actually gives that job to. Inventing three new roles to match the
+   * wording would have put them outside the permission matrix, where nothing
+   * would enforce them.
+   *
+   * Unset means the decision has not been taken, and the assign route then
+   * behaves exactly as it did before CC-02: `jobcards:e` alone governs. That is
+   * deliberately not a silent default of "everyone" or "owner only" — the first
+   * would be a least-privilege claim nobody made, the second would break every
+   * garage on upgrade. */
+  'workshop.expectedDurationRoles': {
+    schema: z.array(roleId).min(1).max(roleId.options.length),
+    module: 'settings',
+    decision: 'D-094',
+    description: 'Which roles may assign a job card and set its expected duration.',
+  },
+  'workshop.expectedDurationAutoFill': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-095',
+    description:
+      'Whether an assignment with no expected duration auto-fills the median net time of this garage’s completed jobs of the same service.',
+  },
   /* GL-05: who decides a technician's request for more parts on a job. The
    * roles listed may approve or decline; the requester never may, whatever
-   * their role. Unset, no request can be decided and the queue says D-094 is
+   * their role. Unset, no request can be decided and the queue says D-096 is
    * open — naming an approver is the organization's call, not this catalog's.
    * Governed by `settings`, like the check-in policy: owner and manager set
    * it, and a technician (who holds `inventory:v`) cannot read or widen it. */
   'inventory.partRequestApproverRoles': {
     schema: z.array(partRequestApproverRole).min(1).max(16),
     module: 'settings',
-    decision: 'D-094',
+    decision: 'D-096',
     description: 'The roles that may approve or decline a technician’s request for more parts on a job.',
   },
 } as const satisfies Record<string, OrgDecisionDef>

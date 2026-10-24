@@ -110,6 +110,11 @@ export type SequencePrefix =
   | 'INS-RAA'
   | 'INS-SUP'
   /* ── end NS7 ── */
+  /* ── repair authorization workspace ── RAC-NNNN case numbers and RAUTH-NNNN
+   * authorization numbers, allocated at creation / approval. Never reset. */
+  | 'RAC'
+  | 'RAUTH'
+  /* ── end repair authorization ── */
   | 'NWM'
   | 'NRQ'
   | 'NQT'
@@ -129,6 +134,10 @@ export type SequencePrefix =
   /* Part warranty claims against a supplier or the OEM, PWC-NNNN, never
    * reset (GL-07). Allocated when the claim is raised. */
   | 'PWC'
+  /* Sales targets, TGT-NNNN, never reset (V5-10, drizzle/0090). The org's
+   * revenue goal per period; the counter's row lock serialises concurrent
+   * creates so the second does not collide on sales_targets_org_code_idx. */
+  | 'TGT'
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

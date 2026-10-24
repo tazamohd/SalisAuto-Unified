@@ -1,21 +1,18 @@
-/** Vehicle party roles (V5-05).
+/** Vehicle party roles (V5-05). A vehicle's people and organizations by the
+ *  role each holds, so that owner, operator, driver and payer are independent:
+ *  a driver need not be the owner, and the owner need not be the party billed.
  *
- *  The driver is not necessarily the owner, and the owner is not necessarily
- *  the payer. A vehicle carries any number of parties, each in one role, each
- *  for a window of dates, and the roles are **independent**: one customer may
- *  be the legal owner, an authorised driver and the beneficiary of the same car
- *  at once, and one role may carry several parties (co-owners, a pool of
- *  drivers). Nothing here ties a role to a party kind.
- *
- *  A party is a row in one of the registers the workshop already keeps — see
- *  `VEHICLE_PARTY_KINDS`. The server resolves it under the caller's tenant and
- *  copies its name, so a party is never a typed name and never another
- *  organization's record.
- */
+ *  The directory link `vehicles.customer_id` / `owner_name` stays the owner of
+ *  record and is migrated to a `legal_owner` party (server migration 0090);
+ *  the other roles are additive. A party is either a `customers` row or an
+ *  `organizations` row, named by `partyType` + `partyId`. One party may hold
+ *  several roles at once; one role may be held by several parties. */
 import { z } from 'zod'
-import { isoDate, ulid } from '../primitives'
+import { isoDate, nonEmpty, ulid } from '../primitives'
 import { appRow } from './common'
 
+/** The roles a vehicle party may hold. The server's 0090 CHECK carries the
+ *  same list; this is the single source both read from. */
 export const VEHICLE_PARTY_ROLES = [
   'legal_owner',
   'registered_operator',
@@ -27,148 +24,58 @@ export const VEHICLE_PARTY_ROLES = [
   'warranty_provider',
   'insurance_provider',
 ] as const
+
 export const vehiclePartyRole = z.enum(VEHICLE_PARTY_ROLES)
 export type VehiclePartyRole = z.infer<typeof vehiclePartyRole>
 
-/** Which register `partyId` points into. "Customer or organization": a person
- *  or business the workshop bills (`customer`), or one of the organization
- *  registers — a corporate account (`fleet`), an insurer
- *  (`insurance_provider`), a supplier such as a warranty provider
- *  (`supplier`). `driver` is an MM-01 roster entry: a driver is not a
- *  customer, and the links drivers already had are carried over as such. */
-export const VEHICLE_PARTY_KINDS = ['customer', 'fleet', 'insurance_provider', 'supplier', 'driver'] as const
-export const vehiclePartyKind = z.enum(VEHICLE_PARTY_KINDS)
-export type VehiclePartyKind = z.infer<typeof vehiclePartyKind>
+/** Which table `partyId` points into. `customer` is a `customers` row (the
+ *  owner migration's case); `organization` is an `organizations` row. */
+export const vehiclePartyType = z.enum(['customer', 'organization'])
+export type VehiclePartyType = z.infer<typeof vehiclePartyType>
 
-const vehiclePartyFields = z.object({
+/** The roles of which a vehicle keeps at most one *settled* answer, so a reader
+ *  asking "who owns / operates / pays?" gets one. Several parties may still be
+ *  recorded against one of these roles (co-owners, a history of payers); the
+ *  server resolves a single current holder by recency. The other roles —
+ *  drivers, beneficiaries, authorities, providers — are naturally many. */
+export const VEHICLE_PARTY_SINGULAR_ROLES = [
+  'legal_owner',
+  'registered_operator',
+  'responsible_payer',
+] as const
+
+export const vehiclePartyCreate = z.object({
   vehicleId: ulid,
   role: vehiclePartyRole,
-  partyKind: vehiclePartyKind,
+  partyType: vehiclePartyType,
   partyId: ulid,
-  /** First day the role holds. Absent means "not recorded", not "today". */
-  startsOn: isoDate.nullable().optional(),
-  /** Last day the role holds, inclusive. Absent means open-ended. */
-  endsOn: isoDate.nullable().optional(),
-  isActive: z.boolean().default(true),
-  notes: z.string().trim().max(500).nullable().optional(),
+  /** Denormalised party label for display, like `vehicles.ownerName`. */
+  partyName: nonEmpty.max(200).nullable().optional(),
+  /** The day the role began and the day it ended. `nullable` so a PATCH can
+   *  clear an end date to reopen a role — a PATCH is JSON and drops
+   *  `undefined`, so `null` is the only "no end any more" on the wire. */
+  startDate: isoDate.nullable().optional(),
+  endDate: isoDate.nullable().optional(),
+  active: z.boolean().default(true),
+  notes: z.string().trim().max(2000).nullable().optional(),
 })
 
-/** `YYYY-MM-DD` strings compare correctly as strings. */
-function windowIsOrdered(value: { startsOn?: string | null; endsOn?: string | null }): boolean {
-  return !value.startsOn || !value.endsOn || value.endsOn >= value.startsOn
-}
-
-const WINDOW_MESSAGE = 'The end date is before the start date.'
-
-export const vehiclePartyCreate = vehiclePartyFields.refine(windowIsOrdered, {
-  message: WINDOW_MESSAGE,
-  path: ['endsOn'],
-})
-
-/** A partial body is checked against itself here; the writer checks the
- *  merged row, because a PATCH that sends only `endsOn` can only be judged
- *  against the `startsOn` already stored. */
-export const vehiclePartyUpdate = vehiclePartyFields
-  .partial()
-  .extend({ isActive: z.boolean().optional() })
-  .refine(windowIsOrdered, { message: WINDOW_MESSAGE, path: ['endsOn'] })
+export const vehiclePartyUpdate = vehiclePartyCreate.partial()
 
 export type VehiclePartyCreate = z.infer<typeof vehiclePartyCreate>
 export type VehiclePartyUpdate = z.infer<typeof vehiclePartyUpdate>
 
 export const vehiclePartyRow = appRow({
-  vehicleId: z.string(),
+  vehicleId: ulid,
   role: vehiclePartyRole,
-  partyKind: vehiclePartyKind,
-  partyId: z.string(),
-  /** The party's name as the server read it from the party's own row. */
-  partyName: z.string(),
-  startsOn: z.string().nullable(),
-  endsOn: z.string().nullable(),
-  isActive: z.boolean(),
+  partyType: vehiclePartyType,
+  partyId: ulid,
+  partyName: z.string().nullable(),
+  /** `YYYY-MM-DD` or null — the machine value, formatted at the screen. */
+  startDate: isoDate.nullable(),
+  endDate: isoDate.nullable(),
+  active: z.boolean(),
   notes: z.string().nullable(),
 })
 
 export type VehiclePartyRow = z.infer<typeof vehiclePartyRow>
-
-/** The fields the rules below read — a stored row or a presented one. */
-export interface VehiclePartyWindow {
-  role: string
-  isActive: boolean
-  startsOn: string | null
-  endsOn: string | null
-}
-
-/** Does this party hold its role on `onDate` (`YYYY-MM-DD`)? Active, started
- *  (or start not recorded), and not yet ended. */
-export function isVehiclePartyCurrent(party: VehiclePartyWindow, onDate: string): boolean {
-  if (!party.isActive) return false
-  if (party.startsOn && party.startsOn > onDate) return false
-  if (party.endsOn && party.endsOn < onDate) return false
-  return true
-}
-
-/** Do two date windows share at least one day? A null bound is unbounded. */
-export function vehiclePartyWindowsOverlap(
-  a: { startsOn: string | null; endsOn: string | null },
-  b: { startsOn: string | null; endsOn: string | null },
-): boolean {
-  const aStartsAfterBEnds = a.startsOn !== null && b.endsOn !== null && a.startsOn > b.endsOn
-  const bStartsAfterAEnds = b.startsOn !== null && a.endsOn !== null && b.startsOn > a.endsOn
-  return !aStartsAfterBEnds && !bStartsAfterAEnds
-}
-
-/** How the responsible payer was decided. */
-export const responsiblePayerSource = z.enum(['responsible_payer', 'legal_owner', 'vehicle_customer'])
-export type ResponsiblePayerSource = z.infer<typeof responsiblePayerSource>
-
-/** Who pays for work on this vehicle on a given day.
- *
- *  1. The current `responsible_payer`. At most one active payer window may
- *     overlap another (the writer refuses an overlap), so on any one day there
- *     is at most one.
- *  2. Otherwise the current `legal_owner` — today's behaviour, where the
- *     owner is billed, kept as the default rather than replaced. With several
- *     co-owners the one whose role started most recently is chosen, and a
- *     tie falls to the earliest-listed row, so the answer is stable.
- *  3. Otherwise `null`; the server then falls back to the vehicle record's own
- *     `customerId` (`vehicle_customer`), which is where a vehicle created
- *     after 0107 names its owner until somebody records a role.
- *
- *  Pure, so the server and a screen decide identically. */
-export function pickResponsiblePayer<P extends VehiclePartyWindow>(
-  parties: readonly P[],
-  onDate: string,
-): { party: P; source: 'responsible_payer' | 'legal_owner' } | null {
-  const current = parties.filter((p) => isVehiclePartyCurrent(p, onDate))
-  const latest = (role: VehiclePartyRole): P | undefined =>
-    current
-      .filter((p) => p.role === role)
-      .reduce<P | undefined>(
-        (best, p) => (best === undefined || (p.startsOn ?? '') > (best.startsOn ?? '') ? p : best),
-        undefined,
-      )
-  const payer = latest('responsible_payer')
-  if (payer) return { party: payer, source: 'responsible_payer' }
-  const owner = latest('legal_owner')
-  if (owner) return { party: owner, source: 'legal_owner' }
-  return null
-}
-
-/** `GET /jobs/:id/responsible-payer` and `GET /invoices/:id/responsible-payer`. */
-export const responsiblePayerResponse = z.object({
-  vehicleId: z.string().nullable(),
-  /** The day the answer is for, `YYYY-MM-DD`. */
-  onDate: isoDate,
-  payer: z
-    .object({
-      partyKind: vehiclePartyKind,
-      partyId: z.string(),
-      partyName: z.string(),
-      source: responsiblePayerSource,
-      /** The `vehicle_parties` row, when the answer came from one. */
-      vehiclePartyId: z.string().nullable(),
-    })
-    .nullable(),
-})
-export type ResponsiblePayerResponse = z.infer<typeof responsiblePayerResponse>

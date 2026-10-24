@@ -155,10 +155,23 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
     if (!ok) return
     setBusy(true)
     try {
+      /* Count the two outcomes apart (V5-09): where an approval chain owes a
+       * further signature the requisition is still `submitted`, and reporting
+       * every resolved request as approved would overstate what just
+       * happened. */
+      let approved = 0
+      let awaiting = 0
       for (const row of submittable) {
-        await api.approveRequisition(row.ref)
+        const decided = await api.approveRequisition(row.ref)
+        if (decided.workflow?.pending) awaiting += 1
+        else approved += 1
       }
-      toast.show({ title: t('Approved'), description: `${submittable.length} ${t('requisitions')}` })
+      toast.show({
+        title: awaiting ? t('Signatures recorded') : t('Approved'),
+        description: awaiting
+          ? `${approved} ${t('approved')} · ${awaiting} ${t('still awaiting approval')}`
+          : `${approved} ${t('requisitions')}`,
+      })
       refresh()
     } catch (error) {
       toast.show({

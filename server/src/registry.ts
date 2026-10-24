@@ -14,6 +14,8 @@ import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { checkTemplatePlaceholders, type TemplateKind } from '@salis/contract'
+/* ── V5-09: the runner's own parser decides whether a definition runs ── */
+import { parseWorkflowSteps } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
@@ -35,8 +37,11 @@ import {
   isOverdue,
   isoDateOf,
   isoTimestamp,
+  driverDerived,
 } from './compliance-derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
+/* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
+import { context, openStored } from './security/encrypted-fields'
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -204,6 +209,34 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* Vehicle party roles (V5-05): owner, operator, driver, payer and the rest,
+   * each independent of the others. Filtered by `vehicleId` so the Vehicle
+   * screen reads one car's roles; `active` is coerced to a boolean by the list
+   * layer, so `?filter[active]=true` narrows to current roles. */
+  define({
+    key: 'vehicleParties',
+    path: 'vehicle-parties',
+    table: s.vehicleParties,
+    module: 'vehicles',
+    entity: 'vehicle_party',
+    search: ['partyName'],
+    sortable: ['role', 'startDate', 'createdAt'],
+    filterable: ['vehicleId', 'role', 'partyType', 'partyId', 'active'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      vehicleId: row.vehicleId,
+      role: row.role,
+      partyType: row.partyType,
+      partyId: row.partyId,
+      partyName: row.partyName ?? null,
+      startDate: isoDateOf(row.startDate),
+      endDate: isoDateOf(row.endDate),
+      active: Boolean(row.active),
+      notes: row.notes ?? null,
+    }),
+  }),
   /* MM-01: the driver master record. Gated on `vehicles` — the same module
    * the vehicle register is, because a driver is read next to the car they
    * are assigned to, and a role that may see the fleet may see who drives
@@ -214,57 +247,48 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.drivers,
     module: 'vehicles',
     entity: 'driver',
+    /* `licenceNumber` is sealed at rest (OC-02), so it is searched through its
+     * blind index — by whole number, not by fragment. `query.ts` makes that
+     * swap from `security/encrypted-fields.ts`; the other three are plain
+     * columns and still match on substring. */
     search: ['name', 'licenceNumber', 'vehicleLabel', 'vehiclePlate'],
     sortable: ['name', 'licenceExpiresOn', 'status', 'createdAt'],
     filterable: ['status', 'vehicleId'],
     defaultSort: { column: 'name', dir: 'asc' },
     writable: true,
-    present: (row) => ({
-      ...meta(row),
-      name: row.name,
-      licenceNumber: row.licenceNumber,
-      /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
-       * today to say whether the licence is still inside its term. */
-      licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
-      iqamaNumber: row.iqamaNumber ?? null,
-      iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
-      vehicleId: row.vehicleId ?? null,
-      vehicleLabel: row.vehicleLabel ?? null,
-      vehiclePlate: row.vehiclePlate ?? null,
-      phone: row.phone ?? null,
-      status: row.status,
-      notes: row.notes ?? null,
-    }),
-  }),
-
-  /* V5-05: who stands in which relation to a vehicle — owner, operator,
-   * driver, company, payer and the rest (`drizzle/0107`). Gated on
-   * `vehicles`, like `drivers`: a role that may see the car may see who owns,
-   * drives and pays for it. No lifecycle: `isActive` and the date window say
-   * whether a role holds, and any row may be switched either way. */
-  define({
-    key: 'vehicleParties',
-    path: 'vehicle-parties',
-    table: s.vehicleParties,
-    module: 'vehicles',
-    entity: 'vehicle_party',
-    search: ['partyName'],
-    sortable: ['role', 'partyName', 'startsOn', 'endsOn', 'createdAt'],
-    filterable: ['vehicleId', 'role', 'partyKind', 'partyId', 'isActive'],
-    defaultSort: { column: 'createdAt', dir: 'asc' },
-    writable: true,
-    present: (row) => ({
-      ...meta(row),
-      vehicleId: row.vehicleId,
-      role: row.role,
-      partyKind: row.partyKind,
-      partyId: row.partyId,
-      partyName: row.partyName,
-      startsOn: isoDateOf(row.startsOn),
-      endsOn: isoDateOf(row.endsOn),
-      isActive: row.isActive,
-      notes: row.notes ?? null,
-    }),
+    present: (row) => {
+      /* The papers' states are derived here, on read, and never stored: they
+       * are a function of the recorded date and today's date, so a stored copy
+       * would be wrong by tomorrow. `driverDerived` is the same arithmetic the
+       * expiry engine counts with. */
+      const licence = driverDerived(isoDateOf(row.licenceExpiresOn))
+      const iqama = driverDerived(isoDateOf(row.iqamaExpiresOn))
+      return {
+        ...meta(row),
+        name: row.name,
+        /* Sealed at rest; opened here so the roster shows what is on the card to
+         * the roles already permitted to read it. Sealing changed where the
+         * plaintext lives, not who may see it. */
+        licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
+        /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
+         * today to say whether the licence is still inside its term. */
+        licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
+        licenceState: licence?.state ?? 'valid',
+        licenceDaysRemaining: licence?.daysRemaining ?? null,
+        iqamaNumber: openStored(row.iqamaNumber as string | null, context('drivers', 'iqama_number')),
+        iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
+        /* Null when the driver holds no permit on record: a state for a
+         * document nobody recorded would be a statement about nothing. */
+        iqamaState: iqama?.state ?? null,
+        iqamaDaysRemaining: iqama?.daysRemaining ?? null,
+        vehicleId: row.vehicleId ?? null,
+        vehicleLabel: row.vehicleLabel ?? null,
+        vehiclePlate: row.vehiclePlate ?? null,
+        phone: row.phone ?? null,
+        status: row.status,
+        notes: row.notes ?? null,
+      }
+    },
   }),
 
   define({
@@ -346,10 +370,17 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       /* The appointment this job card was opened from (DF-007), or null for a
        * car that arrived at the counter. */
       appointmentId: row.appointmentId ?? null,
-      /* CC-08: the expected working time and the live finish estimate the
-       * job-timer routes keep. The customer reads their own job through this
-       * same presenter, so the ETA needs no separate customer route. */
+      /* CC-02: the expected duration, where it came from and who set it, and
+       * the job this one redoes when it is a comeback. Null on a card from
+       * before the garage started setting durations — which is why the
+       * efficiency KPI is withheld per technician rather than shown as 0. */
       expectedMinutes: row.expectedMinutes ?? null,
+      expectedSource: row.expectedSource ?? null,
+      expectedSetBy: row.expectedSetBy ?? null,
+      redoesJobCardId: row.redoesJobCardId ?? null,
+      /* CC-08: the live finish estimate the job-timer routes keep, from
+       * `expectedMinutes` above. The customer reads their own job through
+       * this same presenter, so the ETA needs no separate customer route. */
       etaAt: row.etaAt ? new Date(row.etaAt).toISOString() : null,
       etaPaused: row.etaPaused,
     }),
@@ -506,6 +537,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       customerVisible: row.customerVisible,
       priceHalalas: count(row.priceHalalas),
       lineCount: count(row.lineCount),
+      /* CC-02: which job-card service this package is the garage's standard
+       * bundle for, and the standard job time a job card's expected duration
+       * prefills from. Both null on a package that makes no such claim. */
+      service: row.service ?? null,
+      standardMinutes: row.standardMinutes ?? null,
     }),
   }),
 
@@ -1465,6 +1501,142 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   /* ── end NS7 ── */
+
+  /* ── Repair authorization workspace ── Read-only through the generic
+   *  router; every write is a named action on `routes/repair-cases.ts` (the
+   *  stage machine, identity/consent, estimate revisions, the decision, and a
+   *  close that reads the linked invoices' ZATCA state). Gated on `insurance`
+   *  like the rest of the case layer (F-034). */
+  define({
+    key: 'repairCases',
+    path: 'repair-cases',
+    table: s.repairCases,
+    module: 'insurance',
+    entity: 'repair_case',
+    search: ['caseNumber', 'claimRef', 'policyNo', 'najmRef', 'holderName', 'vehiclePlate', 'vehicleVin', 'insurerName'],
+    sortable: ['caseNumber', 'stage', 'lossDate', 'submittedAt', 'createdAt'],
+    filterable: ['stage', 'outcome', 'insurerProviderId', 'claimId', 'customerId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'caseNumber',
+    present: (row) => ({
+      ...meta(row),
+      caseNumber: row.caseNumber,
+      stage: row.stage,
+      outcome: row.outcome,
+      insurerName: row.insurerName,
+      insurerNameAr: row.insurerNameAr,
+      insurerProviderId: row.insurerProviderId,
+      policyNo: row.policyNo,
+      claimRef: row.claimRef,
+      najmRef: row.najmRef,
+      lossDate: row.lossDate,
+      vehicleMake: row.vehicleMake,
+      vehicleYear: count(row.vehicleYear),
+      vehiclePlate: row.vehiclePlate,
+      vehicleVin: row.vehicleVin,
+      policyVin: row.policyVin,
+      policyPlate: row.policyPlate,
+      holderName: row.holderName,
+      holderIdLast4: row.holderIdLast4,
+      holderPhone: row.holderPhone,
+      deductibleHalalas: count(row.deductibleHalalas),
+      estimateRev: count(row.estimateRev),
+      amendmentNote: row.amendmentNote,
+      holderVerifiedAt: row.holderVerifiedAt ? new Date(row.holderVerifiedAt).toISOString() : null,
+      otpVerifiedAt: row.otpVerifiedAt ? new Date(row.otpVerifiedAt).toISOString() : null,
+      consentShareAt: row.consentShareAt ? new Date(row.consentShareAt).toISOString() : null,
+      consentShareBy: row.consentShareBy,
+      consentUseAt: row.consentUseAt ? new Date(row.consentUseAt).toISOString() : null,
+      consentUseBy: row.consentUseBy,
+      submittedAt: row.submittedAt ? new Date(row.submittedAt).toISOString() : null,
+      submittedBy: row.submittedBy,
+      approvedHalalas: row.approvedHalalas == null ? null : count(row.approvedHalalas),
+      authorizationNo: row.authorizationNo,
+      decidedBy: row.decidedBy,
+      repairStartedAt: row.repairStartedAt ? new Date(row.repairStartedAt).toISOString() : null,
+      partsInvoiceRef: row.partsInvoiceRef,
+      signoffAt: row.signoffAt ? new Date(row.signoffAt).toISOString() : null,
+      signoffBy: row.signoffBy,
+      insurerInvoiceId: row.insurerInvoiceId,
+      customerInvoiceId: row.customerInvoiceId,
+      insurerPaidAt: row.insurerPaidAt ? new Date(row.insurerPaidAt).toISOString() : null,
+      deductiblePaidAt: row.deductiblePaidAt ? new Date(row.deductiblePaidAt).toISOString() : null,
+      closedAt: row.closedAt ? new Date(row.closedAt).toISOString() : null,
+      claimId: row.claimId,
+      policyId: row.policyId,
+      incidentId: row.incidentId,
+      customerId: row.customerId,
+    }),
+  }),
+
+  define({
+    key: 'repairCaseLines',
+    path: 'repair-case-lines',
+    table: s.repairCaseLines,
+    module: 'insurance',
+    entity: 'repair_case_line',
+    search: ['description'],
+    sortable: ['lineNo', 'createdAt'],
+    filterable: ['caseId', 'kind'],
+    defaultSort: { column: 'lineNo', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      caseId: row.caseId,
+      lineNo: count(row.lineNo),
+      description: row.description,
+      kind: row.kind,
+      quantity: Number(row.qty),
+      unitHalalas: count(row.unitHalalas),
+      amountHalalas: count(row.amountHalalas),
+    }),
+  }),
+
+  define({
+    key: 'repairCasePhotos',
+    path: 'repair-case-photos',
+    table: s.repairCasePhotos,
+    module: 'insurance',
+    entity: 'repair_case_photo',
+    search: ['caption'],
+    sortable: ['createdAt'],
+    filterable: ['caseId', 'phase'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    /** `storageKey` is deliberately not presented: bytes are served only
+     *  through `GET /repair-case-photos/:id/file`, gated like the row. */
+    present: (row) => ({
+      ...meta(row),
+      caseId: row.caseId,
+      phase: row.phase,
+      caption: row.caption,
+      mimeType: row.mimeType,
+      sizeBytes: count(row.sizeBytes),
+      uploadedBy: row.uploadedBy,
+    }),
+  }),
+
+  define({
+    key: 'repairCaseDecisions',
+    path: 'repair-case-decisions',
+    table: s.repairCaseDecisions,
+    module: 'insurance',
+    entity: 'repair_case_decision',
+    search: ['note', 'authorizationNo'],
+    sortable: ['createdAt'],
+    filterable: ['caseId', 'decisionType'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      caseId: row.caseId,
+      decisionType: row.decisionType,
+      amountHalalas: row.amountHalalas == null ? null : count(row.amountHalalas),
+      authorizationNo: row.authorizationNo,
+      note: row.note,
+      decidedBy: row.decidedBy,
+      rev: count(row.rev),
+    }),
+  }),
+
+  /* ── end repair authorization workspace ── */
 
   define({
     /** Auto-loan contracts (vertical A). Read-only through the generic router;
@@ -3021,7 +3193,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     module: 'inventory',
     entity: 'workshop_tool',
     search: ['code', 'name', 'serialNumber', 'location'],
-    sortable: ['code', 'name', 'category', 'calibrationDue', 'status', 'createdAt'],
+    sortable: ['code', 'name', 'category', 'calibrationDue', 'maintenanceDue', 'expectedReturnOn', 'status', 'createdAt'],
     filterable: ['status', 'category', 'assignedTechnicianId', 'location'],
     defaultSort: { column: 'code', dir: 'asc' },
     codeColumn: 'code',
@@ -3037,6 +3209,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       assignedTechnicianId: row.assignedTechnicianId ?? null,
       assignedTechnicianName: row.assignedTechnicianName ?? null,
       calibrationDue: row.calibrationDue ?? null,
+      maintenanceIntervalDays: row.maintenanceIntervalDays ?? null,
+      lastServicedOn: row.lastServicedOn ?? null,
+      maintenanceDue: row.maintenanceDue ?? null,
+      expectedReturnOn: row.expectedReturnOn ?? null,
       warrantyId: row.warrantyId ?? null,
       status: row.status,
       holderTechnicianId: row.holderTechnicianId ?? null,
@@ -3065,9 +3241,45 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       action: row.action,
       technicianId: row.technicianId ?? null,
       technicianName: row.technicianName ?? null,
+      expectedReturnOn: row.expectedReturnOn ?? null,
+      requestId: row.requestId ?? null,
       note: row.note ?? null,
       recordedAt: new Date(row.recordedAt as string | Date).toISOString(),
       recordedBy: row.createdBy ?? null,
+    }),
+  }),
+
+  /* Tool requests (GL-10) — read-only here. A request is created by
+   * `POST /workshop-tools/:id/requests` and decided by
+   * `POST /workshop-tool-requests/:id/approve|reject|cancel`; a generic write
+   * is refused, because the decision columns and the status move together or
+   * the approval record is not one. */
+  define({
+    key: 'workshopToolRequests',
+    path: 'workshop-tool-requests',
+    table: s.workshopToolRequests,
+    module: 'inventory',
+    entity: 'workshop_tool_request',
+    search: ['toolCode', 'toolName', 'technicianName'],
+    sortable: ['createdAt', 'expectedReturnOn', 'status', 'decidedAt'],
+    filterable: ['toolId', 'technicianId', 'status'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      toolId: row.toolId,
+      toolCode: row.toolCode,
+      toolName: row.toolName,
+      technicianId: row.technicianId,
+      technicianName: row.technicianName,
+      neededFrom: row.neededFrom ?? null,
+      expectedReturnOn: row.expectedReturnOn,
+      reason: row.reason ?? null,
+      status: row.status,
+      decidedAt: row.decidedAt ? new Date(row.decidedAt as string | Date).toISOString() : null,
+      decidedBy: row.decidedBy ?? null,
+      decisionNote: row.decisionNote ?? null,
+      checkoutId: row.checkoutId ?? null,
+      requestedBy: row.createdBy ?? null,
     }),
   }),
 
@@ -3167,7 +3379,19 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* Workflow Builder — seen on `/workflow-builder` (BLK-013). */
+  /* Workflow Builder — seen on `/workflow-builder` (BLK-013).
+   *
+   * Read-only until V5-09, which gave one shape of definition a runner
+   * (`workflow/runner.ts`). A runner with no way to author what it runs would
+   * be unusable outside a seeded fixture, so the collection now takes writes:
+   * `aiadmin` as before, which is the owner alone — a chain decides who must
+   * approve spending, so authoring one is platform-administration authority,
+   * not procurement's.
+   *
+   * Not deletable. A definition a run has walked is referenced by that run
+   * (0124's foreign key), and the lifecycle's own `archived` is how a chain is
+   * retired — a soft delete would hide it from the builder while runs still
+   * point at it. */
   define({
     key: 'workflowBuilder',
     path: 'workflow-builder',
@@ -3176,17 +3400,36 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'workflow_builder',
     search: ['title'],
     sortable: ['createdAt', 'status'],
-    filterable: ['status'],
+    filterable: ['status', 'appliesTo'],
     defaultSort: { column: 'createdAt', dir: 'desc' },
-    present: (row) => ({
-      ...meta(row),
-      id: row.id,
-      title: row.title,
-      nameAr: row.nameAr ?? '',
-      description: row.description ?? '',
-      status: row.status,
-      runCount: count(row.runCount),
-    }),
+    writable: true,
+    deletable: false,
+    present: (row) => {
+      /* Whether the runner can actually walk this definition, answered by the
+       * runner's own parser rather than asserted beside it. A builder screen
+       * can then say so, instead of listing a chain that silently never runs
+       * (the state every row predating 0124 is in). */
+      const chain = parseWorkflowSteps(row.steps)
+      return {
+        ...meta(row),
+        id: row.id,
+        title: row.title,
+        nameAr: row.nameAr ?? '',
+        description: row.description ?? '',
+        status: row.status,
+        appliesTo: row.appliesTo ?? '',
+        steps: row.steps ?? [],
+        stepCount: chain.ok ? chain.steps.length : 0,
+        runnable: chain.ok && row.appliesTo != null,
+        /* Empty when the definition is runnable; otherwise why it is not. */
+        notRunnableReason: chain.ok
+          ? row.appliesTo == null
+            ? 'This workflow does not say what it applies to.'
+            : ''
+          : chain.reason,
+        runCount: count(row.runCount),
+      }
+    },
   }),
 
   // ── BLK-013 wave 2 · pack AC ──

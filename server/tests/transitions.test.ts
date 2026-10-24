@@ -46,6 +46,8 @@ import {
   WARRANTY_STATUS_TRANSITIONS,
   /* ── MM-01: driver master record ── */
   DRIVER_STATUS_TRANSITIONS,
+  DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,
+  dataSubjectRequestStatus,
   driverStatus,
   /* ── GL-05: technician part requests ── */
   JOB_PART_REQUEST_STATUS_TRANSITIONS,
@@ -76,6 +78,8 @@ import {
   INSURANCE_POLICY_STATUS_TRANSITIONS,
   INVOICE_STATUS_TRANSITIONS,
   JOB_STAGE_TRANSITIONS,
+  REPAIR_CASE_STAGE_TRANSITIONS,
+  repairCaseStage,
   LOAN_CONTRACT_STATUS_TRANSITIONS,
   LOAN_REPAYMENT_STATUS_TRANSITIONS,
   PAYROLL_RUN_STATUS_TRANSITIONS,
@@ -117,6 +121,7 @@ import { ORGANIZATION_STATUS_TRANSITIONS, organizationStatus } from '@salis/cont
 /* ── end pack Q ── */
 /* ── BLK-013 pack T: time & attendance ── */
 import { TIME_CLOCK_STATUS_TRANSITIONS, timeClockStatus } from '@salis/contract'
+import { JOB_ASSIGNMENT_STATUS_TRANSITIONS, jobAssignmentStatus, JOB_TIMER_STATUS_TRANSITIONS, jobTimerStatus } from '@salis/contract'
 /* ── end pack T ── */
 /* ── BLK-013 pack U ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
@@ -124,6 +129,9 @@ import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '
 /* ── GL-07 ── */
 import { PART_WARRANTY_CLAIM_TRANSITIONS, partWarrantyClaimStatus } from '@salis/contract'
 /* ── end GL-07 ── */
+/* ── V5-01: business registration and verification states ── */
+import { VERIFICATION_STATUS_TRANSITIONS, verificationStatus } from '@salis/contract'
+/* ── end V5-01 ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -319,6 +327,16 @@ const CASES: readonly {
     states: jobPartRequestStatus.options,
     terminal: ['declined', 'issued'],
   },
+  /* ── OC-03: PDPL data-subject requests. Forward only, and all three endings
+   * are final: a completed erasure cannot be reopened, because the data it
+   * anonymised is gone and a reopened request would promise work that can no
+   * longer be done. A second ask is a new request. ── */
+  {
+    key: 'dataSubjectRequest',
+    table: DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,
+    states: dataSubjectRequestStatus.options,
+    terminal: ['completed', 'refused', 'withdrawn'],
+  },
   /* ── BLK-013 pack Q: platform administration. Not in WIRED below: there is
    * no writer — `routes/platform.ts` moves it as an action, backed by 0036's
    * trigger. ── */
@@ -348,6 +366,22 @@ const CASES: readonly {
     terminal: ['voided'],
   },
   /* ── end pack T ── */
+  /* ── CC-01: per-job timer with pause reasons ── */
+  {
+    key: 'jobTimer',
+    table: JOB_TIMER_STATUS_TRANSITIONS,
+    states: jobTimerStatus.options,
+    terminal: ['stopped'],
+  },
+  /* ── end CC-01 ── */
+  /* ── CC-03: the technician answers an assignment ── */
+  {
+    key: 'jobAssignment',
+    table: JOB_ASSIGNMENT_STATUS_TRANSITIONS,
+    states: jobAssignmentStatus.options,
+    terminal: ['accepted', 'rejected'],
+  },
+  /* ── end CC-03 ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   {
     key: 'performanceReview',
@@ -364,6 +398,27 @@ const CASES: readonly {
     terminal: ['rejected', 'settled', 'cancelled'],
   },
   /* ── end GL-07 ── */
+  /* ── repair authorization workspace ── */
+  {
+    key: 'repairCase',
+    table: REPAIR_CASE_STAGE_TRANSITIONS,
+    states: repairCaseStage.options,
+    terminal: ['closed'],
+  },
+  /* ── end repair authorization ── */
+  /* ── V5-01: one of the six verification states on a business registration.
+   * Not in WIRED below: there is no writer and no collection — the platform's
+   * decision route moves it as an action, backed by 0103's trigger, exactly
+   * like `organization`. A directory status with no final state, because a
+   * verification is a statement about a moment: a CR expires and a licence
+   * lapses, so `verified` has a way back. ── */
+  {
+    key: 'verificationState',
+    table: VERIFICATION_STATUS_TRANSITIONS,
+    states: verificationStatus.options,
+    terminal: [],
+  },
+  /* ── end V5-01 ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()
@@ -610,6 +665,9 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
       else if (key === 'jobStage') expect(lifecycle.field).toBe('to')
       else if (key === 'inspectionMediaStage') expect(lifecycle.field).toBe('stage')
       else if (key === 'inspectionFindingReview') expect(lifecycle.field).toBe('reviewStatus')
+      /* The repair-authorization workspace moves through stages, not statuses
+       * — every move is a named action on routes/repair-cases.ts. */
+      else if (key === 'repairCase') expect(lifecycle.field).toBe('stage')
       else if (key === 'invoiceZatca') expect(lifecycle.field).toBe('zatcaStatus')
       else expect(lifecycle.field, key).toBe('status')
     }

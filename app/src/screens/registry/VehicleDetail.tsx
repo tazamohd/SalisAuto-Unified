@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { DetailPage, type DetailRecord, type DetailStat } from '@/components/shell/DetailPage'
-import { StatusBadge } from '@/components/ui/Badge'
+import { DetailPage, type DetailRecord, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
+import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
@@ -10,19 +10,23 @@ import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Comments, type Comment } from '@/components/ui/Comments'
 import { MediaGallery, type MediaItem } from '@/components/ui/MediaGallery'
 import { useToast } from '@/components/ui/Toast'
-import { DATE_TIME, formatDate } from '@/lib/format'
+import { useModal } from '@/components/ui/Modal'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { dateLocale, formatDate, DATE_TIME } from '@/lib/format'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
-import { EstimateStatusBadge, TintBadge, VehicleStatusBadge } from './badges'
+import { DocumentVerificationPanel } from './DocumentVerificationPanel'
+import { VehicleExpiryPanel } from './VehicleExpiryPanel'
+import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
+import { VehiclePartyFormModal } from './VehiclePartyForm'
+import { ROLE_LABELS } from './vehicle-party-roles'
 import { VehicleMaintenance } from './VehicleMaintenance'
-import { maintenanceApi } from '@/data/repository'
-import { VehiclePartiesSection } from './VehicleParties'
-import { derived, rowId } from './writes'
 import { VehiclePartWarranties } from '../workshop/PartWarrantyHistory'
+import { maintenanceApi } from '@/data/repository'
+import { derived, rowId } from './writes'
 
 /** Vehicle 360 — `VehicleDetail.dc.html` and `.Mobile.dc.html`.
  *
@@ -30,34 +34,42 @@ import { VehiclePartWarranties } from '../workshop/PartWarrantyHistory'
  *  panels. Phone: the plate as the title, make and owner beneath it, two stats,
  *  and the job-card list — the mobile design's own composition.
  *
- *  Three departures from the prototype, each because the data does not exist:
+ *  Two departures from the prototype, each because the data does not exist:
  *
- *  - **Mileage Log** is the odometer history (CC-04): the real readings
- *    recorded at check-in, walkaround and delivery, newest first, with a
- *    rollback the supervisor overrode marked and its reason shown. Nothing is
- *    plotted from invented numbers; an empty history says so.
- *  - **Parts Replaced** is dropped, for the same reason: nothing links a part
- *    to a vehicle. `DIAG_PARTS` is the diagnostics workflow's fixed basket and
- *    is keyed to neither a job nor a vehicle.
+ *  - **Parts Replaced** is dropped: nothing links a part to a vehicle.
+ *    `DIAG_PARTS` is the diagnostics workflow's fixed basket and is keyed to
+ *    neither a job nor a vehicle.
  *  - The stat strip has three figures rather than four. "Total Spent" per
  *    vehicle is not derivable — invoices are raised against a customer, not a
  *    vehicle — so it is absent rather than guessed.
  *
  *  What replaces them is real and joined the way the mobile design itself
- *  joins it: the job cards raised against this vehicle, and the estimates.
+ *  joins it: the job cards raised against this vehicle, the estimates, and —
+ *  since CC-04 put the reading history in the schema — the odometer readings
+ *  the workshop has actually taken, newest first, with a rollback the
+ *  supervisor overrode marked as such.
+ *
+ *  The Mileage Log the prototype drew is back, and it shows the readings
+ *  rather than five plausible numbers: `odometer_readings` is written by the
+ *  three capture points (check-in, walkaround, delivery) and a reading below
+ *  the vehicle's highest earlier one is refused unless a supervisor overrode
+ *  it with a reason.
  *
  *  `vin`/`mileageKm`/`customerId` and entity metadata are typed on
  *  `Repository` itself now (F-020), so `RowOf<'vehicles'>` already carries
  *  them. */
 type Vehicle = RowOf<'vehicles'>
 type Job = RowOf<'jobs'>
+type VehicleParty = RowOf<'vehicleParties'>
+type Reading = RowOf<'odometerReadings'>
 
-/** English source labels for the three capture points; translated at render. */
-const ODOMETER_SOURCE_LABEL = {
+/** Where a reading was taken — the server's three capture points, spelled the
+ *  way the shop spells them. */
+const READING_SOURCE: Record<Reading['source'], string> = {
   checkin: 'Check-in',
   walkaround: 'Walkaround',
   delivery: 'Delivery',
-} as const
+}
 
 export function VehicleDetail() {
   const { t, language } = usePreferences()
@@ -68,6 +80,9 @@ export function VehicleDetail() {
   const [params] = useSearchParams()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  /* The party-roles panel: `null` closed, `{}` adding, `{ party }` editing. */
+  const [partyModal, setPartyModal] = useState<{ party?: VehicleParty } | null>(null)
+  const { confirm } = useModal()
 
   const ref = params.get('id') ?? params.get('plate') ?? ''
 
@@ -87,15 +102,34 @@ export function VehicleDetail() {
   const panelOpts = { enabled: Boolean(vehicleMake) }
   const jobs = useCollection('jobs', byVehicle, panelOpts)
   const estimates = useCollection('estimates', byVehicle, panelOpts)
-  const vehicleKey = vehicle ? rowId(vehicle) : undefined
-  const readings = useCollection(
-    'odometerReadings',
-    { filter: { vehicleId: vehicleKey ?? '' }, pageSize: MAX_PAGE_SIZE },
-    { enabled: Boolean(vehicleKey) }
-  )
   const remove = useDelete('vehicles')
+
+  /* Party roles (V5-05) are joined by id, not searched by label like the jobs
+   * and estimates above — the vehicle's key is known once the record loads. */
+  const vehicleKey = vehicle ? (rowId(vehicle) ?? '') : ''
+  const partiesQuery = useCollection(
+    'vehicleParties',
+    { filter: { vehicleId: vehicleKey }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(vehicleKey) },
+  )
+  const removeParty = useDelete('vehicleParties')
+  const canEditParties = can('vehicles', 'e')
+  const parties = partiesQuery.data ?? []
+
   const worked = (jobs.data ?? []).filter((row: Job) => vehicleMake && row.veh === vehicleMake)
   const quoted = (estimates.data ?? []).filter((row) => vehicleMake && row.veh === vehicleMake)
+
+  /* The readings the workshop has taken on this car (CC-04). The server
+   * filters them on the vehicle's own id: a screen that fetched every
+   * reading and filtered it here would pull another tenant's rows into the
+   * browser to drop them again. */
+  const vehicleId = rowId(vehicle)
+  const readings = useCollection(
+    'odometerReadings',
+    { filter: { vehicleId: vehicleId ?? '' }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(vehicleId) },
+  )
+  const readRows = (readings.data ?? []) as readonly Reading[]
 
   const activities: ActivityItem[] = useMemo(
     () =>
@@ -175,7 +209,7 @@ export function VehicleDetail() {
     )
   }
 
-  const id = rowId(vehicle)
+  const id = vehicleId
 
   const summary: DetailStat[] = [
     {
@@ -221,22 +255,201 @@ export function VehicleDetail() {
     badge: <EstimateStatusBadge value={estimate.status} />,
   }))
 
-  const readingRecords: DetailRecord[] = (readings.data ?? []).map((reading) => ({
-    id: reading._id ?? `${reading.source}-${reading.recordedAt}`,
-    icon: 'Gauge',
+  async function handleRemoveParty(partyRow: VehicleParty) {
+    const agreed = await confirm({
+      title: t('Remove role?'),
+      description: t(ROLE_LABELS[partyRow.role]),
+      icon: 'Trash2',
+      confirmLabel: t('Remove'),
+      destructive: true,
+      variant: 'lifecycle',
+    })
+    if (!agreed) return
+    const partyRowId = rowId(partyRow)
+    if (!partyRowId) return
+    try {
+      await removeParty.mutateAsync({ id: partyRowId })
+      toast.show({ title: t('Role removed'), description: vehicle?.plate ?? '' })
+    } catch (cause) {
+      toast.show({
+        title: t('Remove failed'),
+        description: cause instanceof Error ? cause.message : String(cause),
+        error: true,
+      })
+    }
+  }
+
+  /** The role's date window, shown left-to-right whichever way the UI reads. */
+  const partyDates = (partyRow: VehicleParty): string => {
+    if (partyRow.startDate && partyRow.endDate) return `${partyRow.startDate} – ${partyRow.endDate}`
+    return partyRow.startDate ?? partyRow.endDate ?? ''
+  }
+
+  const partyRolesPanel = (
+    <div className="flex flex-col gap-2">
+      {partiesQuery.isLoading ? (
+        <p className="text-[13px] text-muted">{t('Loading...')}</p>
+      ) : parties.length === 0 ? (
+        <p className="text-[13px] text-muted">{t('No party roles recorded yet.')}</p>
+      ) : (
+        parties.map((partyRow: VehicleParty) => (
+          <div
+            key={partyRow._id}
+            className="flex items-center gap-3 rounded-lg border border-border px-3 py-2"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[13px] font-semibold text-heading">{t(ROLE_LABELS[partyRow.role])}</span>
+                {partyRow.active ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-salis-blue">
+                    <Icon name="CheckCircle" size={12} />
+                    {t('Active')}
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-semibold text-muted">{t('Ended')}</span>
+                )}
+              </div>
+              <div className="truncate text-[12px] text-muted">
+                {partyRow.partyName ?? ''}
+                {partyDates(partyRow) ? <span dir="ltr"> · {partyDates(partyRow)}</span> : null}
+              </div>
+            </div>
+            {canEditParties ? (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label={t('Edit role')}
+                  onClick={() => setPartyModal({ party: partyRow })}
+                  className="rounded-md p-1.5 text-muted hover:text-heading"
+                >
+                  <Icon name="Pencil" size={14} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('Remove role')}
+                  onClick={() => void handleRemoveParty(partyRow)}
+                  className="rounded-md p-1.5 text-muted hover:text-salis-orange"
+                >
+                  <Icon name="Trash2" size={14} />
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ))
+      )}
+      {canEditParties ? (
+        <div>
+          <Button variant="subtle" onClick={() => setPartyModal({})}>
+            <Icon name="UserPlus" size={14} />
+            {t('Add role')}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  )
+
+  const detailSections: DetailSection[] = [
+    /* MM-03, live builds only: the due dates are the server's calculation. */
+    ...(maintenanceApi !== null && id
+      ? [
+          {
+            id: 'maintenance',
+            title: 'Next service due',
+            icon: 'Wrench',
+            span: 'full' as const,
+            children: <VehicleMaintenance vehicleId={id} canEdit={can('vehicles', 'e')} />,
+          } satisfies DetailSection,
+        ]
+      : []),
+    {
+      id: 'party-roles',
+      title: 'Party roles',
+      icon: 'Users',
+      span: 'half',
+      children: partyRolesPanel,
+    },
+    {
+      /* The day each paper runs out. It sits beside the verification panel
+       * and answers a different question: the verification panel says whether
+       * anybody has checked the paper, this one says when it ends. */
+      id: 'expiry',
+      title: 'Expiry dates',
+      icon: 'CalendarClock',
+      on: 'desktop' as const,
+      span: 'full' as const,
+      children: <VehicleExpiryPanel vehicleId={rowId(vehicle)} />,
+    },
+    {
+      /* The paper behind the car: what has been checked, by whom, and what
+       * the official source would say if the workshop could reach one. */
+      id: 'verification',
+      title: 'Document verification',
+      icon: 'ShieldCheck',
+      on: 'desktop' as const,
+      span: 'full' as const,
+      children: <DocumentVerificationPanel subjectKind="vehicle" subjectId={rowId(vehicle)} />,
+    },
+    ...(mediaItems.length > 0 && !isMobile
+      ? [
+          {
+            id: 'photos',
+            title: 'Vehicle Photos',
+            icon: 'Camera',
+            on: 'desktop' as const,
+            span: 'full' as const,
+            children: <MediaGallery items={mediaItems} columns={4} />,
+          } satisfies DetailSection,
+        ]
+      : []),
+    /* GL-07: the parts fitted to this car, when each one's warranty ends, and
+     * the new/old part photos from the job card. Keyed by the vehicle's own
+     * id — a fixture row without one has no history to read, so the section is
+     * absent rather than empty-by-guess, and a role without `jobcards:v`
+     * (where the cover is read) does not see it. */
+    ...(vehicle._id && can('jobcards', 'v')
+      ? [
+          {
+            id: 'part-warranties',
+            title: 'Part Warranties',
+            icon: 'ShieldCheck',
+            span: 'full' as const,
+            children: <VehiclePartWarranties vehicleId={vehicle._id} />,
+          } satisfies DetailSection,
+        ]
+      : []),
+  ]
+
+  /* One row per reading, newest first — the server sorts them that way. The
+   * reading is the figure; where it was taken and when, the line under it;
+   * and a reading a supervisor overrode says so, in orange, with the reason
+   * they gave, because a lower number on a car's record is a question and the
+   * answer belongs next to it. */
+  const odometerRecords: DetailRecord[] = readRows.map((reading) => ({
+    id: reading._id ?? `${reading.source}-${reading.recordedAt ?? ''}`,
     primary: (
       <span dir="ltr" className="font-mono">
-        {`${reading.km.toLocaleString('en-US')} km`}
+        {`${new Intl.NumberFormat(dateLocale(language)).format(reading.km)} ${t('km')}`}
       </span>
     ),
-    secondary: (
-      <>
-        {t(ODOMETER_SOURCE_LABEL[reading.source])}
-        {reading.recordedAt ? ` · ${formatDate(reading.recordedAt, language, DATE_TIME)}` : ''}
-        {reading.flagged && reading.overrideReason ? ` · ${reading.overrideReason}` : ''}
-      </>
-    ),
-    badge: reading.flagged ? <TintBadge tint="orange" label="Lower than earlier reading" /> : undefined,
+    secondary: `${t(READING_SOURCE[reading.source])} · ${formatDate(
+      reading.recordedAt ?? reading._createdAt ?? '',
+      language,
+      DATE_TIME,
+    )}`,
+    meta:
+      reading.flagged && reading.overrideReason ? (
+        <span className="max-w-[14rem] truncate text-[11px] text-muted" title={reading.overrideReason}>
+          {reading.overrideReason}
+        </span>
+      ) : undefined,
+    badge: reading.flagged ? (
+      <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+        <span className="inline-flex items-center gap-1">
+          <Icon name="AlertTriangle" size={12} />
+          {t('Rollback override')}
+        </span>
+      </Badge>
+    ) : undefined,
   }))
 
   return (
@@ -300,70 +513,8 @@ export function VehicleDetail() {
             <Attachments files={attachments} title={t('Documents')} />
           ) : undefined
         }
-        sections={[
-          /* Live builds only: the due dates are the server's calculation. */
-          ...(maintenanceApi !== null && id
-            ? [
-                {
-                  id: 'maintenance',
-                  title: 'Next service due',
-                  icon: 'Wrench',
-                  span: 'full' as const,
-                  children: <VehicleMaintenance vehicleId={id} canEdit={can('vehicles', 'e')} />,
-                },
-              ]
-            : []),
-          /* V5-05: who owns, operates, drives and pays — independently. */
-          {
-            id: 'roles',
-            title: 'Vehicle roles',
-            icon: 'Users',
-            span: 'full' as const,
-            children: <VehiclePartiesSection vehicleId={vehicle._id} />,
-          },
-          ...(mediaItems.length > 0 && !isMobile
-            ? [
-                {
-                  id: 'photos',
-                  title: 'Vehicle Photos',
-                  icon: 'Camera',
-                  on: 'desktop' as const,
-                  span: 'full' as const,
-                  children: <MediaGallery items={mediaItems} columns={4} />,
-                },
-              ]
-            : []),
-          /* GL-07: the parts fitted to this car, when each one's warranty
-           * ends, and the new/old part photos from the job card. Keyed by the
-           * vehicle's own id — a fixture row without one has no history to
-           * read, so the section is absent rather than empty-by-guess, and a
-           * role without `jobcards:v` (where the cover is read) does not see it. */
-          ...(vehicle._id && can('jobcards', 'v')
-            ? [
-                {
-                  id: 'part-warranties',
-                  title: 'Part Warranties',
-                  icon: 'ShieldCheck',
-                  span: 'full' as const,
-                  children: <VehiclePartWarranties vehicleId={vehicle._id} />,
-                },
-              ]
-            : []),
-        ]}
+        sections={detailSections}
         related={[
-          {
-            id: 'odometer',
-            title: 'Odometer History',
-            icon: 'Gauge',
-            span: 'full',
-            loading: readings.isLoading,
-            records: readingRecords,
-            empty: {
-              icon: 'Gauge',
-              title: 'No odometer readings yet',
-              description: 'A reading is recorded at check-in, walkaround and delivery.',
-            },
-          },
           {
             id: 'jobs',
             title: 'Latest Job Cards',
@@ -391,11 +542,34 @@ export function VehicleDetail() {
               description: 'Estimates are raised after inspection.',
             },
           },
+          {
+            id: 'odometer',
+            title: 'Odometer History',
+            icon: 'Gauge',
+            span: 'full',
+            loading: readings.isLoading,
+            records: odometerRecords,
+            empty: {
+              icon: 'Gauge',
+              title: 'No odometer readings yet',
+              description: 'A reading is recorded at check-in, at a walkaround and at delivery.',
+            },
+          },
         ]}
       />
 
       {editing ? (
         <VehicleFormModal open onClose={() => setEditing(false)} vehicle={vehicle} />
+      ) : null}
+
+      {partyModal && vehicleKey ? (
+        <VehiclePartyFormModal
+          open
+          onClose={() => setPartyModal(null)}
+          vehicleId={vehicleKey}
+          vehiclePlate={vehicle.plate}
+          party={partyModal.party}
+        />
       ) : null}
 
       {deleting ? (

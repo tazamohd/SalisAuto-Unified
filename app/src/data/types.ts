@@ -132,3 +132,11 @@ export interface SpecScreen {
   /** Reference screenshot path, relative to `project/`. */
   screenshot: string
 }
+
+/** The routing slice of a `SpecScreen` — what `routes/index.tsx` needs to
+ *  declare the route. Everything else lives in `SPEC_SCREEN_DETAILS`, loaded
+ *  behind `FeatureScreenRoute`'s lazy boundary (check-bundle.mjs). */
+export type SpecScreenRef = Pick<SpecScreen, 'id' | 'name' | 'title' | 'route' | 'designScreen'>
+
+/** The lazily-loaded remainder of a `SpecScreen`, keyed by its id. */
+export type SpecScreenDetails = Pick<SpecScreen, 'purpose' | 'roles' | 'group' | 'screenshot'>

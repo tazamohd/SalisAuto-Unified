@@ -1,14 +1,14 @@
 /** A technician requests more parts from the job; an approver decides; the
  *  storekeeper issues through the inventory ledger (GL-05,
- *  `routes/part-requests.ts`, `drizzle/0109_job_part_requests.sql`).
+ *  `routes/part-requests.ts`, `drizzle/0134_job_part_requests.sql`).
  *
  *  What this file holds the line on:
  *
  *  - the lifecycle: requested → approved | declined, approved → issued, and
  *    nothing else — an unapproved request cannot be issued, a declined one
  *    cannot be approved, an issued one cannot be issued twice;
- *  - who approves: only a role the organization lists under D-094, nobody
- *    while D-094 is unset, and never the requester — refused by the route and
+ *  - who approves: only a role the organization lists under D-096, nobody
+ *    while D-096 is unset, and never the requester — refused by the route and
  *    again by the row's CHECK;
  *  - issue reduces stock through the existing ledger: `parts.on_hand` falls by
  *    the request's quantity and exactly one `out` row lands in
@@ -158,11 +158,11 @@ describe('raising a request', () => {
 })
 
 describe('approval', () => {
-  it('refuses every decision while D-094 is unset, and names the open decision', async () => {
+  it('refuses every decision while D-096 is unset, and names the open decision', async () => {
     const created = await raiseOnSaeedsJob(1)
     const res = await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})
     expect(res.statusCode).toBe(422)
-    expect(res.json().error.message).toContain('D-094')
+    expect(res.json().error.message).toContain('D-096')
   })
 
   it('lets only a configured role approve, and never the requester', async () => {
@@ -297,7 +297,7 @@ describe('what each person sees', () => {
     const queue = await call('GET', '/part-requests?status=requested', await asManager())
     expect(queue.statusCode).toBe(200)
     const body = queue.json()
-    expect(body.approval).toMatchObject({ decision: 'D-094', configured: true, roles: ['manager'], canDecide: true })
+    expect(body.approval).toMatchObject({ decision: 'D-096', configured: true, roles: ['manager'], canDecide: true })
     expect(body.rows.every((r: { status: string }) => r.status === 'requested')).toBe(true)
     expect(body.rows.length).toBeGreaterThan(0)
 

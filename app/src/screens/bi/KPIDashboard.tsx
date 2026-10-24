@@ -10,6 +10,7 @@ import { biReports, type KpiFigure } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
 import { NotTrackedNote, ReportState, formatBps } from '@/screens/accounting/PeriodControls'
 import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
+import { DataModeBadge } from '@/components/shell/DataModeBadge'
 import { useKpiReport } from './useBiReports'
 
 /** KPI Dashboard (BLK-013 wave 2, pack AA), from `GET /bi/reports/kpis`.
@@ -57,6 +58,7 @@ export function KPIDashboard() {
       icon="Gauge"
       title="KPI Dashboard"
       subtitle="A month's key figures against the organization's targets"
+      badge={<DataModeBadge screen="KPI-Dashboard" apiConfigured={biReports !== null} />}
       actions={
         biReports ? (
           <label className="inline-flex items-center gap-2">

@@ -24,7 +24,7 @@
  */
 import type { PgTable } from 'drizzle-orm/pg-core'
 import * as s from './db/schema'
-import { count, meta } from './present'
+import { count, meta, sarString } from './present'
 import type { CollectionDef } from './registry'
 
 const define = <T extends PgTable>(
@@ -402,7 +402,7 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
    *  card, with its warranty window. Read-only here: every write is in
    *  `routes/part-warranties.ts`, which takes the vehicle from the job card and
    *  holds the photo rule on close. Gated on `jobcards`, the people who fit
-   *  parts; 0110 denies the `self` scope, so a customer's `v` reads nothing.
+   *  parts; 0135 denies the `self` scope, so a customer's `v` reads nothing.
    *  Soonest expiry first, which is the order the vehicle history wants. */
   define({
     key: 'partWarranties',
@@ -441,7 +441,7 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
   /** Warranty claims against the part's supplier or the OEM (GL-07). Read-only
    *  here; raised and moved by `routes/part-warranties.ts`. Gated on
    *  `procurement`: recovering a failed part's cost is the buying side's
-   *  work. A supplier's `v` there reads nothing — 0110's `r_external`. */
+   *  work. A supplier's `v` there reads nothing — 0135's `r_external`. */
   define({
     key: 'partWarrantyClaims',
     path: 'part-warranty-claims',
@@ -470,6 +470,39 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
       submittedAt: iso(row.submittedAt),
       decidedAt: iso(row.decidedAt),
       settledAt: iso(row.settledAt),
+    }),
+  }),
+
+  /** The fuel log (MM-04). Read-only through the generic router, as the schema
+   *  declares: a fill is a receipt, and the import and single create belong to
+   *  the bespoke `routes/fuel-logs.ts` writer because `totalHalalas` is derived
+   *  once at write time. `litres` is NUMERIC(12,3), so it crosses the driver as
+   *  a string and is numbered here. Gated on `vehicles` — the vehicle screen
+   *  lists a car's fills. */
+  define({
+    key: 'fuelLogs',
+    path: 'fuel-logs',
+    table: s.fuelLogs,
+    module: 'vehicles',
+    entity: 'fuel_log',
+    search: ['vehicleLabel', 'station', 'driverName'],
+    sortable: ['filledAt', 'totalHalalas', 'odometerKm'],
+    filterable: ['vehicleId', 'driverId'],
+    defaultSort: { column: 'filledAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      vehicleId: row.vehicleId,
+      vehicleLabel: row.vehicleLabel,
+      litres: Number(row.litres),
+      priceHalalasPerLitre: count(row.priceHalalasPerLitre),
+      totalHalalas: count(row.totalHalalas),
+      totalFormatted: sarString(row.totalHalalas),
+      odometerKm: row.odometerKm ?? null,
+      driverId: row.driverId ?? null,
+      driverName: row.driverName ?? null,
+      station: row.station,
+      filledAt: iso(row.filledAt),
+      notes: row.notes ?? null,
     }),
   }),
 ]

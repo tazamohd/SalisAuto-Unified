@@ -11,6 +11,13 @@ import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
+import { assertActivatable } from './workflow/runner'
+import {
+  canWorkflowTransition,
+  workflowCreate,
+  workflowUpdate,
+  type WorkflowStatus,
+} from '@salis/contract'
 import {
   appointmentCreate,
   appointmentUpdate,
@@ -72,11 +79,8 @@ import {
   trainingEnrolmentUpdate,
   vehicleCreate,
   vehicleUpdate,
-  /* ── V5-05: vehicle party roles ── */
   vehiclePartyCreate,
   vehiclePartyUpdate,
-  type VehiclePartyKind,
-  /* ── end V5-05 ── */
   warehouseZoneCreate,
   warehouseZoneUpdate,
   warrantyCreate,
@@ -130,8 +134,12 @@ import {
   // ── BLK-013 wave 2 · pack AD ──
   towProviders,
   towTrucks,
+  workflowBuilder as workflowBuilderTable,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+/* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
+import { blindIndexOrNull, context, sealOrNull } from './security/encrypted-fields'
+import { assertFleetContractUsable } from './fleet-contract'
 import { recordOdometerReading } from './odometer'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
@@ -144,6 +152,9 @@ import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contrac
 import { callLogCreate, callLogUpdate } from '@salis/contract'
 import { customers, jobCards, vehicles } from './db/schema'
 /* ── end pack R ── */
+/* Vehicle party roles (V5-05). */
+import { organizations } from './db/schema'
+import { resolvePayerForBilling } from './vehicle-parties'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from './db/schema'
@@ -161,10 +172,6 @@ import { timeClockPolicies } from './db/schema'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { STAFF_WRITERS } from './staff-writers'
 /* ── end pack U ── */
-/* ── V5-05: vehicle party roles ── */
-import { isoDateOf } from './compliance-derive'
-import { assertNoOverlappingPayer, partyNameOf } from './vehicle-parties'
-/* ── end V5-05 ── */
 
 export interface WriteContext {
   tx: Tx
@@ -273,6 +280,72 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
 
+  /* Vehicle party roles (V5-05). Validates the links a foreign key cannot —
+   * the vehicle and the party must both be visible to this tenant — and
+   * denormalises the party's name for display when the caller omits it. Role
+   * independence is the table's whole point, so nothing here ties one role to
+   * another; the only uniqueness is the pairing index in 0109. */
+  vehicleParties: {
+    create: vehiclePartyCreate,
+    update: vehiclePartyUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      const merged = { ...(existing ?? {}), ...value }
+
+      /* A role cannot end before it begins. The DB CHECK is the backstop; this
+       * turns it into a 400 naming the field rather than a 500. */
+      const start = merged.startDate as string | null | undefined
+      const end = merged.endDate as string | null | undefined
+      if (start && end && end < start) {
+        throw badRequest('A role cannot end before it begins.', 'endDate')
+      }
+
+      /* The vehicle must be one this tenant can see. `vehicle_id` has a foreign
+       * key, but it is global — without this a caller could attach a role to
+       * another organization's car. Looked up under the caller's RLS context,
+       * so a foreign id reads as absent, the way the job card's
+       * `assigned_tech_id` does. */
+      if (typeof value.vehicleId === 'string') {
+        const [veh] = await ctx.tx
+          .select({ id: vehicles.id })
+          .from(vehicles)
+          .where(and(eq(vehicles.id, value.vehicleId), isNull(vehicles.deletedAt)))
+          .limit(1)
+        if (!veh) throw badRequest('No such vehicle in this organization.', 'vehicleId')
+      }
+
+      /* The party must exist under the caller's visibility; its name is
+       * denormalised for display when the caller did not supply one. A
+       * `customer` party is a `customers` row, an `organization` party an
+       * `organizations` row — two lookups rather than one over a union so each
+       * reads its own table. */
+      const partyType = merged.partyType as string | undefined
+      const partyId = ('partyId' in value ? value.partyId : existing?.partyId) as string | undefined
+      if (typeof partyId === 'string' && partyType) {
+        let name: string | null = null
+        if (partyType === 'customer') {
+          const [row] = await ctx.tx
+            .select({ name: customers.name })
+            .from(customers)
+            .where(and(eq(customers.id, partyId), isNull(customers.deletedAt)))
+            .limit(1)
+          if (!row) throw badRequest('No such party in this organization.', 'partyId')
+          name = row.name
+        } else {
+          const [row] = await ctx.tx
+            .select({ name: organizations.name })
+            .from(organizations)
+            .where(and(eq(organizations.id, partyId), isNull(organizations.deletedAt)))
+            .limit(1)
+          if (!row) throw badRequest('No such party in this organization.', 'partyId')
+          name = row.name
+        }
+        if (!merged.partyName) value.partyName = name
+      }
+      return value
+    },
+  },
+
   /* MM-01: the driver master record.
    *
    *  The assigned vehicle is resolved here, under the caller's RLS context:
@@ -286,6 +359,25 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'driver',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
+      /* OC-02: the two identifier columns are sealed at rest, so the plaintext
+       * the contract validated is replaced here and never reaches the insert.
+       * `in` rather than a truthiness test because `update` is partial: a body
+       * that does not mention the licence must leave the stored one alone,
+       * which is a different thing from a body that sends null. */
+      if ('licenceNumber' in value) {
+        const licence = value.licenceNumber == null ? null : String(value.licenceNumber)
+        value.licenceNumber = sealOrNull(licence, context('drivers', 'licence_number'))
+        /* The blind index moves with the value or the two disagree, and the
+         * disagreement would show up as a driver who cannot be found by the
+         * licence now on their row. */
+        value.licenceNumberBidx = blindIndexOrNull(licence, context('drivers', 'licence_number'))
+      }
+      if ('iqamaNumber' in value) {
+        value.iqamaNumber = sealOrNull(
+          value.iqamaNumber == null ? null : String(value.iqamaNumber),
+          context('drivers', 'iqama_number'),
+        )
+      }
       if ('vehicleId' in value) {
         const vehicleId = value.vehicleId
         if (vehicleId == null || vehicleId === '') {
@@ -307,63 +399,6 @@ const RAW_WRITERS: Record<string, Writer> = {
          * than a stale pair left over from a body that did not carry them. */
         value.vehicleLabel = null
         value.vehiclePlate = null
-      }
-      return value
-    },
-  },
-
-  /* V5-05: vehicle party roles.
-   *
-   *  The vehicle and the party are both resolved here, under the caller's RLS
-   *  context, so a foreign org's vehicle or party and a missing one are the
-   *  same 404. `partyName` is read from the party's own row, never the body.
-   *
-   *  The vehicle row is locked for the rest of the transaction before the
-   *  payer check, so two writers adding a payer to the same car serialise
-   *  instead of each seeing no overlap and both inserting. */
-  vehicleParties: {
-    create: vehiclePartyCreate,
-    update: vehiclePartyUpdate,
-    async toColumns(input, ctx, existing) {
-      /* A portal login holds `vehicles:c` for registering its own car, but
-       * 0107 denies `self` and `external` every row of this table. Refused by
-       * name here rather than left to surface as an RLS WITH CHECK failure. */
-      if (ctx.principal.scope === 'self' || ctx.principal.scope === 'external') {
-        throw forbidden('Vehicle roles are recorded by the workshop, not through a portal.')
-      }
-      const value = { ...input } as Record<string, unknown>
-      const merged = { ...(existing ?? {}), ...value } as Record<string, unknown>
-      const startsOn = isoDateOf(merged.startsOn)
-      const endsOn = isoDateOf(merged.endsOn)
-      /* The contract judges one body; only the merged row can judge a PATCH
-       * that sends `endsOn` alone. A 400 naming the field, not the CHECK's 500. */
-      if (startsOn && endsOn && endsOn < startsOn) {
-        throw badRequest('The end date is before the start date.', 'endsOn')
-      }
-
-      const vehicleId = String(merged.vehicleId)
-      const [vehicle] = await ctx.tx
-        .select({ id: vehicles.id })
-        .from(vehicles)
-        .where(and(eq(vehicles.id, vehicleId), isNull(vehicles.deletedAt)))
-        .limit(1)
-        .for('update')
-      if (!vehicle) throw notFound('Vehicle')
-
-      const partyKind = merged.partyKind as VehiclePartyKind
-      const partyId = String(merged.partyId)
-      if (!existing || 'partyKind' in value || 'partyId' in value) {
-        const name = await partyNameOf(ctx.tx, partyKind, partyId)
-        if (name === null) throw notFound('Party')
-        value.partyName = name
-      }
-
-      if (merged.role === 'responsible_payer' && merged.isActive !== false) {
-        await assertNoOverlappingPayer(ctx.tx, {
-          vehicleId,
-          window: { startsOn, endsOn },
-          exceptId: existing ? String(existing.id) : null,
-        })
       }
       return value
     },
@@ -394,8 +429,26 @@ const RAW_WRITERS: Record<string, Writer> = {
           )
         }
         value.code = jobCode()
+        /* SALIS §12 rule 2: opening a job card for a fleet customer is a
+         * transaction raised against its service contract, so the contract
+         * must be usable now. A no-op for a walk-in or an individual customer;
+         * runs only on create, not on a later edit of an open card. */
+        await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* Who pays (V5-05): a new card for a known vehicle, opened without a
+       * customer named, is billed to the responsible payer recorded on that
+       * vehicle — the `responsible_payer` party, or the `legal_owner` when
+       * none is set. Only fills the gap: a caller that names a customer keeps
+       * it, and a vehicle with no payer or owner recorded leaves the card's
+       * customer as the caller sent it. */
+      if (!existing && typeof value.vehicleId === 'string' && !value.customerId) {
+        const payer = await resolvePayerForBilling(ctx.tx, value.vehicleId)
+        if (payer?.customerId) {
+          value.customerId = payer.customerId
+          value.customerName = payer.customerName
+        }
+      }
       /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
        * no foreign key, so without this a create or PATCH could store any id,
        * including another organization's technician. Looked up under the
@@ -586,6 +639,72 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: departmentCreate,
     update: departmentUpdate,
     toColumns: passthrough,
+  },
+
+  /* Workflow definitions (V5-09). The chain itself is validated by the
+   * contract's `workflowSteps`; what this writer adds is the rule the schema
+   * cannot express — a definition may only become `active` if the runner can
+   * actually walk it and it says what it applies to. Without that check an
+   * owner could activate a drawing, and the first submission after it would
+   * quietly find no runnable chain and approve in one step, which is the exact
+   * silent-fallback this feature exists to avoid.
+   *
+   * `status` moves through the generic PATCH rather than a transition route
+   * (it is configuration, not a document lifecycle), so the transition table
+   * is checked here. */
+  workflowBuilder: {
+    create: workflowCreate,
+    update: workflowUpdate,
+    async toColumns(input, ctx, existing) {
+      if (existing) {
+        const from = String(existing.status) as WorkflowStatus
+        const to = typeof input.status === 'string' ? (input.status as WorkflowStatus) : from
+        if (from !== to && !canWorkflowTransition(from, to)) {
+          throw ruleViolated(`A ${from} workflow cannot become ${to}.`, 'status')
+        }
+        /* Checked against the row as it will be *after* this patch, and on
+         * every edit that leaves it active — not only on the move to active.
+         *
+         * Both halves matter. A single PATCH may supply the steps and activate
+         * them at once, so reading the stored row alone would refuse a valid
+         * activation. And an already-active definition must not be edited into
+         * one the runner cannot use: clearing `appliesTo` would leave it
+         * `active` while matching no subject kind, so the next submission
+         * would quietly find no chain and approve in one step — the silent
+         * fallback this feature exists to prevent. An unrunnable `steps` shape
+         * is already refused by `workflowUpdate`; `appliesTo` is the hole. */
+        if (to === 'active') {
+          await assertNoOtherActive(ctx, existing)
+          assertActivatable(
+            {
+              steps: input.steps ?? existing.steps,
+              appliesTo:
+                input.appliesTo !== undefined
+                  ? (input.appliesTo as string | null)
+                  : ((existing.appliesTo as string | null) ?? null),
+            },
+            /* The tenant's own matrix, so an organization that has granted a
+             * role approval authority is judged on that and not on defaults. */
+            ctx.principal.permissionMatrix,
+          )
+        }
+      }
+      /* Organization-wide, always: `branchId: null`.
+       *
+       * The generic router copies the creator's `branchId` onto a new row, and
+       * `workflow_builder` carries the restrictive branch policy every tenant
+       * table does. A definition stamped with branch A is therefore invisible
+       * to a branch-B submitter — `activeRow` finds nothing under their scope,
+       * no run starts, and approval silently falls back to a single step. That
+       * is the exact failure this feature exists to prevent, arrived at from
+       * the other direction: not an unrunnable chain, but a chain the
+       * submitter cannot see. An approval policy is the organization's, never
+       * one branch's, so the column is pinned here rather than left to
+       * whichever branch the owner happened to be scoped to when they drew it.
+       *
+       * Reported as a P1 by Codex review on this PR. */
+      return { ...input, branchId: null }
+    },
   },
 
   feedback: {
@@ -1690,6 +1809,42 @@ function guardLifecycles(writers: Record<string, Writer>): Readonly<Record<strin
 /** The writers the generic collection router uses (`collections.ts` reads
  *  `WRITERS[def.key]`), with the lifecycle guard applied. */
 export const WRITERS: Readonly<Record<string, Writer>> = guardLifecycles(RAW_WRITERS)
+
+/** Refuses activating a second chain for a subject kind with a message that
+ *  says so.
+ *
+ *  `workflow_builder_active_subject_idx` already makes "one active definition
+ *  per kind" true under concurrency, and it stays the backstop. But a raw
+ *  23505 reaches the caller through `app.ts` as a 409 whose message is the
+ *  generic "That value is already in use." — the field matcher only
+ *  recognises `<table>_org_<column>_idx`, which this partial index is not — so
+ *  an owner activating a second chain was told nothing about chains. This is
+ *  the same pre-check-then-rely-on-the-constraint pattern the requisition
+ *  routes use ("This requisition is already approved."). */
+async function assertNoOtherActive(
+  ctx: WriteContext,
+  existing: Record<string, unknown>,
+): Promise<void> {
+  const appliesTo = existing.appliesTo as string | null
+  if (!appliesTo) return
+  const [other] = await ctx.tx
+    .select({ title: workflowBuilderTable.title })
+    .from(workflowBuilderTable)
+    .where(
+      and(
+        isNull(workflowBuilderTable.deletedAt),
+        eq(workflowBuilderTable.status, 'active'),
+        eq(workflowBuilderTable.appliesTo, appliesTo),
+        ne(workflowBuilderTable.id, String(existing.id)),
+      ),
+    )
+    .limit(1)
+  if (other) {
+    throw conflict(
+      `"${other.title}" is already the active workflow for ${appliesTo}s. Archive it first.`,
+    )
+  }
+}
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])
 

@@ -205,10 +205,14 @@
     },
     {
       "id": "location",
-      "what": "The device's location, only when a visitor taps Garages near me on Find a Garage. It is sent once, as the lat/lng of GET /public/garages, to rank garages by distance. It is not stored, and request logs keep the path without the query string.",
+      "what": "The device's location, read in two places and never continuously. (1) When a visitor taps Garages near me on Find a Garage: sent once as the lat/lng of GET /public/garages to rank garages by distance, not stored, and request logs keep the path without the query string. (2) When a technician clocks in or out at a garage that has switched the attendance location check on: one fix is read at the instant of the punch and IS stored, as integer micro-degrees on that punch row (time_clock_entries.lat_micro / lng_micro / accuracy_m), to record whether the punch was inside the garage's geofence. There is no watchPosition anywhere in the app, so no location is recorded between punches, and the garage's PDPL notice is shown on the punch screen before any fix is read.",
       "evidence": [
         {
           "file": "app/src/screens/public/FindGarage.tsx",
+          "contains": "navigator.geolocation.getCurrentPosition("
+        },
+        {
+          "file": "app/src/lib/punchAttendance.ts",
           "contains": "navigator.geolocation.getCurrentPosition("
         },
         {

@@ -14,6 +14,8 @@ import {
 } from '@/screens/accounting/PeriodControls'
 import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
+import { DataModeBadge } from '@/components/shell/DataModeBadge'
+import { FirstVisitConversion } from '@/screens/bi/FirstVisitConversion'
 import { useCustomerValue } from '@/screens/bi/useBiReports'
 
 /** Customer LTV Analysis (BLK-013 wave 2, pack AA), from
@@ -41,6 +43,7 @@ export function CustomerLtvAnalysis() {
       icon="TrendingUp"
       title="Customer LTV Analysis"
       subtitle="What each customer has been invoiced, from the records"
+      badge={<DataModeBadge screen="Customer-LTV-Analysis" apiConfigured={biReports !== null} />}
       actions={
         biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
       }
@@ -157,6 +160,10 @@ export function CustomerLtvAnalysis() {
           ) : null}
         </>
       ) : null}
+      {/* First-visit conversion reads job cards, not invoices, so it stands on
+          its own: it is shown even when the customer-value report has nothing
+          to say. */}
+      <FirstVisitConversion query={query} />
     </div>
   )
 }

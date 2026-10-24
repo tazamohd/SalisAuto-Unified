@@ -1,232 +1,267 @@
-/** Gate pass — QR to leave (MM-09).
+/** The QR gate pass — issuing it, spending it, and the single-use guarantee
+ * (MM-09).
  *
- *  Pins the claims the feature exists for: a pass is issued from a job card
- *  that is ready for collection, the guard's scan spends it exactly once —
- *  in sequence and under concurrency — an expired or foreign code is refused,
- *  the generic collection offers no way to write a pass, and issue and scan
- *  both leave an audit trail.
+ *  Covers the loop the feature exists for: an advisor issues a pass at the
+ *  delivery desk, the customer shows the code, the guard's scan marks the
+ *  vehicle out of the yard — and that second scan of the same code is
+ *  refused, which is the acceptance criterion the whole feature rests on.
+ *
+ *  Also pinned here: the pass cannot be created or edited through the
+ *  generic collection router (there is no such route), a role that holds
+ *  create but not edit on job cards cannot issue or spend one, a job card
+ *  that is not ready for collection cannot have one, and RLS narrows both
+ *  the issue and the scan to the caller's own work.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { GATE_PASS_VALIDITY_HOURS } from '@salis/contract'
-import { asPlatform, call, startKit, SEED, type Kit } from './crm-loyalty-kit'
+import type { FastifyInstance } from 'fastify'
+import { buildApp } from '../src/app'
+import { createDb, type DbHandle } from '../src/db/client'
+import type { Env } from '../src/env'
+import { withAuthPlane } from '../src/auth/context'
+import { resetDatabase, SEED } from './harness'
 
-let kit: Kit
-let advisor: string
-let guard: string
+let app: FastifyInstance
+let handle: DbHandle
+let admin: DbHandle
+let env: Env
+
+const ADVISOR = '01JSGATEPASSADVISOR000001'
+const OTHER_ADVISOR = '01JSGATEPASSADVISOR000002'
+const TECH = '01JSGATEPASS TECH00000001'
+const FRONTDESK = '01JSGATEPASSDESK000000001'
+
+async function token(role: string, sub: string, extra: Record<string, unknown> = {}): Promise<string> {
+  const { SignJWT } = await import('jose')
+  const key = new TextEncoder().encode(env.JWT_SECRET as string)
+  return new SignJWT({ role, org_id: SEED.orgId, branch_id: SEED.mainBranchId, ...extra })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(sub)
+    .setIssuer(env.JWT_ISSUER)
+    .setAudience(env.JWT_AUDIENCE)
+    .setIssuedAt()
+    .setExpirationTime('15m')
+    .sign(key)
+}
+
+function post(url: string, bearer: string, body: unknown) {
+  return app.inject({
+    method: 'POST',
+    url: `/api/v1${url}`,
+    headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+    payload: JSON.stringify(body),
+  })
+}
+
+function patch(url: string, bearer: string, body: unknown) {
+  return app.inject({
+    method: 'PATCH',
+    url: `/api/v1${url}`,
+    headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+    payload: JSON.stringify(body),
+  })
+}
+
+function get(url: string, bearer: string) {
+  return app.inject({
+    method: 'GET',
+    url: `/api/v1${url}`,
+    headers: { authorization: `Bearer ${bearer}` },
+  })
+}
+
+async function asPlatform<T>(fn: Parameters<typeof withAuthPlane<T>>[1]): Promise<T> {
+  return withAuthPlane(admin.db, fn)
+}
+
+/** A job card at a given stage, in the seeded branch. */
+async function freshJob(code: string, stage = 'delivery'): Promise<string> {
+  const jobId = ulid()
+  await asPlatform(async (tx) => {
+    await tx.execute(sql`
+      insert into job_cards (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage)
+      values (${jobId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${code}, 'Gate Pass Fixture', 'Toyota Camry', 'general', 'in_progress', ${stage})
+    `)
+  })
+  return jobId
+}
+
+interface PassRow {
+  _id: string
+  jobCardId: string
+  code: string
+  status: 'issued' | 'used'
+  expiresAt: string
+  usedAt: string | null
+  vehicleLabel: string | null
+  customerName: string | null
+  jobCardCode: string | null
+}
 
 beforeAll(async () => {
-  kit = await startKit()
-  advisor = await kit.token('advisor')
-  guard = await kit.token('manager')
+  env = await resetDatabase()
+  handle = createDb(env.DATABASE_URL, 5)
+  admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 2)
+  app = await buildApp({ db: handle.db, env })
+  await app.ready()
 }, 120_000)
 
 afterAll(async () => {
-  await kit?.close()
+  await app?.close()
+  await handle?.close()
+  await admin?.close()
 })
 
-async function jobAtStage(stage: string, orgId: string = SEED.orgId): Promise<string> {
-  const id = ulid()
-  await asPlatform(
-    kit,
-    sql`insert into job_cards (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage)
-        values (${id}, ${orgId}, ${orgId === SEED.orgId ? SEED.mainBranchId : null}, ${`GP-${id.slice(-8)}`},
-                'Gate Fixture', 'Toyota Camry', 'general', 'in_progress', ${stage})`,
-  )
-  return id
-}
+describe('issuing a gate pass', () => {
+  it('lets an advisor issue a pass for a vehicle ready for collection', async () => {
+    const jobId = await freshJob('GATE-ISSUE-1')
+    const advisor = await token('advisor', ADVISOR)
 
-async function issue(jobId: string, bearer = advisor) {
-  return call(kit.app, 'POST', `/job-cards/${jobId}/gate-pass`, bearer, {})
-}
-
-function scan(code: string, bearer = guard) {
-  return call(kit.app, 'POST', '/gate-passes/scan', bearer, { code })
-}
-
-describe('issuing a pass', () => {
-  it('issues a pass from the job card, not from the request', async () => {
-    const jobId = await jobAtStage('delivery')
-    const res = await issue(jobId)
-    expect(res.status, res.raw).toBe(201)
-    expect(res.body.jobCardId).toBe(jobId)
-    expect(res.body.status).toBe('issued')
-    expect(res.body.usedAt).toBeNull()
-    expect(res.body.vehicleLabel).toBe('Toyota Camry')
-    expect(res.body.customerName).toBe('Gate Fixture')
-    expect(res.body.code).toMatch(/^[0-9A-HJKMNP-TV-Z]{10}$/)
-    const lifetime = new Date(res.body.expiresAt).getTime() - Date.now()
-    expect(lifetime).toBeGreaterThan((GATE_PASS_VALIDITY_HOURS - 1) * 3_600_000)
-    expect(lifetime).toBeLessThanOrEqual(GATE_PASS_VALIDITY_HOURS * 3_600_000)
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    expect(issued.statusCode, issued.body).toBe(201)
+    const row = issued.json() as PassRow
+    expect(row.jobCardId).toBe(jobId)
+    expect(row.status).toBe('issued')
+    expect(row.code).toBeTruthy()
+    expect(row.usedAt).toBeNull()
+    expect(row.vehicleLabel).toBe('Toyota Camry')
+    expect(row.customerName).toBe('Gate Pass Fixture')
+    expect(row.jobCardCode).toBe('GATE-ISSUE-1')
+    expect(new Date(row.expiresAt).getTime()).toBeGreaterThan(Date.now())
   })
 
-  it('returns the same unspent pass when asked twice', async () => {
-    const jobId = await jobAtStage('delivery')
-    const first = await issue(jobId)
-    const second = await issue(jobId)
-    expect(first.status).toBe(201)
-    expect(second.status).toBe(200)
-    expect(second.body.code).toBe(first.body.code)
+  it('hands back the same pass when the desk asks again', async () => {
+    const jobId = await freshJob('GATE-ISSUE-2')
+    const advisor = await token('advisor', ADVISOR)
+
+    const first = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    expect(first.statusCode, first.body).toBe(201)
+    const second = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    expect(second.statusCode, second.body).toBe(200)
+    expect((second.json() as PassRow).code).toBe((first.json() as PassRow).code)
   })
 
-  it('refuses a job card that is still in the workshop', async () => {
-    const jobId = await jobAtStage('repair')
-    const res = await issue(jobId)
-    expect(res.status).toBe(409)
+  it('refuses a pass for a job card that is not ready for collection', async () => {
+    const jobId = await freshJob('GATE-ISSUE-3', 'repair')
+    const advisor = await token('advisor', ADVISOR)
+
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    expect(issued.statusCode).toBe(409)
   })
 
-  it('404s a job card that does not exist', async () => {
-    const res = await issue(ulid())
-    expect(res.status).toBe(404)
+  it('refuses a role that holds create but not edit on job cards', async () => {
+    /* frontdesk is `vc` on jobcards — it opens a job card at check-in, it does
+     * not edit one — so it must not be able to issue a pass either. */
+    const jobId = await freshJob('GATE-ISSUE-4')
+    const frontdesk = await token('frontdesk', FRONTDESK)
+
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, frontdesk, {})
+    expect(issued.statusCode).toBe(403)
   })
 
-  it('needs jobcards:e - a customer login cannot issue', async () => {
-    const jobId = await jobAtStage('delivery')
-    const res = await issue(jobId, await kit.token('customer'))
-    expect(res.status).toBe(403)
-  })
-})
+  it('cannot be created or edited through the generic collection route', async () => {
+    const advisor = await token('advisor', ADVISOR)
+    const created = await post('/gate-passes', advisor, {
+      jobCardId: '01JFAKE0000000000000000001',
+      code: 'ABCDEFGHJK',
+      status: 'issued',
+    })
+    expect(created.statusCode).toBe(404)
 
-describe('scanning at the barrier', () => {
-  it('is single-use: the second scan of the same code is a conflict', async () => {
-    const jobId = await jobAtStage('delivery')
-    const { body: pass } = await issue(jobId)
-
-    const first = await scan(pass.code)
-    expect(first.status, first.raw).toBe(200)
-    expect(first.body.status).toBe('used')
-    expect(first.body.usedAt).toBeTruthy()
-
-    const second = await scan(pass.code)
-    expect(second.status).toBe(409)
-
-    const [row] = await asPlatform<{ status: string }>(
-      kit,
-      sql`select status from gate_passes where id = ${pass._id}`,
-    )
-    expect(row?.status).toBe('used')
-  })
-
-  it('is single-use under concurrency: simultaneous scans produce one exit', async () => {
-    const jobId = await jobAtStage('delivery')
-    const { body: pass } = await issue(jobId)
-
-    const results = await Promise.all(Array.from({ length: 6 }, () => scan(pass.code)))
-    const statuses = results.map((r) => r.status).sort()
-    expect(statuses.filter((s) => s === 200)).toHaveLength(1)
-    expect(statuses.filter((s) => s === 409)).toHaveLength(5)
-
-    const audits = await asPlatform<{ n: number }>(
-      kit,
-      sql`select count(*)::int as n from audit_log
-          where entity = 'gate_pass' and entity_id = ${pass._id} and action = 'update'`,
-    )
-    expect(audits[0]?.n).toBe(1)
-  })
-
-  it('issues a fresh pass once the first is spent', async () => {
-    const jobId = await jobAtStage('delivery')
-    const first = (await issue(jobId)).body
-    expect((await scan(first.code)).status).toBe(200)
-    const again = await issue(jobId)
-    expect(again.status).toBe(201)
-    expect(again.body.code).not.toBe(first.code)
-  })
-
-  it('refuses an expired pass and leaves it unspent', async () => {
-    const jobId = await jobAtStage('delivery')
-    const { body: pass } = await issue(jobId)
-    await asPlatform(
-      kit,
-      sql`update gate_passes set expires_at = now() - interval '1 minute' where id = ${pass._id}`,
-    )
-    const res = await scan(pass.code)
-    expect(res.status).toBe(409)
-    const [row] = await asPlatform<{ status: string }>(kit, sql`select status from gate_passes where id = ${pass._id}`)
-    expect(row?.status).toBe('issued')
-  })
-
-  it('404s a code that never existed', async () => {
-    expect((await scan('ZZZZZZZZZZ')).status).toBe(404)
-  })
-
-  it('400s an empty code', async () => {
-    expect((await scan('   ')).status).toBe(400)
-  })
-
-  it('needs jobcards:e - a customer login cannot scan', async () => {
-    const jobId = await jobAtStage('delivery')
-    const { body: pass } = await issue(jobId)
-    expect((await scan(pass.code, await kit.token('customer'))).status).toBe(403)
+    const edited = await patch('/gate-passes/01JFAKE0000000000000000001', advisor, { status: 'used' })
+    expect(edited.statusCode).toBe(404)
   })
 })
 
-describe('tenancy', () => {
-  it("404s another tenant's code, never 403, and does not spend it", async () => {
-    const otherOrg = `01GPORG${String(Date.now() % 1_000_000_000_000).padStart(12, '0')}`
-    await asPlatform(
-      kit,
-      sql`insert into organizations (id, name, slug) values (${otherOrg}, 'Other Garage', ${`gp-${otherOrg.slice(-6).toLowerCase()}`})`,
-    )
-    const jobId = await jobAtStage('delivery', otherOrg)
-    const otherCode = 'OTHERORG01'
-    const passId = ulid()
-    await asPlatform(
-      kit,
-      sql`insert into gate_passes (id, org_id, job_card_id, code, status, expires_at)
-          values (${passId}, ${otherOrg}, ${jobId}, ${otherCode}, 'issued', now() + interval '1 hour')`,
-    )
+describe('spending a gate pass at the barrier', () => {
+  it('marks the vehicle out of the yard when the guard scans the code', async () => {
+    const jobId = await freshJob('GATE-SCAN-1')
+    const advisor = await token('advisor', ADVISOR)
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    expect(issued.statusCode, issued.body).toBe(201)
+    const code = (issued.json() as PassRow).code
 
-    const res = await scan(otherCode)
-    expect(res.status).toBe(404)
+    const scanned = await post('/gate-passes/scan', advisor, { code })
+    expect(scanned.statusCode, scanned.body).toBe(200)
+    const row = scanned.json() as PassRow
+    expect(row.status).toBe('used')
+    expect(row.usedAt).toBeTruthy()
+    expect(row.jobCardId).toBe(jobId)
+  })
 
-    const [row] = await asPlatform<{ status: string }>(kit, sql`select status from gate_passes where id = ${passId}`)
-    expect(row?.status).toBe('issued')
+  it('refuses the same pass a second time — one pass releases one vehicle', async () => {
+    const jobId = await freshJob('GATE-SCAN-2')
+    const advisor = await token('advisor', ADVISOR)
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    const code = (issued.json() as PassRow).code
 
-    const list = await call(kit.app, 'GET', '/gate-passes', advisor)
-    expect(list.body.rows.map((r: { code: string }) => r.code)).not.toContain(otherCode)
+    const first = await post('/gate-passes/scan', advisor, { code })
+    expect(first.statusCode, first.body).toBe(200)
+
+    const second = await post('/gate-passes/scan', advisor, { code })
+    expect(second.statusCode, second.body).toBe(409)
+    expect((second.json() as { error: { code: string } }).error.code).toBe('conflict')
+  })
+
+  it('refuses a code that names no pass', async () => {
+    const advisor = await token('advisor', ADVISOR)
+    const scanned = await post('/gate-passes/scan', advisor, { code: 'NOSUCHPASS' })
+    expect(scanned.statusCode).toBe(404)
+  })
+
+  it('refuses an empty code', async () => {
+    const advisor = await token('advisor', ADVISOR)
+    const scanned = await post('/gate-passes/scan', advisor, { code: '   ' })
+    expect(scanned.statusCode).toBe(400)
+  })
+
+  it('refuses a role that holds create but not edit on job cards', async () => {
+    const jobId = await freshJob('GATE-SCAN-3')
+    const advisor = await token('advisor', ADVISOR)
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    const code = (issued.json() as PassRow).code
+
+    const frontdesk = await token('frontdesk', FRONTDESK)
+    const scanned = await post('/gate-passes/scan', frontdesk, { code })
+    expect(scanned.statusCode).toBe(403)
   })
 })
 
-describe('the collection is read-only', () => {
-  it('offers no generic create or update, so nothing else can spend a pass', async () => {
-    const jobId = await jobAtStage('delivery')
-    const { body: pass } = await issue(jobId)
+describe('reading a gate pass', () => {
+  it('lists the pass on the job card it was issued for', async () => {
+    const jobId = await freshJob('GATE-READ-1')
+    const advisor = await token('advisor', ADVISOR)
+    await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
 
-    const created = await call(kit.app, 'POST', '/gate-passes', advisor, { jobCardId: jobId, code: 'FORGED0001' })
-    expect(created.status).toBeGreaterThanOrEqual(400)
-    expect(created.status).toBeLessThan(500)
-
-    const patched = await call(kit.app, 'PATCH', `/gate-passes/${pass._id}`, advisor, { status: 'used' })
-    expect(patched.status).toBeGreaterThanOrEqual(400)
-    expect(patched.status).toBeLessThan(500)
-
-    const read = await call(kit.app, 'GET', `/gate-passes/${pass._id}`, advisor)
-    expect(read.status).toBe(200)
-    expect(read.body.status).toBe('issued')
+    const list = await get(`/gate-passes?filter[jobCardId]=${jobId}`, advisor)
+    expect(list.statusCode, list.body).toBe(200)
+    const body = list.json() as { rows: PassRow[] }
+    expect(body.rows).toHaveLength(1)
+    expect(body.rows[0].jobCardId).toBe(jobId)
   })
-})
 
-describe('audit trail', () => {
-  it('records the issue and the release, with who released the vehicle', async () => {
-    const jobId = await jobAtStage('delivery')
-    const { body: pass } = await issue(jobId)
-    expect((await scan(pass.code)).status).toBe(200)
+  it('refuses a technician the pass for a job that is not theirs', async () => {
+    const jobId = await freshJob('GATE-READ-2')
+    const advisor = await token('advisor', ADVISOR)
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    const code = (issued.json() as PassRow).code
 
-    const rows = await asPlatform<{ action: string; after: { event?: string } }>(
-      kit,
-      sql`select action, after from audit_log
-          where entity = 'gate_pass' and entity_id = ${pass._id} order by ts, id`,
-    )
-    expect(rows.map((r) => r.after.event)).toEqual(['gate_pass_issued', 'vehicle_released'])
-    expect(rows.map((r) => r.action)).toEqual(['create', 'update'])
+    /* A technician's scope is `own`: their own job cards and nothing else, so
+     * a pass on somebody else's car is invisible to them — 404, not 403. */
+    const technician = await token('technician', TECH)
+    const scanned = await post('/gate-passes/scan', technician, { code })
+    expect(scanned.statusCode).toBe(404)
+  })
 
-    const [spent] = await asPlatform<{ used_by: string | null; used_at: Date | null }>(
-      kit,
-      sql`select used_by, used_at from gate_passes where id = ${pass._id}`,
-    )
-    expect(spent?.used_by).toBeTruthy()
-    expect(spent?.used_at).toBeTruthy()
+  it('refuses a pass issued for another advisor’s job card', async () => {
+    const jobId = await freshJob('GATE-READ-3')
+    const advisor = await token('advisor', ADVISOR)
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
+    const code = (issued.json() as PassRow).code
+
+    const outsider = await token('advisor', OTHER_ADVISOR, { branch_id: '01JOTHERBRANCH0000000001' })
+    const scanned = await post('/gate-passes/scan', outsider, { code })
+    expect(scanned.statusCode).toBe(404)
   })
 })

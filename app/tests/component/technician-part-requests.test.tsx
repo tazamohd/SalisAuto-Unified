@@ -3,13 +3,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 
 /** GL-05: a technician requests more parts from the job; an approver the
- *  organization names (D-094) decides; the storekeeper issues from stock.
+ *  organization names (D-096) decides; the storekeeper issues from stock.
  *
  *  The technician side is `TechnicianPortalParts` (via `portalApi`); the staff
  *  side is `PartRequestsPanel` on Inventory Management (via `partRequestsApi`).
  *  These pin: the form sends the chosen job, quantity and reason and nothing
  *  else; the technician's requests show their state and no prices; an unset
- *  D-094 is named and offers no decision; decisions and issues call the
+ *  D-096 is named and offers no decision; decisions and issues call the
  *  server and say why they failed when they do. */
 
 const live = vi.hoisted(() => ({
@@ -123,7 +123,7 @@ describe('staff: approving and issuing', () => {
   const queue = (overrides: { configured?: boolean; canDecide?: boolean; canIssue?: boolean; rows?: unknown[] } = {}) => ({
     rows: overrides.rows ?? [request()],
     approval: {
-      decision: 'D-094',
+      decision: 'D-096',
       key: 'inventory.partRequestApproverRoles',
       configured: overrides.configured ?? true,
       roles: overrides.configured === false ? [] : ['manager'],
@@ -132,11 +132,11 @@ describe('staff: approving and issuing', () => {
     canIssue: overrides.canIssue ?? false,
   })
 
-  it('names the open decision and offers no approval while D-094 is unset', async () => {
+  it('names the open decision and offers no approval while D-096 is unset', async () => {
     live.requests = { list: async () => queue({ configured: false, canDecide: false }) }
     const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
     renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
-    expect(await screen.findByText('D-094')).toBeInTheDocument()
+    expect(await screen.findByText('D-096')).toBeInTheDocument()
     expect(screen.getByText('Brake pads — rear')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Approve/ })).toBeNull()
   })

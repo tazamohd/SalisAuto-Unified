@@ -30,6 +30,10 @@ import { FleetTracking } from '../workshop/FleetTracking'
 import { TowingAssistance } from '../workshop/TowingAssistance'
 import { LoanerVehicles } from '../fleet/LoanerVehicles'
 import { TowingServices } from '../fleet/TowingServices'
+// ── MM-04: the fuel log ──
+import { FuelLog } from '../fleet/FuelLog'
+// ── MM-05: per-vehicle cost of ownership ──
+import { VehicleCostReport } from '../workshop/VehicleCostReport'
 // ── BLK-013 wave 2 · pack AD ──
 import { VinDecoder } from '../workshop/VinDecoder'
 import { VehicleHealthMonitoring } from '../workshop/VehicleHealthMonitoring'
@@ -74,6 +78,16 @@ export const SCREENS: DomainScreens = {
   // real implementations, alongside the Fleet-Tracking / Towing-Assistance family.
   'Loaner-Vehicles': LoanerVehicles,
   'Towing-Services': TowingServices,
+  // ── MM-04: the fuel log ──
+  // The fills each vehicle was put in, and the reconciliation that reads them
+  // back. Reads the `fuelLogs` collection and the server's reconciliation
+  // report; the CSV import is a bespoke endpoint.
+  'Fuel-Log': FuelLog,
+  // ── MM-05: the per-vehicle cost report ──
+  // What keeping a vehicle running has cost, per vehicle and per fleet. Reads
+  // the server's `GET /vehicle-costs` aggregate; the screen displays it and
+  // never sums a money column itself.
+  'Vehicle-Cost-Report': VehicleCostReport,
   // ── BLK-013 wave 2 · pack AD ──
   // Feature-map screens graduated from the generic kit (their FeatureDefs are
   // removed from screens/feature/definitions.ts) onto real collections.

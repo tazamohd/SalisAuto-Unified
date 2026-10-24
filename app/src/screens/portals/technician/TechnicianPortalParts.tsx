@@ -28,7 +28,7 @@ import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from './part-request-status'
  *
  * A technician raises a request here (`POST /portal/technician/part-requests`)
  * on one of their own open jobs, with a quantity and a reason. An approver the
- * organization names decides it (D-094) and the storekeeper issues it from
+ * organization names decides it (D-096) and the storekeeper issues it from
  * stock; both happen on the staff side, not here.
  *
  * Every row is reached through the technician's own records — `r_own` on

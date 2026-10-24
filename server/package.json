@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SALIS AUTO API \u2014 Node 20 + Fastify + Drizzle + PostgreSQL row-level security.",
+  "description": "SALIS AUTO API — Node 20 + Fastify + Drizzle + PostgreSQL row-level security.",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
@@ -14,6 +14,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:passwords": "tsx scripts/set-demo-passwords.ts",
+    "db:encrypt-backfill": "tsx scripts/encrypt-backfill.ts",
+    "db:reencrypt": "tsx scripts/reencrypt-fields.ts",
     "db:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts",
     "db:migrate:deploy": "tsx scripts/deploy-migrate.ts",
     "ops:restore-drill": "tsx scripts/backup-restore-drill.ts",
@@ -25,7 +27,9 @@
     "test:watch": "vitest",
     "zatca:mock": "tsx scripts/zatca-mock.ts",
     "zatca:drain": "tsx scripts/zatca-drain.ts",
-    "zatca:sandbox": "tsx scripts/zatca-sandbox.ts"
+    "zatca:sandbox": "tsx scripts/zatca-sandbox.ts",
+    "expiry:sweep": "tsx scripts/expiry-sweep.ts",
+    "audit:rls-coverage": "tsx scripts/check-rls-coverage.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

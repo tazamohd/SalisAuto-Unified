@@ -7,6 +7,7 @@ import { AutomationRules } from '../admin/AutomationRules'
 import { Backup } from '../admin/Backup'
 import { Subscription } from '../admin/Subscription'
 import { Templates } from '../admin/Templates'
+import { BrandIdentity } from '../admin/BrandIdentity'
 import { WorkflowBuilder } from '../admin/WorkflowBuilder'
 import { SuperAdmin } from '../admin/SuperAdmin'
 import { DataImportExport } from '../admin/DataImportExport'
@@ -18,6 +19,8 @@ import { DocumentOCR } from '../admin/DocumentOCR'
 import { DataBackup } from '../admin/DataBackup'
 import { Tools } from '../admin/Tools'
 import { DashboardWidgets } from '../admin/DashboardWidgets'
+import { DataRetention } from '../admin/DataRetention'
+import { DataSubjectRequests } from '../admin/DataSubjectRequests'
 import { SMSIntegration } from '../integrations/SMSIntegration'
 import { SalesGuide } from '../integrations/SalesGuide'
 
@@ -30,6 +33,8 @@ export const SCREENS: DomainScreens = {
   Subscription,
   SuperAdmin,
   Templates,
+  // ── V5-02 ──
+  'Brand-Identity': BrandIdentity,
   UsersTeams,
   WorkflowBuilder,
   'Data-Import-Export': DataImportExport,
@@ -41,6 +46,10 @@ export const SCREENS: DomainScreens = {
   'Data-Backup': DataBackup,
   Tools,
   'Dashboard-Widgets': DashboardWidgets,
+  /* V5-04: data retention policies and the last run. */
+  'Data-Retention': DataRetention,
+  /* OC-03: data-subject erasure requests. */
+  'Data-Subject-Requests': DataSubjectRequests,
   'SMS-Integration': SMSIntegration,
   'Sales-Guide': SalesGuide,
 }

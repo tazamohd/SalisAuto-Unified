@@ -8,7 +8,7 @@
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 12 tables
 
 ### WORKSHOP
 
@@ -62,10 +62,10 @@ erDiagram
     bigint subtotal_halalas
     bigint tax_halalas
     bigint discount_halalas
+    varchar discount_code_id FK
     bigint total_halalas
     varchar status
     timestamptz valid_until
-    varchar submitted_by
   }
   estimate_lines {
     varchar id PK

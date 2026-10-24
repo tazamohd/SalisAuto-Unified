@@ -18,10 +18,11 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { RepositoryError, type DeliverySignoffChecklist } from '@/data/repository'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
+import { asPatch } from '@/screens/registry/writes'
 import { StageNotice, stageBusy } from './StageNotice'
-import { OdometerOverrideField, isOdometerRollback, odometerOverrideOf } from './OdometerOverrideField'
 import { useJobStage } from './useJobStage'
-import { GatePassIssuePanel } from './GatePassPanels'
+import { issueGatePass } from './gate-pass-api'
+import { GatePassQr } from './GatePassQr'
 
 type ChecklistKey = 'customerNotified' | 'keysReturned' | 'documentsReady' | 'invoiceAttached' | 'cleaned' | 'qualityCheck'
 
@@ -43,6 +44,9 @@ type Invoice = RowOf<'invoices'> & {
 }
 
 type Signoff = RowOf<'deliverySignoffs'>
+
+/** The pass that lets this vehicle out of the yard (MM-09). */
+type GatePass = RowOf<'gatePasses'>
 
 /** Stage 6 — hand the vehicle back and close the job (Sprint 2, P0 backlog
  *  item 4).
@@ -71,16 +75,31 @@ export function WorkshopDelivery() {
   const stage = useJobStage()
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [odometerOut, setOdometerOut] = useState('')
-  /* Set when the server refused a reading lower than the vehicle's highest. */
-  const [rollbackMessage, setRollbackMessage] = useState<string | null>(null)
+  /* The reason a supervisor gave for recording a reading below the vehicle's
+   * highest earlier one (CC-04). Empty until the server refuses a reading and
+   * a supervisor says why it is lower — a replaced cluster, a reset meter, a
+   * typo someone has checked. The server refuses the reading without it. */
   const [overrideReason, setOverrideReason] = useState('')
   const [completing, setCompleting] = useState(false)
+  const [issuingPass, setIssuingPass] = useState(false)
   const updateSignoff = useUpdate('deliverySignoffs')
 
   const jobCardId = stage.job?._id ?? ''
   const signoffs = useCollection('deliverySignoffs', { filter: { jobCardId } })
   const signoff = ((signoffs.data ?? []) as readonly Signoff[])[0]
   const { src: signatureSrc } = useAuthenticatedMediaUrl(signoff?.url)
+
+  /* The pass that lets this vehicle out of the yard (MM-09). One unspent
+   * pass per job card: asking again returns the same one, so the customer
+   * is never holding two codes. */
+  const gatePasses = useCollection('gatePasses', { filter: { jobCardId } })
+  const gatePass = ((gatePasses.data ?? []) as readonly GatePass[])[0]
+  /* A pass that has expired is no longer spendable, so it does not stand in
+   * the way of a fresh one. The server refuses the expired code at the
+   * barrier; the desk reads the same fact from the row. */
+  const passExpired = gatePass
+    ? new Date(gatePass.expiresAt).getTime() <= Date.now()
+    : false
 
   /* Pre-fill from whatever was already saved on the sign-off row (e.g. a
    * reload mid-checklist), without fighting the advisor's own edits once
@@ -151,23 +170,20 @@ export function WorkshopDelivery() {
     const checklist = {} as DeliverySignoffChecklist
     for (const c of DELIVERY_CHECKS) checklist[c.key] = Boolean(checked[c.label])
 
-    const override = rollbackMessage ? odometerOverrideOf(overrideReason) : undefined
     setCompleting(true)
     try {
       await updateSignoff.mutateAsync({
         id: signoff._id,
-        patch: {
+        patch: asPatch<RowOf<'deliverySignoffs'>>({
           checklist,
           odometerOut: odometerValue,
-          ...(override ? { odometerOverride: override } : {}),
-        },
+          /* Only sent when a supervisor has written a reason: the server
+           * refuses a reading below the vehicle's highest earlier one
+           * otherwise, and the refusal names this field. */
+          ...(overrideReason.trim() ? { odometerOverride: { reason: overrideReason.trim() } } : {}),
+        }),
       })
     } catch (cause) {
-      if (isOdometerRollback(cause)) {
-        setRollbackMessage(cause.message)
-        setCompleting(false)
-        return
-      }
       const message = cause instanceof RepositoryError ? cause.message : t('The checklist could not be saved.')
       toast.show({ title: t('Could not save'), description: message, error: true })
       setCompleting(false)
@@ -179,6 +195,27 @@ export function WorkshopDelivery() {
       reason: 'vehicle delivered to customer',
       then: '/job-cards',
     })
+  }
+
+  async function issuePass() {
+    if (!jobCardId) {
+      toast.show({ title: t('Gate pass code required'), error: true })
+      return
+    }
+    setIssuingPass(true)
+    try {
+      const issued = await issueGatePass(jobCardId)
+      toast.show({
+        title: t('Gate pass issued'),
+        description: issued.code,
+      })
+      void gatePasses.refetch()
+    } catch (cause) {
+      const message = cause instanceof RepositoryError ? cause.message : t('The gate pass could not be issued.')
+      toast.show({ title: t('Could not issue the gate pass'), description: message, error: true })
+    } finally {
+      setIssuingPass(false)
+    }
   }
 
   return (
@@ -307,17 +344,85 @@ export function WorkshopDelivery() {
                 placeholder="0"
               />
             </div>
-            {rollbackMessage ? (
-              <OdometerOverrideField
-                id="odometer-out-override"
-                message={rollbackMessage}
-                reason={overrideReason}
-                onReason={setOverrideReason}
+            {/* A reading below the vehicle's highest earlier one is a rollback:
+             * the server refuses it unless a supervisor gives a reason. The
+             * field sits under the reading it explains, so the advisor reads
+             * them together. */}
+            <div className="mt-3 flex flex-col gap-1 border-0 border-t border-solid border-border pt-3">
+              <label
+                htmlFor="odometer-override"
+                className="font-action text-[11px] font-medium text-heading"
+              >
+                {t('Supervisor override reason')}
+              </label>
+              <Input
+                id="odometer-override"
+                value={overrideReason}
+                onChange={(e) => setOverrideReason(e.target.value)}
+                maxLength={500}
+                placeholder={t('Only if the reading is lower than the vehicle’s last one.')}
+                aria-label={t('Supervisor override reason')}
               />
-            ) : null}
+              <p className="m-0 text-[11px] text-muted">
+                {t('A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.')}
+              </p>
+            </div>
           </Panel>
 
-          <GatePassIssuePanel jobCardId={jobCardId} />
+          {/* The QR gate pass (MM-09): the code the customer shows at the
+           * barrier, as a scannable QR image (`GatePassQr`) beside the same
+           * code printed large and in mono — the text is what the customer
+           * reads out or photographs if the image cannot be drawn. */}
+          <Panel icon="QrCode" title={t('Gate Pass')}>
+            {gatePasses.isLoading ? (
+              <Loading label={t('Loading gate pass...')} />
+            ) : gatePasses.isError ? (
+              <ErrorState
+                title={t('The gate pass could not be loaded')}
+                description={gatePasses.error?.message}
+                onRetry={() => void gatePasses.refetch()}
+              />
+            ) : gatePass ? (
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-start gap-3">
+                  <GatePassQr code={gatePass.code} size={96} />
+                  <div className="min-w-0">
+                    <p className="font-mono text-[15px] font-bold text-heading" dir="ltr">
+                      {gatePass.code}
+                    </p>
+                    <p className="mt-0.5 text-[11.5px] text-muted">
+                      {gatePass.status === 'used'
+                        ? t('Released') + ' · ' + formatDate(gatePass.usedAt ?? '', language, DATE_TIME)
+                        : t('Expires') + ' ' + formatDate(gatePass.expiresAt, language, DATE_TIME)}
+                    </p>
+                    <p className="mt-0.5 text-[11.5px] text-muted">
+                      {t('Show this code to the guard at the gate.')}
+                    </p>
+                  </div>
+                </div>
+                {/* A pass that was spent (or that expired) does not block a new
+                 * one: the car is at the barrier and needs a live code. */}
+                {mayDeliver && (gatePass.status === 'used' || passExpired) ? (
+                  <Button size="sm" onClick={() => void issuePass()} disabled={issuingPass}>
+                    <Icon name="QrCode" size={16} />
+                    {issuingPass ? t('Issuing...') : t('Issue Gate Pass')}
+                  </Button>
+                ) : null}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <p className="text-[12.5px] text-muted">
+                  {t('Issue a pass the customer shows at the gate to collect the vehicle.')}
+                </p>
+                {mayDeliver ? (
+                  <Button size="sm" onClick={() => void issuePass()} disabled={issuingPass}>
+                    <Icon name="QrCode" size={16} />
+                    {issuingPass ? t('Issuing...') : t('Issue Gate Pass')}
+                  </Button>
+                ) : null}
+              </div>
+            )}
+          </Panel>
         </div>
       </div>
 

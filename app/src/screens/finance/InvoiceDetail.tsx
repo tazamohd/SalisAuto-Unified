@@ -10,7 +10,6 @@ import { Comments, type Comment } from '@/components/ui/Comments'
 import { Icon } from '@/components/ui/Icon'
 import { Money, SummaryRow } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { ResponsiblePayerCard } from '@/screens/registry/VehicleParties'
 import { InvoiceStatusBadge } from './Invoices'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
@@ -171,9 +170,6 @@ export function InvoiceDetail() {
 
       <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-2 gap-4 lg:grid-cols-4'}>
         <MetaCard label={t('Customer')} value={invoice.cust} sub={t('Bill to')} />
-        {/* V5-05: who pays, read from the vehicle's roles — shown beside the
-            buyer, never written over it. */}
-        <ResponsiblePayerCard kind="invoices" record={serverId ?? invoice.id} billedTo={invoice.cust} />
         <MetaCard
           label={t('Due date')}
           value={t(invoice.due)}

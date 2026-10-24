@@ -14,9 +14,11 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
-import { ResponsiblePayerCard } from '@/screens/registry/VehicleParties'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
+/* ── CC-03: who the job was offered to, and what they answered ── */
+import { AssignmentOfferPanel } from './AssignmentOffer'
+/* ── end CC-03 ── */
 
 /** The job card as one record: who, what vehicle, which stage, what it costs.
  *
@@ -175,10 +177,6 @@ export function JobCardDetail() {
         <AssignmentPanel job={job} technician={technician} />
       </div>
 
-      {/* V5-05: who pays, read from the vehicle's roles — the driver who
-          brought the car in is not necessarily the one billed. */}
-      <ResponsiblePayerCard kind="jobs" record={job._id ?? job.id} billedTo={job.cust} />
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ServicesPanel job={job} />
         <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
@@ -240,8 +238,6 @@ function MobileLayout({
           </div>
         </Card>
 
-        <ResponsiblePayerCard kind="jobs" record={job._id ?? job.id} billedTo={job.cust} />
-
         <div className="grid grid-cols-2 gap-2">
           <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
           <Stat
@@ -276,6 +272,9 @@ function MobileLayout({
             <p className="text-xs text-muted">{t('No technician assigned yet')}</p>
           )}
         </Card>
+
+        {/* CC-03: the same offer the desktop panel shows, under the name. */}
+        <AssignmentOfferPanel jobRef={job._id ?? job.id} />
 
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
@@ -443,6 +442,10 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
           />
         </div>
       )}
+
+      {/* CC-03: the offer behind the name above — accepted, rejected, or
+          waiting on an answer the office owes the technician. */}
+      <AssignmentOfferPanel jobRef={job._id ?? job.id} />
 
       <div className="grid grid-cols-2 gap-2.5">
         {/* Check-In Time is the record's own creation stamp. The design's other

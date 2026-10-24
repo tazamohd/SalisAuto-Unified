@@ -33,6 +33,30 @@ import type { RuleFailure } from './money'
 /** 100 % in basis points. A code cannot be worth more than the document. */
 export const PERCENT_MAX_BPS = 10_000
 
+/** The two refusals a cap produces, named because they are answered differently
+ *  from the rest. A paused code, a closed window or a subtotal below the floor
+ *  is a request that may not be made — 422. A cap already spent is a state
+ *  somebody else put the code in; nothing about the request is malformed and
+ *  retrying it never helps, which is a 409. `discount_code_redeem_guard()`
+ *  refuses the same two conditions at the moment of insert and the server
+ *  translates its wording to the same pair, so the request that loses a race
+ *  gets the status the request that checks first gets.
+ *
+ *  Kept as one constant so the sentence the rules return and the sentence the
+ *  predicate below matches cannot drift apart. */
+const DISCOUNT_CAP_REFUSALS = {
+  total: 'That discount code has reached its limit.',
+  perCustomer: 'That customer has already used this discount code.',
+} as const
+
+/** Whether a refusal from `checkDiscountCode` is one of the two cap refusals. */
+export function isDiscountCapRefusal(failure: RuleFailure): boolean {
+  return (
+    failure.message === DISCOUNT_CAP_REFUSALS.total ||
+    failure.message === DISCOUNT_CAP_REFUSALS.perCustomer
+  )
+}
+
 const BPS_DIVISOR = 10_000n
 
 export type DiscountKind = 'percent' | 'fixed'
@@ -173,12 +197,12 @@ export function checkDiscountCode(args: {
     }
   }
   if (facts.maxRedemptions !== null && facts.redeemedCount >= facts.maxRedemptions) {
-    return { code: 'rule_violated', message: 'That discount code has reached its limit.', field: 'code' }
+    return { code: 'rule_violated', message: DISCOUNT_CAP_REFUSALS.total, field: 'code' }
   }
   if (facts.maxPerCustomer !== null && facts.customerRedemptionCount >= facts.maxPerCustomer) {
     return {
       code: 'rule_violated',
-      message: 'That customer has already used this discount code.',
+      message: DISCOUNT_CAP_REFUSALS.perCustomer,
       field: 'code',
     }
   }

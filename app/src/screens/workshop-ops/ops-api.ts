@@ -217,11 +217,12 @@ export interface WalkaroundInput {
   vehicleId?: string
   kind: 'checkin' | 'checkout'
   odometerKm?: number
-  /** Carried when the reading is lower than the vehicle's highest earlier one. */
-  odometerOverride?: { reason: string }
   fuelEighths?: number
   damage: { zone: string; kind: string; note?: string }[]
   notes?: string
+  /** A supervisor's reason for recording a reading below the vehicle's highest
+   *  earlier one (CC-04). The server refuses the reading without it. */
+  odometerOverride?: { reason: string }
 }
 
 export interface StorageCheckIn {

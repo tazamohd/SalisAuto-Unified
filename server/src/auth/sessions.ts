@@ -205,6 +205,34 @@ export async function revokeAllSessions(
   return rows.length
 }
 
+/** Signs one *other* user's devices out — the administrative counterpart of
+ *  `revokeAllSessions`, which can only ever reach the caller's own.
+ *
+ *  Needed by `resetStaffPassword`: an administrator resetting a password does
+ *  it because the old credential is suspect, and the sessions opened with it
+ *  are exactly what the reset is supposed to end. It is also what makes the
+ *  forced-password-change flag bite immediately — a live access token issued
+ *  before the reset carries no flag, and revoking the session is what stops
+ *  that token being refreshed into a new one.
+ *
+ *  Not a widening: `user_sessions`' `r_own` policy still applies, so this
+ *  reaches another user's rows only under a principal whose scope is broader
+ *  than `own` (an owner, a manager). A narrower caller updates nothing and
+ *  gets 0, which the caller treats as "no sessions to end" — the row-level
+ *  policy is the authority, as everywhere else. */
+export async function revokeUserSessions(
+  tx: Tx,
+  actor: Principal,
+  targetUserId: string,
+): Promise<number> {
+  const rows = await tx
+    .update(userSessions)
+    .set({ revokedAt: new Date(), updatedBy: actor.userId })
+    .where(and(eq(userSessions.userId, targetUserId), isNull(userSessions.revokedAt)))
+    .returning({ id: userSessions.id })
+  return rows.length
+}
+
 export interface DeviceSummary {
   id: string
   current: boolean

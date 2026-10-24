@@ -1,6 +1,6 @@
 # Part warranties and supplier/OEM claims: open questions (GL-07)
 
-GL-07 builds customer part warranties (`customer_part_warranties`), the new-part and old-part photos on the job card (`workshop_photos` purposes `part_new` / `part_old`), and claims against a supplier or a manufacturer (`part_warranty_claims`). None of this calls a government or regulated authority. The code is in `server/src/routes/part-warranties.ts`, migration `server/drizzle/0110_customer_part_warranties.sql`, and `packages/contract/src/entities/partWarranty.ts`.
+GL-07 builds customer part warranties (`customer_part_warranties`), the new-part and old-part photos on the job card (`workshop_photos` purposes `part_new` / `part_old`), and claims against a supplier or a manufacturer (`part_warranty_claims`). None of this calls a government or regulated authority. The code is in `server/src/routes/part-warranties.ts`, migration `server/drizzle/0135_customer_part_warranties.sql`, and `packages/contract/src/entities/partWarranty.ts`.
 
 Nothing below has been checked with an authority or with counsel. These are questions for a person to answer. None of them blocks the feature as built.
 

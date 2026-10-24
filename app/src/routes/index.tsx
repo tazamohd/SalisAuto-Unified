@@ -112,6 +112,13 @@ const PUBLIC_SCREENS: Record<string, ComponentType> = {
   AccountLocked: lazyNamed(() => import('@/screens/auth/StatusScreens'), 'AccountLocked'),
   LogoutConfirmation,
   ForgotPassword: lazyNamed(() => import('@/screens/auth/PasswordScreens'), 'ForgotPassword'),
+  /* Listed here, with the unauthenticated chain, rather than among the gated
+   * screens: a session being forced to change its password may open no other
+   * screen, so a role check on this one could only ever send it somewhere it
+   * is also refused. The screen itself needs the session — `changePassword`
+   * sends the access token — and a signed-out visitor is told so rather than
+   * shown a form that cannot work. */
+  ForcePasswordChange: lazyNamed(() => import('@/screens/auth/PasswordScreens'), 'ForcePasswordChange'),
   ResetPassword: lazyNamed(() => import('@/screens/auth/PasswordScreens'), 'ResetPassword'),
   OTPVerification: lazyNamed(() => import('@/screens/auth/VerificationScreens'), 'OTPVerification'),
   TwoFactorVerification: lazyNamed(() => import('@/screens/auth/VerificationScreens'), 'TwoFactorVerification'),
@@ -134,6 +141,8 @@ const APP_SCREENS: Record<string, ComponentType> = {
   WorkshopQC: lazyNamed(() => import('@/screens/workshop/WorkshopQC'), 'WorkshopQC'),
   WorkshopSignature: lazyNamed(() => import('@/screens/workshop/WorkshopSignature'), 'WorkshopSignature'),
   WorkshopDelivery: lazyNamed(() => import('@/screens/workshop/WorkshopDelivery'), 'WorkshopDelivery'),
+  /* MM-09: the barrier — the guard scans a gate pass to release a vehicle. */
+  GatePass: lazyNamed(() => import('@/screens/workshop/GatePass'), 'GatePass'),
   Invoices: lazyNamed(() => import('@/screens/finance/Invoices'), 'Invoices'),
   InvoiceDetail: lazyNamed(() => import('@/screens/finance/InvoiceDetail'), 'InvoiceDetail'),
   InvoiceCreate: lazyNamed(() => import('@/screens/finance/InvoiceCreate'), 'InvoiceCreate'),
@@ -264,6 +273,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Towing-Assistance',
     'Loaner-Vehicles',
     'Towing-Services',
+    // ── MM-04: the fuel log ──
+    'Fuel-Log',
+    // ── MM-05: the per-vehicle cost report ──
     // ── BLK-013 wave 2 · pack AD ──
     'VIN-Decoder',
     'Vehicle-Health-Monitoring',
@@ -360,6 +372,11 @@ export const SCREEN_ENTRIES = composeScreens({
     /* ── end pack S ── */
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
+  // ── MM-01: the driver master record ──
+  drivers: lazyBarrel(() => import('@/screens/domains/drivers'), [
+    'Drivers-List',
+    'DriverDetail',
+  ]),
   ai: lazyBarrel(() => import('@/screens/domains/ai'), [
     'AIAssistant',
     'AIAnalytics',
@@ -397,6 +414,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Subscription',
     'SuperAdmin',
     'Templates',
+    // ── V5-02 · brand identity and the branded document engine ──
+    'Brand-Identity',
     'UsersTeams',
     'WorkflowBuilder',
     'Data-Import-Export',
@@ -408,6 +427,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Data-Backup',
     'Tools',
     'Dashboard-Widgets',
+    'Data-Retention',
+    'Data-Subject-Requests',
     'SMS-Integration',
     'Sales-Guide',
   ]),
@@ -438,6 +459,8 @@ export const SCREEN_ENTRIES = composeScreens({
       'Client-Portal-Invoices', 'Client-Portal-Profile', 'Client-Portal-Service-History',
       'Client-Portal-Live-Tracking', 'Client-Portal-Reminders', 'Client-Portal-Review-Chat',
       'Client-Portal-Notification-Preferences',
+      /* ── OC-03: the data subject's own privacy requests ── */
+      'Client-Portal-Privacy-Requests',
       'Technician-Portal-Dashboard', 'Technician-Portal-My-Jobs', 'Technician-Portal-Time-Clock',
       'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
@@ -527,6 +550,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Environmental-Compliance',
     'ISO-Quality-Management',
     'Equipment-Calibration',
+    /* ── OC-03: PDPL consent register and data-subject requests ── */
+    'Privacy-Requests',
   ]),
   settings: lazyBarrel(() => import('@/screens/domains/settings'), [
     'System-Settings',

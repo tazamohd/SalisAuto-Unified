@@ -125,6 +125,29 @@ describe('commission reversal', () => {
     const accrued = { baseKind: 'total' as const, baseAmountHalalas: 0, amountHalalas: 4_000 }
     expect(commissionReversalHalalas(accrued, 10_000)).toBe(0)
   })
+
+  /* A fixed-amount rule pays its amount whatever the base, so an accrual can
+   * sit on a base of zero: a labour-based fixed rule on a parts-only invoice.
+   * The credited base is zero as well, so the ratio cannot tell "the invoice
+   * was cancelled" from "nothing was credited" — and the employee used to keep
+   * the commission on a cancelled invoice. The caller passes the fact it has. */
+  it('reverses a fixed accrual on a zero base in full once the invoice is fully credited', () => {
+    const accrued = { baseKind: 'labour' as const, baseAmountHalalas: 0, amountHalalas: 4_000 }
+    expect(commissionReversalHalalas(accrued, 0, { invoiceFullyCredited: true })).toBe(4_000)
+    expect(commissionReversalHalalas(accrued, 10_000, { invoiceFullyCredited: true })).toBe(4_000)
+  })
+
+  it('leaves a zero-base accrual alone while the invoice still stands', () => {
+    const accrued = { baseKind: 'labour' as const, baseAmountHalalas: 0, amountHalalas: 4_000 }
+    expect(commissionReversalHalalas(accrued, 0, { invoiceFullyCredited: false })).toBe(0)
+    expect(commissionReversalHalalas(accrued, 10_000)).toBe(0)
+  })
+
+  it('still reverses proportionally when there is a base to divide', () => {
+    const accrued = { baseKind: 'labour' as const, baseAmountHalalas: 40_000, amountHalalas: 4_000 }
+    expect(commissionReversalHalalas(accrued, 20_000, { invoiceFullyCredited: false })).toBe(2_000)
+    expect(commissionReversalHalalas(accrued, 40_000, { invoiceFullyCredited: true })).toBe(4_000)
+  })
 })
 
 describe('net commission', () => {

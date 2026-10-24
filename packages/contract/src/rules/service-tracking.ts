@@ -49,10 +49,6 @@ export function jobEtaMs(input: {
   return input.nowMs + remainingWorkMinutes(input.expectedMinutes, input.workedMinutes) * 60_000
 }
 
-/** Upper bound on an expected duration: ten days of working time, in minutes.
- *  A guard against a typo, not a business rule. */
-export const EXPECTED_MINUTES_MAX = 14_400
-
 /** The customer-facing wording of each move, per language. The server files
  *  these into the customer's inbox; the app never composes them. */
 export const SERVICE_MOVE_TEXT: Readonly<

@@ -128,9 +128,6 @@ export const jobCardCreate = z.object({
   priority: jobPriority.default('medium'),
   assignedTechId: ulid.optional(),
   complaint: z.string().max(4000).optional(),
-  /** How long the work is expected to take, in minutes of working time (CC-08).
-   *  The live ETA is derived from it; `null` clears it. */
-  expectedMinutes: z.number().int().min(1).max(14_400).nullable().optional(),
 })
 
 /** A general edit may change who and what the job is for — never where it is in
@@ -149,7 +146,167 @@ export const jobTransitionBody = z.object({
   reason: z.string().max(500).optional(),
 })
 
-export const jobAssignBody = z.object({ techId: ulid })
+/* ── CC-02: expected duration on the job card ─────────────────────────────── */
+
+/** Where a job card's expected duration came from. Recorded, not inferred — a
+ *  number read off the canned job's standard time and a number the advisor
+ *  typed are the same integer, and only this column tells them apart when the
+ *  efficiency figure is later questioned.
+ *
+ *  - `manual` — typed by whoever assigned the job.
+ *  - `standard` — taken from the canned job's `standard_minutes` (0106).
+ *  - `suggested` — taken from the median net time of the garage's own
+ *    completed jobs of that service (`suggestedExpectedMinutes`). */
+export const expectedSource = z.enum(['manual', 'standard', 'suggested'])
+export type ExpectedSource = z.infer<typeof expectedSource>
+
+/** Minutes a garage will accept as an expected duration. The bounds mirror
+ *  `EXPECTED_MINUTES_MIN`/`MAX` in `rules/technician-kpis.ts` and the CHECK in
+ *  drizzle/0106; zero is refused rather than stored as "not stated", which is
+ *  what `null` is for. */
+export const expectedMinutes = z.number().int().min(1).max(1440)
+
+/** An expected duration as it is sent: the minutes and where they came from,
+ *  in one object.
+ *
+ *  Nested rather than two sibling optional fields, so the pairing is
+ *  structural: a minute count with no source would leave the efficiency figure
+ *  unexplainable, and a source with no count says nothing. A `refine` across
+ *  two optionals would enforce the same rule and turn the body into a
+ *  `ZodEffects`, which `server/src/ai/tools.ts` cannot merge — the shape is the
+ *  better guard anyway. */
+export const jobExpectedDuration = z.object({
+  minutes: expectedMinutes,
+  source: expectedSource,
+})
+export type JobExpectedDuration = z.infer<typeof jobExpectedDuration>
+
+/** `POST /jobs/:id/assign` — the technician, and the expected duration whoever
+ *  assigns the job sets at the same moment.
+ *
+ *  `expected` is optional: omitted, the garage's `workshop.expectedDuration*`
+ *  decisions govern whether the median of its own net times is auto-filled —
+ *  see `server/src/routes/workshop.ts`. Who may send any of this is D-094. */
+export const jobAssignBody = z.object({
+  techId: ulid,
+  expected: jobExpectedDuration.optional(),
+})
+export type JobAssignBody = z.infer<typeof jobAssignBody>
+
+/** `PUT /jobs/:id/comeback` — links this job card to the job card it redoes.
+ *
+ *  A comeback is the record behind the rework and quality KPIs: the second
+ *  visit says which first visit it is redoing, so the rework counts against the
+ *  technician of the *original* job. `null` unlinks a link made in error. The
+ *  target is checked to exist in the caller's own tenant and not to be the job
+ *  itself; the chain is not otherwise restricted — a comeback on a comeback is
+ *  a real and informative sequence. */
+export const jobComebackBody = z.object({ redoesJobCardId: ulid.nullable() })
+export type JobComebackBody = z.infer<typeof jobComebackBody>
+
+/** `GET /jobs/:id/expected-duration` — what the assigning screen prefills with.
+ *
+ *  Three separate answers, never merged into one number by the server:
+ *  `standardMinutes` (the canned job's standard time for this service, null
+ *  when no canned job states one), `suggestedMinutes` (the median net time of
+ *  this garage's completed jobs of the same service, null below
+ *  `minSamples`), and `prefill`/`prefillSource` — what the screen should put in
+ *  the field, which is the suggestion when the garage switched auto-fill on and
+ *  the standard time otherwise. `mayAssign` mirrors the role gate so the button
+ *  reads honestly; the route is still the boundary. */
+export const expectedDurationAdvice = z.object({
+  service: z.string(),
+  standardMinutes: z.number().int().nullable(),
+  suggestedMinutes: z.number().int().nullable(),
+  /** How many completed jobs of this service the median was taken over. */
+  sampleCount: z.number().int(),
+  /** The sample size a suggestion needs; below it `suggestedMinutes` is null. */
+  minSamples: z.number().int(),
+  /** Whether the garage switched suggestion auto-fill on. Null = not configured. */
+  autoFill: z.boolean().nullable(),
+  prefill: z.number().int().nullable(),
+  prefillSource: expectedSource.nullable(),
+  mayAssign: z.boolean(),
+  /** The roles the garage allows to assign and set a duration, or null when it
+   *  has not decided — in which case `jobcards:e` alone governs, as before. */
+  allowedRoles: z.array(z.string()).nullable(),
+})
+export type ExpectedDurationAdvice = z.infer<typeof expectedDurationAdvice>
+
+/* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+
+/** Where one assignment offer is (`job_assignment_offers.status`).
+ *
+ *  Assigning a job is an offer, not a fact: the technician accepts it, rejects
+ *  it, or asks the assigner for a change (a part that is missing, a skill they
+ *  do not have, a date they cannot make). Rejecting and asking both need a
+ *  reason — a refusal nobody can read is a refusal nobody can act on, so the
+ *  reason is required by the contract, by the route and by a CHECK. */
+export const jobAssignmentStatus = z.enum(['offered', 'accepted', 'rejected', 'change_requested'])
+export type JobAssignmentStatus = z.infer<typeof jobAssignmentStatus>
+
+/** The assignment lifecycle (`checkTransition('jobAssignment', …)`).
+ *
+ *  `accepted` and `rejected` are both final, for the same reason: the offer has
+ *  been answered. A rejected job returns to the unassigned pool and a later
+ *  change of plan on an accepted one is a *new* offer from the assigner, never
+ *  a second answer to this one — which is what keeps "who was asked, what they
+ *  said and why" readable row by row instead of being overwritten in place.
+ *
+ *  `change_requested → offered` is the assigner answering the change request:
+ *  the ball goes back to the technician, who may then accept, reject or ask
+ *  again. `change_requested → accepted` and `→ rejected` are the technician
+ *  settling it without waiting for an answer. */
+export const JOB_ASSIGNMENT_STATUS_TRANSITIONS: Readonly<
+  Record<JobAssignmentStatus, readonly JobAssignmentStatus[]>
+> = {
+  offered: ['accepted', 'rejected', 'change_requested'],
+  accepted: [],
+  rejected: [],
+  change_requested: ['offered', 'accepted', 'rejected'],
+}
+
+/** The technician's answer. `accept` carries no reason; `reject` and
+ *  `request_change` require one — `checkAssignmentResponse` in
+ *  `rules/workshop.ts` is the single place that decides which. */
+export const jobAssignmentAction = z.enum(['accept', 'reject', 'request_change'])
+export type JobAssignmentAction = z.infer<typeof jobAssignmentAction>
+
+/** `POST /jobs/:id/assignment/respond`. The reason is optional *here* so the
+ *  refusal for a missing one is the business rule's sentence ("Say why …")
+ *  rather than a bare schema error, and so one shape serves all three
+ *  answers; the route refuses an empty reason for the two that need it. */
+export const jobAssignmentRespondBody = z
+  .object({
+    action: jobAssignmentAction,
+    reason: z.string().trim().max(500).optional(),
+  })
+  .strict()
+export type JobAssignmentRespondBody = z.infer<typeof jobAssignmentRespondBody>
+
+/** `POST /jobs/:id/assignment/answer` — the assigner's reply to a change
+ *  request. Answering is itself the decision to keep the technician on the
+ *  job, so the text is required: an empty answer is a silent re-offer. */
+export const jobAssignmentAnswerBody = z.object({ answer: nonEmpty.max(500) }).strict()
+export type JobAssignmentAnswerBody = z.infer<typeof jobAssignmentAnswerBody>
+
+/** The live assignment offer as the job screens receive it. */
+export const jobAssignmentRow = appRow({
+  jobCardId: ulid,
+  jobCode: z.string(),
+  technicianId: ulid,
+  technicianName: z.string(),
+  status: jobAssignmentStatus,
+  /** The technician's reason; null while the offer is unanswered. */
+  reason: z.string().nullable(),
+  respondedAt: z.string().nullable(),
+  /** The assigner's reply to a change request, and when it was written. */
+  answer: z.string().nullable(),
+  answeredAt: z.string().nullable(),
+})
+export type JobAssignmentRow = z.infer<typeof jobAssignmentRow>
+
+/* ── end CC-03 ── */
 
 /** The effective per-garage check-in policy (CC-09). Read from `ORG_DECISIONS`
  *  (`workshop.*`) by `GET /workshop/check-in-policy`, and enforced by the
@@ -186,11 +343,22 @@ export const jobCardRow = appRow({
   /** The appointment this job card was opened from, or null for a car that
    *  arrived at the counter (DF-007). */
   appointmentId: ulid.nullable(),
-  /** CC-08: the expected working time, and the live finish estimate derived
-   *  from it. `etaAt` is an ISO instant, null when it cannot be stated; while
+  /* ── CC-02 ── */
+  /** The duration this job was expected to take, in minutes, and where that
+   *  number came from. Null on a card assigned before the garage started
+   *  setting durations — which is why the efficiency KPI is withheld per
+   *  technician rather than shown as 0. */
+  expectedMinutes: z.number().int().nullable(),
+  expectedSource: expectedSource.nullable(),
+  /** Who set it. A duration is an expectation someone is accountable for, so
+   *  the setter is on the row and not only in the audit log. */
+  expectedSetBy: ulid.nullable(),
+  /** The job card this one redoes, when it is a comeback (null otherwise). */
+  redoesJobCardId: ulid.nullable(),
+  /** CC-08: the live finish estimate derived from `expectedMinutes`.
+   *  `etaAt` is an ISO instant, null when it cannot be stated; while
    *  `etaPaused` is true the work is paused and no estimate is given. Both are
    *  server-owned — the timer routes write them, a PATCH cannot. */
-  expectedMinutes: z.number().int().nullable(),
   etaAt: z.string().nullable(),
   etaPaused: z.boolean(),
 })

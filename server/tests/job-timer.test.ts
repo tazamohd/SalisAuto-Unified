@@ -167,7 +167,26 @@ describe('state machine', () => {
   it('refuses a technician not assigned to the job', async () => {
     const C = await newTech('Job Timer Tech C')
     await asOrg(SEED.orgId, (tx) => tx.execute(sql`insert into time_clock_entries (id, org_id, branch_id, technician_id, technician_name, user_id, work_date, clock_in_at, status) values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${C.id}, 'Job Timer Tech C', ${C.sub}, (now() at time zone 'Asia/Riyadh')::date, now(), 'open')`))
-    const response = await call('POST', '/job-timer/start', C.token, { jobCardId: AJob.id })
+
+    /* A job the technician cannot even see (someone else's, `own` scope) is
+     * not a row the tenant-scoped lookup returns, so the route answers 404
+     * before the assignment check is ever reached. */
+    const invisible = await call('POST', '/job-timer/start', C.token, { jobCardId: AJob.id })
+    expect(invisible.statusCode, invisible.body).toBe(404)
+
+    /* A job the technician CAN see but is not assigned to — they opened the
+     * card themselves, the work went to someone else — is the explicit
+     * refusal: the timer belongs to the assignee. */
+    const visibleId = ulid()
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`
+        insert into job_cards
+          (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage, priority, assigned_tech_id, created_by)
+        values
+          (${visibleId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`JOB-${ulid().slice(-8)}`}, 'Test Customer', 'Test Vehicle', 'oil_change', 'pending', 'checkin', 'medium', ${A.id}, ${C.sub})
+      `),
+    )
+    const response = await call('POST', '/job-timer/start', C.token, { jobCardId: visibleId })
     expect(response.statusCode, response.body).toBe(422)
     expect(response.json().error.field).toBe('jobCardId')
   })

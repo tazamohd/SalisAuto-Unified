@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -69,7 +69,8 @@
     "quality",
     "safety",
     "timeclock",
-    "performance"
+    "performance",
+    "impersonation"
   ],
   "dataScopes": [
     "platform",
@@ -308,11 +309,11 @@
     }
   ],
   "totals": {
-    "modules": 37,
+    "modules": 38,
     "roles": 15,
-    "cells": 555,
-    "granted": 258,
-    "denied": 297
+    "cells": 570,
+    "granted": 260,
+    "denied": 310
   },
   "matrix": {
     "dashboard": {
@@ -937,6 +938,23 @@
       "parts": "",
       "accountant": "",
       "hr": "vcedax",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "impersonation": {
+      "owner": "",
+      "superadmin": "vcd",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
       "frontdesk": "",
       "callcenter": "",
       "procurement": "",
@@ -5921,6 +5939,122 @@
     },
     {
       "module": "performance",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "impersonation",
+      "role": "owner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "superadmin",
+      "grant": "vcd",
+      "actions": [
+        "view",
+        "create",
+        "delete"
+      ],
+      "denied": false
+    },
+    {
+      "module": "impersonation",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
       "role": "test",
       "grant": "vcedax",
       "actions": [
