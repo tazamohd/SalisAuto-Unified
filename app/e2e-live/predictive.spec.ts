@@ -39,8 +39,8 @@ test('the assignment ranking is computed advice and writes nothing to the job ca
 
   /* The ranking arrives with its method stated (AiShared.tsx:83) and, per
    * seeded technician, the specialty match and current load that rank them
-   * (Recommenders.tsx:221-223). Four technicians are always seeded
-   * (app/src/data/generated/tables.ts TECHS), so the list is never empty. */
+   * (Recommenders.tsx:221-223). Four technicians are seeded in the live
+   * environment, so the list is never empty. */
   await expect(
     page.getByText('Computed from your workshop’s own records by a fixed method. No AI model produced these figures.').first(),
   ).toBeVisible()

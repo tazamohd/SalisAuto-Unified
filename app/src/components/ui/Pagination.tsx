@@ -6,11 +6,15 @@ export interface PaginationProps {
   page: number
   pageSize: number
   total: number
+  /** The server stopped counting at its ceiling (DEF-012): `total` is a
+   *  lower bound, shown as "5000+", and a next page may exist beyond
+   *  `totalPages`. */
+  totalIsLowerBound?: boolean
   onPageChange: (page: number) => void
   className?: string
 }
 
-export function Pagination({ page, pageSize, total, onPageChange, className }: PaginationProps) {
+export function Pagination({ page, pageSize, total, totalIsLowerBound, onPageChange, className }: PaginationProps) {
   const { t, rtl } = usePreferences()
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const from = Math.min((page - 1) * pageSize + 1, total)
@@ -25,7 +29,7 @@ export function Pagination({ page, pageSize, total, onPageChange, className }: P
     >
       <span className="text-xs text-muted">
         {total > 0
-          ? `${from}–${to} ${t('of')} ${total}`
+          ? `${from}–${to} ${t('of')} ${total}${totalIsLowerBound ? '+' : ''}`
           : t('No results')}
       </span>
       <div className="flex items-center gap-1">
@@ -54,7 +58,7 @@ export function Pagination({ page, pageSize, total, onPageChange, className }: P
         )}
 
         <PageButton
-          disabled={page >= totalPages}
+          disabled={page >= totalPages && !totalIsLowerBound}
           onClick={() => onPageChange(page + 1)}
           aria-label={t('Next page')}
         >
