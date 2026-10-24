@@ -19,6 +19,7 @@ import type { OdometerSource } from '@salis/contract'
 import { odometerReadings, orgSettings, vehicles } from './db/schema'
 import type { Principal, Tx } from './db/tenant'
 import { notFound, ruleViolated } from './http/errors'
+import { crossDueServiceReminders } from './service-reminders'
 
 export interface OdometerOverrideInput {
   reason: string
@@ -116,4 +117,11 @@ export async function recordOdometerReading(
     .update(vehicles)
     .set({ mileageKm: input.km, updatedBy: principal.userId })
     .where(eq(vehicles.id, input.vehicleId))
+
+  /* The km half of the service-reminder rule: a reading that reaches a
+   * reminder's threshold makes it due in the same transaction as the capture
+   * itself — the reading is the fact, the reminder's due-ness is its
+   * consequence. No notification is filed here; the reminder list's sweep
+   * files it after its own commit (`service-reminders.ts`). */
+  await crossDueServiceReminders(tx, principal.orgId, input.vehicleId, input.km)
 }
