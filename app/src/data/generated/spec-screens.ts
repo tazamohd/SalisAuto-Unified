@@ -1652,5 +1652,19 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "title": "Vehicle Cost Report",
     "route": "/vehicle-cost-report",
     "designScreen": null
+  },
+  {
+    "id": "239",
+    "name": "Privacy-Requests",
+    "title": "Privacy Requests",
+    "route": "/privacy-requests",
+    "designScreen": null
+  },
+  {
+    "id": "240",
+    "name": "Client-Portal-Privacy-Requests",
+    "title": "Client Portal Privacy Requests",
+    "route": "/client-portal-privacy-requests",
+    "designScreen": null
   }
 ]

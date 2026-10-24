@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-19
+**Status:** GENERATED · **Sources as of:** 2026-10-23
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-188 behavioural use cases.
+284 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,6 +33,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-PATCH-ADMIN-RBAC-MATRIX-MODULE-ROLE | PATCH /admin/rbac-matrix/:module/:role | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
 | UC-POST-ADMIN-RBAC-MATRIX-BULK | POST /admin/rbac-matrix/bulk | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
 | UC-POST-ADMIN-STAFF | POST /admin/staff | owner, superadmin, test | admin:c | — | — | — | — | `server/src/auth/routes.ts` |
+| UC-PATCH-ADMIN-STAFF-ID-EXPIRY | PATCH /admin/staff/:id/expiry | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/auth/routes.ts` |
+| UC-POST-ADMIN-STAFF-ID-RESET-PASSWORD | POST /admin/staff/:id/reset-password | owner, superadmin, test | admin:e | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-DELETE-ADMIN-USER-ACCESS-GRANTS-ID | DELETE /admin/user-access-grants/:id | — | public / auth | — | — | — | — | `server/src/routes/access-policy.ts` |
 | UC-POST-AI-ASSISTANT-ACTIONS-ID-CONFIRM | POST /ai/assistant/actions/:id/confirm | owner, superadmin, manager, advisor, accountant +1 | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
 | UC-POST-AI-ASSISTANT-ACTIONS-ID-REJECT | POST /ai/assistant/actions/:id/reject | owner, superadmin, manager, advisor, accountant +1 | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
@@ -47,11 +49,16 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-AI-EXPLAIN | POST /ai/explain | owner, superadmin, manager, advisor, accountant +1 | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
 | UC-POST-AI-TEMPLATES | POST /ai/templates | owner, superadmin, test | aiadmin:c | — | — | — | — | `server/src/routes/ai.ts` |
 | UC-POST-APPOINTMENT-REMINDERS-ID-SEND | POST /appointment-reminders/:id/send | owner, manager, advisor, frontdesk, callcenter +1 | appointments:e | — | — | — | — | `server/src/routes/appointment-reminders.ts` |
+| UC-POST-APPOINTMENT-SERIES | POST /appointment-series | owner, manager, advisor, frontdesk, callcenter +2 | appointments:c | — | — | — | — | `server/src/routes/appointment-series.ts` |
+| UC-POST-APPOINTMENT-SERIES-ID-END | POST /appointment-series/:id/end | owner, manager, advisor, frontdesk, callcenter +1 | appointments:e | — | — | — | — | `server/src/routes/appointment-series.ts` |
+| UC-POST-APPOINTMENT-SERIES-ID-OCCURRENCES-CANCEL | POST /appointment-series/:id/occurrences/cancel | owner, manager, advisor, frontdesk, callcenter +1 | appointments:e | — | — | — | — | `server/src/routes/appointment-series.ts` |
+| UC-POST-APPOINTMENT-SERIES-ID-OCCURRENCES-SKIP | POST /appointment-series/:id/occurrences/skip | owner, manager, advisor, frontdesk, callcenter +1 | appointments:e | — | — | — | — | `server/src/routes/appointment-series.ts` |
 | UC-POST-APPOINTMENTS-ID-JOB-CARD | POST /appointments/:id/job-card | owner, manager, advisor, frontdesk, test | jobcards:c | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-APPOINTMENTS-ID-REMINDERS | POST /appointments/:id/reminders | owner, manager, advisor, frontdesk, callcenter +2 | appointments:c | — | — | — | — | `server/src/routes/appointment-reminders.ts` |
 | UC-POST-AUTH-CHANGE-PASSWORD | POST /auth/change-password | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-AUTH-DELETE-ACCOUNT | POST /auth/delete-account | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-AUTH-FORGOT-PASSWORD | POST /auth/forgot-password | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
+| UC-POST-AUTH-IMPERSONATION-END | POST /auth/impersonation/end | — | public / auth | — | — | — | — | `server/src/routes/platform-impersonation.ts` |
 | UC-POST-AUTH-INVITE-TOKEN-ACCEPT | POST /auth/invite/:token/accept | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-AUTH-LOGIN | POST /auth/login | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-AUTH-LOGOUT | POST /auth/logout | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
@@ -67,11 +74,16 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-AUTH-VERIFY-OTP | POST /auth/verify-otp | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-BACKUP-DRILLS | POST /backup/drills | owner, superadmin, test | superadmin:c | — | — | — | yes | `server/src/routes/backup-drills.ts` |
 | UC-POST-BANK-STATEMENTS-ID-MATCH | POST /bank-statements/:id/match | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/bank.ts` |
+| UC-POST-BRANDED-DOCUMENTS | POST /branded-documents | — | public / auth | — | — | — | — | `server/src/routes/branded-documents.ts` |
+| UC-POST-BRANDED-DOCUMENTS-ID-SEND | POST /branded-documents/:id/send | — | public / auth | — | — | — | — | `server/src/routes/branded-documents.ts` |
+| UC-POST-BRANDED-DOCUMENTS-PREVIEW | POST /branded-documents/preview | — | public / auth | — | — | — | — | `server/src/routes/branded-documents.ts` |
 | UC-POST-BUDGETS | POST /budgets | accountant, test | accounting:c | — | — | — | — | `server/src/routes/budgets.ts` |
 | UC-PATCH-BUDGETS-ID | PATCH /budgets/:id | accountant, test | accounting:e | — | — | — | — | `server/src/routes/budgets.ts` |
 | UC-POST-BUDGETS-ID-TRANSITION | POST /budgets/:id/transition | owner, superadmin, manager, accountant, test | accounting:v | yes | — | — | — | `server/src/routes/budgets.ts` |
 | UC-POST-CANNED-JOBS | POST /canned-jobs | owner, manager, advisor, test | estimates:c | — | — | — | yes | `server/src/routes/canned-jobs.ts` |
 | UC-PATCH-CANNED-JOBS-ID | PATCH /canned-jobs/:id | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/canned-jobs.ts` |
+| UC-POST-COMMISSIONS-RULES | POST /commissions/rules | owner, hr, test | hr:c | — | — | — | yes | `server/src/routes/commissions.ts` |
+| UC-PATCH-COMMISSIONS-RULES-ID | PATCH /commissions/rules/:id | owner, hr, test | hr:e | — | — | — | yes | `server/src/routes/commissions.ts` |
 | UC-POST-CREDIT-NOTES-ID-CANCEL | POST /credit-notes/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/invoices.ts` |
 | UC-POST-CREDIT-NOTES-ID-CARD-REFUND | POST /credit-notes/:id/card-refund | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | yes | — | `server/src/routes/payments.ts` |
 | UC-POST-CREDIT-NOTES-ID-ISSUE | POST /credit-notes/:id/issue | owner, manager, accountant, test | invoices:e | yes | — | — | — | `server/src/routes/invoices.ts` |
@@ -89,9 +101,12 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CRM-REFERRALS-ID-REWARD | POST /crm/referrals/:id/reward | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/referrals.ts` |
 | UC-POST-CRM-REFERRALS-CODES | POST /crm/referrals/codes | owner, manager, advisor, callcenter, test | crm:c | — | — | yes | — | `server/src/routes/referrals.ts` |
 | UC-POST-CUSTOMER-APP-INSURANCE-INCIDENTS | POST /customer-app/insurance/incidents | — | public / auth | — | — | — | yes | `server/src/routes/customer-app.ts` |
+| UC-POST-CUSTOMER-APP-NOTIFICATION-PREFERENCES-MARKETING-CONSENT | POST /customer-app/notification-preferences/marketing-consent | — | public / auth | — | — | — | — | `server/src/routes/customer-notification-preferences.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATIONS | POST /customer-app/notifications | owner, manager, advisor, callcenter, test | crm:c | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATIONS-ID-READ | POST /customer-app/notifications/:id/read | — | public / auth | — | — | — | — | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATIONS-READ-ALL | POST /customer-app/notifications/read-all | — | public / auth | — | — | — | — | `server/src/routes/customer-app.ts` |
+| UC-POST-CUSTOMER-APP-PRIVACY-REQUESTS | POST /customer-app/privacy-requests | — | public / auth | — | — | — | — | `server/src/routes/pdpl.ts` |
+| UC-POST-CUSTOMER-APP-PRIVACY-REQUESTS-ID-WITHDRAW | POST /customer-app/privacy-requests/:id/withdraw | — | public / auth | — | — | — | — | `server/src/routes/pdpl.ts` |
 | UC-POST-CUSTOMER-APP-WALLET-TOKENS | POST /customer-app/wallet/tokens | — | public / auth | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID | DELETE /customer-app/wallet/tokens/:id | — | public / auth | — | — | — | — | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMERS-ID-PORTAL-ACCESS | POST /customers/:id/portal-access | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/auth/routes.ts` |
@@ -104,10 +119,23 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-DEVICES-PUSH-TOKEN | POST /devices/push-token | — | public / auth | — | — | — | — | `server/src/routes/push.ts` |
 | UC-POST-DIAGNOSTICS-DEVICES-ID-CLEAR-CODES | POST /diagnostics/devices/:id/clear-codes | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/obd.ts` |
 | UC-POST-DIAGNOSTICS-DEVICES-ID-RESCAN | POST /diagnostics/devices/:id/rescan | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/obd.ts` |
+| UC-POST-DISCOUNT-CODES | POST /discount-codes | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/promotions.ts` |
+| UC-PATCH-DISCOUNT-CODES-ID | PATCH /discount-codes/:id | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/promotions.ts` |
+| UC-POST-DISCOUNT-CODES-VALIDATE | POST /discount-codes/validate | — | public / auth | — | — | — | — | `server/src/routes/promotions.ts` |
+| UC-POST-DOCUMENT-EXPIRIES-ID-ACKNOWLEDGE | POST /document-expiries/:id/acknowledge | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | — | `server/src/routes/document-expiry.ts` |
+| UC-POST-DOCUMENT-EXPIRY-SWEEP | POST /document-expiry/sweep | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | — | `server/src/routes/document-expiry.ts` |
 | UC-POST-DOCUMENT-TEMPLATES-PREVIEW | POST /document-templates/preview | owner, superadmin, manager, test | admin:v | — | — | — | yes | `server/src/routes/document-templates.ts` |
 | UC-POST-DOCUMENTS-UPLOAD | POST /documents/upload | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/documents.ts` |
+| UC-POST-ERASURE-REQUESTS | POST /erasure-requests | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/erasure-requests.ts` |
+| UC-POST-ERASURE-REQUESTS-ID-EXECUTE | POST /erasure-requests/:id/execute | owner, superadmin, test | admin:x | — | — | — | — | `server/src/routes/erasure-requests.ts` |
+| UC-POST-ERASURE-REQUESTS-ID-IDENTIFY | POST /erasure-requests/:id/identify | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/erasure-requests.ts` |
+| UC-POST-ERASURE-REQUESTS-ID-REFUSE | POST /erasure-requests/:id/refuse | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/erasure-requests.ts` |
+| UC-POST-ERASURE-REQUESTS-ID-VERIFY-IDENTITY | POST /erasure-requests/:id/verify-identity | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/erasure-requests.ts` |
+| UC-POST-ERASURE-REQUESTS-ID-VERIFY-IDENTITY-OFFICIAL | POST /erasure-requests/:id/verify-identity-official | owner, superadmin, test | admin:e | — | — | — | — | `server/src/routes/erasure-requests.ts` |
 | UC-POST-ESTIMATES | POST /estimates | owner, manager, advisor, test | estimates:c | — | — | — | yes | `server/src/routes/estimates.ts` |
 | UC-PATCH-ESTIMATES-ID | PATCH /estimates/:id | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/estimates.ts` |
+| UC-DELETE-ESTIMATES-ID-APPLY-DISCOUNT-CODE | DELETE /estimates/:id/apply-discount-code | owner, manager, advisor, test | estimates:c | — | — | — | — | `server/src/routes/promotions.ts` |
+| UC-POST-ESTIMATES-ID-APPLY-DISCOUNT-CODE | POST /estimates/:id/apply-discount-code | owner, manager, advisor, test | estimates:c | — | — | — | — | `server/src/routes/promotions.ts` |
 | UC-POST-ESTIMATES-ID-APPROVE | POST /estimates/:id/approve | owner, manager, test | estimates:a | yes | — | — | yes | `server/src/routes/estimates.ts` |
 | UC-POST-ESTIMATES-ID-INVOICE | POST /estimates/:id/invoice | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK | POST /estimates/:id/issue-approval-link | owner, manager, advisor, test | estimates:e | — | — | — | — | `server/src/routes/approval-links.ts` |
@@ -118,6 +146,11 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-ESTIMATES-ID-VERIFY-APPROVAL-OTP | POST /estimates/:id/verify-approval-otp | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/estimate-otp.ts` |
 | UC-POST-ESTIMATES-ID-VIDEOS | POST /estimates/:id/videos | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/estimate-videos.ts` |
 | UC-POST-FLEETS-ID-RENEW | POST /fleets/:id/renew | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/fleets.ts` |
+| UC-POST-FLEETS-ID-VERSIONS | POST /fleets/:id/versions | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/fleets.ts` |
+| UC-POST-FLEETS-ID-VERSIONS-VERSIONID-DECIDE | POST /fleets/:id/versions/:versionId/decide | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/fleets.ts` |
+| UC-POST-FUEL-LOGS | POST /fuel-logs | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/fuel-logs.ts` |
+| UC-POST-FUEL-LOGS-IMPORT | POST /fuel-logs/import | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/fuel-logs.ts` |
+| UC-POST-GATE-PASSES-SCAN | POST /gate-passes/scan | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/gate-pass.ts` |
 | UC-POST-GATEWAY-PAYMENTS-ID-CONFIRM | POST /gateway-payments/:id/confirm | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | — | — | — | `server/src/routes/payments.ts` |
 | UC-POST-INSPECTION-FINDINGS-ID-MEDIA | POST /inspection-findings/:id/media | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/inspection.ts` |
 | UC-POST-INSURANCE-CLAIMS | POST /insurance-claims | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-claims.ts` |
@@ -132,6 +165,9 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-INSURANCE-INCIDENTS-ID-EVENTS | POST /insurance-incidents/:id/events | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
 | UC-POST-INSURANCE-INCIDENTS-ID-PARTIES | POST /insurance-incidents/:id/parties | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
 | UC-POST-INSURANCE-SUPPLEMENTS-ID-RESPOND | POST /insurance-supplements/:id/respond | owner, accountant, test | insurance:a | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
+| UC-DELETE-INTEGRATION-CENTER-KEY-CREDENTIALS | DELETE /integration-center/:key/credentials | — | public / auth | — | — | — | — | `server/src/routes/integration-center.ts` |
+| UC-POST-INTEGRATION-CENTER-KEY-HEALTH-CHECK | POST /integration-center/:key/health-check | — | public / auth | — | — | — | — | `server/src/routes/integration-center.ts` |
+| UC-POST-INTEGRATION-CENTER-KEY-SYNC | POST /integration-center/:key/sync | — | public / auth | — | — | — | — | `server/src/routes/integration-center.ts` |
 | UC-POST-INTEGRATIONS-OEM-SUBSCRIPTIONS | POST /integrations/oem-subscriptions | owner, superadmin, test | settings:c | — | — | — | — | `server/src/routes/oem-subscriptions.ts` |
 | UC-PATCH-INTEGRATIONS-OEM-SUBSCRIPTIONS-ID | PATCH /integrations/oem-subscriptions/:id | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/oem-subscriptions.ts` |
 | UC-POST-INVENTORY-ID-MOVEMENT | POST /inventory/:id/movement | owner, manager, parts, procurement, test | inventory:e | — | yes | — | yes | `server/src/routes/inventory.ts` |
@@ -139,14 +175,25 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-INVENTORY-ID-RESERVATION | POST /inventory/:id/reservation | owner, manager, parts, procurement, test | inventory:e | — | — | — | yes | `server/src/routes/inventory.ts` |
 | UC-POST-INVOICES | POST /invoices | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-PATCH-INVOICES-ID | PATCH /invoices/:id | owner, manager, accountant, test | invoices:e | — | — | — | yes | `server/src/routes/invoices.ts` |
+| UC-DELETE-INVOICES-ID-APPLY-DISCOUNT-CODE | DELETE /invoices/:id/apply-discount-code | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | — | — | — | `server/src/routes/promotions.ts` |
+| UC-POST-INVOICES-ID-APPLY-DISCOUNT-CODE | POST /invoices/:id/apply-discount-code | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | — | — | — | `server/src/routes/promotions.ts` |
 | UC-POST-INVOICES-ID-CHECKOUT | POST /invoices/:id/checkout | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | — | — | — | `server/src/routes/payments.ts` |
 | UC-POST-INVOICES-ID-CREDIT-NOTES | POST /invoices/:id/credit-notes | owner, manager, accountant, test | invoices:e | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-INVOICES-ID-DEBIT-NOTES | POST /invoices/:id/debit-notes | owner, manager, accountant, test | invoices:e | — | yes | — | — | `server/src/routes/debit-notes.ts` |
 | UC-POST-INVOICES-ID-ISSUE | POST /invoices/:id/issue | owner, manager, accountant, test | invoices:e | yes | — | — | — | `server/src/routes/invoices.ts` |
 | UC-POST-INVOICES-ID-PAYMENTS | POST /invoices/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-JOB-CARDS-ID-DELIVERY-SIGNOFF | POST /job-cards/:id/delivery-signoff | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/delivery.ts` |
+| UC-POST-JOB-CARDS-ID-GATE-PASS | POST /job-cards/:id/gate-pass | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/gate-pass.ts` |
 | UC-POST-JOB-CARDS-ID-INSPECTION-FINDINGS | POST /job-cards/:id/inspection-findings | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/inspection.ts` |
+| UC-POST-JOB-TIMER-PAUSE | POST /job-timer/pause | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/job-timer.ts` |
+| UC-POST-JOB-TIMER-PAUSES-ID-APPROVE | POST /job-timer/pauses/:id/approve | owner, test | timeclock:a | — | — | — | — | `server/src/routes/job-timer.ts` |
+| UC-POST-JOB-TIMER-PAUSES-ID-REJECT | POST /job-timer/pauses/:id/reject | owner, test | timeclock:a | — | — | — | — | `server/src/routes/job-timer.ts` |
+| UC-POST-JOB-TIMER-RESUME | POST /job-timer/resume | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/job-timer.ts` |
+| UC-POST-JOB-TIMER-START | POST /job-timer/start | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/job-timer.ts` |
+| UC-POST-JOB-TIMER-STOP | POST /job-timer/stop | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/job-timer.ts` |
 | UC-POST-JOBS-ID-ASSIGN | POST /jobs/:id/assign | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop.ts` |
+| UC-POST-JOBS-ID-ASSIGNMENT-ANSWER | POST /jobs/:id/assignment/answer | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
+| UC-POST-JOBS-ID-ASSIGNMENT-RESPOND | POST /jobs/:id/assignment/respond | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
 | UC-POST-JOBS-ID-TRANSITION | POST /jobs/:id/transition | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-LEAVE-REQUESTS-ID-APPROVE | POST /leave-requests/:id/approve | owner, hr, test | hr:a | — | — | — | yes | `server/src/routes/leave.ts` |
 | UC-POST-LEAVE-REQUESTS-ID-REJECT | POST /leave-requests/:id/reject | owner, hr, test | hr:a | — | — | — | — | `server/src/routes/leave.ts` |
@@ -157,10 +204,18 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-PATCH-ORGANIZATION | PATCH /organization | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/org-admin.ts` |
 | UC-POST-PARTS-NETWORK-QUOTATIONS-ID-ACCEPT | POST /parts-network/quotations/:id/accept | owner, procurement, test | network:a | — | — | — | yes | `server/src/routes/parts-network.ts` |
 | UC-POST-PAYROLL-RUNS-ID-POST | POST /payroll/runs/:id/post | owner, hr, test | hr:e | — | — | — | — | `server/src/routes/payroll.ts` |
+| UC-POST-PDPL-CONSENT-RECORDS | POST /pdpl/consent-records | owner, manager, test | compliance:c | — | — | — | — | `server/src/routes/pdpl.ts` |
+| UC-PATCH-PDPL-REQUESTS-ID | PATCH /pdpl/requests/:id | owner, manager, test | compliance:e | — | — | — | — | `server/src/routes/pdpl.ts` |
+| UC-PATCH-PDPL-SETTINGS | PATCH /pdpl/settings | owner, manager, test | compliance:c | — | — | — | — | `server/src/routes/pdpl.ts` |
 | UC-POST-PERFORMANCE-REVIEWS-ID-ACKNOWLEDGE | POST /performance-reviews/:id/acknowledge | — | public / auth | — | — | — | yes | `server/src/routes/performance-reviews.ts` |
 | UC-POST-PERFORMANCE-REVIEWS-ID-SUBMIT | POST /performance-reviews/:id/submit | owner, manager, hr, test | performance:e | — | — | — | — | `server/src/routes/performance-reviews.ts` |
+| UC-POST-PLATFORM-IMPERSONATION | POST /platform/impersonation | — | public / auth | — | — | — | yes | `server/src/routes/platform-impersonation.ts` |
+| UC-DELETE-PLATFORM-IMPERSONATION-ID | DELETE /platform/impersonation/:id | — | public / auth | — | — | — | — | `server/src/routes/platform-impersonation.ts` |
 | UC-POST-PLATFORM-ORGANIZATIONS-ID-ACTIVATE | POST /platform/organizations/:id/activate | — | public / auth | — | — | — | yes | `server/src/routes/platform.ts` |
+| UC-POST-PLATFORM-ORGANIZATIONS-ID-ADMIN-IP-ALLOWLIST-DISABLE | POST /platform/organizations/:id/admin-ip-allowlist/disable | — | public / auth | — | — | — | yes | `server/src/routes/platform.ts` |
 | UC-POST-PLATFORM-ORGANIZATIONS-ID-SUSPEND | POST /platform/organizations/:id/suspend | — | public / auth | — | — | — | yes | `server/src/routes/platform.ts` |
+| UC-POST-PLATFORM-REGISTRATIONS-ID-REGISTRY-CHECK | POST /platform/registrations/:id/registry-check | — | public / auth | — | — | — | yes | `server/src/routes/registration.ts` |
+| UC-POST-PLATFORM-REGISTRATIONS-ID-VERIFICATION-STATE | POST /platform/registrations/:id/verification/:state | — | public / auth | — | — | — | yes | `server/src/routes/registration.ts` |
 | UC-POST-PORTAL-CUSTOMER-MESSAGES | POST /portal/customer/messages | owner, superadmin, manager, advisor, callcenter +1 | crm:v | — | — | — | — | `server/src/routes/portal.ts` |
 | UC-PATCH-PORTAL-CUSTOMER-PROFILE | PATCH /portal/customer/profile | — | public / auth | — | — | — | — | `server/src/routes/portal.ts` |
 | UC-POST-PORTAL-CUSTOMER-REVIEWS | POST /portal/customer/reviews | — | public / auth | — | — | — | — | `server/src/routes/portal.ts` |
@@ -183,6 +238,37 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-PUBLIC-LEADS | POST /public/leads | — | public / auth | — | — | — | yes | `server/src/routes/public.ts` |
 | UC-POST-RECEIPTS | POST /receipts | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-RECEIPTS-ID-EMAIL | POST /receipts/:id/email | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | — | — | yes | `server/src/routes/messaging.ts` |
+| UC-POST-REGISTRATION | POST /registration | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/registration.ts` |
+| UC-POST-REPAIR-CASES | POST /repair-cases | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CLOSE | POST /repair-cases/:id/close | owner, accountant, test | insurance:a | yes | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-COMPLETE | POST /repair-cases/:id/complete | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONFIRM-REFERENCES | POST /repair-cases/:id/confirm-references | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONSENT | POST /repair-cases/:id/consent | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONSENT-OTP-REQUEST | POST /repair-cases/:id/consent-otp/request | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONSENT-OTP-VERIFY | POST /repair-cases/:id/consent-otp/verify | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-CONSENT-WITHDRAW | POST /repair-cases/:id/consent/withdraw | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-DECISION | POST /repair-cases/:id/decision | owner, accountant, test | insurance:a | yes | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-FINISH | POST /repair-cases/:id/finish | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-LINES | POST /repair-cases/:id/lines | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-LINK-INVOICES | POST /repair-cases/:id/link-invoices | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-PARTS-INVOICE | POST /repair-cases/:id/parts-invoice | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-PAYMENTS | POST /repair-cases/:id/payments | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-PHOTOS | POST /repair-cases/:id/photos | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-PHOTOS-PHOTOID-REMOVE | POST /repair-cases/:id/photos/:photoId/remove | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-SIGNOFF | POST /repair-cases/:id/signoff | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-SIGNOFF-OTP-REQUEST | POST /repair-cases/:id/signoff-otp/request | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-START-REPAIR | POST /repair-cases/:id/start-repair | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-SUBMIT | POST /repair-cases/:id/submit | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-SUPPLEMENT | POST /repair-cases/:id/supplement | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-VERIFICATION-COMPLETE | POST /repair-cases/:id/verification-complete | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-VERIFY-HOLDER | POST /repair-cases/:id/verify-holder | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-REPAIR-CASES-ID-VOID | POST /repair-cases/:id/void | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-RETENTION-RUNS | POST /retention/runs | owner, superadmin, test | admin:e | — | — | — | — | `server/src/routes/retention.ts` |
+| UC-POST-SALES-TARGETS | POST /sales-targets | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | — | — | — | `server/src/routes/sales-targets.ts` |
+| UC-DELETE-SALES-TARGETS-ID | DELETE /sales-targets/:id | owner, accountant, test | invoices:d | — | — | — | — | `server/src/routes/sales-targets.ts` |
+| UC-PATCH-SALES-TARGETS-ID | PATCH /sales-targets/:id | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/sales-targets.ts` |
+| UC-POST-SECURITY-ADMIN-IP-ALLOWLIST-RULES | POST /security/admin-ip-allowlist/rules | — | public / auth | — | — | — | — | `server/src/routes/security.ts` |
+| UC-DELETE-SECURITY-ADMIN-IP-ALLOWLIST-RULES-ID | DELETE /security/admin-ip-allowlist/rules/:id | — | public / auth | — | — | — | — | `server/src/routes/security.ts` |
 | UC-POST-SUBSCRIPTION-REQUESTS | POST /subscription/requests | owner, superadmin, test | settings:c | — | — | — | yes | `server/src/routes/subscription.ts` |
 | UC-POST-SUPPORT-CHAT-THREADS | POST /support/chat/threads | callcenter, test | callcenter:c | — | — | — | — | `server/src/routes/chat.ts` |
 | UC-POST-SUPPORT-CHAT-THREADS-ID-MESSAGES | POST /support/chat/threads/:id/messages | callcenter, test | callcenter:c | — | — | — | — | `server/src/routes/chat.ts` |
@@ -193,13 +279,23 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-TIME-CLOCK-CLOCK-IN | POST /time-clock/clock-in | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/time-clock.ts` |
 | UC-POST-TIME-CLOCK-CLOCK-OUT | POST /time-clock/clock-out | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/time-clock.ts` |
 | UC-POST-TIME-CLOCK-ENTRIES-ID-CORRECT | POST /time-clock/entries/:id/correct | owner, manager, hr, test | timeclock:e | — | — | — | — | `server/src/routes/time-clock.ts` |
+| UC-POST-TIME-CLOCK-ENTRIES-ID-LOCATION-APPROVAL | POST /time-clock/entries/:id/location-approval | owner, manager, hr, test | timeclock:e | — | — | — | — | `server/src/routes/time-clock.ts` |
 | UC-POST-TIME-CLOCK-ENTRIES-ID-VOID | POST /time-clock/entries/:id/void | owner, manager, hr, test | timeclock:e | — | — | — | — | `server/src/routes/time-clock.ts` |
+| UC-POST-VEHICLE-DOCUMENTS | POST /vehicle-documents | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/document-expiry.ts` |
+| UC-DELETE-VEHICLE-DOCUMENTS-ID | DELETE /vehicle-documents/:id | owner, manager, test | vehicles:d | — | — | — | — | `server/src/routes/document-expiry.ts` |
+| UC-PATCH-VEHICLE-DOCUMENTS-ID | PATCH /vehicle-documents/:id | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/document-expiry.ts` |
+| UC-POST-VEHICLE-DRIVER-DOCUMENTS | POST /vehicle-driver-documents | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/document-verification.ts` |
+| UC-POST-VEHICLE-DRIVER-DOCUMENTS-ID-VERIFY | POST /vehicle-driver-documents/:id/verify | — | public / auth | — | — | — | — | `server/src/routes/document-verification.ts` |
+| UC-POST-VEHICLE-DRIVER-DOCUMENTS-ID-VERIFY-OFFICIAL | POST /vehicle-driver-documents/:id/verify-official | — | public / auth | — | — | — | — | `server/src/routes/document-verification.ts` |
 | UC-POST-VIN-DECODE | POST /vin/decode | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/vin.ts` |
 | UC-POST-VIN-DECODES-ID-SAVE-TO-VEHICLE | POST /vin/decodes/:id/save-to-vehicle | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/vin.ts` |
 | UC-POST-WEBHOOKS-MESSAGING-UNIFONIC | POST /webhooks/messaging/unifonic | — | public / auth | — | — | — | — | `server/src/routes/messaging.ts` |
 | UC-POST-WEBHOOKS-PAYMENTS-MOYASAR | POST /webhooks/payments/moyasar | — | public / auth | — | — | yes | — | `server/src/routes/payments.ts` |
+| UC-POST-WORKSHOP-TOOL-REQUESTS-ID-CANCEL | POST /workshop-tool-requests/:id/cancel | owner, superadmin, manager, advisor, technician +4 | inventory:v | — | — | — | — | `server/src/routes/workshop-tools.ts` |
 | UC-POST-WORKSHOP-TOOLS-ID-CHECKOUT | POST /workshop-tools/:id/checkout | owner, manager, parts, procurement, test | inventory:e | — | — | — | — | `server/src/routes/workshop-tools.ts` |
+| UC-POST-WORKSHOP-TOOLS-ID-REQUESTS | POST /workshop-tools/:id/requests | owner, superadmin, manager, advisor, technician +4 | inventory:v | — | — | — | — | `server/src/routes/workshop-tools.ts` |
 | UC-POST-WORKSHOP-TOOLS-ID-RETURN | POST /workshop-tools/:id/return | owner, manager, parts, procurement, test | inventory:e | — | — | — | — | `server/src/routes/workshop-tools.ts` |
+| UC-POST-WORKSHOP-TOOLS-ID-SERVICE | POST /workshop-tools/:id/service | owner, manager, parts, procurement, test | inventory:e | — | — | — | — | `server/src/routes/workshop-tools.ts` |
 | UC-POST-ZATCA-INVOICES-ID-CANCEL | POST /zatca/invoices/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/zatca.ts` |
 | UC-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS | POST /zatca/onboarding/compliance-checks | owner, superadmin, test | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
 | UC-POST-ZATCA-ONBOARDING-COMPLIANCE-CSID | POST /zatca/onboarding/compliance-csid | owner, superadmin, test | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |

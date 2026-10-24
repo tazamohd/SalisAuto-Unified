@@ -11,6 +11,13 @@ import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
+import { assertActivatable } from './workflow/runner'
+import {
+  canWorkflowTransition,
+  workflowCreate,
+  workflowUpdate,
+  type WorkflowStatus,
+} from '@salis/contract'
 import {
   appointmentCreate,
   appointmentUpdate,
@@ -125,6 +132,7 @@ import {
   // ── BLK-013 wave 2 · pack AD ──
   towProviders,
   towTrucks,
+  workflowBuilder as workflowBuilderTable,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
@@ -629,6 +637,72 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: departmentCreate,
     update: departmentUpdate,
     toColumns: passthrough,
+  },
+
+  /* Workflow definitions (V5-09). The chain itself is validated by the
+   * contract's `workflowSteps`; what this writer adds is the rule the schema
+   * cannot express — a definition may only become `active` if the runner can
+   * actually walk it and it says what it applies to. Without that check an
+   * owner could activate a drawing, and the first submission after it would
+   * quietly find no runnable chain and approve in one step, which is the exact
+   * silent-fallback this feature exists to avoid.
+   *
+   * `status` moves through the generic PATCH rather than a transition route
+   * (it is configuration, not a document lifecycle), so the transition table
+   * is checked here. */
+  workflowBuilder: {
+    create: workflowCreate,
+    update: workflowUpdate,
+    async toColumns(input, ctx, existing) {
+      if (existing) {
+        const from = String(existing.status) as WorkflowStatus
+        const to = typeof input.status === 'string' ? (input.status as WorkflowStatus) : from
+        if (from !== to && !canWorkflowTransition(from, to)) {
+          throw ruleViolated(`A ${from} workflow cannot become ${to}.`, 'status')
+        }
+        /* Checked against the row as it will be *after* this patch, and on
+         * every edit that leaves it active — not only on the move to active.
+         *
+         * Both halves matter. A single PATCH may supply the steps and activate
+         * them at once, so reading the stored row alone would refuse a valid
+         * activation. And an already-active definition must not be edited into
+         * one the runner cannot use: clearing `appliesTo` would leave it
+         * `active` while matching no subject kind, so the next submission
+         * would quietly find no chain and approve in one step — the silent
+         * fallback this feature exists to prevent. An unrunnable `steps` shape
+         * is already refused by `workflowUpdate`; `appliesTo` is the hole. */
+        if (to === 'active') {
+          await assertNoOtherActive(ctx, existing)
+          assertActivatable(
+            {
+              steps: input.steps ?? existing.steps,
+              appliesTo:
+                input.appliesTo !== undefined
+                  ? (input.appliesTo as string | null)
+                  : ((existing.appliesTo as string | null) ?? null),
+            },
+            /* The tenant's own matrix, so an organization that has granted a
+             * role approval authority is judged on that and not on defaults. */
+            ctx.principal.permissionMatrix,
+          )
+        }
+      }
+      /* Organization-wide, always: `branchId: null`.
+       *
+       * The generic router copies the creator's `branchId` onto a new row, and
+       * `workflow_builder` carries the restrictive branch policy every tenant
+       * table does. A definition stamped with branch A is therefore invisible
+       * to a branch-B submitter — `activeRow` finds nothing under their scope,
+       * no run starts, and approval silently falls back to a single step. That
+       * is the exact failure this feature exists to prevent, arrived at from
+       * the other direction: not an unrunnable chain, but a chain the
+       * submitter cannot see. An approval policy is the organization's, never
+       * one branch's, so the column is pinned here rather than left to
+       * whichever branch the owner happened to be scoped to when they drew it.
+       *
+       * Reported as a P1 by Codex review on this PR. */
+      return { ...input, branchId: null }
+    },
   },
 
   feedback: {
@@ -1715,6 +1789,42 @@ function guardLifecycles(writers: Record<string, Writer>): Readonly<Record<strin
 /** The writers the generic collection router uses (`collections.ts` reads
  *  `WRITERS[def.key]`), with the lifecycle guard applied. */
 export const WRITERS: Readonly<Record<string, Writer>> = guardLifecycles(RAW_WRITERS)
+
+/** Refuses activating a second chain for a subject kind with a message that
+ *  says so.
+ *
+ *  `workflow_builder_active_subject_idx` already makes "one active definition
+ *  per kind" true under concurrency, and it stays the backstop. But a raw
+ *  23505 reaches the caller through `app.ts` as a 409 whose message is the
+ *  generic "That value is already in use." — the field matcher only
+ *  recognises `<table>_org_<column>_idx`, which this partial index is not — so
+ *  an owner activating a second chain was told nothing about chains. This is
+ *  the same pre-check-then-rely-on-the-constraint pattern the requisition
+ *  routes use ("This requisition is already approved."). */
+async function assertNoOtherActive(
+  ctx: WriteContext,
+  existing: Record<string, unknown>,
+): Promise<void> {
+  const appliesTo = existing.appliesTo as string | null
+  if (!appliesTo) return
+  const [other] = await ctx.tx
+    .select({ title: workflowBuilderTable.title })
+    .from(workflowBuilderTable)
+    .where(
+      and(
+        isNull(workflowBuilderTable.deletedAt),
+        eq(workflowBuilderTable.status, 'active'),
+        eq(workflowBuilderTable.appliesTo, appliesTo),
+        ne(workflowBuilderTable.id, String(existing.id)),
+      ),
+    )
+    .limit(1)
+  if (other) {
+    throw conflict(
+      `"${other.title}" is already the active workflow for ${appliesTo}s. Archive it first.`,
+    )
+  }
+}
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])
 

@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 115 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 130 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -65,6 +65,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/commissions/rules` | hr:v | explicit | — | **0** |
+| POST | `/api/v1/commissions/rules` | hr:c | explicit | — | **0** |
+| PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | **0** |
+| GET | `/api/v1/commissions/statement` | hr:v | explicit | — | **0** |
 | GET | `/api/v1/employees` | hr:v | generated | — | 19 |
 | POST | `/api/v1/employees` | hr:c | generated | — | 5 |
 | DELETE | `/api/v1/employees/:id` | hr:d | generated | — | 2 |
@@ -75,6 +79,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | 2 |
 | GET | `/api/v1/employees/export` | hr:x | generated | — | 2 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 1 |
+| POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | explicit | — | 1 |
+| POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | explicit | — | 1 |
+| GET | `/api/v1/job-timer/pauses/pending` | timeclock:a | explicit | — | 1 |
+| GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | **0** |
+| POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 1 |
+| GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | **0** |
+| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 1 |
 | GET | `/api/v1/leave-requests` | hr:v | generated | — | 5 |
 | POST | `/api/v1/leave-requests` | hr:c | generated | — | 7 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | 2 |
@@ -142,13 +156,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/technicians/export` | technicians:x | generated | — | 2 |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | explicit | — | 1 |
-| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 3 |
 | POST | `/api/v1/time-clock/clock-out` | timeclock:c | explicit | — | 1 |
 | GET | `/api/v1/time-clock/current` | timeclock:v | explicit | — | 1 |
 | GET | `/api/v1/time-clock/entries` | timeclock:v | generated | — | 1 |
 | GET | `/api/v1/time-clock/entries/:id` | timeclock:v | generated | — | 1 |
 | POST | `/api/v1/time-clock/entries/:id/correct` | timeclock:e | explicit | — | 1 |
 | GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v | explicit | — | **0** |
+| POST | `/api/v1/time-clock/entries/:id/location-approval` | timeclock:e | explicit | — | **0** |
 | POST | `/api/v1/time-clock/entries/:id/void` | timeclock:e | explicit | — | 1 |
 | GET | `/api/v1/time-clock/entries/export` | timeclock:x | generated | — | 1 |
 | GET | `/api/v1/time-clock/policy` | timeclock:v | explicit | — | 1 |
@@ -188,6 +203,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | GUARD | `packages/contract/src/rules/hr.ts` |
 | BR-HR-payrollLineNetHalalas | A payroll line's net pay: earnings plus allowances, less deductions. Every input is integer halalas, so the result is too — no rounding, no float. | HELPER | `packages/contract/src/rules/hr.ts` |
 | BR-HR-sumPayrollLines | `sumPayrollLines` | HELPER | `packages/contract/src/rules/hr.ts` |
+| BR-TECHNICIAN-KPIS-attendanceBps | *Attendance** — clocked against rostered time. attendance = attended minutes / scheduled minutes The numerator is the same clocked attendance productivity uses; the denominator is the published roster (`staff_schedules`, draft shifts excluded — an unpublished shift is not a commitment). Null when the technician has no published shift in the window, or no `employees` row linking them to one: a garage that does not roster has no attendance percentage, and inventing a denominator would invent the number. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-avgRatingTenths | *Rating** — the customer's rating of the visits, in tenths. rating = sum of ratings / rated jobs Customer feedback on the jobs assigned to them (1…5 stars), summed as integers and divided once. This rates the *visit*, attributed to the technician the job was assigned to; it is not an appraisal, and it is not `technicians.rating`, which is a stored number nothing computes. Null when none of their jobs has been rated — an average over no ratings is undefined, not 0.0. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-efficiencyBps | *Efficiency** — expected against net worked time, the brief's definition. efficiency = expected minutes of completed jobs / net minutes on them `netMinutes` is CC-01's net time, and its exact definition matters here because this is the figure that divides into it: floored whole clocked minutes less the summed minutes of the pauses whose status is `auto` or `approved`. A **pending** pause and a **rejected** pause are both working time and never enter that sum, so either pulls efficiency down — and approving a pause after the timer stopped lowers the already-stopped row's net minutes, which raises this ratio retrospectively. That is correct, not a drift: the supervisor's decision is what says whether the time was worked. `jobNetMinutes` in `rules/job-timer.ts` is the one place that sum is defined. Above 10_000 bps means the work beat its expectation. Null when no timer was ever stopped on those jobs — `net_minutes` is NULL until a stop, so there is nothing to divide by, which is exactly why this column could not exist before CC-01. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MAX | `EXPECTED_MINUTES_MAX` | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MIN | Minutes a garage will accept as an expected duration for one job card. The upper bound is a day of clock time; a longer job is recorded as the work it is, not as one expectation nobody can read. Mirrored by the `job_cards_expected_minutes_chk` CHECK in drizzle/0106. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-KPI_FORMULAS | The formulas as the API states them and the help text prints them — one source, so the screen cannot describe a different division from the one above. `expression` is deliberately not translated: it is arithmetic over named quantities, and the sentence beside it on the screen is what gets an Arabic translation. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-medianMinutes | The median of a list of whole minutes, rounded half-up on an even count. A median, not a mean: one job that sat overnight because the part was late would drag a mean into a duration nobody should be held to, and the pause that made it late may well have been rejected (so it is in the net time by CC-01's rule). The median ignores it. Null for an empty list. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-productivityBps | *Productivity** — how much of the time the technician was at work turned into expected job time. productivity = expected minutes of completed jobs / attended minutes `attendedMinutes` is the clocked attendance from `time_clock_entries` (`worked_minutes`, which is already net of breaks), not the job timer. This is the classic "sold hours over attended hours": it falls when a technician is at the workshop without booked work against them. Null when they clocked no attendance in the window. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-qualityBps | *Quality** — first-time-right share. quality = (completed jobs − completed jobs with a comeback) / completed jobs Not one minus rework, and the difference is the point: rework counts *comebacks* (a job redone twice contributes two), quality counts *jobs* that came back at all (that job contributes one). A technician with few jobs each redone repeatedly scores far worse on rework than on quality, and a reader who sees both knows which it is. Always within 0…10_000 bps by construction, since `jobsWithComeback <= completedJobs`. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-reworkBps | *Rework** — how often work came back. rework = comeback jobs raised against their completed jobs / completed jobs A comeback is a job card whose `redoes_job_card_id` points at an earlier job card: the second visit says, as a record, which first visit it redoes. The comeback counts against the technician of the *original* job, which is the only attribution that answers "did this work hold?". Can exceed 10_000 bps when one job is redone more than once; not clamped. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-suggestedExpectedMinutes | The suggested expected duration for a service: the median net time of the garage's completed jobs of that service, once there are at least `SUGGESTION_MIN_SAMPLES` of them. Returns null below that sample size — the garage keeps setting the duration by hand, and the screen says how many more jobs are needed rather than offering a median of one job as if it were history. The caller passes the net minutes it read; this function never decides which jobs count. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-SUGGESTION_MIN_SAMPLES | How many completed jobs of the same service a garage needs before the median of their net times is offered as a suggestion. Three is the brief's number, and it is the smallest sample with a median that is not just one of two values. Below it no suggestion is produced — not a weaker one. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-technicianKpis | Applies all six formulas to one technician's summed inputs. Productivity and efficiency are withheld (null) when none of the completed jobs carries an expected duration: `expectedMinutes` would be 0, and 0% productivity is a claim about the technician rather than about the missing expectation. A garage that has not started setting durations therefore sees "—" in those two columns and the reason in the help text, which is the behaviour the old screen had for efficiency — for the same reason, now stated per row instead of brand-wide. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 
 ## Lifecycles
 
@@ -259,7 +287,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **2 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **4 of 115 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **11 of 130 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
@@ -268,7 +296,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/hr-reports.ts`, `server/src/routes/leave.ts` |
+| Endpoints and guards | `server/src/routes/commissions.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/hr-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
-| Rules | `packages/contract/src/rules/hr.ts` |
+| Rules | `packages/contract/src/rules/hr.ts`, `packages/contract/src/rules/technician-kpis.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

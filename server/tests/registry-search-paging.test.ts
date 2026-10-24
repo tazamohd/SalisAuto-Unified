@@ -74,7 +74,7 @@ afterAll(async () => {
 
 interface Page {
   rows: Record<string, unknown>[]
-  page: { page: number; pageSize: number; total: number; totalPages: number }
+  page: { page: number; pageSize: number; totalIsLowerBound: boolean; total: number; totalPages: number }
 }
 
 async function list(path: string, query: Record<string, string | number> = {}): Promise<Page> {
@@ -162,24 +162,24 @@ describe.each(CASES)('DEF-008: GET /$path searches every row and pages the resul
     it(`q on the ${column} finds row 30 with a one-row page envelope`, async () => {
       const found = await list(c.path, { q, page: 1, pageSize: DEFAULT_PAGE_SIZE })
       expect(idsOf(found)).toEqual([c.label(COUNT)])
-      expect(found.page).toEqual({ page: 1, pageSize: DEFAULT_PAGE_SIZE, total: 1, totalPages: 1 })
+      expect(found.page).toEqual({ page: 1, pageSize: DEFAULT_PAGE_SIZE, totalIsLowerBound: false, total: 1, totalPages: 1 })
     })
   }
 
   it('a q that matches all 30 pages them: 25 on page 1, the last 5 (row 30 among them) on page 2', async () => {
     const one = await list(c.path, { q: c.family, page: 1, pageSize: DEFAULT_PAGE_SIZE })
-    expect(one.page).toEqual({ page: 1, pageSize: DEFAULT_PAGE_SIZE, total: COUNT, totalPages: 2 })
+    expect(one.page).toEqual({ page: 1, pageSize: DEFAULT_PAGE_SIZE, totalIsLowerBound: false, total: COUNT, totalPages: 2 })
     expect(one.rows).toHaveLength(DEFAULT_PAGE_SIZE)
     expect(idsOf(one)).not.toContain(c.label(COUNT))
 
     const two = await list(c.path, { q: c.family, page: 2, pageSize: DEFAULT_PAGE_SIZE })
-    expect(two.page).toEqual({ page: 2, pageSize: DEFAULT_PAGE_SIZE, total: COUNT, totalPages: 2 })
+    expect(two.page).toEqual({ page: 2, pageSize: DEFAULT_PAGE_SIZE, totalIsLowerBound: false, total: COUNT, totalPages: 2 })
     expect(idsOf(two)).toEqual([26, 27, 28, 29, 30].map(c.label))
   })
 
   it('a q that matches nothing is an empty page, not the whole table', async () => {
     const none = await list(c.path, { q: 'zz-no-such-record-zz' })
     expect(none.rows).toEqual([])
-    expect(none.page).toEqual({ page: 1, pageSize: DEFAULT_PAGE_SIZE, total: 0, totalPages: 1 })
+    expect(none.page).toEqual({ page: 1, pageSize: DEFAULT_PAGE_SIZE, totalIsLowerBound: false, total: 0, totalPages: 1 })
   })
 })

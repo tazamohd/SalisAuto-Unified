@@ -99,6 +99,9 @@ import { DRIVER_STATUS_TRANSITIONS } from '../entities/driver'
 /* ── V5-01: business registration and verification states ── */
 import { VERIFICATION_STATUS_TRANSITIONS } from '../entities/registration'
 /* ── end V5-01 ── */
+/* ── OC-03: PDPL data-subject requests ── */
+import { DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS } from '../entities/pdpl'
+/* ── end OC-03 ── */
 import {
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
@@ -194,6 +197,9 @@ export type LifecycleKey =
   /* ── V5-01: business registration and verification states ── */
   | 'verificationState'
   /* ── end V5-01 ── */
+  /* ── OC-03: PDPL data-subject requests ── */
+  | 'dataSubjectRequest'
+  /* ── end OC-03 ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -577,6 +583,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Use the stage actions on the repair-authorization workspace.',
   },
   /* ── end repair authorization ── */
+  /* ── OC-03: PDPL data-subject requests ── */
+  dataSubjectRequest: {
+    table: DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,
+    label: 'A data-subject request',
+    field: 'status',
+    /* Nothing is set by a plain edit. Every move carries something an edit
+     * cannot: accepting the identity, recording who handled it, or stating the
+     * outcome that closing one requires. */
+    editable: [],
+    editHint:
+      'Move it with the request action, which records who handled it and what was done.',
+  },
+  /* ── end OC-03 ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

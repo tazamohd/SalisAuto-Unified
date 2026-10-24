@@ -189,6 +189,9 @@ import type { Env } from './env'
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
+/* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
+import { registerPdplRoutes } from './routes/pdpl'
+/* ── end OC-03 ── */
 import { registerBackupDrillRoutes } from './routes/backup-drills'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
@@ -203,6 +206,8 @@ import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { createLocalDocumentStore } from './storage/documents'
 import { registerDocumentRoutes } from './routes/documents'
+import { registerBrandProfileRoutes } from './routes/brand-profile'
+import { registerBrandedDocumentRoutes } from './routes/branded-documents'
 import { registerCustomerSegmentRoutes } from './routes/customer-segments'
 import { registerDocumentTemplateRoutes } from './routes/document-templates'
 import { registerFranchiseRoutes } from './routes/franchise'
@@ -1125,6 +1130,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerBackupDrillRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
+      /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
+      registerPdplRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AG ──
       registerLoyaltyRoutes(api, { db: deps.db })
       registerReferralRoutes(api, { db: deps.db })
@@ -1161,6 +1168,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
       })
+      /* ── V5-02: brand identity and the branded document engine ── */
+      const brandDocumentStore = createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR)
+      registerBrandProfileRoutes(api, { db: deps.db })
+      registerBrandedDocumentRoutes(api, { db: deps.db, documentStore: brandDocumentStore, email: emailSender, env: deps.env })
+      /* ── end V5-02 ── */
       registerFranchiseRoutes(api, { db: deps.db })
       registerWorkshopToolRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AC ──

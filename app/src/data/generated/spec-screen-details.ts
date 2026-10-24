@@ -1416,5 +1416,17 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "roles": "Workshop Manager, Foreman",
     "group": "Team & HR",
     "screenshot": "spec-shots/099-Technician-Management.png"
+  },
+  "239": {
+    "purpose": "Access and correction requests, the consent register, and the response period.",
+    "roles": "Garage Owner, Garage Manager",
+    "group": "Compliance",
+    "screenshot": "spec-shots/239-Privacy-Requests.png"
+  },
+  "240": {
+    "purpose": "Ask to see or correct the data the workshop holds about you.",
+    "roles": "Customer",
+    "group": "Client Portal",
+    "screenshot": "spec-shots/240-Client-Portal-Privacy-Requests.png"
   }
 }

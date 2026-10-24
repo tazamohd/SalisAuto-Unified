@@ -2163,7 +2163,7 @@ export const segments = pgTable('segments', {
   /** Legacy free text. New segments leave it null and carry `criteria`. */
   rules: text('rules'),
   lastUpdatedLabel: varchar('last_updated_label', { length: 64 }),
-  /* ── V5-SEG (`drizzle/0124_customer_segments.sql`) ── */
+  /* ── V5-SEG (`drizzle/0129_customer_segments.sql`) ── */
   /** The structured filter (`segmentCriteria` in the contract), validated on
    *  every write. Null on a legacy segment. */
   criteria: jsonb('criteria'),
@@ -5392,6 +5392,91 @@ export const documents = pgTable(
   }),
 )
 
+// ── V5-02 · brand identity and the branded document archive ──
+/* `drizzle/0122_brand_profiles.sql` carries the CHECKs, the append-only
+ * triggers on the archive and the policies. The profile is org-owned (written
+ * with a null branch); a branch's printable details are their own table. */
+
+/** One brand per organization. Tenant colours here are for documents only —
+ *  the app UI keeps the SALIS blue and orange tokens. */
+export const brandProfiles = pgTable(
+  'brand_profiles',
+  {
+    ...tenant,
+    nameAr: varchar('name_ar', { length: 200 }).notNull(),
+    nameEn: varchar('name_en', { length: 200 }).notNull(),
+    taglineAr: varchar('tagline_ar', { length: 200 }),
+    taglineEn: varchar('tagline_en', { length: 200 }),
+    primaryColour: varchar('primary_colour', { length: 7 }).notNull(),
+    accentColour: varchar('accent_colour', { length: 7 }).notNull(),
+    textColour: varchar('text_colour', { length: 7 }).notNull(),
+    fontFamily: varchar('font_family', { length: 8 }).notNull().default('sans'),
+    baseFontPt: integer('base_font_pt').notNull().default(10),
+    paper: varchar('paper', { length: 2 }).notNull().default('a4'),
+    headerAlign: varchar('header_align', { length: 6 }).notNull().default('start'),
+    /** Soft links to `documents` rows (PNG / JPEG / WebP, at most 1 MB). */
+    logoDocumentId: varchar('logo_document_id', { length: ULID_LENGTH }),
+    stampDocumentId: varchar('stamp_document_id', { length: ULID_LENGTH }),
+    signatureDocumentId: varchar('signature_document_id', { length: ULID_LENGTH }),
+    letterheadDocumentId: varchar('letterhead_document_id', { length: ULID_LENGTH }),
+    signatoryNameAr: varchar('signatory_name_ar', { length: 120 }),
+    signatoryNameEn: varchar('signatory_name_en', { length: 120 }),
+    signatoryTitleAr: varchar('signatory_title_ar', { length: 120 }),
+    signatoryTitleEn: varchar('signatory_title_en', { length: 120 }),
+    footerNoteAr: varchar('footer_note_ar', { length: 400 }),
+    footerNoteEn: varchar('footer_note_en', { length: 400 }),
+    /** Per-kind placement of the optional blocks. Never a locked block. */
+    layouts: jsonb('layouts').notNull().default(sql`'{}'::jsonb`),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('brand_profiles_org_idx').on(t.orgId).where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The address, phone, e-mail and hours the optional branch-details block
+ *  prints for one branch (`branch_id` is that branch, never null). */
+export const brandBranchDetails = pgTable(
+  'brand_branch_details',
+  {
+    ...tenant,
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    addressAr: varchar('address_ar', { length: 300 }),
+    addressEn: varchar('address_en', { length: 300 }),
+    phone: varchar('phone', { length: 32 }),
+    email: varchar('email', { length: 254 }),
+    hoursAr: varchar('hours_ar', { length: 200 }),
+    hoursEn: varchar('hours_en', { length: 200 }),
+  },
+  (t) => ({
+    onePerBranch: uniqueIndex('brand_branch_details_branch_idx')
+      .on(t.orgId, t.branchId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The archive: the finished document as it was drawn, with its hash and the
+ *  brand version used. Append-only — the database refuses UPDATE, DELETE and
+ *  TRUNCATE. */
+export const brandedDocuments = pgTable(
+  'branded_documents',
+  {
+    ...tenant,
+    kind: varchar('kind', { length: 8 }).notNull(),
+    locale: varchar('locale', { length: 2 }).notNull(),
+    recordId: varchar('record_id', { length: ULID_LENGTH }).notNull(),
+    recordCode: varchar('record_code', { length: 32 }).notNull(),
+    templateId: varchar('template_id', { length: ULID_LENGTH }),
+    title: varchar('title', { length: 200 }).notNull(),
+    html: text('html').notNull(),
+    sha256: varchar('sha256', { length: 64 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    brandVersion: integer('brand_version'),
+  },
+  (t) => ({
+    byRecord: index('branded_documents_record_idx').on(t.orgId, t.kind, t.recordId, t.createdAt),
+  }),
+)
+
 /** Franchise units (Franchise Management). `branch_id` is the franchised
  *  branch itself — never null here — so `r_branch` narrows a branch manager to
  *  their own unit, and the royalty base is that branch's own invoices. */
@@ -6818,10 +6903,81 @@ export const workflowBuilder = pgTable('workflow_builder', {
   title: varchar('title', { length: 200 }).notNull(),
   nameAr: varchar('name_ar', { length: 200 }),
   description: text('description'),
+  /** Schemaless by design (0083), and still so after 0124 gave one shape a
+   *  runner: the canvas may hold designs this server does not execute. The
+   *  contract's `workflowSteps` describes the shape that runs, and
+   *  `workflow/runner.ts` refuses the others by name rather than part-running
+   *  them. */
   steps: jsonb('steps').notNull().default(sql`'[]'::jsonb`),
   status: varchar('status', { length: 32 }).notNull().default('draft'),
+  /** What this definition runs against (`workflowSubjectKind`), or null for a
+   *  stored drawing that never starts a run — which is every row written
+   *  before 0124. At most one `active` definition per kind per organization
+   *  (0124's partial unique index). */
+  appliesTo: varchar('applies_to', { length: 32 }),
+  /** Incremented by the runner when a run starts (0124). Before that nothing
+   *  could run, so a 0 meant "nothing can"; now it means "not yet run". */
   runCount: integer('run_count').notNull().default(0),
 }, (t) => ({ byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
+
+/** One subject walking one definition's steps in order (V5-09, `drizzle/0124`).
+ *
+ *  `stepsSnapshot` is the chain as it stood when the run started. Editing or
+ *  archiving the definition afterwards must not rewrite what a half-decided
+ *  run is walking, nor what a settled one says happened — without the
+ *  snapshot, inserting a step mid-run would silently un-approve a requisition
+ *  that had already cleared the chain.
+ *
+ *  `amountHalalas` is likewise the subject's amount as it stood at the start:
+ *  it is what each step's approval ceiling is checked against, so the figure
+ *  that authority was judged on has to be the figure the record keeps.
+ *
+ *  `currentStep` indexes `stepsSnapshot` while the run is `running`, and
+ *  equals `stepCount` once every step has been decided. */
+export const workflowRuns = pgTable('workflow_runs', {
+  ...tenant,
+  workflowId: varchar('workflow_id', { length: ULID_LENGTH }).notNull(),
+  subjectKind: varchar('subject_kind', { length: 32 }).notNull(),
+  subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+  /** The subject's human code (`REQ-0007`), copied so a run reads as a record
+   *  without a join to a table the reader may not be able to see. */
+  subjectReference: varchar('subject_reference', { length: 64 }).notNull(),
+  stepsSnapshot: jsonb('steps_snapshot').notNull(),
+  stepCount: integer('step_count').notNull(),
+  currentStep: integer('current_step').notNull().default(0),
+  status: varchar('status', { length: 16 }).notNull().default('running'),
+  amountHalalas: money('amount_halalas').notNull(),
+  startedBy: varchar('started_by', { length: ULID_LENGTH }),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+  /** Set with, and only with, a settled `status` (0124's CHECK). */
+  settledAt: timestamp('settled_at', { withTimezone: true }),
+}, (t) => ({
+  byOrg: index('workflow_runs_org_idx').on(t.orgId, t.branchId, t.status),
+  bySubject: index('workflow_runs_subject_idx').on(t.orgId, t.subjectKind, t.subjectId),
+}))
+
+/** One row per step of a run, all written when the run starts, so the whole
+ *  chain — decided and not yet decided — is visible from the first moment. A
+ *  decision fills in `decision`, `decidedBy` and `decidedAt`; it never inserts
+ *  or removes a row, so the record of what the chain was cannot drift from the
+ *  record of what was decided. `skipped` is what the steps after a rejection
+ *  become: decided by the run ending rather than by a person, so they carry a
+ *  time and no decider. */
+export const workflowRunSteps = pgTable('workflow_run_steps', {
+  ...tenant,
+  runId: varchar('run_id', { length: ULID_LENGTH }).notNull(),
+  stepIndex: integer('step_index').notNull(),
+  stepKey: varchar('step_key', { length: 40 }).notNull(),
+  stepTitle: varchar('step_title', { length: 200 }).notNull(),
+  approverRole: varchar('approver_role', { length: 32 }).notNull(),
+  decision: varchar('decision', { length: 16 }).notNull().default('pending'),
+  decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+  reason: text('reason'),
+}, (t) => ({
+  byRunIndex: uniqueIndex('workflow_run_steps_run_index_idx').on(t.runId, t.stepIndex),
+  byOrg: index('workflow_run_steps_org_idx').on(t.orgId, t.branchId),
+}))
 
 /* ── end pack AH1 ── */
 
@@ -7472,6 +7628,127 @@ export const erasureRequestItems = pgTable(
       t.requestId,
       t.dataClass,
     ),
+  }),
+)
+
+/* ── end OC-03: the erasure-request half, from V5-04/#152 ── */
+
+/* ───────────────────────────────── OC-03 (N50): PDPL consent and requests ──
+ *
+ * `drizzle/0103_pdpl_consent_and_requests.sql` is the source of truth for the
+ * policies, the CHECKs and the append-only triggers; these definitions only
+ * type the columns. The field-by-field erasure plan is
+ * `docs/pdpl-erasure-plan.md`. */
+
+/** The consent register's own store — for purposes that have no other one.
+ *
+ *  **Two purposes are deliberately absent.** `ai_processing` lives in
+ *  `aiOrgSettings.pdplOptIn` / `consentAt` / `consentBy` (0041) and `marketing`
+ *  lives in `marketingConsentRecords` (0091); the register endpoint reads both
+ *  from there, and a CHECK on this table refuses either purpose so the product
+ *  cannot end up with two answers to "did they consent". What this table holds
+ *  is `attendance_location`: 0093 captures a coordinate on a punch and shows
+ *  the branch's PDPL notice, and nothing until now recorded the employee's
+ *  answer to it.
+ *
+ *  Append-only, like `marketingConsentRecords`: a withdrawal is a new row
+ *  carrying `withdrawnAt`, never an edit of the grant, so the newest row for a
+ *  subject × purpose × channel is the whole answer. `subjectId` points at
+ *  `organizations`, `customers` or `users` by `subjectKind`, so it carries no
+ *  foreign key — the writer resolves the subject under RLS first. */
+export const consentRecords = pgTable(
+  'consent_records',
+  {
+    ...tenant,
+    /** `organization` · `customer` · `employee`. */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    /** `attendance_location` — the purposes stored here. */
+    purpose: varchar('purpose', { length: 32 }).notNull(),
+    /** `platform` · `email` · `sms` · `whatsapp`. */
+    channel: varchar('channel', { length: 16 }).notNull().default('platform'),
+    /** The notice wording the decision was taken against. */
+    textVersion: varchar('text_version', { length: 16 }).notNull(),
+    /** Exactly one of these two is set (`consent_records_decision_check`). */
+    grantedAt: timestamp('granted_at', { withTimezone: true }),
+    withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+    /** `ai_settings` · `portal_toggle` · `attendance_notice` · `staff_recorded`. */
+    source: varchar('source', { length: 24 }).notNull(),
+    /** Where an off-system decision came from. Required for `staff_recorded`,
+     *  which has no other evidence. */
+    note: text('note'),
+  },
+  (t) => ({
+    latest: index('consent_records_latest_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.purpose,
+      t.channel,
+      t.createdAt,
+    ),
+    byOrg: index('consent_records_org_idx').on(t.orgId, t.purpose, t.createdAt),
+  }),
+)
+
+/** The per-tenant response period, and nothing else.
+ *
+ *  `responseDays` is **nullable with no default on purpose**: a PDPL response
+ *  period is a question for counsel in the tenant's jurisdiction, and a default
+ *  here would be this product asserting a deadline it has no authority to
+ *  assert. Unset means no request of this tenant's carries a due date at all. */
+export const pdplRequestSettings = pgTable(
+  'pdpl_request_settings',
+  {
+    ...tenant,
+    responseDays: integer('response_days'),
+  },
+  (t) => ({
+    orgUnique: uniqueIndex('pdpl_request_settings_org_idx').on(t.orgId),
+  }),
+)
+
+/** A data subject's access, correction or erasure request.
+ *
+ *  `dueOn` and `responseDaysApplied` are both set or both null
+ *  (`data_subject_requests_due_on_requires_period_check`), so a reader can
+ *  always reconstruct how a due date was arrived at and can never be shown one
+ *  the product invented.
+ *
+ *  `type` is `access | correction`. Erasure is V5-04 / #152's
+ *  `erasure_requests`, and is deliberately not a second record here. */
+export const dataSubjectRequests = pgTable(
+  'data_subject_requests',
+  {
+    ...tenant,
+    /** `organization` · `customer` · `employee`. */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    /** `access` · `correction`. Erasure lives in `erasureRequests`. */
+    type: varchar('type', { length: 16 }).notNull(),
+    /** `received` · `verifying` · `in_progress` · `completed` · `refused`
+     *  · `withdrawn` (`DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`). */
+    status: varchar('status', { length: 16 }).notNull().default('received'),
+    detail: text('detail').notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    dueOn: date('due_on'),
+    responseDaysApplied: integer('response_days_applied'),
+    handledBy: varchar('handled_by', { length: ULID_LENGTH }),
+    outcomeNote: text('outcome_note'),
+  },
+  (t) => ({
+    queue: index('data_subject_requests_queue_idx').on(t.orgId, t.status, t.dueOn),
+    bySubject: index('data_subject_requests_subject_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.createdAt,
+    ),
+    /** One open request of a kind per subject: a double click is not two asks,
+     *  and two open erasures would race each other through the anonymiser. */
+    oneOpen: uniqueIndex('data_subject_requests_one_open_idx')
+      .on(t.orgId, t.subjectKind, t.subjectId, t.type)
+      .where(sql`${t.status} in ('received','verifying','in_progress') and ${t.deletedAt} is null`),
   }),
 )
 

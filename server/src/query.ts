@@ -68,6 +68,16 @@ export interface ListResult {
   page: PageMeta
 }
 
+/** Where counting stops (DEF-012). An exact `count(*)` walks every live row
+ *  the tenant can see — at drill scale (150k rows a table) that scan was most
+ *  of a list request's latency, so the big lists missed their p95 budget.
+ *  Counts run inside a `limit (ceiling + 1)` instead: at or under the ceiling
+ *  the total is exact, above it the total is the ceiling and
+ *  `page.totalIsLowerBound` says so. The ceiling also rises with the page
+ *  offset (two pages of lookahead), so "next page exists" is always a fact
+ *  and not a guess, however deep the caller has paged. */
+export const COUNT_CEILING = 5_000
+
 export async function listRows(
   tx: Tx,
   def: CollectionDef,
@@ -125,12 +135,22 @@ export async function listRows(
   const sort = parseSort(def, query.sort)
   const sortColumn = column(def, sort.column)
 
-  const [{ value: total }] = await tx
-    .select({ value: countRows() })
-    .from(def.table)
-    .where(where)
-
   const offset = (query.page - 1) * query.pageSize
+  /* Count no further than the ceiling (plus the one row that says "there is
+   * more"), lifted when the caller has paged past it so the envelope can
+   * still answer "does page N+1 exist?". */
+  const ceiling = Math.max(COUNT_CEILING, offset + 2 * query.pageSize + 1)
+  const [{ value: counted }] = await tx
+    .select({ value: countRows() })
+    .from(tx
+      .select({ id: cols.id as PgColumn })
+      .from(def.table)
+      .where(where)
+      .limit(ceiling + 1)
+      .as('capped'))
+  const totalIsLowerBound = counted > ceiling
+  const total = totalIsLowerBound ? ceiling : counted
+
   const rows = (await tx
     .select()
     .from(def.table)
@@ -144,6 +164,7 @@ export async function listRows(
     page: {
       page: query.page,
       pageSize: query.pageSize,
+      totalIsLowerBound,
       total,
       totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
     },

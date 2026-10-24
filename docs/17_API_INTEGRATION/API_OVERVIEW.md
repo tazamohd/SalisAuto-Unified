@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-19
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-23
 
-1029 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1234 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**577 of them are generated.** `server/src/registry.ts` describes each of the 104 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 104 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**617 of them are generated.** `server/src/registry.ts` describes each of the 113 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 113 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**452 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**617 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -67,37 +67,37 @@ Everything reachable without a token, in full. This list is short on purpose and
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
 | accounting | 67 | 39 | 28 | 67 |
-| admin | 49 | 24 | 25 | 42 |
+| admin | 69 | 24 | 45 | 62 |
 | ai | 26 | 12 | 14 | 26 |
-| aiadmin | 13 | 3 | 10 | 13 |
-| appointments | 13 | 8 | 5 | 13 |
+| aiadmin | 16 | 6 | 10 | 16 |
+| appointments | 22 | 11 | 11 | 22 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 2 | 0 | 2 | 2 |
 | auth | 24 | 0 | 24 | 0 |
 | callcenter | 20 | 11 | 9 | 20 |
-| compliance | 19 | 16 | 3 | 19 |
-| crm | 82 | 51 | 31 | 82 |
-| customers | 20 | 16 | 4 | 20 |
+| compliance | 25 | 16 | 9 | 25 |
+| crm | 83 | 51 | 32 | 83 |
+| customers | 24 | 16 | 8 | 24 |
 | dashboard | 22 | 17 | 5 | 22 |
 | departments | 9 | 8 | 1 | 9 |
-| estimates | 39 | 17 | 22 | 39 |
-| execreports | 4 | 0 | 4 | 4 |
-| hr | 77 | 64 | 13 | 77 |
-| insurance | 60 | 35 | 25 | 60 |
-| inventory | 53 | 35 | 18 | 53 |
-| invoices | 31 | 6 | 25 | 31 |
-| jobcards | 131 | 89 | 42 | 131 |
+| estimates | 41 | 17 | 24 | 41 |
+| execreports | 5 | 0 | 5 | 5 |
+| hr | 81 | 64 | 17 | 81 |
+| insurance | 102 | 47 | 55 | 102 |
+| inventory | 62 | 38 | 24 | 62 |
+| invoices | 37 | 6 | 31 | 37 |
+| jobcards | 143 | 92 | 51 | 143 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 21 | 6 | 15 | 20 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 50 | 0 | 50 | 0 |
+| platform | 84 | 0 | 84 | 0 |
 | portalcustomer | 4 | 0 | 4 | 4 |
 | portaltech | 2 | 0 | 2 | 2 |
-| procurement | 31 | 14 | 17 | 31 |
+| procurement | 32 | 14 | 18 | 32 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
-| settings | 20 | 6 | 14 | 20 |
+| settings | 26 | 6 | 20 | 26 |
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 13 | 11 | 2 | 13 |
-| timeclock | 13 | 3 | 10 | 13 |
-| vehicles | 18 | 11 | 7 | 18 |
+| timeclock | 24 | 3 | 21 | 24 |
+| vehicles | 52 | 27 | 25 | 52 |

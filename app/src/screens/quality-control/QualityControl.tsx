@@ -88,6 +88,7 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
                 page: checks.data.page.page,
                 pageSize: checks.data.page.pageSize,
                 total: checks.data.page.total,
+                totalIsLowerBound: checks.data.page.totalIsLowerBound,
                 onPageChange: setPage,
               }
             : undefined

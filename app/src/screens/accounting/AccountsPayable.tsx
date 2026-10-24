@@ -328,7 +328,7 @@ export function AccountsPayable() {
         }
         pagination={
           bills.data && bills.data.page.total > PAGE_SIZE
-            ? { page, pageSize: PAGE_SIZE, total: bills.data.page.total, onPageChange: setPage }
+            ? { page, pageSize: PAGE_SIZE, total: bills.data.page.total, totalIsLowerBound: bills.data.page.totalIsLowerBound, onPageChange: setPage }
             : undefined
         }
         mobileCard={(b) => (

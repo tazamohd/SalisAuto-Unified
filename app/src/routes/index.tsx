@@ -407,6 +407,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Subscription',
     'SuperAdmin',
     'Templates',
+    // ── V5-02 · brand identity and the branded document engine ──
+    'Brand-Identity',
     'UsersTeams',
     'WorkflowBuilder',
     'Data-Import-Export',
@@ -450,6 +452,8 @@ export const SCREEN_ENTRIES = composeScreens({
       'Client-Portal-Invoices', 'Client-Portal-Profile', 'Client-Portal-Service-History',
       'Client-Portal-Live-Tracking', 'Client-Portal-Reminders', 'Client-Portal-Review-Chat',
       'Client-Portal-Notification-Preferences',
+      /* ── OC-03: the data subject's own privacy requests ── */
+      'Client-Portal-Privacy-Requests',
       'Technician-Portal-Dashboard', 'Technician-Portal-My-Jobs', 'Technician-Portal-Time-Clock',
       'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
@@ -539,6 +543,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Environmental-Compliance',
     'ISO-Quality-Management',
     'Equipment-Calibration',
+    /* ── OC-03: PDPL consent register and data-subject requests ── */
+    'Privacy-Requests',
   ]),
   settings: lazyBarrel(() => import('@/screens/domains/settings'), [
     'System-Settings',

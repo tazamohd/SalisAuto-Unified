@@ -14,6 +14,8 @@ import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { checkTemplatePlaceholders, type TemplateKind } from '@salis/contract'
+/* ── V5-09: the runner's own parser decides whether a definition runs ── */
+import { parseWorkflowSteps } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
@@ -3355,7 +3357,19 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* Workflow Builder — seen on `/workflow-builder` (BLK-013). */
+  /* Workflow Builder — seen on `/workflow-builder` (BLK-013).
+   *
+   * Read-only until V5-09, which gave one shape of definition a runner
+   * (`workflow/runner.ts`). A runner with no way to author what it runs would
+   * be unusable outside a seeded fixture, so the collection now takes writes:
+   * `aiadmin` as before, which is the owner alone — a chain decides who must
+   * approve spending, so authoring one is platform-administration authority,
+   * not procurement's.
+   *
+   * Not deletable. A definition a run has walked is referenced by that run
+   * (0124's foreign key), and the lifecycle's own `archived` is how a chain is
+   * retired — a soft delete would hide it from the builder while runs still
+   * point at it. */
   define({
     key: 'workflowBuilder',
     path: 'workflow-builder',
@@ -3364,17 +3378,36 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'workflow_builder',
     search: ['title'],
     sortable: ['createdAt', 'status'],
-    filterable: ['status'],
+    filterable: ['status', 'appliesTo'],
     defaultSort: { column: 'createdAt', dir: 'desc' },
-    present: (row) => ({
-      ...meta(row),
-      id: row.id,
-      title: row.title,
-      nameAr: row.nameAr ?? '',
-      description: row.description ?? '',
-      status: row.status,
-      runCount: count(row.runCount),
-    }),
+    writable: true,
+    deletable: false,
+    present: (row) => {
+      /* Whether the runner can actually walk this definition, answered by the
+       * runner's own parser rather than asserted beside it. A builder screen
+       * can then say so, instead of listing a chain that silently never runs
+       * (the state every row predating 0124 is in). */
+      const chain = parseWorkflowSteps(row.steps)
+      return {
+        ...meta(row),
+        id: row.id,
+        title: row.title,
+        nameAr: row.nameAr ?? '',
+        description: row.description ?? '',
+        status: row.status,
+        appliesTo: row.appliesTo ?? '',
+        steps: row.steps ?? [],
+        stepCount: chain.ok ? chain.steps.length : 0,
+        runnable: chain.ok && row.appliesTo != null,
+        /* Empty when the definition is runnable; otherwise why it is not. */
+        notRunnableReason: chain.ok
+          ? row.appliesTo == null
+            ? 'This workflow does not say what it applies to.'
+            : ''
+          : chain.reason,
+        runCount: count(row.runCount),
+      }
+    },
   }),
 
   // ── BLK-013 wave 2 · pack AC ──

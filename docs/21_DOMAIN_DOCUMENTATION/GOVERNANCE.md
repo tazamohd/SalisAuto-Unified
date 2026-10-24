@@ -12,11 +12,11 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 7 screens, 65 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 8 screens, 71 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
 
 
 ## Actors
@@ -46,7 +46,7 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/approvals` | approvals:v | explicit | — | 2 |
+| GET | `/api/v1/approvals` | approvals:v | explicit | — | 3 |
 | GET | `/api/v1/approvals/lines` | approvals:v | generated | — | 2 |
 | GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | 2 |
 | GET | `/api/v1/approvals/lines/:id/history` | approvals:v | explicit | — | 1 |
@@ -71,6 +71,12 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/environment/waste-disposals/bulk-delete` | compliance:d | generated | — | 1 |
 | POST | `/api/v1/environment/waste-disposals/bulk-update` | compliance:e | generated | — | 1 |
 | GET | `/api/v1/environment/waste-disposals/export` | compliance:x | generated | — | 1 |
+| POST | `/api/v1/pdpl/consent-records` | compliance:c | explicit | — | 1 |
+| GET | `/api/v1/pdpl/consent-register` | compliance:v | explicit | — | 1 |
+| GET | `/api/v1/pdpl/requests` | compliance:v | explicit | — | 1 |
+| PATCH | `/api/v1/pdpl/requests/:id` | compliance:e | explicit | — | 1 |
+| GET | `/api/v1/pdpl/settings` | compliance:v | explicit | — | 1 |
+| PATCH | `/api/v1/pdpl/settings` | compliance:c | explicit | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment` | quality:v | generated | — | 1 |
 | POST | `/api/v1/quality/calibration/equipment` | quality:c | generated | — | 2 |
 | DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:d | generated | — | 1 |
@@ -211,10 +217,11 @@ stateDiagram-v2
 | F-187 | `/environmental-compliance` | app | yes | yes | yes | yes | verified | yes |
 | F-188 | `/iso-quality-management` | app | yes | yes | yes | yes | verified | yes |
 | F-189 | `/equipment-calibration` | app | yes | yes | yes | yes | verified | yes |
+| F-239 | `/privacy-requests` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **6 of 65 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 71 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 
 ## Evidence
 
