@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-24
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 103 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 112 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -40,7 +40,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `leads` | 17 | yes | yes | yes | yes | `value_halalas` |
 | `opportunities` | 16 | yes | yes | yes | yes | `value_halalas` |
 | `campaigns` | 22 | yes | yes | yes | yes | `budget_halalas`, `spent_halalas` |
-| `segments` | 13 | yes | yes | yes | yes | — |
+| `segments` | 15 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -87,6 +87,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/campaigns/bulk-delete` | crm:d | generated | — | 2 |
 | POST | `/api/v1/crm/campaigns/bulk-update` | crm:e | generated | — | 2 |
 | GET | `/api/v1/crm/campaigns/export` | crm:x | generated | — | 5 |
+| GET | `/api/v1/crm/customer-segments` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/customer-segments` | crm:c | explicit | — | 1 |
+| DELETE | `/api/v1/crm/customer-segments/:id` | crm:d | explicit | — | 1 |
+| GET | `/api/v1/crm/customer-segments/:id` | crm:v | explicit | — | 1 |
+| PUT | `/api/v1/crm/customer-segments/:id` | crm:e | explicit | — | 1 |
+| GET | `/api/v1/crm/customer-segments/:id/audience` | crm:x | explicit | — | 1 |
+| GET | `/api/v1/crm/customer-segments/:id/members` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/customer-segments/:id/refresh` | crm:e | explicit | — | 1 |
+| POST | `/api/v1/crm/customer-segments/preview` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/leads` | crm:v | generated | — | 3 |
 | POST | `/api/v1/crm/leads` | crm:c | generated | — | 6 |
 | DELETE | `/api/v1/crm/leads/:id` | crm:d | generated | — | 2 |
@@ -224,7 +233,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **2 of 103 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 112 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

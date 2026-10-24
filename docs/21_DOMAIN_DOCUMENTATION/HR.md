@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-24
 
 ## Purpose and scope
 
@@ -80,15 +80,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/employees/export` | hr:x | generated | — | 2 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 1 |
-| POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | explicit | — | 1 |
 | POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | explicit | — | 1 |
 | GET | `/api/v1/job-timer/pauses/pending` | timeclock:a | explicit | — | 1 |
 | GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | **0** |
-| POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | **0** |
-| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 1 |
-| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 2 |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/leave-requests` | hr:v | generated | — | 5 |
 | POST | `/api/v1/leave-requests` | hr:c | generated | — | 7 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | 2 |

@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 83 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-24 · 92 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,6 +30,15 @@
 | POST | `/api/v1/crm/campaigns/bulk-delete` | crm:d | token | `campaigns` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/campaigns/bulk-update` | crm:e | token | `campaigns` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/campaigns/export` | crm:x | token | `campaigns` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/crm/customer-segments` | crm:v | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| POST | `/api/v1/crm/customer-segments` | crm:c | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| DELETE | `/api/v1/crm/customer-segments/:id` | crm:d | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| GET | `/api/v1/crm/customer-segments/:id` | crm:v | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| PUT | `/api/v1/crm/customer-segments/:id` | crm:e | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| GET | `/api/v1/crm/customer-segments/:id/audience` | crm:x | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| GET | `/api/v1/crm/customer-segments/:id/members` | crm:v | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| POST | `/api/v1/crm/customer-segments/:id/refresh` | crm:e | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| POST | `/api/v1/crm/customer-segments/preview` | crm:v | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
 | GET | `/api/v1/crm/leads` | crm:v | token | `leads` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/leads` | crm:c | token | `leads` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/crm/leads/:id` | crm:d | token | `leads` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

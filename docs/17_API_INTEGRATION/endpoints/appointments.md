@@ -10,7 +10,7 @@
 
 # API — appointments
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 22 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-24 · 29 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,11 +31,18 @@
 | DELETE | `/api/v1/appointments/:id` | appointments:d | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/:id` | appointments:v | token | `appointments` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/appointments/:id` | appointments:e | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/appointments/:id/arrive` | appointments:c | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:d | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/appointments/bulk-update` | appointments:e | token | `appointments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/export` | appointments:x | token | `appointments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/reception/queue` | appointments:v | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/reception/queue` | appointments:c | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/reception/queue/:id/transition` | appointments:e | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| GET | `/api/v1/waiting-room/displays` | appointments:v | token | — | — | — | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/waiting-room/displays` | appointments:e | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/waiting-room/displays/:id/revoke` | appointments:e | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 
 ## Query contract for generated collection routes
 
