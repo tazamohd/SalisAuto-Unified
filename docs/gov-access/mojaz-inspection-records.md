@@ -41,6 +41,13 @@ writing the adapter.
 
 ## Open questions for a human
 
+0. **Which service is Mojaz?** This file reads it as the periodic technical
+   inspection record. An earlier, unmerged draft of V5-22 (PR #144) read the
+   same name as a *vehicle history report* (recorded accidents, previous
+   owners, last odometer) for pre-purchase and intake inspections. Neither
+   reading comes from Mojaz. If the history reading is right, this is not a
+   `DocumentVerifier` adapter at all and the row needs its own port; if the
+   inspection reading is right, nothing below changes.
 1. Is there an inspection-record API, and is a repair facility entitled to call
    it, or is the record the owner's to produce?
 2. Is the key the plate, the chassis/VIN, or a registration number? Our
