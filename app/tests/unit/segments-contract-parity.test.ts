@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   segmentCriteria,
+  type CampaignSegmentSend as ContractCampaignSend,
   type SegmentAudience as ContractAudience,
   type SegmentCriteria as ContractCriteria,
   type SegmentMember as ContractMember,
@@ -27,6 +28,7 @@ import type {
   SegmentUpsert,
   SegmentView,
 } from '@/data/repository'
+import type { CampaignSegmentSendSummary } from '@/screens/crm/campaign-api'
 
 type Mutual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 const checks: boolean[] = [
@@ -37,6 +39,7 @@ const checks: boolean[] = [
   true satisfies Mutual<SegmentMembersPage, ContractPage>,
   true satisfies Mutual<SegmentAudience, ContractAudience>,
   true satisfies Mutual<SegmentUpsert, ContractUpsert>,
+  true satisfies Mutual<CampaignSegmentSendSummary, ContractCampaignSend>,
 ]
 
 describe('segments contract parity', () => {

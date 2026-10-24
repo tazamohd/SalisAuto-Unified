@@ -48,7 +48,22 @@ boundary (`docs/gov-access/` messaging, `server/src/integrations/messaging.ts`).
 
 ## Reuse
 
-Anything that builds a recipient list — campaigns (`/crm/campaigns/:id/send`
-currently takes no recipient list), marketing-automation rules, appointment
-reminders — should take it from a segment's audience rather than query customers
-and consent itself, so the consent rule stays in `server/src/crm/segments.ts`.
+Anything that builds a recipient list — campaigns, marketing-automation rules,
+appointment reminders — should take it from a segment's audience rather than
+query customers and consent itself, so the consent rule stays in
+`server/src/crm/segments.ts`.
+
+**Campaign send is wired (2026-10-24).** `POST /crm/campaigns/:id/send` takes an
+optional `segmentId` (mutually exclusive with a typed `recipients` list). The
+server resolves the segment's audience for the campaign's channel **inside the
+send request**, through `audience()` — so a consent withdrawn a minute earlier
+is already out, which is the in-system answer to question 4: a campaign send
+never replays a stored or exported list. Addresses go from the resolver to the
+messaging transport and never pass through the client; the response, the audit
+row and the toast carry counts only (`matched` / `consented` / `dispatched`).
+An audience of zero consented customers refuses rather than falling back to
+members; an audience over the per-send cap (`CAMPAIGN_SEND_RECIPIENTS_MAX`,
+100) refuses rather than truncating — batch sending still needs a queued job
+this build does not have, and quiet-hours/frequency rules (question 5) remain
+undecided and therefore unbuilt. Questions 1–5 above stay open for counsel;
+nothing here decides them.
