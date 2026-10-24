@@ -152,6 +152,27 @@ export interface SegmentAudience {
   recipients: Array<{ customerId: string; name: string; address: string }>
 }
 
+/** How many recipients one `POST /crm/campaigns/:id/send` request may carry,
+ *  typed by hand or resolved from a segment. A send is a sequence of provider
+ *  calls inside the request; a larger audience needs a queued job this build
+ *  does not have, so the route refuses rather than truncates or pretends. */
+export const CAMPAIGN_SEND_RECIPIENTS_MAX = 100
+
+/** What a segment-targeted dispatch reports beside the campaign row: the
+ *  consent arithmetic at the moment of sending. The audience is resolved
+ *  fresh on every send — never replayed from an earlier export — so a
+ *  withdrawal between sends takes effect by itself. */
+export interface CampaignSegmentSend {
+  segmentId: string
+  channel: 'sms' | 'whatsapp'
+  /** Customers matching the segment's criteria when the send ran. */
+  matched: number
+  /** Of those, how many could be marketed to on the campaign's channel. */
+  consented: number
+  /** Recipients handed to the provider (consented customers with an address). */
+  dispatched: number
+}
+
 const sar = (halalasValue: number) =>
   `${Math.floor(halalasValue / 100).toLocaleString('en-US')}${halalasValue % 100 ? `.${String(halalasValue % 100).padStart(2, '0')}` : ''}`
 

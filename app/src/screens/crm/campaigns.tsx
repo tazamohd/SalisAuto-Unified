@@ -17,6 +17,7 @@ import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { isMessagingUnavailable, sendCampaign } from './campaign-api'
 import { rowId } from '../registry/writes'
 import { CampaignFormModal } from './CampaignFormModal'
+import { CampaignSendModal } from './CampaignSendModal'
 import { CustomerSegmentsLive } from './CustomerSegmentsLive'
 import { SegmentFormModal } from './SegmentFormModal'
 import { segmentsApi } from '@/data/repository'
@@ -44,6 +45,7 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
   const { data: all = [], isLoading, isError, error, refetch } = useCollection('campaigns')
   const [creating, setCreating] = useState(false)
   const [sendingId, setSendingId] = useState<string | null>(null)
+  const [sendTarget, setSendTarget] = useState<Campaign | null>(null)
 
   const campaigns = useMemo(
     () => (channel ? all.filter((c) => c.type === channel) : all),
@@ -55,15 +57,23 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
   /** `POST /crm/campaigns/:id/send`, not a field write: the server hands the
    *  campaign to the messaging transport before it moves the status.
    *  Unconfigured by default (§40) — that refusal is met honestly, never as
-   *  a fabricated "Sent". */
-  const handleSend = async (campaign: Campaign) => {
+   *  a fabricated "Sent". With a `segmentId`, the server resolves that
+   *  segment's consent-filtered audience at the moment of sending and answers
+   *  with the counts; addresses never pass through this client. */
+  const handleSend = async (campaign: Campaign, segmentId?: string) => {
     const id = rowId(campaign)
     if (!id) return
     setSendingId(id)
     try {
-      await sendCampaign(id)
+      const result = await sendCampaign(id, { segmentId })
       await queryClient.invalidateQueries({ queryKey: queryKeys.all('campaigns') })
-      toast.show({ title: t('Campaign dispatched'), description: t(campaign.name) })
+      toast.show({
+        title: t('Campaign dispatched'),
+        description: result.segment
+          ? `${t(campaign.name)} — ${result.segment.dispatched} / ${result.segment.matched} ${t('members had consent on this channel')}`
+          : t(campaign.name),
+      })
+      setSendTarget(null)
     } catch (cause) {
       if (isMessagingUnavailable(cause)) {
         toast.show({
@@ -138,7 +148,12 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
             header: 'Actions',
             cell: (c: Campaign) =>
               SENDABLE_TYPES.has(c.type) && c.status !== 'completed' ? (
-                <Button size="sm" variant="subtle" onClick={() => void handleSend(c)} disabled={sendingId === rowId(c)}>
+                <Button
+                  size="sm"
+                  variant="subtle"
+                  onClick={() => (segmentsApi ? setSendTarget(c) : void handleSend(c))}
+                  disabled={sendingId === rowId(c)}
+                >
                   <Icon name="Send" size={13} />
                   {sendingId === rowId(c) ? t('Sending...') : t('Send')}
                 </Button>
@@ -148,9 +163,25 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
       : []),
   ]
 
+  /* One element for both layouts: with the live API the Send button opens the
+   * recipient choice; the fixture build keeps the plain click (nothing to
+   * choose from — `segmentsApi` is null there). */
+  const sendModal = segmentsApi ? (
+    <CampaignSendModal
+      open={sendTarget !== null}
+      campaignName={sendTarget?.name ?? null}
+      sending={sendingId !== null}
+      onClose={() => setSendTarget(null)}
+      onSend={(segmentId) => {
+        if (sendTarget) void handleSend(sendTarget, segmentId)
+      }}
+    />
+  ) : null
+
   if (isMobile) {
     return (
       <>
+        {sendModal}
         <MobilePageHeader icon="Megaphone" title={t(title)} subtitle={t('Marketing')} />
         <StatRow stats={[
           { label: 'Reach', value: totals.reach.toLocaleString('en-US'), caption: 'Recipients', highlight: true },
@@ -193,6 +224,7 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
         }
       />
       <CampaignFormModal open={creating} onClose={() => setCreating(false)} />
+      {sendModal}
       <StatRow
         stats={[
           { label: 'Reach', value: totals.reach.toLocaleString('en-US'), caption: 'Recipients', highlight: true },
