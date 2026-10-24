@@ -17,7 +17,9 @@ import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { isMessagingUnavailable, sendCampaign } from './campaign-api'
 import { rowId } from '../registry/writes'
 import { CampaignFormModal } from './CampaignFormModal'
+import { CustomerSegmentsLive } from './CustomerSegmentsLive'
 import { SegmentFormModal } from './SegmentFormModal'
+import { segmentsApi } from '@/data/repository'
 import { STATUS_TONE, Tone } from './shared'
 
 // ── Campaigns ───────────────────────────────────────────────────────────────
@@ -247,7 +249,14 @@ export function WhatsAppCampaigns() {
 // ── Segments ────────────────────────────────────────────────────────────────
 type Segment = RowOf<'segments'>
 
+/** With the API, segments are real: structured criteria the server evaluates
+ *  against the organization's customers (V5-SEG). Without it, the read-only
+ *  fixture list below is all there is. */
 export function CustomerSegments() {
+  return segmentsApi ? <CustomerSegmentsLive /> : <LegacyCustomerSegments />
+}
+
+function LegacyCustomerSegments() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()

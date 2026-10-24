@@ -1572,6 +1572,8 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
+    /* V5-SEG: a segment's "invoiced for…" criterion walks a customer's invoices. */
+    byCustomer: index('invoices_customer_idx').on(t.orgId, t.customerId).where(sql`${t.deletedAt} is null`),
   }),
 )
 
@@ -2187,9 +2189,18 @@ export const campaigns = pgTable('campaigns', {
 export const segments = pgTable('segments', {
   ...tenant,
   name: varchar('name', { length: 200 }).notNull(),
+  /** A snapshot of how many customers matched at `countedAt`. Legacy rows hold
+   *  a number somebody typed, with no `countedAt`. */
   memberCount: integer('member_count').notNull().default(0),
+  /** Legacy free text. New segments leave it null and carry `criteria`. */
   rules: text('rules'),
   lastUpdatedLabel: varchar('last_updated_label', { length: 64 }),
+  /* ── V5-SEG (`drizzle/0130_customer_segments.sql`) ── */
+  /** The structured filter (`segmentCriteria` in the contract), validated on
+   *  every write. Null on a legacy segment. */
+  criteria: jsonb('criteria'),
+  /** When `memberCount` was last computed from the data. */
+  countedAt: timestamp('counted_at', { withTimezone: true }),
 })
 
 export const crmTasks = pgTable('crm_tasks', {

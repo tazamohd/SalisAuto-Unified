@@ -160,6 +160,7 @@ export * from './repository/apis-promotions'
 export * from './repository/apis-branding'
 /* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
 export * from './repository/apis-pdpl'
+export * from './repository/apis-segments'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-document-verification'
 export * from './repository/apis-document-expiry'
