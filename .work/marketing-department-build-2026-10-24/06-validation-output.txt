@@ -1,0 +1,20 @@
+﻿06 structural validation output
+main_exists=True
+library_exists=True
+main_line_count=556
+library_line_count=458
+main_email_draft_headings=3
+main_qualification_section=1
+main_procurement_section=1
+library_social_caption_headings=6
+library_article_headings=2
+library_video_headings=3
+english_cta_occurrences=29
+arabic_cta_occurrences=29
+sample_data_label_occurrences=58
+draft_label_occurrences=55
+arabic_character_occurrences=19121
+forbidden_hype_occurrences=0
+todo_fixme_lorem_occurrences=0
+result=PASS: required structural counts present; no banned hype or placeholder markers detected by this bounded text check.
+note=This is not product verification, Arabic native-language review, legal/privacy approval, or external-release approval.

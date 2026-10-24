@@ -1,0 +1,9 @@
+test_missing_inputs_are_unavailable_not_zero (__main__.EconomicsCalculatorTests.test_missing_inputs_are_unavailable_not_zero) ... ok
+test_nonpositive_contribution_is_nonviable_not_negative_payback (__main__.EconomicsCalculatorTests.test_nonpositive_contribution_is_nonviable_not_negative_payback) ... ok
+test_proposed_annual_price_arithmetic (__main__.EconomicsCalculatorTests.test_proposed_annual_price_arithmetic) ... ok
+test_zero_acquired_customers_is_unavailable_not_zero_cac (__main__.EconomicsCalculatorTests.test_zero_acquired_customers_is_unavailable_not_zero_cac) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
