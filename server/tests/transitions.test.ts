@@ -28,6 +28,7 @@ import {
   DECLINED_JOB_STATUS_TRANSITIONS,
   EMPLOYMENT_STATUS_TRANSITIONS,
   FLEET_CONTRACT_STATUS_TRANSITIONS,
+  INSPECTION_FINDING_REVIEW_TRANSITIONS,
   INSPECTION_MEDIA_STAGE_TRANSITIONS,
   JOB_STATUS_TRANSITIONS,
   LEAVE_STATUS_TRANSITIONS,
@@ -48,11 +49,15 @@ import {
   DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,
   dataSubjectRequestStatus,
   driverStatus,
+  /* ── GL-05: technician part requests ── */
+  JOB_PART_REQUEST_STATUS_TRANSITIONS,
+  jobPartRequestStatus,
   appointmentStatus,
   crmTaskStatus,
   declinedJobStatus,
   employmentStatus,
   fleetContractStatus,
+  inspectionFindingReviewStatus,
   inspectionMediaStage,
   jobStatus,
   leaveStatus,
@@ -121,6 +126,9 @@ import { JOB_ASSIGNMENT_STATUS_TRANSITIONS, jobAssignmentStatus, JOB_TIMER_STATU
 /* ── BLK-013 pack U ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
 /* ── end pack U ── */
+/* ── GL-07 ── */
+import { PART_WARRANTY_CLAIM_TRANSITIONS, partWarrantyClaimStatus } from '@salis/contract'
+/* ── end GL-07 ── */
 /* ── V5-01: business registration and verification states ── */
 import { VERIFICATION_STATUS_TRANSITIONS, verificationStatus } from '@salis/contract'
 /* ── end V5-01 ── */
@@ -222,6 +230,14 @@ const CASES: readonly {
     states: inspectionMediaStage.options,
     terminal: ['before', 'after'],
   },
+  /* ── GL-06: findings review flow ── */
+  {
+    key: 'inspectionFindingReview',
+    table: INSPECTION_FINDING_REVIEW_TRANSITIONS,
+    states: inspectionFindingReviewStatus.options,
+    terminal: ['supervisor_declined', 'customer_approved', 'customer_declined'],
+  },
+  /* ── end GL-06 ── */
   {
     key: 'declinedJob',
     table: DECLINED_JOB_STATUS_TRANSITIONS,
@@ -303,6 +319,14 @@ const CASES: readonly {
    * no final state, so a driver who comes back onto the roster is not
    * refused. ── */
   { key: 'driver', table: DRIVER_STATUS_TRANSITIONS, states: driverStatus.options, terminal: [] },
+  /* ── GL-05: technician part requests. Not in WIRED: no writer — each move
+   * is an action on `routes/part-requests.ts`. ── */
+  {
+    key: 'jobPartRequest',
+    table: JOB_PART_REQUEST_STATUS_TRANSITIONS,
+    states: jobPartRequestStatus.options,
+    terminal: ['declined', 'issued'],
+  },
   /* ── OC-03: PDPL data-subject requests. Forward only, and all three endings
    * are final: a completed erasure cannot be reopened, because the data it
    * anonymised is gone and a reopened request would promise work that can no
@@ -366,6 +390,14 @@ const CASES: readonly {
     terminal: ['acknowledged'],
   },
   /* ── end pack U ── */
+  /* ── GL-07: part warranty claims ── */
+  {
+    key: 'partWarrantyClaim',
+    table: PART_WARRANTY_CLAIM_TRANSITIONS,
+    states: partWarrantyClaimStatus.options,
+    terminal: ['rejected', 'settled', 'cancelled'],
+  },
+  /* ── end GL-07 ── */
   /* ── repair authorization workspace ── */
   {
     key: 'repairCase',
@@ -627,11 +659,12 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
     })
   }
 
-  it('every lifecycle field is status, except the fleet contract, the media stage and the ZATCA submission', () => {
+  it('every lifecycle field is status, except the fleet contract, the media stage, the finding review and the ZATCA submission', () => {
     for (const [key, lifecycle] of Object.entries(LIFECYCLES)) {
       if (key === 'fleetContract') expect(lifecycle.field).toBe('contractStatus')
       else if (key === 'jobStage') expect(lifecycle.field).toBe('to')
       else if (key === 'inspectionMediaStage') expect(lifecycle.field).toBe('stage')
+      else if (key === 'inspectionFindingReview') expect(lifecycle.field).toBe('reviewStatus')
       /* The repair-authorization workspace moves through stages, not statuses
        * — every move is a named action on routes/repair-cases.ts. */
       else if (key === 'repairCase') expect(lifecycle.field).toBe('stage')

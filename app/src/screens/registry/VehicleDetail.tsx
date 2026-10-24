@@ -23,6 +23,9 @@ import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
 import { VehiclePartyFormModal } from './VehiclePartyForm'
 import { ROLE_LABELS } from './vehicle-party-roles'
+import { VehicleMaintenance } from './VehicleMaintenance'
+import { VehiclePartWarranties } from '../workshop/PartWarrantyHistory'
+import { maintenanceApi } from '@/data/repository'
 import { derived, rowId } from './writes'
 
 /** Vehicle 360 — `VehicleDetail.dc.html` and `.Mobile.dc.html`.
@@ -346,6 +349,18 @@ export function VehicleDetail() {
   )
 
   const detailSections: DetailSection[] = [
+    /* MM-03, live builds only: the due dates are the server's calculation. */
+    ...(maintenanceApi !== null && id
+      ? [
+          {
+            id: 'maintenance',
+            title: 'Next service due',
+            icon: 'Wrench',
+            span: 'full' as const,
+            children: <VehicleMaintenance vehicleId={id} canEdit={can('vehicles', 'e')} />,
+          } satisfies DetailSection,
+        ]
+      : []),
     {
       id: 'party-roles',
       title: 'Party roles',
@@ -383,6 +398,22 @@ export function VehicleDetail() {
             on: 'desktop' as const,
             span: 'full' as const,
             children: <MediaGallery items={mediaItems} columns={4} />,
+          } satisfies DetailSection,
+        ]
+      : []),
+    /* GL-07: the parts fitted to this car, when each one's warranty ends, and
+     * the new/old part photos from the job card. Keyed by the vehicle's own
+     * id — a fixture row without one has no history to read, so the section is
+     * absent rather than empty-by-guess, and a role without `jobcards:v`
+     * (where the cover is read) does not see it. */
+    ...(vehicle._id && can('jobcards', 'v')
+      ? [
+          {
+            id: 'part-warranties',
+            title: 'Part Warranties',
+            icon: 'ShieldCheck',
+            span: 'full' as const,
+            children: <VehiclePartWarranties vehicleId={vehicle._id} />,
           } satisfies DetailSection,
         ]
       : []),

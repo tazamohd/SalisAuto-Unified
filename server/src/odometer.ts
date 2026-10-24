@@ -9,7 +9,9 @@
  *  A reading lower than the vehicle's highest earlier reading — the peak of its
  *  existing history and its current `mileage_km` — is a rollback. It is refused
  *  unless the capture carries a supervisor override with a reason, and is then
- *  recorded `flagged` with the override stamped. `odometerRollbackToleranceKm`
+ *  recorded `flagged` with the override stamped. The override needs the
+ *  `approvals` approve grant (a supervisor) and is stamped with the signed-in
+ *  principal, never a user named in the payload. `odometerRollbackToleranceKm`
  *  (an org setting, NULL = zero) widens the band below the peak a reading may
  *  sit before it is treated as a rollback.
  */
@@ -18,7 +20,8 @@ import { ulid } from 'ulid'
 import type { OdometerSource } from '@salis/contract'
 import { odometerReadings, orgSettings, vehicles } from './db/schema'
 import type { Principal, Tx } from './db/tenant'
-import { notFound, ruleViolated } from './http/errors'
+import { forbidden, notFound, ruleViolated } from './http/errors'
+import { mayApprove } from './security/permissions'
 
 export interface OdometerOverrideInput {
   reason: string
@@ -89,8 +92,18 @@ export async function recordOdometerReading(
         'odometerKm',
       )
     }
+    /* The override is the acting principal's own and needs the approve grant.
+     * A named `supervisorId` that is someone else cannot be honoured: that
+     * person has not authenticated on this request, so stamping their id would
+     * forge the audit trail. A supervisor records the rollback themselves. */
+    if (input.override?.supervisorId && input.override.supervisorId !== principal.userId) {
+      throw forbidden('A rollback override is recorded by the supervisor who is signed in; it cannot be given on their behalf.')
+    }
+    if (!mayApprove(principal)) {
+      throw forbidden('Only a supervisor with approval authority may override a lower odometer reading.')
+    }
     flagged = true
-    overrideBy = input.override?.supervisorId ?? principal.userId
+    overrideBy = principal.userId
     overrideReason = reason
     overrideAt = new Date()
   }

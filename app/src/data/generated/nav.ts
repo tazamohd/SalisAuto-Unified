@@ -169,6 +169,12 @@ export const NAV: readonly NavGroup[] = [
         "key": "reports-analytics",
         "screen": "ReportsAnalytics",
         "route": "/reports-analytics"
+      },
+      {
+        "label": "Vehicle Cost Report",
+        "key": "vehicle-cost-report",
+        "screen": "Vehicle-Cost-Report",
+        "route": "/vehicle-cost-report"
       }
     ]
   },

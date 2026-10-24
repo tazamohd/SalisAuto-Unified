@@ -646,6 +646,46 @@ export interface TechnicianParts {
     qty: number
   }>
   networkRequests: Array<{ code: string; status: string; partName: string; partSku: string | null; qty: number; jobCode: string; vehicle: string }>
+  /** The technician's own requests for more parts (GL-05). No prices. */
+  partRequests: PartRequest[]
+}
+
+/** One technician part request (GL-05, `routes/part-requests.ts`). */
+export interface PartRequest {
+  id: string
+  code: string
+  status: 'requested' | 'approved' | 'declined' | 'issued'
+  jobCardId: string
+  jobCode: string
+  vehicle: string | null
+  technicianName: string
+  requestedBy: string
+  description: string
+  partSku: string | null
+  qty: number
+  reason: string
+  decidedBy: string | null
+  decidedAt: string | null
+  decisionNote: string | null
+  issuedBy: string | null
+  issuedAt: string | null
+  issuedPartSku: string | null
+  createdAt: string | null
+}
+
+export interface PartRequestCreate {
+  jobCardId: string
+  description: string
+  partSku?: string
+  qty: number
+  reason: string
+}
+
+/** `GET /part-requests`: the queue, and who may decide it (D-096). */
+export interface PartRequestQueue {
+  rows: PartRequest[]
+  approval: { decision: string; key: string; configured: boolean; roles: string[]; canDecide: boolean }
+  canIssue: boolean
 }
 
 export interface TechnicianDocumentation {
@@ -682,6 +722,7 @@ export interface PortalApi {
   customerMessages(): Promise<{ messages: PortalMessage[]; truncated: boolean }>
   sendMessage(body: { body: string; feedbackId?: string; jobCardId?: string }): Promise<PortalMessage>
   technicianParts(): Promise<TechnicianParts>
+  createPartRequest(body: PartRequestCreate): Promise<PartRequest>
   technicianDocumentation(): Promise<TechnicianDocumentation>
   technicianSoftware(): Promise<TechnicianSoftware>
   supplierOverview(): Promise<SupplierOverview>
@@ -717,6 +758,9 @@ export function createPortalApi(baseUrl: string): PortalApi {
     async technicianParts() {
       return request<TechnicianParts>(`${root}/portal/technician/parts`)
     },
+    async createPartRequest(body) {
+      return request<PartRequest>(`${root}/portal/technician/part-requests`, { method: 'POST', body: JSON.stringify(body) })
+    },
     async technicianDocumentation() {
       return request<TechnicianDocumentation>(`${root}/portal/technician/documentation`)
     },
@@ -733,6 +777,43 @@ export function createPortalApi(baseUrl: string): PortalApi {
  *  records, and a fixture person's would be the fabrication the portal's
  *  row-level narrowing exists to rule out. */
 export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : null
+
+/* ------------------------------------------ GL-05 — technician part requests */
+
+/** The staff side of a technician's part request: the approver's decision and
+ *  the storekeeper's issue. */
+export interface PartRequestsApi {
+  list(status?: PartRequest['status']): Promise<PartRequestQueue>
+  approve(id: string, note?: string): Promise<PartRequest>
+  decline(id: string, note: string): Promise<PartRequest>
+  issue(id: string, partId?: string): Promise<{ request: PartRequest; part: { id: string; sku: string; onHand: number } }>
+}
+
+export function createPartRequestsApi(baseUrl: string): PartRequestsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const action = (id: string, verb: string) => `${root}/part-requests/${encodeURIComponent(id)}/${verb}`
+  return {
+    async list(status) {
+      return request<PartRequestQueue>(`${root}/part-requests${status ? `?status=${encodeURIComponent(status)}` : ''}`)
+    },
+    async approve(id, note) {
+      return request<PartRequest>(action(id, 'approve'), { method: 'POST', body: JSON.stringify(note ? { note } : {}) })
+    },
+    async decline(id, note) {
+      return request<PartRequest>(action(id, 'decline'), { method: 'POST', body: JSON.stringify({ note }) })
+    },
+    async issue(id, partId) {
+      return request<{ request: PartRequest; part: { id: string; sku: string; onHand: number } }>(action(id, 'issue'), {
+        method: 'POST',
+        body: JSON.stringify(partId ? { partId } : {}),
+      })
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock: a request queue is people's real work,
+ *  and a fixture one would be a queue nobody raised. */
+export const partRequestsApi: PartRequestsApi | null = API_URL ? createPartRequestsApi(API_URL) : null
 
 /* ------------------------------------------ BLK-013 wave 2 — pack AH */
 

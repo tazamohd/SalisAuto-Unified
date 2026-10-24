@@ -15,6 +15,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
+import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
 /* ── end CC-03 ── */
@@ -181,6 +182,8 @@ export function JobCardDetail() {
         <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
       </div>
 
+      <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} />
+
       <div className="flex justify-end">
         <CostSummary invoice={invoice} className="w-full sm:w-[320px]" />
       </div>
@@ -275,6 +278,7 @@ function MobileLayout({
 
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
+        <PartWarrantyPanel jobCardId={job._id} lines={lines} />
         <CostSummary invoice={invoice} />
 
         {hideContact || !customer ? null : (

@@ -16,25 +16,33 @@
  *    select that never names `internal_note` at all (see
  *    `packages/contract/src/entities/inspection.ts`).
  */
-import { and, asc, eq, isNull } from 'drizzle-orm'
-import type { FastifyInstance } from 'fastify'
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
+import type { z } from 'zod'
 import {
+  CUSTOMER_VISIBLE_REVIEW_STATUSES,
+  inspectionFindingAdvisorReleaseBody,
   inspectionFindingCreateBody,
+  inspectionFindingRequestCheckBody,
+  inspectionFindingSupervisorDecisionBody,
+  type InspectionFindingReviewStatus,
   type HealthCheckReport,
   type InspectionAnnotation,
   type InspectionMediaKind,
   type InspectionMediaStage,
   type InspectionSeverity,
 } from '@salis/contract'
+import { computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
-import { inspectionFindings, inspectionMedia } from '../db/schema'
-import { withTenant } from '../db/tenant'
-import { badRequest, notFound } from '../http/errors'
+import { estimateLines, estimates, inspectionFindings, inspectionMedia } from '../db/schema'
+import { withTenant, type Principal, type Tx } from '../db/tenant'
+import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { findOne } from '../query'
-import { requirePermission } from '../security/permissions'
+import { requireDifferentApprover, requirePermission } from '../security/permissions'
+import { assertTransition } from '../writers'
 import { maxBytesFor, mediaKindForMimeType, type MediaStore } from '../storage/media'
 import { presentRow, type RouteDeps } from './collections'
 
@@ -211,6 +219,128 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
     return signed ?? { url: `inspection-media/${String(row.id)}/file`, expiresAt: null }
   })
 
+  /* ------------------------------------------------ GL-06 review gates
+   *
+   * Photo finding → supervisor → service advisor → customer. Each route below
+   * moves `review_status` exactly one step, through the declared lifecycle,
+   * and stamps that stage's actor and time. The generic PATCH carries no
+   * `reviewStatus`, the CHECKs in `drizzle/0131` refuse a state whose earlier
+   * stamps are missing, and RLS shows a customer only what an advisor
+   * released — so there is no path round a gate. The customer's answer is
+   * settled by the estimate's approval paths (`services/finding-review.ts`). */
+
+  /** `POST /inspection-findings/:id/request-check` — the technician, with
+   *  photo evidence attached, asks a supervisor whether the customer should
+   *  hear about this finding. Same `jobcards:e` gate as recording it. */
+  app.post('/inspection-findings/:id/request-check', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'e')
+    const body = parseBody(inspectionFindingRequestCheckBody, request.body)
+    const { id } = request.params as { id: string }
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const before = await lockFinding(tx, id)
+      gate(before.reviewStatus, 'check_requested')
+
+      const [photo] = await tx
+        .select({ id: inspectionMedia.id })
+        .from(inspectionMedia)
+        .where(
+          and(
+            eq(inspectionMedia.findingId, before.id),
+            eq(inspectionMedia.kind, 'photo'),
+            isNull(inspectionMedia.deletedAt),
+          ),
+        )
+        .limit(1)
+      if (!photo) throw ruleViolated('Attach at least one photo before asking for a check.', 'media')
+
+      const after = await moveFinding(tx, before, {
+        reviewStatus: 'check_requested',
+        checkRequestedBy: principal.userId,
+        checkRequestedAt: new Date(),
+        checkRequestNote: body.note ?? null,
+        updatedBy: principal.userId,
+      })
+      await auditMove(tx, request, principal, before, after)
+      return presentRow(findingsDef(), principal, after)
+    })
+  })
+
+  /** `POST /inspection-findings/:id/supervisor-decision` — worth telling the
+   *  customer, or not (with the note saying why). `jobcards:a` is the
+   *  workshop's approval grant (owner, manager, advisor, qc), and the person
+   *  who asked for the check cannot answer it — the same segregation of
+   *  duties estimate approval applies. */
+  app.post('/inspection-findings/:id/supervisor-decision', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'a')
+    const body = parseBody(inspectionFindingSupervisorDecisionBody, request.body)
+    const { id } = request.params as { id: string }
+    const target: InspectionFindingReviewStatus =
+      body.decision === 'approve' ? 'supervisor_approved' : 'supervisor_declined'
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const before = await lockFinding(tx, id)
+      gate(before.reviewStatus, target)
+      requireDifferentApprover(principal, before.checkRequestedBy)
+
+      const after = await moveFinding(tx, before, {
+        reviewStatus: target,
+        supervisorDecidedBy: principal.userId,
+        supervisorDecidedAt: new Date(),
+        supervisorNote: body.note ?? null,
+        updatedBy: principal.userId,
+      })
+      await auditMove(tx, request, principal, before, after, body.note ?? null)
+      return presentRow(findingsDef(), principal, after)
+    })
+  })
+
+  /** `POST /inspection-findings/:id/advisor-release` — the advisor's review:
+   *  the customer wording, the price, and the estimate it goes on. Appends
+   *  one line to that estimate (which bumps its version, so any approval link
+   *  already sent goes stale and must be reissued for the new scope),
+   *  recomputes the totals the way `PATCH /estimates/:id` does, links the
+   *  finding to the line, and only then makes it visible to the customer.
+   *  Gated on `estimates:e` — this writes an estimate. */
+  app.post('/inspection-findings/:id/advisor-release', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'estimates', 'e')
+    const body = parseBody(inspectionFindingAdvisorReleaseBody, request.body)
+    const { id } = request.params as { id: string }
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const before = await lockFinding(tx, id)
+      gate(before.reviewStatus, 'advisor_released')
+
+      const estimate = await lockOpenEstimateFor(tx, body.estimateId, before.jobCardId)
+      const { lineId, estimateAfter } = await appendFindingLine(tx, principal, estimate, body)
+
+      const after = await moveFinding(tx, before, {
+        reviewStatus: 'advisor_released',
+        advisorReleasedBy: principal.userId,
+        advisorReleasedAt: new Date(),
+        customerNote: body.customerNote,
+        customerPriceHalalas: body.priceHalalas,
+        estimateLineId: lineId,
+        updatedBy: principal.userId,
+      })
+
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: 'estimate',
+        entityId: estimate.id,
+        before: { totalHalalas: estimate.totalHalalas, version: estimate.version },
+        after: { totalHalalas: estimateAfter.totalHalalas, version: estimateAfter.version, addedLineId: lineId, findingId: before.id },
+        ...metaOf(request),
+      })
+      await auditMove(tx, request, principal, before, after)
+      return presentRow(findingsDef(), principal, after)
+    })
+  })
+
   /** `GET /jobs/:id/health-check-report` — the customer-facing read.
    *
    *  Not a redaction of `inspectionFindingRow`: the `select()` below never
@@ -240,7 +370,19 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
           customerNote: inspectionFindings.customerNote,
         })
         .from(inspectionFindings)
-        .where(and(eq(inspectionFindings.jobCardId, jobCardId), isNull(inspectionFindings.deletedAt)))
+        .where(
+          and(
+            eq(inspectionFindings.jobCardId, jobCardId),
+            isNull(inspectionFindings.deletedAt),
+            /* GL-06: a customer reads only what an advisor released. RLS
+             * (`r_self`, drizzle/0131) is the boundary; this predicate is the
+             * planner-side echo of it. Staff keep the full live report — the
+             * workshop reads every finding (`jobcard-evidence.test.ts`). */
+            principal.scope === 'self'
+              ? inArray(inspectionFindings.reviewStatus, [...CUSTOMER_VISIBLE_REVIEW_STATUSES])
+              : undefined,
+          ),
+        )
         .orderBy(asc(inspectionFindings.createdAt))
 
       const mediaRows = await tx
@@ -286,5 +428,145 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
       }
       return report
     })
+  })
+}
+
+/* ------------------------------------------------------ GL-06 helpers */
+
+type FindingRow = typeof inspectionFindings.$inferSelect
+
+function parseBody<S extends z.ZodTypeAny>(schema: S, body: unknown): z.infer<S> {
+  const parsed = schema.safeParse(body ?? {})
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    throw badRequest(issue?.message ?? 'Invalid request body.', issue?.path.join('.'))
+  }
+  return parsed.data
+}
+
+/** The finding, locked for the move, under the caller's own RLS — a finding
+ *  on a job the caller cannot see is a 404, never a 403. */
+async function lockFinding(tx: Tx, id: string): Promise<FindingRow> {
+  const [row] = await tx
+    .select()
+    .from(inspectionFindings)
+    .where(and(eq(inspectionFindings.id, id), isNull(inspectionFindings.deletedAt)))
+    .limit(1)
+    .for('update')
+  if (!row) throw notFound('Inspection finding')
+  return row
+}
+
+/** A repeat of the step just taken is a 409 (it already happened — reload);
+ *  any move the lifecycle does not declare, including one that skips a gate,
+ *  is a 422 from the table. */
+function gate(from: string, to: InspectionFindingReviewStatus): void {
+  if (from === to) throw conflict('This finding is already at that stage.')
+  assertTransition('inspectionFindingReview', from, to, { allowSame: false })
+}
+
+/** Writes the move, guarded on the status and version just read so a racing
+ *  move on the same finding loses cleanly instead of overwriting. */
+async function moveFinding(
+  tx: Tx,
+  before: FindingRow,
+  values: Partial<typeof inspectionFindings.$inferInsert>,
+): Promise<Record<string, unknown>> {
+  const [after] = await tx
+    .update(inspectionFindings)
+    .set(values)
+    .where(
+      and(
+        eq(inspectionFindings.id, before.id),
+        eq(inspectionFindings.version, before.version),
+        eq(inspectionFindings.reviewStatus, before.reviewStatus),
+      ),
+    )
+    .returning()
+  if (!after) throw conflict('This finding changed since you loaded it.')
+  return after as Record<string, unknown>
+}
+
+type EstimateRow = typeof estimates.$inferSelect
+
+/** The estimate a released finding is priced onto, locked: it must belong to
+ *  the finding's own job card and still take lines (`draft` or `sent`). */
+async function lockOpenEstimateFor(tx: Tx, estimateId: string, jobCardId: string): Promise<EstimateRow> {
+  const [estimate] = await tx
+    .select()
+    .from(estimates)
+    .where(and(eq(estimates.id, estimateId), isNull(estimates.deletedAt)))
+    .limit(1)
+    .for('update')
+  if (!estimate) throw notFound('Estimate')
+  if (estimate.jobCardId !== jobCardId) {
+    throw ruleViolated('The estimate belongs to a different job card than this finding.', 'estimateId')
+  }
+  if (estimate.status !== 'draft' && estimate.status !== 'sent') {
+    throw ruleViolated(`A finding cannot be added to an estimate that is ${estimate.status}.`, 'estimateId')
+  }
+  return estimate
+}
+
+/** Appends the advisor's line (qty 1 at the advisor's price) after the
+ *  estimate's last line and recomputes the header from every live line, the
+ *  way `PATCH /estimates/:id` does, keeping the discount. The version guard
+ *  makes a concurrent estimate edit lose cleanly. */
+async function appendFindingLine(
+  tx: Tx,
+  principal: Principal,
+  estimate: EstimateRow,
+  body: z.infer<typeof inspectionFindingAdvisorReleaseBody>,
+): Promise<{ lineId: string; estimateAfter: EstimateRow }> {
+  const lines = await tx
+    .select()
+    .from(estimateLines)
+    .where(and(eq(estimateLines.estimateId, estimate.id), isNull(estimateLines.deletedAt)))
+  const lineId = ulid()
+  await tx.insert(estimateLines).values({
+    id: lineId,
+    orgId: estimate.orgId,
+    branchId: estimate.branchId,
+    estimateId: estimate.id,
+    description: body.lineDescription,
+    descriptionAr: body.lineDescriptionAr ?? null,
+    kind: body.lineKind,
+    qty: 1,
+    unitPriceHalalas: body.priceHalalas,
+    sort: lines.reduce((max, l) => Math.max(max, l.sort), -1) + 1,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+
+  const totals = computeInvoiceTotals(
+    [...lines, { qty: 1, unitPriceHalalas: body.priceHalalas }].map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })),
+    estimate.discountHalalas,
+  )
+  const [estimateAfter] = await tx
+    .update(estimates)
+    .set({ ...totals, updatedBy: principal.userId })
+    .where(and(eq(estimates.id, estimate.id), eq(estimates.version, estimate.version)))
+    .returning()
+  if (!estimateAfter) throw conflict('This estimate changed since you loaded it.')
+  return { lineId, estimateAfter }
+}
+
+async function auditMove(
+  tx: Tx,
+  request: FastifyRequest,
+  principal: Principal,
+  before: FindingRow,
+  after: Record<string, unknown>,
+  reason: string | null = null,
+): Promise<void> {
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'transition',
+    entity: 'inspection_finding',
+    entityId: before.id,
+    before: { reviewStatus: before.reviewStatus },
+    after: { reviewStatus: after.reviewStatus },
+    reason,
+    ...metaOf(request),
   })
 }

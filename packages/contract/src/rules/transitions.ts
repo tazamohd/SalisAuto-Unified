@@ -9,8 +9,8 @@
  *  Declared lifecycles:
  *
  *   - workshop — the job stage machine and its board-status projection, the
- *     appointment, the inspection-media stage (fixed at upload), the declined
- *     job follow-up;
+ *     appointment, the inspection-media stage (fixed at upload), the findings
+ *     review flow (GL-06), the declined job follow-up;
  *   - money — estimate, invoice, requisition, purchase order, payroll run,
  *     insurance policy and claim, loan contract and repayment;
  *   - people — employment, timesheet, leave request, training course and
@@ -19,7 +19,8 @@
  *     member, request, quotation and order;
  *   - customers — vehicle, driver (MM-01), fleet contract (on `contractStatus`),
  *     CRM task, and the tenant's subscription request;
- *   - call center — the call log (logged → follow-up → resolved; pack R).
+ *   - call center — the call log (logged → follow-up → resolved; pack R);
+ *   - part warranty claims against a supplier or the OEM (GL-07).
  *
  *  Four rules shape every table:
  *
@@ -77,7 +78,10 @@ import {
   TIMESHEET_STATUS_TRANSITIONS,
 } from '../entities/hr'
 import { APPOINTMENT_STATUS_TRANSITIONS } from '../entities/appointment'
-import { INSPECTION_MEDIA_STAGE_TRANSITIONS } from '../entities/inspection'
+import {
+  INSPECTION_FINDING_REVIEW_TRANSITIONS,
+  INSPECTION_MEDIA_STAGE_TRANSITIONS,
+} from '../entities/inspection'
 import { DECLINED_JOB_STATUS_TRANSITIONS } from '../entities/declined-job'
 import {
   PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS,
@@ -119,6 +123,9 @@ import { TIME_CLOCK_STATUS_TRANSITIONS } from '../entities/time-clock'
 /* ── CC-01: per-job timer with pause reasons ── */
 import { JOB_TIMER_STATUS_TRANSITIONS } from '../entities/job-timer'
 /* ── end CC-01 ── */
+/* ── GL-05: technician part requests ── */
+import { JOB_PART_REQUEST_STATUS_TRANSITIONS } from '../entities/job-part-request'
+/* ── end GL-05 ── */
 import type { RuleFailure } from './money'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
@@ -132,6 +139,9 @@ import { SUPPLIER_BILL_STATUS_TRANSITIONS } from '../entities/supplierBill'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS } from '../entities/staff'
 /* ── end pack U ── */
+/* ── GL-07: part warranty claims ── */
+import { PART_WARRANTY_CLAIM_TRANSITIONS } from '../entities/partWarranty'
+/* ── end GL-07 ── */
 
 export type LifecycleKey =
   | 'jobStage'
@@ -156,6 +166,9 @@ export type LifecycleKey =
   /* ── end CC-03 ── */
   | 'appointment'
   | 'inspectionMediaStage'
+  /* ── GL-06: findings review flow ── */
+  | 'inspectionFindingReview'
+  /* ── end GL-06 ── */
   | 'declinedJob'
   | 'supplier'
   | 'employment'
@@ -191,9 +204,15 @@ export type LifecycleKey =
   /* ── CC-01: per-job timer with pause reasons ── */
   | 'jobTimer'
   /* ── end CC-01 ── */
+  /* ── GL-05: technician part requests ── */
+  | 'jobPartRequest'
+  /* ── end GL-05 ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   | 'performanceReview'
   /* ── end pack U ── */
+  /* ── GL-07: part warranty claims against a supplier or the OEM ── */
+  | 'partWarrantyClaim'
+  /* ── end GL-07 ── */
   /* ── V5-01: business registration and verification states ── */
   | 'verificationState'
   /* ── end V5-01 ── */
@@ -341,6 +360,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     field: 'stage',
     editable: [],
   },
+  /* ── GL-06: findings review flow ── */
+  /* Every move is an action on `routes/inspection.ts` (request a check, the
+   * supervisor's decision, the advisor's release) or a customer answer
+   * settled by the estimate's approval paths. Nothing is set by an edit, so a
+   * PATCH can never carry a finding past a gate. */
+  inspectionFindingReview: {
+    table: INSPECTION_FINDING_REVIEW_TRANSITIONS,
+    label: 'An inspection finding',
+    field: 'reviewStatus',
+    editable: [],
+    editHint: 'Request a check, record the supervisor decision, then release it from the advisor review.',
+  },
+  /* ── end GL-06 ── */
   declinedJob: {
     table: DECLINED_JOB_STATUS_TRANSITIONS,
     label: 'A declined job',
@@ -446,6 +478,18 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     field: 'status',
     editable: ['active', 'service', 'inactive'],
   },
+  /* ── GL-05: technician part requests ── */
+  /* Every move is an action with its own control — the approver's configured
+   * role and independence from the requester, the storekeeper's stock
+   * movement — so nothing is editable (R2). */
+  jobPartRequest: {
+    table: JOB_PART_REQUEST_STATUS_TRANSITIONS,
+    label: 'A part request',
+    field: 'status',
+    editable: [],
+    editHint: 'An approver approves or declines it; the storekeeper issues it.',
+  },
+  /* ── end GL-05 ── */
   /* ── MM-01: driver master record ── */
   /* A directory status, like the vehicle's: a driver is on the road, away
    * from it, stood down, or no longer driving here. Every state is editable —
@@ -571,6 +615,18 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Submit it, or have the employee acknowledge it.',
   },
   /* ── end pack U ── */
+  /* ── GL-07: part warranty claims ── */
+  /* Every move is `POST /part-warranty-claims/:id/transition`, which stamps
+   * the submitted/decided/settled time and, on settling, the settlement. The
+   * collection has no generic write, so nothing is editable. */
+  partWarrantyClaim: {
+    table: PART_WARRANTY_CLAIM_TRANSITIONS,
+    label: 'A warranty claim',
+    field: 'status',
+    editable: [],
+    editHint: 'Submit, decide, settle or cancel it with the claim actions.',
+  },
+  /* ── end GL-07 ── */
   /* ── repair authorization workspace ── */
   repairCase: {
     table: REPAIR_CASE_STAGE_TRANSITIONS,
