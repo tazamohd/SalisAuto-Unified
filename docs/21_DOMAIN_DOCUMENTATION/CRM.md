@@ -88,7 +88,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/campaigns/bulk-update` | crm:e | generated | — | 2 |
 | GET | `/api/v1/crm/campaigns/export` | crm:x | generated | — | 5 |
 | GET | `/api/v1/crm/customer-segments` | crm:v | explicit | — | 1 |
-| POST | `/api/v1/crm/customer-segments` | crm:c | explicit | — | 1 |
+| POST | `/api/v1/crm/customer-segments` | crm:c | explicit | — | 2 |
 | DELETE | `/api/v1/crm/customer-segments/:id` | crm:d | explicit | — | 1 |
 | GET | `/api/v1/crm/customer-segments/:id` | crm:v | explicit | — | 1 |
 | PUT | `/api/v1/crm/customer-segments/:id` | crm:e | explicit | — | 1 |

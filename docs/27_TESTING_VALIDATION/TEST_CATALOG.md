@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-24
 
-626 spec files containing 6871 test cases.
+627 spec files containing 6880 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 500 | 5184 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 501 | 5193 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 24 | 339 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 279 | 3892 |
-| app | 296 | 2577 |
+| server | 279 | 3898 |
+| app | 297 | 2580 |
 | browser | 51 | 402 |
 
 ## Suites
@@ -140,6 +140,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/computer-vision-qc.test.tsx` | UNIT_OR_API | 4 | qc |
 | `app/tests/component/cost-centers.test.tsx` | UNIT_OR_API | 2 | accountant |
 | `app/tests/component/crm-calendar-feedback.test.tsx` | UNIT_OR_API | 10 | owner |
+| `app/tests/component/crm-campaign-segment-send.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/crm-campaign-send.test.tsx` | UNIT_OR_API | 3 | owner, technician |
 | `app/tests/component/crm-customers.test.tsx` | UNIT_OR_API | 12 | owner, technician, advisor |
 | `app/tests/component/crm-detail-screens.test.tsx` | UNIT_OR_API | 15 | owner, technician, accountant |
@@ -459,7 +460,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/credit-notes-list.test.ts` | UNIT_OR_API | 8 | accountant, owner, technician, customer |
 | `server/tests/credit-notes.test.ts` | UNIT_OR_API | 21 | owner, accountant, advisor, frontdesk, customer |
 | `server/tests/crm-actions-and-adapter-refusals.test.ts` | UNIT_OR_API | 5 | advisor, frontdesk, owner, manager, technician, parts |
-| `server/tests/crm-campaigns.test.ts` | UNIT_OR_API | 11 | manager, technician |
+| `server/tests/crm-campaigns.test.ts` | UNIT_OR_API | 17 | manager, technician |
 | `server/tests/crm-feedback-summary.test.ts` | UNIT_OR_API | 7 | owner, advisor, customer |
 | `server/tests/crm-fleet.test.ts` | UNIT_OR_API | 13 | advisor, technician, manager, owner |
 | `server/tests/crm-loyalty-rules.test.ts` | CONTRACT | 11 | — |

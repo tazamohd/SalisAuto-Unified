@@ -11807,6 +11807,7 @@
       "validates": false,
       "capability": "CAP-CRM",
       "tests": [
+        "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
       ]
     },

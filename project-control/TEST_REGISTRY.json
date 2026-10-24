@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 626,
-    "cases": 6871,
+    "suites": 627,
+    "cases": 6880,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 339,
       "SECURITY": 321,
-      "UNIT_OR_API": 5184,
+      "UNIT_OR_API": 5193,
       "CONTRACT": 388,
       "DATA_FIDELITY": 18
     }
@@ -3892,6 +3892,25 @@
           "norm": "customer-feedback"
         }
       ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CRM-CAMPAIGN-SEGMENT-SEND-TEST-TSX",
+      "file": "app/tests/component/crm-campaign-segment-send.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Campaigns — send to a segment audience (live API)"
+      ],
+      "cases": [
+        "offers only computed segments beside the provider default",
+        "sends the chosen segmentId and reports the server’s consent arithmetic",
+        "the provider default sends no segment at all"
+      ],
+      "caseCount": 3,
+      "touches": [],
       "touchesRoles": [
         "owner"
       ]
@@ -17700,7 +17719,8 @@
       "describes": [
         "campaign CRUD — the write route the generic router was missing",
         "POST /crm/campaigns/:id/send — messaging as EXTERNAL_DEPENDENCY",
-        "GET /diagnostics/integrations — messaging reported honestly"
+        "GET /diagnostics/integrations — messaging reported honestly",
+        "POST /crm/campaigns/:id/send — recipients from a saved segment"
       ],
       "cases": [
         "creates a campaign through the generic collection route",
@@ -17713,9 +17733,15 @@
         "refuses an email campaign — there is no email provider to dispatch to here",
         "refuses to re-send a completed campaign",
         "refuses a role with no crm edit grant",
-        "lists the messaging transport alongside OBD and OTP, unconfigured by default"
+        "lists the messaging transport alongside OBD and OTP, unconfigured by default",
+        "dispatches to the consented subset only, and reports the arithmetic without addresses",
+        "refuses recipients and a segment together",
+        "refuses a legacy typed-rule segment that has no criteria",
+        "refuses an audience with nobody consented rather than sending to members",
+        "refuses an audience over the per-send cap rather than truncating it",
+        "another tenant's segment is a 404, not an audience"
       ],
-      "caseCount": 11,
+      "caseCount": 17,
       "touches": [
         {
           "method": "POST",
@@ -17746,6 +17772,11 @@
           "method": "GET",
           "path": "/diagnostics/integrations",
           "norm": "diagnostics/integrations"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/customer-segments",
+          "norm": "crm/customer-segments"
         }
       ],
       "touchesRoles": [

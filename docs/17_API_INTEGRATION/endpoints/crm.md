@@ -31,7 +31,7 @@
 | POST | `/api/v1/crm/campaigns/bulk-update` | crm:e | token | `campaigns` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/campaigns/export` | crm:x | token | `campaigns` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/customer-segments` | crm:v | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
-| POST | `/api/v1/crm/customer-segments` | crm:c | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
+| POST | `/api/v1/crm/customer-segments` | crm:c | token | — | — | 2 | `server/src/routes/customer-segments.ts` |
 | DELETE | `/api/v1/crm/customer-segments/:id` | crm:d | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
 | GET | `/api/v1/crm/customer-segments/:id` | crm:v | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
 | PUT | `/api/v1/crm/customer-segments/:id` | crm:e | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
