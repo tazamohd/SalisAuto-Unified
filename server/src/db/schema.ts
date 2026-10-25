@@ -1375,7 +1375,7 @@ export const inspectionFindings = pgTable(
     recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
     /** GL-06 review flow — `INSPECTION_FINDING_REVIEW_TRANSITIONS` in the
      *  contract. Each stage stamps its own actor and time; the CHECKs in
-     *  `drizzle/0131_inspection_finding_review.sql` refuse a state whose
+     *  `drizzle/0137_inspection_finding_review.sql` refuse a state whose
      *  earlier stamps are missing, and RLS shows a customer only the
      *  advisor-released states. */
     reviewStatus: varchar('review_status', { length: 24 }).notNull().default('recorded'),
@@ -2131,8 +2131,44 @@ export const inventoryMovements = pgTable(
     /** Shared by the debit and credit rows of one transfer, so the pairing is
      *  provable from the ledger (F-017). Null on every other movement. */
     transferId: varchar('transfer_id', { length: ULID_LENGTH }),
+    /** Which branch's shelf this row moved (`part_branch_stock`, 0137): a
+     *  transfer's debit names the source and its credit the destination.
+     *  `branch_id` stays the branch of the account that booked it. Null before
+     *  0137, and on a movement of unallocated stock only. */
+    stockBranchId: varchar('stock_branch_id', { length: ULID_LENGTH }).references(() => branches.id, {
+      onDelete: 'restrict',
+    }),
   },
   (t) => ({ byPart: index('inventory_movements_part_idx').on(t.orgId, t.partId) }),
+)
+
+/** How much of a part each branch's shelf holds (2030-XBS, 0137).
+ *
+ *  `parts.on_hand` stays the organization's total; these rows split it, and
+ *  what they do not account for is unallocated. Written only by the
+ *  `part_branch_stock_apply()` function under the part's row lock — the
+ *  application role holds SELECT and nothing else (`scripts/migrate.ts`). No
+ *  `r_branch` policy: every branch of the organization may read every
+ *  branch's quantities, which is what makes the cross-branch view possible. */
+export const partBranchStock = pgTable(
+  'part_branch_stock',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    partId: varchar('part_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => parts.id, { onDelete: 'restrict' }),
+    branchId: varchar('branch_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => branches.id, { onDelete: 'restrict' }),
+    onHand: integer('on_hand').notNull().default(0),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ name: 'part_branch_stock_pk', columns: [t.orgId, t.partId, t.branchId] }),
+    byBranch: index('part_branch_stock_branch_idx').on(t.orgId, t.branchId),
+  }),
 )
 
 /** A tenant-owned vendor directory. The parts network carried only free-text

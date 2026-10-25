@@ -305,13 +305,27 @@ describe('Rule 4 — customer progress is derived from recorded events', () => {
 describe('Rule 5 — one inventory record, shared across channels', () => {
   /** On-hand lives on exactly one table. There is no second stock column on a
    *  per-channel table that could drift from this one — the customer
-   *  marketplace is a flag on the same row, not a separate stock book. */
+   *  marketplace is a flag on the same row, not a separate stock book.
+   *
+   *  The one other `on_hand` is `part_branch_stock` (0137), and it is not a
+   *  second book: it splits `parts.on_hand` across branch shelves, written
+   *  only under the part's row lock by the same movement that moves the
+   *  total. What would make it a second book is a shelf total that exceeds
+   *  the one record, so that is asserted below rather than the column
+   *  merely being allowed. */
   it('keeps on-hand stock on a single table', async () => {
     const tables = await rowsInOrg<{ table_name: string }>(sql`
       select table_name from information_schema.columns
       where table_schema = 'public' and column_name = 'on_hand'
       order by table_name`)
-    expect(tables.map((t) => t.table_name)).toEqual(['parts'])
+    expect(tables.map((t) => t.table_name)).toEqual(['part_branch_stock', 'parts'])
+
+    const overSplit = await rowsInOrg<{ id: string }>(sql`
+      select p.id from parts p
+        join part_branch_stock s on s.org_id = p.org_id and s.part_id = p.id
+       group by p.id, p.on_hand
+      having sum(s.on_hand) > p.on_hand`)
+    expect(overSplit).toEqual([])
   })
 
   /** One record per part, per org: a second row with the same SKU is refused
