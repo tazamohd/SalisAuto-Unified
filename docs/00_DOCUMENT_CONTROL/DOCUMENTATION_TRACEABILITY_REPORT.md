@@ -12,7 +12,7 @@
 
 # Documentation traceability report
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 Whether the traceability chain actually resolves, measured rather than asserted. The chain itself and the full matrix are in [the requirements traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md); this is the summary a reader needs before deciding how much to trust the set.
 
@@ -25,7 +25,7 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | Capability → endpoint | 1278 | 1278 | Permission module |
 | Capability → screen | 441 | 441 | Permission module, or screen domain where the screen has none |
 | Endpoint → entity | 617 | 1278 | Table name via the collection definition |
-| Endpoint → permission | 1154 | 1278 | `requirePermission` call in the handler |
+| Endpoint → permission | 1180 | 1278 | `requirePermission` call in the handler |
 | Entity → relationship | 251 | 257 | Column name resolving to a table name |
 | Rule → enforcing function | 117 | 117 | The exported function itself |
 | Endpoint → test | 1180 | 1278 | Normalised path (+ method where visible) appearing in a spec file |

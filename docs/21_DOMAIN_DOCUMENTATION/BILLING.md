@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
@@ -75,7 +75,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | 1 |
-| GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | explicit | yes | 1 |
+| GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 3 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 3 |
@@ -131,6 +131,26 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
+### `CREDIT_NOTE_STATUS_TRANSITIONS` (creditNote)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> issued
+  draft --> cancelled
+```
+
+### `DEBIT_NOTE_STATUS_TRANSITIONS` (debitNote)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> issued
+  draft --> cancelled
+```
+
 ### `INVOICE_STATUS_TRANSITIONS` (invoice)
 
 **Declared transition table** — 9 states, 16 legal transitions, enforced for every caller.
@@ -168,10 +188,6 @@ stateDiagram-v2
   pending_reporting --> rejected
 ```
 
-### `paymentTokenStatus` (payment-token)
-
-**State set only** — states: `active`, `removed`. No transition table is declared; legal moves are whatever the route handlers check.
-
 
 ## Screens
 
@@ -192,7 +208,6 @@ stateDiagram-v2
 
 - **1 of 10 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 of 58 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

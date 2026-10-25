@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
@@ -194,15 +194,21 @@ stateDiagram-v2
   out_of_service --> retired
 ```
 
-### `CONTRACT_TRANSITIONS` (compliance)
+### `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS` (pdpl)
 
-**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
+**Declared transition table** — 6 states, 9 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
-  draft --> active
-  active --> expired
-  active --> terminated
+  received --> verifying
+  received --> refused
+  received --> withdrawn
+  verifying --> in_progress
+  verifying --> refused
+  verifying --> withdrawn
+  in_progress --> completed
+  in_progress --> refused
+  in_progress --> withdrawn
 ```
 
 

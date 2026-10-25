@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 112 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 111 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -153,7 +153,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer-feedback/bulk-delete` | crm:d | generated | — | 2 |
 | POST | `/api/v1/customer-feedback/bulk-update` | crm:e | generated | — | 2 |
 | GET | `/api/v1/customer-feedback/export` | crm:x | generated | — | 2 |
-| POST | `/api/v1/portal/customer/messages` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/sales-playbook` | crm:v | generated | — | 2 |
 | POST | `/api/v1/sales-playbook` | crm:c | generated | — | 2 |
 | DELETE | `/api/v1/sales-playbook/:id` | crm:d | generated | — | 1 |
@@ -180,6 +179,17 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
+### `CALL_LOG_STATUS_TRANSITIONS` (call-log)
+
+**Declared transition table** — 3 states, 3 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  logged --> follow_up_required
+  logged --> resolved
+  follow_up_required --> resolved
+```
+
 ### `CRM_TASK_STATUS_TRANSITIONS` (crm)
 
 **Declared transition table** — 3 states, 6 legal transitions, enforced for every caller.
@@ -193,6 +203,18 @@ stateDiagram-v2
   done --> todo
   done --> in_progress
 ```
+
+### `referralStatus` (crm-loyalty)
+
+**State set only** — states: `pending`, `rewarded`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `automationRunStatus` (crm-loyalty)
+
+**State set only** — states: `sent_mock`, `accepted`, `refused_unconfigured`, `failed`, `no_audience`, `unsupported_trigger`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `chatThreadStatus` (crm-loyalty)
+
+**State set only** — states: `open`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -233,7 +255,8 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **2 of 112 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 111 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **3 lifecycles (`referralStatus`, `automationRunStatus`, `chatThreadStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

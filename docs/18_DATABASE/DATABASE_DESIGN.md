@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
-PostgreSQL, accessed through Drizzle ORM. 257 tables, 4726 columns, 137 migrations.
+PostgreSQL, accessed through Drizzle ORM. 257 tables, 4718 columns, 137 migrations.
 
 ## Migrations
 
@@ -170,7 +170,7 @@ PostgreSQL, accessed through Drizzle ORM. 257 tables, 4726 columns, 137 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **279 of 722** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 443 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **279 of 718** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 439 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
