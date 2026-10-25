@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24 · 42 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 46 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,6 +31,9 @@
 | POST | `/api/v1/declined-jobs/bulk-delete` | estimates:d | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/declined-jobs/bulk-update` | estimates:e | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/declined-jobs/export` | estimates:x | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/discount-codes` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
+| GET | `/api/v1/discount-codes/:id/redemptions` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
+| POST | `/api/v1/discount-codes/validate` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/estimate-videos` | estimates:v | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/estimate-videos/:id` | estimates:v | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
@@ -39,7 +42,7 @@
 | GET | `/api/v1/estimates` | estimates:v | token | `estimates` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/estimates` | estimates:c | token | — | — | 24 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id` | estimates:v | token | `estimates` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 6 | `server/src/routes/estimates.ts` |
+| PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 7 | `server/src/routes/estimates.ts` |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 14 | `server/src/routes/estimates.ts` |
@@ -56,6 +59,7 @@
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | token | — | — | 2 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | token | — | — | 1 | `server/src/routes/declined-jobs-report.ts` |
 | GET | `/api/v1/video-estimates` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
+| GET | `/api/v1/workshop/service-templates/summary` | estimates:v | token | — | — | 1 | `server/src/routes/workshop-ops/service-templates.ts` |
 
 ## Query contract for generated collection routes
 

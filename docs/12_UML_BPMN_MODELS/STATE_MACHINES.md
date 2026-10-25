@@ -8,7 +8,7 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 ## What is and is not declared
 
@@ -1030,39 +1030,6 @@ stateDiagram-v2
 
 Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
-## partWarranty — `PART_WARRANTY_CLAIM_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/partWarranty.ts` · 6 states, 6 legal transitions
-
-The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.
-
-```mermaid
-stateDiagram-v2
-  draft --> submitted
-  draft --> cancelled
-  submitted --> accepted
-  submitted --> rejected
-  submitted --> cancelled
-  accepted --> settled
-  cancelled --> [*]
-  rejected --> [*]
-  settled --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `draft` | `submitted` |
-| `draft` | `cancelled` |
-| `submitted` | `accepted` |
-| `submitted` | `rejected` |
-| `submitted` | `cancelled` |
-| `accepted` | `settled` |
-| `rejected` | _terminal_ |
-| `settled` | _terminal_ |
-| `cancelled` | _terminal_ |
-
-Terminal states: `cancelled`, `rejected`, `settled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
-
 ## parts-network — `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/parts-network.ts` · 3 states, 4 legal transitions
@@ -1176,6 +1143,39 @@ stateDiagram-v2
 | `cancelled` | _terminal_ |
 
 Terminal states: `received`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## partWarranty — `PART_WARRANTY_CLAIM_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/partWarranty.ts` · 6 states, 6 legal transitions
+
+The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  draft --> cancelled
+  submitted --> accepted
+  submitted --> rejected
+  submitted --> cancelled
+  accepted --> settled
+  cancelled --> [*]
+  rejected --> [*]
+  settled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `submitted` |
+| `draft` | `cancelled` |
+| `submitted` | `accepted` |
+| `submitted` | `rejected` |
+| `submitted` | `cancelled` |
+| `accepted` | `settled` |
+| `rejected` | _terminal_ |
+| `settled` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `rejected`, `settled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## pdpl — `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`
 

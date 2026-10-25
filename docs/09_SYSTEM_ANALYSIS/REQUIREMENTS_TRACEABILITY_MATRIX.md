@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 ## The chain
 
@@ -26,24 +26,24 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 25 | 225 | 12 | 46 | 0 | 94 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 275 | 12 | 46 | 0 | 99 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 41 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 4 | 59 | 11 | 18 | 0 | 34 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 63 | 9 | 11 | 5 | 30 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 33 | 8 | 15 | 4 | 18 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 62 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 132 | 11 | 18 | 0 | 37 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 65 | 9 | 11 | 5 | 30 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 18 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 65 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 22 | 169 | 5 | 35 | 0 | 39 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 40 |
-| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 112 | 7 | 30 | 0 | 34 |
+| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 114 | 7 | 30 | 0 | 35 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 16 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 6 | 14 | 51 | 0 | 5 |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 15 | 14 | 40 | 0 | 8 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 6 | 22 | 0 | 16 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 257 | 14 | 152 | 0 | 98 |
-| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 24 | 0 | 0 | 0 | 30 |
-| OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 0 | 0 | **0** |
-| OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 0 | 0 | **0** |
-| OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 0 | 0 | **0** |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 242 | 14 | 54 | 0 | 97 |
+| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 23 | 0 | 30 | 0 | 30 |
+| OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 40 | 0 | 4 |
+| OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 18 | 0 | 11 | 0 | 6 |
+| OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 28 | 0 | **0** |
 
 ## Reverse: from an artefact back to why it exists
 
@@ -62,17 +62,15 @@ Given a table, an endpoint, a permission or a screen, the registries answer the 
 
 The honest part of a traceability matrix is the list of links that do not exist.
 
-### Capabilities with no linked test suite (3 of 18)
+### Capabilities with no linked test suite (1 of 18)
 
 | Capability | Endpoints | Screens |
 | --- | --- | --- |
-| CAP-WEBSITE | 0 | 0 |
-| CAP-CUSTOMERAPP | 0 | 0 |
-| CAP-DESIGNSYSTEM | 0 | 0 |
+| CAP-DESIGNSYSTEM | 0 | 28 |
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (98 of 1278)
+### Endpoints with no linked test (170 of 1423)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -80,12 +78,23 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | --- | --- | --- |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v |
-| GET | `/api/v1/admin/rbac-matrix/:module` | — |
-| POST | `/api/v1/admin/rbac-matrix/bulk` | — |
+| GET | `/api/v1/admin/rbac-matrix/:module` | admin:v |
+| POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e |
 | GET | `/api/v1/appointment-series/:id` | appointments:v |
 | GET | `/api/v1/appointment-series/:id/history` | appointments:v |
 | GET | `/api/v1/appointment-series/export` | appointments:x |
+| POST | `/api/v1/auth/2fa/recovery-codes` | — |
+| DELETE | `/api/v1/auth/biometric/credentials/:id` | — |
+| POST | `/api/v1/auth/biometric/punch-challenge` | — |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v |
+| GET | `/api/v1/checklist-templates` | jobcards:v |
+| DELETE | `/api/v1/checklist-templates/:id` | jobcards:d |
+| GET | `/api/v1/checklist-templates/:id` | jobcards:v |
+| PATCH | `/api/v1/checklist-templates/:id` | jobcards:e |
+| GET | `/api/v1/checklist-templates/:id/history` | jobcards:v |
+| POST | `/api/v1/checklist-templates/bulk-delete` | jobcards:d |
+| POST | `/api/v1/checklist-templates/bulk-update` | jobcards:e |
+| GET | `/api/v1/checklist-templates/export` | jobcards:x |
 | GET | `/api/v1/commissions/rules` | hr:v |
 | POST | `/api/v1/commissions/rules` | hr:c |
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e |
@@ -105,6 +114,12 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v |
 | GET | `/api/v1/franchise/units/:id/history` | admin:v |
+| GET | `/api/v1/fuel-logs` | vehicles:v |
+| GET | `/api/v1/fuel-logs` | vehicles:v |
+| GET | `/api/v1/fuel-logs/:id/history` | vehicles:v |
+| GET | `/api/v1/fuel-logs/:id/history` | vehicles:v |
+| GET | `/api/v1/fuel-logs/export` | vehicles:x |
+| GET | `/api/v1/fuel-logs/export` | vehicles:x |
 | POST | `/api/v1/fuel-logs/import` | vehicles:c |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v |
 | GET | `/api/v1/insurance-case-events/:id/history` | insurance:v |
@@ -116,30 +131,13 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c |
 | GET | `/api/v1/job-timer/reasons` | timeclock:v |
 | GET | `/api/v1/job-timer/settings` | timeclock:v |
-| GET | `/api/v1/jobs/:id/assignment` | jobcards:v |
-| POST | `/api/v1/jobs/:id/assignment/answer` | jobcards:e |
-| POST | `/api/v1/jobs/:id/assignment/respond` | jobcards:e |
-| PATCH | `/api/v1/maintenance-templates/:id` | vehicles:e |
-| GET | `/api/v1/next-gen-technologies/:id/history` | ai:v |
-| GET | `/api/v1/performance-reviews/:id/history` | performance:v |
-| GET | `/api/v1/performance/criteria/:id/history` | hr:v |
-| GET | `/api/v1/quality-control/:id/history` | jobcards:v |
-| GET | `/api/v1/quality/calibration/equipment/:id/history` | quality:v |
-| GET | `/api/v1/quality/calibration/records/:id/history` | quality:v |
-| GET | `/api/v1/quality/nonconformities/:id/history` | quality:v |
-| GET | `/api/v1/reorder-rules/:id/history` | inventory:v |
-| GET | `/api/v1/repair-case-decisions/:id` | insurance:v |
-| GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v |
-| GET | `/api/v1/repair-case-decisions/export` | insurance:x |
-| GET | `/api/v1/repair-case-lines` | insurance:v |
-| GET | `/api/v1/repair-case-lines/:id` | insurance:v |
-| GET | `/api/v1/repair-case-lines/:id/history` | insurance:v |
-| GET | `/api/v1/repair-case-lines/export` | insurance:x |
-| GET | `/api/v1/repair-case-photos` | insurance:v |
-| GET | `/api/v1/repair-case-photos/:id` | insurance:v |
-| GET | `/api/v1/repair-case-photos/:id/file` | insurance:v |
+| GET | `/api/v1/loaner-agreements` | vehicles:v |
+| GET | `/api/v1/loaner-agreements/:id` | vehicles:v |
+| GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v |
+| GET | `/api/v1/loaner-agreements/export` | vehicles:x |
+| DELETE | `/api/v1/loaner-vehicles/:id` | vehicles:d |
 
-_…and 38 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 110 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (6 of 28)
 

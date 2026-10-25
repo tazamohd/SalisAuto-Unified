@@ -17,20 +17,20 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 37 present of 37 |
-| Documents generated from source | 143 |
-| Documents authored by hand | 640 |
+| Documents generated from source | 148 |
+| Documents authored by hand | 644 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 257 of 257 |
-| Relationships documented | 722 (279 FK-backed, 443 convention only) |
-| Endpoints documented | 1278 of 1278 |
-| Endpoints with a linked test | 1180 of 1278 |
+| Relationships documented | 727 (311 FK-backed, 416 convention only) |
+| Endpoints documented | 1423 of 1423 |
+| Endpoints with a linked test | 1253 of 1423 |
 | Business rules documented | 117, each naming its enforcing function |
 | Lifecycles with a declared transition table | 59 of 100 |
 | Screens registered and mapped to a capability | 441 of 441 |
 | Screens wired to the live API | 312 of 441 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 441 |
-| Test suites catalogued | 628 containing 6886 cases |
-| Capabilities with no linked test suite | 3 |
+| Test suites catalogued | 639 containing 6994 cases |
+| Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
 
@@ -46,95 +46,59 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-443 of 722 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+416 of 727 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 59 of 100 lifecycles declare their legal transitions
 
-`appointment.APPOINTMENT_STATUS_TRANSITIONS`, `budget.BUDGET_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `compliance.COMPLIANCE_OBLIGATION_TRANSITIONS`, `compliance.NONCONFORMITY_TRANSITIONS`, `compliance.WASTE_DISPOSAL_TRANSITIONS`, `compliance.SAFETY_INCIDENT_TRANSITIONS`, `compliance.CALIBRATION_EQUIPMENT_TRANSITIONS`, `compliance.CONTRACT_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `debitNote.DEBIT_NOTE_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `driver.DRIVER_STATUS_TRANSITIONS`, `erasure-request.ERASURE_REQUEST_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `inspection.INSPECTION_FINDING_REVIEW_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `invoice.INVOICE_ZATCA_TRANSITIONS`, `job-part-request.JOB_PART_REQUEST_STATUS_TRANSITIONS`, `job-timer.JOB_TIMER_STATUS_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `jobCard.JOB_ASSIGNMENT_STATUS_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_CLAIM_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `pdpl.DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `registration.VERIFICATION_STATUS_TRANSITIONS`, `reorder.REORDER_RULE_TRANSITIONS`, `repair-case.REPAIR_CASE_STAGE_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS`, `workflow.WORKFLOW_TRANSITIONS`, `workshop-floor.RECEPTION_QUEUE_TRANSITIONS` have transition tables that a guard enforces. The other 41 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
+`appointment.APPOINTMENT_STATUS_TRANSITIONS`, `budget.BUDGET_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `compliance.COMPLIANCE_OBLIGATION_TRANSITIONS`, `compliance.NONCONFORMITY_TRANSITIONS`, `compliance.WASTE_DISPOSAL_TRANSITIONS`, `compliance.SAFETY_INCIDENT_TRANSITIONS`, `compliance.CALIBRATION_EQUIPMENT_TRANSITIONS`, `compliance.CONTRACT_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `debitNote.DEBIT_NOTE_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `driver.DRIVER_STATUS_TRANSITIONS`, `erasure-request.ERASURE_REQUEST_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `inspection.INSPECTION_FINDING_REVIEW_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `invoice.INVOICE_ZATCA_TRANSITIONS`, `job-part-request.JOB_PART_REQUEST_STATUS_TRANSITIONS`, `job-timer.JOB_TIMER_STATUS_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `jobCard.JOB_ASSIGNMENT_STATUS_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_CLAIM_TRANSITIONS`, `pdpl.DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `registration.VERIFICATION_STATUS_TRANSITIONS`, `reorder.REORDER_RULE_TRANSITIONS`, `repair-case.REPAIR_CASE_STAGE_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS`, `workflow.WORKFLOW_TRANSITIONS`, `workshop-floor.RECEPTION_QUEUE_TRANSITIONS` have transition tables that a guard enforces. The other 41 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
-### 3. 75 authenticated endpoints state no permission guard in the handler
+### 3. Authenticated endpoints and their stated gates
+
+**8 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
-| GET | `/api/v1/admin/access-policy` | `server/src/routes/access-policy.ts` |
-| PATCH | `/api/v1/admin/access-policy` | `server/src/routes/access-policy.ts` |
-| GET | `/api/v1/admin/feature-flags` | `server/src/routes/feature-flags.ts` |
-| DELETE | `/api/v1/admin/feature-flags/:key` | `server/src/routes/feature-flags.ts` |
-| PUT | `/api/v1/admin/feature-flags/:key` | `server/src/routes/feature-flags.ts` |
-| GET | `/api/v1/admin/rbac-matrix` | `server/src/routes/rbac-matrix.ts` |
-| POST | `/api/v1/admin/rbac-matrix` | `server/src/routes/rbac-matrix.ts` |
-| GET | `/api/v1/admin/rbac-matrix/:module` | `server/src/routes/rbac-matrix.ts` |
-| DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | `server/src/routes/rbac-matrix.ts` |
-| GET | `/api/v1/admin/rbac-matrix/:module/:role` | `server/src/routes/rbac-matrix.ts` |
-| PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | `server/src/routes/rbac-matrix.ts` |
-| POST | `/api/v1/admin/rbac-matrix/bulk` | `server/src/routes/rbac-matrix.ts` |
-| GET | `/api/v1/admin/user-access-grants` | `server/src/routes/access-policy.ts` |
-| PUT | `/api/v1/admin/user-access-grants` | `server/src/routes/access-policy.ts` |
-| DELETE | `/api/v1/admin/user-access-grants/:id` | `server/src/routes/access-policy.ts` |
+| GET | `/api/v1/auth/2fa` | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/confirm` | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/disable` | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/recovery-codes` | `server/src/auth/factor-routes.ts` |
+| GET | `/api/v1/auth/biometric/credentials` | `server/src/auth/factor-routes.ts` |
+| DELETE | `/api/v1/auth/biometric/credentials/:id` | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/enrol/verify` | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/punch-challenge` | `server/src/auth/factor-routes.ts` |
+
+**8 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
+
+| Method | Path | Declared in |
+| --- | --- | --- |
 | POST | `/api/v1/auth/change-password` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/delete-account` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/impersonation/end` | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | `server/src/auth/routes.ts` |
 | DELETE | `/api/v1/auth/sessions/:id` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
-| GET | `/api/v1/branded-documents` | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents` | `server/src/routes/branded-documents.ts` |
-| GET | `/api/v1/branded-documents/:id/file` | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents/:id/send` | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents/preview` | `server/src/routes/branded-documents.ts` |
-| GET | `/api/v1/customer-app/privacy-requests` | `server/src/routes/pdpl.ts` |
-| POST | `/api/v1/customer-app/privacy-requests` | `server/src/routes/pdpl.ts` |
-| POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | `server/src/routes/pdpl.ts` |
+
+**11 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
+
+| Method | Path | Declared in |
+| --- | --- | --- |
+| POST | `/api/v1/auth/impersonation/end` | `server/src/routes/platform-impersonation.ts` |
 | DELETE | `/api/v1/devices/push-token` | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | `server/src/routes/push.ts` |
-| GET | `/api/v1/discount-codes` | `server/src/routes/promotions.ts` |
-| GET | `/api/v1/discount-codes/:id/redemptions` | `server/src/routes/promotions.ts` |
-| POST | `/api/v1/discount-codes/validate` | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/feature-flags` | `server/src/routes/feature-flags.ts` |
-| DELETE | `/api/v1/integration-center/:key/credentials` | `server/src/routes/integration-center.ts` |
-| PUT | `/api/v1/integration-center/:key/credentials` | `server/src/routes/integration-center.ts` |
-| POST | `/api/v1/integration-center/:key/health-check` | `server/src/routes/integration-center.ts` |
-| POST | `/api/v1/integration-center/:key/sync` | `server/src/routes/integration-center.ts` |
-| PUT | `/api/v1/integration-center/:key/sync` | `server/src/routes/integration-center.ts` |
-| POST | `/api/v1/maintenance-schedules/:id/serviced` | `server/src/routes/maintenance-schedules.ts` |
-| POST | `/api/v1/maintenance-schedules/:id/snooze` | `server/src/routes/maintenance-schedules.ts` |
-| POST | `/api/v1/maintenance-schedules/:id/unsnooze` | `server/src/routes/maintenance-schedules.ts` |
 | GET | `/api/v1/notification-preferences` | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | `server/src/routes/push.ts` |
+| DELETE | `/api/v1/org-decisions/:key` | `server/src/routes/org-decisions.ts` |
 | GET | `/api/v1/org-settings/effective` | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | `server/src/routes/organization.ts` |
-| GET | `/api/v1/payments/gateway` | `server/src/routes/payments.ts` |
-| GET | `/api/v1/platform/impersonation` | `server/src/routes/platform-impersonation.ts` |
-| POST | `/api/v1/platform/impersonation` | `server/src/routes/platform-impersonation.ts` |
-| DELETE | `/api/v1/platform/impersonation/:id` | `server/src/routes/platform-impersonation.ts` |
-| GET | `/api/v1/portal/customer/messages` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/profile` | `server/src/routes/portal.ts` |
-| PATCH | `/api/v1/portal/customer/profile` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/reminders` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/reviews` | `server/src/routes/portal.ts` |
-| POST | `/api/v1/portal/customer/reviews` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/summary` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/supplier/overview` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/technician/documentation` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/technician/parts` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/technician/software` | `server/src/routes/portal.ts` |
-| GET | `/api/v1/security/admin-ip-allowlist` | `server/src/routes/security.ts` |
-| PUT | `/api/v1/security/admin-ip-allowlist` | `server/src/routes/security.ts` |
-| POST | `/api/v1/security/admin-ip-allowlist/rules` | `server/src/routes/security.ts` |
-| DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | `server/src/routes/security.ts` |
 | GET | `/api/v1/security/summary` | `server/src/routes/security.ts` |
-| POST | `/api/v1/vehicle-driver-documents/:id/verify` | `server/src/routes/document-verification.ts` |
-| POST | `/api/v1/vehicle-driver-documents/:id/verify-official` | `server/src/routes/document-verification.ts` |
-| POST | `/api/v1/webhooks/messaging/unifonic` | `server/src/routes/messaging.ts` |
-| POST | `/api/v1/webhooks/payments/moyasar` | `server/src/routes/payments.ts` |
 
-The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the customer-app helpers, `refuseNonStaff`) are recognised and excluded, so each row above states no gate this parser can find in the handler. An endpoint may still guard through a `preHandler` the parser does not follow; each needs a human to confirm whether it is deliberate.
+The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 98 endpoints have no test matched to them
+### 4. 170 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
@@ -209,19 +173,21 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 116 documents are thin
+### 118 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
 | Document | Bytes |
 | --- | --- |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
+| `docs/17_API_INTEGRATION/endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md` | 1032 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 896 |
-| `docs/17_API_INTEGRATION/endpoints/portalcustomer.md` | 1161 |
-| `docs/17_API_INTEGRATION/endpoints/portaltech.md` | 950 |
+| `docs/17_API_INTEGRATION/endpoints/def-module.md` | 820 |
+| `docs/17_API_INTEGRATION/endpoints/module.md` | 956 |
+| `docs/17_API_INTEGRATION/endpoints/spec-module.md` | 821 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
-| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 940 |
+| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 986 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/DECISION_AUTHORITY.md` | 836 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/GOVERNANCE_MODEL.md` | 805 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/SUCCESS_CRITERIA.md` | 1100 |
@@ -263,10 +229,8 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/WORKSHOP_MINI_ERP.md` | 857 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/ACTIVE_TASKS.md` | 399 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/BLOCKED_TASKS.md` | 439 |
-| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/COMPLETED_TASKS.md` | 404 |
-| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/MASTER_TASK_REGISTER.md` | 460 |
 
-_…and 66 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 68 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 
@@ -276,8 +240,8 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 41 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 75 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 98 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+4. **Drive the 170 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

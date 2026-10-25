@@ -12,11 +12,11 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 63 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 65 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -98,8 +98,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/workshop-tool-requests` | inventory:v | generated | — | **0** |
 | GET | `/api/v1/workshop-tool-requests/:id` | inventory:v | generated | — | 1 |
+| POST | `/api/v1/workshop-tool-requests/:id/approve` | inventory:a | explicit | — | 1 |
 | POST | `/api/v1/workshop-tool-requests/:id/cancel` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/workshop-tool-requests/:id/history` | inventory:v | explicit | — | **0** |
+| POST | `/api/v1/workshop-tool-requests/:id/reject` | inventory:a | explicit | — | 1 |
 | GET | `/api/v1/workshop-tool-requests/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/workshop-tools` | inventory:v | generated | — | 1 |
 | POST | `/api/v1/workshop-tools` | inventory:c | generated | — | 3 |
@@ -224,7 +226,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **5 of 63 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **5 of 65 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **10 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`, `toolRequestStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 

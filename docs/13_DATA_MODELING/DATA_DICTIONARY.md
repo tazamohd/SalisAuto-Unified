@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-25
 
 Every column of every table, 4726 in total.
 
@@ -266,6 +266,7 @@ The devices an account has signed in from, one row per device per user. What a "
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `fleets_org_idx` | no | orgId |
+| `fleets_org_id_key` | yes | orgId, id |
 
 ## `fleet_contract_versions`
 
@@ -407,6 +408,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | --- | --- | --- |
 | `customers_org_idx` | no | orgId, branchId |
 | `customers_org_phone_idx` | yes | orgId, phone |
+| `customers_org_id_key` | yes | orgId, id |
 
 ## `vehicles`
 
@@ -442,6 +444,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `vehicles_org_idx` | no | orgId, branchId |
 | `vehicles_org_plate_idx` | yes | orgId, plate |
 | `vehicles_org_vin_idx` | yes | orgId, vin |
+| `vehicles_org_id_key` | yes | orgId, id |
 
 ## `vehicle_parties`
 
@@ -890,6 +893,7 @@ One date of a series that was not booked, and why. Read by the board to explain 
 | --- | --- | --- |
 | `estimates_org_code_idx` | yes | orgId, code |
 | `estimates_org_idx` | no | orgId, branchId, status |
+| `estimates_org_id_key` | yes | orgId, id |
 
 ## `estimate_lines`
 
@@ -1217,6 +1221,7 @@ Canned Jobs — predefined, priced service packages (build-order item 5). `price
 | --- | --- | --- |
 | `canned_jobs_org_idx` | no | orgId, branchId, active |
 | `canned_jobs_standard_service_idx` | yes | orgId, service |
+| `canned_jobs_org_id_key` | yes | orgId, id |
 
 ## `canned_job_lines`
 
@@ -1301,6 +1306,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
 | `invoices_customer_idx` | no | orgId, customerId |
+| `invoices_org_id_key` | yes | orgId, id |
 
 ## `invoice_summary_rollup`
 
@@ -1398,6 +1404,7 @@ The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `receipts_org_code_idx` | yes | orgId, code |
+| `receipts_org_id_key` | yes | orgId, id |
 
 ## `credit_notes`
 
@@ -1654,6 +1661,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `parts_org_sku_idx` | yes | orgId, sku |
 | `parts_org_idx` | no | orgId, branchId |
 | `parts_org_zone_idx` | no | orgId, zoneCode |
+| `parts_org_id_key` | yes | orgId, id |
 
 ## `inventory_movements`
 
@@ -1709,6 +1717,7 @@ A tenant-owned vendor directory. The parts network carried only free-text suppli
 | --- | --- | --- |
 | `suppliers_org_code_idx` | yes | orgId, code |
 | `suppliers_org_idx` | no | orgId, branchId, status |
+| `suppliers_org_id_key` | yes | orgId, id |
 
 ## `requisitions`
 
@@ -1741,6 +1750,7 @@ A request to buy, raised into a purchase order once approved (F-022). The estima
 | --- | --- | --- |
 | `requisitions_org_code_idx` | yes | orgId, code |
 | `requisitions_org_idx` | no | orgId, branchId, status |
+| `requisitions_org_id_key` | yes | orgId, id |
 
 ## `requisition_lines`
 
@@ -1800,6 +1810,7 @@ A request to buy, raised into a purchase order once approved (F-022). The estima
 | --- | --- | --- |
 | `purchase_orders_org_code_idx` | yes | orgId, code |
 | `purchase_orders_org_idx` | no | orgId, branchId, status |
+| `purchase_orders_org_id_key` | yes | orgId, id |
 
 ## `purchase_order_lines`
 
@@ -2091,6 +2102,7 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `coa_org_code_idx` | yes | orgId, code |
+| `chart_of_accounts_org_id_key` | yes | orgId, id |
 
 ## `journal_entries`
 
@@ -2122,6 +2134,7 @@ The general-ledger entry header. A posted entry is append-only in the database (
 | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
+| `journal_entries_org_id_key` | yes | orgId, id |
 
 ## `journal_lines`
 
@@ -2321,6 +2334,7 @@ Insurance policies — the cover a customer holds on a vehicle. Money is integer
 | --- | --- | --- |
 | `insurance_policies_org_number_idx` | yes | orgId, policyNumber |
 | `insurance_policies_org_idx` | no | orgId, branchId, status |
+| `insurance_policies_org_id_key` | yes | orgId, id |
 
 ## `insurance_claims`
 
@@ -2402,6 +2416,7 @@ Auto-loan contracts — a financed principal at a rate over a term. The monthly 
 | --- | --- | --- |
 | `loan_contracts_org_number_idx` | yes | orgId, contractNumber |
 | `loan_contracts_org_idx` | no | orgId, branchId, status |
+| `loan_contracts_org_id_key` | yes | orgId, id |
 
 ## `loan_repayments`
 
@@ -2636,7 +2651,7 @@ Parts Network (BLK-004) — a garage-to-garage / garage-to-dealer parts supply n
 | `contact_name` | varchar(200) | nullable | — | — | — |
 | `contact_phone` | varchar(32) | nullable | — | — | — |
 | `contact_email` | varchar(254) | nullable | — | — | — |
-| `supplier_id` | varchar(ULID_LENGTH) | nullable | FK → suppliers | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `rating_tenths` | integer | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
@@ -2684,6 +2699,7 @@ A part request. `direction` is what makes the single-tenant model honest: `outgo
 | --- | --- | --- |
 | `parts_network_requests_org_code_idx` | yes | orgId, code |
 | `parts_network_requests_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_requests_org_id_key` | yes | orgId, id |
 
 ## `parts_network_quotations`
 
@@ -2718,6 +2734,7 @@ An offer against a request. Accepting one is the domain's single real invariant 
 | --- | --- | --- |
 | `parts_network_quotations_org_code_idx` | yes | orgId, code |
 | `parts_network_quotations_request_idx` | no | orgId, requestId, status |
+| `parts_network_quotations_org_id_key` | yes | orgId, id |
 
 ## `parts_network_orders`
 
@@ -2817,6 +2834,7 @@ Payroll runs — one calendar month. The totals (gross, allowances, deductions, 
 | --- | --- | --- |
 | `payroll_runs_org_period_idx` | yes | orgId, period |
 | `payroll_runs_org_idx` | no | orgId, branchId, status |
+| `payroll_runs_org_id_key` | yes | orgId, id |
 
 ## `payroll_lines`
 

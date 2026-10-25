@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-25
 
 ## Position
 
@@ -772,16 +772,16 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `impersonation_sessions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR subject_user_id = (SELECT app_user())` |
 | `r_external` | `impersonation_sessions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR subject_user_id = (SELECT app_user())` |
 | `p_tenant` | `organization_activities` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
-| `r_branch` | `organization_activities` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
-| `r_self` | `organization_activities` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
-| `r_external` | `organization_activities` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `p_tenant` | `organization_licences` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
-| `r_branch` | `organization_licences` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
-| `r_self` | `organization_licences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
-| `r_external` | `organization_licences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `p_tenant` | `organization_representatives` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `organization_activities` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `organization_licences` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_branch` | `organization_representatives` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `organization_activities` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `organization_licences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_self` | `organization_representatives` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `organization_activities` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `organization_licences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_external` | `organization_representatives` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `p_tenant` | `garage_applications` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `r_self` | `garage_applications` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
@@ -854,16 +854,16 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `sales_targets` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `sales_targets` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `p_tenant` | `brand_profiles` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
-| `r_branch` | `brand_profiles` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
-| `r_self` | `brand_profiles` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
-| `r_external` | `brand_profiles` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `p_tenant` | `brand_branch_details` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
-| `r_branch` | `brand_branch_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
-| `r_self` | `brand_branch_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
-| `r_external` | `brand_branch_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `p_tenant` | `branded_documents` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `brand_profiles` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `brand_branch_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_branch` | `branded_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `brand_profiles` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `brand_branch_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_self` | `branded_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `brand_profiles` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `brand_branch_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_external` | `branded_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `p_tenant` | `invoice_summary_rollup` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `r_branch` | `invoice_summary_rollup` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
@@ -1180,6 +1180,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `vehicle_parties_bump_version` | `vehicle_parties` | `bump_version` | `server/drizzle/0109_vehicle_parties.sql` |
 | `user_login_devices_bump_version` | `user_login_devices` | `bump_version` | `server/drizzle/0111_auth_hardening.sql` |
 | `impersonation_sessions_bump_version` | `impersonation_sessions` | `bump_version` | `server/drizzle/0112_impersonation_and_account_expiry.sql` |
+| `organization_activities_bump_version` | `organization_activities` | `bump_version` | `server/drizzle/0114_business_registration.sql` |
+| `organization_licences_bump_version` | `organization_licences` | `bump_version` | `server/drizzle/0114_business_registration.sql` |
+| `organization_representatives_bump_version` | `organization_representatives` | `bump_version` | `server/drizzle/0114_business_registration.sql` |
 | `garage_applications_bump_version` | `garage_applications` | `bump_version` | `server/drizzle/0114_business_registration.sql` |
 | `organization_verification_states_bump_version` | `organization_verification_states` | `bump_version` | `server/drizzle/0114_business_registration.sql` |
 | `organization_verification_platform_only` | `organization_verification_states` | `organization_verification_is_platform_only` | `server/drizzle/0114_business_registration.sql` |
