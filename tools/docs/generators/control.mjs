@@ -517,14 +517,56 @@ export function generateControl(model, requirements, trace) {
         ? `${declaredMachines.map((m) => `\`${m.entity}.${m.name}\``).join(', ')} ${declaredMachines.length === 1 ? 'has a transition table' : 'have transition tables'} that a guard enforces. The other ${stateSetOnly.length} lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`
         : `No lifecycle declares a transition table; all ${stateSetOnly.length} declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`,
       '',
-      `### 3. ${noPermission.length} authenticated endpoints state no permission guard in the handler`,
+      `### 3. Authenticated endpoints and their stated gates`,
       '',
-      noPermission.length
-        ? // Every row, not a sample: a truncated gap table once hid the 41st
-          // endpoint (`GET /security/summary`) while the heading counted it.
-          table(['Method', 'Path', 'Declared in'], noPermission.map((e) => [e.method, `\`${e.path}\``, `\`${e.source}\``])) +
-          '\n\nThe named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the customer-app helpers, `refuseNonStaff`) are recognised and excluded, so each row above states no gate this parser can find in the handler. An endpoint may still guard through a `preHandler` the parser does not follow; each needs a human to confirm whether it is deliberate.'
-        : '_None._',
+      // Three buckets, all listed in full — classification is not concealment.
+      // What is left in the first table after the parser learned the real
+      // helpers (`requireStaticPermission`, `requirePersona`,
+      // `requireImpersonationOperator`, the file-local guard wrappers, the
+      // provider webhooks' HMAC signatures) is the part that genuinely needs
+      // a human decision.
+      (() => {
+        /* Guard kinds that say who may call, recognised as deliberate
+         * classifications rather than missing gates. Anything not here (and
+         * not a module gate, which `statesGuard` already counted) lands in
+         * the first table for a human. */
+        const CLASSIFIED = new Set(['self-service', 'tenant-scoped', 'scope-refusal', 'impersonation-session', 'local-guard-helper'])
+        const kindsOf = (e) => (e.guards ?? []).map((g) => g.kind)
+        const noGuard = noPermission.filter((e) => !kindsOf(e).some((k) => CLASSIFIED.has(k)))
+        const selfService = noPermission.filter((e) => kindsOf(e).includes('self-service'))
+        const tenantScoped = noPermission.filter((e) =>
+          kindsOf(e).some((k) => k === 'tenant-scoped' || k === 'scope-refusal' || k === 'impersonation-session' || k === 'local-guard-helper'),
+        )
+        const rows = (list) =>
+          list.length
+            ? table(['Method', 'Path', 'Declared in'], list.map((e) => [e.method, `\`${e.path}\``, `\`${e.source}\``]))
+            : '_None._'
+        return [
+          `**${noGuard.length} state no gate this parser can find** — each needs a human to confirm whether it is deliberate.`,
+          '',
+          rows(noGuard),
+          '',
+          `**${selfService.length} are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.`,
+          '',
+          rows(selfService),
+          '',
+          `**${tenantScoped.length} are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside ` +
+            '`withTenant`, so row-level security narrows every row to the caller\'s organization (the shell reads: ' +
+            '`/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience ' +
+            '(`org-settings/effective`); the impersonation banner\'s end route is gated by the session token naming ' +
+            'the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) ' +
+            'carries a local gate whose module is not statically resolvable.',
+          '',
+          rows(tenantScoped),
+          '',
+          'The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, ' +
+            '`requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the ' +
+            'file-local guard wrappers with their resolvable grants, the provider webhooks\' HMAC signatures) are ' +
+            'recognised and excluded from the first table, so each row there states no gate this parser can find in ' +
+            'the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a ' +
+            'human to confirm whether it is deliberate.',
+        ].join('\n')
+      })(),
       '',
       `### 4. ${untestedEndpoints.length} endpoints have no test matched to them`,
       '',

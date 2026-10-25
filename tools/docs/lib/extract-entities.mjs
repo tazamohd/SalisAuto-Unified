@@ -274,6 +274,23 @@ export function extractEntities() {
       })
     }
 
+    // …and composite foreign keys (`foreignKey({ name, columns, foreignColumns })`),
+    // the shape ADR-009 mandates for every money, stock and ownership
+    // reference: `(org_id, <ref>)` → `<target> (org_id, id)`. A key declared
+    // only here is invisible to a column-`.references()` reader, which is how
+    // real constraints came to be reported as INFERRED (ADR-009 follow-up 3).
+    const compositeForeignKeys = []
+    for (const m of after.matchAll(
+      /foreignKey\(\{\s*name:\s*'([^']+)'\s*,\s*columns:\s*\[([^\]]*)\]\s*,\s*foreignColumns:\s*\[([^\]]*)\]\s*,\s*\}\)(?:\s*\.onDelete\('(\w+)')?/g,
+    )) {
+      compositeForeignKeys.push({
+        name: m[1],
+        columns: [...m[2].matchAll(/\.(\w+)/g)].map((c) => c[1]),
+        foreignColumns: [...m[3].matchAll(/(\w+)\.(\w+)/g)].map((c) => ({ table: c[1], column: c[2] })),
+        onDelete: m[4] ?? 'restrict',
+      })
+    }
+
     const columnNames = new Set(columns.map((c) => c.column))
     entities.push({
       id: `ENT-${table.toUpperCase().replace(/_/g, '-')}`,
@@ -286,6 +303,7 @@ export function extractEntities() {
       foreignKeys: columns
         .filter((c) => c.references)
         .map((c) => ({ column: c.column, referencesProperty: c.references.table, referencesColumn: c.references.column })),
+      compositeForeignKeys,
       tenantScoped: columnNames.has('org_id'),
       branchScoped: columnNames.has('branch_id'),
       softDelete: columnNames.has('deleted_at'),
@@ -302,6 +320,17 @@ export function extractEntities() {
   for (const entity of entities) {
     for (const fk of entity.foreignKeys) {
       fk.referencesTable = byProperty.get(fk.referencesProperty)?.table ?? fk.referencesProperty
+    }
+    // The composite keys name their columns as Drizzle properties (`t.orgId`)
+    // and their targets as property.column (`customers.id`); resolve both to
+    // the SQL spellings the registry reports.
+    for (const fk of entity.compositeForeignKeys) {
+      fk.columnsSql = fk.columns.map(
+        (p) => entity.columns.find((c) => c.property === p)?.column ?? p,
+      )
+      fk.referencesTable =
+        byProperty.get(fk.foreignColumns[1]?.table)?.table ?? fk.foreignColumns[1]?.table
+      fk.referencesColumn = fk.foreignColumns[1]?.column ?? 'id'
     }
   }
 
