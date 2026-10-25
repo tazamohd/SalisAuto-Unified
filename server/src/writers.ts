@@ -43,8 +43,10 @@ import {
   feedbackUpdate,
   fleetCreate,
   fleetUpdate,
+  CUSTOMER_VISIBLE_REVIEW_STATUSES,
   inspectionFindingCreate,
   inspectionFindingUpdate,
+  type InspectionFindingReviewStatus,
   inspectionMediaCreate,
   inspectionMediaUpdate,
   jobCardCreate,
@@ -132,6 +134,7 @@ import {
   // ── BLK-013 wave 2 · pack AD ──
   towProviders,
   towTrucks,
+  workflowBuilder as workflowBuilderTable,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
@@ -671,6 +674,7 @@ const RAW_WRITERS: Record<string, Writer> = {
          * fallback this feature exists to prevent. An unrunnable `steps` shape
          * is already refused by `workflowUpdate`; `appliesTo` is the hole. */
         if (to === 'active') {
+          await assertNoOtherActive(ctx, existing)
           assertActivatable(
             {
               steps: input.steps ?? existing.steps,
@@ -1267,7 +1271,19 @@ const RAW_WRITERS: Record<string, Writer> = {
   inspectionFindings: {
     create: inspectionFindingCreate,
     update: inspectionFindingUpdate,
-    async toColumns(input) {
+    /* GL-06: once an advisor has released a finding, what the customer reads
+     * is the advisor's wording on an estimate line at the advisor's price. A
+     * later PATCH of the customer-facing fields would put unreviewed words in
+     * front of the customer, so it is refused. The internal note stays
+     * editable — the customer never sees it. `reviewStatus` itself is not in
+     * `inspectionFindingUpdate`, so no PATCH moves a finding past a gate. */
+    async toColumns(input, _ctx, existing) {
+      if (existing && CUSTOMER_VISIBLE_REVIEW_STATUSES.includes(existing.reviewStatus as InspectionFindingReviewStatus)) {
+        const frozen = ['customerNote', 'severity', 'estimateLineId'].filter((key) => key in input)
+        if (frozen.length > 0) {
+          throw conflict('This finding has been released to the customer; its customer wording, severity and estimate line are fixed.')
+        }
+      }
       return { ...input }
     },
   },
@@ -1298,8 +1314,14 @@ const RAW_WRITERS: Record<string, Writer> = {
         | undefined
       delete value.odometerOverride
       /* Delivery is the third odometer capture point. The reading is on the
-       * sign-off's `odometerOut`; the vehicle is the job card's. */
-      if (existing && typeof value.odometerOut === 'number') {
+       * sign-off's `odometerOut`; the vehicle is the job card's. Re-saving the
+       * same figure (the checklist is patched alongside it) is not a new
+       * reading, so it adds no history row. */
+      if (
+        existing &&
+        typeof value.odometerOut === 'number' &&
+        value.odometerOut !== existing.odometerOut
+      ) {
         const jobCardId = String(existing.jobCardId)
         const [job] = await ctx.tx
           .select({ vehicleId: jobCards.vehicleId })
@@ -1787,6 +1809,42 @@ function guardLifecycles(writers: Record<string, Writer>): Readonly<Record<strin
 /** The writers the generic collection router uses (`collections.ts` reads
  *  `WRITERS[def.key]`), with the lifecycle guard applied. */
 export const WRITERS: Readonly<Record<string, Writer>> = guardLifecycles(RAW_WRITERS)
+
+/** Refuses activating a second chain for a subject kind with a message that
+ *  says so.
+ *
+ *  `workflow_builder_active_subject_idx` already makes "one active definition
+ *  per kind" true under concurrency, and it stays the backstop. But a raw
+ *  23505 reaches the caller through `app.ts` as a 409 whose message is the
+ *  generic "That value is already in use." — the field matcher only
+ *  recognises `<table>_org_<column>_idx`, which this partial index is not — so
+ *  an owner activating a second chain was told nothing about chains. This is
+ *  the same pre-check-then-rely-on-the-constraint pattern the requisition
+ *  routes use ("This requisition is already approved."). */
+async function assertNoOtherActive(
+  ctx: WriteContext,
+  existing: Record<string, unknown>,
+): Promise<void> {
+  const appliesTo = existing.appliesTo as string | null
+  if (!appliesTo) return
+  const [other] = await ctx.tx
+    .select({ title: workflowBuilderTable.title })
+    .from(workflowBuilderTable)
+    .where(
+      and(
+        isNull(workflowBuilderTable.deletedAt),
+        eq(workflowBuilderTable.status, 'active'),
+        eq(workflowBuilderTable.appliesTo, appliesTo),
+        ne(workflowBuilderTable.id, String(existing.id)),
+      ),
+    )
+    .limit(1)
+  if (other) {
+    throw conflict(
+      `"${other.title}" is already the active workflow for ${appliesTo}s. Archive it first.`,
+    )
+  }
+}
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])
 

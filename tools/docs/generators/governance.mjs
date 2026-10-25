@@ -71,7 +71,7 @@ export function generateGovernance(model) {
           ['Open risks', `${openRisks.length} of ${risks.length}`, '`RISK_REGISTER.json`'],
           ['Open blockers', `${blockers.length}`, '`BLOCKERS.json`'],
           ['Unresolved findings', `${openFindings.length} of ${findings.length}`, '`FINDINGS.json`'],
-          ['Release gates passing', `${gatesPassing.length} of ${gates.length}`, '`RELEASE_GATES.json`'],
+          ['Release gates passing', `${gatesPassing.length} of ${gates.length}${model.releaseGates?.generatedAt ? ` (measured ${model.releaseGates.generatedAt.slice(0, 10)})` : ''}`, '`RELEASE_GATES.json`'],
         ],
       ),
       '',

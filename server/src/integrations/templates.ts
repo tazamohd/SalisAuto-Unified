@@ -81,6 +81,10 @@ export type EmailTemplate =
       method: string
       date: string
     }
+  /** A branded document (V5-02), already drawn by the document engine. The
+   *  body is the document's own HTML — built from escaped values and validated
+   *  colours and images by `renderBrandedDocument` — so it is sent as it is. */
+  | { kind: 'branded-document'; orgName: string; title: string; documentHtml: string }
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c)
@@ -162,6 +166,13 @@ export function renderEmail(template: EmailTemplate, locale: Locale): RenderedEm
         text: `${intro}\n\n${label}: ${template.link}\n\n${expiry}`,
         html: layout(locale, subject, `<p>${escapeHtml(intro)}</p>${button(template.link, label)}<p>${escapeHtml(expiry)}</p>`),
       }
+    }
+    case 'branded-document': {
+      const subject = `${template.title} — ${template.orgName}`
+      const text = ar
+        ? `مرفق المستند: ${template.title} من ${template.orgName}.\nإن لم يظهر المستند كاملًا في بريدك فاطلب نسخة مطبوعة من المنشأة.`
+        : `Document: ${template.title} from ${template.orgName}.\nIf it does not display fully in your mail app, ask the business for a printed copy.`
+      return { subject, text, html: template.documentHtml }
     }
     case 'new_device': {
       /* No link and no button, deliberately: an unexpected sign-in alert that

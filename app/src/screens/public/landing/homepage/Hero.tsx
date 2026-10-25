@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import type { T } from '../types'
 
 /** The homepage hero — outcome-first, built from facts already used

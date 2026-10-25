@@ -18,6 +18,10 @@ export interface Query {
 export interface PageMeta {
   page: number
   pageSize: number
+  /** The set holds *at least* `total` rows: the server stopped counting at
+   *  its ceiling (DEF-012). Absent on bespoke endpoints and the mock, whose
+   *  totals are exact. Render as "5000+", never as an exact figure. */
+  totalIsLowerBound?: boolean
   total: number
   totalPages: number
 }

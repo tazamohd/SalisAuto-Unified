@@ -21,6 +21,8 @@ import { API_URL, RepositoryError, getAccessToken } from '@/data/repository'
 import type {
   ChecklistAnswerRow,
   LoanerAgreementRow,
+  PartWarrantyClaimRow,
+  PartWarrantyRow,
   StoredItemRow,
   TyreMeasurementRow,
   VehicleChecklistRow,
@@ -294,6 +296,41 @@ function photoForm(file: File): FormData {
 
 const captionQuery = (caption?: string) => (caption ? `?caption=${encodeURIComponent(caption)}` : '')
 
+/* ── GL-07: part warranties ── */
+/** `GET /part-warranty-settings`. `configured: false` — no row; photos are
+ *  optional. */
+export interface PartWarrantySettings {
+  photosRequired: boolean
+  configured: boolean
+}
+
+/** `POST /job-cards/:id/part-warranties`. The vehicle comes from the job card. */
+export interface PartWarrantyInput {
+  invoiceLineId?: string
+  partNumber?: string
+  partName?: string
+  manufactureDate?: string
+  warrantyStart: string
+  warrantyEnd: string
+  labourWarrantyEnd?: string
+}
+
+export interface PartWarrantyClaimInput {
+  claimAgainst: 'supplier' | 'oem'
+  supplierId?: string
+  oemName?: string
+  reason: string
+  claimedHalalas?: number
+}
+
+export interface PartWarrantyClaimMove {
+  to: PartWarrantyClaimRow['status']
+  settlementKind?: 'replacement' | 'credit' | 'refund'
+  recoveredHalalas?: number
+  notes?: string
+}
+/* ── end GL-07 ── */
+
 export interface OpsApi {
   bayBoard(): Promise<BayBoard>
   assignBay(jobId: string, bayId: string | null): Promise<unknown>
@@ -316,6 +353,12 @@ export interface OpsApi {
   loanerSummary(): Promise<LoanerSummary>
   issueLoaner(input: LoanerIssue): Promise<LoanerAgreementRow>
   returnLoaner(agreementId: string, input: LoanerReturn): Promise<LoanerAgreementRow>
+  partWarrantySettings(): Promise<PartWarrantySettings>
+  createPartWarranty(jobCardId: string, input: PartWarrantyInput): Promise<PartWarrantyRow>
+  uploadPartPhoto(partWarrantyId: string, kind: 'new' | 'old', file: File): Promise<WorkshopPhotoRow>
+  closePartWarranty(partWarrantyId: string): Promise<PartWarrantyRow>
+  raisePartWarrantyClaim(partWarrantyId: string, input: PartWarrantyClaimInput): Promise<PartWarrantyClaimRow>
+  movePartWarrantyClaim(claimId: string, move: PartWarrantyClaimMove): Promise<PartWarrantyClaimRow>
 }
 
 export function createOpsApi(): OpsApi {
@@ -349,6 +392,13 @@ export function createOpsApi(): OpsApi {
     loanerSummary: () => send('GET', 'loaners/summary'),
     issueLoaner: (input) => send('POST', 'loaners/agreements', input),
     returnLoaner: (agreementId, input) => send('POST', `loaners/agreements/${id(agreementId)}/return`, input),
+    partWarrantySettings: () => send('GET', 'part-warranty-settings'),
+    createPartWarranty: (jobCardId, input) => send('POST', `job-cards/${id(jobCardId)}/part-warranties`, input),
+    uploadPartPhoto: (partWarrantyId, kind, file) =>
+      send('POST', `part-warranties/${id(partWarrantyId)}/photos?kind=${kind}`, undefined, photoForm(file)),
+    closePartWarranty: (partWarrantyId) => send('POST', `part-warranties/${id(partWarrantyId)}/close`, {}),
+    raisePartWarrantyClaim: (partWarrantyId, input) => send('POST', `part-warranties/${id(partWarrantyId)}/claims`, input),
+    movePartWarrantyClaim: (claimId, move) => send('POST', `part-warranty-claims/${id(claimId)}/transition`, move),
   }
 }
 

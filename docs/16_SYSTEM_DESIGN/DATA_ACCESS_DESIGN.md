@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Sources as of:** 2026-10-24
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 226 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 241 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -68,7 +68,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | estimates | `/estimates` | estimates | read-only | 3 | 5 | 2 |
 | cannedJobs | `/canned-jobs` | estimates | read-only | 2 | 3 | 2 |
 | declinedJobs | `/declined-jobs` | estimates | yes | 3 | 5 | 5 |
-| inspectionFindings | `/inspection-findings` | jobcards | yes | 2 | 2 | 3 |
+| inspectionFindings | `/inspection-findings` | jobcards | yes | 2 | 2 | 4 |
 | inspectionMedia | `/inspection-media` | jobcards | yes | 0 | 1 | 4 |
 | deliverySignoffs | `/delivery-signoffs` | jobcards | yes | 0 | 1 | 1 |
 | gatePasses | `/gate-passes` | jobcards | read-only | 4 | 3 | 2 |

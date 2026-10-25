@@ -77,6 +77,33 @@ export function extractSecurity(entities) {
       }
     }
 
+    // A later migration that gives several tables one identical policy set
+    // loops over an array literal and formats each table name into the
+    // statement (`EXECUTE format('ALTER TABLE %I ENABLE ...', t)`), so the
+    // names are in the FOREACH array and the policies name `%I` (0114, 0128).
+    for (const loop of sql.matchAll(/FOREACH\s+\w+\s+IN\s+ARRAY\s+ARRAY\[([\s\S]*?)\]\s*LOOP([\s\S]*?)END\s+LOOP/g)) {
+      const body = loop[2]
+      if (!/ALTER TABLE %I ENABLE ROW LEVEL SECURITY/.test(body)) continue
+      const tables = [...loop[1].matchAll(/'([a-z_]+)'/g)].map((t) => t[1])
+      const isForced = /ALTER TABLE %I FORCE ROW LEVEL SECURITY/.test(body)
+      for (const table of tables) {
+        rlsTables.add(table)
+        if (isForced) forced.add(table)
+        for (const m of body.matchAll(/CREATE POLICY "?(\w+)"? ON %I\s+AS (PERMISSIVE|RESTRICTIVE) FOR (\w+)\s*([\s\S]*?)\$\w*\$/g)) {
+          const using = m[4].match(/USING\s*\(([\s\S]*?)\)\s*(?:WITH CHECK|$)/)
+          policies.push({
+            name: m[1],
+            appliesTo: table,
+            type: m[2],
+            command: m[3],
+            predicate: using ? using[1].replace(/\s+/g, ' ').trim() : null,
+            purpose: null,
+            file: `server/drizzle/${file}`,
+          })
+        }
+      }
+    }
+
     // Identifiers are double-quoted in the later migrations and bare in
     // 0001. Matching only the bare form reported seventeen isolated tables as
     // unprotected — a false alarm that would have been loud in the gap report.

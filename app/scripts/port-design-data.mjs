@@ -138,6 +138,102 @@ function screensRegressions(nextBody) {
   return prev.filter((s) => !have.has(s.name)).map((s) => `SCREENS drops "${s.name}"`)
 }
 
+/** And for `nav.ts`, which had no guard at all until 2026-10-24.
+ *
+ *  `rbac.ts`, `screens.ts` and `tables.ts` each refuse to regenerate when doing
+ *  so would drop curated content. `nav.ts` did not, and the first unguarded
+ *  regeneration on 2026-10-24 dropped the "Vehicle Cost Report" entry: the
+ *  screen was added after the design bundle was frozen (MM-05), its menu entry
+ *  was hand-written into the committed `nav.ts`, and `project/gms-data.js` has
+ *  never carried it. The sidebar entry was the only thing making that screen
+ *  reachable, and the file that named it was overwritten in place — silently,
+ *  because `port-design` is not part of `npm run gates`.
+ *
+ *  The comparison is per group, then per item, because a nav loss can be a
+ *  whole group or one item inside a group that survives. Items are matched on
+ *  their `key` — the route slug, which is stable across a rename of the label
+ *  — falling back to the label when an item carries no key, and finally to the
+ *  route. A group is matched on its label.
+ *
+ *  A route change is reported as a change rather than a loss: an item that
+ *  moved route is still reachable, and a regeneration that fixes a stale route
+ *  is the generator doing its job. */
+function navRegressions(nextBody) {
+  const path = resolve(outDir, 'nav.ts')
+  if (!existsSync(path)) return []
+  const prev = readEmittedLiteral(readFileSync(path, 'utf8'), 'NAV')
+  const next = readEmittedLiteral(nextBody, 'NAV')
+  if (!Array.isArray(prev) || !Array.isArray(next)) return []
+  const out = []
+
+  const itemId = (item) => item.key || item.label || item.route || JSON.stringify(item)
+  const nextGroups = new Map(next.map((g) => [g.label, g]))
+  const nextItems = new Set(next.flatMap((g) => (g.items ?? []).map(itemId)))
+
+  for (const group of prev) {
+    const nextGroup = nextGroups.get(group.label)
+    if (!nextGroup) {
+      out.push(`NAV drops the group "${group.label}"`)
+      continue
+    }
+    const have = new Set((nextGroup.items ?? []).map(itemId))
+    for (const item of group.items ?? []) {
+      const id = itemId(item)
+      if (have.has(id)) continue
+      /* An item whose key vanished from every group was moved rather than
+       * dropped — report it as a move so the run does not fail over a
+       * reorganisation. */
+      if (nextItems.has(id)) {
+        out.push(`NAV moves "${item.label ?? id}" out of "${group.label}"`)
+        continue
+      }
+      out.push(`NAV drops "${group.label} › ${item.label ?? id}"`)
+    }
+  }
+  return out
+}
+
+/** And for `spec-screens.ts` and `spec-screen-details.ts`, which lost the
+ *  Vehicle Cost Report entry to the same unguarded regeneration that `nav.ts`
+ *  lost it to.
+ *
+ *  `spec-screens.ts` is the feature map's routing table — the id, name, title
+ *  and route of every screen — so a screen that vanishes from it loses its
+ *  route as well as its place in the map. `spec-screen-details.ts` is the
+ *  prose keyed by the same id, so an entry lost from one is an entry lost from
+ *  the other; they are guarded together.
+ *
+ *  Rows are matched on their `name`, which is the screen's stable identifier
+ *  across a title change. */
+function specScreensRegressions(nextBody) {
+  const path = resolve(outDir, 'spec-screens.ts')
+  if (!existsSync(path)) return []
+  const prev = readEmittedLiteral(readFileSync(path, 'utf8'), 'SPEC_SCREENS')
+  const next = readEmittedLiteral(nextBody, 'SPEC_SCREENS')
+  if (!Array.isArray(prev) || !Array.isArray(next)) return []
+  const have = new Set(next.map((s) => s.name))
+  return prev.filter((s) => !have.has(s.name)).map((s) => `SPEC_SCREENS drops "${s.name}"`)
+}
+
+/** The details file's own guard. Separate from the one above because each
+ *  file is guarded on its own account: `guardedEmit` skips one file without
+ *  skipping the other, so a shared guard would leave `spec-screen-details.ts`
+ *  writable while its routing table is held back — and the details file is the
+ *  one carrying the prose for a screen whose id the other file no longer has.
+ *
+ *  Entries are keyed by spec id, which is the screen's stable identifier. */
+function specScreenDetailsRegressions(nextBody) {
+  const path = resolve(outDir, 'spec-screen-details.ts')
+  if (!existsSync(path)) return []
+  const prev = readEmittedLiteral(readFileSync(path, 'utf8'), 'SPEC_SCREEN_DETAILS')
+  const next = readEmittedLiteral(nextBody, 'SPEC_SCREEN_DETAILS')
+  if (!prev || !next) return []
+  const have = new Set(Object.keys(next))
+  return Object.keys(prev)
+    .filter((id) => !have.has(id))
+    .map((id) => `SPEC_SCREEN_DETAILS drops "${id}"`)
+}
+
 /** And for `tables.ts`, where a loss can be a whole export, a row inside one,
  *  or a single column.
  *
@@ -282,11 +378,12 @@ if (unresolved.length) {
   console.warn('  ! nav items with no route:', unresolved.join(', '))
 }
 
-emit(
+guardedEmit(
   'nav.ts',
   `import type { NavGroup } from '../types'\n\n` +
     `/** Sidebar structure. Filter with navFor(role) before rendering. */\n` +
-    `export const NAV: readonly NavGroup[] = ${lit(nav)}\n`
+    `export const NAV: readonly NavGroup[] = ${lit(nav)}\n`,
+  navRegressions
 )
 
 // ── Screen registry (from SCREEN_MAP.md) ─────────────────────────────────────
@@ -531,7 +628,7 @@ function emitSpecScreens() {
   const details = Object.fromEntries(
     rows.map(({ id, purpose, roles, group, screenshot }) => [id, { purpose, roles, group, screenshot }]),
   )
-  emit(
+  guardedEmit(
     'spec-screens.ts',
     `import type { SpecScreenRef } from '../types'\n\n` +
       `/** The product's full feature map — ${rows.length} screens parsed from\n` +
@@ -539,16 +636,18 @@ function emitSpecScreens() {
       ` *  the rest have only a screenshot and a templated spec.\n` +
       ` *  Routing fields only; the prose is in \`spec-screen-details.ts\`,\n` +
       ` *  loaded lazily so it stays out of the entry chunk. */\n` +
-      `export const SPEC_SCREENS: readonly SpecScreenRef[] = ${lit(refs)}\n`
+      `export const SPEC_SCREENS: readonly SpecScreenRef[] = ${lit(refs)}\n`,
+    specScreensRegressions
   )
-  emit(
+  guardedEmit(
     'spec-screen-details.ts',
     `import type { SpecScreenDetails } from '../types'\n\n` +
       `/** The feature map's prose — purpose, roles, nav group, screenshot —\n` +
       ` *  keyed by spec id. Imported only behind \`FeatureScreenRoute\`'s lazy\n` +
       ` *  boundary; a static import from the route table would put all of it\n` +
       ` *  back into the first paint (check-bundle.mjs). */\n` +
-      `export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = ${lit(details)}\n`
+      `export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = ${lit(details)}\n`,
+    specScreenDetailsRegressions
   )
   console.log(`  (${rows.length} spec screens, ${withDesign} with a design)`)
 }

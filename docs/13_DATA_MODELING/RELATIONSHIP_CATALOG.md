@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-24
 
 ## The one thing to read first
 
-Of 669 relationships in the model, **258 are backed by a database foreign key** and **411 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 722 relationships in the model, **279 are backed by a database foreign key** and **443 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -75,6 +75,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-EXPIRY-ALERTS-NOTIFICATION-ID | `expiry_alerts` | `notification_id` | `notifications` | many-to-one | optional | **INFERRED** | no |
 | REL-VEHICLE-DRIVER-DOCUMENTS-ORG-ID | `vehicle_driver_documents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-VEHICLE-DRIVER-DOCUMENTS-BRANCH-ID | `vehicle_driver_documents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-MAINTENANCE-TEMPLATES-ORG-ID | `maintenance_templates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-MAINTENANCE-TEMPLATES-BRANCH-ID | `maintenance_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-VEHICLE-MAINTENANCE-SCHEDULES-ORG-ID | `vehicle_maintenance_schedules` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-VEHICLE-MAINTENANCE-SCHEDULES-BRANCH-ID | `vehicle_maintenance_schedules` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-VEHICLE-MAINTENANCE-SCHEDULES-VEHICLE-ID | `vehicle_maintenance_schedules` | `vehicle_id` | `vehicles` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-VEHICLE-MAINTENANCE-SCHEDULES-TEMPLATE-ID | `vehicle_maintenance_schedules` | `template_id` | `maintenance_templates` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-SERVICES-ORG-ID | `services` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-SERVICES-BRANCH-ID | `services` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOB-CARDS-ORG-ID | `job_cards` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -116,7 +122,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INSPECTION-FINDINGS-ORG-ID | `inspection_findings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSPECTION-FINDINGS-BRANCH-ID | `inspection_findings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INSPECTION-FINDINGS-JOB-CARD-ID | `inspection_findings` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
-| REL-INSPECTION-FINDINGS-ESTIMATE-LINE-ID | `inspection_findings` | `estimate_line_id` | `estimate_lines` | many-to-one | optional | **INFERRED** | no |
+| REL-INSPECTION-FINDINGS-ESTIMATE-LINE-ID | `inspection_findings` | `estimate_line_id` | `estimate_lines` | many-to-one | optional | **INFERRED** | yes |
 | REL-INSPECTION-MEDIA-ORG-ID | `inspection_media` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSPECTION-MEDIA-BRANCH-ID | `inspection_media` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INSPECTION-MEDIA-JOB-CARD-ID | `inspection_media` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
@@ -126,6 +132,19 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-GATE-PASSES-ORG-ID | `gate_passes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-GATE-PASSES-BRANCH-ID | `gate_passes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-GATE-PASSES-JOB-CARD-ID | `gate_passes` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-JOB-HOLDS-ORG-ID | `job_holds` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-HOLDS-BRANCH-ID | `job_holds` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-JOB-HOLDS-JOB-CARD-ID | `job_holds` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-RECEPTION-QUEUE-ENTRIES-ORG-ID | `reception_queue_entries` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID | `reception_queue_entries` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID | `reception_queue_entries` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-RECEPTION-QUEUE-ENTRIES-APPOINTMENT-ID | `reception_queue_entries` | `appointment_id` | `appointments` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-RECEPTION-QUEUE-ENTRIES-CUSTOMER-ID | `reception_queue_entries` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-RECEPTION-QUEUE-ENTRIES-VEHICLE-ID | `reception_queue_entries` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
+| REL-RECEPTION-QUEUE-ENTRIES-JOB-CARD-ID | `reception_queue_entries` | `job_card_id` | `job_cards` | many-to-one | optional | DECLARED (FK) | no |
+| REL-WAITING-ROOM-DISPLAYS-ORG-ID | `waiting_room_displays` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WAITING-ROOM-DISPLAYS-BRANCH-ID | `waiting_room_displays` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-WAITING-ROOM-DISPLAYS-BRANCH-ID | `waiting_room_displays` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-CANNED-JOBS-ORG-ID | `canned_jobs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CANNED-JOBS-BRANCH-ID | `canned_jobs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CANNED-JOB-LINES-ORG-ID | `canned_job_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -133,11 +152,13 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-CANNED-JOB-LINES-CANNED-JOB-ID | `canned_job_lines` | `canned_job_id` | `canned_jobs` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-INVOICES-ORG-ID | `invoices` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INVOICES-BRANCH-ID | `invoices` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
-| REL-INVOICES-CUSTOMER-ID | `invoices` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-INVOICES-CUSTOMER-ID | `invoices` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | yes |
 | REL-INVOICES-JOB-CARD-ID | `invoices` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
 | REL-INVOICES-ESTIMATE-ID | `invoices` | `estimate_id` | `estimates` | many-to-one | optional | **INFERRED** | yes |
 | REL-INVOICES-VEHICLE-ID | `invoices` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
 | REL-INVOICES-DISCOUNT-CODE-ID | `invoices` | `discount_code_id` | `discount_codes` | many-to-one | optional | **INFERRED** | no |
+| REL-INVOICE-SUMMARY-ROLLUP-ORG-ID | `invoice_summary_rollup` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INVOICE-SUMMARY-ROLLUP-BRANCH-ID | `invoice_summary_rollup` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INVOICE-LINES-ORG-ID | `invoice_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INVOICE-LINES-BRANCH-ID | `invoice_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INVOICE-LINES-INVOICE-ID | `invoice_lines` | `invoice_id` | `invoices` | one-to-many | mandatory | **INFERRED** | yes |
@@ -487,6 +508,13 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-DOCUMENT-TEMPLATES-BRANCH-ID | `document_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DOCUMENTS-ORG-ID | `documents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DOCUMENTS-BRANCH-ID | `documents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-BRAND-PROFILES-ORG-ID | `brand_profiles` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-BRAND-PROFILES-BRANCH-ID | `brand_profiles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-BRAND-BRANCH-DETAILS-ORG-ID | `brand_branch_details` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-BRAND-BRANCH-DETAILS-BRANCH-ID | `brand_branch_details` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-BRAND-BRANCH-DETAILS-BRANCH-ID | `brand_branch_details` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-BRANDED-DOCUMENTS-ORG-ID | `branded_documents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-BRANDED-DOCUMENTS-BRANCH-ID | `branded_documents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-FRANCHISE-UNITS-ORG-ID | `franchise_units` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FRANCHISE-UNITS-BRANCH-ID | `franchise_units` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-FRANCHISE-UNITS-BRANCH-ID | `franchise_units` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
@@ -505,6 +533,17 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-WORKSHOP-PHOTOS-ORG-ID | `workshop_photos` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-WORKSHOP-PHOTOS-BRANCH-ID | `workshop_photos` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-WORKSHOP-PHOTOS-JOB-CARD-ID | `workshop_photos` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
+| REL-CUSTOMER-PART-WARRANTIES-ORG-ID | `customer_part_warranties` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CUSTOMER-PART-WARRANTIES-BRANCH-ID | `customer_part_warranties` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-CUSTOMER-PART-WARRANTIES-JOB-CARD-ID | `customer_part_warranties` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-CUSTOMER-PART-WARRANTIES-VEHICLE-ID | `customer_part_warranties` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | yes |
+| REL-CUSTOMER-PART-WARRANTIES-CUSTOMER-ID | `customer_part_warranties` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-CUSTOMER-PART-WARRANTIES-INVOICE-LINE-ID | `customer_part_warranties` | `invoice_line_id` | `invoice_lines` | many-to-one | optional | **INFERRED** | no |
+| REL-CUSTOMER-PART-WARRANTIES-PART-ID | `customer_part_warranties` | `part_id` | `parts` | many-to-one | optional | **INFERRED** | no |
+| REL-CUSTOMER-PART-WARRANTIES-SUPPLIER-ID | `customer_part_warranties` | `supplier_id` | `suppliers` | many-to-one | optional | **INFERRED** | no |
+| REL-PART-WARRANTY-CLAIMS-ORG-ID | `part_warranty_claims` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PART-WARRANTY-CLAIMS-BRANCH-ID | `part_warranty_claims` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-PART-WARRANTY-CLAIMS-SUPPLIER-ID | `part_warranty_claims` | `supplier_id` | `suppliers` | many-to-one | optional | **INFERRED** | no |
 | REL-CHECKLIST-TEMPLATES-ORG-ID | `checklist_templates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CHECKLIST-TEMPLATES-BRANCH-ID | `checklist_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-VEHICLE-CHECKLISTS-ORG-ID | `vehicle_checklists` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -671,6 +710,14 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-DISCOUNT-CODE-REDEMPTIONS-CUSTOMER-ID | `discount_code_redemptions` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | yes |
 | REL-DISCOUNT-CODE-REDEMPTIONS-ESTIMATE-ID | `discount_code_redemptions` | `estimate_id` | `estimates` | many-to-one | optional | **INFERRED** | yes |
 | REL-DISCOUNT-CODE-REDEMPTIONS-INVOICE-ID | `discount_code_redemptions` | `invoice_id` | `invoices` | many-to-one | optional | **INFERRED** | yes |
+| REL-JOB-SERVICE-MOVES-ORG-ID | `job_service_moves` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-SERVICE-MOVES-BRANCH-ID | `job_service_moves` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-SERVICE-MOVES-JOB-CARD-ID | `job_service_moves` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-JOB-SERVICE-MOVES-CUSTOMER-ID | `job_service_moves` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | no |
+| REL-JOB-SERVICE-MOVES-NOTIFICATION-ID | `job_service_moves` | `notification_id` | `notifications` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-PART-REQUESTS-ORG-ID | `job_part_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-PART-REQUESTS-BRANCH-ID | `job_part_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-PART-REQUESTS-JOB-CARD-ID | `job_part_requests` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-ORG-ID | `job_assignment_offers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-BRANCH-ID | `job_assignment_offers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-JOB-CARD-ID | `job_assignment_offers` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
@@ -689,6 +736,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-ERASURE-REQUESTS-CUSTOMER-ID | `erasure_requests` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | yes |
 | REL-ERASURE-REQUEST-ITEMS-ORG-ID | `erasure_request_items` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ERASURE-REQUEST-ITEMS-BRANCH-ID | `erasure_request_items` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CONSENT-RECORDS-ORG-ID | `consent_records` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CONSENT-RECORDS-BRANCH-ID | `consent_records` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PDPL-REQUEST-SETTINGS-ORG-ID | `pdpl_request_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PDPL-REQUEST-SETTINGS-BRANCH-ID | `pdpl_request_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-DATA-SUBJECT-REQUESTS-ORG-ID | `data_subject_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DATA-SUBJECT-REQUESTS-BRANCH-ID | `data_subject_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 
 ## Reference columns with no resolvable target
 
@@ -711,6 +764,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `estimates` | `customer_signature_challenge_id` |
 | `declined_jobs` | `advisor_id` |
 | `inspection_media` | `finding_id` |
+| `job_holds` | `owner_user_id` |
 | `inventory_movements` | `to_branch_id` |
 | `inventory_movements` | `transfer_id` |
 | `leads` | `converted_opportunity_id` |
@@ -763,6 +817,12 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `tow_requests` | `provider_id` |
 | `tow_requests` | `truck_id` |
 | `documents` | `entity_id` |
+| `brand_profiles` | `logo_document_id` |
+| `brand_profiles` | `stamp_document_id` |
+| `brand_profiles` | `signature_document_id` |
+| `brand_profiles` | `letterhead_document_id` |
+| `branded_documents` | `record_id` |
+| `branded_documents` | `template_id` |
 | `workshop_tools` | `assigned_technician_id` |
 | `workshop_tools` | `warranty_id` |
 | `workshop_tools` | `holder_technician_id` |
@@ -771,6 +831,8 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `workshop_tool_requests` | `tool_id` |
 | `workshop_tool_requests` | `checkout_id` |
 | `workshop_photos` | `walkaround_id` |
+| `workshop_photos` | `part_warranty_id` |
+| `part_warranty_claims` | `part_warranty_id` |
 | `vehicle_checklists` | `template_id` |
 | `stored_items` | `slot_id` |
 | `loaner_agreements` | `loaner_id` |
@@ -790,8 +852,12 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `workflow_run_steps` | `run_id` |
 | `commission_lines` | `reverses_line_id` |
 | `job_pauses` | `reason_id` |
+| `job_part_requests` | `issued_part_id` |
+| `job_part_requests` | `movement_id` |
 | `retention_run_items` | `run_id` |
 | `retention_erasures` | `source_id` |
 | `retention_erasures` | `run_id` |
 | `retention_erasures` | `request_id` |
 | `erasure_request_items` | `request_id` |
+| `consent_records` | `subject_id` |
+| `data_subject_requests` | `subject_id` |

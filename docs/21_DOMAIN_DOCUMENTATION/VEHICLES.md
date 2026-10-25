@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-24
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 52 API endpoints and 2 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 59 API endpoints and 2 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -41,7 +41,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `vehicles` | 23 | yes | yes | yes | yes | — |
+| `vehicles` | 24 | yes | yes | yes | yes | — |
 | `drivers` | 21 | yes | yes | yes | yes | — |
 
 ### Relationships
@@ -79,6 +79,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/fuel-logs` | vehicles:c | explicit | — | 1 |
 | POST | `/api/v1/fuel-logs/import` | vehicles:c | explicit | — | **0** |
 | GET | `/api/v1/fuel-logs/reconciliation` | vehicles:v | explicit | — | 1 |
+| POST | `/api/v1/maintenance-schedules/remind` | vehicles:e | explicit | — | 1 |
+| GET | `/api/v1/maintenance-templates` | vehicles:v | explicit | — | 1 |
+| POST | `/api/v1/maintenance-templates` | vehicles:c | explicit | — | 1 |
+| PATCH | `/api/v1/maintenance-templates/:id` | vehicles:e | explicit | — | **0** |
 | GET | `/api/v1/vehicle-costs` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-costs/export` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-documents` | vehicles:v | explicit | — | **0** |
@@ -97,15 +101,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-parties/bulk-delete` | vehicles:d | generated | — | **0** |
 | POST | `/api/v1/vehicle-parties/bulk-update` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/vehicle-parties/export` | vehicles:x | generated | — | **0** |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 16 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 17 |
 | POST | `/api/v1/vehicles` | vehicles:c | generated | — | 18 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | 2 |
-| GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 7 |
+| GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 8 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 5 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
+| POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
+| PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | **0** |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | 2 |
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 3 |
-| GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 7 |
+| GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 8 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
 | GET | `/api/v1/vin/decodes` | vehicles:v | generated | — | 1 |
 | GET | `/api/v1/vin/decodes/:id` | vehicles:v | generated | — | 1 |
@@ -185,7 +192,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **20 of 52 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **22 of 59 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

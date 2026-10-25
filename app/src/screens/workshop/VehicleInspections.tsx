@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
@@ -10,6 +10,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import type { JobRow } from './stages'
+import { FindingReviewModal, ReviewStageBadge } from './FindingReviewModal'
 
 /** Vehicle Inspections (BLK-013). Previously an honest GAP state (BLK-004
  *  bucket C) on the belief that no collection served it.
@@ -21,7 +22,11 @@ import type { JobRow } from './stages'
  *  used by `TechnicianAppHome.tsx` and others) for the vehicle and customer a
  *  finding's `jobCardId` belongs to. There is no per-vehicle inspection
  *  *summary* (pass/fail history by vehicle over time) modelled anywhere, so
- *  this stays a findings log rather than inventing that aggregate. */
+ *  this stays a findings log rather than inventing that aggregate.
+ *
+ *  GL-06: each finding also carries its review stage (photo finding →
+ *  supervisor → service advisor → customer). Opening a row shows the one
+ *  action that stage allows the signed-in role (`FindingReviewModal.tsx`). */
 
 type Finding = RowOf<'inspectionFindings'>
 
@@ -49,6 +54,7 @@ export function VehicleInspections() {
   const isMobile = useIsMobile()
   const { data: findings = [], isLoading, isError, error, refetch } = useCollection('inspectionFindings')
   const { data: jobs = [] } = useCollection('jobs')
+  const [reviewing, setReviewing] = useState<Finding | null>(null)
 
   const vehicleByJobId = useMemo(() => {
     const map = new Map<string, string>()
@@ -61,6 +67,10 @@ export function VehicleInspections() {
 
   const failCount = useMemo(() => findings.filter((f) => f.severity !== 'ok').length, [findings])
   const unsafeCount = useMemo(() => findings.filter((f) => f.severity === 'unsafe').length, [findings])
+  const awaitingCount = useMemo(
+    () => findings.filter((f) => f.reviewStatus === 'check_requested' || f.reviewStatus === 'supervisor_approved').length,
+    [findings],
+  )
   const vehicleCount = useMemo(
     () => new Set(findings.map((f) => f.jobCardId).filter(Boolean)).size,
     [findings],
@@ -71,10 +81,11 @@ export function VehicleInspections() {
     { label: t('Vehicles Inspected'), value: String(vehicleCount), icon: 'Car' },
     { label: t('Failed'), value: String(failCount), icon: 'AlertTriangle' },
     { label: t('Unsafe'), value: String(unsafeCount), icon: 'ShieldAlert' },
+    { label: t('Awaiting review'), value: String(awaitingCount), icon: 'ClipboardCheck' },
   ] as const
 
   const kpiRow = (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4">
       {kpis.map((k) => (
         <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" />
       ))}
@@ -97,6 +108,7 @@ export function VehicleInspections() {
         </Badge>
       ),
     },
+    { header: t('Review'), cell: (f) => <ReviewStageBadge stage={f.reviewStatus} /> },
   ]
 
   const table = (
@@ -105,6 +117,7 @@ export function VehicleInspections() {
       columns={columns}
       rows={findings}
       rowKey={(f) => f._id ?? `${f.jobCardId}-${f.category}-${f.item}`}
+      onRowClick={(f) => setReviewing(f)}
       loading={isLoading}
       empty={<EmptyState icon="ClipboardCheck" title={t('No inspection findings yet')} />}
       mobileCard={(f) => (
@@ -119,10 +132,15 @@ export function VehicleInspections() {
           />
           <MobileCardRow label={t('Category')}>{t(f.category)}</MobileCardRow>
           <MobileCardRow label={t('Item')}>{t(f.item)}</MobileCardRow>
+          <MobileCardRow label={t('Review')}>
+            <ReviewStageBadge stage={f.reviewStatus} />
+          </MobileCardRow>
         </>
       )}
     />
   )
+
+  const review = reviewing ? <FindingReviewModal finding={reviewing} onClose={() => setReviewing(null)} /> : null
 
   if (isMobile) {
     return (
@@ -130,6 +148,7 @@ export function VehicleInspections() {
         <MobilePageHeader icon="ClipboardCheck" title={t('Vehicle Inspections')} subtitle={t('Workshop')} />
         {kpiRow}
         {table}
+        {review}
       </div>
     )
   }
@@ -139,6 +158,7 @@ export function VehicleInspections() {
       <PageHeader icon="ClipboardCheck" title={t('Vehicle Inspections')} subtitle={t('Workshop')} />
       {kpiRow}
       {table}
+      {review}
     </div>
   )
 }

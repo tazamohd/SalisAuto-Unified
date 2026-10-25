@@ -29,6 +29,7 @@ const TECH_USER = '01JINSPECTFINDINGTECH0001'
 const OTHER_TECH_USER = '01JINSPECTFINDINGTECH0002'
 const ADVISOR = '01JINSPECTFINDINGADVISOR01'
 const FRONTDESK = '01JINSPECTFINDINGDESK0001'
+const SUPERVISOR = '01JINSPECTFINDINGSUPV0001'
 
 let ahmedCustomerId = ''
 let ahmedUserId = ''
@@ -338,6 +339,36 @@ describe('attaching photo evidence', () => {
   })
 })
 
+/** GL-06: a customer sees a finding only once it has passed the review gates
+ *  (check requested with a photo, supervisor approved, advisor released onto
+ *  an estimate line). These report tests are about what a customer sees of a
+ *  *visible* finding, so each walks its finding through the gates first; what
+ *  a customer does not see before release is pinned in
+ *  `inspection-finding-review.test.ts`. */
+async function releaseToCustomer(jobId: string, findingId: string, customerNote: string): Promise<void> {
+  const advisor = await token('advisor', ADVISOR)
+  const supervisor = await token('manager', SUPERVISOR)
+  const estimate = await post('/estimates', advisor, {
+    jobCardId: jobId,
+    customerId: ahmedCustomerId,
+    customerName: 'Ahmed Al-Rashid',
+    vehicleLabel: 'Toyota Camry',
+    lines: [{ description: 'Inspection', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
+  })
+  expect(estimate.statusCode, estimate.body).toBe(201)
+  const checked = await post(`/inspection-findings/${findingId}/request-check`, advisor, {})
+  expect(checked.statusCode, checked.body).toBe(200)
+  const decided = await post(`/inspection-findings/${findingId}/supervisor-decision`, supervisor, { decision: 'approve' })
+  expect(decided.statusCode, decided.body).toBe(200)
+  const released = await post(`/inspection-findings/${findingId}/advisor-release`, advisor, {
+    estimateId: (estimate.json() as { _id: string })._id,
+    customerNote,
+    lineDescription: 'Recommended work',
+    priceHalalas: 25_000,
+  })
+  expect(released.statusCode, released.body).toBe(200)
+}
+
 describe('the customer-facing health check report', () => {
   it("shows a customer their own vehicle's findings, never the internal note", async () => {
     const jobId = await freshJobForCustomer('DVHC-REPORT-1')
@@ -359,6 +390,7 @@ describe('the customer-facing health check report', () => {
       'rear-pad.jpg',
       'image/jpeg',
     )
+    await releaseToCustomer(jobId, findingId, 'Rear brake pads need replacing soon for safety.')
 
     const customer = await token('customer', ahmedUserId, { customer_id: ahmedCustomerId })
     const report = await get(`/jobs/${jobId}/health-check-report`, customer)
@@ -394,6 +426,9 @@ describe('the customer-facing health check report', () => {
       customerNote: 'Timing belt due for inspection at next service.',
     })
     expect(created.statusCode, created.body).toBe(201)
+    const findingId = (created.json() as { _id: string })._id
+    await uploadMedia(`/inspection-findings/${findingId}/media`, advisor, Buffer.from('belt'), 'belt.jpg', 'image/jpeg')
+    await releaseToCustomer(jobId, findingId, 'Timing belt due for inspection at next service.')
 
     const customer = await token('customer', ahmedUserId, { customer_id: ahmedCustomerId })
     const list = await get(`/inspection-findings?filter[jobCardId]=${jobId}`, customer)

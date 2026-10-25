@@ -4,7 +4,13 @@
 (function () {
   'use strict';
   var OS = window.SalisOS;
-  var $ = OS.$, pad = OS.pad;
+  var $ = OS.$;
+
+  function pad(n) {
+    return OS.pad(n).replace(/[0-9]/g, function (d) {
+      return String.fromCharCode(0x0660 + +d);
+    });
+  }
 
   var STORY = [
     ['٢٠١٩', 'حدث', 'خميس في الرياض',

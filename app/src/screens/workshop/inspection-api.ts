@@ -149,10 +149,55 @@ export async function uploadInspectionMedia(
   return readJson<InspectionMediaRow>(response)
 }
 
+/* ---------------------------------------------- GL-06 review gates
+ *
+ * Photo finding → supervisor → service advisor → customer. Each call moves a
+ * finding exactly one stage; the server refuses a skipped gate (422), a
+ * repeat (409) and a supervisor answering their own check request (403). */
+
+/** `POST /inspection-findings/:id/request-check` — the technician asks a
+ *  supervisor whether the customer should hear about this finding. The server
+ *  refuses it until at least one photo is attached. */
+export function requestFindingCheck(findingId: string, note?: string): Promise<InspectionFindingRow> {
+  if (!isLive) return Promise.reject(unsupportedError('request a check on a finding'))
+  return postJson(`inspection-findings/${encodeURIComponent(findingId)}/request-check`, note ? { note } : {})
+}
+
+/** `POST /inspection-findings/:id/supervisor-decision` — worth telling the
+ *  customer, or not. "Not worth telling" must carry the note saying why. */
+export function decideFinding(
+  findingId: string,
+  decision: 'approve' | 'decline',
+  note?: string
+): Promise<InspectionFindingRow> {
+  if (!isLive) return Promise.reject(unsupportedError('record a supervisor decision'))
+  return postJson(`inspection-findings/${encodeURIComponent(findingId)}/supervisor-decision`, {
+    decision,
+    ...(note ? { note } : {}),
+  })
+}
+
+export interface FindingReleaseInput {
+  estimateId: string
+  customerNote: string
+  lineDescription: string
+  lineDescriptionAr?: string
+  lineKind?: 'part' | 'labour'
+  priceHalalas: number
+}
+
+/** `POST /inspection-findings/:id/advisor-release` — the advisor's wording and
+ *  price, appended as one line on the job's estimate. Only after this can the
+ *  customer see the finding; they answer it on the estimate itself. */
+export function releaseFinding(findingId: string, input: FindingReleaseInput): Promise<InspectionFindingRow> {
+  if (!isLive) return Promise.reject(unsupportedError('release a finding to the customer'))
+  return postJson(`inspection-findings/${encodeURIComponent(findingId)}/advisor-release`, input)
+}
+
 /** `GET /jobs/:id/health-check-report` — the customer-facing shape. Staff
- *  screens use the same call to preview exactly what the customer will see:
- *  the report is one shape for every caller, narrowed by RLS to whose job it
- *  is rather than by who is asking. */
+ *  screens use the same call and get the same shape. RLS narrows the rows: a
+ *  customer reads only their own job, and on it only the findings a service
+ *  advisor has released (GL-06); staff read every live finding. */
 export function fetchHealthCheckReport(jobCardId: string): Promise<HealthCheckReport> {
   if (!isLive) return Promise.reject(unsupportedError('load a health-check report'))
   return getJson(`jobs/${encodeURIComponent(jobCardId)}/health-check-report`)

@@ -120,7 +120,7 @@ export function generateDomains(model) {
                 `### \`${m.name}\` (${m.entity})`,
                 '',
                 m.transitionsDeclared
-                  ? `**Declared transition table** — ${m.states.length} states, ${m.transitions.length} legal transitions, enforced for every caller.\n\n` +
+                  ? `**Declared transition table** — ${m.states.length} states, ${m.transitions.filter((t) => t.to).length} legal transitions, enforced for every caller.\n\n` +
                     mermaid(['stateDiagram-v2', ...m.transitions.filter((t) => t.to).map((t) => `  ${mid(t.from)} --> ${mid(t.to)}`)].join('\n'))
                   : `**State set only** — states: ${m.states.map((s) => `\`${s}\``).join(', ')}. No transition table is declared; legal moves are whatever the route handlers check.`,
                 '',

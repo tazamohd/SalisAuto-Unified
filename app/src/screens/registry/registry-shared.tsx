@@ -99,7 +99,7 @@ export function useRegistryPage<K extends CollectionKey>(key: K, filter?: Query[
   const total = paged.data?.page.total ?? rows.length
   const pagination =
     total > REGISTRY_PAGE_SIZE
-      ? { page, pageSize: REGISTRY_PAGE_SIZE, total, onPageChange: setPage }
+      ? { page, pageSize: REGISTRY_PAGE_SIZE, total, totalIsLowerBound: paged.data?.page.totalIsLowerBound, onPageChange: setPage }
       : undefined
   return {
     query,

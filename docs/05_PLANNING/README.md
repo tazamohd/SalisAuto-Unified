@@ -9,7 +9,7 @@
 
 # Planning
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-24
 
 Roadmap, work breakdown, milestones, dependencies, release plan.
 
@@ -39,6 +39,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/project-management/planning/training-rollout-plan.md`](../project-management/planning/training-rollout-plan.md) | SALIS AUTO -- Training Rollout Plan | `MOVE` |
 | [`docs/project-management/pmp/wbs.md`](../project-management/pmp/wbs.md) | SALIS AUTO -- Work Breakdown Structure | `MOVE` |
 | [`docs/SALIS_AUTO_EXECUTION_PLAN.md`](../SALIS_AUTO_EXECUTION_PLAN.md) | SALIS AUTO — Master Rebuild & Production Execution Plan | `MOVE` |
+| [`docs/SALIS_V5_BUILD_PLAN.md`](../SALIS_V5_BUILD_PLAN.md) | SALIS AUTO — v5.0 Build Plan | `KEEP` |
 
 Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
 

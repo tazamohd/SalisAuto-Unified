@@ -598,7 +598,7 @@ describe('entitlementsFor feeds the effective matrix to GET /auth/me', () => {
 describe('the self scope reads the matrix but never writes it (GAP-004, migration 0127)', () => {
   /* 0084 denied `self` outright, so a customer principal's loader read zero
    * rows and a cell written for a portal role fell back to static PERMS.
-   * 0120 gives `r_self` the read-permitted / write-denied shape 0085 gave
+   * 0127 gives `r_self` the read-permitted / write-denied shape 0085 gave
    * `r_external`. */
   const selfPrincipal = (): Principal =>
     principal({ role: 'customer', scope: 'self', branchId: null, customerId: '01JCUSTOMER0000000000000A' })

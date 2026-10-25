@@ -123,8 +123,11 @@ review. None of that exists here. **Question for counsel.**
 
 ### 5. The rest of the data-subject rights
 
-OC-03 as built covers **erasure**. PDPL grants other rights, and none of the
-following exists in this product:
+OC-03 as first built covered **erasure**. Its consent half (#156) has since
+added **access** and **correction** requests: they can be submitted from the
+portal and are tracked in a staff queue (`data_subject_requests`; questions in
+`pdpl-consent-requests.md`). The product records them but does not compile the
+answer. The notes below describe the rights as they stood before #156:
 
 - **Access / subject access request** — "send me what you hold about me". The
   `DATA_CLASSES` taxonomy is the right foundation for it (it already enumerates

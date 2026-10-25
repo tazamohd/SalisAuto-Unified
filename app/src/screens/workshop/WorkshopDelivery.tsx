@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DATE_TIME, formatDate } from '@/lib/format'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { BackLink } from '@/components/ui/BackLink'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -22,6 +22,7 @@ import { asPatch } from '@/screens/registry/writes'
 import { StageNotice, stageBusy } from './StageNotice'
 import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
+import { GatePassQr } from './GatePassQr'
 
 type ChecklistKey = 'customerNotified' | 'keysReturned' | 'documentsReady' | 'invoiceAttached' | 'cleaned' | 'qualityCheck'
 
@@ -369,10 +370,9 @@ export function WorkshopDelivery() {
           </Panel>
 
           {/* The QR gate pass (MM-09): the code the customer shows at the
-           * barrier. The app has no QR renderer — the invoice print view
-           * shows the same payload as text beside the glyph — so the code is
-           * printed large and in mono, which is what the customer reads out
-           * or photographs. */}
+           * barrier, as a scannable QR image (`GatePassQr`) beside the same
+           * code printed large and in mono — the text is what the customer
+           * reads out or photographs if the image cannot be drawn. */}
           <Panel icon="QrCode" title={t('Gate Pass')}>
             {gatePasses.isLoading ? (
               <Loading label={t('Loading gate pass...')} />
@@ -385,9 +385,7 @@ export function WorkshopDelivery() {
             ) : gatePass ? (
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded border border-dashed border-border-strong bg-inset">
-                    <Icon name="QrCode" size={28} className="text-muted" />
-                  </div>
+                  <GatePassQr code={gatePass.code} size={96} />
                   <div className="min-w-0">
                     <p className="font-mono text-[15px] font-bold text-heading" dir="ltr">
                       {gatePass.code}

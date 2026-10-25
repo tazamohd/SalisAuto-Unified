@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { dateLocale } from '@/lib/format'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { z } from 'zod'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'

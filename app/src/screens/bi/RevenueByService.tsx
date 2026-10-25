@@ -11,6 +11,11 @@ import { Figure } from '@/screens/accounting/ReportControls'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
 import { useRevenueByService } from './useBiReports'
 
+/** The name the server gives the lines no single category claims. It is the
+ *  server's word, so the screen checks for it rather than inventing its own
+ *  bucket, and labels that row in the reader's own language. */
+const UNCATEGORISED = 'uncategorised'
+
 /** Revenue by service type — the paid invoice lines, grouped by the canned job
  *  category their description belongs to (`GET /bi/reports/revenue-by-service`).
  *
@@ -22,10 +27,9 @@ import { useRevenueByService } from './useBiReports'
  *  it.
  *
  *  A line no package describes, or one two packages in different categories
- *  both describe, is uncategorised: the server sends that row with a null
- *  category and the screen names it in the reader's own language — a real
- *  amount in its own row, never dropped and never folded into a neighbouring
- *  category. */
+ *  both describe, is uncategorised: the server names that bucket, and the
+ *  screen shows it in the reader's own language — a real amount in its own
+ *  row, never dropped and never folded into a neighbouring category. */
 export function RevenueByService({ query }: { query: PeriodQuery }) {
   const { t } = usePreferences()
   const report = useRevenueByService(query)
@@ -55,7 +59,11 @@ export function RevenueByService({ query }: { query: PeriodQuery }) {
   const columns: Column<RevenueByServiceCategory>[] = [
     {
       header: 'Service Category',
-      cell: (row) => <span className="font-medium text-heading">{row.category ?? t('Uncategorised')}</span>,
+      cell: (row) => (
+        <span className="font-medium text-heading">
+          {row.category === UNCATEGORISED ? t('Uncategorised') : row.category}
+        </span>
+      ),
     },
     { header: 'Lines', cell: (row) => row.lines, className: 'text-end' },
     { header: 'Invoices', cell: (row) => row.invoices, className: 'text-end' },
@@ -81,7 +89,7 @@ export function RevenueByService({ query }: { query: PeriodQuery }) {
         caption="Revenue by service type"
         columns={columns}
         rows={data.byCategory}
-        rowKey={(row) => row.category ?? 'uncategorised'}
+        rowKey={(row) => row.category}
         empty={
           <p className="m-0 p-4 text-center text-[13px] text-muted">
             {t('No paid invoice line was raised in this period.')}
@@ -90,7 +98,7 @@ export function RevenueByService({ query }: { query: PeriodQuery }) {
         mobileCard={(row) => (
           <>
             <MobileCardHeader
-              title={row.category ?? t('Uncategorised')}
+              title={row.category === UNCATEGORISED ? t('Uncategorised') : row.category}
               trailing={<HalalasCell value={row.netHalalas} strong />}
             />
             <MobileCardRow label={t('Paid')} value={<HalalasCell value={row.paidHalalas} />} />

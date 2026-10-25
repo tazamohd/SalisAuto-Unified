@@ -24,7 +24,7 @@
 | [Authorization matrix](system/security/authorization-matrix.md) | Roles, grant actions, permission matrix, screen-to-module mapping, approval authority, field-level redaction |
 | [Data protection](system/security/data-protection.md) | Data classification, credentials, transit, redaction, logs, tenant isolation |
 
-Related: [RBAC matrix](MASTER_RBAC_MATRIX.md) · [Security report](security-report.md) · [Web security rules](system/security/security-architecture.md)
+Related: [RBAC matrix](MASTER_RBAC_MATRIX.md) · [Security report](99_ARCHIVE/security-report.md) · [Web security rules](system/security/security-architecture.md)
 
 ---
 

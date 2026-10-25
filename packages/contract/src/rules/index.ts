@@ -21,6 +21,9 @@ export * from './job-timer'
 /* -- MM-11: promotions and discount codes -- */
 export * from './promotions'
 /* -- end MM-11 -- */
+/* -- CC-08: customer service-move notifications and live ETA -- */
+export * from './service-tracking'
+/* -- end CC-08 -- */
 /* -- GL-10: tool requests, late returns and service intervals -- */
 export * from './tools'
 /* -- end GL-10 -- */

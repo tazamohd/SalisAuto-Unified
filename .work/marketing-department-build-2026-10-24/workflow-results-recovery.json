@@ -1,0 +1,278 @@
+{
+  "record_type": "marketing_department_recovery_coordination",
+  "coordination_date": "2026-10-24",
+  "scope": "Existing coordination update only for the recovered original ten-workstream marketing department pack. No new external research, item redo, operational activation, source/configuration change, provider action, spend, publication, outreach, automation, Git action, install, or environment switch.",
+  "overall": {
+    "artifact_preparation_state": "prepared_for_all_ten_original_workstreams",
+    "business_activation_state": "needs_human_for_all_ten_original_workstreams",
+    "operational_statement": "Prepared artifacts are internal decision material. They do not confirm a launch, deployment, destination, customer, lead, sale, spend, release, price approval, entitlement change, or completed external operation."
+  },
+  "known_planning_inputs": {
+    "first_market": {
+      "value": "Riyadh",
+      "state": "set_for_planning",
+      "boundary": "Not validated demand or authorization for a campaign."
+    },
+    "intended_main_sales_destination": {
+      "value": "salisauto.app",
+      "state": "set_for_planning",
+      "boundary": "DNS control, deployed source, final route, receiving boundary, data recipient, and response ownership remain unverified."
+    },
+    "target_release_date": {
+      "value": "2027-01-01",
+      "state": "target_only",
+      "boundary": "Not evidence of release readiness or authorization to claim availability."
+    },
+    "monthly_planning_range_sar": {
+      "value": "8000-10000",
+      "state": "proposed_december_2026_to_march_2027_planning_range",
+      "source_boundary": "Budget scenario is represented only by Stream 10; it is not approved spend or confirmation of cost-category coverage."
+    },
+    "zz_market": {
+      "value": null,
+      "state": "unresolved",
+      "boundary": "Must not be interpreted as a marketplace, provider, store, region, domain, or channel."
+    }
+  },
+  "results": [
+    {
+      "id": "01",
+      "title": "Business mandate and launch-scope decisions",
+      "artifact_preparation_state": "prepared",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "01-business-mandate.md",
+        "01-owner-decisions.md"
+      ],
+      "recovery_evidence": [
+        "01-recovery-checks.md"
+      ],
+      "summary": "Recovered Riyadh-focused internal mandate, buyer/user/approver hypotheses, bounded first-week preparation plan, capacity questions, and decision record."
+    },
+    {
+      "id": "02",
+      "title": "Buyer research and workflow insight kit",
+      "artifact_preparation_state": "prepared_preserved",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "02-buyer-research.md",
+        "02-interview-and-observation-kit.md",
+        "02-interview-register.csv"
+      ],
+      "recovery_evidence": [
+        "02-validation-output.txt"
+      ],
+      "summary": "Preserved prepared research/reporting kit and header-only register; research contact and data collection remain gated."
+    },
+    {
+      "id": "03",
+      "title": "Positioning, pricing research and bilingual offer drafts",
+      "artifact_preparation_state": "prepared",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "03-positioning-pricing-offer.md",
+        "03-customer-offer-draft.md"
+      ],
+      "recovery_evidence": [
+        "03-recovery-notes.md",
+        "03-recovery-mathlog.md"
+      ],
+      "summary": "Prepared internal native-currency comparison, pricing/positioning analysis, and separate bilingual customer offer DRAFT. Final scope, price, entitlement, cost-to-serve, VAT, payment, legal, release, Arabic, and destination approvals remain pending.",
+      "first_pass_correction": "The first-pass missing-guide finding was caused by a wrong path. Recovery confirms the intended confidential guide was read; no commercial approval resulted."
+    },
+    {
+      "id": "04",
+      "title": "Brand asset inspection and evidence governance",
+      "artifact_preparation_state": "prepared",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "04-brand-evidence-governance.md",
+        "04-brand-asset-inventory.csv",
+        "04-claims-release-register.csv"
+      ],
+      "recovery_evidence": [
+        "04-recovery-notes.md"
+      ],
+      "summary": "Recovered bounded bilingual governance report, measured asset inventory, release workflow, and claims register. Unsupported outcome, certification, leadership, customer-proof, security, and residency wording is quarantined.",
+      "residual_limitation": "Visual inspection did not occur: each of two application PNG logo reads failed twice with device-to-file-storage errors. No rights, licence, assignment, permission, or external-release evidence was found in scope."
+    },
+    {
+      "id": "05",
+      "title": "Acquisition website copy and lead-handoff foundation",
+      "artifact_preparation_state": "prepared_preserved",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "05-acquisition-sales-foundation.md",
+        "05-website-copy-draft.md",
+        "05-lead-lifecycle.csv"
+      ],
+      "recovery_evidence": [
+        "05-artifact-validation.txt"
+      ],
+      "summary": "Preserved prepared draft IA, bilingual copy, privacy-minimised intake design, and blank 12-state lifecycle. Deployment, receiving boundary, coverage, and conversion are unverified."
+    },
+    {
+      "id": "06",
+      "title": "Bilingual sales enablement and content production",
+      "artifact_preparation_state": "prepared_preserved",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "06-sales-content-kit.md",
+        "06-bilingual-content-library.md",
+        "06-content-pack-index.md"
+      ],
+      "recovery_evidence": [
+        "06-validation-output.txt"
+      ],
+      "summary": "Preserved prepared bilingual DRAFT sales/content pack and controlled-demo guidance; no sending, publication, media generation, outreach, or live demonstration occurred.",
+      "residual_limitation": "A non-substantive direct companion-link edit in the core kit failed twice. The core kit remains unaltered and the portable index provides relative links."
+    },
+    {
+      "id": "07",
+      "title": "Controlled launch experiments and search-ad drafts",
+      "artifact_preparation_state": "prepared_recovered_main_preserved",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "07-controlled-launch.md",
+        "07-search-ad-drafts.csv",
+        "07-launch-owner-update.md"
+      ],
+      "recovery_evidence": [
+        "07-recovery-char-validation.log",
+        "07-recovery-structure-check.log"
+      ],
+      "summary": "Preserved the existing main launch brief and recovered six complete non-upload-ready English/Arabic draft ad sets plus an owner update. No account, campaign, keyword upload, URL, spend, outreach, publication, or activation occurred."
+    },
+    {
+      "id": "08",
+      "title": "Measurement definitions and reproducible pricing economics",
+      "artifact_preparation_state": "prepared_recovered_register_preserved",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "08-measurement-economics.md",
+        "08-economics-inputs.json",
+        "08-economics.py",
+        "08-funnel-register.csv"
+      ],
+      "recovery_evidence": [
+        "08-recovery-notes.md",
+        "08-recovery-checks.log"
+      ],
+      "summary": "Created a null-safe measurement contract, input template, and Decimal calculator while preserving the header-only funnel register. There is no reconciled acquisition, customer, revenue, cost, activation, retention, cohort, CAC, or payback evidence."
+    },
+    {
+      "id": "09",
+      "title": "Onboarding, retention and customer-proof kit",
+      "artifact_preparation_state": "prepared",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "09-onboarding-retention-proof.md",
+        "09-customer-communications-draft.md",
+        "09-case-study-evidence-kit.md"
+      ],
+      "recovery_evidence": [
+        "09-recovery-notes.md"
+      ],
+      "summary": "Recovered practical internal customer-success handoff, bilingual unsent communications, and blank evidence/permission kit. No real customers, outcomes, cohort records, or promotional permissions exist."
+    },
+    {
+      "id": "10",
+      "title": "Scaling gates, budget and capacity playbook",
+      "artifact_preparation_state": "prepared",
+      "business_activation_state": "needs_human",
+      "outputs": [
+        "10-scale-capacity-playbook.md",
+        "10-investment-decision-template.md"
+      ],
+      "recovery_evidence": [
+        "10-recovery-checks.md"
+      ],
+      "summary": "Recovered Riyadh-first scale/capacity decision playbook and blank investment template. The December-March SAR 8,000-10,000 scenarios are planning-only; actual evidence and approval are required before any funding release, scale, or continuation."
+    }
+  ],
+  "failures": [
+    {
+      "id": "01",
+      "phase": "first_pass",
+      "status": "superseded_by_recovered_artifacts",
+      "original_condition": "Authorized device offline before file creation.",
+      "current_boundary": "Prepared mandate and decision artifacts exist; business activation remains needs_human."
+    },
+    {
+      "id": "03",
+      "phase": "first_pass",
+      "status": "corrected_wrong_path_and_superseded_by_recovered_artifacts",
+      "original_condition": "Initial missing pricing-guide error used the wrong path.",
+      "current_boundary": "Recovery confirms the intended internal guide was read; pricing, entitlement, tax, discount, and offer approval remain pending."
+    },
+    {
+      "id": "04",
+      "phase": "first_pass_and_recovery",
+      "status": "submission_failure_recovered_with_visual_inspection_limitation",
+      "original_condition": "First-pass subagent result submission failed because the result was not valid JSON.",
+      "current_boundary": "Recovered governance artifacts exist; image visual inspection remains unperformed after four failed transfers and no release rights evidence was found."
+    },
+    {
+      "id": "06",
+      "phase": "first_pass",
+      "status": "prepared_with_minor_unexecuted_core_link_edit",
+      "original_condition": "A non-substantive companion-link edit to the main kit failed twice.",
+      "current_boundary": "Portable content index exists; no external content operation is claimed."
+    },
+    {
+      "id": "07",
+      "phase": "first_pass",
+      "status": "partial_then_recovered",
+      "original_condition": "Companion CSV save and character validation could not be confirmed while device executor was unavailable.",
+      "current_boundary": "Recovery created and validated internal draft CSV; it remains non-upload-ready and activation needs_human."
+    },
+    {
+      "id": "08",
+      "phase": "first_pass",
+      "status": "partial_then_recovered",
+      "original_condition": "Only the header-only funnel register could be confirmed; report, JSON, calculator, and logs were not confirmed.",
+      "current_boundary": "Recovery created the missing artifacts and preserved the register; all operating data remains null or absent."
+    },
+    {
+      "id": "09",
+      "phase": "first_pass",
+      "status": "superseded_by_recovered_artifacts",
+      "original_condition": "Device disconnected before artifact creation.",
+      "current_boundary": "Prepared internal artifacts exist; no customer operation or proof use is approved."
+    },
+    {
+      "id": "10",
+      "phase": "first_pass",
+      "status": "superseded_by_recovered_artifacts",
+      "original_condition": "Device failure prevented artifact writes.",
+      "current_boundary": "Prepared internal artifacts exist; no budget release, funding, scale, hiring, or channel continuation is approved."
+    }
+  ],
+  "preserved_audit": {
+    "first_pass_workflow_results": "workflow-results.json",
+    "first_pass_workflow_archive": "workflow-results-first-pass.json",
+    "first_pass_start_index": "START-HERE-first-pass.md",
+    "preservation_statement": "First-pass audit files were retained without edit; this recovery record does not revise their historical execution claims."
+  },
+  "patch_history": [
+    {
+      "date": "2026-10-24",
+      "change": "Replaced the outdated output-pack START-HERE.md status map with all ten recovered workstreams, distinct artifact-preparation and business-activation states, valid relative output links, known planning inputs, residual partial/failed-operation disclosures, and the October-April gated plan."
+    },
+    {
+      "date": "2026-10-24",
+      "change": "Replaced execution-backlog.csv with one gated coordination row for each original point plus target release and April performance-reduction decision rows. The backlog preserves Riyadh, salisauto.app, the January target, and the Stream 10 monthly planning range as known planning inputs rather than unknowns."
+    },
+    {
+      "date": "2026-10-24",
+      "change": "Created this separate recovery record. It does not modify workflow-results.json, workflow-results-first-pass.json, START-HERE-first-pass.md, Stream 02/05/06 prepared files, Stream 07 main report, or Stream 08 funnel register."
+    }
+  ],
+  "verification_required_after_write": [
+    "Parse this JSON successfully.",
+    "Confirm START-HERE.md and execution-backlog.csv exist and are non-empty.",
+    "Confirm all linked relative output and work-record paths resolve.",
+    "Confirm all ten stream identifiers appear in execution-backlog.csv.",
+    "Confirm the owner decision file name is linked exactly once in START-HERE.md."
+  ]
+}

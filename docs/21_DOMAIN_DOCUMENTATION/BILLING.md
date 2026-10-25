@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-24
 
 ## Purpose and scope
 
@@ -87,9 +87,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:v | generated | — | 13 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 34 |
-| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 17 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 7 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 36 |
+| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 18 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 8 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | — | 2 |
@@ -99,12 +99,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 3 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 23 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 25 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 4 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 17 |
-| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 13 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 16 |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 18 |
+| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 14 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 17 |
 | GET | `/api/v1/payments` | payments:v | generated | — | 3 |
 | GET | `/api/v1/payments/:id` | payments:v | generated | — | 3 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |
@@ -133,7 +133,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ### `INVOICE_STATUS_TRANSITIONS` (invoice)
 
-**Declared transition table** — 9 states, 19 legal transitions, enforced for every caller.
+**Declared transition table** — 9 states, 16 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -157,7 +157,7 @@ stateDiagram-v2
 
 ### `INVOICE_ZATCA_TRANSITIONS` (invoice)
 
-**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 5 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2

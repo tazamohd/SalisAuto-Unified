@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-24
 
-Every column of every table, 4397 in total.
+Every column of every table, 4726 in total.
 
 ## `organizations`
 
@@ -435,6 +435,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `last_service_at` | timestamptz | nullable | — | — | — |
 | `last_service_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
+| `vehicle_type` | varchar(16) | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -624,6 +625,59 @@ GV-02 (N01, N03): the paper a workshop holds about a car and about the person wh
 | `vehicle_driver_documents_status_idx` | no | orgId, verificationStatus |
 | `vehicle_driver_documents_type_per_subject_idx` | yes | orgId, subject, subjectId, documentType |
 
+## `maintenance_templates`
+
+A kind of service that comes round on a km and/or day interval (MM-03, 0133). `vehicleType` null means the template applies to every vehicle.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(120) | NOT NULL | — | — | — |
+| `vehicle_type` | varchar(16) | nullable | — | — | — |
+| `interval_km` | integer | nullable | — | — | — |
+| `interval_days` | integer | nullable | — | — | — |
+| `active` | boolean | NOT NULL | — | true | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `maintenance_templates_org_idx` | no | orgId, branchId |
+
+## `vehicle_maintenance_schedules`
+
+A template attached to one vehicle, with the last service it has seen (MM-03, 0133). `remindedStatus` is the rung last reminded for the current cycle (`due` · `overdue`); recording a service clears it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | NOT NULL | FK → vehicles | — | — |
+| `template_id` | varchar(ULID_LENGTH) | NOT NULL | FK → maintenanceTemplates | — | — |
+| `last_service_km` | integer | nullable | — | — | — |
+| `last_service_at` | date | nullable | — | — | — |
+| `snoozed_until` | date | nullable | — | — | — |
+| `reminded_status` | varchar(16) | nullable | — | — | — |
+| `reminded_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `vehicle_maintenance_schedules_live_idx` | yes | orgId, vehicleId, templateId |
+| `vehicle_maintenance_schedules_vehicle_idx` | no | orgId, vehicleId |
+
 ## `services`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -678,6 +732,8 @@ GV-02 (N01, N03): the paper a workshop holds about a car and about the person wh
 | `expected_set_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `expected_set_at` | timestamptz | nullable | — | — | — |
 | `redoes_job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `eta_at` | timestamptz | nullable | — | — | — |
+| `eta_paused` | boolean | NOT NULL | — | false | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -926,10 +982,25 @@ Digital Vehicle Health Check — inspection findings (Sprint 2, P0). One row per
 | `customer_note` | text | nullable | — | — | — |
 | `estimate_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `recorded_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `review_status` | varchar(24) | NOT NULL | — | 'recorded' | — |
+| `check_requested_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `check_requested_at` | timestamptz | nullable | — | — | — |
+| `check_request_note` | text | nullable | — | — | — |
+| `supervisor_decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `supervisor_decided_at` | timestamptz | nullable | — | — | — |
+| `supervisor_note` | text | nullable | — | — | — |
+| `advisor_released_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `advisor_released_at` | timestamptz | nullable | — | — | — |
+| `customer_price_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `customer_decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `customer_decided_at` | timestamptz | nullable | — | — | — |
+| `customer_decision_source` | varchar(16) | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `inspection_findings_job_idx` | no | orgId, jobCardId |
+| `inspection_findings_review_idx` | no | orgId, reviewStatus |
+| `inspection_findings_estimate_line_idx` | no | orgId, estimateLineId |
 
 ## `inspection_media`
 
@@ -1018,6 +1089,103 @@ A gate pass — the one-time permission for a vehicle to leave the yard (MM-09).
 | --- | --- | --- |
 | `gate_passes_job_idx` | no | orgId, jobCardId |
 | `gate_passes_code_idx` | yes | orgId, code |
+
+## `job_holds`
+
+A job waiting on parts, or on an approval no other row holds (CC-10). Recorded, not derived: no table ties a job card to the parts it needs — a purchase order names a supplier, not a job — so the supervisor says so, with the person chasing it. A job waiting on its own `sent` estimate is derived by `GET /workshop/blocked-work` and never stored here. One open hold per job per reason (`job_holds_open_idx`); releasing one stamps `releasedAt`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | FK → jobCards | — | — |
+| `reason` | varchar(16) | NOT NULL | — | — | — |
+| `note` | varchar(500) | nullable | — | — | — |
+| `owner_user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `raised_at` | timestamptz | NOT NULL | — | now() | — |
+| `released_at` | timestamptz | nullable | — | — | — |
+| `released_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `release_note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `job_holds_open_idx` | yes | orgId, jobCardId, reason |
+| `job_holds_job_idx` | no | orgId, jobCardId |
+| `job_holds_org_idx` | no | orgId, branchId |
+
+## `reception_queue_entries`
+
+The reception counter's waiting order (CC-10): a walk-in, or an arrival for a booking. `ticketNumber` counts per branch per Riyadh day and is what the counter calls out and the waiting-room board shows — never the name. A booking arrives once (`reception_queue_entries_appointment_idx`).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `service_date` | date | NOT NULL | — | — | — |
+| `ticket_number` | integer | NOT NULL | — | — | — |
+| `source` | varchar(16) | NOT NULL | — | — | — |
+| `appointment_id` | varchar(ULID_LENGTH) | nullable | FK → appointments | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_name` | varchar(200) | NOT NULL | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vehicle_label` | varchar(160) | nullable | — | — | presentation string from the design bundle |
+| `plate` | varchar(16) | nullable | — | — | — |
+| `reason` | varchar(500) | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'waiting' | — |
+| `arrived_at` | timestamptz | NOT NULL | — | now() | — |
+| `called_at` | timestamptz | nullable | — | — | — |
+| `served_at` | timestamptz | nullable | — | — | — |
+| `left_at` | timestamptz | nullable | — | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | nullable | FK → jobCards | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `reception_queue_entries_ticket_idx` | yes | orgId, branchId, serviceDate, ticketNumber |
+| `reception_queue_entries_appointment_idx` | yes | orgId, appointmentId |
+| `reception_queue_entries_day_idx` | no | orgId, branchId, serviceDate, status |
+
+## `waiting_room_displays`
+
+A waiting-room board link for one branch (CC-10). Only the SHA-256 of the token is stored, like `approvalLinks.tokenHash`; `revokedAt` is the control (a board has no expiry — one that goes dark at midnight is the failure a waiting room notices first).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `label` | varchar(80) | NOT NULL | — | — | — |
+| `token_hash` | varchar(64) | NOT NULL | — | — | — |
+| `revoked_at` | timestamptz | nullable | — | — | — |
+| `revoked_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `revoke_reason` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `waiting_room_displays_token_idx` | yes | tokenHash |
+| `waiting_room_displays_org_idx` | no | orgId, branchId |
 
 ## `canned_jobs`
 
@@ -1132,6 +1300,26 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
+| `invoices_customer_idx` | no | orgId, customerId |
+
+## `invoice_summary_rollup`
+
+The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`): one row per (org, branch, status) over live invoices, written only by statement triggers on `invoices` — the application role holds no INSERT, UPDATE or DELETE on it. It carries the same `p_tenant` and `r_branch` policies as `invoices`, so summing the rows a principal can see equals aggregating the invoices it can see, for every scope but `self`. The migration header records why this is a trigger-maintained rollup and not a cache.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `status` | varchar(20) | NOT NULL | — | — | — |
+| `invoice_count` | bigint | NOT NULL | — | 0 | — |
+| `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `subtotal_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `tax_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `discount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `paid_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credited_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credit_applied_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
 
 ## `invoice_lines`
 
@@ -1803,6 +1991,8 @@ Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the record
 | `member_count` | integer | NOT NULL | — | 0 | — |
 | `rules` | text | nullable | — | — | — |
 | `last_updated_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
+| `criteria` | jsonb | nullable | — | — | — |
+| `counted_at` | timestamptz | nullable | — | — | — |
 
 ## `crm_tasks`
 
@@ -5005,6 +5195,105 @@ Uploaded documents (Document Management). The bytes live on disk through `storag
 | `documents_org_idx` | no | orgId, branchId, category |
 | `documents_entity_idx` | no | orgId, entityType, entityId |
 
+## `brand_profiles`
+
+One brand per organization. Tenant colours here are for documents only — the app UI keeps the SALIS blue and orange tokens.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name_ar` | varchar(200) | NOT NULL | — | — | — |
+| `name_en` | varchar(200) | NOT NULL | — | — | — |
+| `tagline_ar` | varchar(200) | nullable | — | — | — |
+| `tagline_en` | varchar(200) | nullable | — | — | — |
+| `primary_colour` | varchar(7) | NOT NULL | — | — | — |
+| `accent_colour` | varchar(7) | NOT NULL | — | — | — |
+| `text_colour` | varchar(7) | NOT NULL | — | — | — |
+| `font_family` | varchar(8) | NOT NULL | — | 'sans' | — |
+| `base_font_pt` | integer | NOT NULL | — | 10 | — |
+| `paper` | varchar(2) | NOT NULL | — | 'a4' | — |
+| `header_align` | varchar(6) | NOT NULL | — | 'start' | — |
+| `logo_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `stamp_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `signature_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `letterhead_document_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `signatory_name_ar` | varchar(120) | nullable | — | — | — |
+| `signatory_name_en` | varchar(120) | nullable | — | — | — |
+| `signatory_title_ar` | varchar(120) | nullable | — | — | — |
+| `signatory_title_en` | varchar(120) | nullable | — | — | — |
+| `footer_note_ar` | varchar(400) | nullable | — | — | — |
+| `footer_note_en` | varchar(400) | nullable | — | — | — |
+| `layouts` | jsonb | NOT NULL | — | sql`'{}'::jsonb` | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `brand_profiles_org_idx` | yes | orgId |
+
+## `brand_branch_details`
+
+The address, phone, e-mail and hours the optional branch-details block prints for one branch (`branch_id` is that branch, never null).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `address_ar` | varchar(300) | nullable | — | — | — |
+| `address_en` | varchar(300) | nullable | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `email` | varchar(254) | nullable | — | — | — |
+| `hours_ar` | varchar(200) | nullable | — | — | — |
+| `hours_en` | varchar(200) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `brand_branch_details_branch_idx` | yes | orgId, branchId |
+
+## `branded_documents`
+
+The archive: the finished document as it was drawn, with its hash and the brand version used. Append-only — the database refuses UPDATE, DELETE and TRUNCATE.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+| `locale` | varchar(2) | NOT NULL | — | — | — |
+| `record_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `record_code` | varchar(32) | NOT NULL | — | — | — |
+| `template_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `html` | text | NOT NULL | — | — | — |
+| `sha256` | varchar(64) | NOT NULL | — | — | — |
+| `size_bytes` | integer | NOT NULL | — | — | — |
+| `brand_version` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `branded_documents_record_idx` | no | orgId, kind, recordId, createdAt |
+
 ## `franchise_units`
 
 Franchise units (Franchise Management). `branch_id` is the franchised branch itself — never null here — so `r_branch` narrows a branch manager to their own unit, and the royalty base is that branch's own invoices.
@@ -5195,7 +5484,7 @@ A service bay. Records only what is a property of the bay — its code, what it 
 
 ## `workshop_photos`
 
-Walkaround and QC photos. The bytes live in the A1 media store (`storage/media.ts`); `storageKey` is never sent to a client, which reads `GET /workshop-photos/:id/file` instead.
+Walkaround, QC and part photos (`part_new` / `part_old`, GL-07). The bytes live in the A1 media store (`storage/media.ts`); `storageKey` is never sent to a client, which reads `GET /workshop-photos/:id/file` instead.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -5211,6 +5500,7 @@ Walkaround and QC photos. The bytes live in the A1 media store (`storage/media.t
 | `purpose` | varchar(16) | NOT NULL | — | — | — |
 | `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `walkaround_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `part_warranty_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `caption` | varchar(200) | nullable | — | — | — |
 | `storage_key` | varchar(255) | NOT NULL | — | — | — |
 | `mime_type` | varchar(100) | NOT NULL | — | — | — |
@@ -5221,6 +5511,85 @@ Walkaround and QC photos. The bytes live in the A1 media store (`storage/media.t
 | --- | --- | --- |
 | `workshop_photos_job_idx` | no | orgId, jobCardId |
 | `workshop_photos_walkaround_idx` | no | orgId, walkaroundId |
+| `workshop_photos_part_warranty_idx` | no | orgId, partWarrantyId |
+
+## `customer_part_warranties`
+
+Customer part warranties (GL-07, `drizzle/0136`) — one row per part fitted to a customer's car on a job card: the part number as invoiced, the invoice line it was billed on, its manufacture date, the warranty window and, optionally on the same record, the labour warranty on the fitting. Not `equipment_warranties`, which is cover on the shop's own tools. `pending` until the line is closed to `fitted` by `POST /part-warranties/:id/close`, which refuses a line without its new- and old-part photos when the garage has switched the photo rule on (`PART_WARRANTY_PHOTOS_FLAG`). Dates are calendar dates; `warrantyEnd` is inclusive. The job card's vehicle, label and customer are copied in at creation, so the vehicle's history reads the cover without a join.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `job_card_code` | varchar(32) | NOT NULL | — | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vehicle_label` | varchar(160) | NOT NULL | — | — | presentation string from the design bundle |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `invoice_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `part_number` | varchar(64) | NOT NULL | — | — | — |
+| `part_name` | varchar(300) | NOT NULL | — | — | — |
+| `serial_number` | varchar(80) | nullable | — | — | — |
+| `manufacture_date` | date | nullable | — | — | — |
+| `warranty_start` | date | NOT NULL | — | — | — |
+| `warranty_end` | date | NOT NULL | — | — | — |
+| `labour_warranty_end` | date | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `fitted_at` | timestamptz | nullable | — | — | — |
+| `fitted_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `customer_part_warranties_vehicle_idx` | no | orgId, vehicleId, warrantyEnd |
+| `customer_part_warranties_job_idx` | no | orgId, jobCardId |
+| `customer_part_warranties_org_idx` | no | orgId, branchId, status |
+
+## `part_warranty_claims`
+
+A claim against the part's supplier or its manufacturer (GL-07). Its own lifecycle (`PART_WARRANTY_CLAIM_TRANSITIONS`), moved only by `POST /part-warranty-claims/:id/transition`. `recoveredHalalas` is not capped at `claimedHalalas`: a supplier that also pays the labour it caused recovers more than the part was claimed at.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `claim_number` | varchar(32) | NOT NULL | — | — | — |
+| `part_warranty_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `claim_against` | varchar(16) | NOT NULL | — | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `oem_name` | varchar(200) | nullable | — | — | — |
+| `reason` | text | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `claimed_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `recovered_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `settlement_kind` | varchar(16) | nullable | — | — | — |
+| `external_reference` | varchar(80) | nullable | — | — | — |
+| `decision_notes` | text | nullable | — | — | — |
+| `submitted_at` | timestamptz | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+| `settled_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `part_warranty_claims_org_number_idx` | yes | orgId, claimNumber |
+| `part_warranty_claims_warranty_idx` | no | orgId, partWarrantyId |
+| `part_warranty_claims_org_idx` | no | orgId, branchId, status |
 
 ## `checklist_templates`
 
@@ -6784,6 +7153,76 @@ One use of a discount code, against the document that carries it. The table exis
 | `discount_code_redemptions_estimate_once_idx` | yes | orgId, estimateId |
 | `discount_code_redemptions_invoice_once_idx` | yes | orgId, invoiceId |
 
+## `job_service_moves`
+
+One customer-visible move on one job, recorded once (CC-08). **The unique index is the "one notification per event" guarantee.** `(org_id, job_card_id, event, source_ref)` is unique, and `source_ref` names what caused the move (a pause id, the job itself for "started"), so a retried request or a second server cannot file the same move twice and a customer is never told a move twice. The inbox row (the in-app/push boundary) is filed in the same transaction as this row. `external_outcome` is the honest result of the one SMS/WhatsApp attempt: `sent_mock` / `accepted` (a transport accepted it — never a delivery), `unavailable` (provider not configured), `opted_out`, `no_channel` (customer chose neither), `no_phone`, `failed`. Null until attempted.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `event` | varchar(24) | NOT NULL | — | — | — |
+| `source_ref` | varchar(64) | NOT NULL | — | — | — |
+| `notification_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `external_channel` | varchar(16) | nullable | — | — | — |
+| `external_outcome` | varchar(16) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `job_service_moves_once_idx` | yes | orgId, jobCardId, event, sourceRef |
+| `job_service_moves_job_idx` | no | orgId, jobCardId |
+
+## `job_part_requests`
+
+A technician's request for more parts on a job (`drizzle/0135`). `requested → approved | declined`, then `approved → issued`. The approver holds a role the organization lists under D-096 and is never the requester (`job_part_requests_independent_chk`); the storekeeper issues the part through the inventory ledger, and `movement_id` is the `inventory_movements` row that issue wrote. No price column: a technician reads this table, and what a part costs is not theirs to see.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `job_code` | varchar(32) | NOT NULL | — | — | — |
+| `vehicle_label` | varchar(200) | nullable | — | — | presentation string from the design bundle |
+| `technician_name` | varchar(200) | NOT NULL | — | — | — |
+| `requested_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `description` | varchar(200) | NOT NULL | — | — | — |
+| `part_sku` | varchar(64) | nullable | — | — | — |
+| `qty` | integer | NOT NULL | — | — | — |
+| `reason` | varchar(500) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'requested' | — |
+| `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+| `decision_note` | varchar(500) | nullable | — | — | — |
+| `issued_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `issued_at` | timestamptz | nullable | — | — | — |
+| `issued_part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `issued_part_sku` | varchar(64) | nullable | — | — | — |
+| `movement_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `job_part_requests_org_code_idx` | yes | orgId, code |
+| `job_part_requests_job_idx` | no | orgId, jobCardId |
+| `job_part_requests_requester_idx` | no | orgId, requestedBy |
+| `job_part_requests_open_idx` | no | orgId, status |
+
 ## `job_assignment_offers`
 
 One offer of one job card to one technician (`drizzle/0116`). **Assigning is an offer, not a fact.** `POST /jobs/:id/assign` still writes `job_cards.assigned_tech_id` — the board, the `assigned` data scope and the technician's own job list all key off that column and none of them change — and it now also files a row here in `offered`. The technician answers it: `accepted`, `rejected`, or `change_requested` with what needs to change. **Why a table and not two columns on `job_cards`.** The answer carries a reason, the assigner carries a reply, and both are the history of the job: "offered to Khalid, who could not take it because the lift was down, then offered to Omar" is three facts about three different moments. Columns on the card would hold only the latest, and the one before it is exactly what a supervisor asking "why is this car still here" needs. **The live offer.** A partial unique index over `(org_id, job_card_id)` where `superseded_at IS NULL` makes exactly one offer current per job, so a reassignment cannot leave two offers racing to be answered. Reassigning stamps `superseded_at` on the outgoing offer rather than deleting it. **A rejected job returns to the unassigned pool.** The respond route clears `job_cards.assigned_tech_id` in the same transaction as the rejection, so the pool is never a derived view that can disagree with the offer. `user_id` is the technician's linked login, copied at offer time, and is what `r_own` in 0116 narrows the own/assigned scopes by — a technician sees the offers made to them and no one else's. It is nullable because `technicians.user_id` is: a technician with no login cannot be the one to answer, and the route says so instead of inventing an answer.
@@ -6996,3 +7435,86 @@ What the request did about one data class, and why — OC-03. One row per class 
 | --- | --- | --- |
 | `erasure_request_items_request_idx` | no | orgId, requestId |
 | `erasure_request_items_request_class_idx` | yes | orgId, requestId, dataClass |
+
+## `consent_records`
+
+The consent register's own store — for purposes that have no other one. **Two purposes are deliberately absent.** `ai_processing` lives in `aiOrgSettings.pdplOptIn` / `consentAt` / `consentBy` (0041) and `marketing` lives in `marketingConsentRecords` (0091); the register endpoint reads both from there, and a CHECK on this table refuses either purpose so the product cannot end up with two answers to "did they consent". What this table holds is `attendance_location`: 0093 captures a coordinate on a punch and shows the branch's PDPL notice, and nothing until now recorded the employee's answer to it. Append-only, like `marketingConsentRecords`: a withdrawal is a new row carrying `withdrawnAt`, never an edit of the grant, so the newest row for a subject × purpose × channel is the whole answer. `subjectId` points at `organizations`, `customers` or `users` by `subjectKind`, so it carries no foreign key — the writer resolves the subject under RLS first.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `subject_kind` | varchar(16) | NOT NULL | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `purpose` | varchar(32) | NOT NULL | — | — | — |
+| `channel` | varchar(16) | NOT NULL | — | 'platform' | — |
+| `text_version` | varchar(16) | NOT NULL | — | — | — |
+| `granted_at` | timestamptz | nullable | — | — | — |
+| `withdrawn_at` | timestamptz | nullable | — | — | — |
+| `source` | varchar(24) | NOT NULL | — | — | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `consent_records_latest_idx` | no | orgId, subjectKind, subjectId, purpose, channel, createdAt |
+| `consent_records_org_idx` | no | orgId, purpose, createdAt |
+
+## `pdpl_request_settings`
+
+The per-tenant response period, and nothing else. `responseDays` is **nullable with no default on purpose**: a PDPL response period is a question for counsel in the tenant's jurisdiction, and a default here would be this product asserting a deadline it has no authority to assert. Unset means no request of this tenant's carries a due date at all.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `response_days` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `pdpl_request_settings_org_idx` | yes | orgId |
+
+## `data_subject_requests`
+
+A data subject's access, correction or erasure request. `dueOn` and `responseDaysApplied` are both set or both null (`data_subject_requests_due_on_requires_period_check`), so a reader can always reconstruct how a due date was arrived at and can never be shown one the product invented. `type` is `access | correction`. Erasure is V5-04 / #152's `erasure_requests`, and is deliberately not a second record here.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `subject_kind` | varchar(16) | NOT NULL | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `type` | varchar(16) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'received' | — |
+| `detail` | text | NOT NULL | — | — | — |
+| `received_at` | timestamptz | NOT NULL | — | now() | — |
+| `due_on` | date | nullable | — | — | — |
+| `response_days_applied` | integer | nullable | — | — | — |
+| `handled_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `outcome_note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
+| `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
+| `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |

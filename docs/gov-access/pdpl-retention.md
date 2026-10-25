@@ -163,6 +163,61 @@ write one `retention_runs` row per replica per night, which is noise on the
 admin screen. Moving this to a job-runner with a lease is an operational item,
 not a correctness one, and the engine would not change.
 
+### 7. The classes added to close the coverage gap, and the two limits they hit
+
+V5-04 shipped four anonymising classes — `customers`, `vehicles`, `leads`,
+`call_logs`. That left the customer's name readable in ten more tables, because
+this product denormalises it onto operational records so a screen can render
+without a join: `job_cards`, `appointments`, `appointment_series`, `estimates`,
+`declined_jobs`, `customer_feedback`, `loaner_agreements`, `gate_passes`, plus
+their correspondence in `portal_messages`, their recovery telephone number and
+pickup address in `tow_requests`, their driving licence number in
+`insurance_incident_parties`, the incident narrative in `insurance_incidents`,
+and their portal account in `users`. A completed erasure reported success with
+all of it intact.
+
+Fourteen classes now cover them, and `tests/retention-coverage.test.ts` sweeps
+every text column of every table in `public` for the subject's name, telephone
+number and licence number after a subject erasure, so a table that gains a copy
+later fails a test rather than waiting for an audit.
+
+Three judgements in there are open rather than settled:
+
+**a. Live sessions are revoked; push tokens cannot be.** Clearing a password
+does not sign anyone out — `auth/service.ts`'s refresh path checks the account's
+status and the session row, never the hash — so `portal_login` stamps
+`user_sessions.revoked_at` and clears the `user_agent` and `ip` with it.
+`device_tokens` is a different matter: its `r_user` policy is RESTRICTIVE and
+unconditional (`user_id = app_user()` or the caller presents that token), so
+under row-level security no principal can see another user's push tokens, and
+the retention engine runs on the application role precisely so RLS applies to
+it. **An erased customer's device may therefore still receive a push until the
+token is pruned.** Widening `r_user` would expose every tenant's push tokens to
+any org-scoped caller, which is a security decision in its own right and was not
+taken as a side effect of closing a coverage gap. *Question: should the platform
+plane be allowed to prune push tokens, or should erasure instead schedule a
+device-side invalidation?*
+
+**b. A pickup address is cleared; a pickup coordinate is kept.**
+`tow_requests.pickup_location` is free text and in practice it is where the
+person was or lives, so it is overwritten. The latitude/longitude pair beside it
+is kept, on the same reasoning §2 applies to a plate — it describes where a
+vehicle was recovered from. *Question: is that distinction defensible, or should
+the coordinates go too?*
+
+**c. A review survives its author.** `feedback_contact` clears the name against
+a review and keeps the rating and the comment, on the view that an unattributed
+review is the workshop's record of its own service quality. *Question: is an
+unattributed review still the subject's personal data?*
+
+Also recorded for completeness: `otp_challenges.destination` holds the address a
+one-time code was sent to and is unreachable for the same shape of reason as the
+push tokens — `scripts/migrate.ts` grants the application role `UPDATE` on
+`attempts` and `verified_at` only, deliberately, since a role that could
+redirect `destination` could redirect an authentication code. Those rows are
+short-lived (`expires_at`), so the question is whether "expires soon" is a good
+enough answer or whether a privileged sweep is wanted.
+
 ## What a reviewer should check first
 
 1. That no period is defaulted anywhere. `grep -n "retentionMonths" ` across the

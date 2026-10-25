@@ -690,6 +690,21 @@ CREATE POLICY r_external ON "registration_form_definitions" AS RESTRICTIVE FOR A
 -- not already columns: nothing asks again for a name, a CR number or an
 -- address. Each is a question a human reviewer needs answered to decide a
 -- verification state, and none of them invents a threshold or a fee.
+--
+-- The scope is raised for the seed the way 0029, 0034, 0047, 0061 and 0074
+-- raise it for theirs. `registration_form_definitions` carries FORCE ROW LEVEL
+-- SECURITY, which applies to the table owner too, and its only write policy is
+-- `p_platform ... WITH CHECK ((SELECT app_scope()) = 'platform')`. Those
+-- earlier migrations each reset the scope to '' when they are done, and
+-- drizzle applies every pending migration in one transaction, so a
+-- transaction-local setting from the connection does not survive to here: by
+-- the time this file runs the scope is '' and the INSERT fails with "new row
+-- violates row-level security policy". It has only ever succeeded on an admin
+-- role holding BYPASSRLS or SUPERUSER — which the migration role deliberately
+-- does not (scripts/migrate.ts), so a least-privilege owner could not
+-- bootstrap a database at all. Reset to '' below, as the others do, so the
+-- next migration starts where it expects to.
+SELECT set_config('app.scope', 'platform', true);--> statement-breakpoint
 INSERT INTO "registration_form_definitions" ("id", "kind", "version", "title", "sections", "is_active")
 VALUES
   ('01JV501FRMGARAGE0000000001', 'garage', 1, 'Workshop registration',
@@ -725,3 +740,5 @@ VALUES
        {"key":"operating_cities","label":"Cities operated in","type":"text","required":true,"maxLength":300}
      ]}]'::jsonb, true)
 ON CONFLICT DO NOTHING;
+--> statement-breakpoint
+SELECT set_config('app.scope', '', true);

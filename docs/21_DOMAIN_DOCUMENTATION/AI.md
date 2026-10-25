@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-24
 
 ## Purpose and scope
 
@@ -75,7 +75,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/outputs` | aiadmin:v | explicit | — | 2 |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/settings` | ai:v | explicit | — | 1 |
-| PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 3 |
+| PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 4 |
 | GET | `/api/v1/ai/templates` | ai:v | explicit | — | 3 |
 | POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 3 |
 | GET | `/api/v1/emerging-technologies` | ai:v | generated | — | 1 |
@@ -102,7 +102,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ### `WORKFLOW_TRANSITIONS` (workflow)
 
-**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2

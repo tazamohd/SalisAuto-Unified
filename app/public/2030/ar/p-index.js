@@ -6,26 +6,33 @@
 (function () {
   'use strict';
   var OS = window.SalisOS;
-  var $ = OS.$, $$ = OS.$$, rand = OS.rand, pick = OS.pick, between = OS.between, pad = OS.pad;
+  var $ = OS.$, $$ = OS.$$, rand = OS.rand, pick = OS.pick, between = OS.between;
   var reduced = OS.reduced;
+
+  function toAr(n) {
+    return String(n).replace(/[0-9]/g, function (d) {
+      return String.fromCharCode(0x0660 + +d);
+    });
+  }
+  function pad(n) { return toAr(OS.pad(n)); }
 
   /* ── قراءات المرافق ─────────────────────────────────────────────── */
   var METERS = [
-    { v: '#rv1', b: '#rb1', lo: 62, hi: 94, unit: '%' },
-    { v: '#rv2', b: '#rb2', lo: 74, hi: 98, unit: '%' },
-    { v: '#rv3', b: '#rb3', lo: 80, hi: 99, unit: '%' },
-    { v: '#rv4', b: '#rb4', lo: 3,  hi: 17, unit: '%' }
+    { v: '#rv1', b: '#rb1', lo: 62, hi: 94, unit: '٪' },
+    { v: '#rv2', b: '#rb2', lo: 74, hi: 98, unit: '٪' },
+    { v: '#rv3', b: '#rb3', lo: 80, hi: 99, unit: '٪' },
+    { v: '#rv4', b: '#rb4', lo: 3,  hi: 17, unit: '٪' }
   ];
   function telemetry() {
     METERS.forEach(function (m) {
       var n = Math.round(between(m.lo, m.hi));
-      $(m.v).textContent = n + m.unit;
+      $(m.v).textContent = toAr(n) + m.unit;
       $(m.b).style.width = n + '%';
     });
     var coreN = $('#coreN');
-    if (coreN) coreN.textContent = Math.round(between(78, 94)) + '%';
-    $('#mFlow').textContent = Math.round(between(24, 38));
-    $('#mTime').innerHTML = Math.round(between(18, 52)) + '<em>د</em>';
+    if (coreN) coreN.textContent = toAr(Math.round(between(78, 94))) + '٪';
+    $('#mFlow').textContent = toAr(Math.round(between(24, 38)));
+    $('#mTime').innerHTML = toAr(Math.round(between(18, 52))) + '<em>د</em>';
   }
 
   function spectrum() {
@@ -67,7 +74,7 @@
           '<h4>' + job[0] + '</h4>' +
           '<div class="sub">' + job[1] + '</div>' +
           '<div class="state"><i class="dot"></i>' + state + '</div>' +
-          '<div class="foot"><span>الوقت المتوقع <b>' + Math.round(between(3, 26)) + ' د</b></span>' +
+          '<div class="foot"><span>الوقت المتوقع <b>' + toAr(Math.round(between(3, 26))) + ' د</b></span>' +
           '<span>الفني <b>' + pick(['أ. راشد', 'م. إدريس', 'س. حداد', 'ك. نور']) + '</b></span></div>' +
         '</article>';
     }
@@ -437,8 +444,8 @@
     status: function () {
       say('<u>فرع الملز — الرياض</u>');
       say('  المرافق ................. <b>٧ من ٩ قيد الاستخدام</b>');
-      say('  أعمال محجوزة اليوم .... <b>' + Math.round(between(24, 38)) + '</b>');
-      say('  نموذج التنبؤ ........... <b>' + Math.round(between(78, 94)) + '% ثقة</b>');
+      say('  أعمال محجوزة اليوم .... <b>' + toAr(Math.round(between(24, 38))) + '</b>');
+      say('  نموذج التنبؤ ........... <b>' + toAr(Math.round(between(78, 94))) + '٪ ثقة</b>');
       say('  فروع متصلة ........... <b>١١ فرع، ٩ شاحنات</b>');
       say('  الفوترة الإلكترونية ...... <b>المرحلة الثانية، البيانات صالحة</b>');
       say('  يحتاج انتباه ............ <s>مرفق ٠٤ ينتظر قطعة منذ ٠٩:٤٠</s>');
@@ -453,7 +460,7 @@
     branches: function () {
       NODES.forEach(function (nd) {
         say('  ' + (nd[3] ? '<s>◆</s>' : '<b>◆</b>') + '  ' + nd[0] +
-            '  <b>' + Math.round(between(4, 34)) + '</b> عمل اليوم');
+            '  <b>' + toAr(Math.round(between(4, 34))) + '</b> عمل اليوم');
       });
     },
     diag: function (arg) {
@@ -462,7 +469,7 @@
       DIAG.forEach(function (d) {
         say('  ' + (d[3] ? '<s>' : '<b>') + d[2] + (d[3] ? '</s>' : '</b>') + '  ' + d[0] + ' — ' + d[1]);
       });
-      say('  ثقة النموذج <b>' + Math.round(between(78, 94)) + '%</b> — تنبؤ، ليس وعدًا');
+      say('  ثقة النموذج <b>' + toAr(Math.round(between(78, 94))) + '٪</b> — تنبؤ، ليس وعدًا');
     },
     invoice: function () {
       say('<u>فاتورة · المرحلة الثانية · صادرة ٢٠٣٠-٠٣-١٢</u>');

@@ -28,11 +28,11 @@ beforeEach(() => {
 })
 
 describe('Templates', () => {
-  it('shows the empty state and says nothing prints from a template yet', async () => {
+  it('shows the empty state and says messages are not sent from templates yet', async () => {
     const { Templates } = await import('@/screens/admin/Templates')
     const { container } = renderWithProviders(<Templates />, { role: 'owner' })
     expect(await screen.findByText('No templates yet')).toBeInTheDocument()
-    expect(screen.getByText(/Nothing in this build prints an invoice, estimate or job card/)).toBeInTheDocument()
+    expect(screen.getByText(/Messages \(SMS, WhatsApp, email\) are not sent from them yet/)).toBeInTheDocument()
     for (const gone of ['Tax Invoice', 'Service Estimate', 'Job Card Print', 'Last edited']) {
       expect(container.textContent).not.toContain(gone)
     }
