@@ -64,6 +64,15 @@ jobs:
       - name: PostgreSQL client
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
 
+      # MVP-06 (DEF-092): a stored secret can be truncated without anything
+      # looking wrong — the value once lost its "postgresql://user:password@"
+      # head, so psql read it in keyword/value mode and failed with a hostname
+      # error that named no cause. This checks the shape of both URLs before
+      # psql sees them. It prints names, booleans and the missing component;
+      # it never prints any part of a value (tools/staging/staging-config-check.mjs).
+      - name: Connection string shape (MVP-06)
+        run: node tools/staging/staging-config-check.mjs --urls-only
+
       - name: Connectivity (admin role)
         run: |
           psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tA <<'SQL'
@@ -157,11 +166,28 @@ jobs:
           org=$(psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tAc "select id from organizations order by created_at limit 1")
           if [ -z "$org" ]; then echo "no organization found to test against" >&2; exit 1; fi
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v org="$org" <<'SQL'
-          select rolname, rolsuper, rolbypassrls from pg_roles where rolname = current_user;
+          select rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole from pg_roles where rolname = current_user;
+          -- MVP-06: row-level security is only meaningful when the role that
+          -- reads has no way around it. A superuser, BYPASSRLS, or a role that
+          -- can create databases/roles is not the least-privileged app role
+          -- migrate.ts provisions.
           do $$
           begin
-            if exists (select 1 from pg_roles where rolname = current_user and (rolsuper or rolbypassrls)) then
+            if exists (
+              select 1 from pg_roles
+              where rolname = current_user and (rolsuper or rolbypassrls or rolcreatedb or rolcreaterole)
+            ) then
               raise exception 'application role bypasses RLS — verification is meaningless';
+            end if;
+          end $$;
+          -- MVP-06: the audit trail must be append-only at the grant level, not
+          -- only by trigger. migrate.ts revokes UPDATE and DELETE on audit_log;
+          -- a role that still holds either was granted it outside that path.
+          do $$
+          begin
+            if has_table_privilege(current_user, 'audit_log', 'UPDATE')
+               or has_table_privilege(current_user, 'audit_log', 'DELETE') then
+              raise exception 'application role can update or delete audit_log — the audit trail must be append-only at the grant level';
             end if;
           end $$;
           begin;
@@ -189,6 +215,8 @@ jobs:
       - name: Evidence summary
         run: |
           echo "MVP-03 evidence recorded in this run's log:"
+          echo "  - connection strings complete and the admin/app roles distinct (MVP-06 shape check)"
           echo "  - migrations applied by scripts/migrate.ts (owner role)"
           echo "  - RLS active+forced with policies on every org_id table (zero gaps)"
-          echo "  - salis_app: no superuser/bypassrls; reads seeded rows only under tenant context"
+          echo "  - salis_app: no superuser/bypassrls/createdb/createrole; audit_log append-only"
+          echo "  - salis_app reads seeded rows only under tenant context"

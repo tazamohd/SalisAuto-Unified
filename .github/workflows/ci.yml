@@ -1301,6 +1301,12 @@ jobs:
       - name: Tooling tests
         run: node --test tools/security/licence-audit.test.mjs tools/security/zap.test.mjs tools/uat/feedback-to-defects.test.mjs
 
+      # MVP-06: the staging configuration pre-flight is a value-blind checker
+      # the staging workflows run before psql; its suite proves it fails on the
+      # DEF-092 truncated-string shape and never puts a value in its output.
+      - name: Staging configuration tooling tests
+        run: node --test tools/staging/staging-config-check.test.mjs
+
       - name: Production dependency licences
         run: node tools/security/licence-audit.mjs
 

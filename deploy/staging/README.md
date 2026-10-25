@@ -116,6 +116,12 @@ Settings > Secrets and variables > Actions:
 | Variable | `API_DOMAIN` | the same hostname as in the VPS `.env` |
 | Variable | `STAGING_AUTO_DEPLOY` | optional; `true` deploys automatically after green CI on `main` when the API or its contract changed |
 
+Before setting or changing any of these, run the pre-flight in the
+[staging configuration checklist](CONFIGURATION_CHECKLIST.md). It validates the
+two database URLs and the UAT password by shape (scheme, user, password, host,
+database, percent-encoding, distinct roles) and prints no part of a value, so
+its output is safe to paste into a run log or an evidence record.
+
 ## 4. First deploy
 
 1. Create `/opt/salis/staging/.env` (section 2). `chmod 600` it.

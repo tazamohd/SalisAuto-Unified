@@ -119,7 +119,7 @@ On pull requests to `main`: runs app typecheck, app unit tests, app build, serve
 | Environment | Where it is assumed | What is missing |
 | --- | --- | --- |
 | Production (API and database) | `NODE_ENV=production` branch in `server/src/env.ts`; `operations/devops-guide.md` §4.2; `environment-setup.md` §6; every runbook | No host, no image, no process manager, no service definition, no database instance, no connection string source, no TLS termination, no DNS record |
-| Staging | `operations/backup-recovery.md` §3.2 and `environment-setup.md` §7 | No configuration of any kind in this repository |
+| Staging | `deploy/staging/`, `.github/workflows/staging-*.yml` | Configuration exists (database setup, UAT tenant, backup drill, optional API deploy), but **no successful run is recorded** and DEF-092's database secrets are truncated — see [the staging configuration checklist](../../deploy/staging/CONFIGURATION_CHECKLIST.md) |
 | Vercel target | `vercel.json` | The config is committed and the project is linked, but the deployment happens on Vercel rather than in any workflow here |
 
 An operator should read the environment comparison in `docs/system/operations/environment-setup.md` as a design of environments, not an inventory of them.
@@ -195,5 +195,6 @@ These are the commands an operator or reviewer runs; all are real scripts in the
 | `docs/system/operations/environment-setup.md` | The full variable-by-variable reference. Read together with section 7 above; check it against `server/src/env.ts` where the two differ. |
 | `docs/system/operations/devops-guide.md` | Longer narrative of the build and run model; see `RUNBOOK_INDEX.md` §5 for its known drift. |
 | `docs/29_OPERATIONS_DEVOPS/OBSERVABILITY.md` | What can and cannot be seen once something is deployed. |
+| `deploy/staging/CONFIGURATION_CHECKLIST.md` | The operator sequence for the staging database and UAT secrets, including DEF-092's repair and the pre-flight checker. |
 | `docs/29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md` | The procedures that act on the mechanisms described here. |
 | `docs/19_SECURITY/TENANT_ISOLATION.md` | Why the two-role migration model is not optional. |
