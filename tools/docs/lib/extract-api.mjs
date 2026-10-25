@@ -67,7 +67,7 @@ function moduleConstants(source) {
 /** The guard kinds that gate an endpoint by themselves — a handler carrying
  *  any of these states who may call it, even where it never calls
  *  `requirePermission` with a module and an action. `approval`-class guards
- *  (`requireApproval`, `requireSodClear`, `requireDifferentApprover`)
+ *  (`requireApproval`, `requireApprover`, `requireSodClear`, `requireDifferentApprover`)
  *  deliberately do not qualify: they supplement a module guard with a
  *  four-eyes or ceiling check and say nothing about who may call at all. */
 export const MODULE_GUARD_KINDS = new Set(['permission', 'platform-operator', 'any-permission', 'customer', 'staff-only'])
@@ -114,7 +114,7 @@ export function guardsIn(body, constants = new Map()) {
   }
   if (/\brequire(?:Linked)?Customer\(/.test(body)) guards.push({ kind: 'customer' })
   if (/\brefuseNonStaff\(/.test(body)) guards.push({ kind: 'staff-only' })
-  for (const helper of ['requireApproval', 'requireSodClear', 'requireDifferentApprover']) {
+  for (const helper of ['requireApproval', 'requireApprover', 'requireSodClear', 'requireDifferentApprover']) {
     if (body.includes(`${helper}(`)) guards.push({ kind: 'approval', helper })
   }
 
@@ -122,7 +122,7 @@ export function guardsIn(body, constants = new Map()) {
     permissionModule,
     permissionAction,
     guards,
-    requiresApproval: /requireApproval\(/.test(body),
+    requiresApproval: /\brequireApprov(?:al|er)\(/.test(body),
     idempotent: /idempotenc/i.test(body),
     audited: /recordAudit|writeAudit|audit\(/.test(body),
     transactional: /\.transaction\(|withTransaction/.test(body),

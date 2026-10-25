@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 84 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-24 · 90 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -54,10 +54,15 @@
 | POST | `/api/v1/integration-center/:key/health-check` | — | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | POST | `/api/v1/integration-center/:key/sync` | — | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | PUT | `/api/v1/integration-center/:key/sync` | — | token | — | — | 1 | `server/src/routes/integration-center.ts` |
+| POST | `/api/v1/maintenance-schedules/:id/serviced` | — | token | — | — | 1 | `server/src/routes/maintenance-schedules.ts` |
+| POST | `/api/v1/maintenance-schedules/:id/snooze` | — | token | — | — | 1 | `server/src/routes/maintenance-schedules.ts` |
+| POST | `/api/v1/maintenance-schedules/:id/unsnooze` | — | token | — | — | 1 | `server/src/routes/maintenance-schedules.ts` |
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | — | token | — | — | 5 | `server/src/routes/organization.ts` |
+| POST | `/api/v1/part-warranties/:id/photos` | — | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
+| POST | `/api/v1/part-warranty-claims/:id/transition` | — | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/impersonation` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
 | POST | `/api/v1/platform/impersonation` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
@@ -80,13 +85,14 @@
 | GET | `/api/v1/portal/customer/summary` | — | token | — | — | 3 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/supplier/overview` | — | token | — | — | 2 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/documentation` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/technician/parts` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/technician/parts` | — | token | — | — | 2 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/software` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/public/estimates/:token` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 3 | `server/src/routes/public.ts` |
+| GET | `/api/v1/public/waiting-room/:token` | — | public | — | — | 1 | `server/src/routes/public-waiting-room.ts` |
 | GET | `/api/v1/security/admin-ip-allowlist` | — | token | — | — | 1 | `server/src/routes/security.ts` |
 | PUT | `/api/v1/security/admin-ip-allowlist` | — | token | — | — | 1 | `server/src/routes/security.ts` |
 | POST | `/api/v1/security/admin-ip-allowlist/rules` | — | token | — | — | 1 | `server/src/routes/security.ts` |

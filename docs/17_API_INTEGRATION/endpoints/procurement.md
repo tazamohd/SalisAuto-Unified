@@ -10,10 +10,11 @@
 
 # API — procurement
 
-**Status:** GENERATED · **Sources as of:** 2026-10-19 · 32 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-24 · 33 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:v | token | `purchaseOrders` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 6 | `server/src/routes/procurement.ts` |

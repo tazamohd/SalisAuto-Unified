@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-24
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 250 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 257 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -206,7 +206,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/integrations/oem-tools/:id` | settings:v | generated | — | 2 |
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | explicit | — | 1 |
 | GET | `/api/v1/integrations/oem-tools/export` | settings:x | generated | — | 2 |
-| PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 1 |
+| PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 2 |
+| POST | `/api/v1/maintenance-schedules/:id/serviced` | — | explicit | — | 1 |
+| POST | `/api/v1/maintenance-schedules/:id/snooze` | — | explicit | — | 1 |
+| POST | `/api/v1/maintenance-schedules/:id/unsnooze` | — | explicit | — | 1 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
 | GET | `/api/v1/notifications` | dashboard:v | generated | — | 5 |
@@ -220,13 +223,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
-| GET | `/api/v1/org-settings` | settings:v | explicit | — | 2 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 3 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 3 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
 | GET | `/api/v1/organization` | — | explicit | — | 5 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/part-warranties/:id/photos` | — | explicit | — | 1 |
+| POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
+| PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 3 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 4 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | 3 |
@@ -286,14 +292,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/portal/customer/summary` | — | explicit | — | 3 |
 | GET | `/api/v1/portal/supplier/overview` | — | explicit | — | 2 |
 | GET | `/api/v1/portal/technician/documentation` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/technician/parts` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/technician/parts` | — | explicit | — | 2 |
 | GET | `/api/v1/portal/technician/software` | — | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
 | GET | `/api/v1/public/estimates/:token` | — | explicit | — | 3 |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 2 |
-| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 1 |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 2 |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 3 |
+| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 2 |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 3 |
 | POST | `/api/v1/public/leads` | — | explicit | — | 3 |
+| GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/registration` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/registration/form` | admin:v | explicit | — | 1 |
@@ -505,7 +512,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **102 of 152 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **6 of 250 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 257 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `documentVerificationStatus`, `franchiseStatus`, `integrationStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

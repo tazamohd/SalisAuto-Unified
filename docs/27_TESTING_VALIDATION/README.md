@@ -9,7 +9,7 @@
 
 # Testing and validation
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-24
 
 Strategy, catalogue, coverage and the requirement-to-test trace.
 
@@ -18,6 +18,7 @@ Strategy, catalogue, coverage and the requirement-to-test trace.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`TEST_CATALOG.md`](TEST_CATALOG.md) | Test catalogue | generated |
+| [`UAT/DEF-013-ARABIC-REVIEW.md`](UAT/DEF-013-ARABIC-REVIEW.md) | DEF-013 Arabic review sheet / ورقة مراجعة الترجمة العربية | authored |
 | [`UAT/FEEDBACK_TRIAGE.md`](UAT/FEEDBACK_TRIAGE.md) | UAT feedback triage — from a finding to a DEFECTS.json entry | authored |
 | [`UAT/README.md`](UAT/README.md) | Pilot-workshop UAT pack | authored |
 | [`UAT/scripts/UAT-01-new-customer-to-paid-invoice.md`](UAT/scripts/UAT-01-new-customer-to-paid-invoice.md) | UAT-01 — New customer to paid invoice | authored |
@@ -59,6 +60,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | --- | --- | --- |
 | [`docs/MASTER_TEST_STRATEGY.md`](../MASTER_TEST_STRATEGY.md) | SALIS AUTO — Test Strategy | `MOVE` |
 | [`docs/system/testing-strategy.md`](../system/testing-strategy.md) | SALIS AUTO -- Testing Strategy | `MERGE` |
+| [`docs/TESTING.md`](../TESTING.md) | Testing | `KEEP` |
 | [`docs/testing/load-testing-plan.md`](../testing/load-testing-plan.md) | SALIS AUTO -- Load Testing Plan | `MOVE` |
 | [`docs/testing/regression-test-suite.md`](../testing/regression-test-suite.md) | SALIS AUTO -- Regression Test Suite | `MOVE` |
 | [`docs/testing/security-testing-plan.md`](../testing/security-testing-plan.md) | SALIS AUTO -- Security Testing Plan | `MOVE` |

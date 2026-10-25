@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-23",
+  "generatedAt": "2026-10-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1234,
+    "endpoints": 1278,
     "generated": 617,
-    "explicit": 617,
-    "unauthenticated": 23,
-    "withPermissionGuard": 1116,
-    "withOtherNamedGuard": 23,
+    "explicit": 661,
+    "unauthenticated": 24,
+    "withPermissionGuard": 1154,
+    "withOtherNamedGuard": 25,
     "idempotent": 15,
-    "withTests": 1137
+    "withTests": 1180
   },
   "collections": [
     {
@@ -437,7 +437,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -7165,6 +7166,36 @@
       ]
     },
     {
+      "id": "API-POST-APPOINTMENTS-ID-ARRIVE",
+      "method": "POST",
+      "path": "/api/v1/appointments/:id/arrive",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "appointments",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-APPOINTMENTS-ID-HISTORY",
       "method": "GET",
       "path": "/api/v1/appointments/:id/history",
@@ -11720,6 +11751,277 @@
       ]
     },
     {
+      "id": "API-GET-CRM-CUSTOMER-SEGMENTS",
+      "method": "GET",
+      "path": "/api/v1/crm/customer-segments",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CRM-CUSTOMER-SEGMENTS",
+      "method": "POST",
+      "path": "/api/v1/crm/customer-segments",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-CRM-CUSTOMER-SEGMENTS-ID",
+      "method": "DELETE",
+      "path": "/api/v1/crm/customer-segments/:id",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "d",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "d"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CRM-CUSTOMER-SEGMENTS-ID",
+      "method": "GET",
+      "path": "/api/v1/crm/customer-segments/:id",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-CRM-CUSTOMER-SEGMENTS-ID",
+      "method": "PUT",
+      "path": "/api/v1/crm/customer-segments/:id",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CRM-CUSTOMER-SEGMENTS-ID-AUDIENCE",
+      "method": "GET",
+      "path": "/api/v1/crm/customer-segments/:id/audience",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "x",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "x"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CRM-CUSTOMER-SEGMENTS-ID-MEMBERS",
+      "method": "GET",
+      "path": "/api/v1/crm/customer-segments/:id/members",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CRM-CUSTOMER-SEGMENTS-ID-REFRESH",
+      "method": "POST",
+      "path": "/api/v1/crm/customer-segments/:id/refresh",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CRM-CUSTOMER-SEGMENTS-PREVIEW",
+      "method": "POST",
+      "path": "/api/v1/crm/customer-segments/preview",
+      "source": "server/src/routes/customer-segments.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-LEADS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/crm/leads",
@@ -15780,6 +16082,7 @@
       "tests": [
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
@@ -20497,6 +20800,8 @@
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
@@ -20797,6 +21102,7 @@
       "tests": [
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
@@ -20865,6 +21171,7 @@
       "tests": [
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
@@ -20897,6 +21204,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
@@ -22155,6 +22463,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS"
       ]
     },
@@ -22195,7 +22504,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-GATE-PASSES-ID-HISTORY",
@@ -22262,7 +22573,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-GATE-PASSES-SCAN",
@@ -22291,6 +22604,7 @@
       "validates": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS"
       ]
     },
@@ -22411,7 +22725,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -22422,6 +22737,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
       ]
     },
@@ -22451,7 +22767,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -22491,7 +22808,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -22531,7 +22849,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -22541,6 +22860,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -22572,7 +22892,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -22582,9 +22903,41 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-INSPECTION-FINDINGS-ID-ADVISOR-RELEASE",
+      "method": "POST",
+      "path": "/api/v1/inspection-findings/:id/advisor-release",
+      "source": "server/src/routes/inspection.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
       ]
     },
     {
@@ -22644,10 +22997,77 @@
       "validates": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-STORAGE-S3-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-INSPECTION-FINDINGS-ID-REQUEST-CHECK",
+      "method": "POST",
+      "path": "/api/v1/inspection-findings/:id/request-check",
+      "source": "server/src/routes/inspection.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-INSPECTION-FINDINGS-ID-SUPERVISOR-DECISION",
+      "method": "POST",
+      "path": "/api/v1/inspection-findings/:id/supervisor-decision",
+      "source": "server/src/routes/inspection.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "a"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireDifferentApprover"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
       ]
     },
     {
@@ -22676,7 +23096,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -22716,7 +23137,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -22756,7 +23178,8 @@
       "filterable": [
         "jobCardId",
         "severity",
-        "estimateLineId"
+        "estimateLineId",
+        "reviewStatus"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -22766,6 +23189,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -22982,6 +23406,7 @@
       "validates": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
@@ -26043,17 +26468,13 @@
           "kind": "permission",
           "module": "inventory",
           "action": "e"
-        },
-        {
-          "kind": "approval",
-          "helper": "requireSodClear"
         }
       ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": true,
-      "audited": true,
+      "audited": false,
       "transactional": false,
       "validates": true,
       "capability": "CAP-INVENTORY",
@@ -26083,6 +26504,10 @@
           "kind": "permission",
           "module": "inventory",
           "action": "v"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireSodClear"
         }
       ],
       "requiresApproval": false,
@@ -26637,6 +27062,7 @@
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
@@ -26676,6 +27102,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
@@ -27122,6 +27549,7 @@
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
@@ -27178,6 +27606,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
@@ -27222,6 +27651,7 @@
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
@@ -27292,6 +27722,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS"
       ]
     },
@@ -27322,10 +27753,71 @@
       "validates": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-STORAGE-S3-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-PART-WARRANTIES",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/part-warranties",
+      "source": "server/src/routes/part-warranties.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-HOLDS-ID-RELEASE",
+      "method": "POST",
+      "path": "/api/v1/job-holds/:id/release",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
     {
@@ -27385,7 +27877,8 @@
       "validates": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS"
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
+        "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
       ]
     },
     {
@@ -27533,7 +28026,8 @@
       "validates": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS"
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
+        "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
       ]
     },
     {
@@ -27591,7 +28085,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS"
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
+        "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
       ]
     },
     {
@@ -27621,7 +28116,8 @@
       "validates": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS"
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
+        "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
       ]
     },
     {
@@ -27651,7 +28147,8 @@
       "validates": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS"
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
+        "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
       ]
     },
     {
@@ -27709,6 +28206,7 @@
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-UAT-TENANT-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
       ]
@@ -27768,6 +28266,7 @@
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
@@ -28125,11 +28624,12 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "transactional": false,
-      "validates": false,
+      "validates": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
@@ -28165,6 +28665,36 @@
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-HOLDS",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/holds",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
     {
@@ -28208,6 +28738,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-QC-SUMMARY-TEST-TS",
+        "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS",
@@ -29450,6 +29981,196 @@
       ]
     },
     {
+      "id": "API-POST-MAINTENANCE-SCHEDULES-ID-SERVICED",
+      "method": "POST",
+      "path": "/api/v1/maintenance-schedules/:id/serviced",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-MAINTENANCE-SCHEDULES-ID-SNOOZE",
+      "method": "POST",
+      "path": "/api/v1/maintenance-schedules/:id/snooze",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-MAINTENANCE-SCHEDULES-ID-UNSNOOZE",
+      "method": "POST",
+      "path": "/api/v1/maintenance-schedules/:id/unsnooze",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-MAINTENANCE-SCHEDULES-REMIND",
+      "method": "POST",
+      "path": "/api/v1/maintenance-schedules/remind",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-MAINTENANCE-TEMPLATES",
+      "method": "GET",
+      "path": "/api/v1/maintenance-templates",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-MAINTENANCE-TEMPLATES",
+      "method": "POST",
+      "path": "/api/v1/maintenance-templates",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-MAINTENANCE-TEMPLATES-ID",
+      "method": "PATCH",
+      "path": "/api/v1/maintenance-templates/:id",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-VEHICLES",
+      "tests": []
+    },
+    {
       "id": "API-NEXTGENTECHNOLOGIES-GET-LIST",
       "method": "GET",
       "path": "/api/v1/next-gen-technologies",
@@ -30096,6 +30817,7 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS"
       ]
@@ -30214,6 +30936,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
+        "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS"
       ]
@@ -30274,6 +30997,300 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PART-REQUESTS-ID-APPROVE",
+      "method": "POST",
+      "path": "/api/v1/part-requests/:id/approve",
+      "source": "server/src/routes/part-requests.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApprover"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PART-REQUESTS-ID-DECLINE",
+      "method": "POST",
+      "path": "/api/v1/part-requests/:id/decline",
+      "source": "server/src/routes/part-requests.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApprover"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PART-REQUESTS-ID-ISSUE",
+      "method": "POST",
+      "path": "/api/v1/part-requests/:id/issue",
+      "source": "server/src/routes/part-requests.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PART-WARRANTIES-ID-CLAIMS",
+      "method": "POST",
+      "path": "/api/v1/part-warranties/:id/claims",
+      "source": "server/src/routes/part-warranties.ts",
+      "kind": "EXPLICIT",
+      "domain": "procurement",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "procurement",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "procurement",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PROCUREMENT",
+      "tests": [
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PART-WARRANTIES-ID-CLOSE",
+      "method": "POST",
+      "path": "/api/v1/part-warranties/:id/close",
+      "source": "server/src/routes/part-warranties.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PART-WARRANTIES-ID-PHOTOS",
+      "method": "POST",
+      "path": "/api/v1/part-warranties/:id/photos",
+      "source": "server/src/routes/part-warranties.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "any-permission",
+          "grants": [
+            {
+              "module": "jobcards",
+              "action": "e"
+            },
+            {
+              "module": "jobcards",
+              "action": "a"
+            }
+          ]
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PART-WARRANTY-CLAIMS-ID-TRANSITION",
+      "method": "POST",
+      "path": "/api/v1/part-warranty-claims/:id/transition",
+      "source": "server/src/routes/part-warranties.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "any-permission",
+          "grants": [
+            {
+              "module": "procurement",
+              "action": "e"
+            },
+            {
+              "module": "procurement",
+              "action": "a"
+            }
+          ]
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PART-WARRANTY-SETTINGS",
+      "method": "GET",
+      "path": "/api/v1/part-warranty-settings",
+      "source": "server/src/routes/part-warranties.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-PART-WARRANTY-SETTINGS",
+      "method": "PUT",
+      "path": "/api/v1/part-warranty-settings",
+      "source": "server/src/routes/part-warranties.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
       ]
     },
     {
@@ -34619,6 +35636,36 @@
       ]
     },
     {
+      "id": "API-POST-PORTAL-TECHNICIAN-PART-REQUESTS",
+      "method": "POST",
+      "path": "/api/v1/portal/technician/part-requests",
+      "source": "server/src/routes/part-requests.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-PORTAL-TECHNICIAN-PARTS",
       "method": "GET",
       "path": "/api/v1/portal/technician/parts",
@@ -34639,6 +35686,7 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
       ]
     },
@@ -36157,6 +37205,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
@@ -36181,7 +37230,8 @@
       "validates": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS"
       ]
     },
     {
@@ -36206,6 +37256,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
@@ -36257,6 +37308,30 @@
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
         "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PUBLIC-WAITING-ROOM-TOKEN",
+      "method": "GET",
+      "path": "/api/v1/public/waiting-room/:token",
+      "source": "server/src/routes/public-waiting-room.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "none — unauthenticated surface",
+      "branchScope": "n/a",
+      "idempotent": false,
+      "audited": false,
+      "transactional": true,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
     {
@@ -37808,6 +38883,96 @@
       "tests": [
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-RECEPTION-QUEUE",
+      "method": "GET",
+      "path": "/api/v1/reception/queue",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "appointments",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-RECEPTION-QUEUE",
+      "method": "POST",
+      "path": "/api/v1/reception/queue",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "appointments",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-RECEPTION-QUEUE-ID-TRANSITION",
+      "method": "POST",
+      "path": "/api/v1/reception/queue/:id/transition",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "appointments",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
     {
@@ -45800,6 +46965,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-LIST-COUNT-CEILING-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-UAT-TENANT-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
@@ -45953,6 +47119,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-LIST-COUNT-CEILING-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
@@ -46034,6 +47201,94 @@
       "tests": [
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
+    },
+    {
+      "id": "API-GET-VEHICLES-ID-MAINTENANCE",
+      "method": "GET",
+      "path": "/api/v1/vehicles/:id/maintenance",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-VEHICLES-ID-MAINTENANCE",
+      "method": "POST",
+      "path": "/api/v1/vehicles/:id/maintenance",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-VEHICLES-ID-VEHICLE-TYPE",
+      "method": "PUT",
+      "path": "/api/v1/vehicles/:id/vehicle-type",
+      "source": "server/src/routes/maintenance-schedules.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-VEHICLES",
+      "tests": []
     },
     {
       "id": "API-VEHICLES-POSTBULK-DELETE",
@@ -46168,6 +47423,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-LIST-COUNT-CEILING-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
@@ -46439,6 +47695,94 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WAITING-ROOM-DISPLAYS",
+      "method": "GET",
+      "path": "/api/v1/waiting-room/displays",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "appointments",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": []
+    },
+    {
+      "id": "API-POST-WAITING-ROOM-DISPLAYS",
+      "method": "POST",
+      "path": "/api/v1/waiting-room/displays",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "appointments",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-WAITING-ROOM-DISPLAYS-ID-REVOKE",
+      "method": "POST",
+      "path": "/api/v1/waiting-room/displays/:id/revoke",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "appointments",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
     {
@@ -48090,6 +49434,36 @@
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-TOOL-REQUESTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WORKSHOP-BLOCKED-WORK",
+      "method": "GET",
+      "path": "/api/v1/workshop/blocked-work",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
     {
