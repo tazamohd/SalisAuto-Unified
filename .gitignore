@@ -58,3 +58,10 @@ docs/Untitled.canvas
 
 # npm cache dropped by a sandboxed npm run
 app/.npm-cache/
+
+# Agent working notes and raw tool output. The audit trail a delivered pack
+# cites is tracked inside .work/; the rest is one-shot working material — a
+# multi-megabyte directory dump, per-stream scratch, and the writes a tool
+# left half-finished — and a `git add -A` would otherwise sweep it all in.
+.work/
+.manus/

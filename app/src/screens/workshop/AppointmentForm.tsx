@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Modal, DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'

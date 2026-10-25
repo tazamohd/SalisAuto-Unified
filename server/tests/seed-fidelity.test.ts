@@ -252,6 +252,14 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   storedItems: [],
   loanerVehicles: [],
   loanerAgreements: [],
+  /** GL-07: customer part warranties and supplier/OEM claims. No design
+   *  fixture and nothing seeded: a part line is born from
+   *  `POST /job-cards/:id/part-warranties` and a claim from
+   *  `POST /part-warranties/:id/claims`, so both collections serve an empty
+   *  set until a workshop fits a part. Exercised in
+   *  tests/part-warranties.test.ts. */
+  partWarranties: [],
+  partWarrantyClaims: [],
   /** No design fixture — the odometer history is new (CC-04). Nothing is
    *  seeded: every row is born from a real capture — the job card's check-in,
    *  a digital walkaround, the delivery sign-off — so the collection serves

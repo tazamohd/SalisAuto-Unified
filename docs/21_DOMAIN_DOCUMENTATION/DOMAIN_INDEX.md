@@ -28,10 +28,10 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | HR and payroll | [CAP-HR](HR.md) | 22 | 130 | 12 | 20 of 22 |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 103 | 9 | 25 of 30 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 17 | 5 | 0 | 17 of 17 |
-| Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 7 | 65 | 7 | 7 of 7 |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 50 | 6 | 0 | 47 of 50 |
+| Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 71 | 7 | 8 of 8 |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 51 | 6 | 0 | 48 of 51 |
 | AI and automation | [CAP-AI](AI.md) | 22 | 42 | 5 | 13 of 22 |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 152 | 239 | 13 | 50 of 152 |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 152 | 250 | 13 | 50 of 152 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 0 | 24 | 0 | 0 of 0 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 0 | 0 | 0 | 0 of 0 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 0 | 0 | 0 | 0 of 0 |

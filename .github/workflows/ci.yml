@@ -134,6 +134,54 @@ jobs:
       - name: Store listing and privacy label match the app
         run: npm run check-store
 
+      # The smoke suite's route -> title map, against the registry. Same
+      # pattern as the registry step above: run the generator, then fail on
+      # any diff — a hand-pruned smoke.mjs would leave the smoke suite
+      # asserting less than the app actually serves.
+      - name: Smoke assertions cover every registered route
+        run: |
+          npm run expand-assertions
+          cd ..
+          git diff --exit-code -- app/scripts/smoke.mjs \
+            || { echo "::error::smoke.mjs is missing assertions for registered routes. Run 'npm run expand-assertions' in app/ and commit the result."; exit 1; }
+
+      # The static accessibility linter: eight anti-patterns in the JSX that
+      # axe would flag at runtime, caught without a browser and ratcheted
+      # against BASELINE so the count may fall and never rise. Written for CI
+      # from the start, yet until now it was never wired in — the axe job's
+      # comment claimed it ran here and it did not.
+      - name: Static accessibility ratchet
+        run: npm run check-a11y
+
+      # audit-arabic (e2e job) renders every route and catches English on
+      # screen; what it cannot see is a route no test opens. This static half
+      # fails on any literal t() key or text prop with no Arabic entry
+      # anywhere, and counts the dynamic calls it cannot prove rather than
+      # dropping them.
+      - name: Arabic completeness — static half
+        run: npm run check-i18n
+
+      # check-headers proves the deploy configs match security-headers.mjs;
+      # it cannot tell whether what they all agree on is right. This pins the
+      # Permissions-Policy itself: no wildcard, a media-capture call under src/
+      # cannot appear while its feature is denied, and the native manifests
+      # claim no hardware the web half refuses.
+      - name: Permissions-Policy is pinned
+        run: npm run check-permissions
+
+      # Every gate above exists as a script; this one exists so they stay
+      # wired. A gate script without a CI step is a script, not a gate — the
+      # bundle budget drifted exactly this way (F-047).
+      - name: Every check-only frontend gate is wired
+        run: node ../tools/ci/check-app-gates-wired.mjs
+
+      # No package.json script may point at a file the tree does not have.
+      # ops:record-backup failed with a module-not-found for weeks while every
+      # gate stayed green, because nothing read the scripts block.
+      - name: Package scripts point at real files
+        working-directory: .
+        run: node tools/ci/check-package-scripts.mjs
+
       - name: Upload the gap report
         if: always()
         uses: actions/upload-artifact@v4

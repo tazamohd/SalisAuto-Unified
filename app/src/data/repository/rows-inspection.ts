@@ -41,7 +41,34 @@ export interface InspectionFindingRow extends EntityMeta {
   customerNote: string | null
   estimateLineId: string | null
   recordedBy: string | null
+  /** GL-06 review flow — mirrors `inspectionFindingReviewStatus` in
+   *  `packages/contract/src/entities/inspection.ts`. Moved only by the action
+   *  routes in `screens/workshop/inspection-api.ts`, never by `PATCH`. */
+  reviewStatus: InspectionFindingReviewStatus
+  checkRequestedBy: string | null
+  checkRequestedAt: string | null
+  /** Shop-only, like `internalNote`: redacted to `null` for a customer. */
+  checkRequestNote: string | null
+  supervisorDecidedBy: string | null
+  supervisorDecidedAt: string | null
+  /** Shop-only, like `internalNote`: redacted to `null` for a customer. */
+  supervisorNote: string | null
+  advisorReleasedBy: string | null
+  advisorReleasedAt: string | null
+  customerPriceHalalas: number | null
+  customerDecidedBy: string | null
+  customerDecidedAt: string | null
+  customerDecisionSource: 'approval_link' | 'portal' | 'staff' | null
 }
+
+export type InspectionFindingReviewStatus =
+  | 'recorded'
+  | 'check_requested'
+  | 'supervisor_approved'
+  | 'supervisor_declined'
+  | 'advisor_released'
+  | 'customer_approved'
+  | 'customer_declined'
 
 /** The photo/video evidence attached to a finding, as `GET /inspection-media`
  *  presents it. `url` is the only way to reach the bytes — never a storage

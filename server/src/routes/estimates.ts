@@ -24,6 +24,7 @@ import {
   requireDifferentApprover,
   requirePermission,
 } from '../security/permissions'
+import { settleFindingsForLines } from '../services/finding-review'
 import { presentRow, type RouteDeps } from './collections'
 
 function def() {
@@ -327,6 +328,17 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
         })
       }
 
+      /* GL-06: the findings an advisor released onto these lines carry the
+       * same answer, stamped as recorded by staff. */
+      await settleFindingsForLines(tx, {
+        acceptedLineIds: [],
+        declinedLineIds: lines.map((l) => l.id),
+        source: 'staff',
+        actor: principal,
+        decidedBy: principal.userId,
+        request,
+      })
+
       return presentRow(def(), principal, after as Record<string, unknown>)
     })
   })
@@ -364,7 +376,7 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
         throw conflict('This line is already tracked as declined.')
       }
 
-      return insertDeclinedJob(tx, principal, request, {
+      const declined = await insertDeclinedJob(tx, principal, request, {
         estimate,
         line,
         reasonCategory: parsed.data.reasonCategory,
@@ -372,6 +384,16 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
         safetySeverity: parsed.data.safetySeverity,
         followUpDate: parsed.data.followUpDate ?? null,
       })
+      /* GL-06: a released finding on this line is declined with it. */
+      await settleFindingsForLines(tx, {
+        acceptedLineIds: [],
+        declinedLineIds: [line.id],
+        source: 'staff',
+        actor: principal,
+        decidedBy: principal.userId,
+        request,
+      })
+      return declined
     })
 
     reply.code(201)

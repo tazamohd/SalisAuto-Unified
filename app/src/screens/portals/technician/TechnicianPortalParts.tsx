@@ -1,34 +1,50 @@
-import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Select'
+import { Textarea } from '@/components/ui/Textarea'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { portalApi, type TechnicianParts } from '@/data/repository'
-import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage } from '../portal-live'
+import { useCollection } from '@/data/useCollection'
+import { portalApi, type PartRequest, type TechnicianParts } from '@/data/repository'
+import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
+import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from './part-request-status'
 
-/* Technician Portal — Parts (BLK-013 wave 2, pack AE).
+/* Technician Portal — Parts (BLK-013 wave 2, pack AE; GL-05).
  *
- * Was a gap because it was drawn as a request/approval queue no table holds.
- * What *is* recorded is the parts on the technician's own jobs, read from
- * `GET /portal/technician/parts`:
+ * Reads `GET /portal/technician/parts`:
  *
  *   - part lines quoted on an estimate for the job (what the job needs),
- *   - part lines billed on the job's invoice (what was fitted), and
- *   - parts-network requests raised for the job.
+ *   - part lines billed on the job's invoice (what was fitted),
+ *   - parts-network requests raised for the job, and
+ *   - the technician's own requests for more parts (GL-05), with where each
+ *     one is: requested, approved, declined or issued.
  *
- * Every row is reached through the job card, which `r_own` narrows to the jobs
- * assigned to this technician, so another technician's parts never appear. No
- * prices: a technician fits parts, and cost and margin are hidden from the
- * role. Raising a parts request from here is not offered — the approval flow
- * it would need does not exist. */
+ * A technician raises a request here (`POST /portal/technician/part-requests`)
+ * on one of their own open jobs, with a quantity and a reason. An approver the
+ * organization names decides it (D-096) and the storekeeper issues it from
+ * stock; both happen on the staff side, not here.
+ *
+ * Every row is reached through the technician's own records — `r_own` on
+ * `job_cards` and `job_part_requests` — so another technician's parts never
+ * appear. No prices: a technician fits parts, and cost and margin are hidden
+ * from the role. */
 type Line = TechnicianParts['lines'][number]
 type NetworkRequest = TechnicianParts['networkRequests'][number]
 
 export function TechnicianPortalParts() {
   const { t } = usePreferences()
+  const jobs = useCollection('jobs')
+  const openJobs = useMemo(() => {
+    const rows = (jobs.data ?? []) as unknown as Array<{ _id: string; id: string; veh: string; st: string }>
+    return rows.filter((row) => row.st === 'pending' || row.st === 'in_progress')
+  }, [jobs.data])
   const parts = useQuery<TechnicianParts>({
     queryKey: ['portal', 'technician', 'parts'],
     queryFn: () => portalApi!.technicianParts(),
@@ -55,6 +71,15 @@ export function TechnicianPortalParts() {
     { header: 'Source', cell: (l) => sourceLabel(l) },
     { header: 'Status', cell: (l) => <StatusBadge value={l.documentStatus} label={t(l.documentStatus)} /> },
   ]
+  const ownColumns: Column<PartRequest>[] = [
+    { header: 'Request', cell: (r) => <span dir="ltr" className="font-mono">{r.code}</span> },
+    { header: 'Job Card', cell: (r) => <span dir="ltr" className="font-mono">{r.jobCode}</span> },
+    { header: 'Part', cell: (r) => r.description },
+    { header: 'Qty', cell: (r) => r.qty },
+    { header: 'Reason', cell: (r) => r.reason },
+    { header: 'Status', cell: (r) => <StatusBadge value={PART_REQUEST_BADGE[r.status]} label={t(PART_REQUEST_LABEL[r.status])} /> },
+    { header: 'Note', cell: (r) => r.decisionNote ?? '—' },
+  ]
   const requestColumns: Column<NetworkRequest>[] = [
     { header: 'Request', cell: (r) => <span dir="ltr" className="font-mono">{r.code}</span> },
     { header: 'Job Card', cell: (r) => <span dir="ltr" className="font-mono">{r.jobCode}</span> },
@@ -63,8 +88,42 @@ export function TechnicianPortalParts() {
     { header: 'Status', cell: (r) => <StatusBadge value={r.status} label={t(r.status)} /> },
   ]
 
+  const ownRequests = parts.data.partRequests
+
   return frame(
     <>
+      <Card className="rounded-2xl p-4 shadow-sm">
+        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Request more parts')}</h2>
+        {openJobs.length === 0 ? (
+          <EmptyState icon="Package" title={t('No open jobs to request parts for')} description={t('Parts can be requested on your jobs that are pending or in progress.')} />
+        ) : (
+          <PartRequestForm jobs={openJobs} />
+        )}
+      </Card>
+
+      <Card className="rounded-2xl p-4 shadow-sm">
+        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Your part requests')}</h2>
+        {ownRequests.length === 0 ? (
+          <EmptyState icon="ClipboardList" title={t('No part requests yet')} description={t('Parts you request appear here with their approval and issue status.')} />
+        ) : (
+          <DataTable
+            caption="Your part requests"
+            columns={ownColumns}
+            rows={ownRequests}
+            rowKey={(r) => r.id}
+            mobileCard={(r) => (
+              <>
+                <MobileCardHeader title={r.description} trailing={<StatusBadge value={PART_REQUEST_BADGE[r.status]} label={t(PART_REQUEST_LABEL[r.status])} />} />
+                <MobileCardRow label={t('Job Card')} value={r.jobCode} />
+                <MobileCardRow label={t('Qty')} value={String(r.qty)} />
+                <MobileCardRow label={t('Reason')} value={r.reason} />
+                {r.decisionNote ? <MobileCardRow label={t('Note')} value={r.decisionNote} /> : null}
+              </>
+            )}
+          />
+        )}
+      </Card>
+
       <Card className="rounded-2xl p-4 shadow-sm">
         <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Parts on your jobs')}</h2>
         {parts.data.lines.length === 0 ? (
@@ -108,9 +167,112 @@ export function TechnicianPortalParts() {
         )}
       </Card>
 
-      <NotTrackedNote>
-        {t('Requesting a part from here is not offered: no approval flow for a technician’s parts request is recorded yet.')}
-      </NotTrackedNote>
     </>,
+  )
+}
+
+/** The request form: one of the technician's open jobs, what they need, how
+ *  many, and why. The server re-checks every field and the job's ownership. */
+function PartRequestForm({ jobs }: { jobs: Array<{ _id: string; id: string; veh: string }> }) {
+  const { t } = usePreferences()
+  const queryClient = useQueryClient()
+  const [jobCardId, setJobCardId] = useState('')
+  const [description, setDescription] = useState('')
+  const [partSku, setPartSku] = useState('')
+  const [qty, setQty] = useState('1')
+  const [reason, setReason] = useState('')
+  const [sent, setSent] = useState<string | null>(null)
+
+  const create = useMutation({
+    mutationFn: () =>
+      portalApi!.createPartRequest({
+        jobCardId,
+        description: description.trim(),
+        ...(partSku.trim() ? { partSku: partSku.trim() } : {}),
+        qty: Number(qty),
+        reason: reason.trim(),
+      }),
+    onSuccess: (created) => {
+      setSent(created.code)
+      setDescription('')
+      setPartSku('')
+      setQty('1')
+      setReason('')
+      void queryClient.invalidateQueries({ queryKey: ['portal', 'technician', 'parts'] })
+    },
+  })
+
+  const qtyNumber = Number(qty)
+  const ready =
+    jobCardId.length > 0 &&
+    description.trim().length > 0 &&
+    reason.trim().length > 0 &&
+    Number.isInteger(qtyNumber) &&
+    qtyNumber >= 1
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!ready || create.isPending) return
+    setSent(null)
+    create.mutate()
+  }
+
+  return (
+    <form className="grid gap-3 md:grid-cols-2" onSubmit={submit} noValidate>
+      <FormRow id="pr-job" label={t('Job')}>
+        <Select id="pr-job" size="md" className="w-full" value={jobCardId} onChange={(e) => setJobCardId(e.target.value)}>
+          <option value="">{t('Choose a job')}</option>
+          {jobs.map((job) => (
+            <option key={job._id} value={job._id}>
+              {job.id} · {job.veh}
+            </option>
+          ))}
+        </Select>
+      </FormRow>
+      <FormRow id="pr-description" label={t('Part needed')}>
+        <Input id="pr-description" inputSize="md" maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </FormRow>
+      <FormRow id="pr-sku" label={t('SKU (if known)')}>
+        <Input id="pr-sku" inputSize="md" dir="ltr" maxLength={64} value={partSku} onChange={(e) => setPartSku(e.target.value)} />
+      </FormRow>
+      <FormRow id="pr-qty" label={t('Qty')}>
+        <Input id="pr-qty" inputSize="md" type="number" inputMode="numeric" min={1} max={999} step={1} value={qty} onChange={(e) => setQty(e.target.value)} />
+      </FormRow>
+      <div className="md:col-span-2">
+        <FormRow id="pr-reason" label={t('Reason')}>
+          <Textarea id="pr-reason" rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+        </FormRow>
+      </div>
+      <div className="flex flex-col gap-2 md:col-span-2">
+        <div>
+          <Button type="submit" disabled={!ready || create.isPending}>
+            <Icon name="Send" size={14} />
+            {t('Send request')}
+          </Button>
+        </div>
+        {create.isError ? (
+          <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
+            {writeErrorMessage(create.error, t('The request could not be sent.'))}
+          </p>
+        ) : null}
+        {sent ? (
+          <p role="status" className="m-0 flex items-center gap-1.5 text-[12.5px] font-medium text-salis-blue-ink">
+            <Icon name="CheckCircle" size={14} />
+            {t('Request sent for approval.')} <span dir="ltr" className="font-mono">{sent}</span>
+          </p>
+        ) : null}
+      </div>
+    </form>
+  )
+}
+
+function FormRow({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[12.5px] font-semibold text-heading">
+        {label}
+      </label>
+      {children}
+    </div>
   )
 }

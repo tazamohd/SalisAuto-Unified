@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthLayout, BrandMark } from '@/components/shell/AuthLayout'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'

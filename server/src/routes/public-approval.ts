@@ -53,7 +53,8 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
 import { approvalLinks, customers, declinedJobs, estimateLines, estimates, users, vehicles } from '../db/schema'
-import { applyTenantContext, withTenant } from '../db/tenant'
+import { applyTenantContext, systemPrincipal, withTenant } from '../db/tenant'
+import { settleFindingsForLines } from '../services/finding-review'
 import type { Principal, Tx } from '../db/tenant'
 import { badRequest, notFound, ruleViolated } from '../http/errors'
 import { metaOf } from '../http/context'
@@ -651,6 +652,37 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         /* `request_changes` keeps the estimate open (`sent`) so the advisor
          * can revise; the evidence row records what was requested. */
         after = before
+      }
+
+      /* GL-06: carry the customer's answer onto the inspection findings an
+       * advisor released onto these lines. `inspection_findings` denies the
+       * `external` scope outright (its `r_external`), and widening that for a
+       * token holder would open the table to every external principal. So the
+       * one UPDATE runs under a branch-scoped system context for the link's
+       * own org and branch — the hand-off `notify/events.ts` uses — and the
+       * context returns to the link principal straight after. The set it can
+       * touch is fixed by the server: released findings on this estimate's
+       * own lines, nothing the request names. */
+      if (body.data.action !== 'request_changes') {
+        const acceptedIds =
+          body.data.action === 'approve'
+            ? lines.filter((line) => !declinedLines.some((d) => d.id === line.id)).map((line) => line.id)
+            : []
+        const declinedIds = body.data.action === 'approve' ? declinedLines.map((line) => line.id) : lines.map((line) => line.id)
+        await applyTenantContext(tx, {
+          ...systemPrincipal(est.orgId, 'public-approval'),
+          branchId: link.branchId,
+          scope: 'branch',
+        })
+        await settleFindingsForLines(tx, {
+          acceptedLineIds: acceptedIds,
+          declinedLineIds: declinedIds,
+          source: 'approval_link',
+          actor: principal,
+          decidedBy: null,
+          request,
+        })
+        await applyTenantContext(tx, principal)
       }
 
       await writeAudit(tx, {

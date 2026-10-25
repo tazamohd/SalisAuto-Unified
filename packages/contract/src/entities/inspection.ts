@@ -21,7 +21,7 @@
  *  never pulls it into memory in the first place.
  */
 import { z } from 'zod'
-import { nonEmpty, ulid } from '../primitives'
+import { halalas, nonEmpty, ulid } from '../primitives'
 import { appRow } from './common'
 
 /** OK → unsafe. Mirrors `declinedJobSeverity` plus the "nothing wrong" rung a
@@ -97,6 +97,91 @@ export type InspectionFindingUpdate = z.infer<typeof inspectionFindingUpdate>
  * than trusting either in a body. */
 export const inspectionFindingCreate = z.never()
 
+/** The findings review flow (GL-06): photo finding → supervisor → service
+ *  advisor → customer. Every finding is born `recorded`; each later state is
+ *  entered by exactly one action route (`server/src/routes/inspection.ts`),
+ *  never by the generic PATCH, and each stamps its own actor and time.
+ *
+ *  - `check_requested` — the technician attached photo evidence and asked a
+ *    supervisor whether the customer should hear about it.
+ *  - `supervisor_approved` / `supervisor_declined` — worth telling, or not
+ *    (with a note saying why). A declined finding stays shop-internal.
+ *  - `advisor_released` — the advisor rewrote the customer wording, set the
+ *    price and put it on an estimate line. Only from here can a customer see
+ *    the finding at all (RLS, `drizzle/0131_inspection_finding_review.sql`).
+ *  - `customer_approved` / `customer_declined` — settled by the estimate's own
+ *    approval paths; a decline also lands in `declined_jobs`. */
+export const inspectionFindingReviewStatus = z.enum([
+  'recorded',
+  'check_requested',
+  'supervisor_approved',
+  'supervisor_declined',
+  'advisor_released',
+  'customer_approved',
+  'customer_declined',
+])
+export type InspectionFindingReviewStatus = z.infer<typeof inspectionFindingReviewStatus>
+
+/** One step at a time: no state reaches the customer without passing the
+ *  supervisor and the advisor, and the three terminal states have no way out. */
+export const INSPECTION_FINDING_REVIEW_TRANSITIONS: Readonly<
+  Record<InspectionFindingReviewStatus, readonly InspectionFindingReviewStatus[]>
+> = {
+  recorded: ['check_requested'],
+  check_requested: ['supervisor_approved', 'supervisor_declined'],
+  supervisor_approved: ['advisor_released'],
+  supervisor_declined: [],
+  advisor_released: ['customer_approved', 'customer_declined'],
+  customer_approved: [],
+  customer_declined: [],
+}
+
+/** The states a customer may see — the RLS predicate and the public estimate
+ *  page both read this list. */
+export const CUSTOMER_VISIBLE_REVIEW_STATUSES: readonly InspectionFindingReviewStatus[] = [
+  'advisor_released',
+  'customer_approved',
+  'customer_declined',
+]
+
+/** Where a customer's answer on a finding came from. */
+export const inspectionFindingDecisionSource = z.enum(['approval_link', 'portal', 'staff'])
+export type InspectionFindingDecisionSource = z.infer<typeof inspectionFindingDecisionSource>
+
+/** `POST /inspection-findings/:id/request-check` — no body fields beyond an
+ *  optional note to the supervisor, which is shop-internal. */
+export const inspectionFindingRequestCheckBody = z.object({
+  note: z.string().trim().max(2000).optional(),
+})
+export type InspectionFindingRequestCheckBody = z.infer<typeof inspectionFindingRequestCheckBody>
+
+/** `POST /inspection-findings/:id/supervisor-decision`. "Not worth telling"
+ *  must say why — the note is the record of the judgement. */
+export const inspectionFindingSupervisorDecisionBody = z
+  .object({
+    decision: z.enum(['approve', 'decline']),
+    note: z.string().trim().max(2000).optional(),
+  })
+  .refine((v) => v.decision === 'approve' || (v.note !== undefined && v.note.length > 0), {
+    message: 'Say why the customer should not be told.',
+    path: ['note'],
+  })
+export type InspectionFindingSupervisorDecisionBody = z.infer<typeof inspectionFindingSupervisorDecisionBody>
+
+/** `POST /inspection-findings/:id/advisor-release` — the advisor's wording and
+ *  price, and the estimate the finding is priced onto. The route appends one
+ *  line (`qty` 1 at `priceHalalas`) to that estimate, so the customer answers
+ *  it through the estimate's existing approval paths. */
+export const inspectionFindingAdvisorReleaseBody = z.object({
+  estimateId: ulid,
+  customerNote: z.string().trim().min(1).max(2000),
+  lineDescription: z.string().trim().min(1).max(300),
+  lineDescriptionAr: z.string().trim().max(300).optional(),
+  lineKind: z.enum(['part', 'labour']).default('labour'),
+  priceHalalas: halalas,
+})
+export type InspectionFindingAdvisorReleaseBody = z.infer<typeof inspectionFindingAdvisorReleaseBody>
+
 export const inspectionFindingRow = appRow({
   jobCardId: ulid,
   category: nonEmpty,
@@ -108,6 +193,19 @@ export const inspectionFindingRow = appRow({
   customerNote: z.string().nullable(),
   estimateLineId: ulid.nullable(),
   recordedBy: ulid.nullable(),
+  reviewStatus: inspectionFindingReviewStatus,
+  checkRequestedBy: ulid.nullable(),
+  checkRequestedAt: z.string().nullable(),
+  checkRequestNote: z.string().nullable(),
+  supervisorDecidedBy: ulid.nullable(),
+  supervisorDecidedAt: z.string().nullable(),
+  supervisorNote: z.string().nullable(),
+  advisorReleasedBy: ulid.nullable(),
+  advisorReleasedAt: z.string().nullable(),
+  customerPriceHalalas: halalas.nullable(),
+  customerDecidedBy: ulid.nullable(),
+  customerDecidedAt: z.string().nullable(),
+  customerDecisionSource: inspectionFindingDecisionSource.nullable(),
 })
 export type InspectionFindingRow = z.infer<typeof inspectionFindingRow>
 

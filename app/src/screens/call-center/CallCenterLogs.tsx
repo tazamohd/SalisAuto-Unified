@@ -175,7 +175,13 @@ export function CallCenterLogs() {
 
   const rows = paged.data?.rows ?? []
   const matched = paged.data?.page.total ?? rows.length
-  const total = (query: typeof everyCall) => (query.data ? String(query.data.page.total) : '—')
+  const matchedIsLowerBound = paged.data?.page.totalIsLowerBound ?? false
+  /* DEF-012: over the server's count ceiling the KPI is a lower bound and
+   * says so ("5000+") rather than passing the ceiling off as the count. */
+  const total = (query: typeof everyCall) => {
+    if (!query.data) return '—'
+    return `${query.data.page.total}${query.data.page.totalIsLowerBound ? '+' : ''}`
+  }
 
   const kpis = [
     { label: t('Calls logged'), value: total(everyCall), icon: 'PhoneCall', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
@@ -316,7 +322,7 @@ export function CallCenterLogs() {
           />
         }
         pagination={
-          matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, onPageChange: setPage } : undefined
+          matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage } : undefined
         }
         mobileCard={(r) => (
           <>

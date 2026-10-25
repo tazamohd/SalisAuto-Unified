@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'

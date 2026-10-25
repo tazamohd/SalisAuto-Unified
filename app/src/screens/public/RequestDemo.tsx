@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useT } from '@/providers/PreferencesProvider'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'

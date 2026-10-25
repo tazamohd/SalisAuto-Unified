@@ -22,7 +22,15 @@
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
-import { chartOfAccounts, creditNotes, debitNotes, invoices, journalEntries, journalLines } from '../db/schema'
+import {
+  chartOfAccounts,
+  creditNotes,
+  debitNotes,
+  invoiceSummaryRollup,
+  invoices,
+  journalEntries,
+  journalLines,
+} from '../db/schema'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBills } from '../db/schema'
 /* ── end pack S ── */
@@ -41,21 +49,21 @@ export interface FinanceReportDeps {
 /** `tx.execute` returns the driver's row list; the postgres-js driver types it
  *  loosely, so it is narrowed here the same way `db/client.ts` does — one cast,
  *  in one place, rather than a generic on every call. */
-async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
+export async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
 }
 
 /** `?from=YYYY-MM-DD&to=YYYY-MM-DD`, either bound optional. A bad date is a 400
  *  rather than a silently-ignored filter, because a range that quietly does
  *  nothing looks exactly like a range that found everything. */
-interface DateRange {
+export interface DateRange {
   from: string | null
   to: string | null
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
-function parseRange(request: FastifyRequest): DateRange {
+export function parseRange(request: FastifyRequest): DateRange {
   const query = (request.query ?? {}) as Record<string, unknown>
   const read = (key: 'from' | 'to'): string | null => {
     const value = query[key]
@@ -98,7 +106,7 @@ const TAX_TIME_ZONE = 'Asia/Riyadh'
  *  drops almost all of it; it is left as it is for /invoices/summary, which
  *  this change does not own.) Both bounds are constants, so the predicate
  *  stays sargable on the column. */
-function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
+export function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
   const parts: SQL[] = []
   if (range.from) {
     parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${TAX_TIME_ZONE})`)
@@ -115,9 +123,90 @@ function notAwaitingClearance(column: SQLWrapper): SQL {
   return sql`${column} is distinct from 'pending_clearance' and ${column} is distinct from 'rejected'`
 }
 
-function whereFrom(parts: SQL[]): SQL {
+export function whereFrom(parts: SQL[]): SQL {
   if (parts.length === 0) return sql`true`
   return sql.join(parts, sql` and `)
+}
+
+/** One `/invoices/summary` status row. Sums arrive as strings (bigint) and are
+ *  read through `num`. */
+interface SummaryStatusRow {
+  status: string
+  count: number
+  invoiced: number
+  subtotal: number
+  vat: number
+  discount: number
+  paid: number
+  credited: number
+  outstanding: number
+}
+
+/** The summary from the trigger-maintained rollup (drizzle/0129). Rows whose
+ *  count has fallen to zero stay in the table — every invoice of that status
+ *  moved on or was deleted — and are dropped here so the split lists the same
+ *  statuses the live aggregate's `group by` would. Outstanding is derived
+ *  from the summed columns by the same `total − paid − credit_applied` the
+ *  live query applies per row. */
+async function summaryFromRollup(tx: Tx, status: string | null): Promise<SummaryStatusRow[]> {
+  const where = status ? sql`${invoiceSummaryRollup.status} = ${status}` : sql`true`
+  return rows<SummaryStatusRow>(tx, sql`
+    select
+      ${invoiceSummaryRollup.status}                                            as status,
+      sum(${invoiceSummaryRollup.invoiceCount})::int                            as count,
+      sum(${invoiceSummaryRollup.totalHalalas})::bigint                         as invoiced,
+      sum(${invoiceSummaryRollup.subtotalHalalas})::bigint                      as subtotal,
+      sum(${invoiceSummaryRollup.taxHalalas})::bigint                           as vat,
+      sum(${invoiceSummaryRollup.discountHalalas})::bigint                      as discount,
+      sum(${invoiceSummaryRollup.paidHalalas})::bigint                          as paid,
+      sum(${invoiceSummaryRollup.creditedHalalas})::bigint                      as credited,
+      sum(${invoiceSummaryRollup.totalHalalas} - ${invoiceSummaryRollup.paidHalalas}
+          - ${invoiceSummaryRollup.creditAppliedHalalas})::bigint               as outstanding
+    from ${invoiceSummaryRollup}
+    where ${where}
+    group by ${invoiceSummaryRollup.status}
+    having sum(${invoiceSummaryRollup.invoiceCount}) > 0
+    order by ${invoiceSummaryRollup.status}
+  `)
+}
+
+/** The summary aggregated from `invoices` directly — the date-ranged and the
+ *  `self`-scoped reads.
+ *
+ *  One pass, grouped by status; the headline totals are the sums of the
+ *  status rows. It used to be two full scans of the window — one for the
+ *  headline, one for the split — which on a 150k-invoice tenant was the
+ *  slowest read in the RC3 load test (DEF-012). Each `sum` is a bigint cast so
+ *  every figure is exact integer halalas, and the headline adds those exact
+ *  integers (well inside 2^53), never floats.
+ *
+ *  Outstanding is `total − paid − credit_applied` (S3-T4), the same balance
+ *  the invoice presenter shows: a credit note against an unpaid portion
+ *  reduces what the customer owes with no money moving, so `total − paid`
+ *  would keep reporting a fully credited invoice as owed. `credited_halalas`
+ *  is reported beside it so `invoiced` (gross, as issued) can be read net of
+ *  credits without a second request. The split is computed in SQL for the
+ *  same reason the headline is: the client must not re-derive it from rows it
+ *  does not hold all of. */
+async function summaryFromInvoices(tx: Tx, range: DateRange, status: string | null): Promise<SummaryStatusRow[]> {
+  const parts: SQL[] = [sql`${invoices.deletedAt} is null`, ...rangeOn(invoices.createdAt, range)]
+  if (status) parts.push(sql`${invoices.status} = ${status}`)
+  return rows<SummaryStatusRow>(tx, sql`
+    select
+      ${invoices.status}                                              as status,
+      count(*)::int                                                   as count,
+      coalesce(sum(${invoices.totalHalalas}), 0)::bigint              as invoiced,
+      coalesce(sum(${invoices.subtotalHalalas}), 0)::bigint           as subtotal,
+      coalesce(sum(${invoices.taxHalalas}), 0)::bigint                as vat,
+      coalesce(sum(${invoices.discountHalalas}), 0)::bigint           as discount,
+      coalesce(sum(${invoices.paidHalalas}), 0)::bigint               as paid,
+      coalesce(sum(${invoices.creditedHalalas}), 0)::bigint           as credited,
+      coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
+    from ${invoices}
+    where ${whereFrom(parts)}
+    group by ${invoices.status}
+    order by ${invoices.status}
+  `)
 }
 
 export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceReportDeps): void {
@@ -133,51 +222,23 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
     const status = statusFilter(request)
 
     return withTenant(deps.db, principal, async (tx) => {
-      const parts: SQL[] = [sql`${invoices.deletedAt} is null`, ...rangeOn(invoices.createdAt, range)]
-      if (status) parts.push(sql`${invoices.status} = ${status}`)
-      const where = whereFrom(parts)
-
-      /* One pass, grouped by status; the headline totals are the sums of the
-       * status rows. It used to be two full scans of the window — one for
-       * the headline, one for the split — which on a 150k-invoice tenant was
-       * the slowest read in the RC3 load test (DEF-012). Each `sum` is a
-       * bigint cast so every figure is exact integer halalas, and the
-       * headline adds those exact integers (well inside 2^53), never floats.
+      /* Two sources, one answer. Without a date range the figures come from
+       * `invoice_summary_rollup` (DEF-012, drizzle/0129): totals kept per
+       * (org, branch, status) by triggers on `invoices` in the same
+       * transaction as every invoice write, so this reads a handful of rows
+       * instead of aggregating every invoice. The rollup carries the same
+       * p_tenant and r_branch policies as `invoices`, so the rows this
+       * principal sees sum to exactly the invoices it would have aggregated.
        *
-       * Outstanding is `total − paid − credit_applied` (S3-T4), the same
-       * balance the invoice presenter shows: a credit note against an unpaid
-       * portion reduces what the customer owes with no money moving, so
-       * `total − paid` would keep reporting a fully credited invoice as owed.
-       * `credited_halalas` is reported beside it so `invoiced` (gross, as
-       * issued) can be read net of credits without a second request. The
-       * split is computed in SQL for the same reason the headline is: the
-       * client must not re-derive it from rows it does not hold all of. */
-      const byStatus = await rows<{
-        status: string
-        count: number
-        invoiced: number
-        subtotal: number
-        vat: number
-        discount: number
-        paid: number
-        credited: number
-        outstanding: number
-      }>(tx, sql`
-        select
-          ${invoices.status}                                              as status,
-          count(*)::int                                                   as count,
-          coalesce(sum(${invoices.totalHalalas}), 0)::bigint              as invoiced,
-          coalesce(sum(${invoices.subtotalHalalas}), 0)::bigint           as subtotal,
-          coalesce(sum(${invoices.taxHalalas}), 0)::bigint                as vat,
-          coalesce(sum(${invoices.discountHalalas}), 0)::bigint           as discount,
-          coalesce(sum(${invoices.paidHalalas}), 0)::bigint               as paid,
-          coalesce(sum(${invoices.creditedHalalas}), 0)::bigint           as credited,
-          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
-        from ${invoices}
-        where ${where}
-        group by ${invoices.status}
-        order by ${invoices.status}
-      `)
+       * The live aggregate stays for the two cases the rollup cannot answer:
+       * a `from`/`to` range (the rollup holds no dates; the range bounds the
+       * scan), and a `self`-scoped customer, whose view of `invoices` is
+       * narrowed by customer, a column the rollup does not carry — the rollup
+       * denies that scope outright, so reading it would report zero. */
+      const byStatus =
+        range.from === null && range.to === null && principal.scope !== 'self'
+          ? await summaryFromRollup(tx, status)
+          : await summaryFromInvoices(tx, range, status)
       const total = (field: keyof (typeof byStatus)[number]) =>
         byStatus.reduce((sum, row) => sum + num(row[field] as number), 0)
       const totals = {
@@ -648,7 +709,7 @@ function statusFilter(request: FastifyRequest): string | null {
 
 /** The driver returns bigint sums as strings and counts as numbers; both come
  *  back here as a plain number of halalas. A null (no rows) reads as zero. */
-function num(value: number | string | null | undefined): number {
+export function num(value: number | string | null | undefined): number {
   if (value == null) return 0
   return typeof value === 'number' ? value : Number(value)
 }

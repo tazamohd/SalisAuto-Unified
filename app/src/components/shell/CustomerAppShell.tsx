@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 import { hapticSelection } from '@/lib/native'
 import { Icon } from '@/components/ui/Icon'

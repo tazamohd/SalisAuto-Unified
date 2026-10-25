@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**263 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 230 tenant-scoped tables, **3 lack a policy**: `organization_activities`, `organization_licences`, `organization_representatives`
+**266 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 236 tenant-scoped tables, **6 lack a policy**: `brand_branch_details`, `brand_profiles`, `branded_documents`, `organization_activities`, `organization_licences`, `organization_representatives`
 
 ## Request context
 
@@ -825,6 +825,22 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `workflow_run_steps` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `workflow_run_steps` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `workflow_run_steps` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `consent_records` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `consent_records` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `consent_records` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR (subject_kind = 'customer' AND subject_id = (SELECT app_customer())) OR (subject_kind = 'employee' AND subject_id = (SELECT app_user()))` |
+| `r_external` | `consent_records` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `pdpl_request_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `pdpl_request_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `pdpl_request_settings` | RESTRICTIVE | ALL | `true` |
+| `r_external` | `pdpl_request_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `data_subject_requests` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `data_subject_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `data_subject_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR (subject_kind = 'customer' AND subject_id = (SELECT app_customer())) OR (subject_kind = 'employee' AND subject_id = (SELECT app_user()))` |
+| `r_external` | `data_subject_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `sales_targets` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `sales_targets` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `sales_targets` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `sales_targets` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1102,6 +1118,17 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `sales_targets_bump_version` | `sales_targets` | `bump_version` | `server/drizzle/0122_sales_targets.sql` |
 | `workflow_runs_bump_version` | `workflow_runs` | `bump_version` | `server/drizzle/0124_workflow_runs.sql` |
 | `workflow_run_steps_bump_version` | `workflow_run_steps` | `bump_version` | `server/drizzle/0124_workflow_runs.sql` |
+| `consent_records_bump_version` | `consent_records` | `bump_version` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
+| `consent_records_no_update` | `consent_records` | `reject_append_only_mutation` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
+| `consent_records_no_delete` | `consent_records` | `reject_append_only_mutation` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
+| `consent_records_no_truncate` | `consent_records` | `reject_append_only_mutation` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
+| `pdpl_request_settings_bump_version` | `pdpl_request_settings` | `bump_version` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
+| `data_subject_requests_bump_version` | `data_subject_requests` | `bump_version` | `server/drizzle/0125_pdpl_consent_and_requests.sql` |
+| `branded_documents_no_update` | `branded_documents` | `branded_documents_is_immutable` | `server/drizzle/0128_brand_profiles.sql` |
+| `branded_documents_no_delete` | `branded_documents` | `branded_documents_is_immutable` | `server/drizzle/0128_brand_profiles.sql` |
+| `branded_documents_no_truncate` | `branded_documents` | `branded_documents_is_immutable` | `server/drizzle/0128_brand_profiles.sql` |
+| `brand_profiles_bump_version` | `brand_profiles` | `bump_version` | `server/drizzle/0128_brand_profiles.sql` |
+| `brand_branch_details_bump_version` | `brand_branch_details` | `bump_version` | `server/drizzle/0128_brand_profiles.sql` |
 
 ## Sequence: a request that reads tenant data
 

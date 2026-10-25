@@ -895,6 +895,69 @@
       "when": 1795615325141,
       "tag": "0127_rbac_matrix_self_read",
       "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1795615326141,
+      "tag": "0128_brand_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1795615326142,
+      "tag": "0129_invoice_summary_rollup",
+      "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1795615327142,
+      "tag": "0130_customer_segments",
+      "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1795615328142,
+      "tag": "0131_inspection_finding_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1795615329142,
+      "tag": "0132_job_service_moves",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1795615330142,
+      "tag": "0133_maintenance_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "7",
+      "when": 1795615331142,
+      "tag": "0134_workshop_floor",
+      "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1795615332142,
+      "tag": "0135_job_part_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1795615333142,
+      "tag": "0136_customer_part_warranties",
+      "breakpoints": true
     }
   ]
 }

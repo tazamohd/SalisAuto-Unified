@@ -1,0 +1,125 @@
+{
+  "schema_version": "08-economics-inputs-v1",
+  "document_status": "prepared_template_not_operating_data",
+  "prepared_date": "2026-10-24",
+  "currency": "SAR",
+  "amount_unit": "SAR nominal amounts represented as decimal strings; proposed prices are before applicable VAT",
+  "input_snapshot": {
+    "as_of_utc": null,
+    "period_start_utc": null,
+    "period_end_utc": null,
+    "source_status": "no actual operating source supplied",
+    "source_reference": null,
+    "reconciliation_status": null,
+    "reconciled_by": null,
+    "reconciled_at_utc": null
+  },
+  "owner_planning_metadata": {
+    "status": "planning_metadata_not_actual_spend_not_cac_numerator",
+    "first_market": "Riyadh",
+    "main_sales_destination": "salisauto.app",
+    "target_release_date": "2027-01-01",
+    "proposed_planning_months": [
+      "2026-12",
+      "2027-01",
+      "2027-02",
+      "2027-03"
+    ],
+    "monthly_planning_ceiling_sar": {
+      "minimum": "8000",
+      "maximum": "10000"
+    },
+    "planning_calendar_confirmation_status": "pending",
+    "budget_coverage_finance_confirmation_status": "pending",
+    "exclusion_note": "This metadata is not actual incurred cost, not an approved expenditure, and must not be used as a CAC numerator."
+  },
+  "price_hypotheses": {
+    "status": "unapproved_hypothesis_not_customer_price_not_application_plan_mapping",
+    "tax_basis": "before applicable VAT; finance and tax review pending",
+    "billing_unit": "SAR per account per month",
+    "annual_discount": {
+      "rate": "0.10",
+      "status": "unapproved_hypothesis",
+      "formula": "monthly_price_sar * 12 * (1 - annual_discount.rate)"
+    },
+    "plans": [
+      {
+        "plan_code": "essentials",
+        "display_name": "Essentials",
+        "monthly_price_sar": "499",
+        "scope_note": "Commercial scope and entitlements unapproved."
+      },
+      {
+        "plan_code": "professional",
+        "display_name": "Professional",
+        "monthly_price_sar": "999",
+        "scope_note": "Commercial scope and entitlements unapproved."
+      },
+      {
+        "plan_code": "network",
+        "display_name": "Network",
+        "monthly_price_sar": "2499",
+        "scope_note": "Hypothesis states up to three branches; larger bespoke requirements quoted separately. Commercial scope and entitlements unapproved."
+      }
+    ]
+  },
+  "period_cac": {
+    "period_start_utc": null,
+    "period_end_utc": null,
+    "actual_acquisition_cost_sar": null,
+    "new_paid_customers": null,
+    "cost_basis": "Only actual, reconciled acquisition cost under an owner-and-finance-approved taxonomy for the same period. Exclude planning metadata, quotes, and unapproved commitments.",
+    "cost_source_reference": null,
+    "customer_source_reference": null,
+    "reconciliation_status": null
+  },
+  "cohort_cac": {
+    "customer_cohort_month": null,
+    "attributable_actual_acquisition_cost_sar": null,
+    "new_paid_customers": null,
+    "cost_basis": "Only actual, reconciled acquisition cost traceable to the original paid-customer cohort under an approved taxonomy.",
+    "cost_source_reference": null,
+    "customer_source_reference": null,
+    "reconciliation_status": null
+  },
+  "recurring_account_economics": {
+    "period_start_utc": null,
+    "period_end_utc": null,
+    "actual_recurring_revenue_sar": null,
+    "actual_direct_cost_to_serve_sar": null,
+    "active_paid_accounts": null,
+    "revenue_basis": "Finance-recognized recurring revenue for the stated period; do not use price hypotheses, contracts, invoices, or cash receipts as substitutes.",
+    "direct_cost_basis": "Actual direct incremental cost to serve the same recurring-account scope and period; taxonomy and allocation require finance approval.",
+    "revenue_source_reference": null,
+    "cost_source_reference": null,
+    "customer_source_reference": null,
+    "reconciliation_status": null
+  },
+  "payback": {
+    "cac_sar": null,
+    "cac_source_reference": null,
+    "monthly_recurring_revenue_per_acquired_customer_sar": null,
+    "monthly_direct_cost_to_serve_per_acquired_customer_sar": null,
+    "contribution_basis": "Actual monthly revenue and direct cost per acquired customer on the same customer scope. If cac_sar is null, the calculator may use an available same-run period CAC; otherwise payback remains unavailable.",
+    "revenue_source_reference": null,
+    "cost_source_reference": null,
+    "reconciliation_status": null
+  },
+  "retention_and_ltv": {
+    "retention_definition_status": "pending_owner_product_finance_approval",
+    "churn_rate": null,
+    "ltv_status": "not_calculated_no_supported_churn_retention_or_cost_history",
+    "note": "The calculator intentionally does not derive LTV from a hypothetical or missing churn rate."
+  },
+  "provenance_requirements": {
+    "required_for_any_non_null_actual_input": [
+      "source_reference",
+      "period_or_cohort_boundary",
+      "currency_and_amount_basis",
+      "observation_or_recording_time",
+      "reconciliation_status"
+    ],
+    "missing_value_rule": "Use null for unknown actual values. Do not replace null with zero, a planning budget, a price hypothesis, or a forecast.",
+    "privacy_rule": "Use opaque internal identifiers and approved evidence locators; do not place credentials or unnecessary personal data in this input file."
+  }
+}

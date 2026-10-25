@@ -355,6 +355,12 @@ export const jobCardRow = appRow({
   expectedSetBy: ulid.nullable(),
   /** The job card this one redoes, when it is a comeback (null otherwise). */
   redoesJobCardId: ulid.nullable(),
+  /** CC-08: the live finish estimate derived from `expectedMinutes`.
+   *  `etaAt` is an ISO instant, null when it cannot be stated; while
+   *  `etaPaused` is true the work is paused and no estimate is given. Both are
+   *  server-owned — the timer routes write them, a PATCH cannot. */
+  etaAt: z.string().nullable(),
+  etaPaused: z.boolean(),
 })
 
 export type JobCardRow = z.infer<typeof jobCardRow>

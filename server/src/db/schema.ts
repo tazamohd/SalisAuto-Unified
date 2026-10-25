@@ -37,6 +37,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core'
@@ -646,6 +647,10 @@ export const vehicles = pgTable(
     lastServiceAt: timestamp('last_service_at', { withTimezone: true }),
     lastServiceLabel: varchar('last_service_label', { length: 64 }),
     status: varchar('status', { length: 16 }).notNull().default('active'),
+    /** `MAINTENANCE_VEHICLE_TYPES` in the contract (0133's CHECK). Null is
+     *  "not classified": the vehicle then gets only the templates written for
+     *  every vehicle. */
+    vehicleType: varchar('vehicle_type', { length: 16 }),
   },
   (t) => ({
     byOrg: index('vehicles_org_idx').on(t.orgId, t.branchId),
@@ -971,6 +976,49 @@ export const vehicleDriverDocuments = pgTable(
   }),
 )
 
+/** A kind of service that comes round on a km and/or day interval (MM-03,
+ *  0133). `vehicleType` null means the template applies to every vehicle. */
+export const maintenanceTemplates = pgTable(
+  'maintenance_templates',
+  {
+    ...tenant,
+    name: varchar('name', { length: 120 }).notNull(),
+    vehicleType: varchar('vehicle_type', { length: 16 }),
+    intervalKm: integer('interval_km'),
+    intervalDays: integer('interval_days'),
+    active: boolean('active').notNull().default(true),
+  },
+  (t) => ({
+    byOrg: index('maintenance_templates_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** A template attached to one vehicle, with the last service it has seen
+ *  (MM-03, 0133). `remindedStatus` is the rung last reminded for the current
+ *  cycle (`due` · `overdue`); recording a service clears it. */
+export const vehicleMaintenanceSchedules = pgTable(
+  'vehicle_maintenance_schedules',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    templateId: varchar('template_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => maintenanceTemplates.id, { onDelete: 'restrict' }),
+    lastServiceKm: integer('last_service_km'),
+    lastServiceAt: date('last_service_at'),
+    snoozedUntil: date('snoozed_until'),
+    remindedStatus: varchar('reminded_status', { length: 16 }),
+    remindedAt: timestamp('reminded_at', { withTimezone: true }),
+  },
+  (t) => ({
+    livePerTemplate: uniqueIndex('vehicle_maintenance_schedules_live_idx')
+      .on(t.orgId, t.vehicleId, t.templateId)
+      .where(sql`${t.deletedAt} is null`),
+    byVehicle: index('vehicle_maintenance_schedules_vehicle_idx').on(t.orgId, t.vehicleId),
+  }),
+)
 
 export const services = pgTable('services', {
   ...tenant,
@@ -1054,6 +1102,11 @@ export const jobCards = pgTable(
     expectedSetBy: varchar('expected_set_by', { length: ULID_LENGTH }),
     expectedSetAt: timestamp('expected_set_at', { withTimezone: true }),
     redoesJobCardId: varchar('redoes_job_card_id', { length: ULID_LENGTH }),
+    /** CC-08: the live finish estimate, kept by the job-timer routes
+     *  (`notifications/service-moves.ts`). Null when it cannot be stated. */
+    etaAt: timestamp('eta_at', { withTimezone: true }),
+    /** CC-08: true while every live timer on the job is paused. */
+    etaPaused: boolean('eta_paused').notNull().default(false),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
@@ -1320,9 +1373,33 @@ export const inspectionFindings = pgTable(
     /** The estimate line this finding was priced onto, once one exists. */
     estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH }),
     recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
+    /** GL-06 review flow — `INSPECTION_FINDING_REVIEW_TRANSITIONS` in the
+     *  contract. Each stage stamps its own actor and time; the CHECKs in
+     *  `drizzle/0131_inspection_finding_review.sql` refuse a state whose
+     *  earlier stamps are missing, and RLS shows a customer only the
+     *  advisor-released states. */
+    reviewStatus: varchar('review_status', { length: 24 }).notNull().default('recorded'),
+    checkRequestedBy: varchar('check_requested_by', { length: ULID_LENGTH }),
+    checkRequestedAt: timestamp('check_requested_at', { withTimezone: true }),
+    checkRequestNote: text('check_request_note'),
+    supervisorDecidedBy: varchar('supervisor_decided_by', { length: ULID_LENGTH }),
+    supervisorDecidedAt: timestamp('supervisor_decided_at', { withTimezone: true }),
+    supervisorNote: text('supervisor_note'),
+    advisorReleasedBy: varchar('advisor_released_by', { length: ULID_LENGTH }),
+    advisorReleasedAt: timestamp('advisor_released_at', { withTimezone: true }),
+    /** The advisor's price for the work, as put on the estimate line. */
+    customerPriceHalalas: money('customer_price_halalas'),
+    /** Null when the answer came through the public approval link, which has
+     *  no signed-in user; `customerDecisionSource` says which path it was. */
+    customerDecidedBy: varchar('customer_decided_by', { length: ULID_LENGTH }),
+    customerDecidedAt: timestamp('customer_decided_at', { withTimezone: true }),
+    customerDecisionSource: varchar('customer_decision_source', { length: 16 }),
   },
   (t) => ({
     byJob: index('inspection_findings_job_idx').on(t.orgId, t.jobCardId),
+    /* The supervisor and advisor queues filter on the stage. */
+    byReview: index('inspection_findings_review_idx').on(t.orgId, t.reviewStatus),
+    byEstimateLine: index('inspection_findings_estimate_line_idx').on(t.orgId, t.estimateLineId),
   }),
 )
 
@@ -1418,6 +1495,108 @@ export const gatePasses = pgTable(
   (t) => ({
     byJob: index('gate_passes_job_idx').on(t.orgId, t.jobCardId),
     byCode: uniqueIndex('gate_passes_code_idx').on(t.orgId, t.code),
+  }),
+)
+
+/** A job waiting on parts, or on an approval no other row holds (CC-10).
+ *
+ *  Recorded, not derived: no table ties a job card to the parts it needs — a
+ *  purchase order names a supplier, not a job — so the supervisor says so, with
+ *  the person chasing it. A job waiting on its own `sent` estimate is derived by
+ *  `GET /workshop/blocked-work` and never stored here. One open hold per job
+ *  per reason (`job_holds_open_idx`); releasing one stamps `releasedAt`. */
+export const jobHolds = pgTable(
+  'job_holds',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => jobCards.id, { onDelete: 'restrict' }),
+    /** `parts` · `approval`. */
+    reason: varchar('reason', { length: 16 }).notNull(),
+    note: varchar('note', { length: 500 }),
+    /** The staff user chasing it. */
+    ownerUserId: varchar('owner_user_id', { length: ULID_LENGTH }),
+    raisedAt: timestamp('raised_at', { withTimezone: true }).notNull().defaultNow(),
+    releasedAt: timestamp('released_at', { withTimezone: true }),
+    releasedBy: varchar('released_by', { length: ULID_LENGTH }),
+    releaseNote: varchar('release_note', { length: 500 }),
+  },
+  (t) => ({
+    openPerReason: uniqueIndex('job_holds_open_idx')
+      .on(t.orgId, t.jobCardId, t.reason)
+      .where(sql`${t.releasedAt} is null and ${t.deletedAt} is null`),
+    byJob: index('job_holds_job_idx').on(t.orgId, t.jobCardId),
+    byOrg: index('job_holds_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** The reception counter's waiting order (CC-10): a walk-in, or an arrival for
+ *  a booking. `ticketNumber` counts per branch per Riyadh day and is what the
+ *  counter calls out and the waiting-room board shows — never the name. A
+ *  booking arrives once (`reception_queue_entries_appointment_idx`). */
+export const receptionQueueEntries = pgTable(
+  'reception_queue_entries',
+  {
+    ...tenant,
+    /** Not null here: a queue is one counter's. */
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    serviceDate: date('service_date').notNull(),
+    ticketNumber: integer('ticket_number').notNull(),
+    /** `walk_in` · `appointment`. */
+    source: varchar('source', { length: 16 }).notNull(),
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }).references(() => appointments.id, {
+      onDelete: 'restrict',
+    }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }),
+    plate: varchar('plate', { length: 16 }),
+    reason: varchar('reason', { length: 500 }),
+    /** `waiting` · `called` · `served` · `left` — `RECEPTION_QUEUE_TRANSITIONS`. */
+    status: varchar('status', { length: 16 }).notNull().default('waiting'),
+    arrivedAt: timestamp('arrived_at', { withTimezone: true }).notNull().defaultNow(),
+    calledAt: timestamp('called_at', { withTimezone: true }),
+    servedAt: timestamp('served_at', { withTimezone: true }),
+    leftAt: timestamp('left_at', { withTimezone: true }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).references(() => jobCards.id, {
+      onDelete: 'restrict',
+    }),
+  },
+  (t) => ({
+    ticketPerDay: uniqueIndex('reception_queue_entries_ticket_idx').on(
+      t.orgId,
+      t.branchId,
+      t.serviceDate,
+      t.ticketNumber,
+    ),
+    onePerAppointment: uniqueIndex('reception_queue_entries_appointment_idx')
+      .on(t.orgId, t.appointmentId)
+      .where(sql`${t.appointmentId} is not null and ${t.deletedAt} is null`),
+    byDay: index('reception_queue_entries_day_idx').on(t.orgId, t.branchId, t.serviceDate, t.status),
+  }),
+)
+
+/** A waiting-room board link for one branch (CC-10). Only the SHA-256 of the
+ *  token is stored, like `approvalLinks.tokenHash`; `revokedAt` is the control
+ *  (a board has no expiry — one that goes dark at midnight is the failure a
+ *  waiting room notices first). */
+export const waitingRoomDisplays = pgTable(
+  'waiting_room_displays',
+  {
+    ...tenant,
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    label: varchar('label', { length: 80 }).notNull(),
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    revokedBy: varchar('revoked_by', { length: ULID_LENGTH }),
+    revokeReason: varchar('revoke_reason', { length: 500 }),
+  },
+  (t) => ({
+    byToken: uniqueIndex('waiting_room_displays_token_idx').on(t.tokenHash),
+    byOrg: index('waiting_room_displays_org_idx').on(t.orgId, t.branchId),
   }),
 )
 
@@ -1571,6 +1750,39 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
+    /* V5-SEG: a segment's "invoiced for…" criterion walks a customer's invoices. */
+    byCustomer: index('invoices_customer_idx').on(t.orgId, t.customerId).where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The `/invoices/summary` totals, kept as invoices change (DEF-012,
+ *  `drizzle/0129`): one row per (org, branch, status) over live invoices,
+ *  written only by statement triggers on `invoices` — the application role
+ *  holds no INSERT, UPDATE or DELETE on it. It carries the same `p_tenant`
+ *  and `r_branch` policies as `invoices`, so summing the rows a principal can
+ *  see equals aggregating the invoices it can see, for every scope but
+ *  `self`. The migration header records why this is a trigger-maintained
+ *  rollup and not a cache. */
+export const invoiceSummaryRollup = pgTable(
+  'invoice_summary_rollup',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: varchar('branch_id', { length: ULID_LENGTH }),
+    status: varchar('status', { length: 20 }).notNull(),
+    invoiceCount: bigint('invoice_count', { mode: 'number' }).notNull().default(0),
+    totalHalalas: money('total_halalas').notNull().default(0),
+    subtotalHalalas: money('subtotal_halalas').notNull().default(0),
+    taxHalalas: money('tax_halalas').notNull().default(0),
+    discountHalalas: money('discount_halalas').notNull().default(0),
+    paidHalalas: money('paid_halalas').notNull().default(0),
+    creditedHalalas: money('credited_halalas').notNull().default(0),
+    creditAppliedHalalas: money('credit_applied_halalas').notNull().default(0),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    key: unique('invoice_summary_rollup_key').on(t.orgId, t.branchId, t.status).nullsNotDistinct(),
   }),
 )
 
@@ -2155,9 +2367,18 @@ export const campaigns = pgTable('campaigns', {
 export const segments = pgTable('segments', {
   ...tenant,
   name: varchar('name', { length: 200 }).notNull(),
+  /** A snapshot of how many customers matched at `countedAt`. Legacy rows hold
+   *  a number somebody typed, with no `countedAt`. */
   memberCount: integer('member_count').notNull().default(0),
+  /** Legacy free text. New segments leave it null and carry `criteria`. */
   rules: text('rules'),
   lastUpdatedLabel: varchar('last_updated_label', { length: 64 }),
+  /* ── V5-SEG (`drizzle/0130_customer_segments.sql`) ── */
+  /** The structured filter (`segmentCriteria` in the contract), validated on
+   *  every write. Null on a legacy segment. */
+  criteria: jsonb('criteria'),
+  /** When `memberCount` was last computed from the data. */
+  countedAt: timestamp('counted_at', { withTimezone: true }),
 })
 
 export const crmTasks = pgTable('crm_tasks', {
@@ -5381,6 +5602,91 @@ export const documents = pgTable(
   }),
 )
 
+// ── V5-02 · brand identity and the branded document archive ──
+/* `drizzle/0122_brand_profiles.sql` carries the CHECKs, the append-only
+ * triggers on the archive and the policies. The profile is org-owned (written
+ * with a null branch); a branch's printable details are their own table. */
+
+/** One brand per organization. Tenant colours here are for documents only —
+ *  the app UI keeps the SALIS blue and orange tokens. */
+export const brandProfiles = pgTable(
+  'brand_profiles',
+  {
+    ...tenant,
+    nameAr: varchar('name_ar', { length: 200 }).notNull(),
+    nameEn: varchar('name_en', { length: 200 }).notNull(),
+    taglineAr: varchar('tagline_ar', { length: 200 }),
+    taglineEn: varchar('tagline_en', { length: 200 }),
+    primaryColour: varchar('primary_colour', { length: 7 }).notNull(),
+    accentColour: varchar('accent_colour', { length: 7 }).notNull(),
+    textColour: varchar('text_colour', { length: 7 }).notNull(),
+    fontFamily: varchar('font_family', { length: 8 }).notNull().default('sans'),
+    baseFontPt: integer('base_font_pt').notNull().default(10),
+    paper: varchar('paper', { length: 2 }).notNull().default('a4'),
+    headerAlign: varchar('header_align', { length: 6 }).notNull().default('start'),
+    /** Soft links to `documents` rows (PNG / JPEG / WebP, at most 1 MB). */
+    logoDocumentId: varchar('logo_document_id', { length: ULID_LENGTH }),
+    stampDocumentId: varchar('stamp_document_id', { length: ULID_LENGTH }),
+    signatureDocumentId: varchar('signature_document_id', { length: ULID_LENGTH }),
+    letterheadDocumentId: varchar('letterhead_document_id', { length: ULID_LENGTH }),
+    signatoryNameAr: varchar('signatory_name_ar', { length: 120 }),
+    signatoryNameEn: varchar('signatory_name_en', { length: 120 }),
+    signatoryTitleAr: varchar('signatory_title_ar', { length: 120 }),
+    signatoryTitleEn: varchar('signatory_title_en', { length: 120 }),
+    footerNoteAr: varchar('footer_note_ar', { length: 400 }),
+    footerNoteEn: varchar('footer_note_en', { length: 400 }),
+    /** Per-kind placement of the optional blocks. Never a locked block. */
+    layouts: jsonb('layouts').notNull().default(sql`'{}'::jsonb`),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('brand_profiles_org_idx').on(t.orgId).where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The address, phone, e-mail and hours the optional branch-details block
+ *  prints for one branch (`branch_id` is that branch, never null). */
+export const brandBranchDetails = pgTable(
+  'brand_branch_details',
+  {
+    ...tenant,
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    addressAr: varchar('address_ar', { length: 300 }),
+    addressEn: varchar('address_en', { length: 300 }),
+    phone: varchar('phone', { length: 32 }),
+    email: varchar('email', { length: 254 }),
+    hoursAr: varchar('hours_ar', { length: 200 }),
+    hoursEn: varchar('hours_en', { length: 200 }),
+  },
+  (t) => ({
+    onePerBranch: uniqueIndex('brand_branch_details_branch_idx')
+      .on(t.orgId, t.branchId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The archive: the finished document as it was drawn, with its hash and the
+ *  brand version used. Append-only — the database refuses UPDATE, DELETE and
+ *  TRUNCATE. */
+export const brandedDocuments = pgTable(
+  'branded_documents',
+  {
+    ...tenant,
+    kind: varchar('kind', { length: 8 }).notNull(),
+    locale: varchar('locale', { length: 2 }).notNull(),
+    recordId: varchar('record_id', { length: ULID_LENGTH }).notNull(),
+    recordCode: varchar('record_code', { length: 32 }).notNull(),
+    templateId: varchar('template_id', { length: ULID_LENGTH }),
+    title: varchar('title', { length: 200 }).notNull(),
+    html: text('html').notNull(),
+    sha256: varchar('sha256', { length: 64 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    brandVersion: integer('brand_version'),
+  },
+  (t) => ({
+    byRecord: index('branded_documents_record_idx').on(t.orgId, t.kind, t.recordId, t.createdAt),
+  }),
+)
+
 /** Franchise units (Franchise Management). `branch_id` is the franchised
  *  branch itself — never null here — so `r_branch` narrows a branch manager to
  *  their own unit, and the royalty base is that branch's own invoices. */
@@ -5577,7 +5883,7 @@ export const serviceBays = pgTable(
   }),
 )
 
-/** Walkaround and QC photos. The bytes live in the A1 media store
+/** Walkaround, QC and part photos (`part_new` / `part_old`, GL-07). The bytes live in the A1 media store
  *  (`storage/media.ts`); `storageKey` is never sent to a client, which reads
  *  `GET /workshop-photos/:id/file` instead. */
 export const workshopPhotos = pgTable(
@@ -5587,6 +5893,11 @@ export const workshopPhotos = pgTable(
     purpose: varchar('purpose', { length: 16 }).notNull(),
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
     walkaroundId: varchar('walkaround_id', { length: ULID_LENGTH }),
+    /** The part line a `part_new` / `part_old` photo evidences (GL-07,
+     *  `drizzle/0136`). Such a photo also carries `jobCardId`, so it stays
+     *  with the job card in the vehicle's history. Null for QC and walkaround
+     *  photos; 0136's parent CHECK holds the pairing. */
+    partWarrantyId: varchar('part_warranty_id', { length: ULID_LENGTH }),
     caption: varchar('caption', { length: 200 }),
     storageKey: varchar('storage_key', { length: 255 }).notNull(),
     mimeType: varchar('mime_type', { length: 100 }).notNull(),
@@ -5596,6 +5907,82 @@ export const workshopPhotos = pgTable(
   (t) => ({
     byJob: index('workshop_photos_job_idx').on(t.orgId, t.jobCardId),
     byWalkaround: index('workshop_photos_walkaround_idx').on(t.orgId, t.walkaroundId),
+    byPartWarranty: index('workshop_photos_part_warranty_idx').on(t.orgId, t.partWarrantyId),
+  }),
+)
+
+/** Customer part warranties (GL-07, `drizzle/0136`) — one row per part fitted
+ *  to a customer's car on a job card: the part number as invoiced, the
+ *  invoice line it was billed on, its manufacture date, the warranty window
+ *  and, optionally on the same record, the labour warranty on the fitting.
+ *  Not `equipment_warranties`, which is cover on the shop's own tools.
+ *
+ *  `pending` until the line is closed to `fitted` by
+ *  `POST /part-warranties/:id/close`, which refuses a line without its new-
+ *  and old-part photos when the garage has switched the photo rule on
+ *  (`PART_WARRANTY_PHOTOS_FLAG`). Dates are calendar dates; `warrantyEnd` is
+ *  inclusive. The job card's vehicle, label and customer are copied in at
+ *  creation, so the vehicle's history reads the cover without a join. */
+export const customerPartWarranties = pgTable(
+  'customer_part_warranties',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    jobCardCode: varchar('job_card_code', { length: 32 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }),
+    partId: varchar('part_id', { length: ULID_LENGTH }),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    partNumber: varchar('part_number', { length: 64 }).notNull(),
+    partName: varchar('part_name', { length: 300 }).notNull(),
+    serialNumber: varchar('serial_number', { length: 80 }),
+    manufactureDate: date('manufacture_date'),
+    warrantyStart: date('warranty_start').notNull(),
+    warrantyEnd: date('warranty_end').notNull(),
+    labourWarrantyEnd: date('labour_warranty_end'),
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    fittedAt: timestamp('fitted_at', { withTimezone: true }),
+    fittedBy: varchar('fitted_by', { length: ULID_LENGTH }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byVehicle: index('customer_part_warranties_vehicle_idx').on(t.orgId, t.vehicleId, t.warrantyEnd),
+    byJob: index('customer_part_warranties_job_idx').on(t.orgId, t.jobCardId),
+    byOrg: index('customer_part_warranties_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** A claim against the part's supplier or its manufacturer (GL-07). Its own
+ *  lifecycle (`PART_WARRANTY_CLAIM_TRANSITIONS`), moved only by
+ *  `POST /part-warranty-claims/:id/transition`. `recoveredHalalas` is not
+ *  capped at `claimedHalalas`: a supplier that also pays the labour it caused
+ *  recovers more than the part was claimed at. */
+export const partWarrantyClaims = pgTable(
+  'part_warranty_claims',
+  {
+    ...tenant,
+    claimNumber: varchar('claim_number', { length: 32 }).notNull(),
+    partWarrantyId: varchar('part_warranty_id', { length: ULID_LENGTH }).notNull(),
+    claimAgainst: varchar('claim_against', { length: 16 }).notNull(),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    oemName: varchar('oem_name', { length: 200 }),
+    reason: text('reason').notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    claimedHalalas: money('claimed_halalas').notNull().default(0),
+    recoveredHalalas: money('recovered_halalas'),
+    settlementKind: varchar('settlement_kind', { length: 16 }),
+    externalReference: varchar('external_reference', { length: 80 }),
+    decisionNotes: text('decision_notes'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    settledAt: timestamp('settled_at', { withTimezone: true }),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('part_warranty_claims_org_number_idx').on(t.orgId, t.claimNumber),
+    byWarranty: index('part_warranty_claims_warranty_idx').on(t.orgId, t.partWarrantyId),
+    byOrg: index('part_warranty_claims_org_idx').on(t.orgId, t.branchId, t.status),
   }),
 )
 
@@ -7176,6 +7563,88 @@ export const discountCodeRedemptions = pgTable(
 )
 
 /* ── end MM-11 ── */
+
+/* ── CC-08: customer notification on every job move ── */
+
+/** One customer-visible move on one job, recorded once (CC-08).
+ *
+ *  **The unique index is the "one notification per event" guarantee.**
+ *  `(org_id, job_card_id, event, source_ref)` is unique, and `source_ref` names
+ *  what caused the move (a pause id, the job itself for "started"), so a
+ *  retried request or a second server cannot file the same move twice and a
+ *  customer is never told a move twice. The inbox row (the in-app/push
+ *  boundary) is filed in the same transaction as this row.
+ *
+ *  `external_outcome` is the honest result of the one SMS/WhatsApp attempt:
+ *  `sent_mock` / `accepted` (a transport accepted it — never a delivery),
+ *  `unavailable` (provider not configured), `opted_out`, `no_channel`
+ *  (customer chose neither), `no_phone`, `failed`. Null until attempted. */
+export const jobServiceMoves = pgTable(
+  'job_service_moves',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    event: varchar('event', { length: 24 }).notNull(),
+    sourceRef: varchar('source_ref', { length: 64 }).notNull(),
+    notificationId: varchar('notification_id', { length: ULID_LENGTH }),
+    externalChannel: varchar('external_channel', { length: 16 }),
+    externalOutcome: varchar('external_outcome', { length: 16 }),
+  },
+  (t) => ({
+    oncePerMove: uniqueIndex('job_service_moves_once_idx').on(t.orgId, t.jobCardId, t.event, t.sourceRef),
+    byJob: index('job_service_moves_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/* ── end CC-08 ── */
+
+/* ── GL-05 · Technician part requests ── */
+
+/** A technician's request for more parts on a job (`drizzle/0135`).
+ *
+ *  `requested → approved | declined`, then `approved → issued`. The approver
+ *  holds a role the organization lists under D-096 and is never the
+ *  requester (`job_part_requests_independent_chk`); the storekeeper issues the
+ *  part through the inventory ledger, and `movement_id` is the
+ *  `inventory_movements` row that issue wrote. No price column: a technician
+ *  reads this table, and what a part costs is not theirs to see. */
+export const jobPartRequests = pgTable(
+  'job_part_requests',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /** Denormalised from the job card at request time, never from the body. */
+    jobCode: varchar('job_code', { length: 32 }).notNull(),
+    vehicleLabel: varchar('vehicle_label', { length: 200 }),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    requestedBy: varchar('requested_by', { length: ULID_LENGTH }).notNull(),
+    description: varchar('description', { length: 200 }).notNull(),
+    partSku: varchar('part_sku', { length: 64 }),
+    qty: integer('qty').notNull(),
+    reason: varchar('reason', { length: 500 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decisionNote: varchar('decision_note', { length: 500 }),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    issuedPartId: varchar('issued_part_id', { length: ULID_LENGTH }),
+    issuedPartSku: varchar('issued_part_sku', { length: 64 }),
+    movementId: varchar('movement_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byCode: uniqueIndex('job_part_requests_org_code_idx').on(t.orgId, t.code),
+    byJob: index('job_part_requests_job_idx').on(t.orgId, t.jobCardId),
+    byRequester: index('job_part_requests_requester_idx').on(t.orgId, t.requestedBy),
+    open: index('job_part_requests_open_idx')
+      .on(t.orgId, t.status)
+      .where(sql`${t.status} in ('requested','approved') and ${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end GL-05 ── */
 
 /* ── CC-03: the technician accepts, rejects or asks for a change (W9 · N20) ── */
 
