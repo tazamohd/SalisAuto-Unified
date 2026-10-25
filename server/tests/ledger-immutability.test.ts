@@ -106,7 +106,14 @@ async function entryAt(status: 'posted' | 'draft', branch: string | null = null)
   const code = `JE-IMM-${entry.slice(-12)}`
   const debitLine = id()
   const creditLine = id()
+  /* The lines' account: a real `chart_of_accounts` row, since 0137 made
+   * `journal_lines.account_id` a composite, tenant-scoped foreign key — a
+   * line against no account is precisely what the key refuses. */
+  const account = id()
   await withAuthPlane(harness.handle.db, async (tx) => {
+    await tx.execute(sql`
+      insert into chart_of_accounts (id, org_id, code, name, type)
+      values (${account}, ${org()}, ${'IMM-' + account.slice(-8)}, 'Immutability fixture', 'asset')`)
     /* Draft header, then lines, then the status — the same order
      * `postJournalEntry` uses, and for the same reason: lines cannot be
      * inserted into an entry that is already posted. A fixture that wrote
@@ -118,13 +125,26 @@ async function entryAt(status: 'posted' | 'draft', branch: string | null = null)
     await tx.execute(sql`
       insert into journal_lines (id, org_id, branch_id, journal_entry_id, account_id, account_code,
                                  debit_halalas, credit_halalas)
-      values (${debitLine}, ${org()}, ${branch}, ${entry}, ${id()}, '1000', 100, 0),
-             (${creditLine}, ${org()}, ${branch}, ${entry}, ${id()}, '4000', 0, 100)`)
+      values (${debitLine}, ${org()}, ${branch}, ${entry}, ${account}, '1000', 100, 0),
+             (${creditLine}, ${org()}, ${branch}, ${entry}, ${account}, '4000', 0, 100)`)
     if (status === 'posted') {
       await tx.execute(sql`update journal_entries set status = 'posted' where id = ${entry}`)
     }
   })
   return { entry, code, debitLine, creditLine }
+}
+
+/** A real `chart_of_accounts` row in the fixture org, for tests that write
+ *  lines of their own — `journal_lines_account_fk` (0137) refuses an account
+ *  that is not there. */
+async function insertAccount(): Promise<string> {
+  const account = id()
+  await withAuthPlane(harness.handle.db, async (tx) => {
+    await tx.execute(sql`
+      insert into chart_of_accounts (id, org_id, code, name, type)
+      values (${account}, ${org()}, ${'IMM-' + account.slice(-8)}, 'Immutability fixture', 'asset')`)
+  })
+  return account
 }
 
 async function liveLines(entry: string): Promise<number> {
@@ -326,13 +346,14 @@ describe('a posted journal entry is frozen', () => {
   /** Inserting into a draft entry is the path `postJournalEntry` relies on. */
   it('accepts inserting lines into a draft entry', async () => {
     const { entry } = await entryAt('draft')
+    const account = await insertAccount()
     expect(
       await refusedBy((tx) =>
         tx.execute(sql`
           insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
                                      debit_halalas, credit_halalas)
-          values (${id()}, ${org()}, ${entry}, ${id()}, '6000', 5000, 0),
-                 (${id()}, ${org()}, ${entry}, ${id()}, '1000', 0, 5000)`),
+          values (${id()}, ${org()}, ${entry}, ${account}, '6000', 5000, 0),
+                 (${id()}, ${org()}, ${entry}, ${account}, '1000', 0, 5000)`),
       ),
     ).toBeNull()
     expect(await liveLines(entry)).toBe(4)
@@ -359,6 +380,7 @@ describe('a posted journal entry is frozen', () => {
     const B2 = '01TESTBRANCHAAAAAAAAAAAAB2'
     const entry = id()
     const line = id()
+    const account = await insertAccount()
     await withAuthPlane(harness.handle.db, async (tx) => {
       await tx.execute(sql`
         insert into journal_entries (id, org_id, branch_id, code, entry_date,
@@ -367,8 +389,8 @@ describe('a posted journal entry is frozen', () => {
       await tx.execute(sql`
         insert into journal_lines (id, org_id, branch_id, journal_entry_id, account_id, account_code,
                                    debit_halalas, credit_halalas)
-        values (${line}, ${org()}, ${null}, ${entry}, ${id()}, '1000', 100, 0),
-               (${id()}, ${org()}, ${B1}, ${entry}, ${id()}, '4000', 0, 100)`)
+        values (${line}, ${org()}, ${null}, ${entry}, ${account}, '1000', 100, 0),
+               (${id()}, ${org()}, ${B1}, ${entry}, ${account}, '4000', 0, 100)`)
       await tx.execute(sql`update journal_entries set status = 'posted' where id = ${entry}`)
     })
 

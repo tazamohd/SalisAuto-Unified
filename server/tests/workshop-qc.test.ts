@@ -155,6 +155,14 @@ describe('F-015 · the record-level QC check resolves the technician to a user',
      * technicians.id and never fired. */
     const techRowId = ulid()
     await asOrg(async (tx) => {
+      /* Mallory's login: `technicians.user_id` is a composite, tenant-scoped
+       * foreign key since 0138 — the technician row can only name a user of
+       * this organization, which is the point of the check under test. */
+      await tx.execute(sql`
+        insert into users (id, org_id, email, name, role)
+        values (${MALLORY}, ${SEED.orgId}, 'mallory.qc.fixture@example.com', 'Mallory (also a manager)', 'manager')
+        on conflict do nothing
+      `)
       await tx.execute(sql`
         insert into technicians (id, org_id, branch_id, name, user_id)
         values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Mallory (also a manager)', ${MALLORY})

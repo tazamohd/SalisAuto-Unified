@@ -131,6 +131,11 @@ async function main() {
     const run = spawnSync('npx', ['vitest', 'run', ...vitestArgs], {
       cwd: serverDir,
       stdio: ['ignore', 'ignore', 'inherit'],
+      /* On Windows `npx` is `npx.cmd`, and `spawnSync` without a shell fails
+       * with ENOENT and a `null` status — which reads exactly like a suite that
+       * ran and matched nothing (0 of 1419 routes covered). The shell resolves
+       * the `.cmd` shim; the argument array is still passed through unchanged. */
+      shell: process.platform === 'win32',
       env: { ...process.env, ENDPOINT_COVERAGE: '1', ENDPOINT_COVERAGE_DIR: outDir, LOG_LEVEL: process.env.LOG_LEVEL ?? 'silent' },
     })
     if (run.status !== 0) {
