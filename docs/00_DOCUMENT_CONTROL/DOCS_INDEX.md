@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-10-24 · 2052 documents, 264 in the numbered architecture
+**Sources as of:** 2026-10-25 · 2052 documents, 264 in the numbered architecture
 
 ## Start here
 
@@ -105,7 +105,7 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | Registry | Holds | Generated from |
 | --- | --- | --- |
 | `project-control/ENTITY_REGISTRY.json` | 257 tables with every column | `server/src/db/schema.ts` |
-| `project-control/RELATIONSHIP_REGISTRY.json` | 722 relationships, declared versus inferred | `server/src/db/schema.ts` |
+| `project-control/RELATIONSHIP_REGISTRY.json` | 718 relationships, declared versus inferred | `server/src/db/schema.ts` |
 | `project-control/API_REGISTRY.json` | 1278 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 570 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 117 rules, each naming its function | `packages/contract/src/rules/*.ts` |

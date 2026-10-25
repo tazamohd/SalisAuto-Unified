@@ -43,12 +43,81 @@ function handlerBodies(source) {
       /\n\s*app\.(get|post|patch|put|delete)\(\s*(?:([`'"])((?:[^`'"\\]|\\.)*)\2|(\w+)\s*,)/g,
     ),
   ]
-  return marks.map((m, i) => ({
-    method: m[1].toUpperCase(),
-    // A bare identifier is the router's base path variable: no suffix.
-    rawPath: m[3] !== undefined ? m[3] : '${base}',
-    body: source.slice(m.index, i + 1 < marks.length ? marks[i + 1].index : source.length),
-  }))
+  const helpers = localFunctions(source)
+  return marks.map((m, i) => {
+    // The handler ends at the `)` closing its `app.verb(` call. Slicing to the
+    // next registration instead credited a helper declared between two
+    // handlers (`mutate` in maintenance-schedules.ts, `bookMovement` after the
+    // last inventory route) to whichever handler happened to precede it.
+    const open = source.indexOf('(', m.index)
+    const close = balancedEnd(source, open, '(', ')')
+    const end = close === -1 ? (i + 1 < marks.length ? marks[i + 1].index : source.length) : close + 1
+    const own = source.slice(m.index, end)
+    return {
+      method: m[1].toUpperCase(),
+      // A bare identifier is the router's base path variable: no suffix.
+      rawPath: m[3] !== undefined ? m[3] : '${base}',
+      body: [own, ...calledHelpers(own, helpers)].join('\n'),
+    }
+  })
+}
+
+/** Index of the bracket closing the one at `open`, skipping string and
+ *  template literals; -1 when the text does not balance. Comments are blanked
+ *  before this runs. */
+function balancedEnd(source, open, o, c) {
+  let depth = 0
+  let quote = null
+  for (let i = open; i < source.length; i++) {
+    const ch = source[i]
+    if (quote) {
+      if (ch === '\\') i++
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch
+    else if (ch === o) depth++
+    else if (ch === c && --depth === 0) return i
+  }
+  return -1
+}
+
+/** The functions a route file declares for its handlers to call —
+ *  `function x(`, `async function x(` and `const x = (async) (…) =>` — each
+ *  with its full text, so a guard a helper states is credited to the handlers
+ *  that call it rather than to none of them. */
+function localFunctions(source) {
+  const helpers = new Map()
+  const decls = /(?:^|\n)[ \t]*(?:export\s+)?(?:async\s+function\s+|function\s+|const\s+)(\w+)\s*(?:=\s*(?:async\s*)?)?(?:<[^>]*>)?\(/g
+  for (const m of source.matchAll(decls)) {
+    const isConst = /\bconst\s+$/.test(m[0].slice(0, m[0].indexOf(m[1])))
+    const params = source.indexOf('(', m.index + m[0].indexOf(m[1]))
+    const paramsEnd = balancedEnd(source, params, '(', ')')
+    if (paramsEnd === -1) continue
+    const tail = source.slice(paramsEnd + 1)
+    // `const x = (a + b)` is an expression, not a function.
+    if (isConst && !/^\s*(?::[^=\n{]+)?=>/.test(tail)) continue
+    const brace = source.indexOf('{', paramsEnd)
+    // An arrow without a block body (`const x = () => y`) ends at its line.
+    const arrowExpr = isConst && /^\s*(?::[^=\n{]+)?=>\s*[^{\s]/.test(tail)
+    const end = arrowExpr || brace === -1 ? source.indexOf('\n', paramsEnd) : balancedEnd(source, brace, '{', '}')
+    if (end === -1) continue
+    helpers.set(m[1], source.slice(m.index, end + 1))
+  }
+  return helpers
+}
+
+/** Bodies of the local helpers `text` calls, followed transitively. */
+function calledHelpers(text, helpers, seen = new Set()) {
+  const bodies = []
+  for (const m of text.matchAll(/\b(\w+)\s*\(/g)) {
+    const name = m[1]
+    if (seen.has(name) || !helpers.has(name)) continue
+    seen.add(name)
+    const body = helpers.get(name)
+    bodies.push(body, ...calledHelpers(body, helpers, seen))
+  }
+  return bodies
 }
 
 /** Module constants declared at the top of a route file
@@ -126,14 +195,44 @@ export function guardsIn(body, constants = new Map()) {
     idempotent: /idempotenc/i.test(body),
     audited: /recordAudit|writeAudit|audit\(/.test(body),
     transactional: /\.transaction\(|withTransaction/.test(body),
-    validates: /\.parse\(|safeParse\(/.test(body),
+    // `parse(schema, body)` is the shared zod wrapper in auth/routes.ts and
+    // routes/portal.ts that 19 route files import.
+    validates: /\.parse\(|safeParse\(|\bparse\(\s*\w+\s*,/.test(body),
     emitsOtp: /otp/i.test(body),
   }
+}
+
+/** Which `packages/contract/src/entities/*.ts` file each exported name comes
+ *  from. A name two files export says nothing about which one a handler
+ *  means, so it is left out. */
+function contractOwners() {
+  const owners = new Map()
+  const shared = new Set()
+  for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+    const entity = file.replace(/\.ts$/, '')
+    const source = readFileSync(join(P.contractEntities, file), 'utf8')
+    for (const m of source.matchAll(/export (?:const|function|type|interface|enum)\s+(\w+)/g)) {
+      if (owners.has(m[1]) && owners.get(m[1]) !== entity) shared.add(m[1])
+      else owners.set(m[1], entity)
+    }
+  }
+  for (const name of shared) owners.delete(name)
+  return owners
+}
+
+/** The contract names a piece of route source refers to, as
+ *  `<entity file>.<export>` — what places a lifecycle in the domain whose
+ *  handlers use its contract. */
+function contractsIn(text, owners) {
+  const refs = new Set()
+  for (const m of text.matchAll(/\b[A-Za-z_]\w{3,}\b/g)) if (owners.has(m[0])) refs.add(`${owners.get(m[0])}.${m[0]}`)
+  return [...refs].sort()
 }
 
 /** `server/src/registry.ts` parsed for the fields the API contract needs. */
 export function extractCollections() {
   const source = blankComments(readFileSync(P.collections, 'utf8'))
+  const owners = contractOwners()
   const collections = []
   for (const m of source.matchAll(/define\(\{([\s\S]*?)\n  \}\)/g)) {
     const body = m[1]
@@ -164,6 +263,7 @@ export function extractCollections() {
       /* `deletable: false` keeps the two delete routes off a writable
        * collection (`registerOne` returns before registering them). */
       deletable: !/deletable:\s*false/.test(body),
+      contracts: contractsIn(body, owners),
     })
   }
   return collections
@@ -228,6 +328,7 @@ export function publicAuthSurface() {
 export function extractApi(collections) {
   const endpoints = []
   const publicSurface = publicAuthSurface()
+  const owners = contractOwners()
 
   // 1 — generated collection routes.
   const shapes = genericRouteShapes()
@@ -259,6 +360,7 @@ export function extractApi(collections) {
         defaultSort: collection.defaultSort,
         idempotent: shape.guards.idempotent,
         audited: shape.guards.audited,
+        contracts: collection.contracts,
       })
     }
   }
@@ -291,20 +393,20 @@ export function extractApi(collections) {
           }
           for (const collection of historyCollections) {
             endpoints.push(
-              explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants, publicSurface),
+              explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants, publicSurface, collection.contracts),
             )
           }
         }
         continue
       }
-      endpoints.push(explicitEndpoint(h, h.rawPath, file, null, collections, constants, publicSurface))
+      endpoints.push(explicitEndpoint(h, h.rawPath, file, null, collections, constants, publicSurface, contractsIn(h.body, owners)))
     }
   }
 
   return endpoints.sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method))
 }
 
-function explicitEndpoint(h, path, file, domainHint, collections, constants, publicSurface) {
+function explicitEndpoint(h, path, file, domainHint, collections, constants, publicSurface, contracts) {
   const guards = guardsIn(h.body, constants)
   const isProbe = path === '/health' || path === '/ready'
   const isAuth = file.includes('auth/routes.ts')
@@ -347,5 +449,6 @@ function explicitEndpoint(h, path, file, domainHint, collections, constants, pub
     audited: guards.audited,
     transactional: guards.transactional,
     validates: guards.validates,
+    contracts,
   }
 }

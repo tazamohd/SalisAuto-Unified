@@ -10,7 +10,7 @@
 
 # API — invoices
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24 · 37 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 37 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,7 +20,7 @@
 | POST | `/api/v1/credit-notes/:id/issue` | invoices:e | token | — | — | 8 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/debit-notes/:id` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
-| GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | token | — | yes | 1 | `server/src/routes/debit-notes.ts` |
+| GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | token | — | yes | 3 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | token | — | — | 3 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | yes | 9 | `server/src/routes/invoices.ts` |
