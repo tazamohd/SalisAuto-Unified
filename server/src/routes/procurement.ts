@@ -78,6 +78,7 @@ import {
   startRun,
 } from '../workflow/runner'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
+import { applyShelf, defaultShelf } from '../services/branch-stock'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
@@ -769,6 +770,13 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           continue
         }
 
+        /* The goods land on the shelf of the branch that ordered them (0137),
+         * or, for an organization-level order, where a movement that names no
+         * branch would put them (`defaultShelf`). No branch at all means the
+         * stock is unallocated until someone transfers it. */
+        const shelf = order.branchId ?? defaultShelf(principal, part)
+        if (shelf) await applyShelf(tx, part.id, shelf, receipt.qty)
+
         const [movedPart] = await tx
           .update(parts)
           .set({ onHand: part.onHand + receipt.qty, updatedBy: principal.userId })
@@ -787,6 +795,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           ref: order.code,
           reason: input.reason ?? `Goods receipt against ${order.code}`,
           toBranchId: null,
+          stockBranchId: shelf,
           createdBy: principal.userId,
           updatedBy: principal.userId,
         })

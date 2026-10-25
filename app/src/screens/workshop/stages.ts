@@ -52,6 +52,12 @@ export type JobRow = RowOf<'jobs'> & {
   vehicleModel?: string | null
   vehicleYear?: number | null
   odometerKm?: number | null
+  /** CC-08: the expected working time and the live finish estimate the
+   *  job-timer routes keep. `etaAt` is an ISO instant or null; while
+   *  `etaPaused` is true the work is paused and no estimate is given. */
+  expectedMinutes?: number | null
+  etaAt?: string | null
+  etaPaused?: boolean
   _id?: string
   _version?: number
   _createdAt?: string

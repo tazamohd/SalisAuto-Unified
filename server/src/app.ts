@@ -41,6 +41,7 @@ import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
 import { registerPortalRoutes } from './routes/portal'
+import { registerPartRequestRoutes } from './routes/part-requests'
 import { registerOrgDecisionsRoutes } from './routes/org-decisions'
 import { registerOrgAdminRoutes } from './routes/org-admin'
 import { registerSupportReportRoutes } from './routes/support-reports'
@@ -64,6 +65,7 @@ import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
+import { registerPublicWaitingRoomRoutes } from './routes/public-waiting-room'
 /* ── V5-04: data retention ── */
 import { registerRetentionRoutes } from './routes/retention'
 /* ── OC-03: consent and data-subject erasure ── */
@@ -85,6 +87,8 @@ import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
 import { registerGatePassRoutes } from './routes/gate-pass'
+import { registerWorkshopFloorRoutes } from './routes/workshop-floor'
+import { registerPartWarrantyRoutes } from './routes/part-warranties'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
@@ -204,6 +208,7 @@ import { registerMarketingAutomationRoutes } from './routes/marketing-automation
 import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
 /* ── MM-10: recurring appointments ── */
 import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
+import { registerMaintenanceScheduleRoutes } from './routes/maintenance-schedules'
 import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { createLocalDocumentStore } from './storage/documents'
@@ -256,8 +261,11 @@ const PUBLIC_PATHS = new Set([
  *  itself the authentication surface: 256 bits of bearer entropy, and the RLS
  *  policy on `approval_links` narrows the table to a lookup by hash. Skipping
  *  the prefix here only avoids a 401 before the route runs; the route still
- *  validates the token and answers 404 for one it cannot find. */
-const PUBLIC_PREFIXES = ['/api/v1/public/estimates/']
+ *  validates the token and answers 404 for one it cannot find.
+ *
+ *  The waiting-room board (CC-10) is the same arrangement: a display token,
+ *  hashed in `waiting_room_displays`, revocable, 404 when unknown or revoked. */
+const PUBLIC_PREFIXES = ['/api/v1/public/estimates/', '/api/v1/public/waiting-room/']
 
 const API_PREFIX = '/api/v1'
 
@@ -1058,7 +1066,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerPublicVehicleHistoryRoutes(api, { db: deps.db, env: deps.env })
       /* ── end Brief 4 ── */
-      registerWorkshopRoutes(api, { db: deps.db, notifier })
+      registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
 
@@ -1069,6 +1077,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
       registerGatePassRoutes(api, { db: deps.db })
+      registerWorkshopFloorRoutes(api, { db: deps.db })
+      /* GL-07: customer part warranties, part photos and supplier/OEM claims. */
+      registerPartWarrantyRoutes(api, { db: deps.db, mediaStore })
       registerCannedJobRoutes(api, { db: deps.db })
       registerHistoryRoutes(api, { db: deps.db })
       registerAuditLogRoutes(api, { db: deps.db })
@@ -1101,6 +1112,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerEstimateOtpRoutes(api, { db: deps.db, notifier })
       registerInventoryRoutes(api, { db: deps.db, notifier })
+      registerPartRequestRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
       /* ── V5-SEG: saved customer segments ── */
       registerCustomerSegmentRoutes(api, { db: deps.db })
@@ -1154,6 +1166,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVinRoutes(api, { db: deps.db })
       registerTowingRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
+      /* ── MM-03: maintenance schedules and service-due reminders ── */
+      registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })
       /* ── MM-02: a vehicle's papers, and the alerts raised from them ── */
       registerDocumentExpiryRoutes(api, { db: deps.db, notifier })
       /* ── GV-02: vehicle and driver document verification ── */
@@ -1215,7 +1229,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerTechnicianProfileRoutes(api, { db: deps.db })
       /* ── end pack T ── */
       /* ── CC-01: per-job timer with pause reasons ── */
-      registerJobTimerRoutes(api, { db: deps.db })
+      registerJobTimerRoutes(api, { db: deps.db, messaging: messagingTransport })
       /* ── end CC-01 ── */
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
@@ -1229,6 +1243,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerRegistrationRoutes(api, { db: deps.db })
       /* ── end V5-01 ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
+      registerPublicWaitingRoomRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
       registerRetentionRoutes(api, { db: deps.db })
       /* ── OC-03: consent and data-subject erasure ── */

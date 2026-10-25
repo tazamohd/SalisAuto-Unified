@@ -1,0 +1,2155 @@
+{
+  "root": "C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified",
+  "tracked_files": 11079,
+  "tracked_by_top": [
+    [
+      "docs",
+      2300
+    ],
+    [
+      "project",
+      1679
+    ],
+    [
+      "app",
+      1338
+    ],
+    [
+      "legacy",
+      1208
+    ],
+    [
+      "marketing",
+      1193
+    ],
+    [
+      "brand-completion",
+      826
+    ],
+    [
+      "server",
+      739
+    ],
+    [
+      "tools",
+      345
+    ],
+    [
+      "_ARCHIVE",
+      292
+    ],
+    [
+      "platform",
+      252
+    ],
+    [
+      "sites",
+      222
+    ],
+    [
+      ".agents",
+      167
+    ],
+    [
+      "project-control",
+      127
+    ],
+    [
+      "packages",
+      122
+    ],
+    [
+      "audits",
+      55
+    ],
+    [
+      "site",
+      48
+    ],
+    [
+      ".claude",
+      44
+    ],
+    [
+      "motaz",
+      17
+    ],
+    [
+      ".codex",
+      12
+    ],
+    [
+      ".github",
+      12
+    ],
+    [
+      ".commandcode",
+      5
+    ],
+    [
+      "deploy",
+      4
+    ],
+    [
+      ".swarm",
+      3
+    ],
+    [
+      "!keys.has(k))",
+      1
+    ],
+    [
+      "(x.flags",
+      1
+    ],
+    [
+      ".delegate",
+      1
+    ],
+    [
+      ".dockerignore",
+      1
+    ],
+    [
+      ".env.example",
+      1
+    ],
+    [
+      ".gitattributes",
+      1
+    ],
+    [
+      ".gitignore",
+      1
+    ],
+    [
+      ".gitleaks.toml",
+      1
+    ],
+    [
+      ".gitleaksignore",
+      1
+    ],
+    [
+      ".nvmrc",
+      1
+    ],
+    [
+      "0).slice(0",
+      1
+    ],
+    [
+      "0)`",
+      1
+    ],
+    [
+      "0{f",
+      1
+    ],
+    [
+      "20`",
+      1
+    ],
+    [
+      "AGENTS.md",
+      1
+    ],
+    [
+      "DELEGATION_BRIEFS.md",
+      1
+    ],
+    [
+      "DESIGN.md",
+      1
+    ],
+    [
+      "Dockerfile",
+      1
+    ],
+    [
+      "IDEA.md",
+      1
+    ],
+    [
+      "IMPLEMENTATION_COMPLETE.md",
+      1
+    ],
+    [
+      "LEGAL_REVIEW_REQUIRED.md",
+      1
+    ],
+    [
+      "MINIMAX_HANDOVER.md",
+      1
+    ],
+    [
+      "MVP-16-OPEN-WORK.md",
+      1
+    ],
+    [
+      "README.md",
+      1
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_AR.md",
+      1
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_EN (1).md",
+      1
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_EN.md",
+      1
+    ],
+    [
+      "SALIS_AUTO_ULTRA_LEAN_CLAUDE_CODE_MASTER_PROMPT.md",
+      1
+    ],
+    [
+      "SALIS_GMS_SCREEN_TRANSCRIPTION.md",
+      1
+    ],
+    [
+      "SECURITY_DEVELOPER_GUIDE.md",
+      1
+    ],
+    [
+      "SECURITY_FIXES_SUMMARY.md",
+      1
+    ],
+    [
+      "VERIFIED_CLAIMS.md",
+      1
+    ],
+    [
+      "activate-motaz.ps1",
+      1
+    ],
+    [
+      "analyze-drizzle.mjs",
+      1
+    ],
+    [
+      "analyze-drizzle2.mjs",
+      1
+    ],
+    [
+      "analyze-drizzle3.mjs",
+      1
+    ],
+    [
+      "analyze-drizzle4.mjs",
+      1
+    ],
+    [
+      "analyze-remote.mjs",
+      1
+    ],
+    [
+      "analyze5.mjs",
+      1
+    ],
+    [
+      "args.onHand)",
+      1
+    ],
+    [
+      "b[1]-a[1]).slice(0",
+      1
+    ],
+    [
+      "chain.mjs",
+      1
+    ],
+    [
+      "console.log('FAIL",
+      1
+    ],
+    [
+      "docker-compose.yml",
+      1
+    ],
+    [
+      "docker-entrypoint.sh",
+      1
+    ],
+    [
+      "e.route+'",
+      1
+    ],
+    [
+      "fix-appointment.mjs",
+      1
+    ],
+    [
+      "fix-drizzle.mjs",
+      1
+    ],
+    [
+      "fix-drizzle2.mjs",
+      1
+    ],
+    [
+      "fix-drizzle3.mjs",
+      1
+    ],
+    [
+      "flags[f]",
+      1
+    ],
+    [
+      "healthcheck.sh",
+      1
+    ],
+    [
+      "invoice({",
+      1
+    ],
+    [
+      "m[x[f]]",
+      1
+    ],
+    [
+      "mt[x.mobileType]",
+      1
+    ],
+    [
+      "nginx.conf",
+      1
+    ],
+    [
+      "on_hand",
+      1
+    ],
+    [
+      "package-lock.json",
+      1
+    ],
+    [
+      "package.json",
+      1
+    ],
+    [
+      "resolve-ar.mjs",
+      1
+    ],
+    [
+      "resolve-ar2.mjs",
+      1
+    ],
+    [
+      "routes.add(k))",
+      1
+    ],
+    [
+      "salis-master-v5-explained.html",
+      1
+    ],
+    [
+      "salis-platform-v4-capability-audit-2026-10-15.md",
+      1
+    ],
+    [
+      "salis-workshop-labor-and-job-guide.html",
+      1
+    ],
+    [
+      "skills-lock.json",
+      1
+    ],
+    [
+      "vercel.json",
+      1
+    ],
+    [
+      "verify-fixes.sh",
+      1
+    ],
+    [
+      "vitest.config.ts",
+      1
+    ]
+  ],
+  "tracked_by_extension": [
+    [
+      ".md",
+      3903
+    ],
+    [
+      ".ts",
+      1780
+    ],
+    [
+      ".png",
+      1417
+    ],
+    [
+      ".tsx",
+      1281
+    ],
+    [
+      ".svg",
+      573
+    ],
+    [
+      ".html",
+      564
+    ],
+    [
+      ".jpg",
+      388
+    ],
+    [
+      ".json",
+      238
+    ],
+    [
+      ".mjs",
+      195
+    ],
+    [
+      ".sql",
+      142
+    ],
+    [
+      "[no extension]",
+      84
+    ],
+    [
+      ".txt",
+      79
+    ],
+    [
+      ".py",
+      63
+    ],
+    [
+      ".js",
+      44
+    ],
+    [
+      ".pdf",
+      36
+    ],
+    [
+      ".css",
+      32
+    ],
+    [
+      ".docx",
+      32
+    ],
+    [
+      ".yml",
+      22
+    ],
+    [
+      ".ps1",
+      17
+    ],
+    [
+      ".xml",
+      15
+    ],
+    [
+      ".ttf",
+      15
+    ],
+    [
+      ".xsd",
+      14
+    ],
+    [
+      ".sh",
+      11
+    ],
+    [
+      ".toml",
+      11
+    ],
+    [
+      ".dotx",
+      10
+    ],
+    [
+      ".woff2",
+      9
+    ],
+    [
+      ".yaml",
+      8
+    ],
+    [
+      ".csv",
+      8
+    ],
+    [
+      ".pptx",
+      8
+    ],
+    [
+      ".rar",
+      7
+    ],
+    [
+      ".gradle",
+      6
+    ],
+    [
+      ".example",
+      5
+    ],
+    [
+      ".swift",
+      4
+    ],
+    [
+      ".java",
+      3
+    ],
+    [
+      ".zip",
+      3
+    ],
+    [
+      ".xlsx",
+      3
+    ],
+    [
+      ".webp",
+      3
+    ],
+    [
+      ".slice(0",
+      2
+    ],
+    [
+      ".properties",
+      2
+    ],
+    [
+      ".plist",
+      2
+    ],
+    [
+      ".storyboard",
+      2
+    ],
+    [
+      ".strings",
+      2
+    ],
+    [
+      ".potx",
+      2
+    ],
+    [
+      ".conf",
+      2
+    ],
+    [
+      ".webmanifest",
+      2
+    ],
+    [
+      ".jsx",
+      2
+    ],
+    [
+      ".has(k))",
+      1
+    ],
+    [
+      ".flags",
+      1
+    ],
+    [
+      ".pyc",
+      1
+    ],
+    [
+      ".index",
+      1
+    ],
+    [
+      ".db",
+      1
+    ],
+    [
+      ".pro",
+      1
+    ],
+    [
+      ".jar",
+      1
+    ],
+    [
+      ".bat",
+      1
+    ],
+    [
+      ".pbxproj",
+      1
+    ],
+    [
+      ".entitlements",
+      1
+    ],
+    [
+      ".xcconfig",
+      1
+    ],
+    [
+      ".mts",
+      1
+    ],
+    [
+      ".onhand)",
+      1
+    ],
+    [
+      ".nix",
+      1
+    ],
+    [
+      ".log('fail",
+      1
+    ],
+    [
+      ".7z",
+      1
+    ],
+    [
+      ".ase",
+      1
+    ],
+    [
+      ".gpl",
+      1
+    ],
+    [
+      ".ico",
+      1
+    ],
+    [
+      ".route+'",
+      1
+    ],
+    [
+      ".jsonl",
+      1
+    ],
+    [
+      ".mobiletype]",
+      1
+    ],
+    [
+      ".tsv",
+      1
+    ],
+    [
+      ".mp4",
+      1
+    ],
+    [
+      ".jpeg",
+      1
+    ],
+    [
+      ".add(k))",
+      1
+    ],
+    [
+      ".log('already",
+      1
+    ],
+    [
+      ".join(routes_dir",
+      1
+    ]
+  ],
+  "approx_code_lines_by_top": [
+    [
+      "legacy",
+      274006
+    ],
+    [
+      "app",
+      268404
+    ],
+    [
+      "server",
+      215387
+    ],
+    [
+      "sites",
+      42212
+    ],
+    [
+      "project",
+      33768
+    ],
+    [
+      "docs",
+      30522
+    ],
+    [
+      "packages",
+      21455
+    ],
+    [
+      "tools",
+      20087
+    ],
+    [
+      ".agents",
+      18590
+    ],
+    [
+      "_ARCHIVE",
+      12395
+    ],
+    [
+      "project-control",
+      8450
+    ],
+    [
+      "audits",
+      7333
+    ],
+    [
+      "platform",
+      7170
+    ],
+    [
+      "site",
+      7105
+    ],
+    [
+      "brand-completion",
+      7028
+    ],
+    [
+      "marketing",
+      1359
+    ],
+    [
+      "salis-master-v5-explained.html",
+      515
+    ],
+    [
+      "salis-workshop-labor-and-job-guide.html",
+      374
+    ],
+    [
+      ".swarm",
+      345
+    ],
+    [
+      ".claude",
+      232
+    ],
+    [
+      "fix-drizzle.mjs",
+      67
+    ],
+    [
+      "resolve-ar.mjs",
+      66
+    ],
+    [
+      "fix-drizzle2.mjs",
+      65
+    ],
+    [
+      "fix-drizzle3.mjs",
+      54
+    ],
+    [
+      "resolve-ar2.mjs",
+      54
+    ],
+    [
+      "analyze-drizzle2.mjs",
+      52
+    ],
+    [
+      "analyze-drizzle.mjs",
+      50
+    ],
+    [
+      "analyze-drizzle3.mjs",
+      47
+    ],
+    [
+      "vitest.config.ts",
+      39
+    ],
+    [
+      "analyze-drizzle4.mjs",
+      36
+    ],
+    [
+      "analyze5.mjs",
+      35
+    ],
+    [
+      "fix-appointment.mjs",
+      33
+    ],
+    [
+      "analyze-remote.mjs",
+      24
+    ],
+    [
+      "chain.mjs",
+      17
+    ]
+  ],
+  "largest_tracked_files": [
+    {
+      "bytes": 24720123,
+      "path": "docs/_WRITING/_PROJECT_PLANS.zip"
+    },
+    {
+      "bytes": 24587937,
+      "path": "docs/_WRITING/_WRITING.zip"
+    },
+    {
+      "bytes": 14236949,
+      "path": "docs/_WRITING/_WRITING.rar"
+    },
+    {
+      "bytes": 7784196,
+      "path": "docs/_WRITING/03_wave1_expansion/New folder/17_report_20251025_015350.md"
+    },
+    {
+      "bytes": 6727403,
+      "path": "docs/_WRITING/04_wave2_discoveries/theme_03_devops_engineering/34_report_20251025_015350.md"
+    },
+    {
+      "bytes": 6289054,
+      "path": "project/2/PROMO_MAX_BEST_YOU_COULD.mp4"
+    },
+    {
+      "bytes": 5017503,
+      "path": "docs/_WRITING/_PROJECT_PLANS.rar"
+    },
+    {
+      "bytes": 3689308,
+      "path": "docs/_WRITING/04_wave2_discoveries/04_wave2_discoveries.rar"
+    },
+    {
+      "bytes": 3489031,
+      "path": "brand-completion/editable/social/social-layouts_carousel.pptx"
+    },
+    {
+      "bytes": 3030801,
+      "path": "docs/_WRITING/03_wave1_expansion/New folder.rar"
+    },
+    {
+      "bytes": 3026668,
+      "path": "project/SALIS AUTO - Language Selection.html"
+    },
+    {
+      "bytes": 2553164,
+      "path": "brand-completion/editable/social/social-layouts_story.pptx"
+    },
+    {
+      "bytes": 2553155,
+      "path": "brand-completion/editable/social/social-layouts_portrait.pptx"
+    },
+    {
+      "bytes": 2553127,
+      "path": "brand-completion/editable/social/social-layouts_square.pptx"
+    },
+    {
+      "bytes": 2460242,
+      "path": "server/src/zatca/xsd/common/UBL-CommonAggregateComponents-2.1.xsd"
+    },
+    {
+      "bytes": 2380899,
+      "path": "project-control/ENTITY_REGISTRY.json"
+    },
+    {
+      "bytes": 2145355,
+      "path": "docs/_WRITING/03_wave1_expansion/03_wave1_expansion.rar"
+    },
+    {
+      "bytes": 2058647,
+      "path": "brand-completion/editable/office/powerpoint/sales-presentation_en_sample.pptx"
+    },
+    {
+      "bytes": 2057436,
+      "path": "brand-completion/editable/office/powerpoint/sales-presentation_en_template.pptx"
+    },
+    {
+      "bytes": 2057432,
+      "path": "brand-completion/editable/office/powerpoint/sales-presentation_en_template.potx"
+    },
+    {
+      "bytes": 2013762,
+      "path": "brand-completion/editable/office/powerpoint/sales-presentation_ar_sample.pptx"
+    },
+    {
+      "bytes": 2012046,
+      "path": "brand-completion/editable/office/powerpoint/sales-presentation_ar_template.pptx"
+    },
+    {
+      "bytes": 2012042,
+      "path": "brand-completion/editable/office/powerpoint/sales-presentation_ar_template.potx"
+    },
+    {
+      "bytes": 1913264,
+      "path": "brand-completion/guidelines/BRAND_GUIDELINES.docx"
+    },
+    {
+      "bytes": 1589248,
+      "path": ".swarm/hnsw.index"
+    },
+    {
+      "bytes": 1588306,
+      "path": "legacy/salis-gms/migrations/meta/0003_snapshot.json"
+    },
+    {
+      "bytes": 1578599,
+      "path": "legacy/salis-gms/migrations/meta/0002_snapshot.json"
+    },
+    {
+      "bytes": 1578193,
+      "path": "legacy/salis-gms/migrations/meta/0001_snapshot.json"
+    },
+    {
+      "bytes": 1578193,
+      "path": "legacy/salis-gms/migrations/meta/0000_snapshot.json"
+    },
+    {
+      "bytes": 1533141,
+      "path": "project-control/API_REGISTRY.json"
+    }
+  ],
+  "working_files_excluding_heavy_dirs": 31430,
+  "working_by_top": [
+    [
+      ".claude",
+      19197
+    ],
+    [
+      "docs",
+      2311
+    ],
+    [
+      "app",
+      1797
+    ],
+    [
+      "project",
+      1679
+    ],
+    [
+      "server",
+      1413
+    ],
+    [
+      "legacy",
+      1208
+    ],
+    [
+      "marketing",
+      1193
+    ],
+    [
+      "brand-completion",
+      826
+    ],
+    [
+      "tools",
+      346
+    ],
+    [
+      "_ARCHIVE",
+      292
+    ],
+    [
+      "platform",
+      252
+    ],
+    [
+      "sites",
+      222
+    ],
+    [
+      ".agents",
+      167
+    ],
+    [
+      "project-control",
+      130
+    ],
+    [
+      "packages",
+      122
+    ],
+    [
+      "audits",
+      63
+    ],
+    [
+      "site",
+      48
+    ],
+    [
+      ".claude-flow",
+      29
+    ],
+    [
+      "motaz",
+      17
+    ],
+    [
+      ".codex",
+      12
+    ],
+    [
+      ".github",
+      12
+    ],
+    [
+      ".commandcode",
+      5
+    ],
+    [
+      "outputs",
+      5
+    ],
+    [
+      ".pytest_cache",
+      4
+    ],
+    [
+      "deploy",
+      4
+    ],
+    [
+      ".swarm",
+      3
+    ],
+    [
+      ".manus",
+      2
+    ],
+    [
+      "!keys.has(k))",
+      1
+    ],
+    [
+      "(x.flags",
+      1
+    ],
+    [
+      ".dockerignore",
+      1
+    ],
+    [
+      ".env",
+      1
+    ],
+    [
+      ".env.example",
+      1
+    ],
+    [
+      ".gitattributes",
+      1
+    ],
+    [
+      ".gitignore",
+      1
+    ],
+    [
+      ".gitleaks.toml",
+      1
+    ],
+    [
+      ".gitleaksignore",
+      1
+    ],
+    [
+      ".nvmrc",
+      1
+    ],
+    [
+      "0).slice(0",
+      1
+    ],
+    [
+      "0)`",
+      1
+    ],
+    [
+      "0{f",
+      1
+    ],
+    [
+      "20`",
+      1
+    ],
+    [
+      "activate-motaz.ps1",
+      1
+    ],
+    [
+      "AGENTS.md",
+      1
+    ],
+    [
+      "analyze-drizzle.mjs",
+      1
+    ],
+    [
+      "analyze-drizzle2.mjs",
+      1
+    ],
+    [
+      "analyze-drizzle3.mjs",
+      1
+    ],
+    [
+      "analyze-drizzle4.mjs",
+      1
+    ],
+    [
+      "analyze-remote.mjs",
+      1
+    ],
+    [
+      "analyze5.mjs",
+      1
+    ],
+    [
+      "args.onHand)",
+      1
+    ],
+    [
+      "b[1]-a[1]).slice(0",
+      1
+    ],
+    [
+      "chain.mjs",
+      1
+    ],
+    [
+      "console.log('FAIL",
+      1
+    ],
+    [
+      "DELEGATION_BRIEFS.md",
+      1
+    ],
+    [
+      "DESIGN.md",
+      1
+    ],
+    [
+      "docker-compose.yml",
+      1
+    ],
+    [
+      "docker-entrypoint.sh",
+      1
+    ],
+    [
+      "Dockerfile",
+      1
+    ],
+    [
+      "e.route+'",
+      1
+    ],
+    [
+      "firebase-debug.log",
+      1
+    ],
+    [
+      "fix-appointment.mjs",
+      1
+    ],
+    [
+      "fix-drizzle.mjs",
+      1
+    ],
+    [
+      "fix-drizzle2.mjs",
+      1
+    ],
+    [
+      "fix-drizzle3.mjs",
+      1
+    ],
+    [
+      "flags[f]",
+      1
+    ],
+    [
+      "healthcheck.sh",
+      1
+    ],
+    [
+      "IDEA.md",
+      1
+    ],
+    [
+      "IMPLEMENTATION_COMPLETE.md",
+      1
+    ],
+    [
+      "invoice({",
+      1
+    ],
+    [
+      "LEGAL_REVIEW_REQUIRED.md",
+      1
+    ],
+    [
+      "MINIMAX_HANDOVER.md",
+      1
+    ],
+    [
+      "mt[x.mobileType]",
+      1
+    ],
+    [
+      "MVP-16-OPEN-WORK.md",
+      1
+    ],
+    [
+      "m[x[f]]",
+      1
+    ],
+    [
+      "nginx.conf",
+      1
+    ],
+    [
+      "on_hand",
+      1
+    ],
+    [
+      "package-lock.json",
+      1
+    ],
+    [
+      "package.json",
+      1
+    ],
+    [
+      "README.md",
+      1
+    ],
+    [
+      "resolve-ar.mjs",
+      1
+    ],
+    [
+      "resolve-ar2.mjs",
+      1
+    ],
+    [
+      "routes.add(k))",
+      1
+    ],
+    [
+      "salis-master-v5-explained.html",
+      1
+    ],
+    [
+      "salis-platform-v4-capability-audit-2026-10-15.md",
+      1
+    ],
+    [
+      "salis-workshop-labor-and-job-guide.html",
+      1
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_AR.md",
+      1
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_EN (1).md",
+      1
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_EN.md",
+      1
+    ],
+    [
+      "SALIS_AUTO_ULTRA_LEAN_CLAUDE_CODE_MASTER_PROMPT.md",
+      1
+    ],
+    [
+      "SALIS_GMS_SCREEN_TRANSCRIPTION.md",
+      1
+    ],
+    [
+      "SECURITY_DEVELOPER_GUIDE.md",
+      1
+    ],
+    [
+      "SECURITY_FIXES_SUMMARY.md",
+      1
+    ],
+    [
+      "skills-lock.json",
+      1
+    ],
+    [
+      "vercel.json",
+      1
+    ],
+    [
+      "VERIFIED_CLAIMS.md",
+      1
+    ],
+    [
+      "verify-fixes.sh",
+      1
+    ],
+    [
+      "vitest.config.ts",
+      1
+    ],
+    [
+      ".delegate",
+      1
+    ]
+  ],
+  "working_bytes_by_top": [
+    [
+      ".claude",
+      610952749
+    ],
+    [
+      "docs",
+      164675562
+    ],
+    [
+      "marketing",
+      114821654
+    ],
+    [
+      "brand-completion",
+      80241339
+    ],
+    [
+      "project",
+      74869231
+    ],
+    [
+      "server",
+      41432723
+    ],
+    [
+      "app",
+      27589789
+    ],
+    [
+      "legacy",
+      20199648
+    ],
+    [
+      "project-control",
+      9597929
+    ],
+    [
+      "sites",
+      6572321
+    ],
+    [
+      "_ARCHIVE",
+      4380038
+    ],
+    [
+      "tools",
+      3674276
+    ],
+    [
+      "audits",
+      2325022
+    ],
+    [
+      "platform",
+      1880629
+    ],
+    [
+      "site",
+      1808198
+    ],
+    [
+      ".swarm",
+      1773165
+    ],
+    [
+      ".agents",
+      1632347
+    ],
+    [
+      ".claude-flow",
+      1630017
+    ],
+    [
+      "packages",
+      969576
+    ],
+    [
+      ".github",
+      158462
+    ],
+    [
+      "outputs",
+      144948
+    ],
+    [
+      "motaz",
+      115183
+    ],
+    [
+      "salis-master-v5-explained.html",
+      50747
+    ],
+    [
+      ".manus",
+      36985
+    ],
+    [
+      "salis-workshop-labor-and-job-guide.html",
+      34097
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_AR.md",
+      33440
+    ],
+    [
+      ".codex",
+      32635
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_EN (1).md",
+      24764
+    ],
+    [
+      "SALISCO_WEBSITE_CONTENT_EN.md",
+      24764
+    ],
+    [
+      "deploy",
+      23681
+    ],
+    [
+      "salis-platform-v4-capability-audit-2026-10-15.md",
+      22426
+    ],
+    [
+      "SALIS_GMS_SCREEN_TRANSCRIPTION.md",
+      18625
+    ],
+    [
+      "SALIS_AUTO_ULTRA_LEAN_CLAUDE_CODE_MASTER_PROMPT.md",
+      16543
+    ],
+    [
+      "LEGAL_REVIEW_REQUIRED.md",
+      15784
+    ],
+    [
+      "VERIFIED_CLAIMS.md",
+      11826
+    ],
+    [
+      "SECURITY_DEVELOPER_GUIDE.md",
+      11301
+    ],
+    [
+      "MINIMAX_HANDOVER.md",
+      10684
+    ],
+    [
+      "MVP-16-OPEN-WORK.md",
+      10557
+    ],
+    [
+      "IMPLEMENTATION_COMPLETE.md",
+      9718
+    ],
+    [
+      "SECURITY_FIXES_SUMMARY.md",
+      9535
+    ],
+    [
+      "DELEGATION_BRIEFS.md",
+      8144
+    ],
+    [
+      "README.md",
+      6598
+    ],
+    [
+      "skills-lock.json",
+      6333
+    ],
+    [
+      "nginx.conf",
+      4801
+    ],
+    [
+      "AGENTS.md",
+      3830
+    ],
+    [
+      "verify-fixes.sh",
+      3366
+    ],
+    [
+      "docker-compose.yml",
+      3021
+    ],
+    [
+      "DESIGN.md",
+      2818
+    ],
+    [
+      "fix-drizzle2.mjs",
+      2666
+    ],
+    [
+      ".commandcode",
+      2604
+    ],
+    [
+      "fix-drizzle.mjs",
+      2584
+    ],
+    [
+      ".gitleaks.toml",
+      2526
+    ],
+    [
+      "firebase-debug.log",
+      2469
+    ],
+    [
+      "analyze-drizzle2.mjs",
+      2325
+    ],
+    [
+      "fix-drizzle3.mjs",
+      2319
+    ],
+    [
+      "resolve-ar2.mjs",
+      2276
+    ],
+    [
+      "vitest.config.ts",
+      1927
+    ],
+    [
+      "vercel.json",
+      1919
+    ],
+    [
+      "analyze-drizzle3.mjs",
+      1882
+    ],
+    [
+      "fix-appointment.mjs",
+      1834
+    ],
+    [
+      "analyze-drizzle.mjs",
+      1817
+    ],
+    [
+      "resolve-ar.mjs",
+      1696
+    ],
+    [
+      "analyze-drizzle4.mjs",
+      1572
+    ],
+    [
+      ".gitattributes",
+      1501
+    ],
+    [
+      ".gitleaksignore",
+      1477
+    ],
+    [
+      "analyze5.mjs",
+      1463
+    ],
+    [
+      ".gitignore",
+      1340
+    ],
+    [
+      "analyze-remote.mjs",
+      1221
+    ],
+    [
+      "package-lock.json",
+      981
+    ],
+    [
+      "IDEA.md",
+      951
+    ],
+    [
+      "Dockerfile",
+      897
+    ],
+    [
+      ".env",
+      813
+    ],
+    [
+      ".env.example",
+      813
+    ],
+    [
+      ".pytest_cache",
+      675
+    ],
+    [
+      "chain.mjs",
+      667
+    ],
+    [
+      ".delegate",
+      479
+    ],
+    [
+      "activate-motaz.ps1",
+      184
+    ],
+    [
+      ".dockerignore",
+      120
+    ],
+    [
+      "package.json",
+      73
+    ],
+    [
+      "docker-entrypoint.sh",
+      56
+    ],
+    [
+      "healthcheck.sh",
+      53
+    ],
+    [
+      ".nvmrc",
+      4
+    ],
+    [
+      "!keys.has(k))",
+      0
+    ],
+    [
+      "(x.flags",
+      0
+    ],
+    [
+      "0).slice(0",
+      0
+    ],
+    [
+      "0)`",
+      0
+    ],
+    [
+      "0{f",
+      0
+    ],
+    [
+      "20`",
+      0
+    ],
+    [
+      "args.onHand)",
+      0
+    ],
+    [
+      "b[1]-a[1]).slice(0",
+      0
+    ],
+    [
+      "console.log('FAIL",
+      0
+    ],
+    [
+      "e.route+'",
+      0
+    ],
+    [
+      "flags[f]",
+      0
+    ],
+    [
+      "invoice({",
+      0
+    ],
+    [
+      "mt[x.mobileType]",
+      0
+    ],
+    [
+      "m[x[f]]",
+      0
+    ],
+    [
+      "on_hand",
+      0
+    ],
+    [
+      "routes.add(k))",
+      0
+    ]
+  ],
+  "excluded_directory_bytes": [
+    [
+      ".fleet-worktrees",
+      4838328676
+    ],
+    [
+      ".git",
+      1268247184
+    ],
+    [
+      ".claude/worktrees/bold-nightingale-d4f4d9/audits/node_modules",
+      772397545
+    ],
+    [
+      "app/node_modules",
+      567710411
+    ],
+    [
+      ".claude/worktrees/v5-wave0/app/node_modules",
+      236630587
+    ],
+    [
+      ".claude/worktrees/.ccd-trash~85325d1edb0a/app/node_modules",
+      217942924
+    ],
+    [
+      "node_modules",
+      161936651
+    ],
+    [
+      "server/node_modules",
+      159628887
+    ],
+    [
+      ".claude/worktrees/v5-wave0/server/node_modules",
+      159623861
+    ],
+    [
+      "app/dist",
+      6904613
+    ],
+    [
+      ".claude/worktrees/bold-nightingale-d4f4d9/app/dist",
+      5934759
+    ],
+    [
+      ".claude/worktrees/.ccd-trash~85325d1edb0a/app/dist",
+      4784018
+    ],
+    [
+      ".claude/worktrees/v5-wave0/packages/contract/node_modules",
+      3594707
+    ],
+    [
+      "packages/contract/node_modules",
+      3594707
+    ],
+    [
+      "sites/salisauto-project-brief/dist",
+      302246
+    ],
+    [
+      "marketing/parts-business/catalogue/tools/__pycache__",
+      75352
+    ],
+    [
+      "brand-completion/scripts/__pycache__",
+      51236
+    ],
+    [
+      "brand-completion/scripts/lib/__pycache__",
+      32676
+    ],
+    [
+      ".claude/hooks/__pycache__",
+      27223
+    ],
+    [
+      "marketing/social-plan/__pycache__",
+      14874
+    ]
+  ],
+  "root_files": [
+    {
+      "name": "!keys.has(k))",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "(x.flags",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": ".dockerignore",
+      "bytes": 120,
+      "tracked": true
+    },
+    {
+      "name": ".env",
+      "bytes": 813,
+      "tracked": false
+    },
+    {
+      "name": ".env.example",
+      "bytes": 813,
+      "tracked": true
+    },
+    {
+      "name": ".gitattributes",
+      "bytes": 1501,
+      "tracked": true
+    },
+    {
+      "name": ".gitignore",
+      "bytes": 1340,
+      "tracked": true
+    },
+    {
+      "name": ".gitleaks.toml",
+      "bytes": 2526,
+      "tracked": true
+    },
+    {
+      "name": ".gitleaksignore",
+      "bytes": 1477,
+      "tracked": true
+    },
+    {
+      "name": ".nvmrc",
+      "bytes": 4,
+      "tracked": true
+    },
+    {
+      "name": "0).slice(0",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "0)`",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "0{f",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "20`",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "AGENTS.md",
+      "bytes": 3830,
+      "tracked": true
+    },
+    {
+      "name": "DELEGATION_BRIEFS.md",
+      "bytes": 8144,
+      "tracked": true
+    },
+    {
+      "name": "DESIGN.md",
+      "bytes": 2818,
+      "tracked": true
+    },
+    {
+      "name": "Dockerfile",
+      "bytes": 897,
+      "tracked": true
+    },
+    {
+      "name": "IDEA.md",
+      "bytes": 951,
+      "tracked": true
+    },
+    {
+      "name": "IMPLEMENTATION_COMPLETE.md",
+      "bytes": 9718,
+      "tracked": true
+    },
+    {
+      "name": "LEGAL_REVIEW_REQUIRED.md",
+      "bytes": 15784,
+      "tracked": true
+    },
+    {
+      "name": "MINIMAX_HANDOVER.md",
+      "bytes": 10684,
+      "tracked": true
+    },
+    {
+      "name": "MVP-16-OPEN-WORK.md",
+      "bytes": 10557,
+      "tracked": true
+    },
+    {
+      "name": "README.md",
+      "bytes": 6598,
+      "tracked": true
+    },
+    {
+      "name": "SALISCO_WEBSITE_CONTENT_AR.md",
+      "bytes": 33440,
+      "tracked": true
+    },
+    {
+      "name": "SALISCO_WEBSITE_CONTENT_EN (1).md",
+      "bytes": 24764,
+      "tracked": true
+    },
+    {
+      "name": "SALISCO_WEBSITE_CONTENT_EN.md",
+      "bytes": 24764,
+      "tracked": true
+    },
+    {
+      "name": "SALIS_AUTO_ULTRA_LEAN_CLAUDE_CODE_MASTER_PROMPT.md",
+      "bytes": 16543,
+      "tracked": true
+    },
+    {
+      "name": "SALIS_GMS_SCREEN_TRANSCRIPTION.md",
+      "bytes": 18625,
+      "tracked": true
+    },
+    {
+      "name": "SECURITY_DEVELOPER_GUIDE.md",
+      "bytes": 11301,
+      "tracked": true
+    },
+    {
+      "name": "SECURITY_FIXES_SUMMARY.md",
+      "bytes": 9535,
+      "tracked": true
+    },
+    {
+      "name": "VERIFIED_CLAIMS.md",
+      "bytes": 11826,
+      "tracked": true
+    },
+    {
+      "name": "activate-motaz.ps1",
+      "bytes": 184,
+      "tracked": true
+    },
+    {
+      "name": "analyze-drizzle.mjs",
+      "bytes": 1817,
+      "tracked": true
+    },
+    {
+      "name": "analyze-drizzle2.mjs",
+      "bytes": 2325,
+      "tracked": true
+    },
+    {
+      "name": "analyze-drizzle3.mjs",
+      "bytes": 1882,
+      "tracked": true
+    },
+    {
+      "name": "analyze-drizzle4.mjs",
+      "bytes": 1572,
+      "tracked": true
+    },
+    {
+      "name": "analyze-remote.mjs",
+      "bytes": 1221,
+      "tracked": true
+    },
+    {
+      "name": "analyze5.mjs",
+      "bytes": 1463,
+      "tracked": true
+    },
+    {
+      "name": "args.onHand)",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "b[1]-a[1]).slice(0",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "chain.mjs",
+      "bytes": 667,
+      "tracked": true
+    },
+    {
+      "name": "console.log('FAIL",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "docker-compose.yml",
+      "bytes": 3021,
+      "tracked": true
+    },
+    {
+      "name": "docker-entrypoint.sh",
+      "bytes": 56,
+      "tracked": true
+    },
+    {
+      "name": "e.route+'",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "firebase-debug.log",
+      "bytes": 2469,
+      "tracked": false
+    },
+    {
+      "name": "fix-appointment.mjs",
+      "bytes": 1834,
+      "tracked": true
+    },
+    {
+      "name": "fix-drizzle.mjs",
+      "bytes": 2584,
+      "tracked": true
+    },
+    {
+      "name": "fix-drizzle2.mjs",
+      "bytes": 2666,
+      "tracked": true
+    },
+    {
+      "name": "fix-drizzle3.mjs",
+      "bytes": 2319,
+      "tracked": true
+    },
+    {
+      "name": "flags[f]",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "healthcheck.sh",
+      "bytes": 53,
+      "tracked": true
+    },
+    {
+      "name": "invoice({",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "m[x[f]]",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "mt[x.mobileType]",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "nginx.conf",
+      "bytes": 4801,
+      "tracked": true
+    },
+    {
+      "name": "on_hand",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "package-lock.json",
+      "bytes": 981,
+      "tracked": true
+    },
+    {
+      "name": "package.json",
+      "bytes": 73,
+      "tracked": true
+    },
+    {
+      "name": "resolve-ar.mjs",
+      "bytes": 1696,
+      "tracked": true
+    },
+    {
+      "name": "resolve-ar2.mjs",
+      "bytes": 2276,
+      "tracked": true
+    },
+    {
+      "name": "routes.add(k))",
+      "bytes": 0,
+      "tracked": true
+    },
+    {
+      "name": "salis-master-v5-explained.html",
+      "bytes": 50747,
+      "tracked": true
+    },
+    {
+      "name": "salis-platform-v4-capability-audit-2026-10-15.md",
+      "bytes": 22426,
+      "tracked": true
+    },
+    {
+      "name": "salis-workshop-labor-and-job-guide.html",
+      "bytes": 34097,
+      "tracked": true
+    },
+    {
+      "name": "skills-lock.json",
+      "bytes": 6333,
+      "tracked": true
+    },
+    {
+      "name": "vercel.json",
+      "bytes": 1919,
+      "tracked": true
+    },
+    {
+      "name": "verify-fixes.sh",
+      "bytes": 3366,
+      "tracked": true
+    },
+    {
+      "name": "vitest.config.ts",
+      "bytes": 1927,
+      "tracked": true
+    }
+  ]
+}

@@ -994,3 +994,5 @@ export const adminRemainderApi: AdminRemainderApi | null = API_URL ? createAdmin
 /* Its own file: `apis-vehicle.ts` had reached the 1,000-line budget the UX
  * ratchet enforces. The names are unchanged for every importer. */
 export * from './apis-vehicle-cost'
+/* ── MM-03: maintenance schedules — its own file for the same budget. ── */
+export * from './apis-maintenance'

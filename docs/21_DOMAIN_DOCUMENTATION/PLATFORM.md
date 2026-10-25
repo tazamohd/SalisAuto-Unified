@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 250 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 236 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -119,20 +119,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/branded-documents/:id/send` | — | explicit | — | 1 |
 | POST | `/api/v1/branded-documents/preview` | — | explicit | — | 1 |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/customer-app/insurance` | — | explicit | — | 3 |
-| POST | `/api/v1/customer-app/insurance/incidents` | — | explicit | — | 1 |
-| GET | `/api/v1/customer-app/notification-preferences` | — | explicit | — | 1 |
-| PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | — | explicit | — | 1 |
-| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | explicit | — | 2 |
-| GET | `/api/v1/customer-app/notifications` | — | explicit | — | 2 |
-| POST | `/api/v1/customer-app/notifications/:id/read` | — | explicit | — | 1 |
-| POST | `/api/v1/customer-app/notifications/read-all` | — | explicit | — | 1 |
-| GET | `/api/v1/customer-app/privacy-requests` | — | explicit | — | 1 |
-| POST | `/api/v1/customer-app/privacy-requests` | — | explicit | — | 1 |
-| POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | — | explicit | — | 1 |
-| GET | `/api/v1/customer-app/wallet` | — | explicit | — | 2 |
-| POST | `/api/v1/customer-app/wallet/tokens` | — | explicit | — | 1 |
-| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | explicit | — | 1 |
 | GET | `/api/v1/dashboard-widgets` | dashboard:v | generated | — | 3 |
 | GET | `/api/v1/dashboard-widgets/:id` | dashboard:v | generated | — | 3 |
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | 1 |
@@ -142,11 +128,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 3 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
-| GET | `/api/v1/discount-codes` | — | explicit | — | 1 |
 | POST | `/api/v1/discount-codes` | settings:e | explicit | — | 1 |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/discount-codes/:id/redemptions` | — | explicit | — | 1 |
-| POST | `/api/v1/discount-codes/validate` | — | explicit | — | 1 |
 | GET | `/api/v1/document-templates` | admin:v | generated | — | 1 |
 | POST | `/api/v1/document-templates` | admin:c | generated | — | 3 |
 | DELETE | `/api/v1/document-templates/:id` | admin:d | generated | — | 1 |
@@ -189,12 +172,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/franchise/units/export` | admin:x | generated | — | 2 |
 | GET | `/api/v1/integration-center` | settings:v | explicit | — | 1 |
 | GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 1 |
-| DELETE | `/api/v1/integration-center/:key/credentials` | — | explicit | — | 1 |
-| PUT | `/api/v1/integration-center/:key/credentials` | — | explicit | — | 1 |
+| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 1 |
+| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/integration-center/:key/events` | settings:v | explicit | — | 1 |
-| POST | `/api/v1/integration-center/:key/health-check` | — | explicit | — | 1 |
-| POST | `/api/v1/integration-center/:key/sync` | — | explicit | — | 1 |
-| PUT | `/api/v1/integration-center/:key/sync` | — | explicit | — | 1 |
+| POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 1 |
+| POST | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
+| PUT | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/integrations` | settings:v | generated | — | 2 |
 | GET | `/api/v1/integrations/:id` | settings:v | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
@@ -206,7 +189,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/integrations/oem-tools/:id` | settings:v | generated | — | 2 |
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | explicit | — | 1 |
 | GET | `/api/v1/integrations/oem-tools/export` | settings:x | generated | — | 2 |
-| PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 1 |
+| PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
 | GET | `/api/v1/notifications` | dashboard:v | generated | — | 5 |
@@ -220,13 +203,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
-| GET | `/api/v1/org-settings` | settings:v | explicit | — | 2 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 3 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 3 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
 | GET | `/api/v1/organization` | — | explicit | — | 5 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/part-warranties/:id/photos` | — | explicit | — | 1 |
+| POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
+| PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 3 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 4 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | 3 |
@@ -278,6 +264,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/messages` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/messages` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/profile` | — | explicit | — | 1 |
 | PATCH | `/api/v1/portal/customer/profile` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/reminders` | — | explicit | — | 1 |
@@ -286,14 +273,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/portal/customer/summary` | — | explicit | — | 3 |
 | GET | `/api/v1/portal/supplier/overview` | — | explicit | — | 2 |
 | GET | `/api/v1/portal/technician/documentation` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/technician/parts` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/technician/parts` | — | explicit | — | 2 |
 | GET | `/api/v1/portal/technician/software` | — | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
 | GET | `/api/v1/public/estimates/:token` | — | explicit | — | 3 |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 2 |
-| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 1 |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 2 |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 3 |
+| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 2 |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 3 |
 | POST | `/api/v1/public/leads` | — | explicit | — | 3 |
+| GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/registration` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/registration/form` | admin:v | explicit | — | 1 |
@@ -309,8 +297,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
-| POST | `/api/v1/vehicle-driver-documents/:id/verify` | — | explicit | — | 1 |
-| POST | `/api/v1/vehicle-driver-documents/:id/verify-official` | — | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 2 |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 1 |
@@ -328,21 +314,141 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
+### `ERASURE_REQUEST_STATUS_TRANSITIONS` (erasure-request)
+
+**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  received --> identity_pending
+  received --> identity_verified
+  received --> refused
+  identity_pending --> identity_verified
+  identity_pending --> refused
+  identity_verified --> completed
+  identity_verified --> refused
+```
+
+### `ORGANIZATION_STATUS_TRANSITIONS` (organization)
+
+**Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> suspended
+  suspended --> active
+```
+
+### `PART_WARRANTY_CLAIM_TRANSITIONS` (partWarranty)
+
+**Declared transition table** — 6 states, 6 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  draft --> cancelled
+  submitted --> accepted
+  submitted --> rejected
+  submitted --> cancelled
+  accepted --> settled
+```
+
+### `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS` (parts-network)
+
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> active
+  pending --> suspended
+  active --> suspended
+  suspended --> active
+```
+
+### `PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS` (parts-network)
+
+**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  open --> quoted
+  open --> ordered
+  open --> closed
+  open --> cancelled
+  quoted --> ordered
+  quoted --> closed
+  quoted --> cancelled
+  ordered --> closed
+```
+
+### `PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS` (parts-network)
+
+**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> accepted
+  pending --> rejected
+  pending --> withdrawn
+```
+
+### `PARTS_NETWORK_ORDER_STATUS_TRANSITIONS` (parts-network)
+
+**Declared transition table** — 4 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  placed --> shipped
+  placed --> received
+  placed --> cancelled
+  shipped --> received
+  shipped --> cancelled
+```
+
+### `VERIFICATION_STATUS_TRANSITIONS` (registration)
+
+**Declared transition table** — 4 states, 11 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> in_review
+  pending --> verified
+  pending --> rejected
+  in_review --> pending
+  in_review --> verified
+  in_review --> rejected
+  verified --> in_review
+  verified --> rejected
+  rejected --> pending
+  rejected --> in_review
+  rejected --> verified
+```
+
+### `SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS` (subscription)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> approved
+  pending --> rejected
+```
+
 ### `templateStatus` (document-template)
 
 **State set only** — states: `draft`, `active`, `archived`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `documentVerificationStatus` (document-verification)
-
-**State set only** — states: `unverified`, `verified`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
 
 ### `franchiseStatus` (franchise)
 
 **State set only** — states: `prospect`, `active`, `suspended`, `terminated`. No transition table is declared; legal moves are whatever the route handlers check.
 
-### `integrationStatus` (integration-center)
+### `oemSubscriptionStatus` (oem-subscription)
 
-**State set only** — states: `not_connected`, `needs_credentials`, `sandbox`, `live`. No transition table is declared; legal moves are whatever the route handlers check.
+**State set only** — states: `active`, `trial`, `expired`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `retentionRunStatus` (retention)
+
+**State set only** — states: `completed`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -505,8 +611,8 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **102 of 152 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **6 of 250 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **4 lifecycles (`templateStatus`, `documentVerificationStatus`, `franchiseStatus`, `integrationStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **6 of 236 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **96 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

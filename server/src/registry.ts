@@ -378,6 +378,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       expectedSource: row.expectedSource ?? null,
       expectedSetBy: row.expectedSetBy ?? null,
       redoesJobCardId: row.redoesJobCardId ?? null,
+      /* CC-08: the live finish estimate the job-timer routes keep, from
+       * `expectedMinutes` above. The customer reads their own job through
+       * this same presenter, so the ETA needs no separate customer route. */
+      etaAt: row.etaAt ? new Date(row.etaAt).toISOString() : null,
+      etaPaused: row.etaPaused,
     }),
   }),
 
@@ -596,22 +601,39 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'inspection_finding',
     search: ['category', 'item'],
     sortable: ['createdAt', 'severity'],
-    filterable: ['jobCardId', 'severity', 'estimateLineId'],
+    filterable: ['jobCardId', 'severity', 'estimateLineId', 'reviewStatus'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     writable: true,
-    present: (row) => ({
-      ...meta(row),
-      jobCardId: row.jobCardId,
-      category: row.category,
-      categoryAr: row.categoryAr ?? null,
-      item: row.item,
-      itemAr: row.itemAr ?? null,
-      severity: row.severity,
-      internalNote: row.internalNote ?? null,
-      customerNote: row.customerNote ?? null,
-      estimateLineId: row.estimateLineId ?? null,
-      recordedBy: row.recordedBy ?? null,
-    }),
+    present: (row) => {
+      const at = (value: unknown) => (value ? new Date(value as string | Date).toISOString() : null)
+      return {
+        ...meta(row),
+        jobCardId: row.jobCardId,
+        category: row.category,
+        categoryAr: row.categoryAr ?? null,
+        item: row.item,
+        itemAr: row.itemAr ?? null,
+        severity: row.severity,
+        internalNote: row.internalNote ?? null,
+        customerNote: row.customerNote ?? null,
+        estimateLineId: row.estimateLineId ?? null,
+        recordedBy: row.recordedBy ?? null,
+        /* GL-06 review flow: each stage's actor and time. */
+        reviewStatus: row.reviewStatus,
+        checkRequestedBy: row.checkRequestedBy ?? null,
+        checkRequestedAt: at(row.checkRequestedAt),
+        checkRequestNote: row.checkRequestNote ?? null,
+        supervisorDecidedBy: row.supervisorDecidedBy ?? null,
+        supervisorDecidedAt: at(row.supervisorDecidedAt),
+        supervisorNote: row.supervisorNote ?? null,
+        advisorReleasedBy: row.advisorReleasedBy ?? null,
+        advisorReleasedAt: at(row.advisorReleasedAt),
+        customerPriceHalalas: row.customerPriceHalalas ?? null,
+        customerDecidedBy: row.customerDecidedBy ?? null,
+        customerDecidedAt: at(row.customerDecidedAt),
+        customerDecisionSource: row.customerDecisionSource ?? null,
+      }
+    },
   }),
 
   /* The evidence attached to a finding above. Read + `PATCH` (annotations
@@ -3787,8 +3809,12 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
    * customer's own job card — they are meant to read their own vehicle's
    * findings — but `internal_note` is the technician's shop-only note, not
    * theirs to see. Row visibility and column visibility are answering
-   * different questions here, same as `customers`' phone/email above. */
-  inspectionFindings: [{ ruleField: 'Inspection internal notes', rowKeys: ['internalNote'] }],
+   * different questions here, same as `customers`' phone/email above. The
+   * GL-06 review notes (the technician's request to the supervisor, and the
+   * supervisor's judgement) are the same kind of shop-only note. */
+  inspectionFindings: [
+    { ruleField: 'Inspection internal notes', rowKeys: ['internalNote', 'checkRequestNote', 'supervisorNote'] },
+  ],
   /* ── BLK-013 pack R: call center ── A caller's number is customer contact
    * data wherever it appears. Defence in depth: no role the rule hides it from
    * holds `callcenter:v` today, but a grant added later must not leak it. */

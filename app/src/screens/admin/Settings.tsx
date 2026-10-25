@@ -69,6 +69,9 @@ function GeneralForm({
   const [phone, setPhone] = useState(row?.contactPhone ?? '')
   const [notifyEmail, setNotifyEmail] = useState<boolean | null>(row?.notifyEmail ?? null)
   const [notifySms, setNotifySms] = useState<boolean | null>(row?.notifySms ?? null)
+  const [tolerance, setTolerance] = useState(
+    row?.odometerRollbackToleranceKm == null ? '' : String(row.odometerRollbackToleranceKm)
+  )
   const [saving, setSaving] = useState(false)
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null)
 
@@ -76,6 +79,12 @@ function GeneralForm({
   if (phone.trim() !== (row?.contactPhone ?? '')) patch.contactPhone = phone.trim() || null
   if (notifyEmail !== (row?.notifyEmail ?? null)) patch.notifyEmail = notifyEmail
   if (notifySms !== (row?.notifySms ?? null)) patch.notifySms = notifySms
+  /* The tolerance belongs to the organization, not to a branch's override. */
+  const toleranceBefore = row?.odometerRollbackToleranceKm == null ? '' : String(row.odometerRollbackToleranceKm)
+  const toleranceInvalid = tolerance.trim() !== '' && !/^\d{1,7}$/.test(tolerance.trim())
+  if (!inherited && !toleranceInvalid && tolerance.trim() !== toleranceBefore) {
+    patch.odometerRollbackToleranceKm = tolerance.trim() === '' ? null : Number(tolerance.trim())
+  }
   const dirty = Object.keys(patch).length > 0
 
   const source = (field: GeneralField): SettingSource => {
@@ -122,6 +131,38 @@ function GeneralForm({
         />
         <FieldError id="settings-contact-phone-error" message={phoneError} />
       </SettingsSection>
+
+      {inherited ? null : (
+        <SettingsSection icon="Gauge" title={t('Odometer rollback tolerance')}>
+          <label htmlFor="settings-odometer-tolerance" className="mb-1 block text-[12px] font-medium text-body">
+            {t('Allowed drop below the highest earlier reading (km)')}
+          </label>
+          <Input
+            id="settings-odometer-tolerance"
+            dir="ltr"
+            inputMode="numeric"
+            inputSize="md"
+            value={tolerance}
+            placeholder="0"
+            onChange={(e) => setTolerance(e.target.value)}
+            disabled={!canEdit}
+            invalid={toleranceInvalid || fieldError?.field === 'odometerRollbackToleranceKm'}
+          />
+          <FieldError
+            id="settings-odometer-tolerance-error"
+            message={
+              toleranceInvalid
+                ? t('Enter a whole number of kilometres.')
+                : fieldError?.field === 'odometerRollbackToleranceKm'
+                  ? fieldError.message
+                  : null
+            }
+          />
+          <p className="m-0 mt-2 text-[12px] text-muted">
+            {t('A lower reading beyond this needs a supervisor override with a reason. Blank means any drop needs one.')}
+          </p>
+        </SettingsSection>
+      )}
 
       <SettingsSection icon="Bell" title={t('Notification preferences')}>
         <div className="grid gap-3">

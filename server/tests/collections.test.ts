@@ -42,6 +42,8 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
        * card because nobody has estimated it; the keys are part of the contract
        * shape either way, and this stays an exact set so a leak still fails. */
       'appointmentId', 'assignedTechId', 'cust',
+      /* CC-08's live finish estimate, from the same expected duration. */
+      'etaAt', 'etaPaused',
       'expectedMinutes', 'expectedSetBy', 'expectedSource',
       'id', 'odometerKm', 'pr', 'redoesJobCardId', 'st', 'stage', 'svc', 'veh',
       /* The vehicle label's parts and the check-in odometer (0052): null on a

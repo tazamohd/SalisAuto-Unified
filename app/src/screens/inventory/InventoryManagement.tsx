@@ -11,6 +11,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { PartRequestsPanel } from './PartRequestsPanel'
 
 /** Inventory Management (BLK-013). Previously an honest GAP state (BLK-004
  *  bucket C) on the belief that no `inventoryManagement` collection exists
@@ -23,7 +24,8 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *  read as the "master inventory dashboard" the design asked for: a
  *  KPI summary and the parts nearest their reorder point, not a duplicate of
  *  the operational tool's own tabs. Recording a movement or adding a part
- *  stays `Inventory.tsx`'s own action. */
+ *  stays `Inventory.tsx`'s own action. Technicians' requests for more parts
+ *  on a job are approved and issued here (`PartRequestsPanel`, GL-05). */
 
 type Part = RowOf<'parts'>
 
@@ -117,6 +119,7 @@ export function InventoryManagement() {
         <MobilePageHeader icon="Package" title={t('Inventory Management')} subtitle={t('Master inventory dashboard')} />
         {kpiRow}
         {table}
+        <PartRequestsPanel />
       </div>
     )
   }
@@ -126,6 +129,7 @@ export function InventoryManagement() {
       <PageHeader icon="Package" title={t('Inventory Management')} subtitle={t('Master inventory dashboard')} />
       {kpiRow}
       {table}
+      <PartRequestsPanel />
     </div>
   )
 }
