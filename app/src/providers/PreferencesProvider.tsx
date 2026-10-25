@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { loadArOverrides } from '@/data/ar-overrides'
 import type { Language, Theme } from '@/data/types'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import { localizeLabel } from '@/lib/format'
@@ -68,21 +69,23 @@ let arCache: Record<string, string> | null = null
 
 /** Resolve the Arabic dictionary, once per module instance.
  *
- *  The three dictionary modules are lazy so an English session never downloads a
- *  dictionary it will not read. The cost is that `t()` falls back to the
- *  English source until they resolve — invisible on a mid-session toggle, but a
- *  visible English flash for a returning Arabic user whose stored preference is
- *  `ar`. Callers that know the session is Arabic before the first paint
- *  (`main.tsx`, and the test harness) await this, which fills `arCache` so the
- *  `useState` initialiser below picks the dictionary up synchronously. */
+ *  The dictionary modules are lazy so an English session never downloads a
+ *  dictionary it will not read (the overrides themselves arrive as three
+ *  parallel shard chunks — see `ar-overrides.ts`). The cost is that `t()`
+ *  falls back to the English source until they resolve — invisible on a
+ *  mid-session toggle, but a visible English flash for a returning Arabic
+ *  user whose stored preference is `ar`. Callers that know the session is
+ *  Arabic before the first paint (`main.tsx`, and the test harness) await
+ *  this, which fills `arCache` so the `useState` initialiser below picks
+ *  the dictionary up synchronously. */
 export async function preloadArabic(): Promise<Record<string, string>> {
   if (arCache) return arCache
-  const [{ AR }, { AR_SUPPLEMENT }, { AR_OVERRIDES }] = await Promise.all([
+  const [{ AR }, { AR_SUPPLEMENT }, overrides] = await Promise.all([
     import('@/data/generated/ar'),
     import('@/data/ar-supplement'),
-    import('@/data/ar-overrides'),
+    loadArOverrides(),
   ])
-  arCache = { ...AR, ...AR_SUPPLEMENT, ...AR_OVERRIDES }
+  arCache = { ...AR, ...AR_SUPPLEMENT, ...overrides }
   return arCache
 }
 

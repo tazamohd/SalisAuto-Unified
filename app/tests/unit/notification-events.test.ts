@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { NOTIFICATION_EVENT_TITLES } from '@/data/notification-events'
-import { AR_OVERRIDES } from '@/data/ar-overrides'
+import { loadArOverrides } from '@/data/ar-overrides'
 import { AR_SUPPLEMENT } from '@/data/ar-supplement'
+
+const AR_OVERRIDES = await loadArOverrides()
 
 /** The server's `EVENT_TITLES`, read from source rather than imported: the app
  *  does not build against server code. */

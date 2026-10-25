@@ -8,6 +8,21 @@
 //   POST /invoices → /issue → /payments → GET   (draft → unpaid → paid, read back)
 //   POST /jobs → /transition          (checkin → inspection; an illegal jump is 422)
 //   technician POST /invoices         →  403 (RBAC re-checked server-side)
+//   POST /appointments → /appointments/:id/job-card (booking → check-in; a
+//                       second card from the same booking is 409)
+//   stage walk with three actors: owner drives into `repair`, manager moves
+//                       `qc`, `qc` passes the gate; the repairer passing their
+//                       own QC is 403 (segregation of duties, from the audit trail)
+//   estimate → approval link → public OTP (wrong code 401, the real code from
+//                       the API log) → customer signs → link_used on re-sign →
+//                       manager approves (the submitter may not: 403) → 409 on repeat
+//   POST /estimates/:id/invoice (job at delivery, else 422) → issue → payment,
+//                       replayed Idempotency-Key returns the first payment
+//   delivery sign-off (multipart PNG; a second is 409) and its read-back
+//   gate pass: issued once, re-issue returns the same pass, scan spends it,
+//                       a second scan is 409
+//   the customer demo login cannot read another customer's invoice (404 — RLS
+//                       answers not found, not forbidden)
 //
 // Usage: node scripts/verify-live-api.mjs [baseUrl]
 //   baseUrl defaults to $LIVE_API_BASE, then http://localhost:3001/api/v1 — the

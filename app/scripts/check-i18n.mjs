@@ -43,10 +43,14 @@ import { recordKeys, scanFile, scanTextProps } from './lib/i18n-scan.mjs'
 import { isExempt } from './lib/arabic-exempt.mjs'
 
 // ── Run ──────────────────────────────────────────────────────────────────────
+// The hand-maintained overrides were sharded into three files (one lazy chunk
+// each — see src/data/ar-overrides.ts); the union is what covers a key.
 const covered = new Set([
   ...recordKeys(resolve(srcDir, 'data/generated/ar.ts')),
   ...recordKeys(resolve(srcDir, 'data/ar-supplement.ts')),
-  ...recordKeys(resolve(srcDir, 'data/ar-overrides.ts')),
+  ...recordKeys(resolve(srcDir, 'data/ar-overrides-1.ts')),
+  ...recordKeys(resolve(srcDir, 'data/ar-overrides-2.ts')),
+  ...recordKeys(resolve(srcDir, 'data/ar-overrides-3.ts')),
 ])
 
 const files = walk(srcDir).sort()

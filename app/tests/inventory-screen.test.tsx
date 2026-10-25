@@ -8,10 +8,12 @@ import {
   type MovementRow,
 } from '@/screens/feature/Inventory'
 import { AR } from '@/data/generated/ar'
-import { AR_OVERRIDES } from '@/data/ar-overrides'
+import { loadArOverrides } from '@/data/ar-overrides'
 import { PARTS } from '@/data/generated/tables'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from './helpers/render'
+
+const AR_OVERRIDES = await loadArOverrides()
 
 /** The Inventory screen.
  *

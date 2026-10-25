@@ -133,14 +133,14 @@ function useTranslationCoverage() {
     queryKey: ['globalization', 'translation-coverage'],
     staleTime: Infinity,
     queryFn: async () => {
-      const [{ AR }, { AR_SUPPLEMENT }, { AR_OVERRIDES }, { REGISTRY }] = await Promise.all([
+      const [{ AR }, { AR_SUPPLEMENT }, overrides, { REGISTRY }] = await Promise.all([
         import('@/data/generated/ar'),
         import('@/data/ar-supplement'),
-        import('@/data/ar-overrides'),
+        import('@/data/ar-overrides').then((m) => m.loadArOverrides()),
         import('@/data/generated/master-registry'),
       ])
       return {
-        dictionary: measureDictionaries(AR, AR_SUPPLEMENT, AR_OVERRIDES),
+        dictionary: measureDictionaries(AR, AR_SUPPLEMENT, overrides),
         screens: measureScreens(REGISTRY.filter((entry) => entry.surface !== 'public')),
       }
     },

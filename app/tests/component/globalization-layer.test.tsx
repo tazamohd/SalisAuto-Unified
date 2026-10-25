@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { AR } from '@/data/generated/ar'
 import { AR_SUPPLEMENT } from '@/data/ar-supplement'
-import { AR_OVERRIDES } from '@/data/ar-overrides'
+import { loadArOverrides } from '@/data/ar-overrides'
 import { measureDictionaries } from '@/screens/enterprise/translation-coverage'
 import { renderWithProviders } from '../helpers/render'
+
+const AR_OVERRIDES = await loadArOverrides()
 
 /** Globalization Layer (BLK-013). The locale settings are shown from the org
  *  row of `org_settings` (`GET /org-settings/effective`) and edited only in
