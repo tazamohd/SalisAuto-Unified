@@ -40,18 +40,23 @@ export interface CampaignSegmentSendSummary {
  *  carries a `segment` summary of the arithmetic. */
 export async function sendCampaign(
   id: string,
-  options: { segmentId?: string } = {},
-): Promise<Record<string, unknown> & { segment?: CampaignSegmentSendSummary }> {
+  options: { segmentId?: string; message?: string } = {},
+): Promise<Record<string, unknown> & { segment?: CampaignSegmentSendSummary; dispatch?: { accepted: number; refused: number; mock: boolean } }> {
   if (!isLive) {
     throw new RepositoryError(
       'unsupported',
       'The fixture repository cannot dispatch a campaign. Set VITE_API_URL to run against the API.',
     )
   }
+  const body: Record<string, string> = {}
+  if (options.segmentId) body.segmentId = options.segmentId
+  if (options.message) body.message = options.message
+  const hasBody = Object.keys(body).length > 0
+
   const headers = new Headers({ accept: 'application/json' })
   const token = getAccessToken()
   if (token) headers.set('authorization', `Bearer ${token}`)
-  if (options.segmentId) headers.set('content-type', 'application/json')
+  if (hasBody) headers.set('content-type', 'application/json')
 
   let response: Response
   try {
@@ -59,7 +64,7 @@ export async function sendCampaign(
       method: 'POST',
       headers,
       credentials: 'include',
-      ...(options.segmentId ? { body: JSON.stringify({ segmentId: options.segmentId }) } : {}),
+      ...(hasBody ? { body: JSON.stringify(body) } : {}),
     })
   } catch {
     throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
@@ -68,7 +73,10 @@ export async function sendCampaign(
   const text = await response.text()
   const parsed: unknown = text ? JSON.parse(text) : null
   if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as Record<string, unknown> & { segment?: CampaignSegmentSendSummary }
+  return parsed as Record<string, unknown> & {
+    segment?: CampaignSegmentSendSummary
+    dispatch?: { accepted: number; refused: number; mock: boolean }
+  }
 }
 
 /** The messaging provider is an external dependency (§40): the server ships it
