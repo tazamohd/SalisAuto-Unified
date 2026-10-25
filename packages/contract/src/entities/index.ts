@@ -66,6 +66,7 @@ export * from './vehicle-health'
 export * from './document-expiry'
 export * from './maintenance-schedule'
 export * from './fuel-log'
+export * from './service-reminder'
 export * from './estimate-video'
 export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──

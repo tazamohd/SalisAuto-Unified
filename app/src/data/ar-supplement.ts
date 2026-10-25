@@ -114,6 +114,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Part at or below its reorder point": "قطعة عند حد إعادة الطلب أو دونه",
   "Vehicle service is due": "حان موعد صيانة المركبة",
   "Vehicle service is overdue": "تأخر موعد صيانة المركبة",
+  "A vehicle service reminder is due": "حان موعد تذكير صيانة المركبة",
 
   // ── MM-03 maintenance schedule on the vehicle screen (2026-10) ──
   "Next service due": "موعد الصيانة القادم",

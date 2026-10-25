@@ -206,6 +206,7 @@ import { registerReferralRoutes } from './routes/referrals'
 import { registerPromotionRoutes } from './routes/promotions'
 import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
 import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+import { registerServiceReminderRoutes } from './routes/service-reminders'
 /* ── MM-10: recurring appointments ── */
 import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
 import { registerMaintenanceScheduleRoutes } from './routes/maintenance-schedules'
@@ -1159,6 +1160,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPromotionRoutes(api, { db: deps.db })
       registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
       registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      /* ── km-based service reminders (Brief 3) ── */
+      registerServiceReminderRoutes(api, {
+        db: deps.db,
+        messaging: messagingTransport,
+        config: integrationConfig,
+        notifier,
+      })
       /* ── MM-10: recurring appointments ── */
       registerAppointmentSeriesRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })
