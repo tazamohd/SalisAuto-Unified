@@ -17987,8 +17987,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 172300,
-      "lines": 427,
+      "bytes": 174299,
+      "lines": 429,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -22376,7 +22376,7 @@
     {
       "path": "training/admin-course.md",
       "section": "training",
-      "bytes": 15612,
+      "bytes": 15642,
       "lines": 408,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -22431,7 +22431,7 @@
     {
       "path": "training/manager-course.md",
       "section": "training",
-      "bytes": 13330,
+      "bytes": 13347,
       "lines": 337,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -22442,7 +22442,7 @@
     {
       "path": "training/owner-ceo-course.md",
       "section": "training",
-      "bytes": 11705,
+      "bytes": 11801,
       "lines": 309,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

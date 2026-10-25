@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-10-24
+**Sources as of:** 2026-10-25
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -175,16 +175,16 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-10-24; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-10-25; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 32 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 29 |
-| `project-control/BASELINE.json` | 2026-09-26 | 28 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 19 |
-| `project-control/GOLDEN_PATHS.json` | 2026-10-07 | 16 |
-| `project-control/RELEASE_GATES.json` | 2026-10-13 | 10 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 33 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 30 |
+| `project-control/BASELINE.json` | 2026-09-26 | 29 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 20 |
+| `project-control/GOLDEN_PATHS.json` | 2026-10-07 | 17 |
+| `project-control/RELEASE_GATES.json` | 2026-10-13 | 11 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 
