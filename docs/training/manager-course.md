@@ -52,7 +52,7 @@ Upon completing this course, the Branch Manager will be able to:
 ### 2.2 Key Concepts
 
 - **Branch Scope**: The manager role operates within branch scope -- all actions and data are limited to the assigned branch
-- **RBAC Modules**: Manager has access to 35 of the 37 RBAC modules: dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, insurance, ai, admin, departments, settings, audit, network, compliance, quality, safety, timeclock, performance. Full six-action grants (v,c,e,d,a,x) on jobcards, appointments, inventory and technicians; view-only on the four portals, kiosk, admin and departments. The two modules a manager cannot reach are aiadmin and superadmin
+- **RBAC Modules**: Manager has access to 35 of the 38 RBAC modules: dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, insurance, ai, admin, departments, settings, audit, network, compliance, quality, safety, timeclock, performance. Full six-action grants (v,c,e,d,a,x) on jobcards, appointments, inventory and technicians; view-only on the four portals, kiosk, admin and departments. The three modules a manager cannot reach are aiadmin, superadmin and impersonation
 - **Permission Actions**: v (view), c (create), e (edit), a (approve), x (export) on branch-scoped modules
 - **Bilingual Configuration**: Branch settings support EN/AR with RTL layout for Arabic-facing customers
 
