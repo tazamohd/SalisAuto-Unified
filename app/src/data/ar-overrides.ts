@@ -4656,7 +4656,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "hashed": "مُبصَمة",
   "hidden": "مخفي",
   "how a part reaches a job card": "كيف تصل القطعة إلى بطاقة العمل",
-  "iOS 15.0": "iOS 15.0",
+  "iOS 16.4": "iOS 16.4",
   "iOS App": "تطبيق iOS",
   "iOS Native Shell": "واجهة iOS الأصلية",
   "iPad Air 4th gen or later": "آيباد إير الجيل الرابع أو أحدث",
