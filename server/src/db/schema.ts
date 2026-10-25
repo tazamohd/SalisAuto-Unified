@@ -717,6 +717,57 @@ export const vehicleParties = pgTable(
       .where(sql`${t.deletedAt} is null and ${t.active}`),
   }),
 )
+/** Brief 4: shareable vehicle service history. One row per link an owner
+ *  mints for a vehicle. The plaintext token is never stored — `token_hash`
+ *  (SHA-256 hex) is the only trace of it, and it crosses the API boundary
+ *  exactly once, in the create response. The scope switches are columns, so
+ *  the public read is a pure function of this row; `expires_at` and
+ *  `revoked_at` are the two kill switches every public read checks, and both
+ *  read as a 404 outside the window. RLS mirrors `approval_links` (0072):
+ *  `p_tenant` admits `external` for the cross-tenant hash lookup, `r_branch`
+ *  bypasses it, `r_self` narrows a customer portal through `vehicles`, and
+ *  `r_external` admits only the two named server-side principals (0131). */
+export const vehicleHistoryShares = pgTable(
+  'vehicle_history_shares',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /** SHA-256 hex of the opaque token. The hash is what the public route
+     *  looks up; it cannot be reversed into a working link. */
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    includePrices: boolean('include_prices').notNull().default(false),
+    includeGarageIdentity: boolean('include_garage_identity').notNull().default(false),
+    /** Past this instant the link reads as a 404 — the same answer an unknown
+     *  token gets, so a probed URL learns nothing. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** Set by the owner's revoke action. Null while the link is live; the
+     *  CHECK pins the reason to the same moments (0131). */
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    revokedReason: text('revoked_reason'),
+    /** How many times the public link was opened. Shown to the owner, so a
+     *  forwarded link that keeps being read is visible to them. */
+    accessCount: integer('access_count').notNull().default(0),
+    lastAccessedAt: timestamp('last_accessed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    /** One hash per organization among live rows — the mint's idempotence
+     *  under a retry race. */
+    tokenPerOrg: uniqueIndex('vehicle_history_shares_token_idx')
+      .on(t.orgId, t.tokenHash)
+      .where(sql`${t.deletedAt} is null`),
+    /** The public lookup filters by hash alone — it does not know the org
+     *  yet — so the pair index above cannot serve it. */
+    byHash: index('vehicle_history_shares_hash_idx').on(t.tokenHash),
+    byVehicle: index('vehicle_history_shares_vehicle_idx').on(t.orgId, t.vehicleId, t.createdAt),
+    /** The expiry sweep and the list screen both want live rows only. */
+    live: index('vehicle_history_shares_live_idx')
+      .on(t.orgId, t.expiresAt)
+      .where(sql`${t.revokedAt} is null and ${t.deletedAt} is null`),
+  }),
+)
+
 /** MM-01 (N03): the driver master record.
  *
  *  A person who drives one of the workshop's vehicles: who they are, the

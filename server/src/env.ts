@@ -166,6 +166,21 @@ const schema = z.object({
     .url()
     .default('http://localhost:5173/estimate-approval'),
 
+  /** Where vehicle-history share links point — the page a buyer lands on.
+   *  Same contract as `APPROVAL_LINK_URL_BASE`: the create route appends
+   *  `?token=…`. Defaults to the dev-time public route. */
+  VEHICLE_HISTORY_URL_BASE: z
+    .string()
+    .url()
+    .default('http://localhost:5173/vehicle-history'),
+
+  /** Tight per-IP ceiling on the unauthenticated history-read route. The token
+   *  in the URL is the only credential, so the route's budget must not be the
+   *  authenticated API's: a forwarded link that keeps being opened is one
+   *  thing, a probed endpoint is another, and this is what makes the latter
+   *  expensive. */
+  PUBLIC_HISTORY_RATE_LIMIT: z.coerce.number().int().min(1).default(30),
+
   // ── OC-02 · field-level encryption ──
   /** Master keys for the sealed identifier columns
    *  (`security/encrypted-fields.ts`), as `<version>:<key>` pairs:
