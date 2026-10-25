@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24",
+  "generatedAt": "2026-10-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7211,6 +7211,24 @@
         "file": "server/drizzle/0114_business_registration.sql"
       },
       {
+        "name": "p_tenant",
+        "appliesTo": "organization_licences",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "organization_representatives",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
         "name": "r_branch",
         "appliesTo": "organization_activities",
         "type": "RESTRICTIVE",
@@ -7220,8 +7238,44 @@
         "file": "server/drizzle/0114_business_registration.sql"
       },
       {
+        "name": "r_branch",
+        "appliesTo": "organization_licences",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "organization_representatives",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
         "name": "r_self",
         "appliesTo": "organization_activities",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "organization_licences",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "organization_representatives",
         "type": "RESTRICTIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
@@ -7238,65 +7292,11 @@
         "file": "server/drizzle/0114_business_registration.sql"
       },
       {
-        "name": "p_tenant",
-        "appliesTo": "organization_licences",
-        "type": "PERMISSIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
-        "purpose": null,
-        "file": "server/drizzle/0114_business_registration.sql"
-      },
-      {
-        "name": "r_branch",
-        "appliesTo": "organization_licences",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
-        "purpose": null,
-        "file": "server/drizzle/0114_business_registration.sql"
-      },
-      {
-        "name": "r_self",
-        "appliesTo": "organization_licences",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) <> 'self'",
-        "purpose": null,
-        "file": "server/drizzle/0114_business_registration.sql"
-      },
-      {
         "name": "r_external",
         "appliesTo": "organization_licences",
         "type": "RESTRICTIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
-        "purpose": null,
-        "file": "server/drizzle/0114_business_registration.sql"
-      },
-      {
-        "name": "p_tenant",
-        "appliesTo": "organization_representatives",
-        "type": "PERMISSIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
-        "purpose": null,
-        "file": "server/drizzle/0114_business_registration.sql"
-      },
-      {
-        "name": "r_branch",
-        "appliesTo": "organization_representatives",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
-        "purpose": null,
-        "file": "server/drizzle/0114_business_registration.sql"
-      },
-      {
-        "name": "r_self",
-        "appliesTo": "organization_representatives",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0114_business_registration.sql"
       },
@@ -7949,6 +7949,24 @@
         "file": "server/drizzle/0128_brand_profiles.sql"
       },
       {
+        "name": "p_tenant",
+        "appliesTo": "brand_branch_details",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "branded_documents",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
         "name": "r_branch",
         "appliesTo": "brand_profiles",
         "type": "RESTRICTIVE",
@@ -7958,8 +7976,44 @@
         "file": "server/drizzle/0128_brand_profiles.sql"
       },
       {
+        "name": "r_branch",
+        "appliesTo": "brand_branch_details",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "branded_documents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
         "name": "r_self",
         "appliesTo": "brand_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "brand_branch_details",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0128_brand_profiles.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "branded_documents",
         "type": "RESTRICTIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
@@ -7976,65 +8030,11 @@
         "file": "server/drizzle/0128_brand_profiles.sql"
       },
       {
-        "name": "p_tenant",
-        "appliesTo": "brand_branch_details",
-        "type": "PERMISSIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
-        "purpose": null,
-        "file": "server/drizzle/0128_brand_profiles.sql"
-      },
-      {
-        "name": "r_branch",
-        "appliesTo": "brand_branch_details",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
-        "purpose": null,
-        "file": "server/drizzle/0128_brand_profiles.sql"
-      },
-      {
-        "name": "r_self",
-        "appliesTo": "brand_branch_details",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) <> 'self'",
-        "purpose": null,
-        "file": "server/drizzle/0128_brand_profiles.sql"
-      },
-      {
         "name": "r_external",
         "appliesTo": "brand_branch_details",
         "type": "RESTRICTIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
-        "purpose": null,
-        "file": "server/drizzle/0128_brand_profiles.sql"
-      },
-      {
-        "name": "p_tenant",
-        "appliesTo": "branded_documents",
-        "type": "PERMISSIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
-        "purpose": null,
-        "file": "server/drizzle/0128_brand_profiles.sql"
-      },
-      {
-        "name": "r_branch",
-        "appliesTo": "branded_documents",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
-        "purpose": null,
-        "file": "server/drizzle/0128_brand_profiles.sql"
-      },
-      {
-        "name": "r_self",
-        "appliesTo": "branded_documents",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0128_brand_profiles.sql"
       },
@@ -10061,6 +10061,24 @@
         "file": "server/drizzle/0112_impersonation_and_account_expiry.sql"
       },
       {
+        "name": "organization_activities_bump_version",
+        "table": "organization_activities",
+        "function": "bump_version",
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
+        "name": "organization_licences_bump_version",
+        "table": "organization_licences",
+        "function": "bump_version",
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
+        "name": "organization_representatives_bump_version",
+        "table": "organization_representatives",
+        "function": "bump_version",
+        "file": "server/drizzle/0114_business_registration.sql"
+      },
+      {
         "name": "garage_applications_bump_version",
         "table": "garage_applications",
         "function": "bump_version",
@@ -10427,10 +10445,37 @@
       "server/drizzle/0133_maintenance_schedules.sql",
       "server/drizzle/0134_workshop_floor.sql",
       "server/drizzle/0135_job_part_requests.sql",
-      "server/drizzle/0136_customer_part_warranties.sql"
+      "server/drizzle/0136_customer_part_warranties.sql",
+      "server/drizzle/0137_money_stock_reference_integrity.sql",
+      "server/drizzle/0138_ownership_reference_integrity.sql"
     ]
   },
   "authenticationSurface": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/2fa/enrol",
+      "source": "server/src/auth/factor-routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/2fa/verify",
+      "source": "server/src/auth/factor-routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/biometric/challenge",
+      "source": "server/src/auth/factor-routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/biometric/enrol",
+      "source": "server/src/auth/factor-routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/biometric/verify",
+      "source": "server/src/auth/factor-routes.ts"
+    },
     {
       "method": "POST",
       "path": "/api/v1/auth/forgot-password",
@@ -10488,6 +10533,16 @@
     },
     {
       "method": "POST",
+      "path": "/api/v1/auth/sso/callback",
+      "source": "server/src/auth/factor-routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/sso/start",
+      "source": "server/src/auth/factor-routes.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/auth/verify-otp",
       "source": "server/src/auth/routes.ts"
     },
@@ -10540,6 +10595,16 @@
       "method": "GET",
       "path": "/api/v1/public/waiting-room/:token",
       "source": "server/src/routes/public-waiting-room.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/webhooks/messaging/unifonic",
+      "source": "server/src/routes/messaging.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/webhooks/payments/moyasar",
+      "source": "server/src/routes/payments.ts"
     },
     {
       "method": "GET",
