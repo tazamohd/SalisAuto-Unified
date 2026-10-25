@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
@@ -88,6 +88,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 _No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
 
 ## Lifecycles
+
+### `CONTRACT_TRANSITIONS` (compliance)
+
+**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  active --> expired
+  active --> terminated
+```
 
 ### `FLEET_CONTRACT_STATUS_TRANSITIONS` (fleet)
 

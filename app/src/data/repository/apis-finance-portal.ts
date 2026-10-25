@@ -441,10 +441,10 @@ export interface CustomerValueReport {
 
 /** One service category's revenue, from the paid invoice lines that carry it. */
 export interface RevenueByServiceCategory {
-  /** The catalog's own `canned_jobs.category`, or null for the lines no single
-   *  category claims — the screen labels that bucket in the reader's own
-   *  language, so it is never an English word in an Arabic screen. */
-  category: string | null
+  /** The catalog's own `canned_jobs.category`. The server names the lines no
+   *  single category claims `uncategorised`; the screen shows that bucket in
+   *  the reader's own language rather than as an English word. */
+  category: string
   lines: number
   invoices: number
   netHalalas: number

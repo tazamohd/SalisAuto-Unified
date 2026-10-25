@@ -8,12 +8,13 @@
 import { and, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
-import { leadConvertBody } from '@salis/contract'
+import { CAMPAIGN_SEND_RECIPIENTS_MAX, leadConvertBody, segmentCriteria, type CampaignSegmentSend } from '@salis/contract'
 import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
-import { campaigns, leads, opportunities } from '../db/schema'
+import { audience } from '../crm/segments'
+import { campaigns, leads, opportunities, segments } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, notFound } from '../http/errors'
+import { badRequest, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
@@ -42,14 +43,27 @@ const SENDABLE_CHANNELS: readonly MessagingChannel[] = ['sms', 'whatsapp']
  *  send to and what to say. Optional because the mock needs neither; the live
  *  transport refuses without them. Capped per request — a send is a sequence
  *  of provider calls inside the request, and a list of thousands belongs in a
- *  queued job this build does not have. */
+ *  queued job this build does not have.
+ *
+ *  `segmentId` is the other way to name the recipients: a saved customer
+ *  segment (V5-SEG), whose consent-filtered audience for the campaign's
+ *  channel is resolved fresh inside this request by `crm/segments.ts` — the
+ *  one place the consent rule lives. Addresses never pass through the client. */
 const campaignSendBody = z
   .object({
-    recipients: z.array(z.string().trim().min(3).max(40)).max(100, 'At most 100 recipients per send.').optional(),
+    recipients: z
+      .array(z.string().trim().min(3).max(40))
+      .max(CAMPAIGN_SEND_RECIPIENTS_MAX, `At most ${CAMPAIGN_SEND_RECIPIENTS_MAX} recipients per send.`)
+      .optional(),
+    segmentId: z.string().trim().min(1).max(40).optional(),
     message: z.string().trim().min(1).max(600).optional(),
     locale: z.enum(['ar', 'en']).optional(),
   })
   .strict()
+  .refine((body) => !(body.recipients && body.segmentId), {
+    message: 'Name recipients or a segment, not both.',
+    path: ['segmentId'],
+  })
 
 /** 503 with the messaging dependency named, matching the OTP/OBD envelopes. */
 function unavailable(reply: FastifyReply, request: FastifyRequest, error: MessagingUnavailable) {
@@ -179,15 +193,54 @@ export function registerCrmRoutes(app: FastifyInstance, deps: CrmRouteDeps): voi
           throw badRequest('This campaign is already completed.', 'status')
         }
 
-        /* A single dispatch request, not one per recipient: this deployment
-         * resolves no audience for a campaign, so the provider is asked to
-         * send the campaign, and `reach`/`opens`/`clicks`/`conversions` are
-         * left exactly as they were — nothing here invents a count. */
+        /* A segment names the recipients: resolve its consent-filtered
+         * audience for the campaign's channel now, inside this transaction,
+         * so a consent withdrawn a minute ago is already out. Only the counts
+         * leave this block — addresses go to the provider, never to the
+         * response, the audit row or a log. */
+        let recipients = input.recipients
+        let segmentSend: CampaignSegmentSend | undefined
+        if (input.segmentId) {
+          const [segment] = await tx
+            .select()
+            .from(segments)
+            .where(and(eq(segments.id, input.segmentId), eq(segments.orgId, principal.orgId), isNull(segments.deletedAt)))
+            .limit(1)
+          if (!segment) throw notFound('Segment')
+          const stored = segmentCriteria.safeParse(segment.criteria)
+          if (!stored.success) {
+            throw ruleViolated('This segment has typed-in rules but no criteria, so no audience can be computed. Edit it and choose criteria.', 'segmentId')
+          }
+          const channel = campaign.type as MessagingChannel
+          const resolved = await audience(tx, principal.orgId, stored.data, channel)
+          if (resolved.consented === 0) {
+            throw ruleViolated('No customer in this segment may be marketed to on this channel — nothing to send.', 'segmentId')
+          }
+          if (resolved.consented > CAMPAIGN_SEND_RECIPIENTS_MAX) {
+            throw ruleViolated(
+              `This audience has ${resolved.consented} consented recipients and a send carries at most ${CAMPAIGN_SEND_RECIPIENTS_MAX}. Narrow the segment — sending in batches needs a queued job this build does not have.`,
+              'segmentId',
+            )
+          }
+          recipients = resolved.recipients.map((r) => r.address)
+          segmentSend = {
+            segmentId: segment.id,
+            channel,
+            matched: resolved.matched,
+            consented: resolved.consented,
+            dispatched: recipients.length,
+          }
+        }
+
+        /* A single dispatch request, not one per recipient: the provider is
+         * asked to send the campaign, and `reach`/`opens`/`clicks`/
+         * `conversions` are left exactly as they were — nothing here invents
+         * a count. */
         const dispatch = await deps.messaging.dispatch({
           campaignId: campaign.id,
           campaignName: campaign.name,
           channel: campaign.type as MessagingChannel,
-          recipients: input.recipients,
+          recipients,
           message: input.message,
           locale: input.locale,
         })
@@ -215,6 +268,11 @@ export function registerCrmRoutes(app: FastifyInstance, deps: CrmRouteDeps): voi
             mock: dispatch.mock,
             accepted: dispatch.accepted ?? null,
             refused: dispatch.refused ?? null,
+            /* The consent arithmetic of a segment send — counts only, never
+             * an address: the same discipline as the audience export audit. */
+            ...(segmentSend
+              ? { segmentId: segmentSend.segmentId, matched: segmentSend.matched, consented: segmentSend.consented, dispatched: segmentSend.dispatched }
+              : {}),
           },
           ...metaOf(request),
         })
@@ -223,9 +281,11 @@ export function registerCrmRoutes(app: FastifyInstance, deps: CrmRouteDeps): voi
         /* Accepted by the provider, not delivered: delivery reports land in
          * `message_deliveries` via the Unifonic webhook, and `reach` is left
          * alone rather than filled with a number nobody measured. */
-        return dispatch.accepted === undefined
-          ? row
-          : { ...(row as Record<string, unknown>), dispatch: { accepted: dispatch.accepted, refused: dispatch.refused ?? 0, mock: dispatch.mock } }
+        const withDispatch =
+          dispatch.accepted === undefined
+            ? (row as Record<string, unknown>)
+            : { ...(row as Record<string, unknown>), dispatch: { accepted: dispatch.accepted, refused: dispatch.refused ?? 0, mock: dispatch.mock } }
+        return segmentSend ? { ...withDispatch, segment: segmentSend } : withDispatch
       })
       return result
     } catch (error) {

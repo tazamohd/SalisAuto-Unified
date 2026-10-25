@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
@@ -80,15 +80,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/employees/export` | hr:x | generated | — | 2 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 1 |
-| POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | explicit | — | 1 |
 | POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | explicit | — | 1 |
 | GET | `/api/v1/job-timer/pauses/pending` | timeclock:a | explicit | — | 1 |
 | GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | **0** |
-| POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | **0** |
-| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 1 |
-| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 2 |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/leave-requests` | hr:v | generated | — | 5 |
 | POST | `/api/v1/leave-requests` | hr:c | generated | — | 7 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | 2 |
@@ -219,14 +219,83 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-### `PERFORMANCE_REVIEW_STATUS_TRANSITIONS` (staff)
+### `EMPLOYMENT_STATUS_TRANSITIONS` (hr)
+
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> on_leave
+  active --> terminated
+  on_leave --> active
+  on_leave --> terminated
+```
+
+### `PAYROLL_RUN_STATUS_TRANSITIONS` (hr)
+
+**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> posted
+```
+
+### `TIMESHEET_STATUS_TRANSITIONS` (hr)
 
 **Declared transition table** — 3 states, 3 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
+  submitted --> approved
+  submitted --> rejected
+  rejected --> submitted
+```
+
+### `LEAVE_STATUS_TRANSITIONS` (hr)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  submitted --> approved
+  submitted --> rejected
+```
+
+### `JOB_TIMER_STATUS_TRANSITIONS` (job-timer)
+
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  running --> paused
+  running --> stopped
+  paused --> running
+  paused --> stopped
+```
+
+### `PERFORMANCE_REVIEW_STATUS_TRANSITIONS` (staff)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
   draft --> submitted
   submitted --> acknowledged
+```
+
+### `TIME_CLOCK_STATUS_TRANSITIONS` (time-clock)
+
+**Declared transition table** — 4 states, 7 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  open --> on_break
+  open --> closed
+  open --> voided
+  on_break --> open
+  on_break --> closed
+  on_break --> voided
+  closed --> voided
 ```
 
 ### `TRAINING_COURSE_STATUS_TRANSITIONS` (training)
@@ -244,7 +313,7 @@ stateDiagram-v2
 
 ### `TRAINING_ENROLMENT_STATUS_TRANSITIONS` (training)
 
-**Declared transition table** — 4 states, 7 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -255,6 +324,22 @@ stateDiagram-v2
   in_progress --> withdrawn
   completed --> withdrawn
 ```
+
+### `commissionLineStatus` (commission)
+
+**State set only** — states: `accrued`, `reversed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `jobPauseStatus` (job-timer)
+
+**State set only** — states: `auto`, `pending`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `timeClockLocationStatus` (time-clock)
+
+**State set only** — states: `inside`, `outside`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `timeClockApprovalStatus` (time-clock)
+
+**State set only** — states: `none`, `pending`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -288,6 +373,7 @@ stateDiagram-v2
 
 - **2 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **11 of 130 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 lifecycles (`commissionLineStatus`, `jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

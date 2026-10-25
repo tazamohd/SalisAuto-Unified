@@ -188,7 +188,7 @@ export function generateArchitecture(model) {
     smDoc.push(
       `## ${machine.entity} — \`${machine.name}\``,
       '',
-      `**DECLARED TRANSITION TABLE** · \`${machine.evidence}\` · ${machine.states.length} states, ${machine.transitions.length} legal transitions`,
+      `**DECLARED TRANSITION TABLE** · \`${machine.evidence}\` · ${machine.states.length} states, ${machine.transitions.filter((t) => t.to).length} legal transitions`,
       '',
       machine.statement ?? '',
       '',

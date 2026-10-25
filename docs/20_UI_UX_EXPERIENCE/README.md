@@ -9,7 +9,7 @@
 
 # UI and UX
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-24
 
 Information architecture, screen registry, states, accessibility, Arabic and RTL.
 
@@ -34,6 +34,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/brand-kit/colour/salis-auto_colours.json`](../brand-kit/colour/salis-auto_colours.json) | salis-auto_colours.json | `KEEP` |
 | [`docs/brand-kit/README.md`](../brand-kit/README.md) | SALIS AUTO — Brand kit (vector masters) | `KEEP` |
 | [`docs/components.md`](../components.md) | SALIS AUTO — Component Reference | `UPDATE` → [`SCREEN_REGISTRY.md`](SCREEN_REGISTRY.md) |
+| [`docs/DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) | Design System | `KEEP` |
 | [`docs/I18N_RTL.md`](../I18N_RTL.md) | Internationalisation and RTL | `MOVE` |
 | [`docs/knowledge-base/reference/design-system.md`](../knowledge-base/reference/design-system.md) | Design System Reference | `KEEP` |
 | [`docs/MOBILE_RESPONSIVE.md`](../MOBILE_RESPONSIVE.md) | Mobile, Tablet and Responsive | `MOVE` |

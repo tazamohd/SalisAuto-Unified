@@ -4656,7 +4656,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "hashed": "مُبصَمة",
   "hidden": "مخفي",
   "how a part reaches a job card": "كيف تصل القطعة إلى بطاقة العمل",
-  "iOS 15.0": "iOS 15.0",
+  "iOS 16.4": "iOS 16.4",
   "iOS App": "تطبيق iOS",
   "iOS Native Shell": "واجهة iOS الأصلية",
   "iPad Air 4th gen or later": "آيباد إير الجيل الرابع أو أحدث",
@@ -9480,6 +9480,25 @@ export const AR_OVERRIDES: Record<string, string> = {
   "The brand profile, its images and the archive of branded documents are stored on the server, so there is nothing honest to show without it.":
     "تُحفظ الهوية التجارية وصورها وأرشيف المستندات على الخادم، فلا يوجد ما يمكن عرضه بصدق من دونه.",
   // ── V5-SEG: saved customer segments ───────────────────────────────────────
+  // Campaign send over a segment audience (the V5-SEG → campaigns wiring)
+  "accepted by the provider":
+    "قبلها المزوِّد",
+  "refused":
+    "مرفوضة",
+  "An SMS needs this text. WhatsApp uses it as the template variable; left empty, the campaign name is used.":
+    "تحتاج رسالة SMS إلى هذا النص. يستخدمه واتساب كمتغير القالب؛ وإذا تُرك فارغًا يُستخدم اسم الحملة.",
+  "A segment audience is resolved when you send: only customers with marketing consent on this channel, with the consent checked at that moment.":
+    "يُحدَّد جمهور الشريحة عند الإرسال: فقط العملاء الذين لديهم موافقة تسويقية على هذه القناة، وتُفحص الموافقة في تلك اللحظة.",
+  "Handled by the provider (no list sent from here)":
+    "يتولاه المزوِّد (لا تُرسل قائمة من هنا)",
+  "members had consent on this channel":
+    "من الأعضاء لديهم موافقة على هذه القناة",
+  "No computed segments yet. A segment needs criteria before it can name an audience.":
+    "لا توجد شرائح محسوبة بعد. تحتاج الشريحة إلى معايير قبل أن تحدد جمهورًا.",
+  "Send campaign":
+    "إرسال الحملة",
+  "Send now":
+    "أرسل الآن",
   "A segment is a saved filter over your customers. The list shows when each count was taken; open a segment to see who matches today. Only customers who agreed to marketing on a channel — and have not switched it off — are in that channel’s audience. Nothing is sent from here.":
     "الشريحة فلتر محفوظ على عملائك. تعرض القائمة وقت أخذ كل عدد؛ افتح الشريحة لترى من يطابقها اليوم. لا يدخل جمهور القناة إلا العملاء الذين وافقوا على التسويق عبرها ولم يوقفوه. لا يُرسل شيء من هنا.",
   "At least this many vehicles":

@@ -134,7 +134,7 @@ function biApi() {
       byCategory: [
         { category: 'maintenance', lines: 3, invoices: 2, netHalalas: 2000_00, paidHalalas: 1800_00, shareOfNetBps: 6667, shareOfPaidBps: 6000 },
         { category: 'brakes', lines: 1, invoices: 1, netHalalas: 1000_00, paidHalalas: 1200_00, shareOfNetBps: 3333, shareOfPaidBps: 4000 },
-        { category: null, lines: 1, invoices: 1, netHalalas: 0, paidHalalas: 0, shareOfNetBps: 0, shareOfPaidBps: 0 },
+        { category: 'uncategorised', lines: 1, invoices: 1, netHalalas: 0, paidHalalas: 0, shareOfNetBps: 0, shareOfPaidBps: 0 },
       ],
       uncategorised: { lines: 1, netHalalas: 0, paidHalalas: 0 },
       reconciliation: {

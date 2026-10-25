@@ -6,6 +6,9 @@ that said the work had been lost — it had not. It was re-implemented by other
 lanes while this file was being written. That earlier version was wrong and has
 been corrected here.
 
+Since this file was written, the one live defect it recorded — the design
+generator's missing regression guards — has been fixed. See §4.
+
 Nothing in this file is a request to rebuild what already exists. Read §2 first.
 
 ---
@@ -160,12 +163,12 @@ Needs the repo owner.
 
 ---
 
-## 4. The one real defect worth fixing
+## 4. The generator's missing guards — FIXED
 
-**`app/scripts/port-design-data.mjs` does not guard `nav.ts`.**
+**`app/scripts/port-design-data.mjs` did not guard `nav.ts`. Now it does.**
 
 `tables.ts`, `rbac.ts` and `screens.ts` each have a regression guard that
-refuses to regenerate when curated rows would be lost. `nav.ts` has none.
+refuses to regenerate when curated rows would be lost. `nav.ts` had none.
 
 Running `npm run port-design` on 2026-10-24 regenerated `nav.ts` from the
 bundle and **dropped the "Vehicle Cost Report" entry**, because
@@ -173,15 +176,60 @@ bundle and **dropped the "Vehicle Cost Report" entry**, because
 screen itself (`app/src/screens/workshop/VehicleCostReport.tsx`) still exists,
 so the nav entry was the only thing keeping it reachable.
 
-The four files it touched were restored with `git checkout --`. But the next
-person who runs `port-design` will hit the same thing.
+The same unguarded run also dropped three rows from `spec-screens.ts` and two
+from `spec-screen-details.ts` — the same screen plus the two privacy-request
+screens. So **three** files needed the guard, not one.
 
-**Fix:** give `nav.ts` the same per-row regression guard `tables.ts` has, or
-add the missing entry to `project/gms-data.js`. The first is the safer one —
-the bundle is a design artefact and the committed file is the truth.
+### What was done
 
-Note `port-design` is **not** part of `npm run gates`, which is why this can
-happen without CI noticing.
+`app/scripts/port-design-data.mjs` gained three guards, each following the
+pattern the existing ones use:
+
+| File | Guard | Matches on |
+|---|---|---|
+| `nav.ts` | `navRegressions` | per group, then per item; items by `key`, falling back to label then route |
+| `spec-screens.ts` | `specScreensRegressions` | per row, by `name` |
+| `spec-screen-details.ts` | `specScreenDetailsRegressions` | per key, by spec id |
+
+All three now go through `guardedEmit` instead of `emit`, so a regeneration
+that would drop curated content leaves the file untouched and the run reports
+what it would have lost:
+
+```
+SKIPPED nav.ts — regenerating it would lose 1 curated entry:
+- NAV drops "Finance › Vehicle Cost Report"
+SKIPPED spec-screens.ts — regenerating it would lose 3 curated entries:
+- SPEC_SCREENS drops "Vehicle-Cost-Report"
+- SPEC_SCREENS drops "Privacy-Requests"
+- SPEC_SCREENS drops "Client-Portal-Privacy-Requests"
+SKIPPED spec-screen-details.ts — regenerating it would lose 2 curated entries:
+- SPEC_SCREEN_DETAILS drops "238"
+- SPEC_SCREEN_DETAILS drops "240"
+```
+
+The details guard is **separate** from the screens guard on purpose:
+`guardedEmit` skips one file without skipping the other, so a shared guard
+would have left `spec-screen-details.ts` writable while its routing table was
+held back.
+
+An item that moved between groups is reported as a move, not a loss — a
+reorganisation is not a regression.
+
+`app/tests/port-design-guards.test.ts` pins all of it (5 assertions): that each
+guard fires, that the guarded files are byte-identical afterwards, and that the
+report names `project/gms-data.js` so the fix is actionable.
+
+### Still open
+
+The underlying divergence is untouched: `project/gms-data.js` still does not
+carry the Vehicle Cost Report or the two privacy-request screens. The guards
+now make that visible instead of silent. Mirroring those rows into the bundle
+would make the two agree and let the files regenerate normally — but the
+bundle is a design artefact and the committed files are the truth, so the
+guard is the right layer.
+
+Note `port-design` is **not** part of `npm run gates`, which is how this
+happened without CI noticing.
 
 ---
 
@@ -229,7 +277,7 @@ instead of two.
 
 A Tranche 11 block of 49 Arabic translations was written and verified at
 3435/3435. **This is no longer outstanding**: other lanes rewrote the screens
-that needed those keys, and `check-i18n` now passes at **3380/3380**
+that needed those keys, and `check-i18n` now passes at **6542/6542**
 independently. The strings (`Digits entered`, `No data yet`,
 `Demo environment`, …) no longer exist anywhere in source.
 
@@ -255,7 +303,8 @@ MVP-16 — they belong to other lanes in flight:
 
 ## 8. Order of work, if anything is picked up
 
-1. Fix the `nav.ts` regression guard (§4) — this is the only live defect.
+1. ~~Fix the `nav.ts` regression guard (§4)~~ — **done**, along with the two
+   `spec-*` guards it turned out to need.
 2. Bring the DB container up and run the full server suite (§3.3).
 3. If a vendor is to be connected, get real credentials first (§3.1).
 4. Only then consider the optional work (§5).
@@ -268,5 +317,6 @@ The screen no longer claims Absher, Najm, Tawuniya, Mada, SADAD, Wialon or any
 other vendor is connected — the seed rows say `not_connected`, the database
 refuses the word `connected`, one shared badge renders every screen, and only
 three of thirty catalog entries claim an adapter, each of them real. The work
-survived after all; what remains is the `nav.ts` generator guard, a database
-that is not running, and vendor credentials nobody has.
+survived after all. The generator's missing regression guards are fixed too;
+what remains is a database that is not running and vendor credentials nobody
+has.
