@@ -717,6 +717,57 @@ export const vehicleParties = pgTable(
       .where(sql`${t.deletedAt} is null and ${t.active}`),
   }),
 )
+/** Brief 4: shareable vehicle service history. One row per link an owner
+ *  mints for a vehicle. The plaintext token is never stored — `token_hash`
+ *  (SHA-256 hex) is the only trace of it, and it crosses the API boundary
+ *  exactly once, in the create response. The scope switches are columns, so
+ *  the public read is a pure function of this row; `expires_at` and
+ *  `revoked_at` are the two kill switches every public read checks, and both
+ *  read as a 404 outside the window. RLS mirrors `approval_links` (0072):
+ *  `p_tenant` admits `external` for the cross-tenant hash lookup, `r_branch`
+ *  bypasses it, `r_self` narrows a customer portal through `vehicles`, and
+ *  `r_external` admits only the two named server-side principals (0131). */
+export const vehicleHistoryShares = pgTable(
+  'vehicle_history_shares',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /** SHA-256 hex of the opaque token. The hash is what the public route
+     *  looks up; it cannot be reversed into a working link. */
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    includePrices: boolean('include_prices').notNull().default(false),
+    includeGarageIdentity: boolean('include_garage_identity').notNull().default(false),
+    /** Past this instant the link reads as a 404 — the same answer an unknown
+     *  token gets, so a probed URL learns nothing. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** Set by the owner's revoke action. Null while the link is live; the
+     *  CHECK pins the reason to the same moments (0131). */
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    revokedReason: text('revoked_reason'),
+    /** How many times the public link was opened. Shown to the owner, so a
+     *  forwarded link that keeps being read is visible to them. */
+    accessCount: integer('access_count').notNull().default(0),
+    lastAccessedAt: timestamp('last_accessed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    /** One hash per organization among live rows — the mint's idempotence
+     *  under a retry race. */
+    tokenPerOrg: uniqueIndex('vehicle_history_shares_token_idx')
+      .on(t.orgId, t.tokenHash)
+      .where(sql`${t.deletedAt} is null`),
+    /** The public lookup filters by hash alone — it does not know the org
+     *  yet — so the pair index above cannot serve it. */
+    byHash: index('vehicle_history_shares_hash_idx').on(t.tokenHash),
+    byVehicle: index('vehicle_history_shares_vehicle_idx').on(t.orgId, t.vehicleId, t.createdAt),
+    /** The expiry sweep and the list screen both want live rows only. */
+    live: index('vehicle_history_shares_live_idx')
+      .on(t.orgId, t.expiresAt)
+      .where(sql`${t.revokedAt} is null and ${t.deletedAt} is null`),
+  }),
+)
+
 /** MM-01 (N03): the driver master record.
  *
  *  A person who drives one of the workshop's vehicles: who they are, the
@@ -1375,7 +1426,7 @@ export const inspectionFindings = pgTable(
     recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
     /** GL-06 review flow — `INSPECTION_FINDING_REVIEW_TRANSITIONS` in the
      *  contract. Each stage stamps its own actor and time; the CHECKs in
-     *  `drizzle/0131_inspection_finding_review.sql` refuse a state whose
+     *  `drizzle/0137_inspection_finding_review.sql` refuse a state whose
      *  earlier stamps are missing, and RLS shows a customer only the
      *  advisor-released states. */
     reviewStatus: varchar('review_status', { length: 24 }).notNull().default('recorded'),
@@ -2131,8 +2182,44 @@ export const inventoryMovements = pgTable(
     /** Shared by the debit and credit rows of one transfer, so the pairing is
      *  provable from the ledger (F-017). Null on every other movement. */
     transferId: varchar('transfer_id', { length: ULID_LENGTH }),
+    /** Which branch's shelf this row moved (`part_branch_stock`, 0137): a
+     *  transfer's debit names the source and its credit the destination.
+     *  `branch_id` stays the branch of the account that booked it. Null before
+     *  0137, and on a movement of unallocated stock only. */
+    stockBranchId: varchar('stock_branch_id', { length: ULID_LENGTH }).references(() => branches.id, {
+      onDelete: 'restrict',
+    }),
   },
   (t) => ({ byPart: index('inventory_movements_part_idx').on(t.orgId, t.partId) }),
+)
+
+/** How much of a part each branch's shelf holds (2030-XBS, 0137).
+ *
+ *  `parts.on_hand` stays the organization's total; these rows split it, and
+ *  what they do not account for is unallocated. Written only by the
+ *  `part_branch_stock_apply()` function under the part's row lock — the
+ *  application role holds SELECT and nothing else (`scripts/migrate.ts`). No
+ *  `r_branch` policy: every branch of the organization may read every
+ *  branch's quantities, which is what makes the cross-branch view possible. */
+export const partBranchStock = pgTable(
+  'part_branch_stock',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    partId: varchar('part_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => parts.id, { onDelete: 'restrict' }),
+    branchId: varchar('branch_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => branches.id, { onDelete: 'restrict' }),
+    onHand: integer('on_hand').notNull().default(0),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ name: 'part_branch_stock_pk', columns: [t.orgId, t.partId, t.branchId] }),
+    byBranch: index('part_branch_stock_branch_idx').on(t.orgId, t.branchId),
+  }),
 )
 
 /** A tenant-owned vendor directory. The parts network carried only free-text
@@ -6074,6 +6161,31 @@ export const odometerReadings = pgTable(
   (t) => ({
     byVehicle: index('odometer_readings_vehicle_idx').on(t.orgId, t.vehicleId, t.recordedAt),
     byJob: index('odometer_readings_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** Service reminders (kilometre-based) — what a vehicle will need next, due at
+ *  a mileage (`dueKm`, evaluated at the odometer capture) or on a date
+ *  (`dueDate`, evaluated when the reminder list is read — this deployment has
+ *  no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a
+ *  reminder back to the job or invoice that suggested it. */
+export const serviceReminders = pgTable(
+  'service_reminders',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    serviceType: varchar('service_type', { length: 80 }).notNull(),
+    dueKm: integer('due_km'),
+    dueDate: date('due_date'),
+    createdFrom: varchar('created_from', { length: 16 }).notNull().default('manual'),
+    sourceId: varchar('source_id', { length: ULID_LENGTH }),
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    notes: text('notes'),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byVehicle: index('service_reminders_vehicle_idx').on(t.orgId, t.vehicleId, t.status),
+    byStatus: index('service_reminders_status_idx').on(t.orgId, t.status, t.dueDate),
   }),
 )
 

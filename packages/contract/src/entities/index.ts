@@ -66,6 +66,7 @@ export * from './vehicle-health'
 export * from './document-expiry'
 export * from './maintenance-schedule'
 export * from './fuel-log'
+export * from './service-reminder'
 export * from './estimate-video'
 export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──
@@ -168,6 +169,12 @@ export * from './pdpl'
 /* -- end OC-03 -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'
+/* ── Brief 4: shareable vehicle service history ── */
+export * from './vehicle-history-share'
+/* -- end shareable vehicle service history -- */
 /* -- V5-SEG: saved customer segments -- */
 export * from './customer-segment'
 /* -- end V5-SEG -- */
+/* -- 2030-XBS: stock per branch and the cross-branch view -- */
+export * from './branch-stock'
+/* -- end 2030-XBS -- */

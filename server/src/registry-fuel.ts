@@ -21,7 +21,7 @@
  */
 import type { PgTable } from 'drizzle-orm/pg-core'
 import * as s from './db/schema'
-import { count, meta, sarNumber, sarString } from './present'
+import { count, meta, sarString } from './present'
 import type { CollectionDef } from './registry'
 
 const define = <T extends PgTable>(
@@ -39,6 +39,11 @@ export const FUEL_COLLECTIONS: readonly CollectionDef[] = [
    *  `priceHalalasPerLitre` is the price per litre and `totalHalalas` is what
    *  the fill cost — the one derived value, computed once at write time so two
    *  readers cannot disagree about it.
+   *
+   *  Money crosses as integer halalas under a `*Halalas` name, the convention
+   *  every other collection follows, and `totalFormatted` carries the SAR
+   *  string beside it. `litres` is NUMERIC(12,3), so it arrives as a string
+   *  and is numbered here rather than presented raw.
    *
    *  No reconciliation verdict is presented here: the flags need the *previous*
    *  fill on the same vehicle, which is what `GET /fuel-logs/reconciliation`
@@ -58,9 +63,9 @@ export const FUEL_COLLECTIONS: readonly CollectionDef[] = [
       ...meta(row),
       vehicleId: row.vehicleId,
       vehicleLabel: row.vehicleLabel,
-      litres: count(row.litres),
-      priceHalalasPerLitre: sarNumber(row.priceHalalasPerLitre),
-      totalHalalas: sarNumber(row.totalHalalas),
+      litres: Number(row.litres),
+      priceHalalasPerLitre: count(row.priceHalalasPerLitre),
+      totalHalalas: count(row.totalHalalas),
       totalFormatted: sarString(row.totalHalalas),
       odometerKm: row.odometerKm ?? null,
       driverId: row.driverId ?? null,

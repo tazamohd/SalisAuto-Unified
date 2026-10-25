@@ -19,6 +19,8 @@ import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
+import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
+import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
 import { registerAuditLogRoutes } from './routes/audit-log'
 import { registerBankRoutes } from './routes/bank'
 import { registerCollectionRoutes } from './routes/collections'
@@ -204,6 +206,7 @@ import { registerReferralRoutes } from './routes/referrals'
 import { registerPromotionRoutes } from './routes/promotions'
 import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
 import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+import { registerServiceReminderRoutes } from './routes/service-reminders'
 /* ── MM-10: recurring appointments ── */
 import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
 import { registerMaintenanceScheduleRoutes } from './routes/maintenance-schedules'
@@ -1057,6 +1060,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
       })
+      /* ── Brief 4: shareable vehicle service history ── */
+      registerVehicleHistoryShareRoutes(api, {
+        db: deps.db,
+        historyUrlBase: deps.env.VEHICLE_HISTORY_URL_BASE,
+      })
+      registerPublicVehicleHistoryRoutes(api, { db: deps.db, env: deps.env })
+      /* ── end Brief 4 ── */
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
@@ -1150,6 +1160,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPromotionRoutes(api, { db: deps.db })
       registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
       registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      /* ── km-based service reminders (Brief 3) ── */
+      registerServiceReminderRoutes(api, {
+        db: deps.db,
+        messaging: messagingTransport,
+        config: integrationConfig,
+        notifier,
+      })
       /* ── MM-10: recurring appointments ── */
       registerAppointmentSeriesRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })

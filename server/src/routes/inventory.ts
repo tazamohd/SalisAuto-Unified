@@ -17,11 +17,18 @@
  *  *source* branch in `branch_id` (RLS lets a branch-scoped storekeeper write
  *  only into their own branch) and the destination in `to_branch_id`; the
  *  credit is the row whose delta is positive.
+ *
+ *  Since 0137 each movement also moves a branch's shelf (`part_branch_stock`,
+ *  `services/branch-stock.ts`): the ledger row's `stock_branch_id` names the
+ *  shelf it moved, and a transfer's debit and credit name the source and the
+ *  destination.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
+  branchStockQuery,
+  branchStockResponse,
   IDEMPOTENCY_HEADER,
   idempotencyKey as idempotencyKeySchema,
   movementCreate,
@@ -45,6 +52,13 @@ import { requirePermission } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
 import { crossedReorderPoint, events } from '../notify/events'
+import {
+  applyShelf,
+  drawFromShelf,
+  isBranchBound,
+  requireLiveBranch,
+  resolveShelf,
+} from '../services/branch-stock'
 
 function def() {
   const found = collectionByKey('parts')
@@ -174,6 +188,58 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
     })
   })
 
+  /* The cross-branch stock view (2030-XBS). Every branch's quantity of every
+   * part in the organization, to any account that may view inventory — a
+   * branch-scoped storekeeper included, which is the point: "branch B has
+   * three" is what lets branch A ask for them. Quantities only: the response
+   * schema has no field for price or cost, and `stock_network()` selects
+   * neither. Reads through the function rather than `parts` because `r_branch`
+   * would hide other branches' parts from a branch-scoped caller. */
+  app.get('/inventory/branch-stock', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'inventory', 'v')
+    const parsed = branchStockQuery.safeParse(request.query)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid query.', issue?.path.join('.'))
+    }
+    const query = parsed.data
+    return withTenant(deps.db, principal, async (tx) => {
+      const branchRows = await tx
+        .select({ id: branches.id, name: branches.name, nameAr: branches.nameAr, isMain: branches.isMain })
+        .from(branches)
+        .where(isNull(branches.deletedAt))
+        .orderBy(desc(branches.isMain), branches.name, branches.id)
+      const network = (await tx.execute(sql`
+        select * from stock_network(${query.q ?? null}, ${query.low}, ${query.limit}, ${query.offset})
+      `)) as unknown as NetworkRow[]
+      const rows = network.map((row) => {
+        const totalOnHand = Number(row.total_on_hand)
+        const byBranch: Record<string, number> = {}
+        for (const [branchId, qty] of Object.entries(row.by_branch ?? {})) byBranch[branchId] = Number(qty)
+        return {
+          partId: row.part_id,
+          sku: row.sku,
+          name: row.name,
+          reorderLevel: Number(row.reorder_level),
+          totalOnHand,
+          reserved: Number(row.reserved),
+          homeBranchId: row.home_branch_id,
+          byBranch,
+          unallocated: totalOnHand - Number(row.allocated),
+        }
+      })
+      return branchStockResponse.parse({
+        branches: branchRows,
+        rows,
+        total: network.length ? Number(network[0]?.total_count) : 0,
+        limit: query.limit,
+        offset: query.offset,
+        viewerBranchId: isBranchBound(principal) ? principal.branchId : null,
+      })
+    })
+  })
+
   app.get('/inventory/:id/movements', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'inventory', 'v')
@@ -191,6 +257,20 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
 }
 
 type PartRow = typeof parts.$inferSelect
+
+/** One row of `stock_network()` (`drizzle/0137`), as the driver returns it. */
+interface NetworkRow {
+  part_id: string
+  sku: string
+  name: string
+  reorder_level: number
+  total_on_hand: number
+  reserved: number
+  home_branch_id: string | null
+  by_branch: Record<string, number> | null
+  allocated: string | number
+  total_count: string | number
+}
 
 async function lockPart(tx: Tx, ref: string): Promise<PartRow> {
   const [row] = await tx
@@ -265,23 +345,49 @@ export async function bookMovement(
   const delta = movementDelta(input.type, input.qty)
   const isTransfer = input.type === 'transfer'
 
+  /* Which shelves move (2030-XBS, 0137). `parts.on_hand` is the
+   * organization's total; `part_branch_stock` is its split by branch. A
+   * transfer takes from the source branch's shelf (or, for an
+   * organization-wide account, from stock no shelf holds yet) and puts it
+   * on the destination's — so "five went to Jeddah" is now also "Jeddah
+   * holds five more". Every other movement adds to, or draws from, the
+   * shelf of the branch it is booked at. */
+  let shelf: string | null = null
+  let source: string | null = null
+  let destination: string | null = null
   if (isTransfer) {
-    /* The destination must be a real branch of this organization — looked
-     * up under the caller's RLS context, so another tenant's branch id is
-     * simply invisible — and moving stock to where it already is would
-     * book a pair of rows that mean nothing. */
-    const [destination] = await tx
-      .select({ id: branches.id })
-      .from(branches)
-      .where(and(eq(branches.id, input.toBranchId as string), isNull(branches.deletedAt)))
-      .limit(1)
-    if (!destination) {
-      throw ruleViolated('That destination branch does not exist.', 'toBranchId')
-    }
-    if (destination.id === part.branchId) {
+    destination = input.toBranchId as string
+    await requireLiveBranch(tx, destination, 'toBranchId')
+    source = await resolveShelf(tx, principal, part, input.fromBranchId, 'fromBranchId')
+    if (destination === source) {
       throw ruleViolated('Stock is already at that branch.', 'toBranchId')
     }
+    /* A part homed at one branch is invisible to every other branch's
+     * staff (`r_branch` on `parts`). Once its stock sits on another
+     * branch's shelf, the people at that shelf must be able to issue it,
+     * so the part moves to the organization catalog (`branch_id` null) —
+     * which also shows its sell price to every branch and lets their
+     * editors change it. That is a catalog decision, not a stock
+     * movement, so only an organization-wide account makes it, and the
+     * audit row records it. */
+    if (part.branchId !== null && part.branchId !== destination && isBranchBound(principal)) {
+      throw ruleViolated(
+        'This part belongs to your branch only. An organization-wide account has to add it to the organization catalog, by making its first transfer, before branches can send it to each other.',
+        'toBranchId',
+      )
+    }
+    await drawFromShelf(tx, part, source, input.qty, { strict: true })
+    await applyShelf(tx, part.id, destination, input.qty)
+  } else {
+    shelf = await resolveShelf(tx, principal, part, input.branchId, 'branchId')
+    if (delta > 0) {
+      if (shelf) await applyShelf(tx, part.id, shelf, delta)
+    } else {
+      await drawFromShelf(tx, part, shelf, -delta)
+    }
   }
+
+  const promotes = isTransfer && part.branchId !== null && part.branchId !== destination
 
   /* A transfer relocates stock; it does not consume it. The debit and the
    * paired credit sum to zero, so the organization's on-hand is unchanged
@@ -295,13 +401,16 @@ export async function bookMovement(
     .set({
       onHand: part.onHand + onHandDelta,
       reserved: part.reserved + reservedDelta,
+      ...(promotes ? { branchId: null } : {}),
       updatedBy: principal.userId,
     })
     .where(eq(parts.id, part.id))
     .returning()
   if (!updated) throw notFound('Part')
+  /* The branch that held the part, not the catalog it may just have joined:
+   * an alert addressed to no branch reaches the wrong people. */
   const lowStock = crossedReorderPoint(part.onHand, updated.onHand, updated.reorderLevel)
-    ? { sku: updated.sku, branchId: updated.branchId }
+    ? { sku: updated.sku, branchId: part.branchId ?? shelf }
     : null
 
   const common = {
@@ -323,6 +432,7 @@ export async function bookMovement(
     type: input.type,
     delta,
     transferId,
+    stockBranchId: isTransfer ? source : shelf,
   })
   if (isTransfer) {
     await tx.insert(inventoryMovements).values({
@@ -331,6 +441,7 @@ export async function bookMovement(
       type: 'transfer',
       delta: input.qty,
       transferId,
+      stockBranchId: destination,
     })
   }
 
@@ -345,7 +456,9 @@ export async function bookMovement(
       reserved: updated.reserved,
       type: input.type,
       qty: input.qty,
-      ...(transferId ? { transferId, toBranchId: input.toBranchId } : {}),
+      ...(transferId ? { transferId, fromBranchId: source, toBranchId: input.toBranchId } : {}),
+      ...(transferId ? {} : { stockBranchId: shelf }),
+      ...(promotes ? { homeBranchId: null, previousHomeBranchId: part.branchId } : {}),
     },
     reason: input.reason ?? null,
     ...meta,

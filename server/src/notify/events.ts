@@ -52,6 +52,9 @@ export const EVENT_TITLES = {
    *  expires — the plate, or the driver's name — and the date. It says
    *  nothing about what follows, because nothing in this system knows. */
   documentExpiring: 'A document is close to its expiry date',
+  /** A service reminder's threshold has arrived — the odometer crossed its
+   *  kilometre bound, or its date has passed. */
+  serviceReminderDue: 'A vehicle service reminder is due',
 } as const
 
 export interface EventTarget {
@@ -157,6 +160,26 @@ export const events = {
     title: EVENT_TITLES.documentExpiring,
     message: `${input.subjectLabel} — ${input.expiryDate}`,
     link: '/dashboard',
+    recipientRoles: ['owner', 'manager', 'advisor', 'frontdesk'],
+  }),
+  /** A service reminder has come due — the vehicle's odometer crossed its
+   *  kilometre bound or its date has passed, whichever came first. The
+   *  message names the vehicle and the bound that arrived; the category is
+   *  `system`, so the push carries the generic template and never the plate
+   *  (the same posture `documentExpiring` takes). */
+  serviceReminderDue: (input: {
+    plate: string
+    serviceType: string
+    dueKm: number | null
+    dueDate: string | null
+  }): NotificationEvent => ({
+    category: 'system',
+    severity: 'warning',
+    title: EVENT_TITLES.serviceReminderDue,
+    message: `${input.plate} — ${input.serviceType} — ${
+      input.dueKm != null ? `${input.dueKm} km` : `due ${input.dueDate}`
+    }`,
+    link: '/vehicles',
     recipientRoles: ['owner', 'manager', 'advisor', 'frontdesk'],
   }),
 }

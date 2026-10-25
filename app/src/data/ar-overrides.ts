@@ -4656,7 +4656,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "hashed": "مُبصَمة",
   "hidden": "مخفي",
   "how a part reaches a job card": "كيف تصل القطعة إلى بطاقة العمل",
-  "iOS 15.0": "iOS 15.0",
+  "iOS 16.4": "iOS 16.4",
   "iOS App": "تطبيق iOS",
   "iOS Native Shell": "واجهة iOS الأصلية",
   "iPad Air 4th gen or later": "آيباد إير الجيل الرابع أو أحدث",
@@ -9058,6 +9058,7 @@ export const AR_OVERRIDES: Record<string, string> = {
     "يقرأ تعبئة كل مركبة مقارنةً بالتعبئة السابقة على السيارة نفسها، وهذا يحتاج واجهة برمجية لا يملكها هذا البناء:",
   "Fills": "عمليات التعبئة",
   "Odometer went backwards": "عداد المسافة تراجع",
+  "Litres above tank size": "لترات أكبر من سعة الخزان",
   "Above tank size": "أكبر من سعة الخزان",
   "Reconciliation": "المطابقة",
   "Fuel reconciliation": "مطابقة الوقود",
@@ -9581,4 +9582,61 @@ export const AR_OVERRIDES: Record<string, string> = {
     "…خلال آخر (أشهر)",
   "Segment members":
     "أعضاء الشريحة",
+  /* 2030-XBS: stock by branch */
+  "By Branch":
+    "حسب الفرع",
+  "Stock by Branch":
+    "المخزون حسب الفرع",
+  "What every branch holds of each part. Quantities only — prices and costs are not shown here.":
+    "ما يحتفظ به كل فرع من كل قطعة. الكميات فقط — لا تظهر الأسعار ولا التكاليف هنا.",
+  "Stock on each branch's shelf by part":
+    "المخزون على رف كل فرع حسب القطعة",
+  "Transfer Stock":
+    "تحويل المخزون",
+  "Available Here":
+    "المتاح هنا",
+  "Quantity Transferred":
+    "الكمية المحوّلة",
+  "Transfer Note":
+    "مستند التحويل",
+  "The transfer document, so both branches can reconcile against it.":
+    "مستند التحويل، ليطابق الفرعان عليه.",
+  "Your account sends from its own branch.":
+    "حسابك يحوّل من فرعه فقط.",
+  "A shelf that holds this part, or stock not yet on any shelf.":
+    "رف يحتفظ بهذه القطعة، أو مخزون لم يُوضع على أي رف بعد.",
+  "Choose the destination branch.":
+    "اختر الفرع المستلم.",
+  "Stock is already at that branch.":
+    "المخزون موجود في ذلك الفرع أصلًا.",
+  "Say why this movement was made.":
+    "اذكر سبب هذه الحركة.",
+  "A reference can be at most 64 characters.":
+    "لا يتجاوز المرجع 64 حرفًا.",
+  "Move stock from this branch’s shelf to another branch’s, in one step.":
+    "انقل المخزون من رف هذا الفرع إلى رف فرع آخر بخطوة واحدة.",
+  "At or below the reorder point":
+    "عند حد إعادة الطلب أو دونه",
+  "Choose where the stock comes from.":
+    "اختر مصدر المخزون.",
+  "Couldn't load stock by branch":
+    "تعذّر تحميل المخزون حسب الفرع",
+  "No part in this organization matches the search.":
+    "لا توجد قطعة في هذه المنشأة تطابق البحث.",
+  "No part is at or below its reorder point on any branch.":
+    "لا توجد قطعة عند حد إعادة الطلب أو دونه في أي فرع.",
+  "Only parts low somewhere":
+    "القطع المنخفضة في أي فرع فقط",
+  "Only this many can be taken from here:":
+    "أقصى ما يمكن أخذه من هنا:",
+  "Stock by branch needs the API":
+    "المخزون حسب الفرع يحتاج إلى الخادم",
+  "Stock transferred":
+    "تم تحويل المخزون",
+  "Takes the stock off one branch’s shelf and puts it on another’s in one step. The organization total does not change.":
+    "يأخذ المخزون من رف فرع ويضعه على رف فرع آخر بخطوة واحدة. لا يتغير إجمالي المنشأة.",
+  "This branch has never held this part":
+    "لم يحتفظ هذا الفرع بهذه القطعة قط",
+  "This part belongs to one branch today. Moving it to another branch adds it to the organization catalog, so the receiving branch can issue it.":
+    "هذه القطعة تخص فرعًا واحدًا اليوم. نقلها إلى فرع آخر يضيفها إلى دليل المنشأة، ليتمكن الفرع المستلم من صرفها.",
 }
