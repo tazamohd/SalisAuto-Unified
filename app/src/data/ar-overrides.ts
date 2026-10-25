@@ -9058,6 +9058,7 @@ export const AR_OVERRIDES: Record<string, string> = {
     "يقرأ تعبئة كل مركبة مقارنةً بالتعبئة السابقة على السيارة نفسها، وهذا يحتاج واجهة برمجية لا يملكها هذا البناء:",
   "Fills": "عمليات التعبئة",
   "Odometer went backwards": "عداد المسافة تراجع",
+  "Litres above tank size": "لترات أكبر من سعة الخزان",
   "Above tank size": "أكبر من سعة الخزان",
   "Reconciliation": "المطابقة",
   "Fuel reconciliation": "مطابقة الوقود",
