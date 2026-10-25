@@ -49,21 +49,21 @@ export interface FinanceReportDeps {
 /** `tx.execute` returns the driver's row list; the postgres-js driver types it
  *  loosely, so it is narrowed here the same way `db/client.ts` does — one cast,
  *  in one place, rather than a generic on every call. */
-async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
+export async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
 }
 
 /** `?from=YYYY-MM-DD&to=YYYY-MM-DD`, either bound optional. A bad date is a 400
  *  rather than a silently-ignored filter, because a range that quietly does
  *  nothing looks exactly like a range that found everything. */
-interface DateRange {
+export interface DateRange {
   from: string | null
   to: string | null
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
-function parseRange(request: FastifyRequest): DateRange {
+export function parseRange(request: FastifyRequest): DateRange {
   const query = (request.query ?? {}) as Record<string, unknown>
   const read = (key: 'from' | 'to'): string | null => {
     const value = query[key]
@@ -106,7 +106,7 @@ const TAX_TIME_ZONE = 'Asia/Riyadh'
  *  drops almost all of it; it is left as it is for /invoices/summary, which
  *  this change does not own.) Both bounds are constants, so the predicate
  *  stays sargable on the column. */
-function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
+export function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
   const parts: SQL[] = []
   if (range.from) {
     parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${TAX_TIME_ZONE})`)
@@ -123,7 +123,7 @@ function notAwaitingClearance(column: SQLWrapper): SQL {
   return sql`${column} is distinct from 'pending_clearance' and ${column} is distinct from 'rejected'`
 }
 
-function whereFrom(parts: SQL[]): SQL {
+export function whereFrom(parts: SQL[]): SQL {
   if (parts.length === 0) return sql`true`
   return sql.join(parts, sql` and `)
 }
@@ -709,7 +709,7 @@ function statusFilter(request: FastifyRequest): string | null {
 
 /** The driver returns bigint sums as strings and counts as numbers; both come
  *  back here as a plain number of halalas. A null (no rows) reads as zero. */
-function num(value: number | string | null | undefined): number {
+export function num(value: number | string | null | undefined): number {
   if (value == null) return 0
   return typeof value === 'number' ? value : Number(value)
 }

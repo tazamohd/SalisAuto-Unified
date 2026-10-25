@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
@@ -231,9 +231,21 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
+### `BUDGET_TRANSITIONS` (budget)
+
+**Declared transition table** — 4 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  submitted --> approved
+  submitted --> draft
+  approved --> closed
+```
+
 ### `INSURANCE_POLICY_STATUS_TRANSITIONS` (insurance)
 
-**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -243,7 +255,7 @@ stateDiagram-v2
 
 ### `INSURANCE_CLAIM_STATUS_TRANSITIONS` (insurance)
 
-**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -257,7 +269,7 @@ stateDiagram-v2
 
 ### `LOAN_CONTRACT_STATUS_TRANSITIONS` (loan)
 
-**Declared transition table** — 4 states, 6 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 4 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -269,7 +281,7 @@ stateDiagram-v2
 
 ### `LOAN_REPAYMENT_STATUS_TRANSITIONS` (loan)
 
-**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 3 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -280,7 +292,7 @@ stateDiagram-v2
 
 ### `REPAIR_CASE_STAGE_TRANSITIONS` (repair-case)
 
-**Declared transition table** — 8 states, 13 legal transitions, enforced for every caller.
+**Declared transition table** — 8 states, 12 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -300,7 +312,7 @@ stateDiagram-v2
 
 ### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
 
-**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -310,6 +322,18 @@ stateDiagram-v2
   posted --> paid
   posted --> void
   partially_paid --> paid
+```
+
+### `WARRANTY_STATUS_TRANSITIONS` (warranty)
+
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> claimed
+  active --> expired
+  claimed --> active
+  claimed --> expired
 ```
 
 ### `insuranceFaultStatus` (insurance)

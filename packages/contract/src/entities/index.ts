@@ -32,6 +32,9 @@ export * from './loan'
 export * from './hr'
 export * from './procurement'
 export * from './warranty'
+/* -- GL-07: customer part warranties and supplier/OEM claims -- */
+export * from './partWarranty'
+/* -- end GL-07 -- */
 export * from './notification'
 export * from './parts-network'
 export * from './warehouse'
@@ -61,6 +64,7 @@ export * from './routing'
 export * from './towing'
 export * from './vehicle-health'
 export * from './document-expiry'
+export * from './maintenance-schedule'
 export * from './fuel-log'
 export * from './service-reminder'
 export * from './estimate-video'
@@ -128,6 +132,12 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- CC-10: blocked work, reception queue, waiting-room display -- */
+export * from './workshop-floor'
+/* -- end CC-10 -- */
+/* -- GL-05: technician part requests -- */
+export * from './job-part-request'
+/* -- end GL-05 -- */
 /* -- V5-01: business registration and verification states -- */
 export * from './registration'
 /* -- end V5-01 -- */
@@ -159,6 +169,12 @@ export * from './pdpl'
 /* -- end OC-03 -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'
+/* ── Brief 4: shareable vehicle service history ── */
+export * from './vehicle-history-share'
+/* -- end shareable vehicle service history -- */
 /* -- V5-SEG: saved customer segments -- */
 export * from './customer-segment'
 /* -- end V5-SEG -- */
+/* -- 2030-XBS: stock per branch and the cross-branch view -- */
+export * from './branch-stock'
+/* -- end 2030-XBS -- */

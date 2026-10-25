@@ -57,9 +57,12 @@ describe('iOS app page', () => {
     expect(screen.getByText(IOS.devices)).toBeInTheDocument()
   })
 
-  it('no longer claims iOS 16, which the project never targeted', () => {
-    renderWithProviders(<NativeIOS />)
-    expect(screen.queryByText(/iOS 16/)).not.toBeInTheDocument()
+  /** The page once claimed "iOS 16" while the project targeted 15.0. Any iOS
+   *  version it names has to be the one the Xcode project declares. */
+  it('names no iOS version other than the deployment target', () => {
+    const { container } = renderWithProviders(<NativeIOS />)
+    const named = new Set(container.textContent?.match(/iOS \d+(\.\d+)?/g) ?? [])
+    expect([...named]).toEqual([IOS.minimum])
   })
 })
 

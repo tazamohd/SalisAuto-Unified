@@ -111,4 +111,4 @@ one above it.
 | No visual regression | Layout changes are caught by eye |
 | No horizontal-overflow assertion | A stated hard rule that nothing enforces |
 | Coverage figure unpublished | The 80% target is stated; no current measurement is recorded |
-| No load or performance test in CI | [`performance-report.md`](performance-report.md) is a point-in-time document |
+| No load or performance test in CI | [`performance-report.md`](99_ARCHIVE/performance-report.md) is a point-in-time document |

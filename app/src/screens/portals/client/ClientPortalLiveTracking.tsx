@@ -7,6 +7,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
+import { formatDate } from '@/lib/format'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { isDone } from '../portal-data'
@@ -20,10 +21,11 @@ const STEPS = ['Check-In', 'Inspection', 'Estimate', 'Repair', 'QC', 'Pickup'] a
  * Reads the real `jobs` collection CustomerPortal.tsx's own `ActiveServiceCard`
  * already reads for the same concept — a job's real position on the six-step
  * stage rail via `railIndexFor`, the same way `TechnicianMobile.tsx` derives
- * its own progress percentage. There is no per-job technician-name or ETA
- * field on this collection, so those are dropped rather than invented. */
+ * its own progress percentage. There is no per-job technician-name field on
+ * this collection, so that is dropped rather than invented. The finish estimate is real since CC-08: the job-timer routes keep
+ * `etaAt` / `etaPaused` on the job card. */
 export function ClientPortalLiveTracking() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = useCollection('jobs')
   const rows = (data ?? []) as readonly JobRow[]
@@ -32,6 +34,15 @@ export function ClientPortalLiveTracking() {
   const progressOf = (job: JobRow) => {
     const reached = railIndexFor(job.stage)
     return Math.round(((reached + 1) / WORKSHOP_STAGES.length) * 100)
+  }
+
+  /* CC-08: the job-timer routes keep `etaAt` current (start + expected -
+   * worked), so a pause is visible here as "no estimate" rather than a stale
+   * time, and resuming shows the later one. */
+  const etaLabel = (job: JobRow): string => {
+    if (job.etaPaused) return t('Work is paused. The estimate returns when work resumes.')
+    if (!job.etaAt) return t('No estimate yet')
+    return formatDate(job.etaAt, language, { dateStyle: 'medium', timeStyle: 'short' })
   }
 
   if (isLoading) return <Loading label={t('Loading your service...')} />
@@ -70,6 +81,7 @@ export function ClientPortalLiveTracking() {
               />
               <MobileCardRow label={t('Job Card')} value={job.id} />
               <MobileCardRow label={t('Progress')} value={`${progressOf(job)}%`} />
+              <MobileCardRow label={t('Estimated ready')} value={etaLabel(job)} />
               <div className="px-4 pb-3">
                 <div className="h-2 w-full overflow-hidden rounded-full bg-tint-blue">
                   <div className="h-full rounded-full bg-salis-blue transition-all" style={{ width: `${progressOf(job)}%` }} />
@@ -125,7 +137,8 @@ export function ClientPortalLiveTracking() {
               <div className="h-full rounded-full bg-salis-blue transition-all" style={{ width: `${progressOf(job)}%` }} />
             </div>
 
-            <div className="flex items-center justify-end text-xs text-muted">
+            <div className="flex items-center justify-between gap-3 text-xs text-muted">
+              <span>{t('Estimated ready')}: {etaLabel(job)}</span>
               <span>{t('Progress')}: {progressOf(job)}%</span>
             </div>
           </Card>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24",
+  "generatedAt": "2026-10-25",
   "totals": {
     "capabilities": 441,
     "product": 382,
@@ -15,9 +15,9 @@
     "e2eCovered": 441,
     "contentAsserted": 441,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 315,
-    "hasErrorState": 309,
-    "hasEmptyState": 316,
+    "hasLoadingState": 316,
+    "hasErrorState": 310,
+    "hasEmptyState": 317,
     "hasSuccessState": 80,
     "axeSwept": 441,
     "successStateOwed": 0,
@@ -30,7 +30,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 63,
-    "crudRead": 223,
+    "crudRead": 224,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,

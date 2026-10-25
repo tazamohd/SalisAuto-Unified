@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-19
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 32 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 33 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -56,6 +56,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 1 |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:v | generated | — | 4 |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 6 |
@@ -100,18 +101,43 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
+### `SUPPLIER_STATUS_TRANSITIONS` (procurement)
 
-**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+**Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
-  draft --> posted
-  draft --> void
-  posted --> partially_paid
-  posted --> paid
-  posted --> void
-  partially_paid --> paid
+  active --> inactive
+  inactive --> active
+```
+
+### `REQUISITION_STATUS_TRANSITIONS` (procurement)
+
+**Declared transition table** — 5 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  draft --> rejected
+  submitted --> approved
+  submitted --> rejected
+  approved --> ordered
+```
+
+### `PURCHASE_ORDER_STATUS_TRANSITIONS` (procurement)
+
+**Declared transition table** — 6 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> approved
+  approved --> sent
+  approved --> receiving
+  approved --> received
+  sent --> receiving
+  sent --> received
+  receiving --> received
+  received --> closed
 ```
 
 
@@ -144,7 +170,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/procurement-reports.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/procurement.ts`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/part-warranties.ts`, `server/src/routes/procurement-reports.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/procurement.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/procurement.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

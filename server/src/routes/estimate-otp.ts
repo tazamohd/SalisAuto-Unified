@@ -56,7 +56,8 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import { customers, estimates } from '../db/schema'
+import { customers, estimateLines, estimates } from '../db/schema'
+import { settleFindingsForLines } from '../services/finding-review'
 import { writeAudit } from '../audit/audit'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
@@ -267,6 +268,22 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
         .returning({ signedAt: estimates.customerSignedAt })
       if (!stamp) throw notFound('Estimate')
       signed = { code: estimate.code, branchId: estimate.branchId }
+
+      /* GL-06: the signature accepts every live line, so every finding an
+       * advisor released onto them is approved — by the customer in the
+       * portal, or recorded by staff on the shop's device. */
+      const liveLines = await tx
+        .select({ id: estimateLines.id })
+        .from(estimateLines)
+        .where(and(eq(estimateLines.estimateId, estimate.id), isNull(estimateLines.deletedAt)))
+      await settleFindingsForLines(tx, {
+        acceptedLineIds: liveLines.map((line) => line.id),
+        declinedLineIds: [],
+        source: asCustomer ? 'portal' : 'staff',
+        actor: principal,
+        decidedBy: principal.userId,
+        request,
+      })
 
       await writeAudit(tx, {
         actor: principal,

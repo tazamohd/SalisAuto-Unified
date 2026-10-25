@@ -131,6 +131,9 @@ export type SequencePrefix =
   /* Budgets, BUD-NNNN, never reset (drizzle/0074). Was `count(*) + 1`, which
    * concurrent creates raced into budgets_org_code_idx. */
   | 'BUD'
+  /* Part warranty claims against a supplier or the OEM, PWC-NNNN, never
+   * reset (GL-07). Allocated when the claim is raised. */
+  | 'PWC'
   /* Sales targets, TGT-NNNN, never reset (V5-10, drizzle/0090). The org's
    * revenue goal per period; the counter's row lock serialises concurrent
    * creates so the second does not collide on sales_targets_org_code_idx. */

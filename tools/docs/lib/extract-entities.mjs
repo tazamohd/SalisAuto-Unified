@@ -250,16 +250,27 @@ export function extractEntities() {
     const bodyEnd = balanced(call, bodyStart, '{', '}')
     const body = call.slice(bodyStart + 1, bodyEnd)
 
+    // A table that redefines a column its spread already carries
+    // (`branchId` made NOT NULL after `...tenant` on the reception queue)
+    // has that column once in Postgres, as the later definition — the object
+    // literal keeps the key's first position and its last value. Listing
+    // both reported the column twice and its foreign key as two
+    // relationships with one ID.
     const columns = []
+    const add = (col) => {
+      const at = columns.findIndex((c) => c.column === col.column)
+      if (at === -1) columns.push(col)
+      else columns[at] = col
+    }
     for (const segment of topLevelSegments(body)) {
       const trimmed = segment.trim()
       const spread = trimmed.match(/^\.\.\.(\w+)/)
       if (spread) {
-        columns.push(...(spreads[spread[1]] ?? []))
+        for (const col of spreads[spread[1]] ?? []) add(col)
         continue
       }
       const col = parseColumn(segment, aliases)
-      if (col) columns.push(col)
+      if (col) add(col)
     }
 
     // The third `pgTable` argument, when present, carries indexes and
