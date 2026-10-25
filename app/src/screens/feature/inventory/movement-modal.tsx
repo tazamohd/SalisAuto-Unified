@@ -88,15 +88,13 @@ export const MOVEMENT_KINDS: readonly MovementKind[] = [
     type: 'transfer',
     label: 'Transfer',
     title: 'Transfer Stock',
-    description: 'Move stock to another branch. It leaves this branch immediately.',
+    description: 'Move stock from this branch’s shelf to another branch’s, in one step.',
     icon: 'ArrowLeftRight',
     refLabel: 'Transfer Note',
     refHint: 'The transfer document, so both branches can reconcile against it.',
     quantityLabel: 'Quantity Transferred',
     needsBranch: true,
     reasonRequired: true,
-    warning:
-      'The API books the outgoing half only: the destination branch is not credited, so until the paired movement exists a transfer lowers the total stock held across branches. Record the receiving side at the destination.',
   },
   {
     id: 'return',

@@ -10,7 +10,7 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-25
 
 1278 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
@@ -77,11 +77,11 @@ Everything reachable without a token, in full. This list is short on purpose and
 | auth | 24 | 0 | 24 | 0 |
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
-| crm | 92 | 51 | 41 | 92 |
+| crm | 91 | 51 | 40 | 91 |
 | customers | 24 | 16 | 8 | 24 |
 | dashboard | 22 | 17 | 5 | 22 |
 | departments | 9 | 8 | 1 | 9 |
-| estimates | 42 | 17 | 25 | 42 |
+| estimates | 45 | 17 | 28 | 45 |
 | execreports | 5 | 0 | 5 | 5 |
 | hr | 81 | 64 | 17 | 81 |
 | insurance | 102 | 47 | 55 | 102 |
@@ -91,14 +91,14 @@ Everything reachable without a token, in full. This list is short on purpose and
 | network | 38 | 32 | 6 | 38 |
 | payments | 21 | 6 | 15 | 20 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 90 | 0 | 90 | 0 |
-| portalcustomer | 4 | 0 | 4 | 4 |
+| platform | 64 | 0 | 64 | 0 |
+| portalcustomer | 18 | 0 | 18 | 18 |
 | portaltech | 2 | 0 | 2 | 2 |
 | procurement | 33 | 14 | 19 | 33 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
-| settings | 27 | 6 | 21 | 27 |
+| settings | 32 | 6 | 26 | 32 |
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 13 | 11 | 2 | 13 |
 | timeclock | 24 | 3 | 21 | 24 |
-| vehicles | 59 | 27 | 32 | 59 |
+| vehicles | 64 | 27 | 37 | 64 |

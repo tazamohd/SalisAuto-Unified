@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
@@ -150,19 +150,6 @@ stateDiagram-v2
   active --> closed
   maintenance --> active
   maintenance --> closed
-```
-
-### `RECEPTION_QUEUE_TRANSITIONS` (workshop-floor)
-
-**Declared transition table** — 4 states, 5 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  waiting --> called
-  waiting --> left
-  called --> served
-  called --> waiting
-  called --> left
 ```
 
 ### `serviceBayStatus` (workshop-ops)

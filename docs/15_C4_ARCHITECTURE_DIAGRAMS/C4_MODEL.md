@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -129,11 +129,11 @@ sequenceDiagram
 | auth | 24 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
-| crm | 92 | CAP-CRM |
+| crm | 91 | CAP-CRM |
 | customers | 24 | CAP-CUSTOMERS |
 | dashboard | 22 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| estimates | 42 | CAP-WORKSHOP |
+| estimates | 45 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
 | hr | 81 | CAP-HR |
 | insurance | 102 | CAP-ACCOUNTING |
@@ -143,14 +143,14 @@ sequenceDiagram
 | network | 38 | CAP-PLATFORM |
 | payments | 21 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 90 | CAP-PLATFORM |
-| portalcustomer | 4 | CAP-PORTALS |
+| platform | 64 | CAP-PLATFORM |
+| portalcustomer | 18 | CAP-PORTALS |
 | portaltech | 2 | CAP-PORTALS |
 | procurement | 33 | CAP-PROCUREMENT |
 | quality | 29 | CAP-GOVERNANCE |
 | safety | 10 | CAP-GOVERNANCE |
-| settings | 27 | CAP-PLATFORM |
+| settings | 32 | CAP-PLATFORM |
 | superadmin | 2 | CAP-PLATFORM |
 | technicians | 13 | CAP-HR |
 | timeclock | 24 | CAP-HR |
-| vehicles | 59 | CAP-VEHICLES |
+| vehicles | 64 | CAP-VEHICLES |

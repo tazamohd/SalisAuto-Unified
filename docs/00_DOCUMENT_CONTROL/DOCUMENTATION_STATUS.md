@@ -8,7 +8,7 @@
 
 # Documentation status
 
-**Sources as of:** 2026-10-24
+**Sources as of:** 2026-10-25
 
 ## Coverage
 
@@ -19,8 +19,8 @@
 | In the pre-existing folders (classified, not yet migrated) | 1788 |
 | Machine-generated from source | 143 |
 | Authored | 640 |
-| Substantive (> 1.2 kB) | 1919 |
-| Thin — placeholder or stub | 133 |
+| Substantive (> 1.2 kB) | 1920 |
+| Thin — placeholder or stub | 132 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
@@ -28,7 +28,7 @@
 | Area | Derived from | Count |
 | --- | --- | --- |
 | Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 257 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 722 relationships |
+| Relationship catalogue | `server/src/db/schema.ts` | 718 relationships |
 | API reference | the route files | 1278 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 570 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 117 rules |

@@ -146,6 +146,13 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
        * application role could only make the dashboard totals disagree with
        * the invoices, so it holds SELECT and nothing else. */
       await db.execute(sql.raw(`revoke insert, update, delete on invoice_summary_rollup from "${role}"`))
+
+      /* 2030-XBS: each branch's share of a part's stock is written only by
+       * `part_branch_stock_apply()` and the opening-stock trigger
+       * (`drizzle/0137_part_branch_stock.sql`), under the part's row lock. A
+       * direct write could put stock on a shelf without the movement that
+       * explains it. */
+      await db.execute(sql.raw(`revoke insert, update, delete on part_branch_stock from "${role}"`))
     }
   } finally {
     await client.end({ timeout: 5 })

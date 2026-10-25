@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 46 screens, 225 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 46 screens, 228 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -159,6 +159,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/diagnostics/stages/:id` | jobcards:v | generated | — | 2 |
 | GET | `/api/v1/diagnostics/stages/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/diagnostics/stages/export` | jobcards:x | generated | — | 2 |
+| GET | `/api/v1/discount-codes` | estimates:v | explicit | — | 1 |
+| GET | `/api/v1/discount-codes/:id/redemptions` | estimates:v | explicit | — | 1 |
+| POST | `/api/v1/discount-codes/validate` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos` | estimates:v | generated | — | 1 |
 | GET | `/api/v1/estimate-videos/:id` | estimates:v | generated | — | 1 |
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | explicit | — | 1 |
@@ -388,6 +391,113 @@ stateDiagram-v2
   advisor_released --> customer_declined
 ```
 
+### `JOB_PART_REQUEST_STATUS_TRANSITIONS` (job-part-request)
+
+**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  requested --> approved
+  requested --> declined
+  approved --> issued
+```
+
+### `JOB_STATUS_TRANSITIONS` (jobCard)
+
+**Declared transition table** — 5 states, 3 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> in_progress
+  in_progress --> completed
+  completed --> delivered
+```
+
+### `JOB_STAGE_TRANSITIONS` (jobCard)
+
+**Declared transition table** — 8 states, 9 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  checkin --> inspection
+  inspection --> estimate
+  estimate --> repair
+  estimate --> inspection
+  repair --> qc
+  qc --> delivery
+  qc --> repair
+  delivery --> invoiced
+  invoiced --> closed
+```
+
+### `JOB_ASSIGNMENT_STATUS_TRANSITIONS` (jobCard)
+
+**Declared transition table** — 4 states, 6 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  offered --> accepted
+  offered --> rejected
+  offered --> change_requested
+  change_requested --> offered
+  change_requested --> accepted
+  change_requested --> rejected
+```
+
+### `TOW_TRANSITIONS` (towing)
+
+**Declared transition table** — 7 states, 9 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  requested --> dispatched
+  requested --> cancelled
+  dispatched --> en_route
+  dispatched --> cancelled
+  en_route --> arrived
+  en_route --> cancelled
+  arrived --> towing
+  arrived --> cancelled
+  towing --> delivered
+```
+
+### `RECEPTION_QUEUE_TRANSITIONS` (workshop-floor)
+
+**Declared transition table** — 4 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  waiting --> called
+  waiting --> left
+  called --> served
+  called --> waiting
+  called --> left
+```
+
+### `reminderStatus` (crm-loyalty)
+
+**State set only** — states: `queued`, `sent_mock`, `accepted`, `refused_unconfigured`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `gatePassStatus` (gatePass)
+
+**State set only** — states: `issued`, `used`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `partWarrantyStatus` (partWarranty)
+
+**State set only** — states: `pending`, `fitted`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `discountCodeStatus` (promotion)
+
+**State set only** — states: `active`, `paused`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `towProviderStatus` (towing)
+
+**State set only** — states: `active`, `inactive`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `towTruckStatus` (towing)
+
+**State set only** — states: `available`, `busy`, `out_of_service`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -443,7 +553,8 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 46 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **13 of 225 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **13 of 228 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

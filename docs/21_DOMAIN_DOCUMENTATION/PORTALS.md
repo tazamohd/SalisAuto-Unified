@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 51 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 51 screens, 20 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -50,7 +50,21 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/insurance` | portalcustomer:v | explicit | — | 3 |
+| POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | explicit | — | 1 |
+| PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | portalcustomer:v | explicit | — | 2 |
+| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | explicit | — | 2 |
+| POST | `/api/v1/customer-app/notifications/:id/read` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/notifications/read-all` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/customer-app/wallet` | portalcustomer:v | explicit | — | 2 |
+| POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | explicit | — | 1 |
+| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
@@ -63,7 +77,10 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-_No lifecycle in the contract belongs to this domain._
+### `paymentTokenStatus` (payment-token)
+
+**State set only** — states: `active`, `removed`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -124,6 +141,7 @@ _No lifecycle in the contract belongs to this domain._
 ## Known gaps in this domain
 
 - **3 of 51 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
@@ -132,7 +150,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/chat.ts`, `server/src/routes/loyalty.ts`, `server/src/routes/technician-profile.ts` |
+| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/customer-notification-preferences.ts`, `server/src/routes/pdpl.ts`, `server/src/routes/chat.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

@@ -22,9 +22,65 @@ const SOURCES = [
   'project-control/MASTER_REGISTRY.json',
 ]
 
+/** Each lifecycle's one domain: the capability with the most endpoints whose
+ *  handlers use the lifecycle's contract (ties to the earlier capability). A
+ *  six-letter table-name prefix put the reception queue's lifecycle
+ *  (`workshop-floor`) in Inventory, beside `workshop_tools`.
+ *
+ *  The closest evidence wins: a handler naming the lifecycle's own exports
+ *  (`complianceObligation*` for `COMPLIANCE_OBLIGATION_TRANSITIONS`), then one
+ *  naming anything from its file — which alone would place the compliance
+ *  lifecycles with the fleet routes that borrow `transitionAllowed` from it —
+ *  and, for a contract no handler names, the old prefix. */
+export function lifecycleHomes(model) {
+  const homes = new Map()
+  const byId = new Map(model.api.map((e) => [e.id, e]))
+  const flat = (name) => name.replace(/_/g, '').toLowerCase()
+  // The portals are channels onto other domains' records: a customer files a
+  // privacy request there, but Governance owns the request's lifecycle.
+  const channels = new Set(['CAP-PORTALS'])
+  // Ranks capabilities by endpoints passing `close`, then by those passing
+  // `broad`, so a tie on the lifecycle's own exports goes to the domain that
+  // uses more of its file.
+  const home = (close, broad) => {
+    let best = null
+    let bestScore = [0, 0]
+    for (const capability of [...model.capabilities].sort((a, b) => channels.has(a.id) - channels.has(b.id))) {
+      const endpoints = capability.endpoints.map((id) => byId.get(id))
+      const score = [endpoints.filter(close).length, endpoints.filter(broad).length]
+      const better = score[0] > bestScore[0] || (score[0] === bestScore[0] && score[1] > bestScore[1])
+      if (score[0] && better && !(best && channels.has(capability.id))) [best, bestScore] = [capability.id, score]
+    }
+    return best
+  }
+  for (const machine of model.stateMachines) {
+    const stem = flat(machine.name.replace(/_?(?:TRANSITIONS|Status|Stage)$/, '').replace(/_(?:STATUS|STAGE)$/, ''))
+    const own = (ref) => ref.startsWith(`${machine.entity}.`)
+    const usesFile = (e) => (e?.contracts ?? []).some(own)
+    // A generated collection route names its entity (`compliance_obligation`,
+    // `quality_nonconformity`) rather than any contract export.
+    const named = (e) =>
+      (e?.kind === 'GENERATED' && e.entity && (flat(e.entity).startsWith(stem) || flat(e.entity).endsWith(stem))) ||
+      (e?.contracts ?? []).some((ref) => own(ref) && flat(ref.slice(machine.entity.length + 1)).startsWith(stem))
+    const best = home(named, usesFile) ?? home(usesFile, usesFile)
+    if (best) homes.set(machine.id, [best])
+    else {
+      const prefix = machine.entity.toLowerCase().slice(0, 6)
+      homes.set(
+        machine.id,
+        model.capabilities
+          .filter((c) => c.endpoints.some((id) => byId.get(id)?.table?.replace(/_/g, '').startsWith(prefix)))
+          .map((c) => c.id),
+      )
+    }
+  }
+  return homes
+}
+
 export function generateDomains(model) {
   const dir = join(P.docs, '21_DOMAIN_DOCUMENTATION')
   const written = []
+  const homes = lifecycleHomes(model)
 
   for (const capability of model.capabilities) {
     const endpoints = model.api.filter((e) => capability.endpoints.includes(e.id))
@@ -32,7 +88,7 @@ export function generateDomains(model) {
     const tables = [...new Set(endpoints.map((e) => e.table).filter(Boolean))]
     const entities = model.entities.filter((e) => tables.includes(e.table))
     const rules = model.rules.filter((r) => capability.rules.includes(r.id))
-    const machines = model.stateMachines.filter((m) => tables.some((t) => t.replace(/_/g, '').startsWith(m.entity.toLowerCase().slice(0, 6))))
+    const machines = model.stateMachines.filter((m) => homes.get(m.id).includes(capability.id))
     const relationships = model.relationships.relationships.filter((r) => tables.includes(r.from))
 
     const grants = model.rbac.roles
