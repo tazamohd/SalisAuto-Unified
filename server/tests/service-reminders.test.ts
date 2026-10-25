@@ -255,7 +255,12 @@ describe('boundaries', () => {
     const vehicleId = await insertVehicle(kit, { mileageKm: 5_000, customerId })
     const reminder = await bornDueReminder(vehicleId, customerId)
 
-    expect((await list(foreignOwner)).body.rows).toHaveLength(0)
+    /* The list is filtered by this vehicle, not asserted empty: an earlier
+     * test in this file leaves a reminder in the other organisation (the one
+     * 'will not dismiss a reminder that does not exist here' files), so the
+     * other tenant's list is not empty - what must not be in it is a reminder
+     * on this vehicle. */
+    expect((await list(foreignOwner, vehicleId)).body.rows).toHaveLength(0)
     expect((await send(reminder.id, foreignOwner, 'mock')).status).toBe(404)
   })
 })
