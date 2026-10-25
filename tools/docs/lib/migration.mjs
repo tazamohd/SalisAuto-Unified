@@ -149,10 +149,26 @@ export const RULES = [
   // ── salis/ — readiness-check records (V5-25, P7)
   { match: 'salis/', action: 'KEEP', target: '30_RELEASE_CERTIFICATION', why: 'Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification.' },
 
+  // ── entry points and plans rescued or added after the first ledger
+  { match: 'SECURITY.md', action: 'KEEP', target: '19_SECURITY', why: 'Engineering entry point rescued from docs/docs/ (manifest §3); indexed from the security section.' },
+  { match: 'TESTING.md', action: 'KEEP', target: '27_TESTING_VALIDATION', why: 'Engineering entry point rescued from docs/docs/ (manifest §3).' },
+  { match: 'INTEGRATIONS.md', action: 'KEEP', target: '17_API_INTEGRATION', why: 'Engineering entry point rescued from docs/docs/ (manifest §3).' },
+  { match: 'DESIGN_SYSTEM.md', action: 'KEEP', target: '20_UI_UX_EXPERIENCE', why: 'Engineering entry point rescued from docs/docs/ (manifest §3).' },
+  { match: 'ADR/', action: 'KEEP', target: '31_ARCHITECTURE_DECISIONS', why: 'ADR-0001 to ADR-0022, rescued from docs/docs/ (manifest §3); immutable by convention, indexed, never rewritten.' },
+  { match: 'DOCUMENTATION_MIGRATION_MANIFEST.md', action: 'KEEP', target: '00_DOCUMENT_CONTROL', why: 'The migration plan in prose; this file is the same plan per document.' },
+  { match: 'SALIS_V5_BUILD_PLAN.md', action: 'KEEP', target: '05_PLANNING', why: 'The v5.0 build plan the task programme runs against.' },
+  { match: 'SALIS_V5_HANDOFF.md', action: 'KEEP', target: '04_PROJECT_MANAGEMENT', why: 'v5.0 session handoff; a working record beside salis/.' },
+  { match: 'step-templates-design.md', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'CC-11 step-level service templates: a design proposal awaiting approval, no code yet.' },
+  { match: 'architecture/archive-integration-map.md', action: 'KEEP', target: '14_SOLUTION_ARCHITECTURE', why: 'Map of the archived applications to the capabilities integrated from them.' },
+
   // ── point-in-time records
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },
   { match: 'unification/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Consolidation records dated 2026-06 to 2026-09-20; historical by nature.' },
   { match: 'research/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Tooling research, not product documentation.' },
+  { match: 'REPO_MERGE_PLAN.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Repository consolidation plan; the consolidation is done, historical by nature like unification/.' },
+  { match: 'REPO_DIVERGENCE_REPORT.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Generated 2026-09-16 by app/scripts/compare-repos.mjs for the consolidation; a point-in-time comparison.' },
+  { match: '2026-10-20.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'An empty (0-byte) editor daily note; nothing to migrate.' },
+  { match: '_WRITING/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Unreviewed writing corpus (briefs, topic drafts, chat exports, project plans) imported in bulk; never checked against the implementation, so never cite as current. The owner decides what, if anything, is promoted.' },
 
   // ── orchestration/ — the multi-device/multi-subscription dev fleet
   { match: 'orchestration/ARCHITECTURE.md', action: 'MOVE', target: '29_OPERATIONS_DEVOPS', why: 'Documents how the fleet (tools/orchestrator/) coordinates contributors — an operations mechanism, not product architecture.' },

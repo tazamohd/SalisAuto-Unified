@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
@@ -55,12 +55,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 2 |
 | GET | `/api/v1/ai/agents/:id/history` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 2 |
-| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 2 |
+| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | yes | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 4 |
 | POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 5 |
 | GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 4 |
-| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 3 |
+| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | yes | 3 |
 | GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 1 |
 | POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 1 |
 | DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | explicit | — | 2 |
@@ -102,7 +102,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ### `WORKFLOW_TRANSITIONS` (workflow)
 
-**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -123,6 +123,10 @@ stateDiagram-v2
 ### `nextGenStatus` (emerging)
 
 **State set only** — states: `In Progress`, `Planned`, `Research`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `integrationStatus` (integration-center)
+
+**State set only** — states: `not_connected`, `needs_credentials`, `sandbox`, `live`. No transition table is declared; legal moves are whatever the route handlers check.
 
 ### `workflowRunStatus` (workflow)
 
@@ -160,7 +164,7 @@ stateDiagram-v2
 
 - **9 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **4 of 42 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **4 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **5 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `integrationStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **9 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
