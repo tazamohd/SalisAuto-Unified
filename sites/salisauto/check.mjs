@@ -120,12 +120,12 @@ const EN_SKIP = new Set([
 ]);
 
 /** Arabic number words. Both genders are listed: the site uses the feminine
- *  form with a feminine noun ("سبع وثلاثين وحدة") and the masculine in a
- *  nominative phrase ("سبعة وثلاثون وحدة"). */
+ *  form with a feminine noun ("ثماني وثلاثين وحدة") and the masculine in a
+ *  nominative phrase ("ثمانية وثلاثون وحدة"). */
 const AR_UNITS = {
   'اثنان': 2, 'اثنين': 2, 'اثنتان': 2, 'اثنتين': 2, 'ثلاثة': 3, 'ثلاث': 3,
   'أربعة': 4, 'اربع': 4, 'أربع': 4, 'خمسة': 5, 'خمس': 5, 'ستة': 6, 'ست': 6,
-  'سبعة': 7, 'سبع': 7, 'ثمانية': 8, 'ثمان': 8, 'ثمانية': 8, 'تسعة': 9, 'تسع': 9,
+  'سبعة': 7, 'سبع': 7, 'ثمانية': 8, 'ثمان': 8, 'ثماني': 8, 'تسعة': 9, 'تسع': 9,
 };
 const AR_TENS = {
   'عشر': 10, 'عشرة': 10, 'عشرون': 20, 'عشرين': 20, 'ثلاثون': 30, 'ثلاثين': 30,

@@ -68,7 +68,7 @@ export const pricing = fieldHero({
         ['Full parts adds automated reorder and supplier catalogues.', 'القطع الكاملة تضيف إعادة الطلب التلقائية وكتالوجات الموردين.'],
         ['Full reports adds the report builder and branch comparison.', 'التقارير الكاملة تضيف منشئ التقارير ومقارنة الفروع.'],
         ['Full e-invoicing adds standard tax invoices alongside simplified ones.', 'الفوترة الكاملة تضيف الفواتير الضريبية القياسية إلى جانب المبسطة.'],
-        ['Full administration adds role-based access across all thirty-seven modules with audit logging.', 'الإدارة الكاملة تضيف الوصول بحسب الدور عبر الوحدات السبع والثلاثين مع تسجيل التدقيق.'],
+        ['Full administration adds role-based access across all thirty-eight modules with audit logging.', 'الإدارة الكاملة تضيف الوصول بحسب الدور عبر الوحدات الثماني والثلاثين مع تسجيل التدقيق.'],
       ])}
     </div></div>` },
     { label: ['Billing and limits', 'الفوترة والحدود'], panel: `<div class="tp"><div>
