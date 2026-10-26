@@ -20,6 +20,7 @@
  *  and in `docs/17_API_INTEGRATION/PROVIDERS.md` with its go-live steps.
  */
 import { z } from 'zod'
+import { publicBaseUrlProblem, publicHostProblem } from '../security/public-base-url'
 
 /** Positive integer with a default — for limits and TTLs, which are not
  *  secrets and deserve a sane figure when a deployment forgets them. */
@@ -306,6 +307,26 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     throw new Error(`Invalid integration environment: ${detail}`)
   }
   const value = parsed.data
+  /* The public origin is the base an emailed link is built from, so it must be
+   * an absolute URL with no query or fragment of its own. The structural rules
+   * hold everywhere; https and a reachable host are production's. */
+  const publicUrl = value.APP_PUBLIC_URL
+  if (publicUrl) {
+    const baseProblem = publicBaseUrlProblem(publicUrl)
+    if (baseProblem) {
+      throw new Error(`APP_PUBLIC_URL ${baseProblem}. It is the base a customer link is built from.`)
+    }
+    if (source.NODE_ENV === 'production') {
+      const hostProblem = publicHostProblem(publicUrl)
+      if (hostProblem) {
+        throw new Error(`APP_PUBLIC_URL ${hostProblem}. A production link must reach a customer, not this machine.`)
+      }
+      const schemeProblem = publicBaseUrlProblem(publicUrl, { requireHttps: true })
+      if (schemeProblem) {
+        throw new Error(`APP_PUBLIC_URL ${schemeProblem}.`)
+      }
+    }
+  }
   const zatcaMissing: string[] = []
   if (value.ZATCA_MODE !== 'off') {
     if (!/^[A-Za-z0-9+/]{43}=$/.test(value.ZATCA_KEY_ENCRYPTION_KEY.trim())) zatcaMissing.push('ZATCA_KEY_ENCRYPTION_KEY')

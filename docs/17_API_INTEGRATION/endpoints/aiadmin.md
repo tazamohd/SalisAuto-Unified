@@ -10,7 +10,7 @@
 
 # API — aiadmin
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 16 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 16 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

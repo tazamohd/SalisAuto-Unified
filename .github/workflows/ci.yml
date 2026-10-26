@@ -668,6 +668,36 @@ jobs:
         run: npx playwright test e2e/rtl-layout.spec.ts --project=desktop
 
 
+  # The contract package is the one workspace AGENTS.md names with its own
+  # typecheck-and-test requirement, yet no job ran either: server-typecheck
+  # and server-test install it and then judge the server, the lockfiles job
+  # proves it installs, the security job audits it — and the envelope suite
+  # (query coercion and refusal caps, the error-code ↔ HTTP-status drift
+  # guard) executed nowhere in CI. A contract change that breaks the
+  # taxonomy leaves every other job green, which is the exact gap this
+  # pipeline exists to close.
+  contract:
+    name: Contract / Typecheck and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: packages/contract/package-lock.json
+
+      - run: npm ci
+        working-directory: packages/contract
+
+      - run: npm run typecheck
+        working-directory: packages/contract
+
+      - run: npm test
+        working-directory: packages/contract
+
   server-typecheck:
     name: Server / Typecheck
     runs-on: ubuntu-latest

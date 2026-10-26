@@ -10,7 +10,7 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 18 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 26 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,6 +31,14 @@
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
+| GET | `/api/v1/portal/customer/messages` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
+| POST | `/api/v1/portal/customer/messages` | portalcustomer:c | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/profile` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
+| PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/reminders` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/reviews` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
+| POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/summary` | portalcustomer:v | token | — | — | 3 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | token | — | — | 1 | `server/src/routes/loyalty.ts` |
 
 ## Query contract for generated collection routes

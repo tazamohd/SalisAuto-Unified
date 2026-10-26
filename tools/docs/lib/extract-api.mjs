@@ -16,7 +16,7 @@
  *  undocumented guard shows up as a gap instead of an invented claim.
  */
 import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { P } from './paths.mjs'
 
 const PREFIX = '/api/v1'
@@ -29,22 +29,25 @@ function blankComments(source) {
  *  next one, which is close enough to attribute a `requirePermission` call to
  *  the route that makes it.
  *
- *  The path argument comes in three shapes and all three have to match. Two
- *  are quoted — `'/estimates'` and a `${base}/:id` template — and the third is
- *  a bare identifier: `app.get(base, …)` is how the generic router registers a
- *  collection's list and its create route. Matching only the quoted forms
- *  dropped both for every collection — 52 list endpoints and 26 create
- *  endpoints, 78 in all — while the totals still read as complete. An endpoint
- *  missing from the catalogue is worse than one documented badly: nothing in
- *  the output suggests there is anything to look for. */
+ *  The path argument comes in four shapes and all four have to match. Two are
+ *  quoted — `'/estimates'` and a `${base}/:id` template — the third is a bare
+ *  identifier: `app.get(base, …)` is how the generic router registers a
+ *  collection's list and its create route, and the fourth is a Fastify
+ *  generic before the path (`app.get<{ Querystring: … }>('/x', …)`), which
+ *  part-requests, org-decisions and the portal-messages route use. Matching
+ *  only the bare forms dropped both quoted-generic forms — 78 in all, plus
+ *  the three generic-annotated routes — while the totals still read as
+ *  complete. An endpoint missing from the catalogue is worse than one
+ *  documented badly: nothing in the output suggests there is anything to
+ *  look for. */
 function handlerBodies(source) {
   const marks = [
     ...source.matchAll(
-      /\n\s*app\.(get|post|patch|put|delete)\(\s*(?:([`'"])((?:[^`'"\\]|\\.)*)\2|(\w+)\s*,)/g,
+      /\n\s*app\.(get|post|patch|put|delete)(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>)?\(\s*(?:([`'"])((?:[^`'"\\]|\\.)*)\2|(\w+)\s*,)/g,
     ),
   ]
   const helpers = localFunctions(source)
-  return marks.map((m, i) => {
+  const out = marks.map((m, i) => {
     // The handler ends at the `)` closing its `app.verb(` call. Slicing to the
     // next registration instead credited a helper declared between two
     // handlers (`mutate` in maintenance-schedules.ts, `bookMovement` after the
@@ -58,8 +61,52 @@ function handlerBodies(source) {
       // A bare identifier is the router's base path variable: no suffix.
       rawPath: m[3] !== undefined ? m[3] : '${base}',
       body: [own, ...calledHelpers(own, helpers)].join('\n'),
+      own,
     }
   })
+  /* A route registered in a loop over literal outcomes —
+   * `for (const outcome of ['approve', 'reject'] as const) app.post(\`…/${outcome}\`, …)`
+   * (workshop-tools) — is one template mark here and N routes at runtime.
+   * Expand it when the loop is visible immediately before the mark and the
+   * placeholder name matches the loop variable.
+   *
+   * The second shape is a template inside a parameterised registrar —
+   * customer-app's `visibility(segment, …)` helper called once per segment
+   * with a literal. There the values live at the helper's call sites, so the
+   * enclosing helper is found by scanning back from the mark and each
+   * same-file call site's first string literal expands one copy. What can
+   * never be expanded statically is left to the caller, exactly as before. */
+  const expanded = []
+  for (const item of out) {
+    const hole = item.rawPath.match(/\$\{(\w+)\}/)
+    if (!hole) {
+      expanded.push(item)
+      continue
+    }
+    const at = source.indexOf(item.body.slice(0, 40))
+    const before = at > 0 ? source.slice(Math.max(0, at - 300), at) : ''
+    const loop = before.match(new RegExp(String.raw`for\s*\(\s*const\s+(\w+)\s+of\s*\[([^\]]*)\]\s*as const`))
+    if (loop && loop[1] === hole[1]) {
+      for (const value of [...loop[2].matchAll(/'([^']+)'/g)].map((v) => v[1])) {
+        expanded.push({ ...item, rawPath: item.rawPath.replace(`\${${hole[1]}}`, value) })
+      }
+      continue
+    }
+    // Call-site expansion: the enclosing helper's name, then its call sites.
+    const enclosing = [...source.slice(0, at).matchAll(/\n\s*(?:async\s+)?function\s+(\w+)\s*\(|\n\s*const\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:async\s+)?\(/g)].pop()
+    const helperName = enclosing ? (enclosing[1] ?? enclosing[2]) : null
+    if (helperName) {
+      const sites = [...source.matchAll(new RegExp(String.raw`\b${helperName}\(\s*'([^']+)'`, 'g'))]
+      if (sites.length) {
+        for (const site of sites) {
+          expanded.push({ ...item, rawPath: item.rawPath.replace(`\${${hole[1]}}`, site[1]) })
+        }
+        continue
+      }
+    }
+    expanded.push(item)
+  }
+  return expanded
 }
 
 /** Index of the bracket closing the one at `open`, skipping string and
@@ -133,13 +180,160 @@ function moduleConstants(source) {
   return constants
 }
 
+/** The guard helpers a route file defines for itself.
+ *
+ *  A file-local wrapper — `requireWrite` (integration-center), `write` (the
+ *  shared write shape there), `runVerification` (document-verification),
+ *  `mutate` (maintenance-schedules), `archived` (branded-documents),
+ *  `requireSubject`/`requireCatalogueRead` (pdpl, promotions) — that calls
+ *  `requirePermission`/`requireStaticPermission` performs the same gate as
+ *  the call it wraps. A handler calling the wrapper used to be reported as
+ *  stating no gate at all, which read as "unguarded" in the gap report for
+ *  endpoints that were gated.
+ *
+ *  Both declaration shapes are read — `function name(…)` and the
+ *  `const name = async (…) =>` form the routers actually favour — with the
+ *  body found by brace matching, because these helpers take multi-line
+ *  parameters with parentheses of their own. Resolution is two-level, once:
+ *  a wrapper whose body calls another resolved wrapper (`write` →
+ *  `requireWrite`) inherits its grant. A `require*`-named helper whose grant
+ *  is not statically resolvable (the action arrives as a parameter) is
+ *  returned in `unresolved` so a caller can say "calls a local guard helper"
+ *  instead of "no gate found".
+ */
+function guardWrappers(source, constants) {
+  const bodies = new Map()
+  const heads = []
+  for (const m of source.matchAll(/\b(?:export\s+)?(?:async\s+)?function\s+(\w+)\s*\(/g)) {
+    heads.push({ name: m[1], index: m.index })
+  }
+  for (const m of source.matchAll(/\bconst\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:async\s+)?(?:\(|[\w]+\s+=>|_\s*=>)/g)) {
+    heads.push({ name: m[1], index: m.index })
+  }
+  /** The brace-matched body of a head: past the parameter list (which may
+   *  contain parens and braces of its own — a typed `change: (ctx: {…}) =>`
+   *  parameter is exactly what a naive `indexOf('{')` trips over), then
+   *  optionally a return type, then the `{…}` block. */
+  const bodyOf = (head) => {
+    let i = source.indexOf('(', head.index)
+    if (i < 0) return null
+    let depth = 0
+    for (; i < source.length; i++) {
+      const c = source[i]
+      if (c === '(') depth++
+      else if (c === ')') {
+        depth--
+        if (depth === 0) {
+          i++
+          break
+        }
+      }
+    }
+    const open = source.indexOf('{', i)
+    // An expression-bodied arrow has no block; a `{` far past the signature
+    // belongs to something else. The gap must be short and declarative.
+    if (open < 0 || open - i > 120 || /;/.test(source.slice(i, open))) return null
+    depth = 0
+    for (let j = open; j < source.length; j++) {
+      const c = source[j]
+      if (c === '{') depth++
+      else if (c === '}') {
+        depth--
+        if (depth === 0) return source.slice(open, j + 1)
+      }
+    }
+    return null
+  }
+  /** A guard-shaped body: it must itself gate or refuse. Presentational
+   *  helpers are not candidates and never become "local guard helper" rows. */
+  const GUARD_SHAPED = /\brequire[A-Z]\w*\(|\bstaffOnly\(|\brefuseNonStaff\(|\bforbidden\(|\bunauthenticated\(/
+
+  for (const head of heads) {
+    if (bodies.has(head.name)) continue
+    const body = bodyOf(head)
+    if (body && GUARD_SHAPED.test(body)) bodies.set(head.name, body)
+  }
+
+  const strictGuard = (body) => {
+    const g = body.match(
+      new RegExp(String.raw`\brequire(?:Static)?Permission\(\s*${PRINCIPAL}\s*,\s*${MODULE_ARG}\s*,\s*'([vcedax])'`),
+    )
+    if (!g) return null
+    return { module: g[1] ?? constants.get(g[2]) ?? `(dynamic: ${g[2]})`, action: g[3] }
+  }
+  /* The loose fallback: a guard whose action arrives as a parameter (the
+   * `archived(principal, id, action)` shape). The module expression and the
+   * fact of the gate are still read; the action is left unknown rather than
+   * guessed. */
+  const looseGuard = (body) => {
+    const g = body.match(
+      /\brequire(?:Static)?Permission\(\s*[\w.]+(?:\([^()]*\))?\s*,\s*([^,]+?)\s*,\s*[^,)]+?\s*\)/,
+    )
+    if (!g) return null
+    const raw = g[1].trim()
+    const literal = raw.match(/^'([^']+)'$/)
+    const module = literal ? literal[1] : constants.get(raw) ?? `(dynamic: ${raw})`
+    return { module, action: null }
+  }
+
+  const resolved = new Map()
+  const unresolved = new Set()
+  for (const [name, body] of bodies) {
+    /* `requirePersona` is handled by the persona match in `guardsIn` — the
+     * persona constant carries the real module, which the generic wrapper
+     * resolution cannot know. */
+    if (name === 'requirePersona') continue
+    const g = strictGuard(body) ?? looseGuard(body)
+    if (g) resolved.set(name, { ...g, via: name })
+    else unresolved.add(name)
+  }
+  // One level of wrapping: a helper that calls a resolved helper inherits its
+  // grant (`write` staff-gates and then calls `requireWrite`).
+  for (const [name, body] of bodies) {
+    if (resolved.has(name) || name === 'requirePersona') continue
+    for (const [other, guard] of resolved) {
+      if (new RegExp(String.raw`\b${other}\(`).test(body)) {
+        resolved.set(name, { ...guard, via: name })
+        unresolved.delete(name)
+        break
+      }
+    }
+  }
+  return { resolved, unresolved }
+}
+
+/** Persona constants (`const CUSTOMER: Persona = { module: 'portalcustomer', … }`)
+ *  so `requirePersona(principal, CUSTOMER, 'v')` reports the module it really
+ *  gates rather than a variable name. */
+function personaConstants(source) {
+  const personas = new Map()
+  for (const m of source.matchAll(/const (\w+)\s*(?::[^=]+)?=\s*\{[^}]*?module:\s*'([^']+)'[^}]*\}/g)) {
+    personas.set(m[1], m[2])
+  }
+  return personas
+}
+
 /** The guard kinds that gate an endpoint by themselves — a handler carrying
  *  any of these states who may call it, even where it never calls
  *  `requirePermission` with a module and an action. `approval`-class guards
- *  (`requireApproval`, `requireApprover`, `requireSodClear`, `requireDifferentApprover`)
+ *  (`requireApproval`, `requireSodClear`, `requireDifferentApprover`)
  *  deliberately do not qualify: they supplement a module guard with a
  *  four-eyes or ceiling check and say nothing about who may call at all. */
-export const MODULE_GUARD_KINDS = new Set(['permission', 'platform-operator', 'any-permission', 'customer', 'staff-only'])
+export const MODULE_GUARD_KINDS = new Set([
+  'permission',
+  'platform-operator',
+  'any-permission',
+  'customer',
+  'staff-only',
+  'impersonation-operator',
+])
+
+/** The first argument of a guard call: `principal`, or an expression such as
+ *  `principalOf(request)` — a call with no commas of its own. */
+const PRINCIPAL = String.raw`[\w.]+(?:\([^()]*\))?`
+/** The module argument: a quoted literal, a MODULE constant, or a lookup
+ *  expression such as `MODULE_FOR_KIND[input.kind]`. */
+const MODULE_ARG = String.raw`(?:'([^']+)'|([\w.]+(?:\[[^\]]*\])?))`
 
 /** True when the endpoint's handler states a guard that gates access. Used by
  *  the gap report so an endpoint guarded by `requirePlatformOperator` or
@@ -149,28 +343,73 @@ export function statesGuard(endpoint) {
   return (endpoint.guards ?? []).some((g) => MODULE_GUARD_KINDS.has(g.kind))
 }
 
-export function guardsIn(body, constants = new Map()) {
-  const permission = body.match(/requirePermission\(\s*\w+\s*,\s*'([^']+)'\s*,\s*'([^']+)'/)
-  const dynamicPermission = body.match(/requirePermission\(\s*\w+\s*,\s*([\w.]+)\s*,\s*'([^']+)'/)
-  const resolved = dynamicPermission ? constants.get(dynamicPermission[1]) : null
-  const permissionModule = permission
-    ? permission[1]
-    : resolved
-      ? resolved
-      : dynamicPermission
-        ? `(dynamic: ${dynamicPermission[1]})`
-        : null
-  const permissionAction = permission ? permission[2] : dynamicPermission ? dynamicPermission[2] : null
+export function guardsIn(body, constants = new Map(), wrappers = new Map(), unresolvedWrappers = new Set(), personas = new Map(), own = null) {
+  /* `requirePermission` and `requireStaticPermission` gate the same way (the
+   * static variant reads the shipped matrix instead of the tenant's); a
+   * handler carrying either states its module and action. The wrapper lookup
+   * runs first so a call to a file-local helper reports the guard the helper
+   * performs, with the helper named as the source of the fact.
+   *
+   * The lookup reads the handler's *own* text, not the merged body: the merged
+   * body also carries the bodies of the helpers it calls, and a helper that
+   * calls another helper would otherwise be reported in place of the one the
+   * handler itself calls (`write` -> `requireWrite`). */
+  const wrapperCall = [...wrappers.keys()].find((name) => new RegExp(`\\b${name}\\(`).test(own ?? body))
+  /* Every guard the body states, not just the first: a handler may gate on a
+   * module the source names outright and, elsewhere, on one that is only
+   * known at run time (`data-import` gates on `spec.module` and then on
+   * 'admin'). The literal is the module the endpoint really belongs to, so
+   * it wins; the dynamic one is kept only when nothing in the body names a
+   * module outright. */
+  const permissionMatches = [
+    ...body.matchAll(
+      new RegExp(String.raw`\brequire(?:Static)?Permission\(\s*${PRINCIPAL}\s*,\s*${MODULE_ARG}\s*,\s*'([vcedax])'`, 'g'),
+    ),
+  ]
+  const literalGuard = permissionMatches.find((m) => m[1] !== undefined)
+  const constantGuard = permissionMatches.find((m) => m[1] === undefined && constants.has(m[2]))
+  const dynamicGuard = permissionMatches.find((m) => m[1] === undefined && !constants.has(m[2]))
+  let permissionModule = null
+  let permissionAction = null
+  if (literalGuard) {
+    permissionModule = literalGuard[1]
+    permissionAction = literalGuard[3]
+  } else if (constantGuard) {
+    permissionModule = constants.get(constantGuard[2])
+    permissionAction = constantGuard[3]
+  } else if (wrapperCall) {
+    const w = wrappers.get(wrapperCall)
+    permissionModule = w.module
+    permissionAction = w.action
+  } else if (dynamicGuard) {
+    /* A module the source does not name outright — `spec.module`, or a lookup
+     * such as `MODULE_FOR_KIND[input.kind]` — is named dynamically. It says
+     * the endpoint is gated, and says which module only at run time; saying
+     * so is what `(dynamic: …)` means, and it is not a module name a
+     * capability can be keyed by. */
+    permissionModule = `(dynamic: ${dynamicGuard[2]})`
+    permissionAction = dynamicGuard[3]
+  }
 
   /* Every named guard the handler states, each with its kind, so a report can
    * distinguish "no guard stated" from "guarded, but not by requirePermission".
    * These are the real helpers the routers use — requirePlatformOperator
    * (routes/platform.ts), requireAnyPermission (routes/workshop-ops/shared.ts),
-   * requireCustomer/requireLinkedCustomer (routes/customer-app.ts) and
-   * refuseNonStaff (routes/performance-reviews.ts) — not invented classes. */
+   * requireCustomer/requireLinkedCustomer (routes/customer-app.ts),
+   * refuseNonStaff and the file-local requireStaff (performance-reviews,
+   * integration-center, document-verification), requirePersona
+   * (routes/portal.ts), requireImpersonationOperator
+   * (routes/platform-impersonation.ts) — not invented classes. */
   const guards = []
-  if (permissionModule) guards.push({ kind: 'permission', module: permissionModule, action: permissionAction })
-  const platform = body.match(/requirePlatformOperator\(\s*[\w.]+\s*,\s*'([a-z])'/)
+  if (permissionModule) {
+    guards.push({
+      kind: 'permission',
+      module: permissionModule,
+      action: permissionAction,
+      ...(wrapperCall ? { via: wrapperCall } : {}),
+    })
+  }
+  const platform = body.match(new RegExp(String.raw`requirePlatformOperator\(\s*${PRINCIPAL}\s*,\s*'([a-z])'`))
   if (platform) guards.push({ kind: 'platform-operator', action: platform[1] })
   const anyPermission = body.match(/requireAnyPermission\(\s*[\w.]+\s*,\s*(\[[\s\S]*?\](?:\s|,)*\]|[\w.]+)/)
   if (anyPermission) {
@@ -182,7 +421,49 @@ export function guardsIn(body, constants = new Map()) {
     })
   }
   if (/\brequire(?:Linked)?Customer\(/.test(body)) guards.push({ kind: 'customer' })
-  if (/\brefuseNonStaff\(/.test(body)) guards.push({ kind: 'staff-only' })
+  if (/\brefuseNonStaff\(|\brequireStaff\(/.test(body)) guards.push({ kind: 'staff-only' })
+  const impersonation = body.match(new RegExp(String.raw`requireImpersonationOperator\(\s*${PRINCIPAL}\s*,\s*'([a-z])'`))
+  if (impersonation) guards.push({ kind: 'impersonation-operator', action: impersonation[1] })
+  /* The end-from-the-banner route: gated by the session token naming the
+   * impersonation it runs under (the principal carries it; the `p_subject_end`
+   * RLS policy, migration 0112, lets that session close that one row). */
+  if (/principal\.impersonation\b/.test(body)) guards.push({ kind: 'impersonation-session' })
+  const persona = body.match(new RegExp(String.raw`requirePersona\(\s*${PRINCIPAL}\s*,\s*(\w+)\s*,\s*'([vcedax])'`))
+  if (persona) {
+    const personaModule = personas.get(persona[1]) ?? `(persona: ${persona[1]})`
+    guards.push({ kind: 'permission', module: personaModule, action: persona[2], via: 'requirePersona' })
+    /* The persona's module is the endpoint's gate, so it names the route in
+     * the catalogue the way a literal requirePermission would. */
+    if (!permissionModule) {
+      permissionModule = personaModule
+      permissionAction = persona[2]
+    }
+  }
+  if (/verifyHmacSignature\(|\.verifyWebhook\(/.test(body)) guards.push({ kind: 'webhook-signature' })
+  /* A scope refusal (`…includes(principal.scope)`, plus a `forbidden` throw)
+   * narrows by role even where no module grant is consulted; recorded so a
+   * shell read that names its audience is distinguishable from one that names
+   * nothing. */
+  if (/\.includes\(\s*principal\.scope\s*\)/.test(body) && /forbidden\(/.test(body)) {
+    guards.push({ kind: 'scope-refusal' })
+  }
+  /* A handler that opens no module gate but works entirely inside
+   * `withTenant` is narrowed by row-level security rather than by a grant —
+   * the shell reads (`/organization`, the feature-flag read, the push-token
+   * devices). Recorded so the gap report can classify them as deliberate
+   * tenant-scoped surfaces instead of reading them as missing gates; a
+   * handler with neither this nor any other guard still lands in the loud
+   * list. */
+  if (!permissionModule && !wrapperCall && /withTenant\(/.test(body)) {
+    guards.push({ kind: 'tenant-scoped' })
+  }
+  /* A `require*`-named local helper the resolver could not pin a grant on
+   * (the action arrives as a parameter). Recorded with its name: the gate
+   * exists, its module/action just are not statically resolvable here. */
+  if (!permissionModule && !wrapperCall && unresolvedWrappers.size) {
+    const helper = [...unresolvedWrappers].find((name) => new RegExp(`\\b${name}\\(`).test(body))
+    if (helper) guards.push({ kind: 'local-guard-helper', helper })
+  }
   for (const helper of ['requireApproval', 'requireApprover', 'requireSodClear', 'requireDifferentApprover']) {
     if (body.includes(`${helper}(`)) guards.push({ kind: 'approval', helper })
   }
@@ -191,7 +472,7 @@ export function guardsIn(body, constants = new Map()) {
     permissionModule,
     permissionAction,
     guards,
-    requiresApproval: /\brequireApprov(?:al|er)\(/.test(body),
+    requiresApproval: /requireApproval\(/.test(body),
     idempotent: /idempotenc/i.test(body),
     audited: /recordAudit|writeAudit|audit\(/.test(body),
     transactional: /\.transaction\(|withTransaction/.test(body),
@@ -202,6 +483,14 @@ export function guardsIn(body, constants = new Map()) {
   }
 }
 
+/** `server/src/registry.ts` parsed for the fields the API contract needs.
+ *
+ *  The registry is split: `registry.ts` holds the main `COLLECTIONS` array and
+ *  spreads in siblings (`registry-workshop-ops.ts`, committed in the "eleven
+ *  workshop features" wave), which define their collections with the same
+ *  local `define({...})` shape. Reading only the main file under-documented
+ *  every sibling collection — the runtime-parity test caught the omissions —
+ *  so every `registry-*.ts` beside the main one is read too. */
 /** Which `packages/contract/src/entities/*.ts` file each exported name comes
  *  from. A name two files export says nothing about which one a handler
  *  means, so it is left out. */
@@ -229,42 +518,47 @@ function contractsIn(text, owners) {
   return [...refs].sort()
 }
 
-/** `server/src/registry.ts` parsed for the fields the API contract needs. */
 export function extractCollections() {
-  const source = blankComments(readFileSync(P.collections, 'utf8'))
-  const owners = contractOwners()
+  const main = dirname(P.collections)
+  const files = readdirSync(main)
+    .filter((f) => /^registry.*\.ts$/.test(f))
+    .sort()
   const collections = []
-  for (const m of source.matchAll(/define\(\{([\s\S]*?)\n  \}\)/g)) {
-    const body = m[1]
-    const str = (field) => {
-      const hit = body.match(new RegExp(`\\b${field}:\\s*'([^']*)'`))
-      return hit ? hit[1] : null
+  const owners = contractOwners()
+  for (const file of files) {
+    const source = blankComments(readFileSync(join(main, file), 'utf8'))
+    for (const m of source.matchAll(/define\(\{([\s\S]*?)\n  \}\)/g)) {
+      const body = m[1]
+      const str = (field) => {
+        const hit = body.match(new RegExp(`\\b${field}:\\s*'([^']*)'`))
+        return hit ? hit[1] : null
+      }
+      const list = (field) => {
+        const hit = body.match(new RegExp(`\\b${field}:\\s*\\[([^\\]]*)\\]`))
+        return hit ? [...hit[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : []
+      }
+      const key = str('key')
+      if (!key) continue
+      const defaultSort = body.match(/defaultSort:\s*\{\s*column:\s*'([^']+)'\s*,\s*dir:\s*'([^']+)'/)
+      collections.push({
+        key,
+        path: str('path') ?? key,
+        table: (body.match(/table:\s*s\.(\w+)/) ?? [])[1] ?? null,
+        module: str('module'),
+        entity: str('entity'),
+        search: list('search'),
+        sortable: list('sortable'),
+        filterable: list('filterable'),
+        codeColumn: str('codeColumn'),
+        defaultSort: defaultSort ? { column: defaultSort[1], dir: defaultSort[2] } : null,
+        writable: /writable:\s*true/.test(body),
+        bespoke: /bespoke:\s*true/.test(body),
+        /* `deletable: false` keeps the two delete routes off a writable
+         * collection (`registerOne` returns before registering them). */
+        deletable: !/deletable:\s*false/.test(body),
+        contracts: contractsIn(body, owners),
+      })
     }
-    const list = (field) => {
-      const hit = body.match(new RegExp(`\\b${field}:\\s*\\[([^\\]]*)\\]`))
-      return hit ? [...hit[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : []
-    }
-    const key = str('key')
-    if (!key) continue
-    const defaultSort = body.match(/defaultSort:\s*\{\s*column:\s*'([^']+)'\s*,\s*dir:\s*'([^']+)'/)
-    collections.push({
-      key,
-      path: str('path') ?? key,
-      table: (body.match(/table:\s*s\.(\w+)/) ?? [])[1] ?? null,
-      module: str('module'),
-      entity: str('entity'),
-      search: list('search'),
-      sortable: list('sortable'),
-      filterable: list('filterable'),
-      codeColumn: str('codeColumn'),
-      defaultSort: defaultSort ? { column: defaultSort[1], dir: defaultSort[2] } : null,
-      writable: /writable:\s*true/.test(body),
-      bespoke: /bespoke:\s*true/.test(body),
-      /* `deletable: false` keeps the two delete routes off a writable
-       * collection (`registerOne` returns before registering them). */
-      deletable: !/deletable:\s*false/.test(body),
-      contracts: contractsIn(body, owners),
-    })
   }
   return collections
 }
@@ -275,9 +569,11 @@ function genericRouteShapes() {
   const source = blankComments(readFileSync(join(P.routesDir, 'collections.ts'), 'utf8'))
   const shapes = []
   const constants = moduleConstants(source)
+  const { resolved: wrappers, unresolved } = guardWrappers(source, constants)
+  const personas = personaConstants(source)
   for (const h of handlerBodies(source)) {
     const suffix = h.rawPath.replace(/^\$\{base\}/, '').replace(/^base$/, '')
-    const guards = guardsIn(h.body, constants)
+    const guards = guardsIn(h.body, constants, wrappers, unresolved, personas, h.own)
     const action = (h.body.match(/requirePermission\([^)]*?'([vcedax])'\s*\)/) ?? [])[1] ?? guards.permissionAction
     shapes.push({
       method: h.method,
@@ -298,15 +594,16 @@ function genericRouteShapes() {
   return shapes
 }
 
-/** The runtime's public-path list, read from `server/src/auth/routes.ts`
- *  rather than copied here. `isPublicAuthPath` in that file is what the
- *  authentication hook actually consults — the 15 `/auth` paths in
- *  `PUBLIC_AUTH_PATHS` plus the `/auth/social/` and `/auth/invite/` prefixes
- *  skip the access-token check at runtime. A transcribed copy drifted once
- *  already (this extractor marked only `/public*` and the probes public, under-
- *  reporting the unauthenticated surface by 18 endpoints), so the list is
- *  parsed from the source that enforces it, and generation fails loudly when
- *  that source changes shape rather than silently reverting to the wrong six. */
+/** The runtime's public-path list, read from the two sources that enforce it
+ *  rather than copied here: `PUBLIC_AUTH_PATHS`/`PUBLIC_AUTH_PREFIXES` in
+ *  `server/src/auth/routes.ts` (what the authentication hook consults for the
+ *  auth plane) and `PUBLIC_PATHS` in `server/src/app.ts` (the probes and the
+ *  provider webhooks, which carry no access token and verify an HMAC
+ *  signature instead). A transcribed copy drifted once already (this
+ *  extractor marked only `/public*` and the probes public, under-reporting
+ *  the unauthenticated surface by 18 endpoints), so the lists are parsed from
+ *  the sources that enforce them, and generation fails loudly when either
+ *  source changes shape rather than silently reverting to the wrong six. */
 export function publicAuthSurface() {
   const source = blankComments(readFileSync(P.authRoutes, 'utf8'))
   const arr = (name) => {
@@ -321,6 +618,23 @@ export function publicAuthSurface() {
         'The runtime public-path list moved or changed shape; fix publicAuthSurface() before regenerating, ' +
         'or the documentation will mislabel unauthenticated endpoints as authenticated.',
     )
+  }
+  /* The webhooks: PUBLIC_PATHS in app.ts, full `/api/v1/...` spellings. The
+   * router registers these paths unprefixed, so the prefix is stripped for
+   * comparison — but only after reading the real set, so a renamed constant
+   * fails loudly here instead of labelling a webhook authenticated. */
+  const appSource = blankComments(readFileSync(P.serverApp, 'utf8'))
+  const appPaths = appSource.match(/const PUBLIC_PATHS\s*=\s*new Set\(\[([\s\S]*?)\]\)/)
+  if (!appPaths) {
+    throw new Error(
+      'extract-api: could not read PUBLIC_PATHS from server/src/app.ts. The webhook public list moved or ' +
+        'changed shape; fix publicAuthSurface() before regenerating, or provider webhooks will be documented ' +
+        'as bearer-authenticated endpoints they are not.',
+    )
+  }
+  const prefix = '/api/v1'
+  for (const raw of [...appPaths[1].matchAll(/'([^']+)'/g)].map((m) => m[1])) {
+    paths.push(raw.startsWith(prefix) ? raw.slice(prefix.length) : raw)
   }
   return { paths: new Set(paths), prefixes }
 }
@@ -346,6 +660,7 @@ export function extractApi(collections) {
         source: 'server/src/routes/collections.ts (generated from server/src/registry.ts)',
         kind: 'GENERATED',
         domain: collection.module,
+        contracts: collection.contracts,
         purpose: `${shape.purpose} — ${collection.entity ?? collection.key}.`,
         authentication: 'Bearer access token (required; app.ts authenticates by default)',
         permissionModule: collection.module,
@@ -360,19 +675,42 @@ export function extractApi(collections) {
         defaultSort: collection.defaultSort,
         idempotent: shape.guards.idempotent,
         audited: shape.guards.audited,
-        contracts: collection.contracts,
       })
     }
   }
 
   // 2 — explicitly declared routes.
-  const files = [
-    ...readdirSync(P.routesDir).filter((f) => f.endsWith('.ts') && f !== 'collections.ts').map((f) => ({ file: `server/src/routes/${f}`, abs: join(P.routesDir, f) })),
-    { file: 'server/src/auth/routes.ts', abs: P.authRoutes },
-  ]
+  //
+  // The walk is recursive: `routes/workshop-ops/*.ts` (the eleven-workshop-
+  // features wave) register their own routes with full paths beside the
+  // top-level files, and the auth plane's second file — `factor-routes.ts`,
+  // where 2FA, WebAuthn and SSO live — was invisible to a single-file read.
+  // A route registered at runtime but absent here is exactly what the
+  // runtime-parity test exists to catch; it caught all of these.
+  const routeFiles = []
+  const walkRoutes = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, entry.name)
+      if (entry.isDirectory()) walkRoutes(abs)
+      else if (entry.name.endsWith('.ts') && entry.name !== 'collections.ts') {
+        routeFiles.push({ file: `${relative(P.root, abs).replace(/\\/g, '/')}`, abs })
+      }
+    }
+  }
+  walkRoutes(P.routesDir)
+  for (const entry of readdirSync(dirname(P.authRoutes), { withFileTypes: true })) {
+    if (!entry.name.endsWith('.ts')) continue
+    const abs = join(dirname(P.authRoutes), entry.name)
+    if (/app\.(get|post|patch|put|delete)\(/.test(readFileSync(abs, 'utf8'))) {
+      routeFiles.push({ file: `server/src/auth/${entry.name}`, abs })
+    }
+  }
+  const files = routeFiles
   for (const { file, abs } of files) {
     const source = blankComments(readFileSync(abs, 'utf8'))
     const constants = moduleConstants(source)
+    const { resolved: wrappers, unresolved } = guardWrappers(source, constants)
+    const personas = personaConstants(source)
     for (const h of handlerBodies(source)) {
       if (h.rawPath.includes('${')) {
         // `routes/history.ts` generates `/<collection>/:id/history` for the
@@ -393,21 +731,21 @@ export function extractApi(collections) {
           }
           for (const collection of historyCollections) {
             endpoints.push(
-              explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants, publicSurface, collection.contracts),
+              explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants, publicSurface, collection.contracts, wrappers, unresolved, personas),
             )
           }
         }
         continue
       }
-      endpoints.push(explicitEndpoint(h, h.rawPath, file, null, collections, constants, publicSurface, contractsIn(h.body, owners)))
+      endpoints.push(explicitEndpoint(h, h.rawPath, file, null, collections, constants, publicSurface, contractsIn(h.body, owners), wrappers, unresolved, personas))
     }
   }
 
   return endpoints.sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method))
 }
 
-function explicitEndpoint(h, path, file, domainHint, collections, constants, publicSurface, contracts) {
-  const guards = guardsIn(h.body, constants)
+function explicitEndpoint(h, path, file, domainHint, collections, constants, publicSurface, contracts, wrappers = new Map(), unresolvedWrappers = new Set(), personas = new Map()) {
+  const found = guardsIn(h.body, constants, wrappers, unresolvedWrappers, personas, h.own)
   const isProbe = path === '/health' || path === '/ready'
   const isAuth = file.includes('auth/routes.ts')
   // Mirrors isPublicAuthPath (server/src/auth/routes.ts): the named paths plus
@@ -419,9 +757,25 @@ function explicitEndpoint(h, path, file, domainHint, collections, constants, pub
     isProbe ||
     publicSurface.paths.has(path) ||
     publicSurface.prefixes.some((prefix) => path.startsWith(prefix) && path.length > prefix.length)
+  /* Every non-public route in the auth plane acts on the caller's own session
+   * or account (profile, password, sessions, role switch, ending an
+   * impersonation one is inside of) — that is the gate, and it is stated by
+   * the file boundary rather than by a module grant. Recorded as a guard kind
+   * so the gap report classifies these as deliberate self-service instead of
+   * reading them as missing gates. */
+  if (isAuth && !isPublic) found.guards.push({ kind: 'self-service' })
+  /* The domain is the capability key: it names exactly one module, because it
+   * is both the key the capability map attributes an endpoint by and the name
+   * of that endpoint's reference page. A dynamic guard — `(dynamic: …)`, the
+   * shape a guard that resolves its module at run time takes — names no
+   * single module: `branded-documents` is gated by invoices, estimates or
+   * job cards depending on the request's `kind`. It stays in
+   * `permissionModule`, where the fact is accurate, and the domain falls
+   * back to the module that owns the path. */
+  const statedModule = found.permissionModule
   const domain =
     domainHint ??
-    guards.permissionModule ??
+    (statedModule && !String(statedModule).startsWith('(') ? statedModule : undefined) ??
     (isAuth ? 'auth' : collections.find((c) => path.startsWith(`/${c.path}`))?.module ?? 'platform')
   return {
     id: `API-${h.method}-${path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`.toUpperCase(),
@@ -437,18 +791,18 @@ function explicitEndpoint(h, path, file, domainHint, collections, constants, pub
     // `routes/history.ts` resolves its module from the collection definition
     // at runtime, so the literal in the source is a variable. The caller knows
     // which collection this expansion is for; prefer that over `(dynamic: …)`.
-    permissionModule: domainHint ?? guards.permissionModule,
-    permissionAction: guards.permissionAction,
+    permissionModule: domainHint ?? found.permissionModule,
+    permissionAction: found.permissionAction,
     // Every named guard the handler states, with its kind — so a downstream
     // report can tell `requirePlatformOperator` from "no guard at all".
-    guards: guards.guards,
-    requiresApproval: guards.requiresApproval,
+    guards: found.guards,
+    requiresApproval: found.requiresApproval,
     tenantScope: isPublic ? 'none — unauthenticated surface' : 'org_id via Postgres row-level security',
     branchScope: isPublic ? 'n/a' : 'branch_id where the principal is branch-scoped',
-    idempotent: guards.idempotent,
-    audited: guards.audited,
-    transactional: guards.transactional,
-    validates: guards.validates,
+    idempotent: found.idempotent,
+    audited: found.audited,
+    transactional: found.transactional,
+    validates: found.validates,
     contracts,
   }
 }

@@ -4,9 +4,10 @@
  *  (generated, then supplement, then overrides; PreferencesProvider). */
 import { describe, expect, it } from 'vitest'
 import { AR } from './generated/ar'
-import { AR_OVERRIDES } from './ar-overrides'
+import { loadArOverrides } from './ar-overrides'
 import { AR_SUPPLEMENT } from './ar-supplement'
 
+const AR_OVERRIDES = await loadArOverrides()
 const served: Record<string, string> = { ...AR, ...AR_SUPPLEMENT, ...AR_OVERRIDES }
 
 describe('DEF-013 Arabic labels', () => {

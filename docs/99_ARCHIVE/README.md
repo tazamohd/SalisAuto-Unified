@@ -9,7 +9,7 @@
 
 # Archive
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 Superseded material, retained for history. Never current truth.
 

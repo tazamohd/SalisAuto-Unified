@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24",
+  "generatedAt": "2026-10-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 628,
-    "cases": 6886,
+    "suites": 642,
+    "cases": 7043,
     "byKind": {
-      "INVENTORY_INTEGRITY": 288,
+      "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
-      "E2E": 324,
-      "FINANCIAL_INTEGRITY": 339,
-      "SECURITY": 321,
-      "UNIT_OR_API": 5199,
+      "E2E": 328,
+      "FINANCIAL_INTEGRITY": 343,
+      "SECURITY": 327,
+      "UNIT_OR_API": 5329,
       "CONTRACT": 388,
       "DATA_FIDELITY": 18
     }
@@ -1334,6 +1334,40 @@
           "method": null,
           "path": "/invoice-create",
           "norm": "invoice-create"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-ROLE-SCOPE-SPEC-TS",
+      "file": "app/e2e/live/role-scope.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — role scope"
+      ],
+      "cases": [
+        "Live API — role scope",
+        "an accountant is refused a screen outside their role",
+        "the owner reaches the same screen",
+        "the API refuses a role that does not hold the module"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
         }
       ],
       "touchesRoles": []
@@ -8086,6 +8120,40 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
+      "file": "app/tests/inventory-branch-stock.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "transferSources",
+        "shelfIsLow",
+        "the By Branch tab",
+        "transferring from the By Branch tab"
+      ],
+      "cases": [
+        "offers a branch-scoped account only its own shelf, and only when it holds some",
+        "offers a branch-scoped account nothing for a part that belongs to one branch",
+        "offers an organization-wide account every stocked shelf and the unallocated stock",
+        "marks a shelf at or below the reorder point that still holds some",
+        "shows each branch as a column with its shelf quantity, and no price",
+        "names the branches in Arabic when the app is in Arabic",
+        "asks the server for low parts only when the filter is on",
+        "says why it is empty when the request fails",
+        "explains that it needs the API when there is no transport",
+        "offers no transfer to a role that may not move stock",
+        "sends a transfer from the viewer’s own shelf to the branch picked",
+        "refuses more than the source shelf holds before asking the server",
+        "lets an organization-wide account allocate unallocated stock"
+      ],
+      "caseCount": 13,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INVENTORY-INVARIANT-TEST-TS",
       "file": "app/tests/inventory-invariant.test.ts",
       "kind": "INVENTORY_INTEGRITY",
@@ -8370,6 +8438,34 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-MVP-SCOPE-RECONCILIATION-TEST-TS",
+      "file": "app/tests/mvp-scope-reconciliation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "MVP scope ledger",
+        "MVP journey manifest"
+      ],
+      "cases": [
+        "attributes every registered screen exactly once",
+        "gives every screen one accountable domain, one owner and one scope class",
+        "reconciles screen and endpoint totals with the registries",
+        "reconciles the four surface capabilities with their surfaces",
+        "agrees with the generated capability registry, capability by capability",
+        "accounts for all 441 screens without hiding one",
+        "describes three journeys and every step used a screen the ledger calls MVP",
+        "names only endpoints that exist in the API registry",
+        "points every acceptance check at a file that exists",
+        "records at least one failure state per step, in words a reader can act on",
+        "keeps every excluded screen out of the journeys, and every capability accounted for",
+        "claims no provider access it does not have",
+        "contains no placeholder language"
+      ],
+      "caseCount": 13,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-NATIVE-BRIDGE-TEST-TSX",
       "file": "app/tests/native-bridge.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8459,7 +8555,7 @@
         "renders no star rating — there is no listing to rate",
         "renders none of the figures it used to invent",
         "states the version and deployment target from the Xcode project",
-        "no longer claims iOS 16, which the project never targeted",
+        "names no iOS version other than the deployment target",
         "render every capability the build actually has",
         "name what is missing, and what each one needs",
         "translate their whole body into Arabic"
@@ -10555,6 +10651,48 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-JOURNEY-EVIDENCE-TEST-TS",
+      "file": "app/tests/unit/journey-evidence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "flattenTests / summarise",
+        "report provenance",
+        "required assertions",
+        "buildEvidenceRecord",
+        "reading a record back",
+        "golden record provenance"
+      ],
+      "cases": [
+        "maps Playwright statuses and keeps every project",
+        "accepts a report stamped with this release and lane",
+        "refuses a report from another commit",
+        "refuses the other lane",
+        "refuses an unstamped report instead of assuming it is current",
+        "counts a required test as passed only when every project passed",
+        "reports a missing test rather than passing vacuously",
+        "records who, where, on what data, and every required assertion",
+        "fails when a required role assertion is absent",
+        "fails when a required assertion was skipped",
+        "fails when any unrequired test fails",
+        "accepts the record it was written for",
+        "refuses another commit",
+        "refuses another lane even at the same commit",
+        "refuses another mode",
+        "accepts a fixture record for this commit",
+        "refuses the 2026-10-07 record that carried no commit at all",
+        "refuses a record from another commit"
+      ],
+      "caseCount": 18,
+      "touches": [],
+      "touchesRoles": [
+        "test",
+        "accountant",
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-JSX-PROPS-TEST-TS",
       "file": "app/tests/unit/jsx-props.test.ts",
       "kind": "UNIT_OR_API",
@@ -12553,6 +12691,36 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-APPOINTMENT-BAY-CLASH-TEST-TS",
+      "file": "server/tests/appointment-bay-clash.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /appointments · a bay holds one booking at a time"
+      ],
+      "cases": [
+        "refuses the same slot twice, names the bay, and writes only the first",
+        "refuses a partial overlap but allows a booking that only touches the end",
+        "frees the slot when the booking holding it is cancelled"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "PATCH",
+          "path": "/appointments/${held[0]!.id}",
+          "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-APPOINTMENT-REMINDERS-TEST-TS",
       "file": "server/tests/appointment-reminders.test.ts",
       "kind": "UNIT_OR_API",
@@ -13838,6 +14006,83 @@
         "technician",
         "advisor",
         "parts",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+      "file": "server/tests/branch-stock.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "opening stock and the split",
+        "a transfer moves stock between shelves",
+        "a branch-scoped account works its own shelf",
+        "an organization-wide account",
+        "the cross-branch view",
+        "the functions guard themselves",
+        "only the function writes the split"
+      ],
+      "cases": [
+        "puts opening stock on the creating branch’s shelf",
+        "leaves stock created by an organization-wide account with no branch unallocated",
+        "adds a receipt to the receiving branch’s shelf",
+        "takes from the source and adds to the destination, leaving the total alone",
+        "moves the part into the organization catalog so the receiving branch can issue it",
+        "refuses to take more than the source shelf holds, even when the organization has it",
+        "never transfers stock a backorderable part does not have",
+        "sends only from the named source, not from unallocated stock behind it",
+        "lets an organization-wide account allocate unallocated stock to a branch",
+        "cannot send from another branch, or from unallocated stock",
+        "issues from its own shelf and then from unallocated stock, never from another shelf",
+        "issues a part from its home branch’s shelf by default, wherever the session is",
+        "books a movement on the branch it names",
+        "shows a branch-scoped account every branch’s quantities, and no price or cost",
+        "filters to parts low somewhere, matches the query literally, and pages",
+        "never shows another organization’s parts",
+        "is refused to suppliers and customers",
+        "returns nothing to the self and external scopes even at the SQL boundary",
+        "refuses a direct call of the inner read, which takes its scope as an argument",
+        "refuses a branch-bound account taking stock off another branch’s shelf",
+        "refuses direct writes from the application role"
+      ],
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": null,
+          "path": "/movement",
+          "norm": "movement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/${partId}/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/branch-stock${query}",
+          "norm": "inventory/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/${part._id}/movements",
+          "norm": "inventory/*/movements"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/branch-stock",
+          "norm": "inventory/branch-stock"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "supplier",
         "customer"
       ]
     },
@@ -19336,6 +19581,99 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
+      "file": "server/tests/email-delivery-boundary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "recovery and invite links are built on the configured public origin",
+        "a refused recipient is recorded as a failure, never as a delivery",
+        "what a failed invite leaves behind",
+        "the public origin cannot be configured into a broken link",
+        "the approval link base cannot be the development default in production"
+      ],
+      "cases": [
+        "emails a reset link on that origin, with its base path, and the link resets the password",
+        "emails an invite link on that origin whose token previews and activates the account",
+        "issues an approval link on its own configured base, and the token in it loads the estimate",
+        "answers 503 and records `failed` when the relay bounces a reset message",
+        "does not let a bounced reset become a second send inside the cooldown",
+        "records a temporary deferral as failed too, rather than retrying behind the caller’s back",
+        "sends the retry: a second attempt after a bounce is a new row and a real message",
+        "leaves the account pending and refuses the same address on a second attempt",
+        "refuses a value that is not an absolute URL, or that carries a query",
+        "accepts a base path, with or without its trailing slash",
+        "refuses http and test hosts in production, and allows both outside it",
+        "refuses the localhost default, so no customer is texted a link to their own phone",
+        "accepts a public https URL and leaves development on the default",
+        "refuses a base that already carries a query in every environment"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/forgot-password",
+          "norm": "auth/forgot-password"
+        },
+        {
+          "method": null,
+          "path": "/reset-password",
+          "norm": "reset-password"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/reset-password",
+          "norm": "auth/reset-password"
+        },
+        {
+          "method": "POST",
+          "path": "/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": null,
+          "path": "/invite-acceptance",
+          "norm": "invite-acceptance"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/invite/${token}",
+          "norm": "auth/invite/*"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/invite/${token}/accept",
+          "norm": "auth/invite/*/accept"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate?.id}/issue-approval-link",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "GET",
+          "path": "/public/estimates/${token}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts/${receipt?.code}/email",
+          "norm": "receipts/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "manager",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ENV-HARDENING-TEST-TS",
       "file": "server/tests/env-hardening.test.ts",
       "kind": "UNIT_OR_API",
@@ -20635,6 +20973,40 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-FK-TENANT-REFERENCES-TEST-TS",
+      "file": "server/tests/fk-tenant-references.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the ADR-009 constraint inventory",
+        "a write that names something that is not there",
+        "a write that names another organization's real row",
+        "a forbidden operation leaves no partial write behind"
+      ],
+      "cases": [
+        "holds every Tier 1 and Tier 2 reference as a composite, tenant-scoped key",
+        "validates every key over seed data once the orphan report is empty",
+        "no longer carries 0024's single-column keys, which accepted a foreign tenant's id",
+        "leaves the polymorphic and navigational links convention-only",
+        "refuses an invoice line for an invoice that does not exist (money in no document)",
+        "refuses a payment against an invoice that does not exist (unreconcilable money)",
+        "refuses a stock movement for a part that does not exist",
+        "refuses a journal line outside any entry, and one against no account",
+        "refuses a session for a user that does not exist",
+        "refuses a vehicle owned by the neighbour customer, whatever the writer does",
+        "refuses a payment against the neighbour invoice — the id exists, but not in this org",
+        "refuses a stock movement for the neighbour part",
+        "refuses timesheets for the neighbour employee and a bank line matched to the neighbour receipt",
+        "rolls the whole transaction back when one row of several is refused",
+        "still writes the ordinary case: a payment against this org’s own invoice"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": [
+        "parts"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
       "file": "server/tests/fleet-contract-eligibility.test.ts",
       "kind": "CONTRACT",
@@ -20769,6 +21141,7 @@
       "describes": [
         "CSV import",
         "reconciliation",
+        "the list",
         "the single create"
       ],
       "cases": [
@@ -20787,15 +21160,22 @@
         "reports a vehicle with no recorded tank size as unmeasured, not clean",
         "claims no consumption figure, because nothing records a full tank",
         "reads only the caller\\'s own fills",
+        "serves GET /fuel-logs through the generic router, with the derived total",
+        "needs vehicles:v to read the list, and refuses a role without it",
         "records one fill and derives its total",
         "refuses a vehicle from another tenant"
       ],
-      "caseCount": 17,
+      "caseCount": 19,
       "touches": [
         {
           "method": "GET",
           "path": "/api/v1/fuel-logs/reconciliation",
           "norm": "fuel-logs/reconciliation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/fuel-logs",
+          "norm": "fuel-logs"
         },
         {
           "method": "GET",
@@ -20820,7 +21200,9 @@
       ],
       "touchesRoles": [
         "owner",
-        "manager"
+        "manager",
+        "technician",
+        "parts"
       ]
     },
     {
@@ -22612,6 +22994,71 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOB-ASSIGNMENT-RESPONSE-TEST-TS",
+      "file": "server/tests/job-assignment-response.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /jobs/:id/assignment · the live offer, or null",
+        "POST /jobs/:id/assignment/respond · accept",
+        "POST /jobs/:id/assignment/respond · reject",
+        "POST /jobs/:id/assignment/respond · request a change, then answer it",
+        "respond · only the technician the job was offered to",
+        "respond · RBAC and scope",
+        "assignment · history survives a reassignment"
+      ],
+      "cases": [
+        "answers null before any offer — an answer, not an error",
+        "returns the offer the assignment filed, without presenting who holds which login",
+        "moves offered → accepted, audits both sides, and leaves the technician on the job",
+        "refuses a second answer on a terminal offer with 422 and changes nothing",
+        "refuses a rejection with no reason, in the business sentence",
+        "returns the job to the unassigned pool in the same transaction",
+        "refuses a change request with no reason, in the business sentence",
+        "keeps the technician assigned, records the answer, re-offers, and allows the accept",
+        "refuses to answer when no change request is open, with 409",
+        "refuses a manager who is also a technician, 403, because the permission is not the identity",
+        "refuses a caller with jobcards:e who has no technician record, 422",
+        "refuses the read to a role without jobcards:v (hr), 403",
+        "a neighbour organization gets 404 on the read and the answer — never 403",
+        "a manager of another branch gets 404 on the read — branch scope narrows it",
+        "supersedes the old offer rather than deleting it, and exposes only the live one"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/assignment",
+          "norm": "jobs/*/assignment"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/assignment/respond",
+          "norm": "jobs/*/assignment/respond"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/assignment/answer",
+          "norm": "jobs/*/assignment/answer"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/assign",
+          "norm": "jobs/*/assign"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager",
+        "advisor",
+        "owner",
+        "qc",
+        "accountant",
+        "frontdesk",
+        "hr"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
       "file": "server/tests/job-create-stage-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -23743,6 +24190,39 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-LOOP-TABLES-ISOLATION-TEST-TS",
+      "file": "server/tests/loop-tables-isolation.test.ts",
+      "kind": "SECURITY",
+      "surface": "server",
+      "describes": [
+        "staff scope all: own organisation only",
+        "branch scope: own branch only",
+        "self and external scope: nothing at all",
+        "own and assigned scope: only what the caller owns",
+        "the waiting-room board principals (0134’s deliberate external exceptions)",
+        "platform scope: the one role past every boundary, asserted"
+      ],
+      "cases": [
+        "lets a nullable-branch row through to every branch, as 0103 documents",
+        "job_part_requests: the requesting technician sees the request; another sees none",
+        "job_part_requests: cannot raise a request against a job the caller cannot see",
+        "job_holds: the assigned technician sees the hold; another technician none",
+        "the lookup principal finds a display by hash in any organisation, and writes nothing",
+        "the board principal reads only its own branch’s queue and job cards, and writes nothing"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "superadmin",
+        "owner",
+        "manager",
+        "technician",
+        "customer",
+        "supplier",
+        "parts"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-LOYALTY-TEST-TS",
       "file": "server/tests/loyalty.test.ts",
       "kind": "UNIT_OR_API",
@@ -24545,6 +25025,70 @@
         "procurement",
         "hr"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
+      "file": "server/tests/mvp-coverage-check.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the manifest the gate reads",
+        "readHits",
+        "evaluate"
+      ],
+      "cases": [
+        "is the checked-in MVP journey manifest, and its calls are unique",
+        "merges every hits file in the directory and ignores anything else",
+        "is empty rather than throwing when no run has happened",
+        "separates a reached handler from an auth-only refusal and from no request",
+        "records the statuses it judged on, so a report can be re-read",
+        "flags a write reached only on its happy path, but never a read",
+        "does not flag a write that recorded a refusal alongside its success"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/invoices/:id/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/gateway-payments/:id/confirm",
+          "norm": "gateway-payments/*/confirm"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/estimates/:id",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/receipts",
+          "norm": "receipts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/receipts",
+          "norm": "receipts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/payments",
+          "norm": "invoices/*/payments"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
@@ -25699,6 +26243,91 @@
         "supplier",
         "technician",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
+      "file": "server/tests/payment-acceptance-boundary.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "Phase-1 collection with no gateway configured",
+        "the mock transport can never be presented as live",
+        "amount and currency are both verified at capture",
+        "the reconciliation procedure in the pack balances"
+      ],
+      "cases": [
+        "settles an invoice at the counter and writes no gateway row",
+        "flags every response mock, reports itself unconfigured, and refuses webhooks",
+        "leaves a same-amount wrong-currency capture unapplied, posted nowhere",
+        "shows no drift after a capture and a partial card refund"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${draft.json()._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/payments/gateway",
+          "norm": "payments/gateway"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${checkout.json().gatewayPayment._id}/confirm",
+          "norm": "gateway-payments/*/confirm"
+        },
+        {
+          "method": "GET",
+          "path": "/diagnostics/integrations",
+          "norm": "diagnostics/integrations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/payments/moyasar",
+          "norm": "webhooks/payments/moyasar"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}/gateway-payments",
+          "norm": "invoices/*/gateway-payments"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${cn._id}/card-refund",
+          "norm": "credit-notes/*/card-refund"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager"
       ]
     },
     {
@@ -31784,6 +32413,61 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS",
+      "file": "server/tests/service-reminders.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "creating a reminder",
+        "the kilometre bound",
+        "sending a reminder",
+        "the status patch",
+        "boundaries"
+      ],
+      "cases": [
+        "files a manual reminder pending while both of its bounds are in the future",
+        "refuses a reminder due on neither bound, a manual one naming a source, and a job one naming none",
+        "names a missing source row 404, and a foreign tenant vehicle 404",
+        "a reminder born past its date lands due, and the list says there is no scheduler",
+        "the odometer capture makes the reminder due, in the capture transaction",
+        "a reading below the threshold leaves the reminder pending",
+        "unconfigured: answers 503 naming the settings, and the reminder stays due",
+        "mock: marks it sent, and a second send is refused",
+        "refuses to send a reminder that is not due",
+        "follows the transition table, honours the version, and refuses to mark sent",
+        "will not dismiss a reminder that does not exist here",
+        "refuses a customer login outright, though the vehicle is theirs",
+        "keeps another tenant out of the list and the actions"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "POST",
+          "path": "/service-reminders/${id}/send",
+          "norm": "service-reminders/*/send"
+        },
+        {
+          "method": "PATCH",
+          "path": "/service-reminders/${id}/status",
+          "norm": "service-reminders/*/status"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
       "file": "server/tests/service-tracking.test.ts",
       "kind": "UNIT_OR_API",
@@ -31850,8 +32534,8 @@
       ],
       "touchesRoles": [
         "test",
-        "customer",
         "technician",
+        "customer",
         "manager",
         "qc"
       ]
@@ -34620,6 +35304,88 @@
       "caseCount": 20,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS",
+      "file": "server/tests/zatca-tax-mode-boundary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a deployment with ZATCA switched off (the pilot default)",
+        "a deployment switched on for Phase 2 but not configured"
+      ],
+      "cases": [
+        "reports the mode as off, configured as false, and nothing missing",
+        "refuses every onboarding step with a 503 that names the switch",
+        "refuses to drain a queue it cannot submit, rather than reporting an empty success",
+        "issues a complete Phase-1 document: five-field QR, v1 hash, no signed XML, nothing queued",
+        "the Phase-1 invoice is a working document: it takes a payment",
+        "names the exact key the deployment is missing, in the status an operator reads",
+        "refuses onboarding with the missing key named in the message",
+        "still issues Phase 1: a half-configured Phase 2 does not half-sign an invoice",
+        "the queue cannot be drained, so no submission is attempted"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": null,
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        },
+        {
+          "method": null,
+          "path": "/zatca/onboarding/compliance-csid",
+          "norm": "zatca/onboarding/compliance-csid"
+        },
+        {
+          "method": null,
+          "path": "/zatca/onboarding/compliance-checks",
+          "norm": "zatca/onboarding/compliance-checks"
+        },
+        {
+          "method": null,
+          "path": "/zatca/onboarding/production-csid",
+          "norm": "zatca/onboarding/production-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/submissions/drain",
+          "norm": "zatca/submissions/drain"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/zatca/documents/invoice/${id}",
+          "norm": "zatca/documents/invoice/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     }
   ]
 }

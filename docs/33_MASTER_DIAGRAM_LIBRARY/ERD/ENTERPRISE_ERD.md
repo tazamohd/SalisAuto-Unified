@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 8 tables
 
 ### ENTERPRISE
 
@@ -116,9 +116,8 @@ erDiagram
     jsonb response_body
   }
   organizations ||--o{ branches : "org_id"
-  organizations ||--o{ users : "org_id"
   branches |o--o{ users : "branch_id"
-  organizations ||--o{ user_sessions : "org_id"
+  users ||--o{ user_sessions : "org_id"
   branches |o--o{ user_sessions : "branch_id"
   users ||--o{ user_sessions : "user_id"
   organizations ||--o{ departments : "org_id"

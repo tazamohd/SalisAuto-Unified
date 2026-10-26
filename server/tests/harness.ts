@@ -167,7 +167,7 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
         ...(overrides.customerId ? { customer_id: overrides.customerId } : {}),
         /* Deliberately claims the widest scope. The server derives scope from
          * the role instead, so this claim must have no effect — which is what
-         * `tenancy.test.ts` checks. */
+         * `isolation.test.ts` checks. */
         scope: 'platform',
       })
         .setProtectedHeader({ alg: 'HS256' })

@@ -24,7 +24,12 @@ import { fileURLToPath } from 'node:url'
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
 const PUBLIC = path.join(APP, 'src', 'screens', 'public')
-const DICTIONARIES = [path.join(APP, 'src', 'data', 'ar-overrides.ts'), path.join(APP, 'src', 'data', 'ar-supplement.ts')]
+const DICTIONARIES = [
+  path.join(APP, 'src', 'data', 'ar-overrides-1.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-2.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-3.ts'),
+  path.join(APP, 'src', 'data', 'ar-supplement.ts'),
+]
 const REGISTER = path.join(REPO, 'project-control', 'PERMISSION_REGISTRY.json')
 
 if (process.argv.includes('--explain')) {

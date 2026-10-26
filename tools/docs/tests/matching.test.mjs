@@ -1,6 +1,9 @@
-/** Unit tests for the two parsers the Sprint-5 fixes touched: endpoint↔test
- *  matching (normalizeApiPath, apiPathsMatch, touchesIn) and guard
- *  recognition (guardsIn, publicAuthSurface).
+/** Unit tests for the parsers the Sprint-5 fixes and the MVP-04 extractor
+ *  repairs touched: endpoint↔test matching (normalizeApiPath, apiPathsMatch,
+ *  touchesIn), guard recognition (guardsIn, publicAuthSurface, statesGuard),
+ *  and RLS extraction (parseSecuritySql — the regression fixtures for the
+ *  wrapped-call RLS loops of migrations 0114 and 0128 that six tables once
+ *  fell through).
  *
  *  Run: `node --test tools/docs/tests/` — plain node:test, no dependency.
  */
@@ -8,6 +11,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { apiPathsMatch, normalizeApiPath, touchesIn } from '../lib/extract-tests.mjs'
 import { extractApi, extractCollections, guardsIn, publicAuthSurface, statesGuard } from '../lib/extract-api.mjs'
+import { extractSecurity, newAccumulator, parseSecuritySql } from '../lib/extract-security.mjs'
 
 // ── normalizeApiPath ────────────────────────────────────────────────────────
 
@@ -142,6 +146,183 @@ test('reads the runtime public list from auth/routes.ts rather than a copy', () 
   assert.deepEqual(surface.prefixes, ['/auth/social/', '/auth/invite/'])
   // The fence: a route merely under /auth is NOT public unless named.
   assert.ok(!surface.paths.has('/auth/me'))
+})
+
+test('reads the provider webhooks from app.ts PUBLIC_PATHS (MVP-04)', () => {
+  const surface = publicAuthSurface()
+  // Full `/api/v1/...` spellings in app.ts arrive stripped of the prefix.
+  assert.ok(surface.paths.has('/webhooks/payments/moyasar'))
+  assert.ok(surface.paths.has('/webhooks/messaging/unifonic'))
+  // They are HMAC-verified, not bearer-authenticated, in the catalogue.
+  const api = extractApi(extractCollections())
+  const webhook = api.find((e) => e.path === '/api/v1/webhooks/payments/moyasar')
+  assert.ok(webhook, 'webhook endpoint extracted')
+  assert.ok(webhook.authentication.startsWith('None'))
+  assert.ok(webhook.guards.some((g) => g.kind === 'webhook-signature'))
+})
+
+// ── guardsIn: the helpers the gap report once read as "unguarded" (MVP-04) ──
+
+test('requireStaticPermission gates like requirePermission, with the module constant resolved', () => {
+  const constants = new Map([['MODULE', 'admin']])
+  const g = guardsIn("requireStaticPermission(principal, MODULE, 'v')", constants)
+  assert.equal(g.permissionModule, 'admin')
+  assert.equal(g.permissionAction, 'v')
+  assert.ok(statesGuard({ permissionModule: g.permissionModule, guards: g.guards }))
+})
+
+test('the principal argument may be an expression: principalOf(request)', () => {
+  const g = guardsIn("requirePermission(principalOf(request), 'payments', 'v')")
+  assert.equal(g.permissionModule, 'payments')
+  assert.equal(g.permissionAction, 'v')
+})
+
+test('a module lookup expression stays dynamic but still counts as a gate', () => {
+  const g = guardsIn("requirePermission(principal, MODULE_FOR_KIND[input.kind], 'c')")
+  assert.equal(g.permissionModule, '(dynamic: MODULE_FOR_KIND[input.kind])')
+  assert.ok(statesGuard({ permissionModule: g.permissionModule, guards: g.guards }))
+})
+
+test('requirePersona resolves the persona constant to its module', () => {
+  const personas = new Map([['CUSTOMER', 'portalcustomer']])
+  const g = guardsIn("requirePersona(principal, CUSTOMER, 'v')", new Map(), new Map(), new Set(), personas)
+  assert.deepEqual(g.guards, [{ kind: 'permission', module: 'portalcustomer', action: 'v', via: 'requirePersona' }])
+  // An unresolved persona is still a gate, named as what it is.
+  const unknown = guardsIn("requirePersona(principal, SUPPLIER, 'v')")
+  assert.equal(unknown.guards[0].kind, 'permission')
+  assert.match(unknown.guards[0].module, /^\(persona: SUPPLIER\)$/)
+})
+
+test('requireImpersonationOperator is a named gate', () => {
+  const g = guardsIn("requireImpersonationOperator(principal, 'c')")
+  assert.deepEqual(g.guards, [{ kind: 'impersonation-operator', action: 'c' }])
+  assert.ok(statesGuard({ permissionModule: null, guards: g.guards }))
+})
+
+test('a webhook HMAC check is recorded as its own guard kind', () => {
+  const g = guardsIn("verifyHmacSignature(secret, raw, header)\nthrow unauthenticated('no')")
+  assert.deepEqual(g.guards, [{ kind: 'webhook-signature' }])
+})
+
+test('an impersonated-session gate is recognised (auth/impersonation/end)', () => {
+  const g = guardsIn('const active = principal.impersonation\nif (!active) throw forbidden(...)')
+  assert.ok(g.guards.some((g2) => g2.kind === 'impersonation-session'))
+})
+
+test('extracted API: integration-center writes are gated via the write wrapper', () => {
+  const api = extractApi(extractCollections())
+  const put = api.find((e) => e.path === '/api/v1/integration-center/:key/credentials' && e.method === 'PUT')
+  assert.ok(put, 'endpoint extracted')
+  assert.equal(put.permissionModule, 'settings')
+  assert.equal(put.permissionAction, 'e')
+  assert.ok(put.guards.some((g2) => g2.kind === 'permission' && g2.via === 'write'))
+})
+
+test('extracted API: the document-verification checks are gated via runVerification', () => {
+  const api = extractApi(extractCollections())
+  const verify = api.find((e) => e.path === '/api/v1/vehicle-driver-documents/:id/verify')
+  assert.ok(verify, 'endpoint extracted')
+  assert.ok(verify.guards.some((g2) => g2.kind === 'permission' && g2.via === 'runVerification'))
+})
+
+test('extracted API: portal persona routes carry their module', () => {
+  const api = extractApi(extractCollections())
+  const summary = api.find((e) => e.path === '/api/v1/portal/customer/summary')
+  assert.ok(summary, 'endpoint extracted')
+  assert.equal(summary.permissionModule, 'portalcustomer')
+})
+
+test('extracted API: non-public auth-plane routes are classified self-service', () => {
+  const api = extractApi(extractCollections())
+  const me = api.find((e) => e.path === '/api/v1/auth/me')
+  assert.ok(me.guards.some((g2) => g2.kind === 'self-service'))
+})
+
+test('a handler with withTenant and no gate is classified tenant-scoped, not gated', () => {
+  const g = guardsIn('const principal = principalOf(request)\nreturn withTenant(deps.db, principal, async (tx) => rows(tx))')
+  assert.deepEqual(g.guards, [{ kind: 'tenant-scoped' }])
+  assert.ok(!statesGuard({ permissionModule: null, guards: g.guards }))
+})
+
+// ── parseSecuritySql: the wrapped-call RLS loops (MVP-04) ───────────────────
+
+const LOOP_SQL = [
+  '-- regression fixture: the shape migrations 0114 and 0128 use',
+  'DO $$',
+  'DECLARE t text;',
+  'BEGIN',
+  "  FOREACH t IN ARRAY ARRAY['organization_activities','organization_licences','organization_representatives']",
+  '  LOOP',
+  "    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);",
+  "    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);",
+  '    EXECUTE format($f$',
+  '      CREATE POLICY p_tenant ON %I AS PERMISSIVE FOR ALL',
+  "        USING ((SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org()))",
+  "        WITH CHECK ((SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org()))",
+  '    $f$, t);',
+  '    EXECUTE format($f$',
+  '      CREATE POLICY r_branch ON %I AS RESTRICTIVE FOR ALL',
+  '      USING (',
+  "        (SELECT app_scope()) NOT IN ('branch','own','self','assigned','external')",
+  '        OR branch_id IS NULL',
+  '      )',
+  '    $f$, t);',
+  '  END LOOP;',
+  'END $$;',
+].join('\n')
+
+test('a FOREACH-array wrapped-call loop covers its tables, forced, with policies', () => {
+  const acc = newAccumulator()
+  parseSecuritySql(LOOP_SQL, '0114_business_registration.sql', acc)
+  for (const t of ['organization_activities', 'organization_licences', 'organization_representatives']) {
+    assert.ok(acc.rlsTables.has(t), `${t} covered`)
+    assert.ok(acc.forced.has(t), `${t} forced`)
+  }
+  // Two policies per table, each carrying the real USING text.
+  const tenant = acc.policies.filter((p) => p.name === 'p_tenant')
+  assert.equal(tenant.length, 3)
+  assert.ok(tenant.every((p) => p.appliesTo !== 'every table in the tenant_tables array'))
+  assert.ok(tenant[0].predicate.includes('app_org()'))
+  const branch = acc.policies.filter((p) => p.name === 'r_branch')
+  assert.equal(branch.length, 3)
+  assert.ok(branch[0].predicate.includes('branch_id'))
+})
+
+test('a FOREACH loop that only adds triggers covers nothing (0046 shape)', () => {
+  const sql = [
+    'DO $$',
+    'DECLARE t text;',
+    'BEGIN',
+    "  FOREACH t IN ARRAY ARRAY['document_templates','documents'] LOOP",
+    "    EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION bump_version()', t || '_bump_version', t);",
+    '  END LOOP;',
+    'END $$;',
+  ].join('\n')
+  const acc = newAccumulator()
+  parseSecuritySql(sql, '0046_admin_remainder.sql', acc)
+  assert.equal(acc.rlsTables.size, 0)
+  assert.equal(acc.forced.size, 0)
+})
+
+test('plain ALTER statements still cover, quoted or bare', () => {
+  const acc = newAccumulator()
+  parseSecuritySql('ALTER TABLE "invoices" ENABLE ROW LEVEL SECURITY;\nALTER TABLE "invoices" FORCE ROW LEVEL SECURITY;', '0001_rls.sql', acc)
+  parseSecuritySql('ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;', '0002_more.sql', acc)
+  assert.ok(acc.rlsTables.has('invoices'))
+  assert.ok(acc.forced.has('invoices'))
+})
+
+test('the six 0114/0128 tables are covered against the real migrations', () => {
+  const entities = [
+    { table: 'brand_profiles', tenantScoped: true },
+    { table: 'brand_branch_details', tenantScoped: true },
+    { table: 'branded_documents', tenantScoped: true },
+    { table: 'organization_activities', tenantScoped: true },
+    { table: 'organization_licences', tenantScoped: true },
+    { table: 'organization_representatives', tenantScoped: true },
+  ]
+  const sec = extractSecurity(entities)
+  assert.deepEqual(sec.coverage.tenantScopedWithoutRls, [])
 })
 
 // ── handler bodies and local helpers ────────────────────────────────────────

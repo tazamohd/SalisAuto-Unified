@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 91 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 92 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,6 +64,7 @@
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:d | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:e | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/opportunities/export` | crm:x | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/crm/portal-messages` | crm:v | token | — | — | 1 | `server/src/routes/portal.ts` |
 | POST | `/api/v1/crm/portal-messages` | crm:c | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/crm/referrals` | crm:v | token | — | — | 1 | `server/src/routes/referrals.ts` |
 | POST | `/api/v1/crm/referrals` | crm:c | token | — | — | 1 | `server/src/routes/referrals.ts` |

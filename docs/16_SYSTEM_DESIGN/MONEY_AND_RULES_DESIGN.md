@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 ## Money is an integer count of halalas
 
@@ -57,6 +57,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-INVENTORY-checkReservation | `Reserved ≤ Available`. | GUARD | inventory | `inventory.ts` |
 | BR-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | GUARD | inventory | `inventory.ts` |
 | BR-INVENTORY-movementDelta | The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers "what does the requested row do", which is also the feasibility question the guard below asks. | HELPER | inventory | `inventory.ts` |
+| BR-INVENTORY-shelfDraw | How a quantity leaving a branch's shelf is sourced (2030-XBS, 0137). A branch draws first on its own shelf and then on the stock not yet allocated to any branch — the stock a part created organization-wide, or held before 0137 on a part with no home branch, still has. It never draws on another branch's shelf: that stock has to be transferred first, which is the whole reason the split exists. A backorderable part may go past zero, and the shortfall lands in the unallocated remainder, never on a shelf. `branchHeld` is null when the movement names no branch at all, so only the unallocated remainder is in play. | HELPER | inventory | `inventory.ts` |
 | BR-JOB-TIMER-elapsedWholeMinutes | Whole minutes between two epoch-millisecond instants. Never negative. | HELPER | job-timer | `job-timer.ts` |
 | BR-JOB-TIMER-JOB_TIMER_SETTINGS_DEFAULTS | The per-garage job-timer setting an org gets before it configures one. Requiring an open shift punch is the safe default: without a shift there is no attendance record behind the labour being logged. | CONSTANT | job-timer | `job-timer.ts` |
 | BR-JOB-TIMER-jobNetMinutes | Net time on a job: clocked minutes less the approved (or automatic) pause minutes. A rejected pause is simply not in `approvedPauseMinutes`, so it counts as working time; a pending pause is not approved yet, so it does not reduce the total either. Never negative. | HELPER | job-timer | `job-timer.ts` |
@@ -174,4 +175,4 @@ A rule that lives only in a component is a rule a second component will contradi
 
 ## Where a rule is missing
 
-41 of 100 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.
+41 of 101 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.

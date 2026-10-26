@@ -1,13 +1,26 @@
 {
   "check": "rls-coverage",
-  "at": "2026-10-20T01:49:24.562Z",
-  "database": "salis@localhost:5432/salis_test",
+  "at": "2026-10-25T10:39:23.960Z",
+  "database": "mvp08admin@127.0.0.1:55433/salis_auto_test",
   "appRole": "salis_app",
-  "tenantTables": 220,
+  "tenantTables": 286,
   "failedTables": 0,
-  "unobservedTables": 146,
+  "unobservedTables": 202,
+  "staleExceptions": [],
   "ok": true,
   "tables": [
+    {
+      "table": "admin_ip_allowlist",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
     {
       "table": "ai_agents",
       "rlsEnabled": true,
@@ -97,6 +110,30 @@
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 5,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "appointment_series",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "appointment_series_exceptions",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
       "orgPredicate": true,
       "weakPolicies": [],
       "foreignRowsVisible": 0,
@@ -246,6 +283,42 @@
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": true,
+      "failures": []
+    },
+    {
+      "table": "brand_branch_details",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "brand_profiles",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "branded_documents",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
       "failures": []
     },
     {
@@ -465,6 +538,30 @@
       "failures": []
     },
     {
+      "table": "commission_lines",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "commission_rules",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "compliance_management_ns_retired",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -478,6 +575,18 @@
     },
     {
       "table": "compliance_obligations",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "consent_records",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 4,
@@ -597,6 +706,18 @@
       "failures": []
     },
     {
+      "table": "customer_notification_preferences",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "customer_notifications",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -606,6 +727,18 @@
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": false,
+      "failures": []
+    },
+    {
+      "table": "customer_part_warranties",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
       "failures": []
     },
     {
@@ -634,6 +767,18 @@
     },
     {
       "table": "dashboard_widget_prefs",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "data_subject_requests",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 4,
@@ -789,6 +934,42 @@
       "failures": []
     },
     {
+      "table": "discount_code_redemptions",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 3,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "discount_codes",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 3,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "document_expiry_settings",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "document_sequences",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -814,6 +995,18 @@
     },
     {
       "table": "documents",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "drivers",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 4,
@@ -921,6 +1114,30 @@
       "failures": []
     },
     {
+      "table": "erasure_request_items",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "erasure_requests",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "estimate_lines",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -969,7 +1186,67 @@
       "failures": []
     },
     {
+      "table": "expiry_alerts",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "feature_flags",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "fleet_contract_version_decisions",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "fleet_contract_version_tiers",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "fleet_contract_versions",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "fleet_sla_targets",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 4,
@@ -997,6 +1274,42 @@
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "fuel_logs",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "garage_applications",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 3,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "gate_passes",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 5,
       "orgPredicate": true,
       "weakPolicies": [],
       "foreignRowsVisible": 0,
@@ -1039,6 +1352,23 @@
       "syntheticRowsVisible": 0,
       "observed": false,
       "failures": []
+    },
+    {
+      "table": "impersonation_sessions",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 5,
+      "orgPredicate": false,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": [],
+      "orgPredicateWaivedBy": {
+        "reason": "Platform-and-subject-only by design: p_platform admits platform scope, p_subject_read/p_subject_end admit the subject's own row, and there is deliberately no tenant policy — a tenant administrator must not be able to read who was impersonated in their own organisation. The org-context heuristic addresses tenanted tables; no tenant principal can read this one at all, and its leak probes return zero foreign rows.",
+        "documentedIn": "server/drizzle/0112_impersonation_and_account_expiry.sql",
+        "pinnedBy": "server/tests/impersonation.test.ts — \"is not readable by the tenant whose user was impersonated\""
+      }
     },
     {
       "table": "inspection_findings",
@@ -1161,6 +1491,18 @@
       "failures": []
     },
     {
+      "table": "integration_events",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "integrations",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -1209,6 +1551,18 @@
       "failures": []
     },
     {
+      "table": "invoice_summary_rollup",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
+      "failures": []
+    },
+    {
       "table": "invoices",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -1233,7 +1587,31 @@
       "failures": []
     },
     {
+      "table": "job_assignment_offers",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 5,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "job_cards",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 6,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
+      "failures": []
+    },
+    {
+      "table": "job_holds",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 5,
@@ -1242,6 +1620,78 @@
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": true,
+      "failures": []
+    },
+    {
+      "table": "job_part_requests",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 5,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
+      "failures": []
+    },
+    {
+      "table": "job_pause_reasons",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "job_pauses",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 5,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "job_service_moves",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
+      "failures": []
+    },
+    {
+      "table": "job_time_entries",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 5,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "job_timer_settings",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
       "failures": []
     },
     {
@@ -1413,6 +1863,18 @@
       "failures": []
     },
     {
+      "table": "maintenance_templates",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
+      "failures": []
+    },
+    {
       "table": "marketing_automation_rules",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -1426,6 +1888,18 @@
     },
     {
       "table": "marketing_automation_runs",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "marketing_consent_records",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 4,
@@ -1509,6 +1983,18 @@
       "failures": []
     },
     {
+      "table": "odometer_readings",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "oem_tools",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -1581,10 +2067,70 @@
       "failures": []
     },
     {
+      "table": "organization_activities",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "organization_licences",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "organization_representatives",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "organization_verification_states",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "organizations",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 1,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
+      "failures": []
+    },
+    {
+      "table": "part_warranty_claims",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
       "orgPredicate": true,
       "weakPolicies": [],
       "foreignRowsVisible": 0,
@@ -1746,6 +2292,18 @@
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": true,
+      "failures": []
+    },
+    {
+      "table": "pdpl_request_settings",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
       "failures": []
     },
     {
@@ -1953,6 +2511,18 @@
       "failures": []
     },
     {
+      "table": "reception_queue_entries",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 6,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
+      "failures": []
+    },
+    {
       "table": "referral_codes",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -2001,6 +2571,54 @@
       "failures": []
     },
     {
+      "table": "repair_case_decisions",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "repair_case_lines",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "repair_case_photos",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "repair_cases",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "requisition_lines",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -2022,6 +2640,54 @@
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": true,
+      "failures": []
+    },
+    {
+      "table": "retention_erasures",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "retention_policies",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "retention_run_items",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "retention_runs",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
       "failures": []
     },
     {
@@ -2050,6 +2716,18 @@
     },
     {
       "table": "sales_playbook_entries",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "sales_targets",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 4,
@@ -2289,6 +2967,18 @@
       "failures": []
     },
     {
+      "table": "tenant_feature_flags",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "time_clock_entries",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -2445,6 +3135,18 @@
       "failures": []
     },
     {
+      "table": "user_login_devices",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "user_mfa",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -2493,6 +3195,54 @@
       "failures": []
     },
     {
+      "table": "vehicle_documents",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "vehicle_driver_documents",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "vehicle_maintenance_schedules",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
+      "failures": []
+    },
+    {
+      "table": "vehicle_parties",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "vehicle_walkarounds",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -2526,6 +3276,18 @@
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": false,
+      "failures": []
+    },
+    {
+      "table": "waiting_room_displays",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 6,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": true,
       "failures": []
     },
     {
@@ -2589,6 +3351,30 @@
       "failures": []
     },
     {
+      "table": "workflow_run_steps",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "workflow_runs",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
       "table": "workshop_photos",
       "rlsEnabled": true,
       "rlsForced": true,
@@ -2602,6 +3388,18 @@
     },
     {
       "table": "workshop_tool_checkouts",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "policies": 4,
+      "orgPredicate": true,
+      "weakPolicies": [],
+      "foreignRowsVisible": 0,
+      "syntheticRowsVisible": 0,
+      "observed": false,
+      "failures": []
+    },
+    {
+      "table": "workshop_tool_requests",
       "rlsEnabled": true,
       "rlsForced": true,
       "policies": 4,

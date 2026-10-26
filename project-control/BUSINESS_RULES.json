@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24",
+  "generatedAt": "2026-10-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 117,
+    "rules": 118,
     "guards": 25,
     "calculations": 3,
     "constants": 15
@@ -265,6 +265,19 @@
       "statement": "The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers \"what does the requested row do\", which is also the feasibility question the guard below asks.",
       "section": "§Inventory",
       "messages": [],
+      "enforcedIn": "packages/contract/src/rules/inventory.ts",
+      "evidence": "packages/contract/src/rules/inventory.ts"
+    },
+    {
+      "id": "BR-INVENTORY-shelfDraw",
+      "name": "shelfDraw",
+      "domain": "inventory",
+      "kind": "HELPER",
+      "statement": "How a quantity leaving a branch's shelf is sourced (2030-XBS, 0137). A branch draws first on its own shelf and then on the stock not yet allocated to any branch — the stock a part created organization-wide, or held before 0137 on a part with no home branch, still has. It never draws on another branch's shelf: that stock has to be transferred first, which is the whole reason the split exists. A backorderable part may go past zero, and the shortfall lands in the unallocated remainder, never on a shelf. `branchHeld` is null when the movement names no branch at all, so only the unallocated remainder is in play.",
+      "section": "§Inventory",
+      "messages": [
+        "Only ${usable} can be taken from here; the rest is on other branches’ shelves. Transfer it here first."
+      ],
       "enforcedIn": "packages/contract/src/rules/inventory.ts",
       "evidence": "packages/contract/src/rules/inventory.ts"
     },

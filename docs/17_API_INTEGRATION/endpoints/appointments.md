@@ -10,7 +10,7 @@
 
 # API — appointments
 
-**Status:** GENERATED · **Sources as of:** 2026-10-24 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 29 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,11 +26,11 @@
 | POST | `/api/v1/appointment-series/:id/occurrences/cancel` | appointments:e | token | — | — | 1 | `server/src/routes/appointment-series.ts` |
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | token | — | — | 1 | `server/src/routes/appointment-series.ts` |
 | GET | `/api/v1/appointment-series/export` | appointments:x | token | `appointmentSeries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/appointments` | appointments:v | token | `appointments` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/appointments` | appointments:c | token | `appointments` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/appointments` | appointments:v | token | `appointments` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/appointments` | appointments:c | token | `appointments` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/appointments/:id` | appointments:d | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/:id` | appointments:v | token | `appointments` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/appointments/:id` | appointments:e | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/appointments/:id` | appointments:e | token | `appointments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |

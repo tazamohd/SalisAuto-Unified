@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
 
-Every column of every table, 4718 in total.
+Every column of every table, 4760 in total.
 
 ## `organizations`
 
@@ -266,6 +266,7 @@ The devices an account has signed in from, one row per device per user. What a "
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `fleets_org_idx` | no | orgId |
+| `fleets_org_id_key` | yes | orgId, id |
 
 ## `fleet_contract_versions`
 
@@ -407,6 +408,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | --- | --- | --- |
 | `customers_org_idx` | no | orgId, branchId |
 | `customers_org_phone_idx` | yes | orgId, phone |
+| `customers_org_id_key` | yes | orgId, id |
 
 ## `vehicles`
 
@@ -442,6 +444,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `vehicles_org_idx` | no | orgId, branchId |
 | `vehicles_org_plate_idx` | yes | orgId, plate |
 | `vehicles_org_vin_idx` | yes | orgId, vin |
+| `vehicles_org_id_key` | yes | orgId, id |
 
 ## `vehicle_parties`
 
@@ -473,6 +476,38 @@ Vehicle party roles (V5-05). Who a vehicle's people and organizations are, by th
 | `vehicle_parties_org_idx` | no | orgId, branchId |
 | `vehicle_parties_vehicle_idx` | no | orgId, vehicleId, role |
 | `vehicle_parties_pairing_idx` | yes | orgId, vehicleId, role, partyId |
+
+## `vehicle_history_shares`
+
+Brief 4: shareable vehicle service history. One row per link an owner mints for a vehicle. The plaintext token is never stored — `token_hash` (SHA-256 hex) is the only trace of it, and it crosses the API boundary exactly once, in the create response. The scope switches are columns, so the public read is a pure function of this row; `expires_at` and `revoked_at` are the two kill switches every public read checks, and both read as a 404 outside the window. RLS mirrors `approval_links` (0072): `p_tenant` admits `external` for the cross-tenant hash lookup, `r_branch` bypasses it, `r_self` narrows a customer portal through `vehicles`, and `r_external` admits only the two named server-side principals (0131).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | NOT NULL | FK → vehicles | — | — |
+| `token_hash` | varchar(64) | NOT NULL | — | — | — |
+| `include_prices` | boolean | NOT NULL | — | false | — |
+| `include_garage_identity` | boolean | NOT NULL | — | false | — |
+| `expires_at` | timestamptz | NOT NULL | — | — | — |
+| `revoked_at` | timestamptz | nullable | — | — | — |
+| `revoked_reason` | text | nullable | — | — | — |
+| `access_count` | integer | NOT NULL | — | 0 | — |
+| `last_accessed_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `vehicle_history_shares_token_idx` | yes | orgId, tokenHash |
+| `vehicle_history_shares_hash_idx` | no | tokenHash |
+| `vehicle_history_shares_vehicle_idx` | no | orgId, vehicleId, createdAt |
+| `vehicle_history_shares_live_idx` | no | orgId, expiresAt |
 
 ## `drivers`
 
@@ -890,6 +925,7 @@ One date of a series that was not booked, and why. Read by the board to explain 
 | --- | --- | --- |
 | `estimates_org_code_idx` | yes | orgId, code |
 | `estimates_org_idx` | no | orgId, branchId, status |
+| `estimates_org_id_key` | yes | orgId, id |
 
 ## `estimate_lines`
 
@@ -1215,6 +1251,7 @@ Canned Jobs — predefined, priced service packages (build-order item 5). `price
 | --- | --- | --- |
 | `canned_jobs_org_idx` | no | orgId, branchId, active |
 | `canned_jobs_standard_service_idx` | yes | orgId, service |
+| `canned_jobs_org_id_key` | yes | orgId, id |
 
 ## `canned_job_lines`
 
@@ -1299,6 +1336,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
 | `invoices_customer_idx` | no | orgId, customerId |
+| `invoices_org_id_key` | yes | orgId, id |
 
 ## `invoice_summary_rollup`
 
@@ -1396,6 +1434,7 @@ The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `receipts_org_code_idx` | yes | orgId, code |
+| `receipts_org_id_key` | yes | orgId, id |
 
 ## `credit_notes`
 
@@ -1652,6 +1691,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `parts_org_sku_idx` | yes | orgId, sku |
 | `parts_org_idx` | no | orgId, branchId |
 | `parts_org_zone_idx` | no | orgId, zoneCode |
+| `parts_org_id_key` | yes | orgId, id |
 
 ## `inventory_movements`
 
@@ -1674,10 +1714,27 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `reason` | text | nullable | — | — | — |
 | `to_branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `transfer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `stock_branch_id` | varchar(ULID_LENGTH) | nullable | FK → branches | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `inventory_movements_part_idx` | no | orgId, partId |
+
+## `part_branch_stock`
+
+How much of a part each branch's shelf holds (2030-XBS, 0137). `parts.on_hand` stays the organization's total; these rows split it, and what they do not account for is unallocated. Written only by the `part_branch_stock_apply()` function under the part's row lock — the application role holds SELECT and nothing else (`scripts/migrate.ts`). No `r_branch` policy: every branch of the organization may read every branch's quantities, which is what makes the cross-branch view possible.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `part_id` | varchar(ULID_LENGTH) | NOT NULL | FK → parts | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | FK → branches | — | — |
+| `on_hand` | integer | NOT NULL | — | 0 | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `part_branch_stock_branch_idx` | no | orgId, branchId |
 
 ## `suppliers`
 
@@ -1707,6 +1764,7 @@ A tenant-owned vendor directory. The parts network carried only free-text suppli
 | --- | --- | --- |
 | `suppliers_org_code_idx` | yes | orgId, code |
 | `suppliers_org_idx` | no | orgId, branchId, status |
+| `suppliers_org_id_key` | yes | orgId, id |
 
 ## `requisitions`
 
@@ -1739,6 +1797,7 @@ A request to buy, raised into a purchase order once approved (F-022). The estima
 | --- | --- | --- |
 | `requisitions_org_code_idx` | yes | orgId, code |
 | `requisitions_org_idx` | no | orgId, branchId, status |
+| `requisitions_org_id_key` | yes | orgId, id |
 
 ## `requisition_lines`
 
@@ -1798,6 +1857,7 @@ A request to buy, raised into a purchase order once approved (F-022). The estima
 | --- | --- | --- |
 | `purchase_orders_org_code_idx` | yes | orgId, code |
 | `purchase_orders_org_idx` | no | orgId, branchId, status |
+| `purchase_orders_org_id_key` | yes | orgId, id |
 
 ## `purchase_order_lines`
 
@@ -2089,6 +2149,7 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `coa_org_code_idx` | yes | orgId, code |
+| `chart_of_accounts_org_id_key` | yes | orgId, id |
 
 ## `journal_entries`
 
@@ -2120,6 +2181,7 @@ The general-ledger entry header. A posted entry is append-only in the database (
 | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
+| `journal_entries_org_id_key` | yes | orgId, id |
 
 ## `journal_lines`
 
@@ -2319,6 +2381,7 @@ Insurance policies — the cover a customer holds on a vehicle. Money is integer
 | --- | --- | --- |
 | `insurance_policies_org_number_idx` | yes | orgId, policyNumber |
 | `insurance_policies_org_idx` | no | orgId, branchId, status |
+| `insurance_policies_org_id_key` | yes | orgId, id |
 
 ## `insurance_claims`
 
@@ -2400,6 +2463,7 @@ Auto-loan contracts — a financed principal at a rate over a term. The monthly 
 | --- | --- | --- |
 | `loan_contracts_org_number_idx` | yes | orgId, contractNumber |
 | `loan_contracts_org_idx` | no | orgId, branchId, status |
+| `loan_contracts_org_id_key` | yes | orgId, id |
 
 ## `loan_repayments`
 
@@ -2634,7 +2698,7 @@ Parts Network (BLK-004) — a garage-to-garage / garage-to-dealer parts supply n
 | `contact_name` | varchar(200) | nullable | — | — | — |
 | `contact_phone` | varchar(32) | nullable | — | — | — |
 | `contact_email` | varchar(254) | nullable | — | — | — |
-| `supplier_id` | varchar(ULID_LENGTH) | nullable | FK → suppliers | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `rating_tenths` | integer | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
@@ -2682,6 +2746,7 @@ A part request. `direction` is what makes the single-tenant model honest: `outgo
 | --- | --- | --- |
 | `parts_network_requests_org_code_idx` | yes | orgId, code |
 | `parts_network_requests_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_requests_org_id_key` | yes | orgId, id |
 
 ## `parts_network_quotations`
 
@@ -2716,6 +2781,7 @@ An offer against a request. Accepting one is the domain's single real invariant 
 | --- | --- | --- |
 | `parts_network_quotations_org_code_idx` | yes | orgId, code |
 | `parts_network_quotations_request_idx` | no | orgId, requestId, status |
+| `parts_network_quotations_org_id_key` | yes | orgId, id |
 
 ## `parts_network_orders`
 
@@ -2815,6 +2881,7 @@ Payroll runs — one calendar month. The totals (gross, allowances, deductions, 
 | --- | --- | --- |
 | `payroll_runs_org_period_idx` | yes | orgId, period |
 | `payroll_runs_org_idx` | no | orgId, branchId, status |
+| `payroll_runs_org_id_key` | yes | orgId, id |
 
 ## `payroll_lines`
 
@@ -5707,6 +5774,36 @@ Odometer history and rollback check (CC-04). One row per reading captured at the
 | --- | --- | --- |
 | `odometer_readings_vehicle_idx` | no | orgId, vehicleId, recordedAt |
 | `odometer_readings_job_idx` | no | orgId, jobCardId |
+
+## `service_reminders`
+
+Service reminders (kilometre-based) — what a vehicle will need next, due at a mileage (`dueKm`, evaluated at the odometer capture) or on a date (`dueDate`, evaluated when the reminder list is read — this deployment has no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a reminder back to the job or invoice that suggested it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `service_type` | varchar(80) | NOT NULL | — | — | — |
+| `due_km` | integer | nullable | — | — | — |
+| `due_date` | date | nullable | — | — | — |
+| `created_from` | varchar(16) | NOT NULL | — | 'manual' | — |
+| `source_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `notes` | text | nullable | — | — | — |
+| `sent_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `service_reminders_vehicle_idx` | no | orgId, vehicleId, status |
+| `service_reminders_status_idx` | no | orgId, status, dueDate |
 
 ## `tyre_sets`
 

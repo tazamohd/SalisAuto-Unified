@@ -1410,7 +1410,9 @@ const arabicFacts = (() => {
     covered = new Set([
       ...recordKeys(path.join(APP, 'src/data/generated/ar.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-supplement.ts')),
-      ...recordKeys(path.join(APP, 'src/data/ar-overrides.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-1.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed

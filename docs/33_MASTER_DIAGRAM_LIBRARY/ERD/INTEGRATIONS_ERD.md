@@ -8,7 +8,7 @@
 
 # INTEGRATIONS ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 5 tables
 
 ### INTEGRATIONS
 

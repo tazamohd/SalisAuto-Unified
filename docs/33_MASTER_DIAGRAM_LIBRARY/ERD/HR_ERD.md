@@ -8,7 +8,7 @@
 
 # HR ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 5 tables
 
 ### HR
 
@@ -70,9 +70,12 @@ erDiagram
     varchar approver_id FK
     timestamptz decided_at
   }
+  payroll_runs ||--o{ payroll_lines : "org_id"
   payroll_runs ||--o{ payroll_lines : "payroll_run_id"
   employees ||--o{ payroll_lines : "employee_id"
+  employees ||--o{ timesheets : "org_id"
   employees ||--o{ timesheets : "employee_id"
+  employees ||--o{ leave_requests : "org_id"
   employees ||--o{ leave_requests : "employee_id"
 ```
 

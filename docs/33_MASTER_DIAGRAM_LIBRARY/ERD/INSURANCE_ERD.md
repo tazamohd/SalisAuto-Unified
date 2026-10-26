@@ -8,7 +8,7 @@
 
 # INSURANCE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 2 tables
 
 ### INSURANCE
 
@@ -45,6 +45,7 @@ erDiagram
     varchar submitted_by
     varchar approved_by
   }
+  insurance_policies ||--o{ insurance_claims : "org_id"
   insurance_policies |o--o{ insurance_claims : "policy_id"
 ```
 

@@ -13,7 +13,9 @@
 > **This document is a proposed scope definition.** Every inclusion, exclusion
 > and disposition below is a recommendation drawn from the Approved PRD/SRS
 > and the imported requirements baseline. **No owner decision has been made.**
-> Owner approval is recorded in §9 and remains **PENDING**.
+> Owner approval is recorded in §9 and remains **PENDING**. §2.4 and §2.5 add
+> the three-journey manifest and the per-screen classification prepared by
+> MVP-02; both are proposed, not accepted.
 
 ---
 
@@ -93,6 +95,44 @@ is **PENDING OWNER DECISION**.
 > **Note:** If the owner decides that the existing Capacitor/native work should
 > ship in Phase 1, the PRD requires a versioned scope amendment. This document
 > does not make that decision.
+
+### 2.4 The three frozen journeys (MVP-02)
+
+The MVP is defended by three journeys rather than by a capability list. Each is
+written out step by step in `project-control/mvp/MVP_JOURNEY_MANIFEST.md`
+(machine-readable twin `MVP_JOURNEY_MANIFEST.json`): every step names the
+screens that perform it, the calls it cannot be completed without, the roles
+that may perform it, the tables it writes, the failure states a user can meet,
+the tests that already assert part of it, and the provider boundary it stops at.
+
+| Journey | Steps | Screens named by a step | Named calls | Capabilities |
+|---|---:|---:|---:|---|
+| GP-MVP-01 Individual to garage | 8 | 19 | 30 | 7 |
+| GP-MVP-02 Full garage cycle | 14 | 29 | 46 | 7 |
+| GP-MVP-03 Garage to supplier | 11 | 13 | 29 | 7 |
+
+The manifest is generated from `project-control/mvp/lib/journeys.mjs` and
+refuses to be written when a screen id, endpoint, permission module, table, test
+file or golden path does not exist. It records no pass: acceptance evidence for
+each step is the checked-in test file that asserts part of it, and the end-to-end
+run is a separate, dated record.
+
+### 2.5 Screen classification (PENDING OWNER DECISION)
+
+Every one of the 441 registered screens carries one of three words in
+`project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`, plus an accountable
+business domain and the agent that owns the work:
+
+| Scope class | Meaning | Screens |
+|---|---|---:|
+| MVP | a step of a frozen journey, or a supporting screen of a frozen capability | 277 |
+| FULL | in the product but not this MVP (POST_MVP, NOT_FROZEN, FUTURE, EXTERNAL DEPENDENCY) | 136 |
+| REFERENCE | reference-only design-system and specification surfaces | 28 |
+
+The classes reconcile with the registries by construction: 277 + 136 + 28 = 441
+screens, and every capability is either reached by a journey, named in an
+explicit exclusion, or reference-only. The exclusions stay visible in the full
+backlog with their disposition; none is deleted.
 
 ---
 
@@ -200,6 +240,9 @@ Phase 1 is accepted when:
 5. The owner countersignature in `REQUIREMENTS_BASELINE.json` and the sign-off
    package is **recorded** (currently PENDING).
 6. No claim of zero blockers exists while BLK-013 is open.
+7. The three MVP journeys are recorded in `project-control/mvp/MVP_JOURNEY_MANIFEST.md`
+   with their screens, calls, roles, data, failure states and acceptance checks,
+   and the owner has accepted or amended that manifest (§9).
 
 ---
 
@@ -210,6 +253,8 @@ Phase 1 is accepted when:
 | Decision | Status | Notes |
 |----------|--------|-------|
 | Phase 1 MVP scope as defined in §2 | **PENDING** | Options: ACCEPT / REQUEST_CHANGES / REJECT |
+| Three-journey scope manifest (§2.4, `project-control/mvp/MVP_JOURNEY_MANIFEST.md`) | **PENDING** | Options: ACCEPT_MANIFEST / REQUEST_CHANGES. Records 3 journeys, 33 steps, 51 screens named by a step, 105 named calls, 226 supporting MVP screens and 9 explicit exclusions. |
+| Screen scope classes (§2.5, `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`) | **PENDING** | Options: ACCEPT_CLASSIFICATION / REQUEST_CHANGES. 441 screens: 277 MVP, 136 FULL, 28 REFERENCE, each with an accountable domain and owner. |
 | NO_BACKEND screens (F-202, F-203, F-045, D-WorkflowBuilder) | **PENDING** | Options per screen: INCLUDE / DEFER_TO_PHASE2 / DROP |
 | Provider substitution (Moyasar/Unifonic) | **PENDING** | Options: ACCEPT_SUBSTITUTION / RETAIN_ORIGINAL_PROVIDERS |
 | Fatoora auth (Basic CSID vs OAuth2) | **PENDING** | Options: ACCEPT_BASIC_CSID / RETAIN_OAUTH2_REQUIREMENT |

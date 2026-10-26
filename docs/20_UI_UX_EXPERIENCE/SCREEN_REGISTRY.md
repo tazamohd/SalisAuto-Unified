@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-10-23
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-10-26
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -25,9 +25,9 @@
 | No backend collection yet | 0 | 441 |
 | End-to-end covered | 441 | 441 |
 | Content-asserted (not just routed) | 441 | 441 |
-| Has a loading state | 315 | 441 |
-| Has an error state | 309 | 441 |
-| Has an empty state | 316 | 441 |
+| Has a loading state | 316 | 441 |
+| Has an error state | 310 | 441 |
+| Has an empty state | 317 | 441 |
 | Arabic verified | 441 | 441 |
 | RTL hazards | 0 | — |
 | Tablet verified | 441 | 441 |
@@ -66,13 +66,13 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-CRM | 30 | 25 | 25 | 25 | 25 | 30 |
 | CAP-REPORTING | 17 | 17 | 17 | 17 | 17 | 17 |
 | CAP-GOVERNANCE | 8 | 8 | 8 | 8 | 8 | 8 |
-| CAP-PORTALS | 51 | 48 | 49 | 49 | 49 | 51 |
+| CAP-PORTALS | 40 | 38 | 38 | 38 | 38 | 40 |
 | CAP-AI | 22 | 13 | 13 | 13 | 15 | 22 |
-| CAP-PLATFORM | 152 | 50 | 56 | 50 | 57 | 152 |
-| CAP-IDENTITY | 0 | 0 | 0 | 0 | 0 | 0 |
-| CAP-WEBSITE | 0 | 0 | 0 | 0 | 0 | 0 |
-| CAP-CUSTOMERAPP | 0 | 0 | 0 | 0 | 0 | 0 |
-| CAP-DESIGNSYSTEM | 0 | 0 | 0 | 0 | 0 | 0 |
+| CAP-PLATFORM | 54 | 47 | 47 | 47 | 47 | 54 |
+| CAP-IDENTITY | 30 | 2 | 2 | 2 | 3 | 30 |
+| CAP-WEBSITE | 40 | 1 | 1 | 1 | 1 | 40 |
+| CAP-CUSTOMERAPP | 11 | 10 | 11 | 11 | 11 | 11 |
+| CAP-DESIGNSYSTEM | 28 | 0 | 6 | 0 | 6 | 28 |
 
 ## Full registry
 

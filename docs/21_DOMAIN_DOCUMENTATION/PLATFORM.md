@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 236 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 54 screens, 244 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -71,8 +71,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/admin/access-policy` | — | explicit | — | 1 |
-| PATCH | `/api/v1/admin/access-policy` | — | explicit | — | 1 |
+| GET | `/api/v1/admin/access-policy` | admin:v | explicit | — | 1 |
+| PATCH | `/api/v1/admin/access-policy` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/admin/departments` | departments:v | generated | — | 2 |
 | POST | `/api/v1/admin/departments` | departments:c | generated | — | 4 |
 | DELETE | `/api/v1/admin/departments/:id` | departments:d | generated | — | 3 |
@@ -82,25 +82,43 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/admin/departments/bulk-delete` | departments:d | generated | — | 2 |
 | POST | `/api/v1/admin/departments/bulk-update` | departments:e | generated | — | 2 |
 | GET | `/api/v1/admin/departments/export` | departments:x | generated | — | 2 |
-| GET | `/api/v1/admin/feature-flags` | — | explicit | — | 1 |
-| DELETE | `/api/v1/admin/feature-flags/:key` | — | explicit | — | 1 |
-| PUT | `/api/v1/admin/feature-flags/:key` | — | explicit | — | 1 |
-| GET | `/api/v1/admin/rbac-matrix` | — | explicit | — | 1 |
-| POST | `/api/v1/admin/rbac-matrix` | — | explicit | — | 1 |
+| GET | `/api/v1/admin/feature-flags` | admin:v | explicit | — | 1 |
+| DELETE | `/api/v1/admin/feature-flags/:key` | admin:d | explicit | — | 1 |
+| PUT | `/api/v1/admin/feature-flags/:key` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/admin/rbac-matrix` | admin:v | explicit | — | 1 |
+| POST | `/api/v1/admin/rbac-matrix` | admin:c | explicit | — | 1 |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v | explicit | — | **0** |
-| GET | `/api/v1/admin/rbac-matrix/:module` | — | explicit | — | **0** |
-| DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | 2 |
-| GET | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | 1 |
-| PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | — | explicit | — | 2 |
-| POST | `/api/v1/admin/rbac-matrix/bulk` | — | explicit | — | **0** |
+| GET | `/api/v1/admin/rbac-matrix/:module` | admin:v | explicit | — | **0** |
+| DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | admin:d | explicit | — | 2 |
+| GET | `/api/v1/admin/rbac-matrix/:module/:role` | admin:v | explicit | — | 1 |
+| PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | admin:e | explicit | — | 2 |
+| POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e | explicit | — | **0** |
+| DELETE | `/api/v1/admin/sso` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/admin/sso` | admin:v | explicit | — | 1 |
+| PUT | `/api/v1/admin/sso` | admin:e | explicit | — | 2 |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 2 |
-| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 6 |
+| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 7 |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | explicit | — | 2 |
-| GET | `/api/v1/admin/user-access-grants` | — | explicit | — | 1 |
-| PUT | `/api/v1/admin/user-access-grants` | — | explicit | — | 1 |
-| DELETE | `/api/v1/admin/user-access-grants/:id` | — | explicit | — | 2 |
+| GET | `/api/v1/admin/user-access-grants` | admin:v | explicit | — | 1 |
+| PUT | `/api/v1/admin/user-access-grants` | admin:e | explicit | — | 1 |
+| DELETE | `/api/v1/admin/user-access-grants/:id` | admin:d | explicit | — | 2 |
+| GET | `/api/v1/auth/2fa` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/2fa/confirm` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/2fa/disable` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/2fa/enrol` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/2fa/recovery-codes` | — | explicit | — | **0** |
+| POST | `/api/v1/auth/2fa/verify` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 2 |
+| GET | `/api/v1/auth/biometric/credentials` | — | explicit | — | 1 |
+| DELETE | `/api/v1/auth/biometric/credentials/:id` | — | explicit | — | **0** |
+| POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | **0** |
+| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/sso/callback` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/sso/start` | — | explicit | — | 2 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
 | GET | `/api/v1/branches` | dashboard:v | generated | — | 4 |
@@ -114,10 +132,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/brand-profile` | admin:e | explicit | — | 1 |
 | PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/branded-documents` | — | explicit | — | 1 |
-| POST | `/api/v1/branded-documents` | — | explicit | — | 1 |
-| GET | `/api/v1/branded-documents/:id/file` | — | explicit | — | 1 |
-| POST | `/api/v1/branded-documents/:id/send` | — | explicit | — | 1 |
-| POST | `/api/v1/branded-documents/preview` | — | explicit | — | 1 |
+| POST | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[input.kind]):c | explicit | — | 1 |
+| GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
+| POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
+| POST | `/api/v1/branded-documents/preview` | (dynamic: MODULE_FOR_KIND[input.kind]):v | explicit | — | 1 |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/dashboard-widgets` | dashboard:v | generated | — | 3 |
 | GET | `/api/v1/dashboard-widgets/:id` | dashboard:v | generated | — | 3 |
@@ -203,6 +221,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
+| DELETE | `/api/v1/org-decisions/:key` | — | explicit | — | 2 |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | explicit | — | 11 |
 | GET | `/api/v1/org-settings` | settings:v | explicit | — | 3 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
@@ -210,8 +230,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
 | GET | `/api/v1/organization` | — | explicit | — | 5 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
-| POST | `/api/v1/part-warranties/:id/photos` | — | explicit | — | 1 |
-| POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 3 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 4 |
@@ -263,24 +281,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/platform/registrations/:id` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/messages` | — | explicit | — | 1 |
-| POST | `/api/v1/portal/customer/messages` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/profile` | — | explicit | — | 1 |
-| PATCH | `/api/v1/portal/customer/profile` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/reminders` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/reviews` | — | explicit | — | 1 |
-| POST | `/api/v1/portal/customer/reviews` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/summary` | — | explicit | — | 3 |
-| GET | `/api/v1/portal/supplier/overview` | — | explicit | — | 2 |
-| GET | `/api/v1/portal/technician/documentation` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/technician/parts` | — | explicit | — | 2 |
-| GET | `/api/v1/portal/technician/software` | — | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 3 |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 4 |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 3 |
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 2 |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 3 |
-| POST | `/api/v1/public/leads` | — | explicit | — | 3 |
+| GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | **0** |
 | GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/registration` | admin:e | explicit | — | 1 |
@@ -289,22 +295,24 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/retention/policies/:dataClass` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/retention/runs` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/retention/runs` | admin:e | explicit | — | 1 |
-| GET | `/api/v1/security/admin-ip-allowlist` | — | explicit | — | 1 |
-| PUT | `/api/v1/security/admin-ip-allowlist` | — | explicit | — | 1 |
-| POST | `/api/v1/security/admin-ip-allowlist/rules` | — | explicit | — | 1 |
-| DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | — | explicit | — | 1 |
+| GET | `/api/v1/security/admin-ip-allowlist` | admin:v | explicit | — | 1 |
+| PUT | `/api/v1/security/admin-ip-allowlist` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/security/admin-ip-allowlist/rules` | admin:e | explicit | — | 1 |
+| DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 3 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
+| POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
+| POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 2 |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 2 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 2 |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 2 |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 1 |
-| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 1 |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 2 |
 | GET | `/health` | — | explicit | — | 3 |
 | GET | `/ready` | — | explicit | — | 1 |
 
@@ -337,20 +345,6 @@ stateDiagram-v2
 stateDiagram-v2
   active --> suspended
   suspended --> active
-```
-
-### `PART_WARRANTY_CLAIM_TRANSITIONS` (partWarranty)
-
-**Declared transition table** — 6 states, 6 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  draft --> submitted
-  draft --> cancelled
-  submitted --> accepted
-  submitted --> rejected
-  submitted --> cancelled
-  accepted --> settled
 ```
 
 ### `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS` (parts-network)
@@ -455,33 +449,16 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
 | D-AdvancedSettings | `/advanced-settings` | app | yes | yes | yes | yes | verified | yes |
 | D-Backup | `/backup` | app | yes | yes | yes | yes | verified | yes |
-| D-BiometricSetup | `/biometric-setup` | auth | **mock** | — | — | — | verified | yes |
 | D-Branches | `/branches` | app | yes | yes | yes | yes | verified | yes |
-| D-CookiePolicy | `/cookie-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-CreatePIN | `/create-pin` | auth | **mock** | — | — | — | verified | yes |
-| D-CustomerRegister | `/customer-register` | auth | yes | yes | yes | yes | verified | yes |
 | D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
-| D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
-| D-FlowSpec | `/flow-spec` | reference | **mock** | — | — | — | verified | yes |
 | D-ForcePasswordChange | `/force-password-change` | app | yes | yes | yes | yes | verified | yes |
-| D-ForgotPassword | `/forgot-password` | auth | **mock** | — | — | — | verified | yes |
 | D-GlobalSearch | `/global-search` | app | yes | yes | yes | yes | verified | yes |
-| D-Index | `/index` | reference | **mock** | — | — | — | verified | yes |
 | D-Integrations | `/integrations` | app | yes | yes | yes | yes | verified | yes |
-| D-InviteAcceptance | `/invite-acceptance` | auth | **mock** | — | — | — | verified | yes |
-| D-LanguageSelection | `/language-selection` | auth | **mock** | — | — | — | verified | yes |
-| D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
-| D-LogoutConfirmation | `/logout-confirmation` | auth | **mock** | — | — | — | verified | yes |
-| D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
 | D-NotificationCenter | `/notification-center` | app | yes | yes | yes | yes | verified | yes |
 | D-OEMIntegrations | `/oemintegrations` | app | yes | yes | yes | yes | verified | yes |
-| D-Onboarding | `/onboarding` | auth | **mock** | — | — | — | verified | yes |
 | D-Organizations | `/organizations` | app | yes | yes | yes | yes | verified | yes |
-| D-OrganizationSelection | `/organization-selection` | auth | **mock** | — | — | yes | verified | yes |
-| D-OTPVerification | `/otpverification` | auth | **mock** | — | — | — | verified | yes |
 | D-PartsNetwork | `/parts-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsNetwork.Incoming | `/parts-network/incoming` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsNetwork.Members | `/parts-network/members` | app | yes | yes | yes | yes | verified | yes |
@@ -490,95 +467,14 @@ stateDiagram-v2
 | D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
-| D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
-| D-ProfileCompletion | `/profile-completion` | auth | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.About | `/public-portal/about` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Accounting | `/public-portal/accounting` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.AI | `/public-portal/ai` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Automation | `/public-portal/automation` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Blog | `/public-portal/blog` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.BookDemo | `/public-portal/book-demo` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Careers | `/public-portal/careers` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.CompanyStory | `/public-portal/story` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.ComparePlans | `/public-portal/compare-plans` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Contact | `/public-portal/contact` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.FindGarage | `/find-a-garage` | public | yes | yes | yes | yes | verified | yes |
-| D-PublicPortal.CRM | `/public-portal/crm` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.CustomerPortal | `/public-portal/customer-portal` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.DealsOffers | `/public-portal/deals-offers` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.FAQ | `/public-portal/faq` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Features | `/public-portal/features` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Fleet | `/public-portal/fleet` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.GettingStarted | `/public-portal/getting-started` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Industries | `/public-portal/industries` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Insurance | `/public-portal/insurance` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Integrations | `/public-portal/integrations` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Landing | `/public-portal/landing` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Loans | `/public-portal/loans` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.MiniERP | `/public-portal/mini-erp` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.PartsAccessories | `/public-portal/parts-accessories` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Platform | `/public-portal/platform` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Pricing | `/public-portal/pricing` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Products | `/public-portal/products` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.RequestDemo | `/public-portal/request-demo` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Resources | `/public-portal/resources` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.RoiCalculator | `/public-portal/roi-calculator` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Security | `/public-portal/security` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Services | `/public-portal/services` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Solutions | `/public-portal/solutions` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.SpareParts | `/public-portal/spare-parts` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.SupplierPortal | `/public-portal/supplier-portal` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.SupplyChain | `/public-portal/supply-chain` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Support | `/public-portal/support` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.TechnicianPortal | `/public-portal/technician-portal` | public | **mock** | — | — | — | verified | yes |
-| D-PublicPortal.Workshop | `/public-portal/workshop` | public | **mock** | — | — | — | verified | yes |
-| D-RBACSpec | `/rbacspec` | reference | **mock** | — | — | — | verified | yes |
-| D-RegionSelection | `/region-selection` | auth | **mock** | — | — | — | verified | yes |
-| D-Register | `/register` | auth | **mock** | — | — | — | verified | yes |
-| D-ResetPassword | `/reset-password` | auth | **mock** | — | — | — | verified | yes |
-| D-RoleSelection | `/role-selection` | auth | **mock** | — | — | — | verified | yes |
 | D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | verified | yes |
-| D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
 | D-Settings | `/settings` | app | yes | yes | yes | yes | verified | yes |
-| D-SocialLogin | `/social-login` | auth | **mock** | — | — | — | verified | yes |
-| D-Splash | `/splash` | auth | **mock** | — | — | — | verified | yes |
-| D-SSOLogin | `/ssologin` | auth | **mock** | — | — | — | verified | yes |
 | D-Subscription | `/subscription` | app | yes | yes | yes | yes | verified | yes |
 | D-SuperAdmin | `/super-admin` | app | yes | yes | yes | yes | verified | yes |
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | yes | yes | yes | yes | verified | yes |
-| D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
-| D-TwoFactorVerification | `/two-factor-verification` | auth | **mock** | — | — | — | verified | yes |
-| D-UI.ActivityFeed | `/ui/activity-feed` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.AdvancedFilters | `/ui/advanced-filters` | reference | **mock** | yes | — | yes | verified | yes |
-| D-UI.Attachments | `/ui/attachments` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.CalendarView | `/ui/calendar-view` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.CardView | `/ui/card-view` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Charts | `/ui/charts` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Comments | `/ui/comments` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.EmptyStates | `/ui/empty-states` | reference | **mock** | yes | — | yes | verified | yes |
-| D-UI.ExportCenter | `/ui/export-center` | reference | **mock** | yes | — | yes | verified | yes |
-| D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | verified | yes |
-| D-UI.ImportCenter | `/ui/import-center` | reference | **mock** | yes | — | yes | verified | yes |
-| D-UI.KanbanView | `/ui/kanban-view` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.ListView | `/ui/list-view` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.LoadingStates | `/ui/loading-states` | reference | **mock** | yes | — | yes | verified | yes |
-| D-UI.MapView | `/ui/map-view` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.MediaGallery | `/ui/media-gallery` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Messages | `/ui/messages` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Modals.Actions | `/ui/modals/actions` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Modals.Capture | `/ui/modals/capture` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Modals.CRUD | `/ui/modals/crud` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Modals.Data | `/ui/modals/data` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Modals.Lifecycle | `/ui/modals/lifecycle` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.Modals.Status | `/ui/modals/status` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.TableView | `/ui/table-view` | reference | **mock** | — | — | — | verified | yes |
-| D-UI.TimelineView | `/ui/timeline-view` | reference | **mock** | — | — | — | verified | yes |
-| D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
-| D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
-| D-WorkspaceSelection | `/workspace-selection` | auth | yes | yes | yes | yes | verified | yes |
 | F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
 | F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
@@ -610,12 +506,12 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **102 of 152 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **6 of 236 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **7 of 54 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **10 of 244 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **96 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **7 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
 
-257 tables. 246 are tenant-scoped (carry `org_id`) and 250 have row-level security enabled and forced.
+260 tables. 249 are tenant-scoped (carry `org_id`) and 253 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -40,6 +40,7 @@
 | ENT-CUSTOMERS | `customers` | 19 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-VEHICLES | `vehicles` | 24 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DRIVERS | `drivers` | 21 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-DOCUMENTS | `vehicle_documents` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DOCUMENT-EXPIRY-SETTINGS | `document_expiry_settings` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -76,7 +77,8 @@
 | ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS | `parts` | 19 | yes | yes | yes | yes | yes | yes | 2 | 8 |
-| ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PART-BRANCH-STOCK | `part_branch_stock` | 5 | yes | yes | no | no | no | yes | — | 0 |
 | ENT-SUPPLIERS | `suppliers` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-REQUISITIONS | `requisitions` | 20 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-REQUISITION-LINES | `requisition_lines` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -223,8 +225,9 @@
 | ENT-VEHICLE-CHECKLISTS | `vehicle_checklists` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-WALKAROUNDS | `vehicle_walkarounds` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ODOMETER-READINGS | `odometer_readings` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SERVICE-REMINDERS | `service_reminders` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TYRE-SETS | `tyre_sets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-TYRES | `tyres` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TYRES | `tyres` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-TYRE-MEASUREMENTS | `tyre_measurements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-STORAGE-SLOTS | `storage_slots` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-STORED-ITEMS | `stored_items` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
@@ -291,6 +294,7 @@ Not a defect in every case — `dtc_codes` is a reference table and has no tenan
 | `organizations` | `org_id`, `branch_id`, `created_by`, `updated_by` |
 | `plans` | `org_id`, `branch_id`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `invoice_summary_rollup` | `id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
+| `part_branch_stock` | `id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `garage_applications` | `branch_id`, `created_by`, `updated_by` |
 | `registration_form_definitions` | `org_id`, `branch_id`, `created_by`, `updated_by`, `deleted_at` |
 | `supplier_applications` | `org_id`, `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |

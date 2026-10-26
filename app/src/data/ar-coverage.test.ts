@@ -3,11 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AR } from './generated/ar'
-import { AR_OVERRIDES } from './ar-overrides'
+import { loadArOverrides } from './ar-overrides'
 import { AR_SUPPLEMENT } from './ar-supplement'
 import { SCREENS } from './generated/screens'
 import { deriveGroupLabel } from '@/screens/reference'
 
+const AR_OVERRIDES = await loadArOverrides()
 const here = dirname(fileURLToPath(import.meta.url))
 const screensDir = resolve(here, '../screens')
 const srcDir = resolve(here, '..')
@@ -22,9 +23,18 @@ function sourceFiles(dir: string): string[] {
 
 /** Every non-dictionary, non-test source file under src/, concatenated once.
  *  The dictionaries themselves are skipped — a key always "appears" in the
- *  file that defines it. */
+ *  file that defines it. The overrides were sharded into ar-overrides-{1,2,3}.ts
+ *  (one lazy chunk each; see ar-overrides.ts), so the whole family is excluded
+ *  by prefix rather than by exact path. */
 const DICTIONARIES = new Set(
-  ['data/ar-overrides.ts', 'data/ar-supplement.ts', 'data/generated/ar.ts'].map((f) => resolve(srcDir, f)),
+  [
+    'data/ar-overrides.ts',
+    'data/ar-supplement.ts',
+    'data/generated/ar.ts',
+    'data/ar-overrides-1.ts',
+    'data/ar-overrides-2.ts',
+    'data/ar-overrides-3.ts',
+  ].map((f) => resolve(srcDir, f)),
 )
 function allSource(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 64 API endpoints and 2 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 135 API endpoints and 3 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -43,17 +43,22 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- | --- | --- |
 | `vehicles` | 24 | yes | yes | yes | yes | — |
 | `drivers` | 21 | yes | yes | yes | yes | — |
+| `tyres` | 17 | yes | yes | yes | yes | — |
 
 ### Relationships
 
 | From | Column | To | Optionality | Enforcement |
 | --- | --- | --- | --- | --- |
-| `vehicles` | `org_id` | `organizations` | mandatory | FK |
+| `vehicles` | `org_id` | `customers` | mandatory | FK |
 | `vehicles` | `branch_id` | `branches` | optional | **convention only** |
-| `vehicles` | `customer_id` | `customers` | optional | **convention only** |
+| `vehicles` | `customer_id` | `customers` | optional | FK |
 | `drivers` | `org_id` | `organizations` | mandatory | FK |
 | `drivers` | `branch_id` | `branches` | optional | **convention only** |
 | `drivers` | `vehicle_id` | `vehicles` | optional | **convention only** |
+| `tyres` | `org_id` | `organizations` | mandatory | FK |
+| `tyres` | `branch_id` | `branches` | optional | **convention only** |
+| `tyres` | `tyre_set_id` | `tyre_sets` | mandatory | **convention only** |
+| `tyres` | `vehicle_id` | `vehicles` | mandatory | **convention only** |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -76,9 +81,29 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/drivers/bulk-delete` | vehicles:d | generated | — | **0** |
 | POST | `/api/v1/drivers/bulk-update` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/drivers/export` | vehicles:x | generated | — | 2 |
+| GET | `/api/v1/fuel-logs` | vehicles:v | generated | — | 1 |
 | POST | `/api/v1/fuel-logs` | vehicles:c | explicit | — | 1 |
+| GET | `/api/v1/fuel-logs/:id` | vehicles:v | generated | — | 1 |
+| GET | `/api/v1/fuel-logs/:id/history` | vehicles:v | explicit | — | **0** |
+| GET | `/api/v1/fuel-logs/export` | vehicles:x | generated | — | **0** |
 | POST | `/api/v1/fuel-logs/import` | vehicles:c | explicit | — | **0** |
 | GET | `/api/v1/fuel-logs/reconciliation` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/loaner-agreements` | vehicles:v | generated | — | **0** |
+| GET | `/api/v1/loaner-agreements/:id` | vehicles:v | generated | — | **0** |
+| GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v | explicit | — | **0** |
+| GET | `/api/v1/loaner-agreements/export` | vehicles:x | generated | — | **0** |
+| GET | `/api/v1/loaner-vehicles` | vehicles:v | generated | — | 2 |
+| POST | `/api/v1/loaner-vehicles` | vehicles:c | generated | — | 2 |
+| DELETE | `/api/v1/loaner-vehicles/:id` | vehicles:d | generated | — | **0** |
+| GET | `/api/v1/loaner-vehicles/:id` | vehicles:v | generated | — | 1 |
+| PATCH | `/api/v1/loaner-vehicles/:id` | vehicles:e | generated | — | 1 |
+| GET | `/api/v1/loaner-vehicles/:id/history` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/loaner-vehicles/bulk-delete` | vehicles:d | generated | — | **0** |
+| POST | `/api/v1/loaner-vehicles/bulk-update` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/loaner-vehicles/export` | vehicles:x | generated | — | 1 |
+| POST | `/api/v1/loaners/agreements` | vehicles:c | explicit | — | 1 |
+| POST | `/api/v1/loaners/agreements/:id/return` | vehicles:e | explicit | — | 1 |
+| GET | `/api/v1/loaners/summary` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/maintenance-schedules/:id/serviced` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/maintenance-schedules/:id/snooze` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/maintenance-schedules/:id/unsnooze` | vehicles:e | explicit | — | 1 |
@@ -86,6 +111,50 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/maintenance-templates` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/maintenance-templates` | vehicles:c | explicit | — | 1 |
 | PATCH | `/api/v1/maintenance-templates/:id` | vehicles:e | explicit | — | **0** |
+| GET | `/api/v1/odometer-readings` | vehicles:v | generated | — | 2 |
+| GET | `/api/v1/odometer-readings/:id` | vehicles:v | generated | — | **0** |
+| GET | `/api/v1/odometer-readings/:id/history` | vehicles:v | explicit | — | **0** |
+| GET | `/api/v1/odometer-readings/export` | vehicles:x | generated | — | **0** |
+| GET | `/api/v1/service-reminders` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/service-reminders` | vehicles:c | explicit | — | 1 |
+| POST | `/api/v1/service-reminders/:id/send` | vehicles:e | explicit | — | 1 |
+| PATCH | `/api/v1/service-reminders/:id/status` | vehicles:e | explicit | — | 1 |
+| GET | `/api/v1/storage-slots` | vehicles:v | generated | — | **0** |
+| POST | `/api/v1/storage-slots` | vehicles:c | generated | — | 1 |
+| DELETE | `/api/v1/storage-slots/:id` | vehicles:d | generated | — | **0** |
+| GET | `/api/v1/storage-slots/:id` | vehicles:v | generated | — | **0** |
+| PATCH | `/api/v1/storage-slots/:id` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/storage-slots/:id/history` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/storage-slots/bulk-delete` | vehicles:d | generated | — | **0** |
+| POST | `/api/v1/storage-slots/bulk-update` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/storage-slots/export` | vehicles:x | generated | — | **0** |
+| GET | `/api/v1/stored-items` | vehicles:v | generated | — | **0** |
+| GET | `/api/v1/stored-items/:id` | vehicles:v | generated | — | 1 |
+| GET | `/api/v1/stored-items/:id/history` | vehicles:v | explicit | — | **0** |
+| GET | `/api/v1/stored-items/export` | vehicles:x | generated | — | 1 |
+| GET | `/api/v1/tyre-measurements` | vehicles:v | generated | — | **0** |
+| GET | `/api/v1/tyre-measurements/:id` | vehicles:v | generated | — | **0** |
+| GET | `/api/v1/tyre-measurements/:id/history` | vehicles:v | explicit | — | **0** |
+| GET | `/api/v1/tyre-measurements/export` | vehicles:x | generated | — | **0** |
+| GET | `/api/v1/tyre-sets` | vehicles:v | generated | — | **0** |
+| POST | `/api/v1/tyre-sets` | vehicles:c | generated | — | 1 |
+| DELETE | `/api/v1/tyre-sets/:id` | vehicles:d | generated | — | **0** |
+| GET | `/api/v1/tyre-sets/:id` | vehicles:v | generated | — | **0** |
+| PATCH | `/api/v1/tyre-sets/:id` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/tyre-sets/:id/history` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/tyre-sets/bulk-delete` | vehicles:d | generated | — | **0** |
+| POST | `/api/v1/tyre-sets/bulk-update` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/tyre-sets/export` | vehicles:x | generated | — | **0** |
+| GET | `/api/v1/tyres` | vehicles:v | generated | — | **0** |
+| POST | `/api/v1/tyres` | vehicles:c | generated | — | 1 |
+| DELETE | `/api/v1/tyres/:id` | vehicles:d | generated | — | **0** |
+| GET | `/api/v1/tyres/:id` | vehicles:v | generated | — | 1 |
+| PATCH | `/api/v1/tyres/:id` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/tyres/:id/history` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/tyres/:id/measurements` | — | explicit | — | 1 |
+| POST | `/api/v1/tyres/bulk-delete` | vehicles:d | generated | — | **0** |
+| POST | `/api/v1/tyres/bulk-update` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/tyres/export` | vehicles:x | generated | — | 1 |
 | GET | `/api/v1/vehicle-costs` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-costs/export` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-documents` | vehicles:v | explicit | — | **0** |
@@ -106,18 +175,25 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-parties/bulk-delete` | vehicles:d | generated | — | **0** |
 | POST | `/api/v1/vehicle-parties/bulk-update` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/vehicle-parties/export` | vehicles:x | generated | — | **0** |
+| POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 1 |
+| POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
+| GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:v | generated | — | 17 |
 | POST | `/api/v1/vehicles` | vehicles:c | generated | — | 18 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | 2 |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 8 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 5 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | **0** |
+| POST | `/api/v1/vehicles/:id/history-shares/:shareId/revoke` | vehicles:e | explicit | — | **0** |
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
 | PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | **0** |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | 2 |
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 3 |
 | GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 8 |
+| GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
 | GET | `/api/v1/vin/decodes` | vehicles:v | generated | — | 1 |
 | GET | `/api/v1/vin/decodes/:id` | vehicles:v | generated | — | 1 |
@@ -152,6 +228,21 @@ stateDiagram-v2
   inactive --> suspended
 ```
 
+### `SERVICE_REMINDER_STATUS_TRANSITIONS` (service-reminder)
+
+**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> due
+  pending --> dismissed
+  due --> sent
+  due --> done
+  due --> dismissed
+  sent --> done
+  sent --> dismissed
+```
+
 ### `VEHICLE_STATUS_TRANSITIONS` (vehicle)
 
 **Declared transition table** — 3 states, 6 legal transitions, enforced for every caller.
@@ -173,6 +264,26 @@ stateDiagram-v2
 ### `vinCheckDigitStatus` (vin)
 
 **State set only** — states: `valid`, `invalid`, `not_applicable`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `tyreSetStatus` (workshop-ops)
+
+**State set only** — states: `fitted`, `stored`, `disposed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `storageSlotStatus` (workshop-ops)
+
+**State set only** — states: `active`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `storedItemStatus` (workshop-ops)
+
+**State set only** — states: `stored`, `released`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `loanerStatus` (workshop-ops)
+
+**State set only** — states: `available`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `loanerAgreementStatus` (workshop-ops)
+
+**State set only** — states: `out`, `returned`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -201,9 +312,9 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **22 of 64 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **2 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **67 of 135 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **7 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **6 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

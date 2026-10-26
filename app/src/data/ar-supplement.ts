@@ -1,5 +1,14 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
+  // The tile host is the page's one piece of external content; behind a
+  // firewall or offline every tile request fails and the notice in
+  // GarageMap.tsx says so instead of leaving a grey rectangle. "Retry" is
+  // already in the generated dictionary, so it is not repeated here.
+  "The map could not load its tiles.": "تعذّر تحميل مربّعات الخريطة.",
+  "Garage pins are shown without a map background while the tile server is unreachable.":
+    "تُعرض دبابيس الورش بلا خلفية خريطة لأن خادم المربّعات غير متاح.",
+
   // ── CC-05 attendance at punch: location, device biometric, PDPL (2026-10) ──
   // The punch screens (TechnicianAppClock, TechnicianPortalTimeClock) and
   // time-clock-parts.tsx. The PDPL notice wording is a privacy promise, so the

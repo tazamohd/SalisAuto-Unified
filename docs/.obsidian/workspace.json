@@ -21,14 +21,17 @@
             "id": "d975d623ae49292e",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "canvas",
               "state": {
-                "file": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
-                "mode": "source",
-                "source": false
+                "file": "Untitled 1.canvas",
+                "viewState": {
+                  "x": 0,
+                  "y": 0,
+                  "zoom": 0
+                }
               },
-              "icon": "lucide-file",
-              "title": "MVP_SCOPE_AND_ACCEPTANCE"
+              "icon": "lucide-layout-dashboard",
+              "title": "Untitled 1"
             }
           }
         ],
@@ -52,7 +55,7 @@
               "type": "file-explorer",
               "state": {
                 "sortOrder": "alphabetical",
-                "autoReveal": false,
+                "autoReveal": true,
                 "showSearch": false,
                 "searchQuery": ""
               },
@@ -94,7 +97,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "3c7adbdf5f79b886",
@@ -201,6 +205,11 @@
   },
   "active": "d975d623ae49292e",
   "lastOpenFiles": [
+    "2026-10-25.md",
+    "Untitled 1.canvas",
+    "Untitled 1.base",
+    "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
+    "Untitled",
     "_WRITING/04_wave2_discoveries/theme_11_audit_compliance_playbooks/07_iso_31000_risk_audit_prep.md",
     "_WRITING/04_wave2_discoveries/theme_10_risk_management/08_sales_pipeline_risk.md",
     "_WRITING/04_wave2_discoveries/theme_02_vertical_plays/27_salisauto_problem_solution_script.md",
@@ -224,9 +233,6 @@
     "_WRITING/01_briefs/16_accounting_and_finance.md",
     "_WRITING/03_wave1_expansion/New folder/35_load_the_binary_excel_file_and_check_the_sheet_nam.md",
     "_WRITING/03_wave1_expansion/theme_05_customer_lifecycle/00_theme_overview.md",
-    "_WRITING/_PROJECT_PLANS/84_reseller_channel_enablement_manual.md",
-    "_WRITING/proj_documentation/pm_doc/scrum/artifacts.md",
-    "_WRITING/04_wave2_discoveries/theme_13_hardware_infrastructure/03_server_room_design.md",
     "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/02_human_rights_impact.pdf",
     "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/11_employee_training.pdf",
     "_WRITING/proj_documentation/pm_doc.7z",
@@ -234,8 +240,6 @@
     "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/09_transparency.pdf",
     "_WRITING/_WRITING.zip",
     "_WRITING/_PROJECT_PLANS.zip",
-    "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/ادارة_المخاطر.docx",
-    "_WRITING/_PROJECT_PLANS.rar",
-    "_WRITING/04_wave2_discoveries/theme_16_specific_user_journeys/theme_16_specific_user_journeys.rar"
+    "_WRITING/_PROJECT_PLANS/_SDAIA_AI_ETHICS/ادارة_المخاطر.docx"
   ]
 }

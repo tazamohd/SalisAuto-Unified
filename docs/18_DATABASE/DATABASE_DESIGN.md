@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
-PostgreSQL, accessed through Drizzle ORM. 257 tables, 4718 columns, 137 migrations.
+PostgreSQL, accessed through Drizzle ORM. 260 tables, 4760 columns, 143 migrations.
 
 ## Migrations
 
@@ -153,24 +153,30 @@ PostgreSQL, accessed through Drizzle ORM. 257 tables, 4718 columns, 137 migratio
 | `server/drizzle/0134_workshop_floor.sql` | — |
 | `server/drizzle/0135_job_part_requests.sql` | — |
 | `server/drizzle/0136_customer_part_warranties.sql` | — |
+| `server/drizzle/0137_part_branch_stock.sql` | — |
+| `server/drizzle/0138_vehicle_history_shares.sql` | — |
+| `server/drizzle/0139_service_reminders.sql` | — |
+| `server/drizzle/0140_board_external_exception.sql` | — |
+| `server/drizzle/0141_money_stock_reference_integrity.sql` | — |
+| `server/drizzle/0142_ownership_reference_integrity.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 282 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 282 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 285 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 285 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 32 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 282 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 285 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 241 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 243 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 73 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **279 of 718** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 439 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **318 of 733** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 415 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -194,6 +200,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `user_login_devices` | `user_login_devices_user_fingerprint_idx` | yes | orgId, userId, fingerprint |
 | `user_login_devices` | `user_login_devices_user_idx` | no | orgId, userId |
 | `fleets` | `fleets_org_idx` | no | orgId |
+| `fleets` | `fleets_org_id_key` | yes | orgId, id |
 | `fleet_contract_versions` | `fleet_contract_versions_fleet_no_idx` | yes | orgId, fleetId, versionNo |
 | `fleet_contract_versions` | `fleet_contract_versions_fleet_idx` | no | orgId, fleetId, versionNo |
 | `fleet_contract_version_tiers` | `fleet_contract_version_tiers_version_idx` | no | orgId, versionId, position |
@@ -204,12 +211,18 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `fleet_contract_version_decisions` | `fleet_contract_version_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
 | `customers` | `customers_org_idx` | no | orgId, branchId |
 | `customers` | `customers_org_phone_idx` | yes | orgId, phone |
+| `customers` | `customers_org_id_key` | yes | orgId, id |
 | `vehicles` | `vehicles_org_idx` | no | orgId, branchId |
 | `vehicles` | `vehicles_org_plate_idx` | yes | orgId, plate |
 | `vehicles` | `vehicles_org_vin_idx` | yes | orgId, vin |
+| `vehicles` | `vehicles_org_id_key` | yes | orgId, id |
 | `vehicle_parties` | `vehicle_parties_org_idx` | no | orgId, branchId |
 | `vehicle_parties` | `vehicle_parties_vehicle_idx` | no | orgId, vehicleId, role |
 | `vehicle_parties` | `vehicle_parties_pairing_idx` | yes | orgId, vehicleId, role, partyId |
+| `vehicle_history_shares` | `vehicle_history_shares_token_idx` | yes | orgId, tokenHash |
+| `vehicle_history_shares` | `vehicle_history_shares_hash_idx` | no | tokenHash |
+| `vehicle_history_shares` | `vehicle_history_shares_vehicle_idx` | no | orgId, vehicleId, createdAt |
+| `vehicle_history_shares` | `vehicle_history_shares_live_idx` | no | orgId, expiresAt |
 | `drivers` | `drivers_org_idx` | no | orgId, branchId |
 | `drivers` | `drivers_org_licence_number_idx` | yes | orgId, licenceNumberBidx |
 | `drivers` | `drivers_vehicle_idx` | no | orgId, vehicleId |
@@ -240,6 +253,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `appointment_series_exceptions` | `appointment_series_exceptions_series_idx` | no | orgId, seriesId |
 | `estimates` | `estimates_org_code_idx` | yes | orgId, code |
 | `estimates` | `estimates_org_idx` | no | orgId, branchId, status |
+| `estimates` | `estimates_org_id_key` | yes | orgId, id |
 | `estimate_lines` | `estimate_lines_estimate_idx` | no | orgId, estimateId |
 | `declined_jobs` | `declined_jobs_org_idx` | no | orgId, branchId, status |
 | `declined_jobs` | `declined_jobs_estimate_idx` | no | orgId, estimateId |
@@ -262,6 +276,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `waiting_room_displays` | `waiting_room_displays_org_idx` | no | orgId, branchId |
 | `canned_jobs` | `canned_jobs_org_idx` | no | orgId, branchId, active |
 | `canned_jobs` | `canned_jobs_standard_service_idx` | yes | orgId, service |
+| `canned_jobs` | `canned_jobs_org_id_key` | yes | orgId, id |
 | `canned_job_lines` | `canned_job_lines_job_idx` | no | orgId, cannedJobId |
 | `invoices` | `invoices_org_code_idx` | yes | orgId, code |
 | `invoices` | `invoices_org_icv_idx` | yes | orgId, icv |
@@ -269,10 +284,12 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoices` | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices` | `invoices_estimate_idx` | no | orgId, estimateId |
 | `invoices` | `invoices_customer_idx` | no | orgId, customerId |
+| `invoices` | `invoices_org_id_key` | yes | orgId, id |
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
 | `invoice_lines` | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
 | `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
+| `receipts` | `receipts_org_id_key` | yes | orgId, id |
 | `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |
 | `credit_notes` | `credit_notes_org_icv_idx` | yes | orgId, icv |
 | `credit_notes` | `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
@@ -295,14 +312,19 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `parts` | `parts_org_sku_idx` | yes | orgId, sku |
 | `parts` | `parts_org_idx` | no | orgId, branchId |
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |
+| `parts` | `parts_org_id_key` | yes | orgId, id |
 | `inventory_movements` | `inventory_movements_part_idx` | no | orgId, partId |
+| `part_branch_stock` | `part_branch_stock_branch_idx` | no | orgId, branchId |
 | `suppliers` | `suppliers_org_code_idx` | yes | orgId, code |
 | `suppliers` | `suppliers_org_idx` | no | orgId, branchId, status |
+| `suppliers` | `suppliers_org_id_key` | yes | orgId, id |
 | `requisitions` | `requisitions_org_code_idx` | yes | orgId, code |
 | `requisitions` | `requisitions_org_idx` | no | orgId, branchId, status |
+| `requisitions` | `requisitions_org_id_key` | yes | orgId, id |
 | `requisition_lines` | `requisition_lines_req_idx` | no | orgId, requisitionId |
 | `purchase_orders` | `purchase_orders_org_code_idx` | yes | orgId, code |
 | `purchase_orders` | `purchase_orders_org_idx` | no | orgId, branchId, status |
+| `purchase_orders` | `purchase_orders_org_id_key` | yes | orgId, id |
 | `purchase_order_lines` | `po_lines_po_idx` | no | orgId, purchaseOrderId |
 | `reorder_rules` | `reorder_rules_org_part_live_idx` | yes | orgId, partId |
 | `reorder_rules` | `reorder_rules_org_idx` | no | orgId, branchId, status |
@@ -312,9 +334,11 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `customer_feedback` | `customer_feedback_org_idx` | no | orgId, branchId |
 | `customer_feedback` | `customer_feedback_portal_job_idx` | yes | jobCardId |
 | `chart_of_accounts` | `coa_org_code_idx` | yes | orgId, code |
+| `chart_of_accounts` | `chart_of_accounts_org_id_key` | yes | orgId, id |
 | `journal_entries` | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries` | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_entries` | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
+| `journal_entries` | `journal_entries_org_id_key` | yes | orgId, id |
 | `journal_lines` | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines` | `journal_lines_account_idx` | no | orgId, accountId |
 | `budgets` | `budgets_org_code_idx` | yes | orgId, code |
@@ -326,12 +350,14 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `saved_reports` | `saved_reports_org_idx` | no | orgId, createdBy |
 | `insurance_policies` | `insurance_policies_org_number_idx` | yes | orgId, policyNumber |
 | `insurance_policies` | `insurance_policies_org_idx` | no | orgId, branchId, status |
+| `insurance_policies` | `insurance_policies_org_id_key` | yes | orgId, id |
 | `insurance_claims` | `insurance_claims_org_number_idx` | yes | orgId, claimNumber |
 | `insurance_claims` | `insurance_claims_policy_idx` | no | orgId, policyId |
 | `insurance_claims` | `insurance_claims_org_idx` | no | orgId, branchId, status |
 | `insurance_claims` | `insurance_claims_incident_idx` | no | orgId, incidentId |
 | `loan_contracts` | `loan_contracts_org_number_idx` | yes | orgId, contractNumber |
 | `loan_contracts` | `loan_contracts_org_idx` | no | orgId, branchId, status |
+| `loan_contracts` | `loan_contracts_org_id_key` | yes | orgId, id |
 | `loan_repayments` | `loan_repayments_contract_idx` | no | orgId, loanContractId, sequence |
 | `equipment_warranties` | `equipment_warranties_org_number_idx` | yes | orgId, warrantyNumber |
 | `equipment_warranties` | `equipment_warranties_org_idx` | no | orgId, branchId, status |
@@ -348,8 +374,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `parts_network_members` | `parts_network_members_org_idx` | no | orgId, branchId, status |
 | `parts_network_requests` | `parts_network_requests_org_code_idx` | yes | orgId, code |
 | `parts_network_requests` | `parts_network_requests_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_requests` | `parts_network_requests_org_id_key` | yes | orgId, id |
 | `parts_network_quotations` | `parts_network_quotations_org_code_idx` | yes | orgId, code |
 | `parts_network_quotations` | `parts_network_quotations_request_idx` | no | orgId, requestId, status |
+| `parts_network_quotations` | `parts_network_quotations_org_id_key` | yes | orgId, id |
 | `parts_network_orders` | `parts_network_orders_org_code_idx` | yes | orgId, code |
 | `parts_network_orders` | `parts_network_orders_org_idx` | no | orgId, branchId, direction, status |
 | `employees` | `employees_org_number_idx` | yes | orgId, employeeNumber |
@@ -358,6 +386,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `employees` | `employees_org_idx` | no | orgId, branchId, status |
 | `payroll_runs` | `payroll_runs_org_period_idx` | yes | orgId, period |
 | `payroll_runs` | `payroll_runs_org_idx` | no | orgId, branchId, status |
+| `payroll_runs` | `payroll_runs_org_id_key` | yes | orgId, id |
 | `payroll_lines` | `payroll_lines_run_idx` | no | orgId, payrollRunId |
 | `timesheets` | `timesheets_employee_idx` | no | orgId, employeeId, workDate |
 | `portal_contact_prefs` | `portal_contact_prefs_org_user_idx` | yes | orgId, userId |
@@ -495,6 +524,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `vehicle_walkarounds` | `vehicle_walkarounds_job_idx` | no | orgId, jobCardId |
 | `odometer_readings` | `odometer_readings_vehicle_idx` | no | orgId, vehicleId, recordedAt |
 | `odometer_readings` | `odometer_readings_job_idx` | no | orgId, jobCardId |
+| `service_reminders` | `service_reminders_vehicle_idx` | no | orgId, vehicleId, status |
+| `service_reminders` | `service_reminders_status_idx` | no | orgId, status, dueDate |
 | `tyre_sets` | `tyre_sets_vehicle_idx` | no | orgId, vehicleId |
 | `tyres` | `tyres_set_idx` | no | orgId, tyreSetId |
 | `tyre_measurements` | `tyre_measurements_tyre_idx` | no | orgId, tyreId, measuredAt |

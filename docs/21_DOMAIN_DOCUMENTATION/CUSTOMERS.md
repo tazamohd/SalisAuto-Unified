@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
@@ -48,9 +48,9 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- |
 | `fleets` | `org_id` | `organizations` | mandatory | FK |
 | `fleets` | `branch_id` | `branches` | optional | **convention only** |
-| `customers` | `org_id` | `organizations` | mandatory | FK |
+| `customers` | `org_id` | `fleets` | mandatory | FK |
 | `customers` | `branch_id` | `branches` | optional | **convention only** |
-| `customers` | `fleet_id` | `fleets` | optional | **convention only** |
+| `customers` | `fleet_id` | `fleets` | optional | FK |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -134,7 +134,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 lifecycle (`fleetVersionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **2 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence

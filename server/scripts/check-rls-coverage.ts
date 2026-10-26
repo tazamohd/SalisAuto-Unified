@@ -62,6 +62,10 @@ export interface TableAudit {
    *  context — a `USING (true)` or `WITH CHECK (true)` shape that ORs the
    *  table open for its command even when a scoped policy also exists. */
   weakPolicies: string[]
+  /** Set when the org-predicate rule is waived for this table by a documented
+   *  exception (ORG_PREDICATE_EXCEPTIONS). The waiver is reported, not hidden:
+   *  the record shows the table was audited and why the rule does not apply. */
+  orgPredicateWaivedBy?: { reason: string; documentedIn: string; pinnedBy: string }
   /** Rows of other orgs visible to the app role under the probe org. */
   foreignRowsVisible: number | null
   /** Rows visible under a tenant id that exists nowhere. */
@@ -79,6 +83,7 @@ export interface CoverageRecord {
   tenantTables: number
   failedTables: number
   unobservedTables: number
+  staleExceptions: string[]
   ok: boolean
   tables: TableAudit[]
 }
@@ -102,6 +107,25 @@ interface PolicyRow {
   qual: string | null
   with_check: string | null
 }
+
+/** Tables where "some policy references app_org" does not apply, and the source
+ *  that documents why.
+ *
+ *  The org-predicate rule below is a heuristic for "this org_id table is
+ *  tenanted". A table whose policies are deliberately *tighter* than tenant
+ *  scope fails it while being correct. An entry that no longer matches
+ *  anything — the table gone, or an org predicate added after all — is
+ *  reported as stale and fails the run, so the list cannot quietly outlive
+ *  its reasons. */
+const ORG_PREDICATE_EXCEPTIONS = [
+  {
+    table: 'impersonation_sessions',
+    reason:
+      'Platform-and-subject-only by design: p_platform admits platform scope, p_subject_read/p_subject_end admit the subject\'s own row, and there is deliberately no tenant policy — a tenant administrator must not be able to read who was impersonated in their own organisation. The org-context heuristic addresses tenanted tables; no tenant principal can read this one at all, and its leak probes return zero foreign rows.',
+    documentedIn: 'server/drizzle/0112_impersonation_and_account_expiry.sql',
+    pinnedBy: 'server/tests/impersonation.test.ts — "is not readable by the tenant whose user was impersonated"',
+  },
+] as const
 
 async function tenantPolicies(sql: Sql): Promise<PolicyRow[]> {
   return await sql<PolicyRow[]>`
@@ -322,7 +346,16 @@ export async function auditRlsCoverage(options: {
       if (!audit.rlsEnabled) audit.failures.push('row security not enabled')
       if (!audit.rlsForced) audit.failures.push('row security not forced')
       if (audit.policies === 0) audit.failures.push('no policies')
-      if (!audit.orgPredicate) audit.failures.push('no policy references the tenant context (app_org)')
+      if (!audit.orgPredicate) {
+        const exception = ORG_PREDICATE_EXCEPTIONS.find((e) => e.table === audit.table)
+        if (exception)
+          audit.orgPredicateWaivedBy = {
+            reason: exception.reason,
+            documentedIn: exception.documentedIn,
+            pinnedBy: exception.pinnedBy,
+          }
+        else audit.failures.push('no policy references the tenant context (app_org)')
+      }
       for (const weak of audit.weakPolicies) audit.failures.push(`unscoped permissive policy: ${weak}`)
       if (audit.foreignRowsVisible === null && audit.failures.every((f) => !f.startsWith('leak probe')))
         audit.failures.push('cross-tenant leak test missing: table was never probed')
@@ -331,6 +364,16 @@ export async function auditRlsCoverage(options: {
       if ((audit.syntheticRowsVisible ?? 0) > 0)
         audit.failures.push(`${audit.syntheticRowsVisible} rows visible under a nonexistent tenant`)
     }
+
+    /* A stale exception fails the run: the table it excuses has either gained
+     * the org predicate after all (the waiver now hides a real question) or
+     * no longer exists (the list describes a database that is not there).
+     * Either way the entry needs a human to re-read it, which is what the
+     * failure is for. */
+    const staleExceptions = ORG_PREDICATE_EXCEPTIONS.filter((e) => {
+      const audit = audits.get(e.table)
+      return !audit || audit.orgPredicate
+    }).map((e) => e.table)
 
     const list = [...audits.values()].sort((a, b) => a.table.localeCompare(b.table))
     const failed = list.filter((a) => a.failures.length > 0)
@@ -342,7 +385,10 @@ export async function auditRlsCoverage(options: {
       tenantTables: list.length,
       failedTables: failed.length,
       unobservedTables: list.filter((a) => !a.observed).length,
-      ok: failed.length === 0,
+      /** Exception entries that no longer match anything — reported so the
+       *  list is maintained, and counted in `ok`. */
+      staleExceptions,
+      ok: failed.length === 0 && staleExceptions.length === 0,
       tables: list,
     }
   } finally {
@@ -372,6 +418,15 @@ async function main(): Promise<void> {
   )
   for (const t of failed) {
     console.error(`  FAIL ${t.table}: ${t.failures.join('; ')}`)
+  }
+  for (const table of record.staleExceptions) {
+    console.error(`  STALE org-predicate exception for ${table}: the table is gone or now has an org predicate`)
+  }
+  const waived = record.tables.filter((t) => t.orgPredicateWaivedBy)
+  for (const t of waived) {
+    console.log(
+      `  WAIVED ${t.table}: org-predicate rule waived — see ${t.orgPredicateWaivedBy!.documentedIn}`,
+    )
   }
   console.log(`record written to ${outPath}`)
   if (!record.ok) {

@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 51 screens, 20 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 40 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -50,24 +50,21 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customer-app/insurance` | portalcustomer:v | explicit | — | 3 |
-| POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | explicit | — | 1 |
-| PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | portalcustomer:v | explicit | — | 2 |
-| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | explicit | — | 2 |
-| POST | `/api/v1/customer-app/notifications/:id/read` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/customer-app/notifications/read-all` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/customer-app/wallet` | portalcustomer:v | explicit | — | 2 |
-| POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | explicit | — | 1 |
-| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/messages` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/messages` | portalcustomer:c | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/profile` | portalcustomer:v | explicit | — | 1 |
+| PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/reminders` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/reviews` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/summary` | portalcustomer:v | explicit | — | 3 |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/supplier/overview` | portalsupplier:v | explicit | — | 2 |
+| GET | `/api/v1/portal/technician/documentation` | portaltech:v | explicit | — | 1 |
+| GET | `/api/v1/portal/technician/parts` | portaltech:v | explicit | — | 2 |
+| GET | `/api/v1/portal/technician/software` | portaltech:v | explicit | — | 1 |
 | GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
 | PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
 
@@ -77,26 +74,12 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-### `paymentTokenStatus` (payment-token)
-
-**State set only** — states: `active`, `removed`. No transition table is declared; legal moves are whatever the route handlers check.
-
+_No lifecycle in the contract belongs to this domain._
 
 ## Screens
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerApp.Appointments | `/customer-app/appointments` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Garage | `/customer-app/garage` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Home | `/customer-app/home` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Insurance | `/customer-app/insurance` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Loans | `/customer-app/loans` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Notifications | `/customer-app/notifications` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Orders | `/customer-app/orders` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | **mock** | yes | yes | yes | verified | yes |
-| D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal.Vehicles | `/customer-portal/vehicles` | portal | yes | yes | yes | yes | verified | yes |
@@ -140,8 +123,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **3 of 51 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **2 of 40 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
@@ -150,7 +132,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/customer-notification-preferences.ts`, `server/src/routes/pdpl.ts`, `server/src/routes/chat.ts` |
+| Endpoints and guards | `server/src/routes/chat.ts`, `server/src/routes/portal.ts`, `server/src/routes/loyalty.ts`, `server/src/routes/technician-profile.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

@@ -12,11 +12,11 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 63 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 66 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -56,18 +56,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
 | GET | `/api/v1/inventory` | inventory:v | generated | — | 16 |
-| POST | `/api/v1/inventory` | inventory:c | generated | — | 16 |
+| POST | `/api/v1/inventory` | inventory:c | generated | — | 17 |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 2 |
-| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 7 |
+| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 8 |
 | PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 3 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 7 |
-| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 2 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 8 |
+| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 3 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
+| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 8 |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | 2 |
 | POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | 2 |
-| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 7 |
+| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 8 |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/part-requests/:id/issue` | inventory:e | explicit | — | 1 |
 | GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 1 |
@@ -98,8 +99,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/workshop-tool-requests` | inventory:v | generated | — | **0** |
 | GET | `/api/v1/workshop-tool-requests/:id` | inventory:v | generated | — | 1 |
+| POST | `/api/v1/workshop-tool-requests/:id/approve` | inventory:a | explicit | — | 1 |
 | POST | `/api/v1/workshop-tool-requests/:id/cancel` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/workshop-tool-requests/:id/history` | inventory:v | explicit | — | **0** |
+| POST | `/api/v1/workshop-tool-requests/:id/reject` | inventory:a | explicit | — | 1 |
 | GET | `/api/v1/workshop-tool-requests/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/workshop-tools` | inventory:v | generated | — | 1 |
 | POST | `/api/v1/workshop-tools` | inventory:c | generated | — | 3 |
@@ -127,6 +130,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-INVENTORY-checkReservation | `Reserved ≤ Available`. | GUARD | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | GUARD | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-movementDelta | The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers "what does the requested row do", which is also the feasibility question the guard below asks. | HELPER | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-shelfDraw | How a quantity leaving a branch's shelf is sourced (2030-XBS, 0137). A branch draws first on its own shelf and then on the stock not yet allocated to any branch — the stock a part created organization-wide, or held before 0137 on a part with no home branch, still has. It never draws on another branch's shelf: that stock has to be transferred first, which is the whole reason the split exists. A backorderable part may go past zero, and the shortfall lands in the unallocated remainder, never on a shelf. `branchHeld` is null when the movement names no branch at all, so only the unallocated remainder is in play. | HELPER | `packages/contract/src/rules/inventory.ts` |
 
 ## Lifecycles
 
@@ -151,34 +155,6 @@ stateDiagram-v2
   maintenance --> active
   maintenance --> closed
 ```
-
-### `serviceBayStatus` (workshop-ops)
-
-**State set only** — states: `active`, `blocked`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `vehicleChecklistStatus` (workshop-ops)
-
-**State set only** — states: `in_progress`, `completed`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `tyreSetStatus` (workshop-ops)
-
-**State set only** — states: `fitted`, `stored`, `disposed`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `storageSlotStatus` (workshop-ops)
-
-**State set only** — states: `active`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `storedItemStatus` (workshop-ops)
-
-**State set only** — states: `stored`, `released`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `loanerStatus` (workshop-ops)
-
-**State set only** — states: `available`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `loanerAgreementStatus` (workshop-ops)
-
-**State set only** — states: `out`, `returned`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
 
 ### `toolStatus` (workshop-tool)
 
@@ -211,8 +187,8 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **5 of 63 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **10 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`, `toolRequestStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **5 of 66 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **3 lifecycles (`toolStatus`, `toolWritableStatus`, `toolRequestStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

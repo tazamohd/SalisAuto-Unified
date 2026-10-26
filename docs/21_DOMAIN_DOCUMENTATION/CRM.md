@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
@@ -121,6 +121,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:d | generated | — | 2 |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:e | generated | — | 2 |
 | GET | `/api/v1/crm/opportunities/export` | crm:x | generated | — | 2 |
+| GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 1 |
 | GET | `/api/v1/crm/referrals` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals` | crm:c | explicit | — | 1 |
@@ -143,7 +144,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:d | generated | — | 2 |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:e | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/export` | crm:x | generated | — | 2 |
-| POST | `/api/v1/customer-app/notifications` | crm:c | explicit | — | 2 |
 | GET | `/api/v1/customer-feedback` | crm:v | generated | — | 7 |
 | POST | `/api/v1/customer-feedback` | crm:c | generated | — | 9 |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:d | generated | — | 2 |

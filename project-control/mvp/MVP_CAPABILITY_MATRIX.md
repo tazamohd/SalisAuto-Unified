@@ -1,6 +1,6 @@
 # MVP Capability Matrix
 
-Generated: 2026-10-23 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-10-24 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
@@ -14,6 +14,16 @@ Generated: 2026-10-23 from `project-control/MASTER_REGISTRY.json` (generator: `a
 | FUTURE | 24 | 5.4% |
 | **TOTAL** | **441** | 100% |
 
+## Scope classes
+
+The three words the owner is asked to accept. `MVP` is a step of a frozen journey; `FULL` is in the product but not this MVP (POST_MVP, NOT_FROZEN, FUTURE and EXTERNAL DEPENDENCY all sit here, with the fine class kept beside it); `REFERENCE` is a reference-only surface.
+
+| Scope class | Screens | Share |
+|---|---:|---:|
+| MVP | 277 | 62.8% |
+| FULL | 136 | 30.8% |
+| REFERENCE | 28 | 6.3% |
+
 Registry status rungs (source of truth, not reclassified silently):
 
 | Registry status | Count | MVP class mapping |
@@ -25,26 +35,58 @@ Registry status rungs (source of truth, not reclassified silently):
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
 
-Full per-row data: `MVP_CAPABILITY_MATRIX.csv`.
+Full per-row data: `MVP_SCREEN_CLASSIFICATION.json` (machine-readable) and `MVP_CAPABILITY_MATRIX.csv` (view).
 
 ## Capability scope slices (GAP-005, GAP-006, GAP-007)
 
-The per-screen classification above is unchanged. The registry attributes a screen to a capability by permission module, which leaves `CAP-CUSTOMERAPP` and `CAP-WEBSITE` empty and files the public-website and auth screens (module `ungated`) under `CAP-PLATFORM`. The table below is the explicit mapping: it re-derives `CAP-*` from surface, category and module, then splits the three capabilities whose scope was unclear. Per-screen detail: `MVP_CAPABILITY_SCOPE_SLICES.csv`. Rules: `project-control/mvp/scripts/build-capability-matrix.mjs`.
+Screens are attributed by surface, then permission module, then domain; endpoints by their own path namespace where they have one, otherwise by the guard module. The same rule was fixed in the registry generator (`tools/docs/lib/model.mjs`) by MVP-02, so `CAPABILITY_REGISTRY.json` and this table now agree capability by capability — before the fix, `CAP-CUSTOMERAPP` and `CAP-WEBSITE` read zero there and 98 screens sat in `CAP-PLATFORM`. The test `app/tests/mvp-scope-reconciliation.test.ts` asserts the agreement, not just this table.
 
-| Capability | Slice | Scope | Screens | Data-backed | Endpoints |
-|---|---|---|---:|---:|---:|
-| CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | 4 | 4 | 6 |
-| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | 7 | 6 | 10 |
-| CAP-HR | EXTERNAL | EXTERNAL_DEPENDENCY | 2 | 0 | 0 |
-| CAP-HR | HR_ADMIN | NOT_FROZEN | 5 | 5 | 63 |
-| CAP-HR | MINIMUM_MECHANICS | MVP_REQUIRED | 12 | 12 | 48 |
-| CAP-HR | PAYROLL | POST_MVP | 3 | 3 | 19 |
-| CAP-IDENTITY | AUTH | MVP_REQUIRED | 30 | 2 | 0 |
-| CAP-PLATFORM | CORE | MVP_REQUIRED | 48 | 46 | 227 |
-| CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | 6 | 1 | 0 |
-| CAP-PLATFORM | REFERENCE | REFERENCE_ONLY | 28 | 0 | 0 |
-| CAP-WEBSITE | ACQUISITION_ENTRY | MVP_REQUIRED | 4 | 1 | 2 |
-| CAP-WEBSITE | MARKETING_CONTENT | NOT_FROZEN | 36 | 0 | 0 |
+| Capability | Slice | Scope | Scope class | Screens | Data-backed | Endpoints |
+|---|---|---|---|---:|---:|---:|
+| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 34 | 169 |
+| CAP-ACCOUNTING | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
+| CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 42 |
+| CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
+| CAP-AI | FUTURE | FUTURE | FULL | 8 | 0 | 0 |
+| CAP-BILLING | ALL | MVP_REQUIRED | MVP | 9 | 9 | 58 |
+| CAP-BILLING | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
+| CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 111 |
+| CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
+| CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | FULL | 4 | 4 | 6 |
+| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 12 |
+| CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 4 | 4 | 24 |
+| CAP-DESIGNSYSTEM | REFERENCE | REFERENCE_ONLY | REFERENCE | 28 | 0 | 0 |
+| CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 71 |
+| CAP-HR | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
+| CAP-HR | HR_ADMIN | NOT_FROZEN | FULL | 5 | 5 | 63 |
+| CAP-HR | MINIMUM_MECHANICS | MVP_REQUIRED | MVP | 12 | 12 | 48 |
+| CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 19 |
+| CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 2 | 23 |
+| CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 11 | 11 | 66 |
+| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 48 | 46 | 244 |
+| CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
+| CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
+| CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 38 | 38 | 17 |
+| CAP-PORTALS | NATIVE | NOT_FROZEN | FULL | 2 | 0 | 0 |
+| CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 15 | 15 | 38 |
+| CAP-REPORTING | ALL | NOT_FROZEN | FULL | 17 | 17 | 5 |
+| CAP-VEHICLES | ALL | MVP_REQUIRED | MVP | 13 | 13 | 135 |
+| CAP-VEHICLES | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 3 | 0 | 0 |
+| CAP-VEHICLES | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
+| CAP-WEBSITE | ACQUISITION_ENTRY | MVP_REQUIRED | MVP | 4 | 1 | 2 |
+| CAP-WEBSITE | MARKETING_CONTENT | NOT_FROZEN | FULL | 36 | 0 | 0 |
+| CAP-WORKSHOP | ALL | MVP_REQUIRED | MVP | 44 | 44 | 275 |
+| CAP-WORKSHOP | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
+| CAP-WORKSHOP | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 
-Capabilities with no explicit slice (`slice = ALL`) keep their registry attribution and the per-screen classification; they are listed in `MVP_CAPABILITY_MATRIX_COUNTS.json` under `capabilitySlices`.
+## Reconciliation
+
+Screens: 441 of 441 attributed. Endpoints: 1428 of 1428. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+
+| Surface | Screens | Capability | Attributed |
+|---|---:|---|---:|
+| auth | 30 | CAP-IDENTITY | 30 |
+| public | 40 | CAP-WEBSITE | 40 |
+| customer-app | 11 | CAP-CUSTOMERAPP | 11 |
+| reference | 28 | CAP-DESIGNSYSTEM | 28 |
 

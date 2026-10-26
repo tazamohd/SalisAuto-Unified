@@ -175,9 +175,26 @@ async function seedServiceRevenue(): Promise<void> {
  *    CUST-A  2019-03-01 first, 2019-03-10 return   (9 days — inside 30, outside 7)
  *    CUST-B  2019-03-02 first, 2019-06-20 return   (110 days)
  *    CUST-C  2019-03-03 first, nothing after       (never returns)
- *    CUST-D  2019-07-01 first, 2019-07-05 return   (a different month) */
+ *    CUST-D  2019-07-01 first, 2019-07-05 return   (a different month)
+ *
+ *  The customers come first: `job_cards.customer_id` references `customers`
+ *  (`drizzle/0138`'s org-scoped key), so a job card cannot name a customer
+ *  that does not exist. */
 async function seedVisits(): Promise<void> {
   await asOwner(async (tx) => {
+    const customers = [
+      { id: 'CUST-A', name: 'MM13 Customer A', phone: '+966500000001' },
+      { id: 'CUST-B', name: 'MM13 Customer B', phone: '+966500000002' },
+      { id: 'CUST-C', name: 'MM13 Customer C', phone: '+966500000003' },
+      { id: 'CUST-D', name: 'MM13 Customer D', phone: '+966500000004' },
+    ]
+    for (const c of customers) {
+      await tx.execute(
+        sql`insert into customers (id, org_id, name, phone)
+             values (${c.id}, ${SEED.orgId}, ${c.name}, ${c.phone})`,
+      )
+    }
+
     const visits = [
       { customer: 'CUST-A', code: 'MM13-A1', on: '2019-03-01' },
       { customer: 'CUST-A', code: 'MM13-A2', on: '2019-03-10' },
@@ -188,9 +205,10 @@ async function seedVisits(): Promise<void> {
       { customer: 'CUST-D', code: 'MM13-D2', on: '2019-07-05' },
     ]
     for (const v of visits) {
+      const customer = customers.find((c) => c.id === v.customer)!
       await tx.execute(
         sql`insert into job_cards (id, org_id, code, customer_id, customer_name, vehicle_label, service, status, created_at)
-             values (${ulid()}, ${SEED.orgId}, ${v.code}, ${v.customer}, ${v.customer}, 'Toyota Hilux',
+             values (${ulid()}, ${SEED.orgId}, ${v.code}, ${v.customer}, ${customer.name}, 'Toyota Hilux',
                      'maintenance', 'completed', ${v.on}::timestamptz)`,
       )
     }
