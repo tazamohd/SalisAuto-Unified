@@ -48,6 +48,13 @@ const production = {
    * rather than a per-test addition, so that a test about some *other* guard
    * is not really testing this one. */
   FIELD_ENCRYPTION_KEYS: FIELD_KEY,
+  /* The approval link carries a token in its query string, so production
+   * refuses a base that points at a machine a customer cannot reach — and
+   * that guard is checked before the ones this file is about. The baseline
+   * therefore names a real public address, for the same reason
+   * FIELD_ENCRYPTION_KEYS is in it: a test about some *other* guard must not
+   * really be testing this one. */
+  APPROVAL_LINK_URL_BASE: 'https://app.salisauto.sa',
 }
 
 describe('JWT_SECRET strength in production', () => {

@@ -188,10 +188,41 @@ interface LineSpec {
   id?: string
 }
 
-function insertLines(tx: Tx, lines: LineSpec[]) {
+/** Seeds the entry and the account a line names, on the platform plane.
+ *
+ *  ADR-009 Tier 1 (`drizzle/0141`) made `journal_lines.journal_entry_id` and
+ *  `journal_lines.account_id` composite, tenant-scoped foreign keys — a line
+ *  against no entry, or against no account, is precisely what the keys
+ *  refuse. The key is checked at the end of the statement; the balance
+ *  trigger waits for the commit. So a dangling reference is refused first,
+ *  for a reason that has nothing to do with the invariant being asserted.
+ *
+ *  The parents are written in their own transaction, on the platform plane,
+ *  because the caller may be holding the balance trigger at IMMEDIATE, or may
+ *  be a branch-scoped writer that cannot write an org-level row at all. The
+ *  shape is the one `ledger-immutability.test.ts` already uses. */
+async function seedParents(orgId: string, entries: string[]): Promise<string> {
+  const account = id()
+  await withAuthPlane(harness.handle.db, async (tx) => {
+    await tx.execute(sql`
+      insert into chart_of_accounts (id, org_id, code, name, type)
+      values (${account}, ${orgId}, ${'LDG-' + account.slice(-8)}, 'Ledger fixture', 'asset')
+      on conflict do nothing`)
+    for (const entry of entries) {
+      await tx.execute(sql`
+        insert into journal_entries (id, org_id, code, entry_date, debit_halalas, credit_halalas, status)
+        values (${entry}, ${orgId}, ${'JE-T9-' + entry.slice(-12)}, '2026-07-01', 0, 0, 'draft')
+        on conflict do nothing`)
+    }
+  })
+  return account
+}
+
+/** Writes the lines of an entry, against the account `seedParents` made. */
+async function insertLines(tx: Tx, lines: LineSpec[], account: string) {
   const values = lines.map(
     (line) =>
-      sql`(${line.id ?? id()}, ${org()}, ${line.branch ?? null}, ${line.entry}, ${id()}, '1000',
+      sql`(${line.id ?? id()}, ${org()}, ${line.branch ?? null}, ${line.entry}, ${account}, '1000',
            ${line.debit ?? 0}, ${line.credit ?? 0})`,
   )
   return tx.execute(sql`
@@ -214,14 +245,19 @@ async function balancedEntry(): Promise<{ entry: string; debitLine: string; cred
   const entry = id()
   const debitLine = id()
   const creditLine = id()
+  const account = await seedParents(SEED.orgId, [])
   await withAuthPlane(harness.handle.db, async (tx) => {
     await tx.execute(sql`
       insert into journal_entries (id, org_id, code, entry_date, debit_halalas, credit_halalas, status)
       values (${entry}, ${org()}, ${'JE-T9-' + entry.slice(-12)}, '2026-07-01', 100, 100, 'draft')`)
-    await insertLines(tx, [
-      { entry, debit: 100, id: debitLine },
-      { entry, credit: 100, id: creditLine },
-    ])
+    await insertLines(
+      tx,
+      [
+        { entry, debit: 100, id: debitLine },
+        { entry, credit: 100, id: creditLine },
+      ],
+      account,
+    )
   })
   return { entry, debitLine, creditLine }
 }
@@ -238,8 +274,9 @@ describe('journal entries: the lines balance', () => {
 
   it('rejects an unbalanced entry written in one statement, with SQLSTATE 23514', async () => {
     const entry = id()
+    const account = await seedParents(SEED.orgId, [entry])
     expect(
-      await rejectedBy((tx) => insertLines(tx, [{ entry, debit: 100 }, { entry, credit: 90 }])),
+      await rejectedBy((tx) => insertLines(tx, [{ entry, debit: 100 }, { entry, credit: 90 }], account)),
     ).toBe('journal_lines_balanced')
   })
 
@@ -247,10 +284,11 @@ describe('journal entries: the lines balance', () => {
    *  line per statement, and the entry is unbalanced between them. */
   it('accepts a balanced entry written one line per statement', async () => {
     const entry = id()
+    const account = await seedParents(SEED.orgId, [entry])
     expect(
       await rejectedBy(async (tx) => {
-        await insertLines(tx, [{ entry, debit: 100 }])
-        await insertLines(tx, [{ entry, credit: 100 }])
+        await insertLines(tx, [{ entry, debit: 100 }], account)
+        await insertLines(tx, [{ entry, credit: 100 }], account)
       }),
     ).toBeNull()
     const [row] = await rows<{ lines: number }>(
@@ -261,11 +299,12 @@ describe('journal entries: the lines balance', () => {
 
   it('checks at the statement when a caller asks for IMMEDIATE', async () => {
     const entry = id()
+    const account = await seedParents(SEED.orgId, [entry])
     let reachedAfterInsert = false
     expect(
       await rejectedBy(async (tx) => {
         await tx.execute(sql`set constraints journal_lines_balanced immediate`)
-        await insertLines(tx, [{ entry, debit: 100 }])
+        await insertLines(tx, [{ entry, debit: 100 }], account)
         reachedAfterInsert = true
       }),
     ).toBe('journal_lines_balanced')
