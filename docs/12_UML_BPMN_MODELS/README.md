@@ -9,7 +9,7 @@
 
 # UML and BPMN models
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 Use case, sequence, activity, state and component models.
 

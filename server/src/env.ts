@@ -9,6 +9,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { parseKeyring } from './security/field-crypto'
+import { publicBaseUrlProblem, publicHostProblem } from './security/public-base-url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -267,6 +268,31 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
    * and never echo key material. */
   if (value.FIELD_ENCRYPTION_KEYS.trim()) {
     parseKeyring(value.FIELD_ENCRYPTION_KEYS, String(value.FIELD_ENCRYPTION_KEY_VERSION))
+  }
+  /* The approval link carries a single-use token in its query string, so its
+   * base must be an absolute URL a customer can reach and must not carry a
+   * query or a fragment of its own — the route appends `?token=…` to it. The
+   * structural rules hold in every environment; the public-host and https
+   * rules are production's, because a development machine is `http://localhost`. */
+  const approvalBase = value.APPROVAL_LINK_URL_BASE
+  const baseProblem = publicBaseUrlProblem(approvalBase)
+  if (baseProblem) {
+    throw new Error(
+      `APPROVAL_LINK_URL_BASE ${baseProblem}. It is the base a reset or invite link is built from, ` +
+        'and a token in that link is a credential.',
+    )
+  }
+  if (value.NODE_ENV === 'production') {
+    const hostProblem = publicHostProblem(approvalBase)
+    if (hostProblem) {
+      throw new Error(
+        `APPROVAL_LINK_URL_BASE ${hostProblem}. A production link must reach a customer, not this machine.`,
+      )
+    }
+    const schemeProblem = publicBaseUrlProblem(approvalBase, { requireHttps: true })
+    if (schemeProblem) {
+      throw new Error(`APPROVAL_LINK_URL_BASE ${schemeProblem}.`)
+    }
   }
   return {
     ...value,
