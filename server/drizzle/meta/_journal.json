@@ -983,16 +983,23 @@
     {
       "idx": 140,
       "version": "7",
-      "when": 1792912752665,
-      "tag": "0140_money_stock_reference_integrity",
+      "when": 1792977529144,
+      "tag": "0140_board_external_exception",
       "breakpoints": true
     },
     {
       "idx": 141,
       "version": "7",
-      "when": 1792912752765,
-      "tag": "0141_ownership_reference_integrity",
+      "when": 1792912752665,
+      "tag": "0141_money_stock_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1792912752665,
+      "tag": "0142_ownership_reference_integrity",
       "breakpoints": true
     }
-  ]
+]
 }
