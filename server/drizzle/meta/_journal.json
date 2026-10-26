@@ -979,6 +979,13 @@
       "when": 1792844468258,
       "tag": "0139_service_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1792977529144,
+      "tag": "0140_board_external_exception",
+      "breakpoints": true
     }
   ]
 }
