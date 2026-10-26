@@ -484,7 +484,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/db-invariants.test.ts` | UNIT_OR_API | 13 | — |
 | `server/tests/debit-notes.test.ts` | UNIT_OR_API | 19 | owner, frontdesk, technician, accountant |
 | `server/tests/declined-jobs.test.ts` | UNIT_OR_API | 10 | advisor, manager, customer |
-| `server/tests/delivery-signoff.test.ts` | UNIT_OR_API | 10 | advisor, frontdesk, technician, customer |
+| `server/tests/delivery-signoff.test.ts` | UNIT_OR_API | 10 | technician, advisor, frontdesk, customer |
 | `server/tests/departments-write.test.ts` | UNIT_OR_API | 4 | hr, owner, manager, accountant |
 | `server/tests/deploy-migrate.test.ts` | UNIT_OR_API | 7 | test |
 | `server/tests/document-chain.test.ts` | UNIT_OR_API | 13 | advisor, owner, accountant, parts, frontdesk, manager, callcenter |

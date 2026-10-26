@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-26
 
-PostgreSQL, accessed through Drizzle ORM. 260 tables, 4760 columns, 142 migrations.
+PostgreSQL, accessed through Drizzle ORM. 260 tables, 4760 columns, 143 migrations.
 
 ## Migrations
 
@@ -156,8 +156,9 @@ PostgreSQL, accessed through Drizzle ORM. 260 tables, 4760 columns, 142 migratio
 | `server/drizzle/0137_part_branch_stock.sql` | — |
 | `server/drizzle/0138_vehicle_history_shares.sql` | — |
 | `server/drizzle/0139_service_reminders.sql` | — |
-| `server/drizzle/0140_money_stock_reference_integrity.sql` | — |
-| `server/drizzle/0141_ownership_reference_integrity.sql` | — |
+| `server/drizzle/0140_board_external_exception.sql` | — |
+| `server/drizzle/0141_money_stock_reference_integrity.sql` | — |
+| `server/drizzle/0142_ownership_reference_integrity.sql` | — |
 
 ## Structural guarantees
 

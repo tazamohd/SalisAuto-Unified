@@ -111,7 +111,7 @@ wire into CI; that wiring is a human decision, not this worker's.
 Four batches of the critical files: **27 of 30 files passed** (batch 1: 10/10, 136 tests; batch 2:
 8/10, 15 tests failed; batch 3: 9/10, 1 test failed). The fourth batch was terminated by the host
 with no summary — no result is claimed for it. The failures are the ones the canonical record's
-§5.2 assigns to the `0141_ownership_reference_integrity.sql` migration:
+§5.2 assigns to the `0142_ownership_reference_integrity.sql` migration:
 
 | Failing suite | Failure | Owner |
 |---|---|---|

@@ -19208,9 +19208,9 @@
         }
       ],
       "touchesRoles": [
+        "technician",
         "advisor",
         "frontdesk",
-        "technician",
         "customer"
       ]
     },
