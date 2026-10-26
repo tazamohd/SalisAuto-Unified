@@ -153,12 +153,22 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
   await app.ready()
 
   const secret = new TextEncoder().encode(env.JWT_SECRET as string)
+  /* The connection the account provisioning below writes through: the same
+   * role the seed writes as, so the platform scope it sets is the scope the
+   * seed's own inserts ran under. */
+  const admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
 
   return {
     app,
     handle,
     env,
     async token(role, overrides = {}) {
+      const subject = overrides.sub ?? `01JUSER${role.toUpperCase().padEnd(18, 'X').slice(0, 18)}`
+      await provisionUser(admin, subject, role, {
+        orgId: overrides.orgId ?? SEED.orgId,
+        branchId: overrides.branchId === undefined ? SEED.mainBranchId : overrides.branchId,
+        name: overrides.name ?? `${role} tester`,
+      })
       return new SignJWT({
         role,
         org_id: overrides.orgId ?? SEED.orgId,
@@ -171,7 +181,7 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
         scope: 'platform',
       })
         .setProtectedHeader({ alg: 'HS256' })
-        .setSubject(overrides.sub ?? `01JUSER${role.toUpperCase().padEnd(18, 'X').slice(0, 18)}`)
+        .setSubject(subject)
         .setIssuer(env.JWT_ISSUER)
         .setAudience(env.JWT_AUDIENCE)
         .setIssuedAt()
@@ -181,8 +191,55 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
     async close() {
       await app.close()
       await handle.close()
+      await admin.close()
     },
   }
+}
+
+/** Makes a token's subject an account.
+ *
+ *  ADR-009 Tier 2 (`drizzle/0142`) put foreign keys on the columns that name
+ *  a person — `leave_requests.approver_id` → `users.id`, and the rest — so a
+ *  row can no longer credit a decision to an account that does not exist. A
+ *  signed token for a subject with no `users` row was harmless while those
+ *  columns were free text; it is not harmless now, and the suites that
+ *  approve a leave request were refused with a foreign-key violation until
+ *  the subject had a row.
+ *
+ *  The harness mints tokens for subjects it invents, so it gives each one an
+ *  account, exactly as production does: the login flow only ever signs a
+ *  subject that exists. A subject that is already a user — the seeded
+ *  technician, the customer a suite created — is left exactly as it is, so
+ *  nothing here can overwrite a real account.
+ *
+ *  `customer_id` is left null on purpose. The link between an account and the
+ *  customer it *is* is carried by the token's `customer_id` claim, which is
+ *  what `app_customer()` reads; the row only has to exist for the columns
+ *  that reference one.
+ *
+ *  Best-effort by design. A subject whose organization does not exist cannot
+ *  have a row, and that is the suite's business, not the harness's — so the
+ *  insert is allowed to fail, and the token is minted either way.
+ */
+async function provisionUser(
+  admin: DbHandle,
+  subject: string,
+  role: RoleId,
+  user: { orgId: string; branchId: string | null; name: string },
+): Promise<void> {
+  await admin.db
+    .transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      await tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role)
+        select ${subject}, ${user.orgId}, ${user.branchId}, ${`${subject.toLowerCase()}@harness.test`}, ${user.name}, ${role}
+        where not exists (select 1 from users where id = ${subject})
+        on conflict do nothing
+      `)
+    })
+    .catch(() => {
+      /* Best-effort — see the note above. */
+    })
 }
 
 /** Ceilings in halalas, so a test can sit exactly on the boundary. */
