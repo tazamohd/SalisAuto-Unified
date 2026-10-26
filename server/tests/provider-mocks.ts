@@ -251,6 +251,10 @@ export interface SmtpMock {
   host: string
   port: number
   messages: { from: string; to: string[]; data: string }[]
+  /** Refuses the next `count` RCPT TO commands with `reply`: a 5xx is a
+   *  permanent bounce, a 4xx a temporary deferral. Lets a suite prove what the
+   *  API records — and does not record — when the relay says no. */
+  refuseNext(count: number, reply?: string): void
   close(): Promise<void>
 }
 
@@ -260,6 +264,8 @@ export interface SmtpMock {
 export async function startSmtpMock(credentials?: { user: string; pass: string }): Promise<SmtpMock> {
   const messages: SmtpMock['messages'] = []
   const sockets = new Set<Socket>()
+  let refusals = 0
+  let refusalReply = '550 5.1.1 No such user here'
   const server = createTcpServer((socket) => {
     sockets.add(socket)
     socket.on('close', () => sockets.delete(socket))
@@ -301,8 +307,13 @@ export async function startSmtpMock(credentials?: { user: string; pass: string }
           current.from = line.replace(/^MAIL FROM:\s*/i, '').replace(/[<>]/g, '').split(' ')[0] ?? ''
           reply('250 2.1.0 OK')
         } else if (verb === 'RCPT') {
-          current.to.push(line.replace(/^RCPT TO:\s*/i, '').replace(/[<>]/g, '').split(' ')[0] ?? '')
-          reply('250 2.1.5 OK')
+          if (refusals > 0) {
+            refusals -= 1
+            reply(refusalReply)
+          } else {
+            current.to.push(line.replace(/^RCPT TO:\s*/i, '').replace(/[<>]/g, '').split(' ')[0] ?? '')
+            reply('250 2.1.5 OK')
+          }
         } else if (verb === 'DATA') {
           inData = true
           reply('354 End data with <CR><LF>.<CR><LF>')
@@ -320,6 +331,10 @@ export async function startSmtpMock(credentials?: { user: string; pass: string }
   const port = await listen(server)
   return {
     host: '127.0.0.1',
+    refuseNext: (count, replyLine) => {
+      refusals = count
+      if (replyLine) refusalReply = replyLine
+    },
     port,
     messages,
     close: () =>

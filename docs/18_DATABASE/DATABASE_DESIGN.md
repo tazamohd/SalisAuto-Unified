@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
-PostgreSQL, accessed through Drizzle ORM. 257 tables, 4726 columns, 139 migrations.
+PostgreSQL, accessed through Drizzle ORM. 259 tables, 4742 columns, 141 migrations.
 
 ## Migrations
 
@@ -153,26 +153,28 @@ PostgreSQL, accessed through Drizzle ORM. 257 tables, 4726 columns, 139 migratio
 | `server/drizzle/0134_workshop_floor.sql` | — |
 | `server/drizzle/0135_job_part_requests.sql` | — |
 | `server/drizzle/0136_customer_part_warranties.sql` | — |
-| `server/drizzle/0137_money_stock_reference_integrity.sql` | — |
-| `server/drizzle/0138_ownership_reference_integrity.sql` | — |
+| `server/drizzle/0137_part_branch_stock.sql` | — |
+| `server/drizzle/0138_vehicle_history_shares.sql` | — |
+| `server/drizzle/0139_money_stock_reference_integrity.sql` | — |
+| `server/drizzle/0140_ownership_reference_integrity.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 282 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 282 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 284 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 284 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 32 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 282 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 284 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 241 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 242 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 73 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **311 of 727** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 416 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **317 of 730** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 413 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -215,6 +217,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `vehicle_parties` | `vehicle_parties_org_idx` | no | orgId, branchId |
 | `vehicle_parties` | `vehicle_parties_vehicle_idx` | no | orgId, vehicleId, role |
 | `vehicle_parties` | `vehicle_parties_pairing_idx` | yes | orgId, vehicleId, role, partyId |
+| `vehicle_history_shares` | `vehicle_history_shares_token_idx` | yes | orgId, tokenHash |
+| `vehicle_history_shares` | `vehicle_history_shares_hash_idx` | no | tokenHash |
+| `vehicle_history_shares` | `vehicle_history_shares_vehicle_idx` | no | orgId, vehicleId, createdAt |
+| `vehicle_history_shares` | `vehicle_history_shares_live_idx` | no | orgId, expiresAt |
 | `drivers` | `drivers_org_idx` | no | orgId, branchId |
 | `drivers` | `drivers_org_licence_number_idx` | yes | orgId, licenceNumberBidx |
 | `drivers` | `drivers_vehicle_idx` | no | orgId, vehicleId |
@@ -306,6 +312,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |
 | `parts` | `parts_org_id_key` | yes | orgId, id |
 | `inventory_movements` | `inventory_movements_part_idx` | no | orgId, partId |
+| `part_branch_stock` | `part_branch_stock_branch_idx` | no | orgId, branchId |
 | `suppliers` | `suppliers_org_code_idx` | yes | orgId, code |
 | `suppliers` | `suppliers_org_idx` | no | orgId, branchId, status |
 | `suppliers` | `suppliers_org_id_key` | yes | orgId, id |

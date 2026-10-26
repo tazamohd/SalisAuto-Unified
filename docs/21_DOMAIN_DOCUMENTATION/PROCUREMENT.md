@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
@@ -106,18 +106,57 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
+### `PART_WARRANTY_CLAIM_TRANSITIONS` (partWarranty)
 
-**Declared transition table** — 5 states, 6 legal transitions, enforced for every caller.
+**Declared transition table** — 6 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
-  draft --> posted
-  draft --> void
-  posted --> partially_paid
-  posted --> paid
-  posted --> void
-  partially_paid --> paid
+  draft --> submitted
+  draft --> cancelled
+  submitted --> accepted
+  submitted --> rejected
+  submitted --> cancelled
+  accepted --> settled
+```
+
+### `SUPPLIER_STATUS_TRANSITIONS` (procurement)
+
+**Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> inactive
+  inactive --> active
+```
+
+### `REQUISITION_STATUS_TRANSITIONS` (procurement)
+
+**Declared transition table** — 5 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  draft --> rejected
+  submitted --> approved
+  submitted --> rejected
+  approved --> ordered
+```
+
+### `PURCHASE_ORDER_STATUS_TRANSITIONS` (procurement)
+
+**Declared transition table** — 6 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> approved
+  approved --> sent
+  approved --> receiving
+  approved --> received
+  sent --> receiving
+  sent --> received
+  receiving --> received
+  received --> closed
 ```
 
 

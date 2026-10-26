@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 58 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 60 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
 | POST | `/api/v1/auth/sso/callback` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/sso/start` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
-| GET | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| GET | `/api/v1/branded-documents` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
 | POST | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[input.kind]):c | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
 | GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
 | POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
@@ -65,8 +65,10 @@
 | POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 3 | `server/src/routes/public.ts` |
+| GET | `/api/v1/public/vehicle-history/:token` | — | public | — | — | — | `server/src/routes/public-vehicle-history.ts` |
 | GET | `/api/v1/public/waiting-room/:token` | — | public | — | — | 1 | `server/src/routes/public-waiting-room.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 3 | `server/src/routes/security.ts` |
+| POST | `/api/v1/webhooks/messaging/unifonic` | — | public | — | — | 2 | `server/src/routes/messaging.ts` |
 | POST | `/api/v1/webhooks/payments/moyasar` | — | public | — | — | 3 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |

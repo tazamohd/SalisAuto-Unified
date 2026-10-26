@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
@@ -192,17 +192,6 @@ stateDiagram-v2
   active --> retired
   out_of_service --> active
   out_of_service --> retired
-```
-
-### `CONTRACT_TRANSITIONS` (compliance)
-
-**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  draft --> active
-  active --> expired
-  active --> terminated
 ```
 
 

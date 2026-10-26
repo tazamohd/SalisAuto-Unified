@@ -10,7 +10,7 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 25 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 26 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -32,6 +32,7 @@
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | GET | `/api/v1/portal/customer/messages` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
+| POST | `/api/v1/portal/customer/messages` | portalcustomer:c | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/customer/profile` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
 | PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/customer/reminders` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |

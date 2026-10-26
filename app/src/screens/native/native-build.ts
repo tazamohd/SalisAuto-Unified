@@ -44,7 +44,9 @@ export const ANDROID: PlatformBuild = {
   // `minSdkVersion = 26` in android/variables.gradle. API 26 is Android 8.0.
   // It was 24 until @capacitor/barcode-scanner, whose Android library
   // (io.ionic.libs:ionbarcode-android) declares minSdk 26: at 24 the manifest
-  // merge fails and no APK is built at all.
+  // merge fails and no APK is built at all. Tailwind 4 also needs the Android
+  // System WebView at Chrome 111 or later; on API 26+ that WebView updates
+  // through Google Play, so the floor stays at 26.
   minimum: 'Android 8.0 (API 26)',
   minimumRaw: '26',
   devices: 'Phone and tablet',
@@ -55,8 +57,10 @@ export const IOS: PlatformBuild = {
   version: '1.0',
   build: '1',
   // IPHONEOS_DEPLOYMENT_TARGET in ios/App/App.xcodeproj/project.pbxproj.
-  minimum: 'iOS 15.0',
-  minimumRaw: '15.0',
+  // It was 15.0 until Tailwind 4: its CSS (cascade layers, color-mix,
+  // @property) needs Safari 16.4, so an older WKWebView renders screens wrong.
+  minimum: 'iOS 16.4',
+  minimumRaw: '16.4',
   devices: 'iPhone and iPad',
 }
 

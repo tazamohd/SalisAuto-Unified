@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 132 API endpoints and 3 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 135 API endpoints and 3 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -184,6 +184,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 8 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 5 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | **0** |
+| POST | `/api/v1/vehicles/:id/history-shares/:shareId/revoke` | vehicles:e | explicit | — | **0** |
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
 | PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | **0** |
@@ -225,29 +228,6 @@ stateDiagram-v2
   inactive --> suspended
 ```
 
-### `LOAN_CONTRACT_STATUS_TRANSITIONS` (loan)
-
-**Declared transition table** — 4 states, 4 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  active --> settled
-  active --> defaulted
-  active --> cancelled
-  defaulted --> settled
-```
-
-### `LOAN_REPAYMENT_STATUS_TRANSITIONS` (loan)
-
-**Declared transition table** — 3 states, 3 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  due --> paid
-  due --> overdue
-  overdue --> paid
-```
-
 ### `VEHICLE_STATUS_TRANSITIONS` (vehicle)
 
 **Declared transition table** — 3 states, 6 legal transitions, enforced for every caller.
@@ -262,9 +242,33 @@ stateDiagram-v2
   inactive --> service
 ```
 
+### `documentVerificationStatus` (document-verification)
+
+**State set only** — states: `unverified`, `verified`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
+
 ### `vinCheckDigitStatus` (vin)
 
 **State set only** — states: `valid`, `invalid`, `not_applicable`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `tyreSetStatus` (workshop-ops)
+
+**State set only** — states: `fitted`, `stored`, `disposed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `storageSlotStatus` (workshop-ops)
+
+**State set only** — states: `active`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `storedItemStatus` (workshop-ops)
+
+**State set only** — states: `stored`, `released`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `loanerStatus` (workshop-ops)
+
+**State set only** — states: `available`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `loanerAgreementStatus` (workshop-ops)
+
+**State set only** — states: `out`, `returned`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -293,8 +297,8 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **67 of 132 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **70 of 135 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **7 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **6 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

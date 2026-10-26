@@ -50,7 +50,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-AI | FUTURE | FUTURE | FULL | 8 | 0 | 0 |
 | CAP-BILLING | ALL | MVP_REQUIRED | MVP | 9 | 9 | 58 |
 | CAP-BILLING | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
-| CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 114 |
+| CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 111 |
 | CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | FULL | 4 | 4 | 6 |
 | CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 12 |
@@ -62,15 +62,15 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-HR | MINIMUM_MECHANICS | MVP_REQUIRED | MVP | 12 | 12 | 48 |
 | CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 19 |
 | CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 2 | 23 |
-| CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 11 | 11 | 65 |
-| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 48 | 46 | 242 |
+| CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 11 | 11 | 66 |
+| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 48 | 46 | 244 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
-| CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 38 | 38 | 15 |
+| CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 38 | 38 | 17 |
 | CAP-PORTALS | NATIVE | NOT_FROZEN | FULL | 2 | 0 | 0 |
 | CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 15 | 15 | 38 |
 | CAP-REPORTING | ALL | NOT_FROZEN | FULL | 17 | 17 | 5 |
-| CAP-VEHICLES | ALL | MVP_REQUIRED | MVP | 13 | 13 | 132 |
+| CAP-VEHICLES | ALL | MVP_REQUIRED | MVP | 13 | 13 | 135 |
 | CAP-VEHICLES | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 3 | 0 | 0 |
 | CAP-VEHICLES | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
 | CAP-WEBSITE | ACQUISITION_ENTRY | MVP_REQUIRED | MVP | 4 | 1 | 2 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 441 of 441 attributed. Endpoints: 1423 of 1423. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 441 of 441 attributed. Endpoints: 1428 of 1428. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

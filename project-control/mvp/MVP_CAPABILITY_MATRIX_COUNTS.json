@@ -77,7 +77,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 114
+      "endpoints": 111
     },
     {
       "capability": "CAP-CRM",
@@ -173,7 +173,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 11,
       "dataBacked": 11,
-      "endpoints": 65
+      "endpoints": 66
     },
     {
       "capability": "CAP-PLATFORM",
@@ -181,7 +181,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 48,
       "dataBacked": 46,
-      "endpoints": 242
+      "endpoints": 244
     },
     {
       "capability": "CAP-PLATFORM",
@@ -205,7 +205,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 38,
       "dataBacked": 38,
-      "endpoints": 15
+      "endpoints": 17
     },
     {
       "capability": "CAP-PORTALS",
@@ -237,7 +237,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 13,
       "dataBacked": 13,
-      "endpoints": 132
+      "endpoints": 135
     },
     {
       "capability": "CAP-VEHICLES",
@@ -303,8 +303,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1423,
-      "attributed": 1423,
+      "total": 1428,
+      "attributed": 1428,
       "ok": true
     },
     "surfaces": [

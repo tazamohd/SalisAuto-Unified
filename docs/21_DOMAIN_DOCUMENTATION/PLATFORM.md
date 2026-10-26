@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 54 screens, 242 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 54 screens, 244 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -131,7 +131,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/brand-profile` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/brand-profile` | admin:e | explicit | — | 1 |
 | PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | explicit | — | 1 |
-| GET | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
+| GET | `/api/v1/branded-documents` | — | explicit | — | 1 |
 | POST | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[input.kind]):c | explicit | — | 1 |
 | GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
 | POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
@@ -286,6 +286,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 3 |
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 2 |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 3 |
+| GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | **0** |
 | GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/registration` | admin:e | explicit | — | 1 |
@@ -302,6 +303,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
+| POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
@@ -320,21 +322,127 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
+### `ERASURE_REQUEST_STATUS_TRANSITIONS` (erasure-request)
+
+**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  received --> identity_pending
+  received --> identity_verified
+  received --> refused
+  identity_pending --> identity_verified
+  identity_pending --> refused
+  identity_verified --> completed
+  identity_verified --> refused
+```
+
+### `ORGANIZATION_STATUS_TRANSITIONS` (organization)
+
+**Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> suspended
+  suspended --> active
+```
+
+### `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS` (parts-network)
+
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> active
+  pending --> suspended
+  active --> suspended
+  suspended --> active
+```
+
+### `PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS` (parts-network)
+
+**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  open --> quoted
+  open --> ordered
+  open --> closed
+  open --> cancelled
+  quoted --> ordered
+  quoted --> closed
+  quoted --> cancelled
+  ordered --> closed
+```
+
+### `PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS` (parts-network)
+
+**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> accepted
+  pending --> rejected
+  pending --> withdrawn
+```
+
+### `PARTS_NETWORK_ORDER_STATUS_TRANSITIONS` (parts-network)
+
+**Declared transition table** — 4 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  placed --> shipped
+  placed --> received
+  placed --> cancelled
+  shipped --> received
+  shipped --> cancelled
+```
+
+### `VERIFICATION_STATUS_TRANSITIONS` (registration)
+
+**Declared transition table** — 4 states, 11 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> in_review
+  pending --> verified
+  pending --> rejected
+  in_review --> pending
+  in_review --> verified
+  in_review --> rejected
+  verified --> in_review
+  verified --> rejected
+  rejected --> pending
+  rejected --> in_review
+  rejected --> verified
+```
+
+### `SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS` (subscription)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> approved
+  pending --> rejected
+```
+
 ### `templateStatus` (document-template)
 
 **State set only** — states: `draft`, `active`, `archived`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `documentVerificationStatus` (document-verification)
-
-**State set only** — states: `unverified`, `verified`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
 
 ### `franchiseStatus` (franchise)
 
 **State set only** — states: `prospect`, `active`, `suspended`, `terminated`. No transition table is declared; legal moves are whatever the route handlers check.
 
-### `integrationStatus` (integration-center)
+### `oemSubscriptionStatus` (oem-subscription)
 
-**State set only** — states: `not_connected`, `needs_credentials`, `sandbox`, `live`. No transition table is declared; legal moves are whatever the route handlers check.
+**State set only** — states: `active`, `trial`, `expired`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `retentionRunStatus` (retention)
+
+**State set only** — states: `completed`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -399,8 +507,8 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **7 of 54 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **9 of 242 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **4 lifecycles (`templateStatus`, `documentVerificationStatus`, `franchiseStatus`, `integrationStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **10 of 244 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **7 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

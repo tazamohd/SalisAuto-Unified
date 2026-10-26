@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25",
+  "generatedAt": "2026-10-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 257,
-    "tenantScoped": 246,
-    "branchScoped": 240,
-    "softDelete": 241,
-    "versioned": 243,
-    "audited": 239,
+    "entities": 259,
+    "tenantScoped": 248,
+    "branchScoped": 242,
+    "softDelete": 242,
+    "versioned": 244,
+    "audited": 240,
     "withMoneyColumns": 73,
-    "rlsEnabled": 250,
-    "columns": 4726
+    "rlsEnabled": 252,
+    "columns": 4742
   },
   "entities": [
     {
@@ -315,6 +315,7 @@
         "REL-FLEET-SLA-TARGETS-ORG-ID",
         "REL-FLEET-CONTRACT-VERSION-DECISIONS-ORG-ID",
         "REL-VEHICLE-PARTIES-ORG-ID",
+        "REL-VEHICLE-HISTORY-SHARES-ORG-ID",
         "REL-DRIVERS-ORG-ID",
         "REL-VEHICLE-DOCUMENTS-ORG-ID",
         "REL-DOCUMENT-EXPIRY-SETTINGS-ORG-ID",
@@ -341,6 +342,7 @@
         "REL-DEBIT-NOTE-LINES-ORG-ID",
         "REL-DEBIT-NOTE-PAYMENTS-ORG-ID",
         "REL-PARTS-ORG-ID",
+        "REL-PART-BRANCH-STOCK-ORG-ID",
         "REL-SUPPLIERS-ORG-ID",
         "REL-REQUISITIONS-ORG-ID",
         "REL-PURCHASE-ORDERS-ORG-ID",
@@ -1420,6 +1422,7 @@
         "REL-CUSTOMERS-BRANCH-ID",
         "REL-VEHICLES-BRANCH-ID",
         "REL-VEHICLE-PARTIES-BRANCH-ID",
+        "REL-VEHICLE-HISTORY-SHARES-BRANCH-ID",
         "REL-DRIVERS-BRANCH-ID",
         "REL-VEHICLE-DOCUMENTS-BRANCH-ID",
         "REL-DOCUMENT-EXPIRY-SETTINGS-BRANCH-ID",
@@ -1441,8 +1444,6 @@
         "REL-GATE-PASSES-BRANCH-ID",
         "REL-JOB-HOLDS-BRANCH-ID",
         "REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID",
-        "REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID",
-        "REL-WAITING-ROOM-DISPLAYS-BRANCH-ID",
         "REL-WAITING-ROOM-DISPLAYS-BRANCH-ID",
         "REL-CANNED-JOBS-BRANCH-ID",
         "REL-CANNED-JOB-LINES-BRANCH-ID",
@@ -1459,6 +1460,8 @@
         "REL-DEBIT-NOTE-PAYMENTS-BRANCH-ID",
         "REL-PARTS-BRANCH-ID",
         "REL-INVENTORY-MOVEMENTS-BRANCH-ID",
+        "REL-INVENTORY-MOVEMENTS-STOCK-BRANCH-ID",
+        "REL-PART-BRANCH-STOCK-BRANCH-ID",
         "REL-SUPPLIERS-BRANCH-ID",
         "REL-REQUISITIONS-BRANCH-ID",
         "REL-REQUISITION-LINES-BRANCH-ID",
@@ -1576,9 +1579,7 @@
         "REL-DOCUMENTS-BRANCH-ID",
         "REL-BRAND-PROFILES-BRANCH-ID",
         "REL-BRAND-BRANCH-DETAILS-BRANCH-ID",
-        "REL-BRAND-BRANCH-DETAILS-BRANCH-ID",
         "REL-BRANDED-DOCUMENTS-BRANCH-ID",
-        "REL-FRANCHISE-UNITS-BRANCH-ID",
         "REL-FRANCHISE-UNITS-BRANCH-ID",
         "REL-WORKSHOP-TOOLS-BRANCH-ID",
         "REL-WORKSHOP-TOOL-CHECKOUTS-BRANCH-ID",
@@ -1656,6 +1657,7 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ADVANCED-SETTINGS-BRANCH-PIN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
+        "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
@@ -5252,6 +5254,7 @@
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-LOYALTY-TEST-TS",
@@ -5730,6 +5733,7 @@
       ],
       "relationshipsIn": [
         "REL-VEHICLE-PARTIES-VEHICLE-ID",
+        "REL-VEHICLE-HISTORY-SHARES-VEHICLE-ID",
         "REL-DRIVERS-VEHICLE-ID",
         "REL-VEHICLE-DOCUMENTS-VEHICLE-ID",
         "REL-VEHICLE-MAINTENANCE-SCHEDULES-VEHICLE-ID",
@@ -6131,6 +6135,360 @@
         "REL-VEHICLE-PARTIES-ORG-ID",
         "REL-VEHICLE-PARTIES-BRANCH-ID",
         "REL-VEHICLE-PARTIES-VEHICLE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-VEHICLE-HISTORY-SHARES",
+      "property": "vehicleHistoryShares",
+      "table": "vehicle_history_shares",
+      "description": "Brief 4: shareable vehicle service history. One row per link an owner mints for a vehicle. The plaintext token is never stored — `token_hash` (SHA-256 hex) is the only trace of it, and it crosses the API boundary exactly once, in the create response. The scope switches are columns, so the public read is a pure function of this row; `expires_at` and `revoked_at` are the two kill switches every public read checks, and both read as a 404 outside the window. RLS mirrors `approval_links` (0072): `p_tenant` admits `external` for the cross-tenant hash lookup, `r_branch` bypasses it, `r_self` narrows a customer portal through `vehicles`, and `r_external` admits only the two named server-side principals (0131).",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "vehicleId",
+          "column": "vehicle_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "vehicles",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "tokenHash",
+          "column": "token_hash",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "includePrices",
+          "column": "include_prices",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "includeGarageIdentity",
+          "column": "include_garage_identity",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "expiresAt",
+          "column": "expires_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "revokedAt",
+          "column": "revoked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "revokedReason",
+          "column": "revoked_reason",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "accessCount",
+          "column": "access_count",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lastAccessedAt",
+          "column": "last_accessed_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "vehicle_history_shares_token_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "tokenHash"
+          ]
+        },
+        {
+          "name": "vehicle_history_shares_hash_idx",
+          "unique": false,
+          "columns": [
+            "tokenHash"
+          ]
+        },
+        {
+          "name": "vehicle_history_shares_vehicle_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "vehicleId",
+            "createdAt"
+          ]
+        },
+        {
+          "name": "vehicle_history_shares_live_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "expiresAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        },
+        {
+          "column": "vehicle_id",
+          "referencesProperty": "vehicles",
+          "referencesColumn": "id",
+          "referencesTable": "vehicles"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-VEHICLE-HISTORY-SHARES-ORG-ID",
+        "REL-VEHICLE-HISTORY-SHARES-BRANCH-ID",
+        "REL-VEHICLE-HISTORY-SHARES-VEHICLE-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -13965,7 +14323,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -14060,21 +14418,6 @@
           "unique": false,
           "hasDefault": true,
           "default": "1",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "branchId",
-          "column": "branch_id",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
           "references": null,
           "money": false,
           "presentational": false
@@ -14410,7 +14753,6 @@
       "relationshipsOut": [
         "REL-RECEPTION-QUEUE-ENTRIES-ORG-ID",
         "REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID",
-        "REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID",
         "REL-RECEPTION-QUEUE-ENTRIES-APPOINTMENT-ID",
         "REL-RECEPTION-QUEUE-ENTRIES-CUSTOMER-ID",
         "REL-RECEPTION-QUEUE-ENTRIES-VEHICLE-ID",
@@ -14465,7 +14807,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -14560,21 +14902,6 @@
           "unique": false,
           "hasDefault": true,
           "default": "1",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "branchId",
-          "column": "branch_id",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
           "references": null,
           "money": false,
           "presentational": false
@@ -14696,7 +15023,6 @@
       "collection": null,
       "relationshipsOut": [
         "REL-WAITING-ROOM-DISPLAYS-ORG-ID",
-        "REL-WAITING-ROOM-DISPLAYS-BRANCH-ID",
         "REL-WAITING-ROOM-DISPLAYS-BRANCH-ID"
       ],
       "relationshipsIn": [],
@@ -20771,6 +21097,7 @@
       "relationshipsIn": [
         "REL-INVENTORY-MOVEMENTS-ORG-ID",
         "REL-INVENTORY-MOVEMENTS-PART-ID",
+        "REL-PART-BRANCH-STOCK-PART-ID",
         "REL-REORDER-RULES-PART-ID",
         "REL-CUSTOMER-PART-WARRANTIES-PART-ID"
       ],
@@ -20787,6 +21114,7 @@
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PART-REQUESTS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
+        "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-REPORTS-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-SCREEN-TEST-TSX",
         "TS-APP-TESTS-PROCUREMENT-RULES-TEST-TS",
@@ -20798,6 +21126,7 @@
         "TS-APP-TESTS-UNIT-VEHICLE-FIELDS-TEST-TS",
         "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
@@ -21084,6 +21413,24 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "stockBranchId",
+          "column": "stock_branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "branches",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -21105,6 +21452,12 @@
           "referencesProperty": "organizations",
           "referencesColumn": "id",
           "referencesTable": "organizations"
+        },
+        {
+          "column": "stock_branch_id",
+          "referencesProperty": "branches",
+          "referencesColumn": "id",
+          "referencesTable": "branches"
         }
       ],
       "compositeForeignKeys": [
@@ -21146,7 +21499,157 @@
       "relationshipsOut": [
         "REL-INVENTORY-MOVEMENTS-ORG-ID",
         "REL-INVENTORY-MOVEMENTS-BRANCH-ID",
-        "REL-INVENTORY-MOVEMENTS-PART-ID"
+        "REL-INVENTORY-MOVEMENTS-PART-ID",
+        "REL-INVENTORY-MOVEMENTS-STOCK-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-PART-BRANCH-STOCK",
+      "property": "partBranchStock",
+      "table": "part_branch_stock",
+      "description": "How much of a part each branch's shelf holds (2030-XBS, 0137). `parts.on_hand` stays the organization's total; these rows split it, and what they do not account for is unallocated. Written only by the `part_branch_stock_apply()` function under the part's row lock — the application role holds SELECT and nothing else (`scripts/migrate.ts`). No `r_branch` policy: every branch of the organization may read every branch's quantities, which is what makes the cross-branch view possible.",
+      "columns": [
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partId",
+          "column": "part_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "parts",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "branches",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "onHand",
+          "column": "on_hand",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "part_branch_stock_branch_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "branchId"
+          ]
+        }
+      ],
+      "primaryKey": [],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        },
+        {
+          "column": "part_id",
+          "referencesProperty": "parts",
+          "referencesColumn": "id",
+          "referencesTable": "parts"
+        },
+        {
+          "column": "branch_id",
+          "referencesProperty": "branches",
+          "referencesColumn": "id",
+          "referencesTable": "branches"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": false,
+      "versioned": false,
+      "audited": false,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [
+        "id",
+        "created_at",
+        "created_by",
+        "updated_by",
+        "deleted_at",
+        "version"
+      ],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-PART-BRANCH-STOCK-ORG-ID",
+        "REL-PART-BRANCH-STOCK-PART-ID",
+        "REL-PART-BRANCH-STOCK-BRANCH-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -21494,6 +21997,7 @@
       "tests": [
         "TS-APP-E2E-SUPPLIER-ORDER-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
+        "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
@@ -62467,7 +62971,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -62562,21 +63066,6 @@
           "unique": false,
           "hasDefault": true,
           "default": "1",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "branchId",
-          "column": "branch_id",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
           "references": null,
           "money": false,
           "presentational": false
@@ -62706,7 +63195,6 @@
       "collection": null,
       "relationshipsOut": [
         "REL-BRAND-BRANCH-DETAILS-ORG-ID",
-        "REL-BRAND-BRANCH-DETAILS-BRANCH-ID",
         "REL-BRAND-BRANCH-DETAILS-BRANCH-ID"
       ],
       "relationshipsIn": [],
@@ -63095,7 +63583,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -63190,21 +63678,6 @@
           "unique": false,
           "hasDefault": true,
           "default": "1",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "branchId",
-          "column": "branch_id",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
           "references": null,
           "money": false,
           "presentational": false
@@ -63389,7 +63862,6 @@
       "collection": "franchiseUnits",
       "relationshipsOut": [
         "REL-FRANCHISE-UNITS-ORG-ID",
-        "REL-FRANCHISE-UNITS-BRANCH-ID",
         "REL-FRANCHISE-UNITS-BRANCH-ID"
       ],
       "relationshipsIn": [],
@@ -78817,7 +79289,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -78897,21 +79369,6 @@
           "unique": false,
           "hasDefault": true,
           "default": "false",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "updatedBy",
-          "column": "updated_by",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
           "references": null,
           "money": false,
           "presentational": false
@@ -79061,7 +79518,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -79152,21 +79609,6 @@
           "via": null,
           "length": null,
           "notNull": false,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "updatedBy",
-          "column": "updated_by",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -79331,7 +79773,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -79392,21 +79834,6 @@
           "via": null,
           "length": "120",
           "notNull": false,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "updatedBy",
-          "column": "updated_by",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -79561,7 +79988,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -79641,21 +80068,6 @@
           "unique": false,
           "hasDefault": true,
           "default": "''",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "updatedBy",
-          "column": "updated_by",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
           "references": null,
           "money": false,
           "presentational": false

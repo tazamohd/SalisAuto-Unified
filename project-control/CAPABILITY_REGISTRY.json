@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25",
+  "generatedAt": "2026-10-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 441,
     "screensTotal": 441,
-    "endpointsMapped": 1423,
-    "endpointsTotal": 1423
+    "endpointsMapped": 1428,
+    "endpointsTotal": 1428
   },
   "capabilities": [
     {
@@ -514,7 +514,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 132,
+      "endpointCount": 135,
       "endpoints": [
         "API-GET-AI-PREDICT-MAINTENANCE",
         "API-GET-DOCUMENT-EXPIRIES",
@@ -634,6 +634,9 @@
         "API-VEHICLES-GETID",
         "API-VEHICLES-PATCHID",
         "API-GET-VEHICLES-ID-HISTORY",
+        "API-GET-VEHICLES-ID-HISTORY-SHARES",
+        "API-POST-VEHICLES-ID-HISTORY-SHARES",
+        "API-POST-VEHICLES-ID-HISTORY-SHARES-SHAREID-REVOKE",
         "API-GET-VEHICLES-ID-MAINTENANCE",
         "API-POST-VEHICLES-ID-MAINTENANCE",
         "API-PUT-VEHICLES-ID-VEHICLE-TYPE",
@@ -713,7 +716,7 @@
       ],
       "objective": "OBJ-MARGIN",
       "objectiveName": "Protect parts and labour margin",
-      "endpointCount": 65,
+      "endpointCount": 66,
       "endpoints": [
         "API-GET-AI-PREDICT-INVENTORY",
         "API-PARTS-GET-LIST",
@@ -726,6 +729,7 @@
         "API-GET-INVENTORY-ID-MOVEMENTS",
         "API-DELETE-INVENTORY-ID-RESERVATION",
         "API-POST-INVENTORY-ID-RESERVATION",
+        "API-GET-INVENTORY-BRANCH-STOCK",
         "API-PARTS-POSTBULK-DELETE",
         "API-PARTS-POSTBULK-UPDATE",
         "API-PARTS-GETEXPORT",
@@ -809,7 +813,8 @@
         "BR-INVENTORY-checkReceipt",
         "BR-INVENTORY-checkReservation",
         "BR-INVENTORY-checkReservationRelease",
-        "BR-INVENTORY-movementDelta"
+        "BR-INVENTORY-movementDelta",
+        "BR-INVENTORY-shelfDraw"
       ],
       "roles": [
         "owner",
@@ -1507,7 +1512,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 114,
+      "endpointCount": 111,
       "endpoints": [
         "API-GET-CALL-CENTER-FOLLOW-UPS",
         "API-CALLLOGS-GET-LIST",
@@ -1601,8 +1606,6 @@
         "API-FEEDBACK-POSTBULK-DELETE",
         "API-FEEDBACK-POSTBULK-UPDATE",
         "API-FEEDBACK-GETEXPORT",
-        "API-POST-PORTAL-CUSTOMER-MESSAGES",
-        "API-GET-PORTAL-SUPPLIER-OVERVIEW",
         "API-SALESPLAYBOOKENTRIES-GET-LIST",
         "API-SALESPLAYBOOKENTRIES-POST-LIST",
         "API-SALESPLAYBOOKENTRIES-DELETEID",
@@ -1621,8 +1624,7 @@
         "API-GET-SUPPORT-CHAT-THREADS-ID",
         "API-POST-SUPPORT-CHAT-THREADS-ID-MESSAGES",
         "API-POST-SUPPORT-CHAT-THREADS-ID-STATUS",
-        "API-GET-SUPPORT-REPORTS-QUEUE-SUMMARY",
-        "API-POST-WEBHOOKS-MESSAGING-UNIFONIC"
+        "API-GET-SUPPORT-REPORTS-QUEUE-SUMMARY"
       ],
       "screenCount": 30,
       "screens": [
@@ -1879,11 +1881,12 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 15,
+      "endpointCount": 17,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
         "API-GET-PORTAL-CUSTOMER-MESSAGES",
+        "API-POST-PORTAL-CUSTOMER-MESSAGES",
         "API-GET-PORTAL-CUSTOMER-PROFILE",
         "API-PATCH-PORTAL-CUSTOMER-PROFILE",
         "API-GET-PORTAL-CUSTOMER-REMINDERS",
@@ -1891,6 +1894,7 @@
         "API-POST-PORTAL-CUSTOMER-REVIEWS",
         "API-GET-PORTAL-CUSTOMER-SUMMARY",
         "API-GET-PORTAL-LOYALTY",
+        "API-GET-PORTAL-SUPPLIER-OVERVIEW",
         "API-GET-PORTAL-TECHNICIAN-DOCUMENTATION",
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
@@ -2082,7 +2086,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 242,
+      "endpointCount": 244,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2299,6 +2303,7 @@
         "API-POST-PUBLIC-ESTIMATES-TOKEN-REQUEST-OTP",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-SIGN",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-VERIFY-OTP",
+        "API-GET-PUBLIC-VEHICLE-HISTORY-TOKEN",
         "API-GET-PUBLIC-WAITING-ROOM-TOKEN",
         "API-GET-REGISTRATION",
         "API-POST-REGISTRATION",
@@ -2315,6 +2320,7 @@
         "API-GET-SUBSCRIPTION",
         "API-POST-SUBSCRIPTION-REQUESTS",
         "API-PUT-TIME-CLOCK-POLICY",
+        "API-POST-WEBHOOKS-MESSAGING-UNIFONIC",
         "API-POST-WEBHOOKS-PAYMENTS-MOYASAR",
         "API-POST-WORKSHOP-QC-JOBID-PHOTOS",
         "API-POST-WORKSHOP-QC-PHOTOS-ID-VISION-SCORE",

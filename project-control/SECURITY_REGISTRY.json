@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25",
+  "generatedAt": "2026-10-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -183,6 +183,7 @@
       "organization_representatives",
       "organization_verification_states",
       "organizations",
+      "part_branch_stock",
       "part_warranty_claims",
       "partners_current_account",
       "parts",
@@ -273,6 +274,7 @@
       "vehicle_checklists",
       "vehicle_documents",
       "vehicle_driver_documents",
+      "vehicle_history_shares",
       "vehicle_maintenance_schedules",
       "vehicle_parties",
       "vehicle_walkarounds",
@@ -467,6 +469,7 @@
       "organization_representatives",
       "organization_verification_states",
       "organizations",
+      "part_branch_stock",
       "part_warranty_claims",
       "partners_current_account",
       "parts",
@@ -557,6 +560,7 @@
       "vehicle_checklists",
       "vehicle_documents",
       "vehicle_driver_documents",
+      "vehicle_history_shares",
       "vehicle_maintenance_schedules",
       "vehicle_parties",
       "vehicle_walkarounds",
@@ -8496,6 +8500,96 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0136_customer_part_warranties.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "part_branch_stock",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0137_part_branch_stock.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "part_branch_stock",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0137_part_branch_stock.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "part_branch_stock",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0137_part_branch_stock.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "vehicle_history_shares",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR (SELECT app_scope()) = 'external' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0138_vehicle_history_shares.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "vehicle_history_shares",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0138_vehicle_history_shares.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "vehicle_history_shares",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR vehicle_id IN (SELECT id FROM vehicles)",
+        "purpose": null,
+        "file": "server/drizzle/0138_vehicle_history_shares.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "vehicle_history_shares",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external' OR app_user() IN ('public-history','public-history-lookup')",
+        "purpose": null,
+        "file": "server/drizzle/0138_vehicle_history_shares.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "vehicles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external' OR app_user() IN ('public-approval','public-history')",
+        "purpose": null,
+        "file": "server/drizzle/0138_vehicle_history_shares.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "job_cards",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external' OR app_user() = 'public-history'",
+        "purpose": null,
+        "file": "server/drizzle/0138_vehicle_history_shares.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "invoices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external' OR app_user() = 'public-history'",
+        "purpose": null,
+        "file": "server/drizzle/0138_vehicle_history_shares.sql"
       }
     ],
     "triggers": [
@@ -10293,6 +10387,18 @@
         "table": "part_warranty_claims",
         "function": "bump_version",
         "file": "server/drizzle/0136_customer_part_warranties.sql"
+      },
+      {
+        "name": "parts_opening_branch_stock",
+        "table": "parts",
+        "function": "part_branch_stock_opening",
+        "file": "server/drizzle/0137_part_branch_stock.sql"
+      },
+      {
+        "name": "vehicle_history_shares_bump_version",
+        "table": "vehicle_history_shares",
+        "function": "bump_version",
+        "file": "server/drizzle/0138_vehicle_history_shares.sql"
       }
     ],
     "contextFunctions": [
@@ -10302,9 +10408,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 246,
-      "rlsEnabled": 282,
-      "forced": 282,
+      "tenantScopedTables": 248,
+      "rlsEnabled": 284,
+      "forced": 284,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -10446,8 +10552,10 @@
       "server/drizzle/0134_workshop_floor.sql",
       "server/drizzle/0135_job_part_requests.sql",
       "server/drizzle/0136_customer_part_warranties.sql",
-      "server/drizzle/0137_money_stock_reference_integrity.sql",
-      "server/drizzle/0138_ownership_reference_integrity.sql"
+      "server/drizzle/0137_part_branch_stock.sql",
+      "server/drizzle/0138_vehicle_history_shares.sql",
+      "server/drizzle/0139_money_stock_reference_integrity.sql",
+      "server/drizzle/0140_ownership_reference_integrity.sql"
     ]
   },
   "authenticationSurface": [
@@ -10590,6 +10698,11 @@
       "method": "POST",
       "path": "/api/v1/public/leads",
       "source": "server/src/routes/public.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/vehicle-history/:token",
+      "source": "server/src/routes/public-vehicle-history.ts"
     },
     {
       "method": "GET",

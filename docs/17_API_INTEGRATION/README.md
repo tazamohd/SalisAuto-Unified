@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 The API surface, per domain, generated from the routers.
 
@@ -18,8 +18,6 @@ The API surface, per domain, generated from the routers.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`API_OVERVIEW.md`](API_OVERVIEW.md) | API overview | generated |
-| [`endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md`](endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md) | API — (dynamic: MODULE_FOR_KIND[input.kind]) | generated |
-| [`endpoints/-dynamic-MODULE-FOR-KIND-row-kind-as-BrandedKind-.md`](endpoints/-dynamic-MODULE-FOR-KIND-row-kind-as-BrandedKind-.md) | API — (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]) | generated |
 | [`endpoints/accounting.md`](endpoints/accounting.md) | API — accounting | generated |
 | [`endpoints/admin.md`](endpoints/admin.md) | API — admin | generated |
 | [`endpoints/ai.md`](endpoints/ai.md) | API — ai | generated |
@@ -35,7 +33,6 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/customer.md`](endpoints/customer.md) | API — customer | generated |
 | [`endpoints/customers.md`](endpoints/customers.md) | API — customers | generated |
 | [`endpoints/dashboard.md`](endpoints/dashboard.md) | API — dashboard | generated |
-| [`endpoints/def-module.md`](endpoints/def-module.md) | API — def.module | generated |
 | [`endpoints/departments.md`](endpoints/departments.md) | API — departments | generated |
 | [`endpoints/emerging.md`](endpoints/emerging.md) | API — emerging | generated |
 | [`endpoints/estimates.md`](endpoints/estimates.md) | API — estimates | generated |
@@ -45,7 +42,6 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/inventory.md`](endpoints/inventory.md) | API — inventory | generated |
 | [`endpoints/invoices.md`](endpoints/invoices.md) | API — invoices | generated |
 | [`endpoints/jobcards.md`](endpoints/jobcards.md) | API — jobcards | generated |
-| [`endpoints/module.md`](endpoints/module.md) | API — module | generated |
 | [`endpoints/network.md`](endpoints/network.md) | API — network | generated |
 | [`endpoints/parts.md`](endpoints/parts.md) | API — parts | generated |
 | [`endpoints/payments.md`](endpoints/payments.md) | API — payments | generated |
@@ -59,7 +55,6 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/quality.md`](endpoints/quality.md) | API — quality | generated |
 | [`endpoints/safety.md`](endpoints/safety.md) | API — safety | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | API — settings | generated |
-| [`endpoints/spec-module.md`](endpoints/spec-module.md) | API — spec.module | generated |
 | [`endpoints/superadmin.md`](endpoints/superadmin.md) | API — superadmin | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | API — technicians | generated |
 | [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |

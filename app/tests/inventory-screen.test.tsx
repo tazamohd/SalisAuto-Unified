@@ -442,9 +442,10 @@ describe('recording a movement', () => {
     const dialogs = await screen.findAllByRole('dialog')
     const dialog = dialogs[dialogs.length - 1] as HTMLElement
 
-    // The one-sided transfer is stated before the operator commits to it, not
-    // discovered afterwards in a stock count.
-    expect(within(dialog).getByText(/destination branch is not credited/i)).toBeInTheDocument()
+    // The server credits the destination's shelf in the same transaction
+    // (0131), so the dialog no longer warns of a one-sided transfer.
+    expect(within(dialog).queryByText(/destination branch is not credited/i)).not.toBeInTheDocument()
+    expect(within(dialog).getByText(/to another branch’s, in one step/i)).toBeInTheDocument()
 
     await user.type(within(dialog).getByLabelText(/quantity transferred/i), '2')
     await user.type(within(dialog).getByLabelText(/reason/i), 'Rebalancing')

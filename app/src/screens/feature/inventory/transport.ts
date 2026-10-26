@@ -1,4 +1,5 @@
 import { API_URL, RepositoryError, getAccessToken, type RepositoryErrorCode } from '@/data/repository'
+import type { BranchStockResponse } from '@contract'
 import { type MovementType, type MovementRow } from './ledger'
 
 /* ═══════════════════════════════════════════════════ talking to the endpoint */
@@ -9,6 +10,10 @@ export interface MovementInput {
   ref?: string
   reason?: string
   toBranchId?: string
+  /** A transfer's source shelf (contract `movementCreate`): a branch id, or
+   *  `null` for stock not yet allocated to any branch. Omitted, the server
+   *  uses the caller's own branch. */
+  fromBranchId?: string | null
   /** Draw a consumption down against a held reservation (contract `movementCreate`). */
   fromReservation?: boolean
 }
@@ -138,6 +143,36 @@ export function httpMovementApi(): MovementApi | null {
         method: 'DELETE',
         body: JSON.stringify(input),
       })
+    },
+  }
+}
+
+/* ═══════════════════════════════════════════════ the cross-branch stock view */
+
+export interface BranchStockFilter {
+  q?: string
+  low?: boolean
+  limit?: number
+  offset?: number
+}
+
+/** `GET /inventory/branch-stock` (2030-XBS): every branch's quantity of every
+ *  part in the organization, quantities only. */
+export interface BranchStockApi {
+  list(filter: BranchStockFilter): Promise<BranchStockResponse>
+}
+
+export function httpBranchStockApi(): BranchStockApi | null {
+  if (movementUnavailableReason()) return null
+  return {
+    async list(filter) {
+      const params = new URLSearchParams()
+      if (filter.q?.trim()) params.set('q', filter.q.trim())
+      if (filter.low) params.set('low', 'true')
+      if (filter.limit !== undefined) params.set('limit', String(filter.limit))
+      if (filter.offset !== undefined) params.set('offset', String(filter.offset))
+      const search = params.toString()
+      return movementFetch<BranchStockResponse>(`/inventory/branch-stock${search ? `?${search}` : ''}`)
     },
   }
 }

@@ -117,3 +117,33 @@ export function checkReceipt(args: {
   }
   return null
 }
+
+/** How a quantity leaving a branch's shelf is sourced (2030-XBS, 0137).
+ *
+ *  A branch draws first on its own shelf and then on the stock not yet
+ *  allocated to any branch — the stock a part created organization-wide, or
+ *  held before 0137 on a part with no home branch, still has. It never draws
+ *  on another branch's shelf: that stock has to be transferred first, which
+ *  is the whole reason the split exists. A backorderable part may go past
+ *  zero, and the shortfall lands in the unallocated remainder, never on a
+ *  shelf. `branchHeld` is null when the movement names no branch at all, so
+ *  only the unallocated remainder is in play. */
+export function shelfDraw(args: {
+  qty: number
+  branchHeld: number | null
+  unallocated: number
+  backorderable: boolean
+}): { fromBranch: number; fromUnallocated: number } | RuleFailure {
+  const held = Math.max(args.branchHeld ?? 0, 0)
+  const fromBranch = Math.min(held, args.qty)
+  const fromUnallocated = args.qty - fromBranch
+  if (fromUnallocated > Math.max(args.unallocated, 0) && !args.backorderable) {
+    const usable = held + Math.max(args.unallocated, 0)
+    return {
+      code: 'rule_violated',
+      message: `Only ${usable} can be taken from here; the rest is on other branches’ shelves. Transfer it here first.`,
+      field: 'qty',
+    }
+  }
+  return { fromBranch, fromUnallocated }
+}

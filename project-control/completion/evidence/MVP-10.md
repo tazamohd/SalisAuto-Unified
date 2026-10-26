@@ -134,7 +134,7 @@ Found by the new test, reproduced outside it, and traced to the policy:
 
 | Finding | Evidence | Owner |
 |---|---|---|
-| **`inspection-findings.test.ts` 12 of 15 fail** | The untracked `server/drizzle/0138_ownership_reference_integrity.sql` adds `technicians_user_fk (org_id,user_id) → users`; the test seeds technicians with fabricated user ids that have no `users` row, so `freshJobForTech` raises a FK violation and every request fails fast. | the lane holding 0138 |
+| **`inspection-findings.test.ts` 12 of 15 fail** | The `server/drizzle/0140_ownership_reference_integrity.sql` migration adds `technicians_user_fk (org_id,user_id) → users`; the test seeds technicians with fabricated user ids that have no `users` row, so `freshJobForTech` raises a FK violation and every request fails fast. | the lane holding 0138 |
 | **`job-timer.test.ts` (10 tests) and `delivery-signoff.test.ts` (8 of 10) fail** | Same FK: both insert a technician with a fabricated `user_id`, so `beforeAll` (job-timer) or every write (delivery-signoff) is refused. | the lane holding 0138 |
 | **`customer-registration.test.ts` 7 of 15 fail** | Same FK from the other side: teardown's `delete from users where email = …` is refused because the row is now referenced. | the lane holding 0138 |
 | **`loop-tables-isolation.test.ts` reports 78 skips** | The file is **untracked** and does not typecheck (`Env` not exported, `org` missing from the scope map, `expectDeleteToMiss` undefined). A skipped RLS suite is not RLS evidence; the MVP-08 claim has no runnable proof on this tree. | MVP-08 lane |

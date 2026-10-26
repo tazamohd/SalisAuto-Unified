@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
 
-257 tables. 246 are tenant-scoped (carry `org_id`) and 250 have row-level security enabled and forced.
+259 tables. 248 are tenant-scoped (carry `org_id`) and 252 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -40,6 +40,7 @@
 | ENT-CUSTOMERS | `customers` | 19 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-VEHICLES | `vehicles` | 24 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DRIVERS | `drivers` | 21 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-DOCUMENTS | `vehicle_documents` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DOCUMENT-EXPIRY-SETTINGS | `document_expiry_settings` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -60,8 +61,8 @@
 | ENT-DELIVERY-SIGNOFFS | `delivery_signoffs` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-GATE-PASSES | `gate_passes` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-HOLDS | `job_holds` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-RECEPTION-QUEUE-ENTRIES | `reception_queue_entries` | 27 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-WAITING-ROOM-DISPLAYS | `waiting_room_displays` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-RECEPTION-QUEUE-ENTRIES | `reception_queue_entries` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-WAITING-ROOM-DISPLAYS | `waiting_room_displays` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CANNED-JOBS | `canned_jobs` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CANNED-JOB-LINES | `canned_job_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INVOICES | `invoices` | 42 | yes | yes | yes | yes | yes | yes | 7 | 3 |
@@ -76,7 +77,8 @@
 | ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS | `parts` | 19 | yes | yes | yes | yes | yes | yes | 2 | 8 |
-| ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PART-BRANCH-STOCK | `part_branch_stock` | 5 | yes | yes | no | no | no | yes | — | 0 |
 | ENT-SUPPLIERS | `suppliers` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-REQUISITIONS | `requisitions` | 20 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-REQUISITION-LINES | `requisition_lines` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -208,9 +210,9 @@
 | ENT-DOCUMENT-TEMPLATES | `document_templates` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DOCUMENTS | `documents` | 19 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-BRAND-PROFILES | `brand_profiles` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-BRAND-BRANCH-DETAILS | `brand_branch_details` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-BRAND-BRANCH-DETAILS | `brand_branch_details` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-BRANDED-DOCUMENTS | `branded_documents` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-FRANCHISE-UNITS | `franchise_units` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-FRANCHISE-UNITS | `franchise_units` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WORKSHOP-TOOLS | `workshop_tools` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WORKSHOP-TOOL-CHECKOUTS | `workshop_tool_checkouts` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WORKSHOP-TOOL-REQUESTS | `workshop_tool_requests` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -251,10 +253,10 @@
 | ENT-REPAIR-CASE-LINES | `repair_case_lines` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-REPAIR-CASE-PHOTOS | `repair_case_photos` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-REPAIR-CASE-DECISIONS | `repair_case_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-ORG-ACCESS-POLICY | `org_access_policy` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-USER-ACCESS-GRANTS | `user_access_grants` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-ADMIN-IP-ALLOWLIST | `admin_ip_allowlist` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-RBAC-MATRIX | `rbac_matrix` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ORG-ACCESS-POLICY | `org_access_policy` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-USER-ACCESS-GRANTS | `user_access_grants` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ADMIN-IP-ALLOWLIST | `admin_ip_allowlist` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-RBAC-MATRIX | `rbac_matrix` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-EMERGING-TECHNOLOGIES | `emerging_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-NEXT-GEN-TECHNOLOGIES | `next_gen_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-QUALITY-CONTROL | `quality_control` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -291,6 +293,7 @@ Not a defect in every case — `dtc_codes` is a reference table and has no tenan
 | `organizations` | `org_id`, `branch_id`, `created_by`, `updated_by` |
 | `plans` | `org_id`, `branch_id`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `invoice_summary_rollup` | `id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
+| `part_branch_stock` | `id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `garage_applications` | `branch_id`, `created_by`, `updated_by` |
 | `registration_form_definitions` | `org_id`, `branch_id`, `created_by`, `updated_by`, `deleted_at` |
 | `supplier_applications` | `org_id`, `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |

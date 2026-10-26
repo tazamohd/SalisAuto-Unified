@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-26
 
 ## Purpose and scope
 
@@ -231,6 +231,18 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
+### `BUDGET_TRANSITIONS` (budget)
+
+**Declared transition table** — 4 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  submitted --> approved
+  submitted --> draft
+  approved --> closed
+```
+
 ### `INSURANCE_POLICY_STATUS_TRANSITIONS` (insurance)
 
 **Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
@@ -310,6 +322,18 @@ stateDiagram-v2
   posted --> paid
   posted --> void
   partially_paid --> paid
+```
+
+### `WARRANTY_STATUS_TRANSITIONS` (warranty)
+
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> claimed
+  active --> expired
+  claimed --> active
+  claimed --> expired
 ```
 
 ### `insuranceFaultStatus` (insurance)

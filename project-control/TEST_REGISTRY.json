@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25",
+  "generatedAt": "2026-10-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 639,
-    "cases": 6994,
+    "suites": 641,
+    "cases": 7028,
     "byKind": {
-      "INVENTORY_INTEGRITY": 288,
+      "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 328,
       "FINANCIAL_INTEGRITY": 343,
       "SECURITY": 327,
-      "UNIT_OR_API": 5293,
+      "UNIT_OR_API": 5314,
       "CONTRACT": 388,
       "DATA_FIDELITY": 18
     }
@@ -8120,6 +8120,40 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
+      "file": "app/tests/inventory-branch-stock.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "transferSources",
+        "shelfIsLow",
+        "the By Branch tab",
+        "transferring from the By Branch tab"
+      ],
+      "cases": [
+        "offers a branch-scoped account only its own shelf, and only when it holds some",
+        "offers a branch-scoped account nothing for a part that belongs to one branch",
+        "offers an organization-wide account every stocked shelf and the unallocated stock",
+        "marks a shelf at or below the reorder point that still holds some",
+        "shows each branch as a column with its shelf quantity, and no price",
+        "names the branches in Arabic when the app is in Arabic",
+        "asks the server for low parts only when the filter is on",
+        "says why it is empty when the request fails",
+        "explains that it needs the API when there is no transport",
+        "offers no transfer to a role that may not move stock",
+        "sends a transfer from the viewer’s own shelf to the branch picked",
+        "refuses more than the source shelf holds before asking the server",
+        "lets an organization-wide account allocate unallocated stock"
+      ],
+      "caseCount": 13,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INVENTORY-INVARIANT-TEST-TS",
       "file": "app/tests/inventory-invariant.test.ts",
       "kind": "INVENTORY_INTEGRITY",
@@ -8521,7 +8555,7 @@
         "renders no star rating — there is no listing to rate",
         "renders none of the figures it used to invent",
         "states the version and deployment target from the Xcode project",
-        "no longer claims iOS 16, which the project never targeted",
+        "names no iOS version other than the deployment target",
         "render every capability the build actually has",
         "name what is missing, and what each one needs",
         "translate their whole body into Arabic"
@@ -13972,6 +14006,83 @@
         "technician",
         "advisor",
         "parts",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+      "file": "server/tests/branch-stock.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "opening stock and the split",
+        "a transfer moves stock between shelves",
+        "a branch-scoped account works its own shelf",
+        "an organization-wide account",
+        "the cross-branch view",
+        "the functions guard themselves",
+        "only the function writes the split"
+      ],
+      "cases": [
+        "puts opening stock on the creating branch’s shelf",
+        "leaves stock created by an organization-wide account with no branch unallocated",
+        "adds a receipt to the receiving branch’s shelf",
+        "takes from the source and adds to the destination, leaving the total alone",
+        "moves the part into the organization catalog so the receiving branch can issue it",
+        "refuses to take more than the source shelf holds, even when the organization has it",
+        "never transfers stock a backorderable part does not have",
+        "sends only from the named source, not from unallocated stock behind it",
+        "lets an organization-wide account allocate unallocated stock to a branch",
+        "cannot send from another branch, or from unallocated stock",
+        "issues from its own shelf and then from unallocated stock, never from another shelf",
+        "issues a part from its home branch’s shelf by default, wherever the session is",
+        "books a movement on the branch it names",
+        "shows a branch-scoped account every branch’s quantities, and no price or cost",
+        "filters to parts low somewhere, matches the query literally, and pages",
+        "never shows another organization’s parts",
+        "is refused to suppliers and customers",
+        "returns nothing to the self and external scopes even at the SQL boundary",
+        "refuses a direct call of the inner read, which takes its scope as an argument",
+        "refuses a branch-bound account taking stock off another branch’s shelf",
+        "refuses direct writes from the application role"
+      ],
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": null,
+          "path": "/movement",
+          "norm": "movement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/${partId}/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/branch-stock${query}",
+          "norm": "inventory/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/${part._id}/movements",
+          "norm": "inventory/*/movements"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/branch-stock",
+          "norm": "inventory/branch-stock"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "supplier",
         "customer"
       ]
     },

@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
 
-Every column of every table, 4726 in total.
+Every column of every table, 4742 in total.
 
 ## `organizations`
 
@@ -476,6 +476,38 @@ Vehicle party roles (V5-05). Who a vehicle's people and organizations are, by th
 | `vehicle_parties_org_idx` | no | orgId, branchId |
 | `vehicle_parties_vehicle_idx` | no | orgId, vehicleId, role |
 | `vehicle_parties_pairing_idx` | yes | orgId, vehicleId, role, partyId |
+
+## `vehicle_history_shares`
+
+Brief 4: shareable vehicle service history. One row per link an owner mints for a vehicle. The plaintext token is never stored — `token_hash` (SHA-256 hex) is the only trace of it, and it crosses the API boundary exactly once, in the create response. The scope switches are columns, so the public read is a pure function of this row; `expires_at` and `revoked_at` are the two kill switches every public read checks, and both read as a 404 outside the window. RLS mirrors `approval_links` (0072): `p_tenant` admits `external` for the cross-tenant hash lookup, `r_branch` bypasses it, `r_self` narrows a customer portal through `vehicles`, and `r_external` admits only the two named server-side principals (0131).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | NOT NULL | FK → vehicles | — | — |
+| `token_hash` | varchar(64) | NOT NULL | — | — | — |
+| `include_prices` | boolean | NOT NULL | — | false | — |
+| `include_garage_identity` | boolean | NOT NULL | — | false | — |
+| `expires_at` | timestamptz | NOT NULL | — | — | — |
+| `revoked_at` | timestamptz | nullable | — | — | — |
+| `revoked_reason` | text | nullable | — | — | — |
+| `access_count` | integer | NOT NULL | — | 0 | — |
+| `last_accessed_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `vehicle_history_shares_token_idx` | yes | orgId, tokenHash |
+| `vehicle_history_shares_hash_idx` | no | tokenHash |
+| `vehicle_history_shares_vehicle_idx` | no | orgId, vehicleId, createdAt |
+| `vehicle_history_shares_live_idx` | no | orgId, expiresAt |
 
 ## `drivers`
 
@@ -1132,14 +1164,13 @@ The reception counter's waiting order (CC-10): a walk-in, or an arrival for a bo
 | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
 | `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
-| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `service_date` | date | NOT NULL | — | — | — |
 | `ticket_number` | integer | NOT NULL | — | — | — |
 | `source` | varchar(16) | NOT NULL | — | — | — |
@@ -1172,14 +1203,13 @@ A waiting-room board link for one branch (CC-10). Only the SHA-256 of the token 
 | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
 | `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
-| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `label` | varchar(80) | NOT NULL | — | — | — |
 | `token_hash` | varchar(64) | NOT NULL | — | — | — |
 | `revoked_at` | timestamptz | nullable | — | — | — |
@@ -1684,10 +1714,27 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `reason` | text | nullable | — | — | — |
 | `to_branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `transfer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `stock_branch_id` | varchar(ULID_LENGTH) | nullable | FK → branches | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `inventory_movements_part_idx` | no | orgId, partId |
+
+## `part_branch_stock`
+
+How much of a part each branch's shelf holds (2030-XBS, 0137). `parts.on_hand` stays the organization's total; these rows split it, and what they do not account for is unallocated. Written only by the `part_branch_stock_apply()` function under the part's row lock — the application role holds SELECT and nothing else (`scripts/migrate.ts`). No `r_branch` policy: every branch of the organization may read every branch's quantities, which is what makes the cross-branch view possible.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `part_id` | varchar(ULID_LENGTH) | NOT NULL | FK → parts | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | FK → branches | — | — |
+| `on_hand` | integer | NOT NULL | — | 0 | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `part_branch_stock_branch_idx` | no | orgId, branchId |
 
 ## `suppliers`
 
@@ -5263,14 +5310,13 @@ The address, phone, e-mail and hours the optional branch-details block prints fo
 | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
 | `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
-| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `address_ar` | varchar(300) | nullable | — | — | — |
 | `address_en` | varchar(300) | nullable | — | — | — |
 | `phone` | varchar(32) | nullable | — | — | — |
@@ -5320,14 +5366,13 @@ Franchise units (Franchise Management). `branch_id` is the franchised branch its
 | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
 | `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
-| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `code` | varchar(16) | NOT NULL | — | — | — |
 | `franchisee_name` | varchar(200) | NOT NULL | — | — | — |
 | `franchisee_contact` | varchar(200) | nullable | — | — | — |
@@ -6659,13 +6704,12 @@ The tenant's access policy — one row per organization. Two switches, both defa
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `access_model` | varchar(16) | NOT NULL | — | 'role' | — |
 | `branch_confinement` | varchar(16) | NOT NULL | — | 'off' | — |
 | `admin_ip_allowlist_enabled` | boolean | NOT NULL | — | false | — |
-| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -6683,14 +6727,13 @@ Per-user access grants — the "what may *this person* do" axis. Inert while the
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `module` | varchar(32) | NOT NULL | — | — | — |
 | `actions` | varchar(6) | NOT NULL | — | '' | — |
 | `reason` | text | nullable | — | — | — |
-| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -6709,12 +6752,11 @@ One allowed network per row. Inert until `org_access_policy.admin_ip_allowlist_e
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `cidr` | cidr | NOT NULL | — | — | — |
 | `label` | varchar(120) | nullable | — | — | — |
-| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -6730,13 +6772,12 @@ One allowed network per row. Inert until `org_access_policy.admin_ip_allowlist_e
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `module` | varchar(32) | NOT NULL | — | — | — |
 | `role` | varchar(32) | NOT NULL | — | — | — |
 | `actions` | varchar(6) | NOT NULL | — | '' | — |
-| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
