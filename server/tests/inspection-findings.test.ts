@@ -107,6 +107,11 @@ async function freshJobForTech(code: string, techUserId: string): Promise<string
   const jobId = ulid()
   await asPlatform(async (tx) => {
     await tx.execute(sql`
+      insert into users (id, org_id, branch_id, email, name, role)
+      values (${techUserId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${techUserId.toLowerCase()}@findings.test`}, 'DVHC Fixture Technician', 'technician')
+      on conflict do nothing
+    `)
+    await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'DVHC Fixture Technician', ${techUserId})
     `)

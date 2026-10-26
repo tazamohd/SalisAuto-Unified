@@ -88,6 +88,11 @@ async function freshJob(code: string): Promise<string> {
   const jobId = ulid()
   await inSeedOrg(async (tx) => {
     await tx.execute(sql`
+      insert into users (id, org_id, branch_id, email, name, role)
+      values (${TECH}, ${SEED.orgId}, ${SEED.mainBranchId}, 'gl06.tech@review.test', 'GL-06 Technician', 'technician')
+      on conflict do nothing
+    `)
+    await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'GL-06 Technician', ${TECH})
     `)

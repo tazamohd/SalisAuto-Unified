@@ -35,12 +35,17 @@ async function asContext<T>(
 async function linkedTech(name: string) {
   const id = ulid()
   const sub = ulid()
-  await asContext({ scope: 'all', userId: SEED.systemUserId }, (tx) =>
-    tx.execute(sql`
+  await asContext({ scope: 'all', userId: SEED.systemUserId }, async (tx) => {
+    await tx.execute(sql`
+      insert into users (id, org_id, branch_id, email, name, role)
+      values (${sub}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${sub.toLowerCase()}@tech-profile.test`}, ${name}, 'technician')
+      on conflict do nothing
+    `)
+    await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, specialty, rating, active_jobs, user_id)
       values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${name}, 'Electrical', 4.5, 2, ${sub})
-    `),
-  )
+    `)
+  })
   const token = await harness.token('technician', { sub, name })
   return { id, sub, token }
 }
