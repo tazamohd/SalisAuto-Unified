@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-100 lifecycles exist in the contract. **59 declares a machine-readable transition table**; the other 41 declare a set of states with no table of legal moves.
+101 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 41 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1393,6 +1393,39 @@ stateDiagram-v2
 | `closed` | _terminal_ |
 
 Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## service-reminder — `SERVICE_REMINDER_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/service-reminder.ts` · 5 states, 7 legal transitions
+
+The only status changes the route accepts. `pending` and `due` are the system's to set (the sweep and the odometer capture own them); staff act from `due` onwards — sending it, closing it out, or dismissing it. A `dismissed` or `done` reminder is finished and takes no further status.
+
+```mermaid
+stateDiagram-v2
+  pending --> due
+  pending --> dismissed
+  due --> sent
+  due --> done
+  due --> dismissed
+  sent --> done
+  sent --> dismissed
+  dismissed --> [*]
+  done --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `due` |
+| `pending` | `dismissed` |
+| `due` | `sent` |
+| `due` | `done` |
+| `due` | `dismissed` |
+| `sent` | `done` |
+| `sent` | `dismissed` |
+| `dismissed` | _terminal_ |
+| `done` | _terminal_ |
+
+Terminal states: `dismissed`, `done`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## staff — `PERFORMANCE_REVIEW_STATUS_TRANSITIONS`
 

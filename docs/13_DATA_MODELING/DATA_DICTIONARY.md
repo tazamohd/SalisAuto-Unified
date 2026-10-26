@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
 
-Every column of every table, 4742 in total.
+Every column of every table, 4760 in total.
 
 ## `organizations`
 
@@ -5774,6 +5774,36 @@ Odometer history and rollback check (CC-04). One row per reading captured at the
 | --- | --- | --- |
 | `odometer_readings_vehicle_idx` | no | orgId, vehicleId, recordedAt |
 | `odometer_readings_job_idx` | no | orgId, jobCardId |
+
+## `service_reminders`
+
+Service reminders (kilometre-based) — what a vehicle will need next, due at a mileage (`dueKm`, evaluated at the odometer capture) or on a date (`dueDate`, evaluated when the reminder list is read — this deployment has no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a reminder back to the job or invoice that suggested it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `service_type` | varchar(80) | NOT NULL | — | — | — |
+| `due_km` | integer | nullable | — | — | — |
+| `due_date` | date | nullable | — | — | — |
+| `created_from` | varchar(16) | NOT NULL | — | 'manual' | — |
+| `source_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `notes` | text | nullable | — | — | — |
+| `sent_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `service_reminders_vehicle_idx` | no | orgId, vehicleId, status |
+| `service_reminders_status_idx` | no | orgId, status, dueDate |
 
 ## `tyre_sets`
 

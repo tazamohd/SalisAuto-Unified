@@ -3256,4 +3256,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "لم يحتفظ هذا الفرع بهذه القطعة قط",
   "This part belongs to one branch today. Moving it to another branch adds it to the organization catalog, so the receiving branch can issue it.":
     "هذه القطعة تخص فرعًا واحدًا اليوم. نقلها إلى فرع آخر يضيفها إلى دليل المنشأة، ليتمكن الفرع المستلم من صرفها.",
+
+  "Litres above tank size": "لترات أكبر من سعة الخزان",
 }

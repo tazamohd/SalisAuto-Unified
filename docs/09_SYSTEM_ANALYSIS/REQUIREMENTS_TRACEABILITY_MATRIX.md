@@ -26,9 +26,9 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 275 | 12 | 46 | 0 | 99 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 275 | 12 | 46 | 0 | 100 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 41 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 37 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 38 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 18 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 65 |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (174 of 1428)
+### Endpoints with no linked test (171 of 1428)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -114,11 +114,7 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v |
 | GET | `/api/v1/franchise/units/:id/history` | admin:v |
-| GET | `/api/v1/fuel-logs` | vehicles:v |
-| GET | `/api/v1/fuel-logs` | vehicles:v |
 | GET | `/api/v1/fuel-logs/:id/history` | vehicles:v |
-| GET | `/api/v1/fuel-logs/:id/history` | vehicles:v |
-| GET | `/api/v1/fuel-logs/export` | vehicles:x |
 | GET | `/api/v1/fuel-logs/export` | vehicles:x |
 | POST | `/api/v1/fuel-logs/import` | vehicles:c |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v |
@@ -136,8 +132,12 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v |
 | GET | `/api/v1/loaner-agreements/export` | vehicles:x |
 | DELETE | `/api/v1/loaner-vehicles/:id` | vehicles:d |
+| GET | `/api/v1/loaner-vehicles/:id/history` | vehicles:v |
+| POST | `/api/v1/loaner-vehicles/bulk-delete` | vehicles:d |
+| POST | `/api/v1/loaner-vehicles/bulk-update` | vehicles:e |
+| PATCH | `/api/v1/maintenance-templates/:id` | vehicles:e |
 
-_…and 114 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 111 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (6 of 28)
 

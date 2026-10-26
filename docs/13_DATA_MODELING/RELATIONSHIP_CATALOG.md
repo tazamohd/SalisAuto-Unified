@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 730 relationships in the model, **317 are backed by a database foreign key** and **413 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 733 relationships in the model, **318 are backed by a database foreign key** and **415 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -566,6 +566,9 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-ODOMETER-READINGS-BRANCH-ID | `odometer_readings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-ODOMETER-READINGS-VEHICLE-ID | `odometer_readings` | `vehicle_id` | `vehicles` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-ODOMETER-READINGS-JOB-CARD-ID | `odometer_readings` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
+| REL-SERVICE-REMINDERS-ORG-ID | `service_reminders` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SERVICE-REMINDERS-BRANCH-ID | `service_reminders` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SERVICE-REMINDERS-VEHICLE-ID | `service_reminders` | `vehicle_id` | `vehicles` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-TYRE-SETS-ORG-ID | `tyre_sets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-TYRE-SETS-BRANCH-ID | `tyre_sets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-TYRE-SETS-VEHICLE-ID | `tyre_sets` | `vehicle_id` | `vehicles` | many-to-one | mandatory | **INFERRED** | yes |
@@ -837,6 +840,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `workshop_photos` | `part_warranty_id` |
 | `part_warranty_claims` | `part_warranty_id` |
 | `vehicle_checklists` | `template_id` |
+| `service_reminders` | `source_id` |
 | `stored_items` | `slot_id` |
 | `loaner_agreements` | `loaner_id` |
 | `time_clock_entries` | `biometric_credential_id` |

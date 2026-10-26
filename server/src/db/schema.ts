@@ -6433,6 +6433,31 @@ export const odometerReadings = pgTable(
   }),
 )
 
+/** Service reminders (kilometre-based) — what a vehicle will need next, due at
+ *  a mileage (`dueKm`, evaluated at the odometer capture) or on a date
+ *  (`dueDate`, evaluated when the reminder list is read — this deployment has
+ *  no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a
+ *  reminder back to the job or invoice that suggested it. */
+export const serviceReminders = pgTable(
+  'service_reminders',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    serviceType: varchar('service_type', { length: 80 }).notNull(),
+    dueKm: integer('due_km'),
+    dueDate: date('due_date'),
+    createdFrom: varchar('created_from', { length: 16 }).notNull().default('manual'),
+    sourceId: varchar('source_id', { length: ULID_LENGTH }),
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    notes: text('notes'),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byVehicle: index('service_reminders_vehicle_idx').on(t.orgId, t.vehicleId, t.status),
+    byStatus: index('service_reminders_status_idx').on(t.orgId, t.status, t.dueDate),
+  }),
+)
+
 /** A set of tyres belonging to one vehicle (summer set, winter set…). */
 export const tyreSets = pgTable(
   'tyre_sets',

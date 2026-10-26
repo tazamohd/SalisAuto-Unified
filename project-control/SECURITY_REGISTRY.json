@@ -237,6 +237,7 @@
       "saved_reports",
       "segments",
       "service_bays",
+      "service_reminders",
       "services",
       "shipments",
       "staff_schedules",
@@ -523,6 +524,7 @@
       "saved_reports",
       "segments",
       "service_bays",
+      "service_reminders",
       "services",
       "shipments",
       "staff_schedules",
@@ -8590,6 +8592,42 @@
         "predicate": "(SELECT app_scope()) <> 'external' OR app_user() = 'public-history'",
         "purpose": null,
         "file": "server/drizzle/0138_vehicle_history_shares.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "service_reminders",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0139_service_reminders.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "service_reminders",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0139_service_reminders.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "service_reminders",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0139_service_reminders.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "service_reminders",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0139_service_reminders.sql"
       }
     ],
     "triggers": [
@@ -10399,6 +10437,12 @@
         "table": "vehicle_history_shares",
         "function": "bump_version",
         "file": "server/drizzle/0138_vehicle_history_shares.sql"
+      },
+      {
+        "name": "service_reminders_bump_version",
+        "table": "service_reminders",
+        "function": "bump_version",
+        "file": "server/drizzle/0139_service_reminders.sql"
       }
     ],
     "contextFunctions": [
@@ -10408,9 +10452,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 248,
-      "rlsEnabled": 284,
-      "forced": 284,
+      "tenantScopedTables": 249,
+      "rlsEnabled": 285,
+      "forced": 285,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -10554,8 +10598,9 @@
       "server/drizzle/0136_customer_part_warranties.sql",
       "server/drizzle/0137_part_branch_stock.sql",
       "server/drizzle/0138_vehicle_history_shares.sql",
-      "server/drizzle/0139_money_stock_reference_integrity.sql",
-      "server/drizzle/0140_ownership_reference_integrity.sql"
+      "server/drizzle/0139_service_reminders.sql",
+      "server/drizzle/0140_money_stock_reference_integrity.sql",
+      "server/drizzle/0141_ownership_reference_integrity.sql"
     ]
   },
   "authenticationSurface": [

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-26
 
-641 spec files containing 7028 test cases.
+642 spec files containing 7043 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 511 | 5314 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 512 | 5329 | Handler behaviour, repository seam, presentation |
 | E2E | 40 | 328 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 25 | 343 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 288 | 3992 |
+| server | 289 | 4007 |
 | app | 301 | 2630 |
 | browser | 52 | 406 |
 
@@ -517,7 +517,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/fk-tenant-references.test.ts` | UNIT_OR_API | 15 | parts |
 | `server/tests/fleet-contract-eligibility.test.ts` | CONTRACT | 4 | manager, frontdesk, accountant, advisor |
 | `server/tests/fleet-contract-versions.test.ts` | CONTRACT | 12 | owner, manager |
-| `server/tests/fuel-logs.test.ts` | UNIT_OR_API | 17 | owner, manager |
+| `server/tests/fuel-logs.test.ts` | UNIT_OR_API | 19 | owner, manager, technician, parts |
 | `server/tests/gate-pass-audit.test.ts` | UNIT_OR_API | 15 | advisor, manager, customer |
 | `server/tests/gate-pass.test.ts` | UNIT_OR_API | 13 | advisor, frontdesk, technician |
 | `server/tests/gl-coverage.test.ts` | UNIT_OR_API | 14 | accountant, hr, owner |
@@ -643,6 +643,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/security.test.ts` | SECURITY | 13 | — |
 | `server/tests/seed-coherence.test.ts` | DATA_FIDELITY | 12 | — |
 | `server/tests/seed-fidelity.test.ts` | DATA_FIDELITY | 3 | owner |
+| `server/tests/service-reminders.test.ts` | UNIT_OR_API | 13 | owner, customer |
 | `server/tests/service-tracking.test.ts` | UNIT_OR_API | 14 | test, technician, customer, manager, qc |
 | `server/tests/sso-ssrf.test.ts` | UNIT_OR_API | 11 | owner |
 | `server/tests/staff-scheduling.test.ts` | UNIT_OR_API | 18 | owner, hr, manager, accountant, parts, customer, technician |

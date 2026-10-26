@@ -16,9 +16,9 @@
 
 ## How the surface is built
 
-**698 of them are generated.** `server/src/registry.ts` describes each of the 130 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 130 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**695 of them are generated.** `server/src/registry.ts` describes each of the 129 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 129 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**730 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**733 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -112,4 +112,4 @@ Everything reachable without a token, in full. This list is short on purpose and
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 13 | 11 | 2 | 13 |
 | timeclock | 24 | 3 | 21 | 24 |
-| vehicles | 135 | 77 | 58 | 134 |
+| vehicles | 135 | 74 | 61 | 134 |

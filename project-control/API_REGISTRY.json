@@ -10,13 +10,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
     "endpoints": 1428,
-    "generated": 698,
-    "explicit": 730,
+    "generated": 695,
+    "explicit": 733,
     "unauthenticated": 34,
     "withPermissionGuard": 1335,
     "withOtherNamedGuard": 21,
     "idempotent": 16,
-    "withTests": 1254
+    "withTests": 1257
   },
   "collections": [
     {
@@ -514,38 +514,6 @@
       "bespoke": false,
       "deletable": true,
       "contracts": []
-    },
-    {
-      "key": "fuelLogs",
-      "path": "fuel-logs",
-      "table": "fuelLogs",
-      "module": "vehicles",
-      "entity": "fuel_log",
-      "search": [
-        "vehicleLabel",
-        "station",
-        "driverName"
-      ],
-      "sortable": [
-        "filledAt",
-        "totalHalalas",
-        "odometerKm"
-      ],
-      "filterable": [
-        "vehicleId",
-        "driverId"
-      ],
-      "codeColumn": null,
-      "defaultSort": {
-        "column": "filledAt",
-        "dir": "desc"
-      },
-      "writable": false,
-      "bespoke": false,
-      "deletable": true,
-      "contracts": [
-        "jobCard.odometerKm"
-      ]
     },
     {
       "key": "branches",
@@ -25513,48 +25481,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
-    },
-    {
-      "id": "API-FUELLOGS-GET-LIST",
-      "method": "GET",
-      "path": "/api/v1/fuel-logs",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "vehicles",
-      "contracts": [
-        "jobCard.odometerKm"
-      ],
-      "purpose": "List the collection with search, sort, filter and pagination — fuel_log.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "vehicles",
-      "permissionAction": "v",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "fuel_log",
-      "table": "fuelLogs",
-      "search": [
-        "vehicleLabel",
-        "station",
-        "driverName"
-      ],
-      "sortable": [
-        "filledAt",
-        "totalHalalas",
-        "odometerKm"
-      ],
-      "filterable": [
-        "vehicleId",
-        "driverId"
-      ],
-      "defaultSort": {
-        "column": "filledAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": false,
-      "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-FUEL-LOGS",
@@ -25639,80 +25568,6 @@
       ]
     },
     {
-      "id": "API-FUELLOGS-GETID",
-      "method": "GET",
-      "path": "/api/v1/fuel-logs/:id",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "vehicles",
-      "contracts": [
-        "jobCard.odometerKm"
-      ],
-      "purpose": "Read one row by ULID or business code — fuel_log.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "vehicles",
-      "permissionAction": "v",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "fuel_log",
-      "table": "fuelLogs",
-      "search": [
-        "vehicleLabel",
-        "station",
-        "driverName"
-      ],
-      "sortable": [
-        "filledAt",
-        "totalHalalas",
-        "odometerKm"
-      ],
-      "filterable": [
-        "vehicleId",
-        "driverId"
-      ],
-      "defaultSort": {
-        "column": "filledAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": false,
-      "capability": "CAP-VEHICLES",
-      "tests": [
-        "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-FUEL-LOGS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/fuel-logs/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "vehicles",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "vehicles",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "contracts": [
-        "jobCard.odometerKm"
-      ],
-      "capability": "CAP-VEHICLES",
-      "tests": []
-    },
-    {
       "id": "API-GET-FUEL-LOGS-ID-HISTORY",
       "method": "GET",
       "path": "/api/v1/fuel-logs/:id/history",
@@ -25777,47 +25632,6 @@
         "vehicleId",
         "driverId",
         "station"
-      ],
-      "defaultSort": {
-        "column": "filledAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-VEHICLES",
-      "tests": []
-    },
-    {
-      "id": "API-FUELLOGS-GETEXPORT",
-      "method": "GET",
-      "path": "/api/v1/fuel-logs/export",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "vehicles",
-      "contracts": [
-        "jobCard.odometerKm"
-      ],
-      "purpose": "Export the filtered collection as a file — fuel_log.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "vehicles",
-      "permissionAction": "x",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "fuel_log",
-      "table": "fuelLogs",
-      "search": [
-        "vehicleLabel",
-        "station",
-        "driverName"
-      ],
-      "sortable": [
-        "filledAt",
-        "totalHalalas",
-        "odometerKm"
-      ],
-      "filterable": [
-        "vehicleId",
-        "driverId"
       ],
       "defaultSort": {
         "column": "filledAt",
@@ -32202,6 +32016,7 @@
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS"
       ]
@@ -49072,6 +48887,147 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-SERVICE-REMINDERS",
+      "method": "GET",
+      "path": "/api/v1/service-reminders",
+      "source": "server/src/routes/service-reminders.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-VEHICLES",
+      "tests": []
+    },
+    {
+      "id": "API-POST-SERVICE-REMINDERS",
+      "method": "POST",
+      "path": "/api/v1/service-reminders",
+      "source": "server/src/routes/service-reminders.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "service-reminder.serviceReminderCreate",
+        "service-reminder.serviceReminderDue"
+      ],
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-SERVICE-REMINDERS-ID-SEND",
+      "method": "POST",
+      "path": "/api/v1/service-reminders/:id/send",
+      "source": "server/src/routes/service-reminders.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-SERVICE-REMINDERS-ID-STATUS",
+      "method": "PATCH",
+      "path": "/api/v1/service-reminders/:id/status",
+      "source": "server/src/routes/service-reminders.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "service-reminder.SERVICE_REMINDER_STATUS_TRANSITIONS",
+        "service-reminder.ServiceReminderStatus",
+        "service-reminder.serviceReminderStatusPatch"
+      ],
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS"
       ]
     },
     {

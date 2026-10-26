@@ -1,6 +1,6 @@
 # MVP journey manifest
 
-Generated: 2026-10-25 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
+Generated: 2026-10-24 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
 
 **This is a scope manifest, not a certification.** It records which screens, calls, roles, tables, failure states and provider boundaries a journey needs, and which checked-in tests assert parts of it. It does not claim that any journey has been run end to end, that a provider is configured, or that a test passes.
 

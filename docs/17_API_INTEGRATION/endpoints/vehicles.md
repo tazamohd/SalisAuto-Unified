@@ -29,14 +29,10 @@
 | POST | `/api/v1/drivers/bulk-delete` | vehicles:d | token | `drivers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/drivers/bulk-update` | vehicles:e | token | `drivers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/drivers/export` | vehicles:x | token | `drivers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/fuel-logs` | vehicles:v | token | `fuelLogs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/fuel-logs` | vehicles:v | token | `fuelLogs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/fuel-logs` | vehicles:v | token | `fuelLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/fuel-logs` | vehicles:c | token | — | — | 1 | `server/src/routes/fuel-logs.ts` |
 | GET | `/api/v1/fuel-logs/:id` | vehicles:v | token | `fuelLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/fuel-logs/:id` | vehicles:v | token | `fuelLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/fuel-logs/:id/history` | vehicles:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/fuel-logs/:id/history` | vehicles:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/fuel-logs/export` | vehicles:x | token | `fuelLogs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/fuel-logs/export` | vehicles:x | token | `fuelLogs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/fuel-logs/import` | vehicles:c | token | — | — | — | `server/src/routes/fuel-logs.ts` |
 | GET | `/api/v1/fuel-logs/reconciliation` | vehicles:v | token | — | — | 1 | `server/src/routes/fuel-logs.ts` |
@@ -67,6 +63,10 @@
 | GET | `/api/v1/odometer-readings/:id` | vehicles:v | token | `odometerReadings` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/odometer-readings/:id/history` | vehicles:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/odometer-readings/export` | vehicles:x | token | `odometerReadings` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/service-reminders` | vehicles:v | token | — | — | — | `server/src/routes/service-reminders.ts` |
+| POST | `/api/v1/service-reminders` | vehicles:c | token | — | — | 1 | `server/src/routes/service-reminders.ts` |
+| POST | `/api/v1/service-reminders/:id/send` | vehicles:e | token | — | — | 1 | `server/src/routes/service-reminders.ts` |
+| PATCH | `/api/v1/service-reminders/:id/status` | vehicles:e | token | — | — | 1 | `server/src/routes/service-reminders.ts` |
 | GET | `/api/v1/storage-slots` | vehicles:v | token | `storageSlots` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/storage-slots` | vehicles:c | token | `storageSlots` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/storage-slots/:id` | vehicles:d | token | `storageSlots` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -163,7 +163,6 @@
 | loanerVehicles | `/loaner-vehicles` | `plate`, `makeModel`, `vin` | `plate`, `makeModel`, `status`, `createdAt` | `status` | plate asc | yes |
 | loanerAgreements | `/loaner-agreements` | `customerName`, `loanerLabel` | `outAt`, `dueAt`, `returnedAt`, `status` | `status`, `loanerId`, `customerId`, `jobCardId` | outAt desc | read-only |
 | odometerReadings | `/odometer-readings` | `overrideReason` | `recordedAt`, `km`, `source` | `vehicleId`, `jobCardId`, `source`, `flagged` | recordedAt desc | read-only |
-| fuelLogs | `/fuel-logs` | `vehicleLabel`, `station`, `driverName` | `filledAt`, `totalHalalas`, `odometerKm` | `vehicleId`, `driverId` | filledAt desc | read-only |
 | vehicles | `/vehicles` | `plate`, `makeModel`, `ownerName`, `vin` | `plate`, `makeModel`, `mileageKm`, `status`, `createdAt` | `status`, `customerId` | createdAt asc | yes |
 | vehicleParties | `/vehicle-parties` | `partyName` | `role`, `startDate`, `createdAt` | `vehicleId`, `role`, `partyType`, `partyId`, `active` | createdAt asc | yes |
 | drivers | `/drivers` | `name`, `licenceNumber`, `vehicleLabel`, `vehiclePlate` | `name`, `licenceExpiresOn`, `status`, `createdAt` | `status`, `vehicleId` | name asc | yes |

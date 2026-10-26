@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
 
-259 tables. 248 are tenant-scoped (carry `org_id`) and 252 have row-level security enabled and forced.
+260 tables. 249 are tenant-scoped (carry `org_id`) and 253 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -225,6 +225,7 @@
 | ENT-VEHICLE-CHECKLISTS | `vehicle_checklists` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-WALKAROUNDS | `vehicle_walkarounds` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ODOMETER-READINGS | `odometer_readings` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SERVICE-REMINDERS | `service_reminders` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TYRE-SETS | `tyre_sets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TYRES | `tyres` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-TYRE-MEASUREMENTS | `tyre_measurements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |

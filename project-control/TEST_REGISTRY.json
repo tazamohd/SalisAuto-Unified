@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 641,
-    "cases": 7028,
+    "suites": 642,
+    "cases": 7043,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 328,
       "FINANCIAL_INTEGRITY": 343,
       "SECURITY": 327,
-      "UNIT_OR_API": 5314,
+      "UNIT_OR_API": 5329,
       "CONTRACT": 388,
       "DATA_FIDELITY": 18
     }
@@ -21141,6 +21141,7 @@
       "describes": [
         "CSV import",
         "reconciliation",
+        "the list",
         "the single create"
       ],
       "cases": [
@@ -21159,15 +21160,22 @@
         "reports a vehicle with no recorded tank size as unmeasured, not clean",
         "claims no consumption figure, because nothing records a full tank",
         "reads only the caller\\'s own fills",
+        "serves GET /fuel-logs through the generic router, with the derived total",
+        "needs vehicles:v to read the list, and refuses a role without it",
         "records one fill and derives its total",
         "refuses a vehicle from another tenant"
       ],
-      "caseCount": 17,
+      "caseCount": 19,
       "touches": [
         {
           "method": "GET",
           "path": "/api/v1/fuel-logs/reconciliation",
           "norm": "fuel-logs/reconciliation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/fuel-logs",
+          "norm": "fuel-logs"
         },
         {
           "method": "GET",
@@ -21192,7 +21200,9 @@
       ],
       "touchesRoles": [
         "owner",
-        "manager"
+        "manager",
+        "technician",
+        "parts"
       ]
     },
     {
@@ -32400,6 +32410,61 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS",
+      "file": "server/tests/service-reminders.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "creating a reminder",
+        "the kilometre bound",
+        "sending a reminder",
+        "the status patch",
+        "boundaries"
+      ],
+      "cases": [
+        "files a manual reminder pending while both of its bounds are in the future",
+        "refuses a reminder due on neither bound, a manual one naming a source, and a job one naming none",
+        "names a missing source row 404, and a foreign tenant vehicle 404",
+        "a reminder born past its date lands due, and the list says there is no scheduler",
+        "the odometer capture makes the reminder due, in the capture transaction",
+        "a reading below the threshold leaves the reminder pending",
+        "unconfigured: answers 503 naming the settings, and the reminder stays due",
+        "mock: marks it sent, and a second send is refused",
+        "refuses to send a reminder that is not due",
+        "follows the transition table, honours the version, and refuses to mark sent",
+        "will not dismiss a reminder that does not exist here",
+        "refuses a customer login outright, though the vehicle is theirs",
+        "keeps another tenant out of the list and the actions"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "POST",
+          "path": "/service-reminders/${id}/send",
+          "norm": "service-reminders/*/send"
+        },
+        {
+          "method": "PATCH",
+          "path": "/service-reminders/${id}/status",
+          "norm": "service-reminders/*/status"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer"
       ]
     },
     {

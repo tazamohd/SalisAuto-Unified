@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-26
 
-PostgreSQL, accessed through Drizzle ORM. 259 tables, 4742 columns, 141 migrations.
+PostgreSQL, accessed through Drizzle ORM. 260 tables, 4760 columns, 142 migrations.
 
 ## Migrations
 
@@ -155,26 +155,27 @@ PostgreSQL, accessed through Drizzle ORM. 259 tables, 4742 columns, 141 migratio
 | `server/drizzle/0136_customer_part_warranties.sql` | — |
 | `server/drizzle/0137_part_branch_stock.sql` | — |
 | `server/drizzle/0138_vehicle_history_shares.sql` | — |
-| `server/drizzle/0139_money_stock_reference_integrity.sql` | — |
-| `server/drizzle/0140_ownership_reference_integrity.sql` | — |
+| `server/drizzle/0139_service_reminders.sql` | — |
+| `server/drizzle/0140_money_stock_reference_integrity.sql` | — |
+| `server/drizzle/0141_ownership_reference_integrity.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 284 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 284 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 285 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 285 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 32 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 284 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 285 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 242 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 243 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 73 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **317 of 730** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 413 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **318 of 733** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 415 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -522,6 +523,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `vehicle_walkarounds` | `vehicle_walkarounds_job_idx` | no | orgId, jobCardId |
 | `odometer_readings` | `odometer_readings_vehicle_idx` | no | orgId, vehicleId, recordedAt |
 | `odometer_readings` | `odometer_readings_job_idx` | no | orgId, jobCardId |
+| `service_reminders` | `service_reminders_vehicle_idx` | no | orgId, vehicleId, status |
+| `service_reminders` | `service_reminders_status_idx` | no | orgId, status, dueDate |
 | `tyre_sets` | `tyre_sets_vehicle_idx` | no | orgId, vehicleId |
 | `tyres` | `tyres_set_idx` | no | orgId, tyreSetId |
 | `tyre_measurements` | `tyre_measurements_tyre_idx` | no | orgId, tyreId, measuredAt |

@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 362 requirements
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 363 requirements
 
 ## What these requirements are, and what they are not
 
@@ -308,6 +308,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-VEHICLE-CHECKLISTS | `vehicle_checklists` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-VEHICLE-WALKAROUNDS | `vehicle_walkarounds` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ODOMETER-READINGS | `odometer_readings` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-SERVICE-REMINDERS | `service_reminders` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-TYRE-SETS | `tyre_sets` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-TYRES | `tyres` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-TYRE-MEASUREMENTS | `tyre_measurements` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
