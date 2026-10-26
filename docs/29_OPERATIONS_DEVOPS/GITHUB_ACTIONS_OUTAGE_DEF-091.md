@@ -92,6 +92,11 @@ workflow registry for this repository, not in the repository.
 - Representative failing runs: push `40119379021` (2026-10-24), dispatch
   `39877093053` / `39880162969` (2026-10-23), dispatch of CI `40168706031`
   (2026-10-25), `workflow_run`-triggered `40168707194` (2026-10-25).
+- Still failing at the time of writing: every push on 2026-10-26 created one
+  synthetic run with an empty name, path `BuildFailed`, conclusion
+  `startup_failure` and zero jobs — eight such runs between 22:46Z on
+  2026-10-25 and 05:26Z on 2026-10-26, none of the named workflows ever
+  starting.
 
 ## After GitHub fixes it
 
