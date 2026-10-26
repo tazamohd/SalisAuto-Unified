@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { cn } from '@/lib/cn'
+import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** A real map, for the garage directory.
@@ -12,6 +13,14 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  Markers are CSS circles (`divIcon`) rather than Leaflet's default image
  *  pins, so nothing depends on an image path the bundler would move, and the
  *  colours are the palette's: blue for a garage, orange for the chosen one.
+ *
+ *  Tiles are the one part of the page that comes from outside: behind a
+ *  firewall, on a plane, or on a network that blocks egress, every tile
+ *  request fails and the map area would be a silent grey rectangle. Leaflet
+ *  fires `tileerror` for each failure; the first one raises a translated
+ *  notice over the map (pins and selection keep working — they are our own
+ *  data), and a successful load clears it, so the visitor is told what they
+ *  are looking at instead of guessing whether the directory is empty.
  *
  *  `MapView` in this folder is the design's *picture* of a map — percentage
  *  offsets around a centre, no tiles. It stays for the gallery; this is the
@@ -73,15 +82,17 @@ export function GarageMap({
   here,
   className,
 }: GarageMapProps) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const host = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const markers = useRef<L.LayerGroup | null>(null)
   const hereMarker = useRef<L.Marker | null>(null)
   const zoomControl = useRef<L.Control.Zoom | null>(null)
   const attribution = useRef<{ control: L.Control.Attribution; text: string } | null>(null)
+  const tiles = useRef<L.TileLayer | null>(null)
   const select = useRef(onSelect)
   select.current = onSelect
+  const [tileError, setTileError] = useState(false)
 
   // The map is created once; everything after is an update to it.
   useEffect(() => {
@@ -95,7 +106,12 @@ export function GarageMap({
       zoomControl: false,
       attributionControl: false,
     })
-    L.tileLayer(TILE_URL, { maxZoom: 19 }).addTo(instance)
+    const layer = L.tileLayer(TILE_URL, { maxZoom: 19 }).addTo(instance)
+    /* One failed tile raises the notice; one loaded tile clears it, so a
+     * network that comes back recovers the map without a reload. */
+    layer.on('tileerror', () => setTileError(true))
+    layer.on('tileload', () => setTileError(false))
+    tiles.current = layer
     markers.current = L.layerGroup().addTo(instance)
     map.current = instance
     return () => {
@@ -105,6 +121,7 @@ export function GarageMap({
       hereMarker.current = null
       zoomControl.current = null
       attribution.current = null
+      tiles.current = null
     }
     // Initial view only — later centre changes are handled below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -181,14 +198,38 @@ export function GarageMap({
   }, [here, t])
 
   return (
-    <div
-      ref={host}
-      role="region"
-      aria-label={t('Map of garages')}
-      // Leaflet lays its panes out left-to-right; the page's direction must not
-      // mirror the tiles, so the container pins itself LTR.
-      dir="ltr"
-      className={cn('h-[360px] w-full overflow-hidden rounded-xl border border-border bg-inset', className)}
-    />
+    <div className={cn('relative h-[360px] w-full', className)}>
+      <div
+        ref={host}
+        role="region"
+        aria-label={t('Map of garages')}
+        // Leaflet lays its panes out left-to-right; the page's direction must not
+        // mirror the tiles, so the container pins itself LTR.
+        dir="ltr"
+        className="h-full w-full overflow-hidden rounded-xl border border-border bg-inset"
+      />
+      {tileError ? (
+        /* The tiles are the page's one external content; when their host is
+         * unreachable this says so instead of leaving a grey rectangle. */
+        <div
+          role="status"
+          dir={rtl ? 'rtl' : 'ltr'}
+          className="absolute inset-x-3 bottom-3 flex items-start gap-2 rounded-lg border border-border bg-card px-3 py-2 shadow-sm"
+        >
+          <Icon name="Info" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+          <div className="min-w-0 flex-1 text-[12px] leading-snug text-body">
+            <p className="m-0 font-semibold text-heading">{t('The map could not load its tiles.')}</p>
+            <p className="m-0">{t('Garage pins are shown without a map background while the tile server is unreachable.')}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => tiles.current?.redraw()}
+            className="flex-shrink-0 cursor-pointer rounded-md border border-border bg-card px-2 py-1 text-[11px] font-semibold text-salis-blue hover:border-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+          >
+            {t('Retry')}
+          </button>
+        </div>
+      ) : null}
+    </div>
   )
 }

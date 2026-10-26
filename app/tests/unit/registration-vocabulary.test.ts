@@ -8,8 +8,10 @@ import {
   REGISTRATION_FORM_TITLES,
   REGISTRATION_SERVER_STRINGS,
 } from '@/data/registration-vocabulary'
-import { AR_OVERRIDES } from '@/data/ar-overrides'
+import { loadArOverrides } from '@/data/ar-overrides'
 import { AR_SUPPLEMENT } from '@/data/ar-supplement'
+
+const AR_OVERRIDES = await loadArOverrides()
 
 /** V5-01: the registration strings the server supplies.
  *

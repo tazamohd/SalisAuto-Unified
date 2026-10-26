@@ -12,8 +12,10 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { AR } from '@/data/generated/ar'
-import { AR_OVERRIDES } from '@/data/ar-overrides'
+import { loadArOverrides } from '@/data/ar-overrides'
 import { renderWithProviders } from '../helpers/render'
+
+const AR_OVERRIDES = await loadArOverrides()
 
 /** Form behaviour, against the same zod schema that will guard the endpoint.
  *  The design showed these states statically; here they have to be produced by

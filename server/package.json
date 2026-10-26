@@ -19,6 +19,7 @@
     "db:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts",
     "db:migrate:deploy": "tsx scripts/deploy-migrate.ts",
     "ops:restore-drill": "tsx scripts/backup-restore-drill.ts",
+    "ops:alert-drill": "tsx scripts/alert-drill.ts",
     "rbac-lab": "tsx scripts/rbac-lab.ts",
     "uat:tenant": "tsx scripts/uat-tenant.ts",
     "ops:load-test": "tsx scripts/load-test.ts",
@@ -28,7 +29,8 @@
     "zatca:drain": "tsx scripts/zatca-drain.ts",
     "zatca:sandbox": "tsx scripts/zatca-sandbox.ts",
     "expiry:sweep": "tsx scripts/expiry-sweep.ts",
-    "audit:rls-coverage": "tsx scripts/check-rls-coverage.ts"
+    "audit:rls-coverage": "tsx scripts/check-rls-coverage.ts",
+    "check:mvp-coverage": "tsx scripts/mvp-coverage-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

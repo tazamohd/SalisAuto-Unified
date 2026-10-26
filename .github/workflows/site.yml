@@ -10,6 +10,12 @@ name: Site
 # in production. app/ is covered by ci.yml and is untouched here.
 #
 # The path lists are duplicated because GitHub Actions does not read YAML anchors.
+#
+# PERMISSION_REGISTRY.json is in the lists even though it lives outside the site:
+# check.mjs reads the published module count from it rather than from the copy,
+# so a count change there can make the committed HTML stale without any file
+# under sites/ being touched. That is how the site came to publish 37 while the
+# registry said 38 — nothing in these lists had changed, so this job never ran.
 
 on:
   push:
@@ -20,6 +26,7 @@ on:
       - 'docs/enablement/**'
       - 'docs/marketing/media/**'
       - 'marketing/store/**'
+      - 'project-control/PERMISSION_REGISTRY.json'
       - '.github/workflows/site.yml'
   pull_request:
     paths:
@@ -28,6 +35,7 @@ on:
       - 'docs/enablement/**'
       - 'docs/marketing/media/**'
       - 'marketing/store/**'
+      - 'project-control/PERMISSION_REGISTRY.json'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 

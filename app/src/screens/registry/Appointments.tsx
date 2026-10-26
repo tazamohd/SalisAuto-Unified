@@ -60,8 +60,8 @@ export function Appointments() {
     {
       header: 'Duration',
       cell: (a) => (
-        <span className="font-mono text-[13px]" dir="ltr">
-          {a.mins}m
+        <span className="font-mono text-[13px]">
+          {a.mins} {t('min')}
         </span>
       ),
     },

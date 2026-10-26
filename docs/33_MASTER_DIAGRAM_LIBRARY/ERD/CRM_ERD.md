@@ -8,7 +8,7 @@
 
 # CRM ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 5 tables
 
 ### CRM
 
@@ -57,6 +57,8 @@ erDiagram
     integer member_count
     text rules
     varchar last_updated_label
+    jsonb criteria
+    timestamptz counted_at
   }
   crm_tasks {
     varchar id PK

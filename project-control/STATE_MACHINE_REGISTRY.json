@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-23",
+  "generatedAt": "2026-10-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 95,
-    "withDeclaredTransitions": 55,
-    "stateSetOnly": 40
+    "machines": 100,
+    "withDeclaredTransitions": 59,
+    "stateSetOnly": 41
   },
   "machines": [
     {
@@ -1058,6 +1058,67 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-INSPECTION-INSPECTION_FINDING_REVIEW_TRANSITIONS",
+      "entity": "inspection",
+      "name": "INSPECTION_FINDING_REVIEW_TRANSITIONS",
+      "statement": "One step at a time: no state reaches the customer without passing the supervisor and the advisor, and the three terminal states have no way out.",
+      "states": [
+        "recorded",
+        "check_requested",
+        "supervisor_approved",
+        "supervisor_declined",
+        "advisor_released",
+        "customer_approved",
+        "customer_declined"
+      ],
+      "transitions": [
+        {
+          "from": "recorded",
+          "to": "check_requested"
+        },
+        {
+          "from": "check_requested",
+          "to": "supervisor_approved"
+        },
+        {
+          "from": "check_requested",
+          "to": "supervisor_declined"
+        },
+        {
+          "from": "supervisor_approved",
+          "to": "advisor_released"
+        },
+        {
+          "from": "supervisor_declined",
+          "to": null
+        },
+        {
+          "from": "advisor_released",
+          "to": "customer_approved"
+        },
+        {
+          "from": "advisor_released",
+          "to": "customer_declined"
+        },
+        {
+          "from": "customer_approved",
+          "to": null
+        },
+        {
+          "from": "customer_declined",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "supervisor_declined",
+        "customer_approved",
+        "customer_declined"
+      ],
+      "evidence": "packages/contract/src/entities/inspection.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-INSURANCE-INSURANCE_POLICY_STATUS_TRANSITIONS",
       "entity": "insurance",
       "name": "INSURANCE_POLICY_STATUS_TRANSITIONS",
@@ -1302,6 +1363,47 @@
         "rejected"
       ],
       "evidence": "packages/contract/src/entities/invoice.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-JOB-PART-REQUEST-JOB_PART_REQUEST_STATUS_TRANSITIONS",
+      "entity": "job-part-request",
+      "name": "JOB_PART_REQUEST_STATUS_TRANSITIONS",
+      "statement": "The request lifecycle. Every move is a named action with its own controls — the approver's role and independence, the storekeeper's stock movement — so nothing here is reachable by a plain edit.",
+      "states": [
+        "requested",
+        "approved",
+        "declined",
+        "issued"
+      ],
+      "transitions": [
+        {
+          "from": "requested",
+          "to": "approved"
+        },
+        {
+          "from": "requested",
+          "to": "declined"
+        },
+        {
+          "from": "approved",
+          "to": "issued"
+        },
+        {
+          "from": "declined",
+          "to": null
+        },
+        {
+          "from": "issued",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "declined",
+        "issued"
+      ],
+      "evidence": "packages/contract/src/entities/job-part-request.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -1794,6 +1896,66 @@
         "cancelled"
       ],
       "evidence": "packages/contract/src/entities/parts-network.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PARTWARRANTY-PART_WARRANTY_CLAIM_TRANSITIONS",
+      "entity": "partWarranty",
+      "name": "PART_WARRANTY_CLAIM_TRANSITIONS",
+      "statement": "The claim lifecycle (`checkTransition('partWarrantyClaim', …)`). A draft is sent to the supplier or the OEM, or abandoned. A submitted claim is decided by them — or withdrawn by us. An accepted claim is settled once the replacement, credit or refund arrives. `rejected`, `settled` and `cancelled` are final: a rejected claim that is argued again is a new claim with its own number.",
+      "states": [
+        "draft",
+        "submitted",
+        "cancelled",
+        "accepted",
+        "rejected",
+        "settled"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "submitted"
+        },
+        {
+          "from": "draft",
+          "to": "cancelled"
+        },
+        {
+          "from": "submitted",
+          "to": "accepted"
+        },
+        {
+          "from": "submitted",
+          "to": "rejected"
+        },
+        {
+          "from": "submitted",
+          "to": "cancelled"
+        },
+        {
+          "from": "accepted",
+          "to": "settled"
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "settled",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "rejected",
+        "settled"
+      ],
+      "evidence": "packages/contract/src/entities/partWarranty.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -2646,6 +2808,55 @@
       "evidence": "packages/contract/src/entities/workflow.ts"
     },
     {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKSHOP-FLOOR-RECEPTION_QUEUE_TRANSITIONS",
+      "entity": "workshop-floor",
+      "name": "RECEPTION_QUEUE_TRANSITIONS",
+      "statement": "The legal moves. `called → waiting` is the person who did not come up when called and keeps their place; `served` and `left` are final.",
+      "states": [
+        "waiting",
+        "called",
+        "left",
+        "served"
+      ],
+      "transitions": [
+        {
+          "from": "waiting",
+          "to": "called"
+        },
+        {
+          "from": "waiting",
+          "to": "left"
+        },
+        {
+          "from": "called",
+          "to": "served"
+        },
+        {
+          "from": "called",
+          "to": "waiting"
+        },
+        {
+          "from": "called",
+          "to": "left"
+        },
+        {
+          "from": "served",
+          "to": null
+        },
+        {
+          "from": "left",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "left",
+        "served"
+      ],
+      "evidence": "packages/contract/src/entities/workshop-floor.ts"
+    },
+    {
       "id": "SM-AI-pendingActionStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "ai",
@@ -3017,6 +3228,22 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/oem-subscription.ts"
+    },
+    {
+      "id": "SM-PARTWARRANTY-partWarrantyStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "partWarranty",
+      "name": "partWarrantyStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "fitted"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/partWarranty.ts"
     },
     {
       "id": "SM-PAYMENT-TOKEN-paymentTokenStatus",

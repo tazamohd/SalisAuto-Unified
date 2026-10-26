@@ -1,6 +1,10 @@
 # SALIS MVP — Scope Freeze
 
-Frozen 2026-10-23 · worktree base `937f98e58`
+Frozen 2026-10-23 · worktree base `937f98e58` · attribution and per-journey manifest
+re-derived 2026-10-25 by MVP-02 (`project-control/mvp/MVP_JOURNEY_MANIFEST.md`,
+`project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`). The counts below are the
+matrix's as of that run; the matrix regenerates, this prose does not, so read a
+number here through `MVP_CAPABILITY_MATRIX_COUNTS.json`.
 Closes Phase 1 of `EXECUTION_STATUS.md`. Closes `GAP-005`, `GAP-006`, `GAP-007` in `MVP_GAPS.json`.
 
 **What this document is.** A freeze of *scope*: which capabilities, screens and
@@ -12,17 +16,18 @@ owner sign-off.
 
 ## 1. Where the numbers come from
 
-Every count below was recounted on 2026-10-23 from the registries as they stand
-in this worktree, after re-running `npm run registry` (app/) and
-`node tools/docs/generate.mjs`, which brought `CAPABILITY_REGISTRY.json` and
-`API_REGISTRY.json` up to the 441 screens / 1226 endpoints in
-`MASTER_REGISTRY.json`. The earlier matrix (435 screens, generated 2026-10-05)
-and the figures quoted in `GAP-005/006` (49 of 151) were stale.
+Every count below was recounted from the registries in this worktree, after
+re-running `npm run registry` (app/) and `node tools/docs/generate.mjs`, which
+brought `CAPABILITY_REGISTRY.json` and `API_REGISTRY.json` up to the totals in
+`MASTER_REGISTRY.json` — 441 screens and 1278 endpoints at the 2026-10-25
+MVP-02 run; the registry is the live number and this document is a reading of
+it. The earlier matrix (435 screens, generated 2026-10-05) and the figures
+quoted in `GAP-005/006` (49 of 151) were stale.
 
 | Source | Value |
 |---|---|
 | `MASTER_REGISTRY.json` screens | 441 (382 PRODUCT, 28 REFERENCE_ONLY, 31 EXTERNAL_DEPENDENCY) |
-| `CAPABILITY_REGISTRY.json` | 18 capabilities, 441/441 screens and 1226/1226 endpoints mapped |
+| `CAPABILITY_REGISTRY.json` | 18 capabilities, 441/441 screens and 1278/1278 endpoints mapped |
 | `MVP_CAPABILITY_MATRIX_COUNTS.json` | DONE 157 · NEEDS OWNERSHIP FIX 220 · MVP GAP 5 · POST-MVP 28 · EXTERNAL DEPENDENCY 7 · FUTURE 24 |
 | Scope slices | `MVP_CAPABILITY_MATRIX.md` (section "Capability scope slices"), `MVP_CAPABILITY_SCOPE_SLICES.csv` (185 per-screen rows), `capabilitySlices` in the counts file |
 
@@ -45,8 +50,9 @@ edited, the matrix carries the explicit mapping.
 | CAP-CUSTOMERAPP | 11 | 10 | 16 | screens: `surface = customer-app` (agrees with `STATUS.json` bySurface 11 / 10); endpoints: path prefix `/api/v1/customer-app/` |
 | CAP-WEBSITE | 40 | 1 | 2 | screens: `surface = public`, `domain = website`; endpoints: `/api/v1/public/garages` and `/api/v1/public/leads`, the two public endpoints called from `app/src/screens/public/{FindGarage,RequestDemo,BookDemo,Contact}.tsx` |
 | CAP-IDENTITY (same cause) | 30 | 2 | 23 | screens: `surface = auth`; the registry shows 0 screens; `/api/v1/public/garages` moved to CAP-WEBSITE (24 to 23) |
-| CAP-PORTALS (after move) | 40 | 38 | 5 | registry 51 / 48 / 6, less the 11 customer-app screens (10 data-backed) and `customer-app/marketplace` |
-| CAP-PLATFORM (after move) | 82 | 47 | 227 | registry 152 / 50 / 242, less website 40, auth 30; endpoints less 15 moved out |
+| CAP-DESIGNSYSTEM (same cause) | 28 | 0 | 0 | screens: `surface = reference`, `category = REFERENCE_ONLY`; reference surfaces read no collection by design |
+| CAP-PORTALS (after move) | 40 | 38 | 5 | registry 51 / 48 / 6, less the 11 customer-app screens (10 data-backed) and their one portal-guarded endpoint |
+| CAP-PLATFORM (after move) | 54 | 47 | 242 | registry 152 / 50 / 257, less website 40, auth 30 and reference 28; endpoints 257 less 14 customer-app and 1 website call |
 
 The 16 CAP-CUSTOMERAPP endpoints were filed under CAP-PLATFORM (14), CAP-PORTALS
 (1) and CAP-CRM (1). Its screen slices:
@@ -65,22 +71,29 @@ fixed here.
 
 ### GAP-006 — CAP-PLATFORM
 
-Of the 152 screens the registry files under CAP-PLATFORM (50 data-backed), 98 are
-not platform at all or are reference. By surface and category:
+Of the 152 screens the registry files under CAP-PLATFORM (50 data-backed), 54 are
+platform: 48 core and 6 blocked on external hardware or credentials (5 of them a
+future technology). The other 98 are website (40), auth (30) and reference (28),
+and the scope ledger now attributes them to CAP-WEBSITE, CAP-IDENTITY and
+CAP-DESIGNSYSTEM at the screen level rather than subtracting them in prose. By
+surface and category:
 
 | Slice | Scope | Screens | Data-backed | Endpoints |
 |---|---|---:|---:|---:|
-| CORE (`surface = app`, PRODUCT: admin, settings, superadmin, dashboard, network, tenancy/RBAC/roles, parts network) | MVP_REQUIRED | 48 | 46 | 227 |
-| REFERENCE (`category = REFERENCE_ONLY`, surface `reference`) | REFERENCE_ONLY | 28 | 0 | 0 |
-| EXTERNAL (`category = EXTERNAL_DEPENDENCY`, BLOCKED) | EXTERNAL_DEPENDENCY | 6 | 1 | 0 |
-| moved to CAP-WEBSITE | | 40 | 1 | |
-| moved to CAP-IDENTITY | | 30 | 2 | |
-| **Total** | | **152** | **50** | |
+| CORE (`surface = app`, PRODUCT: admin, settings, superadmin, dashboard, network, tenancy/RBAC/roles, parts network) | MVP_REQUIRED | 48 | 46 | 242 |
+| EXTERNAL (`category = EXTERNAL_DEPENDENCY`, BLOCKED) | EXTERNAL_DEPENDENCY | 1 | 1 | 0 |
+| FUTURE (a technology that does not exist yet, BLOCKED) | FUTURE | 5 | 0 | 0 |
+| moved to CAP-WEBSITE | | 40 | 1 | 2 |
+| moved to CAP-IDENTITY | | 30 | 2 | 23 |
+| moved to CAP-DESIGNSYSTEM | | 28 | 0 | 0 |
+| **Total** | | **152** | **50** | **242** |
 
-Re-score: the "two thirds not data-backed" reading was an artefact. Counting only
-the 48-screen core, 46 are data-backed (96%); the two that are not
-(`D-RolesPermissions`, `F-226`) are CONTENT_ONLY MVP GAPs and stay open. The 6
-EXTERNAL screens are `F-214`, `F-215`, `F-217`, `F-218`, `F-220`, `F-234`. No finer
+The 48-screen core is 46 data-backed (96%); the two that are not
+(`D-RolesPermissions`, `F-226`) are CONTENT_ONLY MVP GAPs and stay open. Six
+externally blocked screens remain in CAP-PLATFORM, `F-214`, `F-215`, `F-217`,
+`F-218`, `F-220` and `F-234`.
+
+Re-score: the "two thirds not data-backed" reading was an artefact. No finer
 owner triage of the core was performed: it is "registry says PRODUCT on the app
 surface", which includes `F-190` franchise-management, `F-191` globalization-layer
 and `F-040` OEM subscriptions. Those three are flagged for owner confirmation,
@@ -127,14 +140,22 @@ FUTURE or POST-MVP (section 5).
 | CAP-ACCOUNTING | 35 | 169 | | x | x |
 | CAP-GOVERNANCE | 8 | 71 | | x | |
 | CAP-PROCUREMENT | 15 | 32 | | | x |
-| CAP-PLATFORM (CORE) | 48 | 227 | x | x | x |
+| CAP-PLATFORM (CORE) | 48 | 242 | x | x | x |
 
 Union of the frozen screens: **277** (104 DONE, 170 NEEDS OWNERSHIP FIX, 3 MVP
 GAP: `D-CustomerApp.Profile`, `D-RolesPermissions`, `F-226`), after removing from
 the 288 registry screens of these capabilities 5 EXTERNAL DEPENDENCY, 4 FUTURE
-and the 2 native app screens. Capability-to-journey assignment is this
-document's reading of the golden-path specs and `COMPLETE_EXECUTION_PLAN`
-Phases D and E; the registries do not tag journeys.
+and the 2 native app screens. The ledger derives the same 277 from one rule —
+277 MVP / 136 FULL / 28 REFERENCE = 441 — and each screen carries an accountable
+domain and owner. Capability-to-journey assignment is this document's reading of
+the golden-path specs and `COMPLETE_EXECUTION_PLAN` Phases D and E; the
+registries do not tag journeys.
+
+Of the 277, **51** perform a step of one of the three journeys and **235** are
+supporting screens of a frozen capability. The step-level mapping — screens,
+calls, roles, tables, failure states and acceptance checks per step — is
+`project-control/mvp/MVP_JOURNEY_MANIFEST.md`, generated from
+`project-control/mvp/lib/journeys.mjs` and validated against the registries.
 
 CAP-AI, CAP-CRM and CAP-REPORTING are named by none of the three journeys and
 are **not frozen** here. They stay classified per screen in the matrix. The
@@ -150,7 +171,7 @@ Evidence is the checked-in record, not a fresh run of this task.
 | Release gates | 14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true (`RELEASE_GATES.json`) | 2026-10-13T17:42:46.156Z |
 
 Both records predate the current tree (the matrix was generated at 435 screens;
-the registries now hold 441 screens and 1226 endpoints). They are not re-run by this task, so they are evidence for the
+the registries now hold 441 screens and 1278 endpoints). They are not re-run by this task, so they are evidence for the
 frozen scope as of those dates only.
 
 `GOLDEN_PATHS.json` lists 23 specs and does not tag `GP-MVP-0x`. The supporting
@@ -165,6 +186,10 @@ specs below are this document's mapping, all PASSING in the record above:
 The brief's two-tenant run for GP-MVP-03 and real-data runs for GP-MVP-01/02
 on staging are not evidenced by these specs; they remain Phase 4 work.
 
+The step-level acceptance checks (server suites and the golden-path spec each
+step relies on) are listed per step in `MVP_JOURNEY_MANIFEST.md`. They are file
+references, not run results: this freeze records no pass of its own.
+
 ## 5. Explicitly OUT of the freeze
 
 - **Reference-only platform screens:** 28 (`CAP-PLATFORM/REFERENCE`, matrix class POST-MVP), plus 6 platform screens blocked on external hardware or credentials.
@@ -178,7 +203,9 @@ on staging are not evidenced by these specs; they remain Phase 4 work.
 
 ## 6. Open items this freeze does not close
 
-- Owner approval of SA-MVP-SCOPE-001 and of the judgement calls flagged above.
+- Owner approval of SA-MVP-SCOPE-001 and of the judgement calls flagged above,
+  including the three-journey manifest and the per-screen scope classes prepared
+  by MVP-02 (both PENDING in `docs/08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md` §9).
 - Real-data and two-tenant journey runs; fresh golden-path and release-gate runs on the current tree.
 - `GAP-003`, `GAP-004`; the Phase 5 integration register; `T-RB09-02/03/04`.
 - `MVP GAP` screens: `D-CustomerApp.Profile`, `D-RolesPermissions`, `F-226` are inside the freeze with no data backing.

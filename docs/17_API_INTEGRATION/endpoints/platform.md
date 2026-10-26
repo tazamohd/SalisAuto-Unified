@@ -10,52 +10,40 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 84 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 57 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/admin/access-policy` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
-| PATCH | `/api/v1/admin/access-policy` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
-| GET | `/api/v1/admin/feature-flags` | — | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
-| DELETE | `/api/v1/admin/feature-flags/:key` | — | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
-| PUT | `/api/v1/admin/feature-flags/:key` | — | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
-| GET | `/api/v1/admin/user-access-grants` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
-| PUT | `/api/v1/admin/user-access-grants` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
-| DELETE | `/api/v1/admin/user-access-grants/:id` | — | token | — | — | 2 | `server/src/routes/access-policy.ts` |
+| GET | `/api/v1/auth/2fa` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/confirm` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/disable` | — | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/enrol` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/recovery-codes` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/verify` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/challenge` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| GET | `/api/v1/auth/biometric/credentials` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
+| DELETE | `/api/v1/auth/biometric/credentials/:id` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/enrol` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/enrol/verify` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/punch-challenge` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/verify` | — | public | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
-| GET | `/api/v1/branded-documents` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| GET | `/api/v1/branded-documents/:id/file` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents/:id/send` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents/preview` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| GET | `/api/v1/customer-app/insurance` | — | token | — | — | 3 | `server/src/routes/customer-app.ts` |
-| POST | `/api/v1/customer-app/insurance/incidents` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
-| GET | `/api/v1/customer-app/notification-preferences` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
-| PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
-| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | token | — | — | 2 | `server/src/routes/customer-notification-preferences.ts` |
-| GET | `/api/v1/customer-app/notifications` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
-| POST | `/api/v1/customer-app/notifications/:id/read` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
-| POST | `/api/v1/customer-app/notifications/read-all` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
-| GET | `/api/v1/customer-app/privacy-requests` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
-| POST | `/api/v1/customer-app/privacy-requests` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
-| POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
-| GET | `/api/v1/customer-app/wallet` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
-| POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
-| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/auth/sso/callback` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/sso/start` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| GET | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[input.kind]):c | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents/preview` | (dynamic: MODULE_FOR_KIND[input.kind]):v | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/data-import/:entity` | (dynamic: spec.module):c | token | — | — | 1 | `server/src/routes/data-import.ts` |
 | DELETE | `/api/v1/devices/push-token` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | — | token | — | — | 3 | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | — | token | — | — | 1 | `server/src/routes/push.ts` |
-| GET | `/api/v1/discount-codes` | — | token | — | — | 1 | `server/src/routes/promotions.ts` |
-| GET | `/api/v1/discount-codes/:id/redemptions` | — | token | — | — | 1 | `server/src/routes/promotions.ts` |
-| POST | `/api/v1/discount-codes/validate` | — | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/feature-flags` | — | token | — | — | 3 | `server/src/routes/feature-flags.ts` |
-| DELETE | `/api/v1/integration-center/:key/credentials` | — | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| PUT | `/api/v1/integration-center/:key/credentials` | — | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| POST | `/api/v1/integration-center/:key/health-check` | — | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| POST | `/api/v1/integration-center/:key/sync` | — | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| PUT | `/api/v1/integration-center/:key/sync` | — | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
+| DELETE | `/api/v1/org-decisions/:key` | — | token | — | — | 2 | `server/src/routes/org-decisions.ts` |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | token | — | — | 11 | `server/src/routes/org-decisions.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | — | token | — | — | 5 | `server/src/routes/organization.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
@@ -71,31 +59,16 @@
 | GET | `/api/v1/platform/registrations/:id` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
-| GET | `/api/v1/portal/customer/messages` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/profile` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| PATCH | `/api/v1/portal/customer/profile` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/reminders` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/reviews` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| POST | `/api/v1/portal/customer/reviews` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/summary` | — | token | — | — | 3 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/supplier/overview` | — | token | — | — | 2 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/technician/documentation` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/technician/parts` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/technician/software` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
+| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 3 | `server/src/routes/public.ts` |
-| GET | `/api/v1/security/admin-ip-allowlist` | — | token | — | — | 1 | `server/src/routes/security.ts` |
-| PUT | `/api/v1/security/admin-ip-allowlist` | — | token | — | — | 1 | `server/src/routes/security.ts` |
-| POST | `/api/v1/security/admin-ip-allowlist/rules` | — | token | — | — | 1 | `server/src/routes/security.ts` |
-| DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | — | token | — | — | 1 | `server/src/routes/security.ts` |
+| GET | `/api/v1/public/waiting-room/:token` | — | public | — | — | 1 | `server/src/routes/public-waiting-room.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 3 | `server/src/routes/security.ts` |
-| POST | `/api/v1/vehicle-driver-documents/:id/verify` | — | token | — | — | 1 | `server/src/routes/document-verification.ts` |
-| POST | `/api/v1/vehicle-driver-documents/:id/verify-official` | — | token | — | — | 1 | `server/src/routes/document-verification.ts` |
-| POST | `/api/v1/webhooks/messaging/unifonic` | — | token | — | — | 2 | `server/src/routes/messaging.ts` |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | token | — | — | 2 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar` | — | public | — | — | 3 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/workshop/qc/:jobId/photos` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
+| POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | GET | `/health` | — | public | — | — | 3 | `server/src/routes/health.ts` |
 | GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |
 

@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 169 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 171 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -69,6 +69,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | generated | — | 2 |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x | generated | — | 2 |
+| GET | `/api/v1/accounting/opening-balances` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/accounting/opening-balances` | accounting:c | explicit | — | **0** |
 | GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/reports/account-activity` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | explicit | — | 2 |
@@ -376,7 +378,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **28 of 169 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **30 of 171 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
@@ -387,7 +389,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/expenses.ts`, `server/src/routes/payables.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/expenses.ts`, `server/src/routes/opening-balances.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

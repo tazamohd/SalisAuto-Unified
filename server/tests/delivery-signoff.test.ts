@@ -105,6 +105,16 @@ async function freshJobForTech(code: string, techUserId: string): Promise<string
   const techRowId = ulid()
   const jobId = ulid()
   await asPlatform(async (tx) => {
+    /* The technician's login. `technicians.user_id` is a composite,
+     * tenant-scoped foreign key since 0138, so the fixture has to give the
+     * technician a real user of this organization — which is what the
+     * own-scope check resolves through anyway. */
+    await tx.execute(sql`
+      insert into users (id, org_id, email, name, role)
+      values (${techUserId}, ${SEED.orgId}, ${`signoff.${techUserId.toLowerCase()}@example.sa`},
+              'Sign-off Fixture Technician', 'technician')
+      on conflict do nothing
+    `)
     await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Sign-off Fixture Technician', ${techUserId})

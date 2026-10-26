@@ -84,6 +84,7 @@ Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/pa
 5. Set `PAYMENT_CALLBACK_URL` to the app's payment-return screen. That screen must call `POST /gateway-payments/:id/confirm`.
 6. Set `PAYMENT_GATEWAY=moyasar` and restart. `GET /diagnostics/integrations` must show `payments` configured.
 7. Run a small live payment and a refund end to end. Reconcile `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'credit_note_refund'`), `gateway_refunds` and the Moyasar dashboard.
+8. **Before calling card acceptance complete**, run the operator scenarios and record the evidence in `docs/gov-access/payment-acceptance.md` §4–§6: authenticity and replay, amount and currency, a refund and the reconciliation queries. The fixture half of the same scenarios is `server/tests/payment-acceptance-boundary.test.ts`.
 
 ---
 
@@ -159,14 +160,15 @@ Code: `server/src/integrations/email.ts`, `server/src/integrations/templates.ts`
 | `SMTP_SECURE`, `SMTP_REQUIRE_TLS` | TLS mode, see above |
 | `SMTP_USER`, `SMTP_PASSWORD` | Relay credentials, if it authenticates |
 | `EMAIL_FROM` | e.g. `"SALIS AUTO" <no-reply@example.sa>` |
-| `APP_PUBLIC_URL` | The web app's public origin plus base path. Links are built from it. |
+| `APP_PUBLIC_URL` | The web app's public origin plus an optional base path. Reset and invite links are built from it, so a query string or a fragment is refused; production requires `https:` on a public host (MVP-20, `server/src/security/public-base-url.ts`). |
 
-Go-live:
+Go-live: the operator checklist is **`deploy/email/SENDING_DOMAIN.md`** (MVP-20) — the sending domain, the SPF/DKIM/DMARC records, the environment values, the delivery evidence and the redaction rules, in order. The pre-flight is `tools/email/sending-domain-check.mjs`:
 
-1. Provision a transactional relay (for example Amazon SES, Postmark or Mailgun) for the sending domain.
-2. Publish SPF, DKIM and DMARC records for that domain. Without them, reset links land in spam.
-3. Set the keys and `EMAIL_TRANSPORT=smtp`, then restart. Check `email` in diagnostics.
-4. Trigger a password reset and a staff invite to a test mailbox in each language, and follow both links.
+```bash
+node --env-file=server/.env tools/email/sending-domain-check.mjs --dkim-selector=<relay selector> --relay-spf-include=<relay include>
+```
+
+It checks the environment and public DNS without sending mail, and without printing the mailbox, the password or a token. What it cannot do is prove delivery: a message to a real mailbox in each language, and a recorded refusal, are the operator evidence.
 
 ### 5.2 S3-compatible storage
 
@@ -261,7 +263,10 @@ Contract tests run each live adapter against a local HTTP (or SMTP) mock of the 
 | --- | --- |
 | `server/tests/payments-gateway.test.ts` | Moyasar: hosted and token checkout, webhook HMAC (missing, wrong, tampered), dedup, capture-once under racing confirms, forged-status re-read, GL postings, credit-note refunds, failed-refund retry, idempotent replay, unconfigured 503 |
 | `server/tests/messaging-email.test.ts` | Unifonic SMS/WhatsApp OTP and campaigns, per-number limit and 429, delivery-report HMAC, SMTP reset/invite/receipt in both languages, unconfigured 503 |
+| `server/tests/email-delivery-boundary.test.ts` | MVP-20: reset, invite and approval links built on the configured public origin and followed end to end, an SMTP 5xx bounce and a 4xx deferral recorded as `failed` rather than `sent`, the retry that follows, what a failed invite leaves behind, and the boot guards on `APP_PUBLIC_URL` and `APPROVAL_LINK_URL_BASE` |
 | `server/tests/storage-s3.test.ts` | SigV4-signed puts, tenant prefix, cross-tenant key refusal, allow-list, presigned URLs, route upload/stream/url, unconfigured 503 |
 | `server/tests/mfa-sso.test.ts` | RFC 6238 vectors, TOTP enrol/confirm/verify/replay/recovery/disable, software-authenticator passkeys (origin, clone, forged key), OIDC with PKCE, linking, cross-tenant and unverified-email refusal, nonce, redirect allow-list |
 
 The pre-existing suites still assert the unconfigured 503 for every provider.
+
+The sending-domain pre-flight has its own `node --test` suite (`tools/email/sending-domain-check.test.mjs`), run by CI in the tooling job.

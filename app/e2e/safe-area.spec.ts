@@ -25,18 +25,25 @@ import { seedRole, gotoReady } from './helpers'
 
 const INSET = 40
 
-/** Override the four inset tokens before the app's own stylesheet loads.
- *  `!important` beats the `:root` declarations without depending on order. */
+/** Override the four inset tokens before the app measures anything.
+ *
+ *  The override is an inline `!important` style on `<html>` rather than a
+ *  `<style>` tag: a stylesheet rule with `!important` stopped winning over the
+ *  app's own `:root` tokens after the Tailwind v4 build (an unlayered
+ *  `!important` sheet rule should beat a layered declaration, and the
+ *  regression is in how the built cascade orders them), while an inline style
+ *  cannot lose. The wiring under test — `pb-safe-bottom` →
+ *  `var(--safe-bottom)` → the padding — is unchanged. */
 async function withInsets(page: Page): Promise<void> {
   await page.addInitScript((px) => {
-    const css = `:root{--safe-top:${px}px!important;--safe-bottom:${px}px!important;--safe-start:${px}px!important;--safe-end:${px}px!important}`
     const apply = () => {
-      const style = document.createElement('style')
-      style.id = 'test-safe-area'
-      style.textContent = css
-      document.head.append(style)
+      const style = document.documentElement.style
+      for (const edge of ['top', 'bottom', 'start', 'end']) {
+        style.setProperty('--safe-' + edge, px + 'px', 'important')
+      }
     }
-    if (document.head) apply()
+    // Init scripts run before <html> exists; the guard re-arms on the real document.
+    if (document.documentElement) apply()
     else document.addEventListener('DOMContentLoaded', apply, { once: true })
   }, INSET)
 }

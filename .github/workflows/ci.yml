@@ -310,6 +310,13 @@ jobs:
       - name: Golden paths — ratcheted against the baseline
         run: npm run golden -- --ratchet
 
+      # The runner stamps the record with the commit and lane it ran on and
+      # refuses a supplied report from another one. This reads the record back
+      # as the consumer does, so a stamp that stopped being written fails here
+      # rather than at the release gate.
+      - name: Golden record belongs to this commit and lane
+        run: node scripts/journey-evidence.mjs --verify-golden ../project-control/GOLDEN_PATHS.json
+
       - name: Upload the golden-path record
         if: always()
         uses: actions/upload-artifact@v4
@@ -400,6 +407,15 @@ jobs:
       # names it — the origin the proxied requests carry.
       LIVE_API_URL: http://127.0.0.1:3101
       LIVE_PREVIEW_PORT: '4273'
+      # The customer-approval leg needs a one-time code. No messaging provider
+      # is configured and none may be, so the API runs the development
+      # transport (OTP_TRANSPORT below): it writes the code to its own log and
+      # says on the same line that it was sent nowhere else. The verifier and
+      # e2e/live/estimate-approval.spec.ts read it from this file — the one the
+      # "Start the API" step redirects into and the failure artifact uploads.
+      # Reading it stands in for the customer's handset; nothing here claims an
+      # SMS was delivered.
+      API_LOG_PATH: ${{ runner.temp }}/api.log
     steps:
       - uses: actions/checkout@v4
 
@@ -458,6 +474,10 @@ jobs:
           RATE_LIMIT_MAX: '100000'
           AUTH_RATE_LIMIT_PER_MINUTE: '1000'
           LOGIN_RATE_LIMIT_PER_MINUTE: '1000'
+          # Codes go to this process's log and nowhere else (see API_LOG_PATH).
+          # The default, `unconfigured`, refuses to issue one at all, which
+          # would leave the customer-approval leg untestable rather than honest.
+          OTP_TRANSPORT: log
         run: nohup npx tsx src/index.ts > "$RUNNER_TEMP/api.log" 2>&1 &
 
       # wait-on is not an app dependency; a curl loop needs nothing installed.
@@ -483,7 +503,25 @@ jobs:
         working-directory: app
         env:
           PLAYWRIGHT_HTML_OPEN: never
-        run: npm run e2e:live -- --reporter=list,html
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/live-e2e.json
+        run: npm run e2e:live -- --reporter=list,json,html
+
+      # Reads the report's own provenance (commit and lane, stamped by
+      # playwright.config.ts) and requires the persistence and role assertions
+      # by name. A report that silently stopped running them — or one left over
+      # from another commit — fails here instead of being filed as evidence.
+      - name: Journey evidence — provenance, roles and persistence
+        working-directory: app
+        run: node scripts/journey-evidence.mjs --lane live-e2e --report test-results/live-e2e.json --out test-results/live-e2e-evidence.json
+
+      - name: Upload the journey evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-e2e-evidence
+          path: app/test-results/live-e2e-evidence.json
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: Upload the Playwright report
         if: failure()
@@ -667,6 +705,36 @@ jobs:
       - name: RTL layout — ratcheted against the baseline
         run: npx playwright test e2e/rtl-layout.spec.ts --project=desktop
 
+
+  # The contract package is the one workspace AGENTS.md names with its own
+  # typecheck-and-test requirement, yet no job ran either: server-typecheck
+  # and server-test install it and then judge the server, the lockfiles job
+  # proves it installs, the security job audits it — and the envelope suite
+  # (query coercion and refusal caps, the error-code ↔ HTTP-status drift
+  # guard) executed nowhere in CI. A contract change that breaks the
+  # taxonomy leaves every other job green, which is the exact gap this
+  # pipeline exists to close.
+  contract:
+    name: Contract / Typecheck and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: packages/contract/package-lock.json
+
+      - run: npm ci
+        working-directory: packages/contract
+
+      - run: npm run typecheck
+        working-directory: packages/contract
+
+      - run: npm test
+        working-directory: packages/contract
 
   server-typecheck:
     name: Server / Typecheck
@@ -993,8 +1061,27 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: app
 
-      - run: npx playwright test -c playwright.live.config.ts
+      - name: Playwright — full-stack live suite
         working-directory: app
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/e2e-live.json
+        run: npx playwright test -c playwright.live.config.ts --reporter=list,json
+
+      # Same rule as the live-e2e job: the report names its commit and lane,
+      # and the required role and persistence assertions must be present and
+      # passing. A missing one is a failure, not a smaller report.
+      - name: Journey evidence — provenance, roles and persistence
+        working-directory: app
+        run: node scripts/journey-evidence.mjs --lane e2e-live --report test-results/e2e-live.json --out test-results/e2e-live-evidence.json
+
+      - name: Upload the journey evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-live-evidence
+          path: app/test-results/e2e-live-evidence.json
+          retention-days: 14
+          if-no-files-found: warn
 
   legacy-salis-gms:
     name: legacy/salis-gms / Typecheck, test and build
@@ -1306,6 +1393,14 @@ jobs:
       # DEF-092 truncated-string shape and never puts a value in its output.
       - name: Staging configuration tooling tests
         run: node --test tools/staging/staging-config-check.test.mjs
+
+      # MVP-20: the sending-domain pre-flight is what the operator runs before a
+      # reset, invite or approval link can be trusted. Its suite proves every
+      # refusal that matters (two SPF records, +all, a revoked DKIM key, a
+      # missing relay include), that p=none is a warning rather than a pass, and
+      # that no mailbox, password or token reaches the report.
+      - name: Sending-domain tooling tests
+        run: node --test tools/email/sending-domain-check.test.mjs
 
       - name: Production dependency licences
         run: node tools/security/licence-audit.mjs

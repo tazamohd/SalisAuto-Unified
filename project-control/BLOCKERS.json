@@ -1,5 +1,14 @@
 {
-  "generatedAt": "2026-10-23",
-  "open": 0,
-  "blockers": []
+  "generatedAt": "2026-10-25",
+  "open": 1,
+  "blockers": [
+    {
+      "id": "BLK-014",
+      "severity": "HIGH",
+      "title": "23 golden paths have no journey",
+      "detail": "No spec in app/e2e declares these paths, so nothing is known about them. Unwritten is not passing.",
+      "owner": "23",
+      "wave": "W4"
+    }
+  ]
 }

@@ -26,7 +26,7 @@ import { hashPassword } from '../src/auth'
 import { withAuthPlane } from '../src/auth/context'
 import { SWITCHABLE_TARGET_ROLES } from '../src/auth/service'
 import { createDb, type DbHandle } from '../src/db/client'
-import { users } from '../src/db/schema'
+import { users, userSessions } from '../src/db/schema'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { assertSeedAllowed } from '../scripts/seed'
@@ -266,11 +266,13 @@ describe('login orgSlug is the organization slug (S0-T12)', () => {
   })
 
   afterAll(async () => {
-    await withAuthPlane(handle.db, async (tx) =>
-      tx.delete(users).where(eq(users.orgId, SEED.otherOrgId)).returning({ id: users.id }),
-    ).catch(() => {
-      /* Other seeded rows may reference neighbour users; the database is
-       * rebuilt per file regardless. */
+    /* The sessions these logins opened point at the neighbour user, and 0138
+     * refuses to delete a user one still references. They go first: the block
+     * below signs in as this same address and must not meet the ambiguity
+     * this one creates on purpose. */
+    await withAuthPlane(handle.db, async (tx) => {
+      await tx.delete(userSessions).where(eq(userSessions.orgId, SEED.otherOrgId))
+      await tx.delete(users).where(eq(users.orgId, SEED.otherOrgId))
     })
   })
 

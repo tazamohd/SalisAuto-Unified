@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
@@ -48,16 +48,16 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | From | Column | To | Optionality | Enforcement |
 | --- | --- | --- | --- | --- |
-| `technicians` | `org_id` | `organizations` | mandatory | FK |
+| `technicians` | `org_id` | `users` | mandatory | FK |
 | `technicians` | `branch_id` | `branches` | optional | **convention only** |
-| `technicians` | `user_id` | `users` | optional | **convention only** |
+| `technicians` | `user_id` | `users` | optional | FK |
 | `employees` | `org_id` | `organizations` | mandatory | FK |
 | `employees` | `branch_id` | `branches` | optional | **convention only** |
 | `employees` | `department_id` | `departments` | optional | **convention only** |
 | `employees` | `user_id` | `users` | optional | **convention only** |
-| `timesheets` | `org_id` | `organizations` | mandatory | FK |
+| `timesheets` | `org_id` | `employees` | mandatory | FK |
 | `timesheets` | `branch_id` | `branches` | optional | **convention only** |
-| `timesheets` | `employee_id` | `employees` | mandatory | **convention only** |
+| `timesheets` | `employee_id` | `employees` | mandatory | FK |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -80,15 +80,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/employees/export` | hr:x | generated | — | 2 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 1 |
-| POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | explicit | — | 1 |
 | POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | explicit | — | 1 |
 | GET | `/api/v1/job-timer/pauses/pending` | timeclock:a | explicit | — | 1 |
 | GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | **0** |
-| POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | **0** |
-| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 1 |
-| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 2 |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/leave-requests` | hr:v | generated | — | 5 |
 | POST | `/api/v1/leave-requests` | hr:c | generated | — | 7 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | 2 |
@@ -288,7 +288,7 @@ stateDiagram-v2
 
 - **2 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **11 of 130 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence

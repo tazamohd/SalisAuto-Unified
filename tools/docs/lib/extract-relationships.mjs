@@ -115,24 +115,34 @@ export function extractRelationships(entities) {
       const stem = column.column.replace(/_id$/, '')
       const [target] = candidateTables(stem, tableNames)
       const declaredFk = entity.foreignKeys.find((fk) => fk.column === column.column)
+      // A composite `(org_id, <col>)` key (ADR-009's shape) declares the
+      // reference just as a single-column `.references()` does — more so,
+      // since it is same-tenant by construction.
+      const declaredComposite = (entity.compositeForeignKeys ?? []).find((fk) =>
+        fk.columnsSql.includes(column.column),
+      )
       if (!target) {
-        if (!declaredFk) {
+        if (!declaredFk && !declaredComposite) {
           orphanReferences.push({ table: entity.table, column: column.column })
           continue
         }
       }
-      const to = target ?? declaredFk?.referencesTable
+      const to = declaredComposite?.referencesTable ?? target ?? declaredFk?.referencesTable
       if (!to || !tableNames.has(to)) continue
       relationships.push({
         id: `REL-${entity.table}-${column.column}`.toUpperCase().replace(/_/g, '-'),
         from: entity.table,
         fromColumn: column.column,
         to,
-        toColumn: byTable.get(to)?.primaryKey[0] ?? 'id',
+        toColumn: declaredComposite?.referencesColumn ?? byTable.get(to)?.primaryKey[0] ?? 'id',
         cardinality: relationHints.get(`${to}->${entity.table}`) === 'many' ? 'one-to-many' : 'many-to-one',
         optionality: column.notNull ? 'mandatory' : 'optional',
-        enforcement: declaredFk ? 'DECLARED' : 'INFERRED',
-        onDelete: declaredFk ? 'database default (no action)' : 'application-enforced; no database cascade',
+        enforcement: declaredFk || declaredComposite ? 'DECLARED' : 'INFERRED',
+        onDelete: declaredComposite
+          ? `database ${declaredComposite.onDelete} (composite, tenant-scoped: (${['org_id', column.column].join(', ')}) → ${to} (org_id, ${declaredComposite.referencesColumn}))`
+          : declaredFk
+            ? 'database default (no action)'
+            : 'application-enforced; no database cascade',
         tenantScope: entity.tenantScoped ? 'org_id' : 'global',
         branchScope: entity.branchScoped ? 'branch_id' : 'not branch-scoped',
         indexed: entity.indexes.some((i) => i.columns.includes(column.property)),

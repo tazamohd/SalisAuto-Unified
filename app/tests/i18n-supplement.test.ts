@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { AR_OVERRIDES } from '@/data/ar-overrides'
+import { loadArOverrides } from '@/data/ar-overrides'
 import { AR_SUPPLEMENT } from '@/data/ar-supplement'
 import { SCREENS } from '@/data/generated/screens'
 import { deriveGroupLabel } from '@/screens/reference'
@@ -12,15 +12,18 @@ import { deriveGroupLabel } from '@/screens/reference'
  *  key still comes from somewhere, none is silently shadowed, and the digits
  *  follow the numerals rule. */
 
+const AR_OVERRIDES = await loadArOverrides()
 const srcDir = resolve(__dirname, '../src')
 
-/** Every source file under src except the dictionaries themselves. */
+/** Every source file under src except the dictionaries themselves. The
+ *  overrides were sharded into ar-overrides-{1,2,3}.ts, so the family is
+ *  excluded by prefix. */
 function codeFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = resolve(dir, entry.name)
     if (entry.isDirectory()) return codeFiles(full)
     if (!/\.tsx?$/.test(entry.name) || /\.test\.tsx?$/.test(entry.name)) return []
-    return /(generated\/ar|ar-overrides|ar-supplement)\.ts$/.test(full) ? [] : [full]
+    return /(generated\/ar|ar-overrides(-[123])?|ar-supplement)\.ts$/.test(full) ? [] : [full]
   })
 }
 

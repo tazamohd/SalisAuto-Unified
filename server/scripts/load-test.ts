@@ -22,6 +22,13 @@
  *    not fall over and a baseline to compare the next run against; it is not a
  *    production capacity figure. The file records the host so two runs can be
  *    compared honestly.
+ *  - Each endpoint's row carries `hostBusyPercent`: the share of the machine's
+ *    CPU that was not idle while that endpoint was measured. A latency taken
+ *    while the host was busy describes the host as much as the code, and a run
+ *    that does not say so will be quoted as a capacity figure it never was.
+ *  - The row also carries the tree the run measured (`release.commit` and the
+ *    uncommitted paths), because a run on top of uncommitted work is the code
+ *    in the editor, not the code in the release.
  *  - The login limiters are meant to refuse a flood, so measuring login
  *    through them measures the limiters. Raise the per-minute and per-IP
  *    budgets on the server for the run (as above), and the sign-ins rotate
@@ -30,7 +37,13 @@
  *    realistic spread rather than twenty copies of one person. Any 429 that
  *    still appears is counted as an error, never dropped.
  *  - The thresholds (p95 and error rate) are a proposal until the owner sets
- *    the SLOs; the file says so.
+ *    the SLOs; the file says so. `--budgets <file.json>` grades a run against
+ *    a set of per-endpoint budgets instead of the single proposed threshold,
+ *    so a ratified SLO with endpoint classes can be applied without editing
+ *    this file:
+ *
+ *        { "source": "…", "default": { "p95Ms": 500, "errorRate": 0.01 },
+ *          "endpoints": { "login": { "p95Ms": 800 } } }
  *
  *  Signs in with the shared demo password, which the live-lane server sets on
  *  every demo account. Refuses a base URL that is not loopback unless
@@ -39,7 +52,7 @@
  */
 import { execSync } from 'node:child_process'
 import { cpus, totalmem } from 'node:os'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEMO_PASSWORD } from '@salis/contract'
@@ -55,6 +68,25 @@ interface Options {
   errorBudget: number
   /** Free text naming the data the API was serving, recorded in the file. */
   dataset: string
+  /** Per-endpoint budgets, loaded from a ratified-SLO file with `--budgets`. */
+  budgets: Budgets
+}
+
+/** The budgets a run is judged against: one default, and an optional
+ *  per-endpoint override.
+ *
+ *  A single threshold for every endpoint is what the first draft of this tool
+ *  used, and it cannot express an SLO set that grades endpoint classes
+ *  differently — a sign-in (a password hash) and a page of customers are not
+ *  the same kind of request, and a load test that grades them by one number
+ *  either fails the sign-in for the wrong reason or lets a slow list through.
+ *  The owner ratifies the classes; this file is how the ratified numbers reach
+ *  the tool without editing code. */
+export interface Budgets {
+  default: { p95Ms: number; errorRate: number }
+  endpoints: Record<string, { p95Ms?: number; errorRate?: number }>
+  /** Where the budgets came from, recorded in the output file. */
+  source: string
 }
 
 interface Target {
@@ -96,15 +128,63 @@ function parseArgs(argv: string[]): Options {
     return index >= 0 && argv[index + 1] ? argv[index + 1]! : fallback
   }
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+  const p95BudgetMs = Number(value('p95-budget-ms', '500'))
+  const errorBudget = Number(value('error-budget', '0.01'))
   return {
     base: value('base', 'http://127.0.0.1:4100').replace(/\/+$/, ''),
     concurrency: Math.max(1, Number(value('concurrency', '20'))),
     durationSeconds: Math.max(1, Number(value('duration', '30'))),
     out: resolve(value('out', resolve(root, 'project-control', 'LOAD_TEST.json'))),
     allowRemote: argv.includes('--allow-remote'),
-    p95BudgetMs: Number(value('p95-budget-ms', '500')),
-    errorBudget: Number(value('error-budget', '0.01')),
+    p95BudgetMs,
+    errorBudget,
     dataset: value('dataset', 'the live-lane seed (a few rows per table)'),
+    budgets: loadBudgets(value('budgets', ''), p95BudgetMs, errorBudget),
+  }
+}
+
+/** Reads a budget file (the owner's ratified SLO set, or a proposal under
+ *  review) and falls back to the single proposed threshold when there is
+ *  none. A malformed file is an error, not a silent fallback: a run graded
+ *  against budgets the caller did not intend is worse than no run. */
+export function loadBudgets(path: string, p95BudgetMs: number, errorBudget: number): Budgets {
+  const fallback: Budgets = {
+    default: { p95Ms: p95BudgetMs, errorRate: errorBudget },
+    endpoints: {},
+    source: 'command line (--p95-budget-ms / --error-budget); PROPOSED, not ratified',
+  }
+  if (!path) return fallback
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(readFileSync(path, 'utf8'))
+  } catch (error) {
+    throw new Error(`Could not read the budgets file ${path}: ${(error as Error).message}`)
+  }
+  const file = parsed as Partial<Budgets>
+  if (typeof file !== 'object' || file === null || !file.default) {
+    throw new Error(`The budgets file ${path} has no "default" section.`)
+  }
+  const endpoints: Record<string, { p95Ms?: number; errorRate?: number }> = {}
+  for (const [id, budget] of Object.entries(file.endpoints ?? {})) {
+    endpoints[id] = {
+      ...(budget?.p95Ms === undefined ? {} : { p95Ms: Number(budget.p95Ms) }),
+      ...(budget?.errorRate === undefined ? {} : { errorRate: Number(budget.errorRate) }),
+    }
+  }
+  return {
+    default: { p95Ms: Number(file.default.p95Ms), errorRate: Number(file.default.errorRate) },
+    endpoints,
+    source: file.source ?? path,
+  }
+}
+
+/** The budgets that apply to one endpoint: its own override if the SLO file
+ *  names one, otherwise the default. */
+export function budgetFor(budgets: Budgets, id: string): { p95Ms: number; errorRate: number } {
+  const own = budgets.endpoints[id]
+  return {
+    p95Ms: own?.p95Ms ?? budgets.default.p95Ms,
+    errorRate: own?.errorRate ?? budgets.default.errorRate,
   }
 }
 
@@ -116,6 +196,33 @@ export function percentile(sorted: number[], p: number): number {
 }
 
 const round = (value: number) => Math.round(value * 10) / 10
+
+/** How busy the whole machine was while an endpoint was measured.
+ *
+ *  The number is the share of the machine's CPU time that was not idle, taken
+ *  over the same window as the requests it describes. It answers the question
+ *  a latency figure alone cannot: was the API competing with something else?
+ *  On a loaded workstation a p95 of 3 s says as much about the neighbour as
+ *  about the code, and a run that does not say so is a run that will be quoted
+ *  as a capacity figure it never was. */
+export function cpuTimes(): { busy: number; total: number } {
+  let busy = 0
+  let total = 0
+  for (const core of cpus()) {
+    const times = core.times
+    const idle = times.idle
+    const all = times.user + times.nice + times.sys + times.idle + times.irq
+    busy += all - idle
+    total += all
+  }
+  return { busy, total }
+}
+
+export function busyFraction(before: { busy: number; total: number }, after: { busy: number; total: number }): number | null {
+  const total = after.total - before.total
+  if (total <= 0) return null
+  return Math.round(((after.busy - before.busy) / total) * 1000) / 10
+}
 
 async function signIn(base: string): Promise<string> {
   const response = await fetch(`${base}/api/v1/auth/login`, {
@@ -132,6 +239,7 @@ async function runTarget(target: Target, options: Options, token: string) {
   const statuses: Record<string, number> = {}
   const deadline = performance.now() + options.durationSeconds * 1000
   const started = performance.now()
+  const cpuBefore = cpuTimes()
 
   async function worker(): Promise<void> {
     while (performance.now() < deadline) {
@@ -158,6 +266,7 @@ async function runTarget(target: Target, options: Options, token: string) {
 
   await Promise.all(Array.from({ length: options.concurrency }, () => worker()))
   const elapsedSeconds = (performance.now() - started) / 1000
+  const hostBusyPercent = busyFraction(cpuBefore, cpuTimes())
   latencies.sort((a, b) => a - b)
   const requests = latencies.length
   const errors = Object.entries(statuses)
@@ -165,6 +274,7 @@ async function runTarget(target: Target, options: Options, token: string) {
     .reduce((sum, [, count]) => sum + count, 0)
   const errorRate = requests === 0 ? 1 : errors / requests
   const p95 = percentile(latencies, 95)
+  const budget = budgetFor(options.budgets, target.id)
   return {
     id: target.id,
     method: target.method,
@@ -181,7 +291,12 @@ async function runTarget(target: Target, options: Options, token: string) {
       p99: round(percentile(latencies, 99)),
       max: round(latencies.at(-1) ?? 0),
     },
-    verdict: requests > 0 && p95 <= options.p95BudgetMs && errorRate <= options.errorBudget ? 'PASS' : 'FAIL',
+    budget: { p95Ms: budget.p95Ms, errorRate: budget.errorRate },
+    /** The share of the machine's CPU that was busy while this endpoint was
+     *  measured, as a percentage. High values mean the figure was taken while
+     *  something else was using the host. */
+    hostBusyPercent,
+    verdict: requests > 0 && p95 <= budget.p95Ms && errorRate <= budget.errorRate ? 'PASS' : 'FAIL',
   }
 }
 
@@ -191,6 +306,32 @@ function commitOf(): string | null {
   } catch {
     return null
   }
+}
+
+/** The state of the working tree the run measured.
+ *
+ *  A commit alone does not say what ran: a run on top of uncommitted work is
+ *  the code in the editor, not the code in the release. The paths are recorded
+ *  (capped, so a dirty tree cannot bloat the file) so the run can be matched
+ *  to the tree it came from. */
+export function releaseState(): { commit: string | null; dirty: boolean; dirtyPaths: string[]; diffStat: string | null } {
+  let dirtyPaths: string[] = []
+  let diffStat: string | null = null
+  try {
+    const porcelain = execSync('git status --porcelain', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .split('\n')
+      .filter((line) => line.trim().length > 0)
+    dirtyPaths = porcelain.slice(0, 60).map((line) => line.slice(3).trim())
+    try {
+      diffStat = execSync('git diff --shortstat HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    } catch {
+      diffStat = null
+    }
+  } catch {
+    dirtyPaths = []
+  }
+  return { commit: commitOf(), dirty: dirtyPaths.length > 0, dirtyPaths, diffStat }
 }
 
 async function main(): Promise<void> {
@@ -209,15 +350,17 @@ async function main(): Promise<void> {
     const result = await runTarget(target, options, token)
     results.push(result)
     process.stdout.write(
-      `${result.requests} req, ${result.throughputPerSecond}/s, p95 ${result.latencyMs.p95} ms, errors ${(result.errorRate * 100).toFixed(2)}% → ${result.verdict}\n`,
+      `${result.requests} req, ${result.throughputPerSecond}/s, p95 ${result.latencyMs.p95} ms, errors ${(result.errorRate * 100).toFixed(2)}%, host ${result.hostBusyPercent ?? '?'}% busy → ${result.verdict}\n`,
     )
   }
 
+  const release = releaseState()
   const record = {
     generatedAt: new Date().toISOString(),
     generator: 'server/scripts/load-test.ts',
     regenerate: 'npx tsx scripts/load-test.ts (in server/, against a running live-lane API)',
-    commit: commitOf(),
+    commit: release.commit,
+    release,
     environment: {
       note: 'API, PostgreSQL and the load generator on one host. Indicative baseline for regressions, not production capacity.',
       node: process.version,
@@ -231,6 +374,7 @@ async function main(): Promise<void> {
     thresholds: {
       p95Ms: options.p95BudgetMs,
       errorRate: options.errorBudget,
+      source: options.budgets.source,
       status: 'PROPOSED [D] — owner to set the SLOs; ON_CALL.md carries them once set',
     },
     verdict: results.every((result) => result.verdict === 'PASS') ? 'PASS' : 'FAIL',

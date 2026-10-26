@@ -90,6 +90,12 @@ async function newWorld(options: {
   const jobCode = `JOB-${ulid().slice(-8)}`
   const phone = `+9665${Math.floor(Math.random() * 1e8).toString().padStart(8, '0')}`
   await asOrg(async (tx) => {
+    /* 0138 (ownership reference integrity) refuses a technician whose user is
+     * not in `users` — the `own`/`assigned` data scopes key off that column —
+     * so the login row comes first. */
+    await tx.execute(sql`
+      insert into users (id, org_id, branch_id, email, name, role)
+      values (${techSub}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${techSub.toLowerCase()}@tracking.test`}, 'Tracking Tech', 'technician')`)
     await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Tracking Tech', ${techSub})`)

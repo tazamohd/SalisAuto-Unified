@@ -18,7 +18,7 @@ import { todayIso, type AppointmentRow, type InvoiceRow, type VehicleRow } from 
  * "recent activity" row-level content, so that section is an honest GAP
  * state instead of invented rows. */
 export function ClientPortalDashboard() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { userName } = useSession()
 
   const vehicles = useCollection('vehicles')
@@ -48,7 +48,7 @@ export function ClientPortalDashboard() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="LayoutDashboard" title={t('My Dashboard')} subtitle={`${t('Welcome back')}, ${userName}`} />
+      <PageHeader icon="LayoutDashboard" title={t('My Dashboard')} subtitle={`${t('Welcome back')}${rtl ? '، ' : ', '}${userName}`} />
 
       {failed.length > 0 ? (
         <Card className="p-4">

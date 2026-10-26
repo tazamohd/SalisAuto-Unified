@@ -10,10 +10,16 @@
 
 # API — procurement
 
-**Status:** GENERATED · **Sources as of:** 2026-10-19 · 32 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 38 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
+| GET | `/api/v1/part-warranty-claims` | procurement:v | token | `partWarrantyClaims` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/part-warranty-claims/:id` | procurement:v | token | `partWarrantyClaims` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/part-warranty-claims/:id/transition` | — | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
+| GET | `/api/v1/part-warranty-claims/export` | procurement:x | token | `partWarrantyClaims` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:v | token | `purchaseOrders` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 6 | `server/src/routes/procurement.ts` |
@@ -51,6 +57,7 @@
 
 | Collection | Path | Searchable (`?q=`) | Sortable (`?sort=`) | Filterable (`?filter[x]=`) | Default sort | Writable |
 | --- | --- | --- | --- | --- | --- | --- |
+| partWarrantyClaims | `/part-warranty-claims` | `claimNumber`, `oemName`, `externalReference` | `createdAt`, `status`, `claimNumber` | `status`, `partWarrantyId`, `claimAgainst`, `supplierId` | createdAt desc | read-only |
 | suppliers | `/procurement/suppliers` | `code`, `name`, `nameAr`, `contactName` | `code`, `name`, `status`, `createdAt` | `status` | createdAt asc | yes |
 | requisitions | `/procurement/requisitions` | `code`, `requesterName`, `department` | `code`, `requesterName`, `estimatedTotalHalalas`, `status`, `neededBy`, `createdAt` | `status`, `priority` | createdAt asc | read-only |
 | purchaseOrders | `/procurement/purchase-orders` | `code`, `supplierName` | `code`, `supplierName`, `totalHalalas`, `status`, `expectedAt`, `createdAt` | `status`, `supplierId`, `requisitionId` | createdAt asc | read-only |

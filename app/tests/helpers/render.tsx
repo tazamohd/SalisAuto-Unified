@@ -10,7 +10,11 @@ import { STORAGE_KEYS } from '@/lib/storage'
 import type { Language, RoleId } from '@/data/types'
 import { AR } from '@/data/generated/ar'
 import { AR_SUPPLEMENT } from '@/data/ar-supplement'
-import { AR_OVERRIDES } from '@/data/ar-overrides'
+import { loadArOverrides } from '@/data/ar-overrides'
+
+/** The overrides arrive as three lazy shard chunks (ar-overrides.ts); the test
+ *  harness resolves them once, synchronously for every later call. */
+const AR_OVERRIDES = await loadArOverrides()
 
 /** What `t()` renders for `source` in Arabic: the same merge, in the same
  *  order, as PreferencesProvider. For asserting on a value that reaches the

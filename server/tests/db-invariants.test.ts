@@ -66,6 +66,33 @@ async function rejectedBy(statement: ReturnType<typeof sql>): Promise<string | n
 
 const org = () => sql.raw(`'${SEED.orgId}'`)
 
+/** A real parent row, for the cases below that are about a CHECK on a *child*
+ *  and need the child's reference to resolve: `inventory_movements.part_id`
+ *  and `purchase_order_lines.purchase_order_id` are composite, tenant-scoped
+ *  foreign keys since 0137, so a random ULID is refused with 23503 before the
+ *  CHECK under test is ever reached. */
+async function insertParent(statement: ReturnType<typeof sql>): Promise<void> {
+  await withAuthPlane(handle.db, async (tx) => {
+    await tx.execute(statement)
+  })
+}
+
+async function realPart(): Promise<string> {
+  const partId = id()
+  await insertParent(sql`
+    insert into parts (id, org_id, name, sku, price_halalas)
+    values (${partId}, ${org()}, 'invariant fixture', ${'SKU-' + partId}, 100)`)
+  return partId
+}
+
+async function realPurchaseOrder(): Promise<string> {
+  const poId = id()
+  await insertParent(sql`
+    insert into purchase_orders (id, org_id, code, supplier_name)
+    values (${poId}, ${org()}, ${'PO-' + poId.slice(-12)}, 'Invariant fixture supplier')`)
+  return poId
+}
+
 describe('money invariants live in the database, not only the contract', () => {
   it('rejects a negative part price', async () => {
     expect(
@@ -142,10 +169,11 @@ describe('quantity invariants live in the database, not only the contract', () =
   })
 
   it('accepts a negative movement delta, which is how a consumption is recorded', async () => {
+    const partId = await realPart()
     expect(
       await rejectedBy(sql`
         insert into inventory_movements (id, org_id, part_id, type, qty, delta)
-        values (${id()}, ${org()}, ${id()}, 'out', 3, -3)`),
+        values (${id()}, ${org()}, ${partId}, 'out', 3, -3)`),
     ).toBeNull()
   })
 
@@ -183,11 +211,12 @@ describe('invariants that are deliberately absent', () => {
    *  rule is enforced in the receiving route, which can see the approval; a
    *  CHECK here cannot, and would reject the approved case. */
   it('accepts an over-receipt, because approval is not visible to a CHECK', async () => {
+    const poId = await realPurchaseOrder()
     expect(
       await rejectedBy(sql`
         insert into purchase_order_lines
           (id, org_id, purchase_order_id, description, qty, received_qty, unit_price_halalas)
-        values (${id()}, ${org()}, ${id()}, 'bonus carton', 5, 8, 100)`),
+        values (${id()}, ${org()}, ${poId}, 'bonus carton', 5, 8, 100)`),
     ).toBeNull()
   })
 })

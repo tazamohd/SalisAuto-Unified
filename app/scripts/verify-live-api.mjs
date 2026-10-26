@@ -8,6 +8,21 @@
 //   POST /invoices → /issue → /payments → GET   (draft → unpaid → paid, read back)
 //   POST /jobs → /transition          (checkin → inspection; an illegal jump is 422)
 //   technician POST /invoices         →  403 (RBAC re-checked server-side)
+//   POST /appointments → /appointments/:id/job-card (booking → check-in; a
+//                       second card from the same booking is 409)
+//   stage walk with three actors: owner drives into `repair`, manager moves
+//                       `qc`, `qc` passes the gate; the repairer passing their
+//                       own QC is 403 (segregation of duties, from the audit trail)
+//   estimate → approval link → public OTP (wrong code 401, the real code from
+//                       the API log) → customer signs → link_used on re-sign →
+//                       manager approves (the submitter may not: 403) → 409 on repeat
+//   POST /estimates/:id/invoice (job at delivery, else 422) → issue → payment,
+//                       replayed Idempotency-Key returns the first payment
+//   delivery sign-off (multipart PNG; a second is 409) and its read-back
+//   gate pass: issued once, re-issue returns the same pass, scan spends it,
+//                       a second scan is 409
+//   the customer demo login cannot read another customer's invoice (404 — RLS
+//                       answers not found, not forbidden)
 //
 // Usage: node scripts/verify-live-api.mjs [baseUrl]
 //   baseUrl defaults to $LIVE_API_BASE, then http://localhost:3001/api/v1 — the
@@ -287,6 +302,488 @@ async function main() {
     body: JSON.stringify({ customerName: 'X', dueDate: due, lines: [] }),
   })
   check('a technician creating an invoice is refused (403)', rbacRes.status === 403, `status ${rbacRes.status}`)
+
+  /* ------------------------------------------------------------ 9) THE
+   * JOURNEY. One customer, one vehicle, one booking, walked from the counter
+   * to the gate — every leg against the same persistent rows, with the
+   * refusals a repeat or a wrong actor meets on the way. The cast is the
+   * matrix's: the owner raises the work and performs the repair, a manager
+   * moves the job into the QC bay and approves the estimate (a different
+   * approver from the submitter), and the qc role passes the gate — the role
+   * that did the work cannot pass its own quality check, which the audit
+   * trail proves below, not just the permission matrix. */
+  console.log('\nJourney: booking → check-in → stages → estimate → decision → invoice → delivery\n')
+
+  /* The journey speaks for several actors. `authed`/`jsonHeaders` above close
+   * over the owner's token; these carry an explicit bearer instead. */
+  const asUser = (bearer, extra = {}) => ({
+    accept: 'application/json',
+    'content-type': 'application/json',
+    authorization: `Bearer ${bearer}`,
+    ...extra,
+  })
+
+  const journeyStamp = `${stamp}`.slice(-8)
+  const journeyCustomerRes = await fetch(`${BASE}/customers`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ name: `Journey Customer ${journeyStamp}`, phone: `+966 5${journeyStamp}` }),
+  })
+  const journeyCustomer = await json(journeyCustomerRes)
+  check(
+    'the journey customer is created with the phone the OTP will need',
+    journeyCustomerRes.status === 201 && typeof journeyCustomer?._id === 'string' && /^\+966 5\d{8}$/.test(journeyCustomer?.phone ?? ''),
+    `status ${journeyCustomerRes.status}`,
+  )
+
+  // 9) Booking. The bay string is only a label the overlap check groups by,
+  //    but a unique one keeps this run out of any other booking's slot.
+  const appointmentRes = await fetch(`${BASE}/appointments`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({
+      scheduledDate: new Date().toISOString().slice(0, 10),
+      timeLabel: '2:00 PM',
+      startMinute: 14 * 60,
+      durationMins: 60,
+      customerId: journeyCustomer._id,
+      customerName: journeyCustomer.name,
+      vehicleLabel: 'Toyota Camry 2024',
+      plate: `JN ${journeyStamp}`,
+      serviceLabel: 'Journey service',
+      bay: `J-${stamp}`,
+    }),
+  })
+  const appointment = await json(appointmentRes)
+  check('POST /appointments books the slot (201)', appointmentRes.status === 201, `status ${appointmentRes.status}`)
+
+  // 10) Check-in: the booking becomes the job card, once.
+  const jobCardRes = await fetch(`${BASE}/appointments/${appointment._id}/job-card`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ service: 'maintenance' }),
+  })
+  const journeyJob = await json(jobCardRes)
+  check(
+    'the booking opens a job card at check-in (201)',
+    jobCardRes.status === 201 && journeyJob?.stage === 'checkin',
+    `status ${jobCardRes.status} stage ${journeyJob?.stage}`,
+  )
+  const journeyJobRef = journeyJob._id
+
+  const reopenRes = await fetch(`${BASE}/appointments/${appointment._id}/job-card`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ service: 'maintenance' }),
+  })
+  const reopen = await json(reopenRes)
+  check(
+    'a second job card from the same booking is refused 409, naming the first',
+    reopenRes.status === 409 && reopen?.error?.code === 'conflict' && reopen.error.message.includes(journeyJob.id),
+    `status ${reopenRes.status} ${reopen?.error?.code}`,
+  )
+
+  const apptAfterRes = await fetch(`${BASE}/appointments/${appointment._id}`, { headers: authed() })
+  const apptAfter = await json(apptAfterRes)
+  check('the booking reads back completed', apptAfter?.status === 'completed', apptAfter?.status)
+
+  // 11) The stage walk, three actors. Whoever moves a job into or out of
+  //     `repair` has claimed the work (the audit rows say so), so the owner
+  //     drives up to the QC bay and the manager moves it in; the qc role —
+  //     which holds the approve the gate needs and none of the repair — passes
+  //     it. A repairer passing their own work is a 403, proved on a second
+  //     card so the journey card itself stays clean.
+  async function transitionAs(bearer, to, expectStatus) {
+    const res = await fetch(`${BASE}/jobs/${journeyJobRef}/transition`, {
+      method: 'POST',
+      headers: asUser(bearer),
+      body: JSON.stringify({ to }),
+    })
+    const body = await json(res)
+    check(
+      `transition to ${to} returns ${expectStatus}`,
+      res.status === expectStatus,
+      `status ${res.status} ${body?.error?.code ?? body?.stage ?? ''}`,
+    )
+    return body
+  }
+
+  async function loginAs(email) {
+    const res = await fetch(`${BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ email, password: PASSWORD }),
+    })
+    const body = await json(res)
+    check(`${email} can sign in`, res.status === 200, `status ${res.status}`)
+    return body?.accessToken
+  }
+
+  const managerToken = await loginAs('manager@salisauto.sa')
+  const qcToken = await loginAs('qc@salisauto.sa')
+
+  await transitionAs(token, 'inspection', 200)
+  await transitionAs(token, 'estimate', 200)
+  await transitionAs(token, 'repair', 200)
+  await transitionAs(managerToken, 'qc', 200)
+  const delivered = await transitionAs(qcToken, 'delivery', 200)
+  check(
+    'the job is at delivery, completed',
+    delivered?.stage === 'delivery' && delivered?.st === 'completed',
+    `${delivered?.stage} ${delivered?.st}`,
+  )
+
+  // The control the matrix cannot express: the same actor drives a second
+  // card into repair and then tries to pass its quality gate. The refusal is
+  // read from the audit trail, not the role table.
+  const sodJobRes = await fetch(`${BASE}/jobs`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({
+      customerName: journeyCustomer.name,
+      vehicleLabel: 'Toyota Camry 2024',
+      service: 'maintenance',
+    }),
+  })
+  const sodJob = await json(sodJobRes)
+  for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
+    await fetch(`${BASE}/jobs/${sodJob._id}/transition`, {
+      method: 'POST',
+      headers: jsonHeaders(token),
+      body: JSON.stringify({ to }),
+    })
+  }
+  const sodRes = await fetch(`${BASE}/jobs/${sodJob._id}/transition`, {
+    method: 'POST',
+    headers: jsonHeaders(token),
+    body: JSON.stringify({ to: 'delivery' }),
+  })
+  const sod = await json(sodRes)
+  check(
+    'the repairer passing their own QC is refused 403',
+    sodRes.status === 403,
+    `status ${sodRes.status} ${sod?.error?.code ?? ''}`,
+  )
+
+  // 12) The estimate and the customer's decision. The owner raises the
+  //     estimate against the journey card; the approval link goes out; the
+  //     customer's phone receives a one-time code through the log transport
+  //     (no messaging provider is configured — the log line says the code was
+  //     sent nowhere else, which is exactly the boundary this lane may test);
+  //     a wrong code is refused with attempts left; the right one verifies;
+  //     the signature lands as the customer's acceptance — deliberately not
+  //     the shop's approval — and a second sign finds the link spent.
+  const estimateRes = await fetch(`${BASE}/estimates`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({
+      jobCardId: journeyJobRef,
+      customerId: journeyCustomer._id,
+      customerName: journeyCustomer.name,
+      vehicleLabel: 'Toyota Camry 2024',
+      lines: [
+        { description: 'Journey brake pads', kind: 'part', qty: 1, unitPriceHalalas: 20_000 },
+        { description: 'Journey labour', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 },
+      ],
+    }),
+  })
+  const journeyEstimate = await json(estimateRes)
+  check(
+    'POST /estimates raises the estimate as draft, total server-computed',
+    estimateRes.status === 201 && journeyEstimate?.status === 'draft' && journeyEstimate?.totalHalalas === 34_500,
+    `status ${estimateRes.status} total ${journeyEstimate?.totalHalalas}`,
+  )
+
+  const linkRes = await fetch(`${BASE}/estimates/${journeyEstimate._id}/issue-approval-link`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: '{}',
+  })
+  const link = await json(linkRes)
+  check(
+    'the approval link is issued with a one-time token',
+    linkRes.status === 201 && typeof link?.token === 'string' && link.token.length >= 32,
+    `status ${linkRes.status}`,
+  )
+
+  const otpLog = process.env.API_LOG_PATH
+  if (!otpLog) {
+    console.error(
+      'verify-live-api: API_LOG_PATH is not set — the customer-approval leg needs the API log to read the ' +
+        'one-time code the development transport wrote. Start the API with OTP_TRANSPORT=log and point ' +
+        'API_LOG_PATH at the file it logs to.',
+    )
+    process.exit(1)
+  }
+  const { readFileSync, statSync } = await import('node:fs')
+  const logOffset = statSync(otpLog).size
+
+  const otpRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/request-otp`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: '{}',
+  })
+  const otp = await json(otpRes)
+  check(
+    'the public link requests a one-time code (202, destination masked)',
+    otpRes.status === 202 && typeof otp?.challengeId === 'string' && otp?.destination?.endsWith(journeyStamp.slice(-3)),
+    `status ${otpRes.status} ${otp?.destination}`,
+  )
+
+  const wrongVerifyRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/verify-otp`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ challengeId: otp.challengeId, code: '000000' }),
+  })
+  const wrongVerify = await json(wrongVerifyRes)
+  check(
+    'a wrong code is refused 401 with attempts left',
+    wrongVerifyRes.status === 401 && wrongVerify?.verified === false && wrongVerify?.attemptsLeft > 0,
+    `status ${wrongVerifyRes.status} attempts left ${wrongVerify?.attemptsLeft}`,
+  )
+
+  // The code the development transport wrote, read only from the log lines
+  // written after this run asked for it — an earlier run's code for another
+  // phone must never sign this estimate.
+  const logTail = readFileSync(otpLog, 'utf8').slice(logOffset)
+  const otpCode = [...logTail.matchAll(/code (\d{4,8}) for sms:/g)].map((m) => m[1]).pop()
+  check('the development transport wrote exactly one code to the API log', Boolean(otpCode), otpCode ?? 'none found')
+
+  const verifyRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/verify-otp`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ challengeId: otp.challengeId, code: otpCode }),
+  })
+  const verified = await json(verifyRes)
+  check('the real code verifies the customer', verifyRes.status === 200 && verified?.verified === true, `status ${verifyRes.status}`)
+
+  const signRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/sign`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      action: 'approve',
+      signatureShape: 'typed',
+      fullName: journeyCustomer.name,
+      consent: true,
+      challengeId: otp.challengeId,
+    }),
+  })
+  const signed = await json(signRes)
+  check(
+    'the customer signs: acceptance recorded, estimate deliberately not approved',
+    signRes.status === 200 && signed?.action === 'approve' && signed?.estimateStatus === 'draft' && typeof signed?.evidenceId === 'string',
+    `status ${signRes.status} estimate ${signed?.estimateStatus}`,
+  )
+
+  const resignRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/sign`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      action: 'approve',
+      signatureShape: 'typed',
+      fullName: journeyCustomer.name,
+      consent: true,
+      challengeId: otp.challengeId,
+    }),
+  })
+  const resigned = await json(resignRes)
+  check(
+    'signing the spent link again is refused 410 link_used',
+    resignRes.status === 410 && resigned?.error?.code === 'link_used',
+    `status ${resignRes.status} ${resigned?.error?.code}`,
+  )
+
+  // The shop's approval is a different decision by a different person: the
+  // submitter may not approve their own estimate, and a second approval is a
+  // 409, not a second approval.
+  const selfApproveRes = await fetch(`${BASE}/estimates/${journeyEstimate._id}/approve`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ reason: 'the submitter may not approve' }),
+  })
+  check('the submitter approving their own estimate is refused 403', selfApproveRes.status === 403, `status ${selfApproveRes.status}`)
+
+  const approveRes = await fetch(`${BASE}/estimates/${journeyEstimate._id}/approve`, {
+    method: 'POST',
+    headers: asUser(managerToken),
+    body: JSON.stringify({ reason: 'Journey approval' }),
+  })
+  const approved = await json(approveRes)
+  check('the manager approves the estimate', approveRes.status === 200 && approved?.status === 'approved', `status ${approveRes.status} ${approved?.status}`)
+
+  const reApproveRes = await fetch(`${BASE}/estimates/${journeyEstimate._id}/approve`, {
+    method: 'POST',
+    headers: asUser(managerToken),
+    body: '{}',
+  })
+  check('approving the approved estimate again is refused 409', reApproveRes.status === 409, `status ${reApproveRes.status}`)
+
+  // 13) Invoice from the estimate. The job is at delivery, so the stage gate
+  //     opens; the lines and the total come from the database, not the
+  //     request; the second attempt is the 409 that says "already invoiced".
+  const journeyInvoiceRes = await fetch(`${BASE}/estimates/${journeyEstimate._id}/invoice`, {
+    method: 'POST',
+    headers: jsonHeaders({ 'idempotency-key': `journey-inv-${stamp}` }),
+    body: JSON.stringify({ dueDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10) }),
+  })
+  const journeyInvoice = await json(journeyInvoiceRes)
+  check(
+    'POST /estimates/:id/invoice raises the invoice, total matching the estimate',
+    journeyInvoiceRes.status === 201 && journeyInvoice?.totalHalalas === journeyEstimate.totalHalalas,
+    `status ${journeyInvoiceRes.status} total ${journeyInvoice?.totalHalalas}`,
+  )
+  const reinvoiceRes = await fetch(`${BASE}/estimates/${journeyEstimate._id}/invoice`, {
+    method: 'POST',
+    headers: jsonHeaders({ 'idempotency-key': `journey-inv2-${stamp}` }),
+    body: JSON.stringify({ dueDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10) }),
+  })
+  const reinvoice = await json(reinvoiceRes)
+  check(
+    'invoicing the estimate again is refused 409, naming the invoice',
+    reinvoiceRes.status === 409 && reinvoice?.error?.message?.includes(journeyInvoice.id),
+    `status ${reinvoiceRes.status}`,
+  )
+
+  const jIssueRes = await fetch(`${BASE}/invoices/${journeyInvoice._id}/issue`, {
+    method: 'POST',
+    headers: asUser(managerToken),
+    body: '{}',
+  })
+  check('the manager issues the journey invoice', jIssueRes.status === 200, `status ${jIssueRes.status}`)
+
+  // The same Idempotency-Key replays the first payment instead of booking a
+  // second one — the repeats a double-tap produces are the case it exists for.
+  const payKey = `journey-pay-${stamp}`
+  const payOnceRes = await fetch(`${BASE}/invoices/${journeyInvoice._id}/payments`, {
+    method: 'POST',
+    headers: jsonHeaders({ 'idempotency-key': payKey }),
+    body: JSON.stringify({ amountHalalas: journeyInvoice.totalHalalas, method: 'Cash' }),
+  })
+  const payOnce = await json(payOnceRes)
+  check(
+    'the payment settles the journey invoice',
+    payOnceRes.status === 201 && payOnce?.invoice?.status === 'paid' && payOnce?.invoice?.balanceHalalas === 0,
+    `status ${payOnceRes.status} ${payOnce?.invoice?.status}`,
+  )
+  const payReplayRes = await fetch(`${BASE}/invoices/${journeyInvoice._id}/payments`, {
+    method: 'POST',
+    headers: jsonHeaders({ 'idempotency-key': payKey }),
+    body: JSON.stringify({ amountHalalas: journeyInvoice.totalHalalas, method: 'Cash' }),
+  })
+  const payReplay = await json(payReplayRes)
+  check(
+    'replaying the same Idempotency-Key returns the first payment, unchanged',
+    payReplayRes.status === 201 && payReplay?.payment?._id === payOnce.payment._id,
+    `status ${payReplayRes.status} payment ${payReplay?.payment?._id === payOnce.payment._id ? 'identical' : 'differs'}`,
+  )
+  const journeyReadRes = await fetch(`${BASE}/invoices/${journeyInvoice.id}`, { headers: authed() })
+  const journeyRead = await json(journeyReadRes)
+  check(
+    'the journey invoice reads back paid with a zero balance',
+    journeyRead?.status === 'paid' && journeyRead?.balanceHalalas === 0,
+    `${journeyRead?.status} balance ${journeyRead?.balanceHalalas}`,
+  )
+
+  // 14) Delivery: the customer signs for the hand-off (a real PNG goes up as
+  //     multipart; a second sign-off for the same card is refused), the bytes
+  //     read back through the gated route, and the gate pass is issued once,
+  //     re-issued as the same pass, spent by one scan and no more.
+  const PNG_1PX = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  )
+  async function signoffRequest() {
+    const form = new FormData()
+    form.append('file', new Blob([PNG_1PX], { type: 'image/png' }), 'signature.png')
+    return fetch(`${BASE}/job-cards/${journeyJobRef}/delivery-signoff`, {
+      method: 'POST',
+      headers: authed(),
+      body: form,
+    })
+  }
+  const signoffRes = await signoffRequest()
+  const signoff = await json(signoffRes)
+  check(
+    'the delivery sign-off is captured with the customer as the signer',
+    signoffRes.status === 201 && signoff?.signedByName === journeyCustomer.name,
+    `status ${signoffRes.status}`,
+  )
+  const signoffAgainRes = await signoffRequest()
+  const signoffAgain = await json(signoffAgainRes)
+  check(
+    'a second sign-off for the same card is refused 409',
+    signoffAgainRes.status === 409 && signoffAgain?.error?.code === 'conflict',
+    `status ${signoffAgainRes.status}`,
+  )
+  const sigBytesRes = await fetch(`${BASE}/delivery-signoffs/${signoff._id}/signature`, { headers: authed() })
+  const sigBytes = await sigBytesRes.arrayBuffer()
+  check(
+    'the captured signature reads back through its gated route',
+    sigBytesRes.status === 200 && sigBytes.byteLength > 0 && (sigBytesRes.headers.get('content-type') ?? '').includes('image/png'),
+    `status ${sigBytesRes.status} ${sigBytes.byteLength} bytes`,
+  )
+
+  const passRes = await fetch(`${BASE}/job-cards/${journeyJobRef}/gate-pass`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: '{}',
+  })
+  const gatePass = await json(passRes)
+  check('the gate pass is issued for the delivered job', passRes.status === 201 && typeof gatePass?.code === 'string', `status ${passRes.status}`)
+  const passAgainRes = await fetch(`${BASE}/job-cards/${journeyJobRef}/gate-pass`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: '{}',
+  })
+  const passAgain = await json(passAgainRes)
+  check(
+    'asking again returns the same unspent pass (200), not a second code',
+    passAgainRes.status === 200 && passAgain?.code === gatePass.code,
+    `status ${passAgainRes.status}`,
+  )
+  const scanRes = await fetch(`${BASE}/gate-passes/scan`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ code: gatePass.code }),
+  })
+  check('the guard scans the vehicle out', scanRes.status === 200, `status ${scanRes.status}`)
+  const rescanRes = await fetch(`${BASE}/gate-passes/scan`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ code: gatePass.code }),
+  })
+  const rescan = await json(rescanRes)
+  check(
+    'a second scan of the spent pass is refused 409',
+    rescanRes.status === 409 && rescan?.error?.code === 'conflict',
+    `status ${rescanRes.status}`,
+  )
+
+  // 15) Ownership. The customer demo login is a real principal whose rows are
+  //     narrowed by `r_self`; another customer's invoice is not theirs, and
+  //     row-level security answers not found rather than forbidden.
+  const customerToken = await loginAs('ahmed@example.sa')
+  const foreignRes = await fetch(`${BASE}/invoices/${journeyInvoice.id}`, {
+    headers: asUser(customerToken),
+  })
+  const foreign = await json(foreignRes)
+  check(
+    'another customer reading the journey invoice is answered not found (404)',
+    foreignRes.status === 404 && foreign?.error?.code === 'not_found',
+    `status ${foreignRes.status} ${foreign?.error?.code}`,
+  )
+  const foreignJobRes = await fetch(`${BASE}/jobs/${journeyJobRef}`, { headers: asUser(customerToken) })
+  check('the journey job card is likewise invisible to them', foreignJobRes.status === 404, `status ${foreignJobRes.status}`)
+
+  // 16) Persistence of the journey, read back after every write above: one
+  //     final pass over the chain by its human codes.
+  const chainRes = await fetch(`${BASE}/estimates/${journeyEstimate.id}`, { headers: authed() })
+  const chain = await json(chainRes)
+  check(
+    'the estimate reads back approved with the customer signature on it',
+    chainRes.status === 200 && chain?.status === 'approved' && typeof chain?.customerSignedAt === 'string',
+    `${chain?.status} signed ${Boolean(chain?.customerSignedAt)}`,
+  )
 
   console.log(`\n${failures === 0 ? 'ALL CHECKS PASSED' : `${failures} CHECK(S) FAILED`}`)
   process.exit(failures === 0 ? 0 : 1)

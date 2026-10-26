@@ -10,7 +10,7 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 143 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 200 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,11 +20,20 @@
 | GET | `/api/v1/ai/predict/diagnostics` | jobcards:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/recommend/assignment` | jobcards:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/appointments/:id/job-card` | jobcards:c | token | — | — | 10 | `server/src/routes/workshop.ts` |
+| GET | `/api/v1/checklist-templates` | jobcards:v | token | `checklistTemplates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/checklist-templates` | jobcards:c | token | `checklistTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/checklist-templates/:id` | jobcards:d | token | `checklistTemplates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/checklist-templates/:id` | jobcards:v | token | `checklistTemplates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/checklist-templates/:id` | jobcards:e | token | `checklistTemplates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/checklist-templates/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/checklist-templates/bulk-delete` | jobcards:d | token | `checklistTemplates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/checklist-templates/bulk-update` | jobcards:e | token | `checklistTemplates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/checklist-templates/export` | jobcards:x | token | `checklistTemplates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/delivery-signoffs` | jobcards:v | token | `deliverySignoffs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/delivery-signoffs` | jobcards:c | token | `deliverySignoffs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/delivery-signoffs/:id` | jobcards:d | token | `deliverySignoffs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/delivery-signoffs/:id` | jobcards:v | token | `deliverySignoffs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/delivery-signoffs/:id` | jobcards:e | token | `deliverySignoffs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/delivery-signoffs/:id` | jobcards:e | token | `deliverySignoffs` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/delivery-signoffs/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/delivery-signoffs/:id/signature` | jobcards:v | token | — | — | 3 | `server/src/routes/delivery.ts` |
 | POST | `/api/v1/delivery-signoffs/bulk-delete` | jobcards:d | token | `deliverySignoffs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -46,7 +55,7 @@
 | GET | `/api/v1/diagnostics/findings/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/diagnostics/findings/export` | jobcards:x | token | `diagFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/hub-summary` | jobcards:v | token | — | — | 1 | `server/src/routes/diagnostics-hub.ts` |
-| GET | `/api/v1/diagnostics/integrations` | jobcards:v | token | — | — | 6 | `server/src/routes/obd.ts` |
+| GET | `/api/v1/diagnostics/integrations` | jobcards:v | token | — | — | 7 | `server/src/routes/obd.ts` |
 | GET | `/api/v1/diagnostics/labour` | jobcards:v | token | `diagLabour` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/labour/:id` | jobcards:v | token | `diagLabour` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/labour/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
@@ -63,49 +72,55 @@
 | GET | `/api/v1/diagnostics/stages/:id` | jobcards:v | token | `diagStages` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/stages/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/diagnostics/stages/export` | jobcards:x | token | `diagStages` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/gate-passes` | jobcards:v | token | `gatePasses` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/gate-passes/:id` | jobcards:v | token | `gatePasses` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/gate-passes` | jobcards:v | token | `gatePasses` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/gate-passes/:id` | jobcards:v | token | `gatePasses` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/gate-passes/export` | jobcards:x | token | `gatePasses` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/gate-passes/scan` | jobcards:e | token | — | — | 1 | `server/src/routes/gate-pass.ts` |
-| GET | `/api/v1/inspection-findings` | jobcards:v | token | `inspectionFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/gate-passes/export` | jobcards:x | token | `gatePasses` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/gate-passes/scan` | jobcards:e | token | — | — | 2 | `server/src/routes/gate-pass.ts` |
+| GET | `/api/v1/inspection-findings` | jobcards:v | token | `inspectionFindings` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-findings` | jobcards:c | token | `inspectionFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inspection-findings/:id` | jobcards:d | token | `inspectionFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/inspection-findings/:id` | jobcards:v | token | `inspectionFindings` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/inspection-findings/:id` | jobcards:e | token | `inspectionFindings` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inspection-findings/:id` | jobcards:v | token | `inspectionFindings` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/inspection-findings/:id` | jobcards:e | token | `inspectionFindings` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inspection-findings/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/inspection-findings/:id/media` | jobcards:e | token | — | — | 4 | `server/src/routes/inspection.ts` |
+| POST | `/api/v1/inspection-findings/:id/media` | jobcards:e | token | — | — | 5 | `server/src/routes/inspection.ts` |
+| POST | `/api/v1/inspection-findings/:id/request-check` | jobcards:e | token | — | — | 2 | `server/src/routes/inspection.ts` |
+| POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | token | — | — | 2 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/inspection-findings/bulk-delete` | jobcards:d | token | `inspectionFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-findings/bulk-update` | jobcards:e | token | `inspectionFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/inspection-findings/export` | jobcards:x | token | `inspectionFindings` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inspection-findings/export` | jobcards:x | token | `inspectionFindings` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inspection-media` | jobcards:v | token | `inspectionMedia` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-media` | jobcards:c | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inspection-media/:id` | jobcards:d | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inspection-media/:id` | jobcards:v | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/inspection-media/:id` | jobcards:e | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/inspection-media/:id/file` | jobcards:v | token | — | — | 4 | `server/src/routes/inspection.ts` |
+| GET | `/api/v1/inspection-media/:id/file` | jobcards:v | token | — | — | 5 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/inspection-media/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/inspection-media/:id/url` | jobcards:v | token | — | — | 1 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/inspection-media/bulk-delete` | jobcards:d | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-media/bulk-update` | jobcards:e | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inspection-media/export` | jobcards:x | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | token | — | — | 4 | `server/src/routes/delivery.ts` |
-| POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | token | — | — | 2 | `server/src/routes/gate-pass.ts` |
-| POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | token | — | — | 4 | `server/src/routes/inspection.ts` |
-| GET | `/api/v1/jobs` | jobcards:v | token | `jobCards` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/jobs` | jobcards:c | token | `jobCards` | — | 17 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | token | — | — | 3 | `server/src/routes/gate-pass.ts` |
+| POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | token | — | — | 5 | `server/src/routes/inspection.ts` |
+| POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
+| POST | `/api/v1/job-holds/:id/release` | jobcards:e | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| GET | `/api/v1/jobs` | jobcards:v | token | `jobCards` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/jobs` | jobcards:c | token | `jobCards` | — | 18 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/jobs/:id` | jobcards:d | token | `jobCards` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/jobs/:id` | jobcards:v | token | `jobCards` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/jobs/:id` | jobcards:e | token | `jobCards` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/jobs/:id/assign` | jobcards:e | token | — | — | 5 | `server/src/routes/workshop.ts` |
-| GET | `/api/v1/jobs/:id/assignment` | jobcards:v | token | — | — | — | `server/src/routes/job-assignment.ts` |
-| POST | `/api/v1/jobs/:id/assignment/answer` | jobcards:e | token | — | — | — | `server/src/routes/job-assignment.ts` |
-| POST | `/api/v1/jobs/:id/assignment/respond` | jobcards:e | token | — | — | — | `server/src/routes/job-assignment.ts` |
+| POST | `/api/v1/jobs/:id/assign` | jobcards:e | token | — | — | 6 | `server/src/routes/workshop.ts` |
+| GET | `/api/v1/jobs/:id/assignment` | jobcards:v | token | — | — | 1 | `server/src/routes/job-assignment.ts` |
+| POST | `/api/v1/jobs/:id/assignment/answer` | jobcards:e | token | — | — | 1 | `server/src/routes/job-assignment.ts` |
+| POST | `/api/v1/jobs/:id/assignment/respond` | jobcards:e | token | — | — | 1 | `server/src/routes/job-assignment.ts` |
+| PUT | `/api/v1/jobs/:id/bay` | jobcards:e | token | — | — | 1 | `server/src/routes/workshop-ops/service-bays.ts` |
 | PUT | `/api/v1/jobs/:id/comeback` | jobcards:e | token | — | — | 1 | `server/src/routes/expected-duration.ts` |
 | GET | `/api/v1/jobs/:id/expected-duration` | jobcards:v | token | — | — | 1 | `server/src/routes/expected-duration.ts` |
-| GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | token | — | — | 3 | `server/src/routes/inspection.ts` |
+| GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | token | — | — | 4 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | token | — | — | 3 | `server/src/routes/history.ts` |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 14 | `server/src/routes/workshop.ts` |
+| POST | `/api/v1/jobs/:id/holds` | jobcards:e | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 15 | `server/src/routes/workshop.ts` |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:d | token | `jobCards` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:e | token | `jobCards` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/jobs/export` | jobcards:x | token | `jobCards` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -117,11 +132,31 @@
 | GET | `/api/v1/kb/procedures/:id` | jobcards:v | token | `kbProcedures` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/kb/procedures/export` | jobcards:x | token | `kbProcedures` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/part-requests` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
+| POST | `/api/v1/part-requests/:id/approve` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
+| POST | `/api/v1/part-requests/:id/decline` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
+| GET | `/api/v1/part-warranties` | jobcards:v | token | `customerPartWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/part-warranties/:id` | jobcards:v | token | `customerPartWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/part-warranties/:id/close` | jobcards:e | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
+| GET | `/api/v1/part-warranties/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/part-warranties/:id/photos` | — | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
+| GET | `/api/v1/part-warranties/export` | jobcards:x | token | `customerPartWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/part-warranty-settings` | jobcards:v | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
+| POST | `/api/v1/portal/technician/part-requests` | jobcards:e | token | — | — | 1 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/quality-control` | jobcards:v | token | `qualityControl` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality-control/:id` | jobcards:v | token | `qualityControl` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality-control/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/quality-control/export` | jobcards:x | token | `qualityControl` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reports/workshop` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-reports.ts` |
+| GET | `/api/v1/service-bays` | jobcards:v | token | `serviceBays` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/service-bays` | jobcards:c | token | `serviceBays` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/service-bays/:id` | jobcards:d | token | `serviceBays` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/service-bays/:id` | jobcards:v | token | `serviceBays` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/service-bays/:id` | jobcards:e | token | `serviceBays` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/service-bays/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/service-bays/bulk-delete` | jobcards:d | token | `serviceBays` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/service-bays/bulk-update` | jobcards:e | token | `serviceBays` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/service-bays/export` | jobcards:x | token | `serviceBays` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services` | jobcards:v | token | `services` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services/:id` | jobcards:v | token | `services` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
@@ -155,16 +190,44 @@
 | POST | `/api/v1/towing/trucks/bulk-delete` | jobcards:d | token | `towTrucks` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/towing/trucks/bulk-update` | jobcards:e | token | `towTrucks` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/towing/trucks/export` | jobcards:x | token | `towTrucks` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicle-checklists` | jobcards:v | token | `vehicleChecklists` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicle-checklists` | — | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-checklists.ts` |
+| GET | `/api/v1/vehicle-checklists/:id` | jobcards:v | token | `vehicleChecklists` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicle-checklists/:id/answers` | — | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-checklists.ts` |
+| GET | `/api/v1/vehicle-checklists/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/vehicle-checklists/export` | jobcards:x | token | `vehicleChecklists` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicle-walkarounds` | jobcards:v | token | `vehicleWalkarounds` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicle-walkarounds` | — | token | — | — | 3 | `server/src/routes/workshop-ops/walkarounds.ts` |
+| GET | `/api/v1/vehicle-walkarounds/:id` | jobcards:v | token | `vehicleWalkarounds` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicle-walkarounds/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/vehicle-walkarounds/:id/photos` | — | token | — | — | 1 | `server/src/routes/workshop-ops/walkarounds.ts` |
+| GET | `/api/v1/vehicle-walkarounds/export` | jobcards:x | token | `vehicleWalkarounds` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-photos` | jobcards:v | token | `workshopPhotos` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-photos/:id` | jobcards:v | token | `workshopPhotos` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-photos/:id/file` | jobcards:v | token | — | — | — | `server/src/routes/workshop-ops/workshop-qc.ts` |
+| GET | `/api/v1/workshop-photos/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/workshop-photos/export` | jobcards:x | token | `workshopPhotos` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop/bays/board` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-ops/service-bays.ts` |
+| GET | `/api/v1/workshop/blocked-work` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/workshop/check-in-policy` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop.ts` |
+| GET | `/api/v1/workshop/checklists/summary` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-checklists.ts` |
+| GET | `/api/v1/workshop/qc/results` | jobcards:v | token | — | — | 2 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | GET | `/api/v1/workshop/qc/summary` | jobcards:v | token | — | — | 1 | `server/src/routes/quality-control.ts` |
+| GET | `/api/v1/workshop/walkarounds/summary` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-ops/walkarounds.ts` |
 
 ## Query contract for generated collection routes
 
 | Collection | Path | Searchable (`?q=`) | Sortable (`?sort=`) | Filterable (`?filter[x]=`) | Default sort | Writable |
 | --- | --- | --- | --- | --- | --- | --- |
+| serviceBays | `/service-bays` | `code`, `name`, `nameAr` | `code`, `name`, `status`, `createdAt` | `status`, `kind` | code asc | yes |
+| workshopPhotos | `/workshop-photos` | `caption` | `createdAt` | `purpose`, `jobCardId`, `walkaroundId`, `partWarrantyId` | createdAt desc | read-only |
+| checklistTemplates | `/checklist-templates` | `name`, `nameAr` | `name`, `createdAt` | `active` | name asc | yes |
+| vehicleChecklists | `/vehicle-checklists` | `templateName`, `vehicleLabel` | `createdAt`, `completedAt`, `status` | `status`, `jobCardId`, `vehicleId`, `templateId` | createdAt desc | read-only |
+| vehicleWalkarounds | `/vehicle-walkarounds` | `vehicleLabel`, `notes` | `createdAt`, `damageCount` | `kind`, `jobCardId`, `vehicleId` | createdAt desc | read-only |
+| partWarranties | `/part-warranties` | `partNumber`, `partName`, `vehicleLabel`, `jobCardCode`, `serialNumber` | `warrantyEnd`, `warrantyStart`, `createdAt`, `status` | `jobCardId`, `vehicleId`, `customerId`, `status`, `invoiceLineId` | warrantyEnd asc | read-only |
 | services | `/services` | `label` | `label`, `createdAt` | — | createdAt asc | read-only |
 | jobs | `/jobs` | `code`, `customerName`, `vehicleLabel` | `code`, `customerName`, `status`, `priority`, `createdAt` | `status`, `stage`, `priority`, `service`, `assignedTechId` | createdAt asc | yes |
-| inspectionFindings | `/inspection-findings` | `category`, `item` | `createdAt`, `severity` | `jobCardId`, `severity`, `estimateLineId` | createdAt asc | yes |
+| inspectionFindings | `/inspection-findings` | `category`, `item` | `createdAt`, `severity` | `jobCardId`, `severity`, `estimateLineId`, `reviewStatus` | createdAt asc | yes |
 | inspectionMedia | `/inspection-media` | — | `createdAt` | `findingId`, `jobCardId`, `kind`, `stage` | createdAt asc | yes |
 | deliverySignoffs | `/delivery-signoffs` | — | `createdAt` | `jobCardId` | createdAt asc | yes |
 | gatePasses | `/gate-passes` | `code`, `vehicleLabel`, `customerName`, `jobCardCode` | `expiresAt`, `usedAt`, `createdAt` | `jobCardId`, `status` | createdAt desc | read-only |

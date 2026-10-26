@@ -47,12 +47,18 @@ async function newTech(name: string, options: { role?: RoleId; orgId?: string; b
   const sub = ulid()
   const orgId = options.orgId ?? SEED.orgId
   const branchId = options.branchId ?? SEED.mainBranchId
-  await asOrg(orgId, (tx) =>
-    tx.execute(sql`
+  await asOrg(orgId, async (tx) => {
+    /* 0138 refuses a technician whose user is not on file — the `own` data
+     * scope keys off that column — so the login row comes first. */
+    await tx.execute(sql`
+      insert into users (id, org_id, branch_id, email, name, role)
+      values (${sub}, ${orgId}, ${branchId}, ${`${sub.toLowerCase()}@job-timer.test`}, ${name}, ${options.role ?? 'technician'})
+    `)
+    await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${id}, ${orgId}, ${branchId}, ${name}, ${sub})
-    `),
-  )
+    `)
+  })
   const token = await harness.token(options.role ?? 'technician', { sub, orgId, branchId, name })
   return { id, sub, token }
 }

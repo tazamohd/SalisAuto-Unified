@@ -24,7 +24,7 @@ import type { JobRow } from '@/screens/workshop/stages'
  * Repository (app/src/data/repository.ts) or API_REGISTRY.json, so the
  * notification feed is an honest GAP note instead of invented messages. */
 export function TechnicianAppHome() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { userName } = useSession()
 
@@ -75,7 +75,7 @@ export function TechnicianAppHome() {
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Home" title={t('Home')} subtitle={`${t('Welcome')}, ${userName}`} />
+        <MobilePageHeader icon="Home" title={t('Home')} subtitle={`${t('Welcome')}${rtl ? '، ' : ', '}${userName}`} />
         {loadError}
         <div className="grid grid-cols-3 gap-3">
           {kpis.map((k) => (
@@ -95,7 +95,7 @@ export function TechnicianAppHome() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Home" title={t('Home')} subtitle={`${t('Welcome back')}, ${userName}`} />
+      <PageHeader icon="Home" title={t('Home')} subtitle={`${t('Welcome back')}${rtl ? '، ' : ', '}${userName}`} />
       {loadError}
 
       <div className="grid grid-cols-3 gap-3 sm:gap-4">

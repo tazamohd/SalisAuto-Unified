@@ -20,6 +20,7 @@
  *  and in `docs/17_API_INTEGRATION/PROVIDERS.md` with its go-live steps.
  */
 import { z } from 'zod'
+import { publicBaseUrlProblem, publicHostProblem } from '../security/public-base-url'
 
 /** Positive integer with a default — for limits and TTLs, which are not
  *  secrets and deserve a sane figure when a deployment forgets them. */
@@ -153,8 +154,20 @@ const schema = z.object({
   /** `"SALIS AUTO" <no-reply@example.sa>` — must be a domain the SMTP relay is
    *  authorised (SPF/DKIM) to send for. */
   EMAIL_FROM: z.string().default(''),
-  /** The web app's public origin, for the links in invite/reset emails. */
-  APP_PUBLIC_URL: z.string().default(''),
+  /** The web app's public origin plus base path, for the links in
+   *  invite/reset emails. `https://app.example.sa` or
+   *  `https://app.example.sa/portal`. A query string or fragment is refused:
+   *  both links append `?token=…`, and a base with its own query swallows it
+   *  (`server/src/security/public-base-url.ts`). Production additionally
+   *  requires https and a public host. */
+  APP_PUBLIC_URL: z
+    .string()
+    .default('')
+    .superRefine((value, context) => {
+      if (value.trim().length === 0) return
+      const problem = publicBaseUrlProblem(value)
+      if (problem) context.addIssue({ code: z.ZodIssueCode.custom, message: problem })
+    }),
 
   /** Where uploaded evidence (`storage/media.ts`) is kept. `local` is the
    *  existing on-disk store under `MEDIA_STORAGE_DIR`; `s3` is any
@@ -306,6 +319,22 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     throw new Error(`Invalid integration environment: ${detail}`)
   }
   const value = parsed.data
+  /* Production sends a token in the link, so the origin has to be one a
+   * customer's phone can open over https. A wrong value here is not a
+   * degraded feature: it mails a dead or plaintext credential link and then
+   * looks like a working deployment. Boot is the only cheap place to notice.
+   * Outside production the shape check above is the whole rule, because
+   * `http://localhost:5173` is how this is developed. */
+  if (source.NODE_ENV === 'production' && value.APP_PUBLIC_URL.trim().length > 0) {
+    const problem =
+      publicHostProblem(value.APP_PUBLIC_URL) ?? publicBaseUrlProblem(value.APP_PUBLIC_URL, { requireHttps: true })
+    if (problem) {
+      throw new Error(
+        `Invalid deployment email configuration: APP_PUBLIC_URL ${problem}. ` +
+          'Password-reset and invite links are built from it and mailed to customers.',
+      )
+    }
+  }
   const zatcaMissing: string[] = []
   if (value.ZATCA_MODE !== 'off') {
     if (!/^[A-Za-z0-9+/]{43}=$/.test(value.ZATCA_KEY_ENCRYPTION_KEY.trim())) zatcaMissing.push('ZATCA_KEY_ENCRYPTION_KEY')

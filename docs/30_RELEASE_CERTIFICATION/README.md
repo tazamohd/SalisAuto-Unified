@@ -9,7 +9,7 @@
 
 # Release and certification
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 Release plan, readiness, known limitations, certification against evidence.
 
@@ -20,6 +20,7 @@ Release plan, readiness, known limitations, certification against evidence.
 | [`CERTIFICATION_REPORT_2026-10-01.md`](CERTIFICATION_REPORT_2026-10-01.md) | Certification report — 2026-10-01 | authored |
 | [`CERTIFICATION_REPORT_2026-10-03.md`](CERTIFICATION_REPORT_2026-10-03.md) | Certification report — 2026-10-03 (RS6) | authored |
 | [`CERTIFICATION_REPORT_2026-10-05.md`](CERTIFICATION_REPORT_2026-10-05.md) | Certification report — 2026-10-05 (Batch 12, RC4) | authored |
+| [`CUTOVER_EXECUTION_PACK.md`](CUTOVER_EXECUTION_PACK.md) | Production cutover and hyper-care execution pack | authored |
 | [`DOCUMENTATION_CERTIFICATION.md`](DOCUMENTATION_CERTIFICATION.md) | Documentation certification | generated |
 | [`evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json`](evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json) | RELEASE_GATES.pre-sprint0.json | authored |
 | [`evidence/2026-10-02/SPRINT0_BASELINE.md`](evidence/2026-10-02/SPRINT0_BASELINE.md) | Sprint 0 — RBAC Activation Baseline (2026-10-02) | authored |

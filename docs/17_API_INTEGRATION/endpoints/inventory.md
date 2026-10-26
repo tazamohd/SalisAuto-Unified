@@ -10,7 +10,7 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 62 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 65 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,7 @@
 | POST | `/api/v1/inventory/bulk-update` | inventory:e | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/export` | inventory:x | token | `parts` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
+| POST | `/api/v1/part-requests/:id/issue` | inventory:e | token | — | — | 1 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/predictive/pricing` | inventory:v | token | — | — | 1 | `server/src/routes/predictive.ts` |
 | GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | token | — | — | 1 | `server/src/routes/predictive.ts` |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | token | — | — | 1 | `server/src/routes/reorder.ts` |
@@ -57,8 +58,10 @@
 | GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | token | `workshopToolCheckouts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tool-requests` | inventory:v | token | `workshopToolRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tool-requests/:id` | inventory:v | token | `workshopToolRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workshop-tool-requests/:id/approve` | inventory:a | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
 | POST | `/api/v1/workshop-tool-requests/:id/cancel` | inventory:v | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
 | GET | `/api/v1/workshop-tool-requests/:id/history` | inventory:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/workshop-tool-requests/:id/reject` | inventory:a | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
 | GET | `/api/v1/workshop-tool-requests/export` | inventory:x | token | `workshopToolRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tools` | inventory:v | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/workshop-tools` | inventory:c | token | `workshopTools` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

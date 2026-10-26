@@ -9,6 +9,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { parseKeyring } from './security/field-crypto'
+import { publicBaseUrlProblem, publicHostProblem } from './security/public-base-url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -164,6 +165,13 @@ const schema = z.object({
   APPROVAL_LINK_URL_BASE: z
     .string()
     .url()
+    .superRefine((value, context) => {
+      /* Appending `?token=…` to a base that already carries a query or a
+       * fragment produces a link the approval screen cannot read. Refused in
+       * every environment: it is always broken, not just in production. */
+      const problem = publicBaseUrlProblem(value)
+      if (problem) context.addIssue({ code: z.ZodIssueCode.custom, message: problem })
+    })
     .default('http://localhost:5173/estimate-approval'),
 
   // ── OC-02 · field-level encryption ──
@@ -244,6 +252,22 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
           '(drivers.iqama_number, drivers.licence_number, ' +
           'vehicle_driver_documents.reference_number) cannot be read or written without it. ' +
           'Generate one with `openssl rand -base64 32` and set FIELD_ENCRYPTION_KEYS=1:<key>.',
+      )
+    }
+  }
+  /* The approval link is texted to a customer, so in production it must be a
+   * host their phone can reach over https. Left at the development default it
+   * would send every customer a `http://localhost:5173` link — a message that
+   * went out, looks sent, and cannot be opened. */
+  if (value.NODE_ENV === 'production') {
+    const approvalProblem =
+      publicHostProblem(value.APPROVAL_LINK_URL_BASE) ??
+      publicBaseUrlProblem(value.APPROVAL_LINK_URL_BASE, { requireHttps: true })
+    if (approvalProblem) {
+      throw new Error(
+        `APPROVAL_LINK_URL_BASE ${approvalProblem}. The estimate approval link is sent to ` +
+          'customers, so production must name the public URL of the approval screen ' +
+          '(for example https://app.example.sa/estimate-approval).',
       )
     }
   }

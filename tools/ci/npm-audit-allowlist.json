@@ -1,10 +1,26 @@
 [
   {
-    "advisory": "GHSA-vfj7-8cjw-p6xm",
-    "package": "braces",
+    "advisory": "GHSA-mrhx-c7xc-m3w5",
+    "package": "zod",
+    "workspaces": ["app", "server", "packages/contract"],
+    "reason": "Zod can exhaust memory while validating oversized constrained collections. Every workspace pins zod ^3.25 as a direct dependency; the fixed release (4.6.6) is the zod 4 major, a migration of the shared contract and every parse call, tracked as DEF-093 — not a lockfile bump. Reachability read (2026-10-25): on the server every zod-parsed body arrives through Fastify, whose default bodyLimit is 1 MiB (only the two import routes raise it, deliberately), so the amplification an attacker can drive is bounded by that cap times zod's per-element overhead, and the routes that parse unauthenticated bodies (login, register, forgot/reset, OTP) sit behind veryStrictLimit rate limits; in app and packages/contract zod runs in the browser on responses produced by our own API, not on attacker-chosen documents. Bounded, needs an authenticated or rate-limited caller, real fix scheduled through DEF-093.",
+    "added": "2026-10-25",
+    "expires": "2027-01-25"
+  },
+  {
+    "advisory": "GHSA-587h-7wmj-h5pm",
+    "package": "launch-editor",
+    "workspaces": ["app", "server"],
+    "reason": "launch-editor: fs.existsSync() existence check can be bypassed on Windows. Reported against vite's dependency range; `npm ls launch-editor` in both app/ and server/ shows it is not installed in either tree today, and it is dev tooling (the dev-server error overlay's open-in-editor link) with no path into any production bundle or the server runtime. Reachable only on a developer's own Windows machine, by that developer, through the dev server. If a future install resolves it, this entry expires and the audit blocks again.",
+    "added": "2026-10-25",
+    "expires": "2027-01-25"
+  },
+  {
+    "advisory": "GHSA-xjj6-f33q-929c",
+    "package": "undici",
     "workspaces": ["app"],
-    "reason": "Stack exhaustion on deeply nested glob patterns. In app/ braces is reached only through tailwindcss 3 (devDependency) via chokidar, fast-glob and micromatch, which expand the content globs written in tailwind.config at build time; no pattern comes from a user or from the network, and nothing ships to the browser. No patched braces release exists (3.0.3, the latest, is inside the vulnerable range); the fix npm offers is Tailwind CSS 4, a major migration. Allowed while that is true.",
-    "added": "2026-10-04",
-    "expires": "2027-01-04"
+    "reason": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings. In the app tree undici is reached only through jsdom (npm ls: jsdom -> undici), which is the vitest test environment and a devDependency; undici never ships in the browser bundle, and the advisory is a denial of service against undici's own fetch implementation, which the app does not run in production. The server workspace does not declare undici. If jsdom's tree changes, this entry expires and the audit blocks again.",
+    "added": "2026-10-25",
+    "expires": "2027-01-25"
   }
 ]

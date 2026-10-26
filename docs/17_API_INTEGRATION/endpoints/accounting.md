@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 67 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 69 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,6 +28,8 @@
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | token | `journalEntries` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x | token | `journalEntries` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/opening-balances` | accounting:v | token | — | — | — | `server/src/routes/opening-balances.ts` |
+| POST | `/api/v1/accounting/opening-balances` | accounting:c | token | — | — | — | `server/src/routes/opening-balances.ts` |
 | GET | `/api/v1/accounting/payables/summary` | accounting:v | token | — | — | 1 | `server/src/routes/payables.ts` |
 | GET | `/api/v1/accounting/reports/account-activity` | accounting:v | token | — | — | 2 | `server/src/routes/finance-statements.ts` |
 | GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | token | — | — | 2 | `server/src/routes/finance-statements.ts` |

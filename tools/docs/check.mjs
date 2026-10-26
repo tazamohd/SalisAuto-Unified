@@ -155,6 +155,27 @@ if (unmappedEndpoints.length) {
   fail('endpoint-not-in-capability-map', `${unmappedEndpoints.length} endpoint(s) map to no capability: ${unmappedEndpoints.slice(0, 8).map((e) => `${e.method} ${e.path}`).join(', ')}`)
 }
 
+// 7b — Exactly one. "Reachable from a capability" is weaker than it reads: a
+// screen claimed by two capabilities appears in both totals while still passing
+// the check above, and the counts then add up to more than the registry holds.
+// Attribution is a partition, so assert it as one.
+const claims = new Map()
+for (const capability of model.capabilities) {
+  for (const screenId of capability.screens) {
+    claims.set(screenId, [...(claims.get(screenId) ?? []), capability.id])
+  }
+}
+const multiClaimed = [...claims.entries()].filter(([, ids]) => ids.length > 1)
+if (multiClaimed.length) {
+  fail(
+    'screen-in-several-capabilities',
+    `${multiClaimed.length} screen(s) map to more than one capability: ${multiClaimed.slice(0, 8).map(([id, ids]) => `${id} (${ids.join(', ')})`).join('; ')}`,
+  )
+}
+if (claims.size !== model.screens.length) {
+  fail('screen-capability-count', `${claims.size} screens are attributed, the registry holds ${model.screens.length}`)
+}
+
 // 8 — Authored documents must not carry a stale live count.
 //
 // The standards say an authored document should link to a registry rather than

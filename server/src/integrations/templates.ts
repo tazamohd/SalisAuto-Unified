@@ -85,6 +85,21 @@ export type EmailTemplate =
    *  body is the document's own HTML — built from escaped values and validated
    *  colours and images by `renderBrandedDocument` — so it is sent as it is. */
   | { kind: 'branded-document'; orgName: string; title: string; documentHtml: string }
+  /** An operations page to the named on-call responder (MVP-26). Like
+   *  `new_device`, no link and no button: a page that asks you to click is
+   *  the phishing shape, and an on-call mailbox is a target. It names the
+   *  alert, the severity and where the runbook lives; the responder opens
+   *  the runbook themselves. */
+  | {
+      kind: 'ops_alert'
+      alertId: string
+      severity: string
+      summary: string
+      rung: 'primary' | 'secondary'
+      runbook: string
+      at: string
+      drill: boolean
+    }
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c)
@@ -244,6 +259,56 @@ export function renderEmail(template: EmailTemplate, locale: Locale): RenderedEm
         subject,
         text: `${intro}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}`,
         html: layout(locale, subject, `<p>${escapeHtml(intro)}</p><table role="presentation">${table}</table>`),
+      }
+    }
+    case 'ops_alert': {
+      /* The drill prefix travels in the subject: a test page must be
+       * distinguishible from a real incident in a lock-screen preview, where
+       * the body is not shown. */
+      const prefix = template.drill ? '[DRILL] ' : ''
+      const subject = ar
+        ? `${prefix}[${template.severity}] ${template.alertId} — ${BRAND.ar}`
+        : `${prefix}[${template.severity}] ${template.alertId} — ${BRAND.en}`
+      const youAre = ar
+        ? template.rung === 'primary'
+          ? 'أنت المستجيب الأول المسمّى لهذا النوع من التنبيهات.'
+          : 'أنت المستجيب الثاني المسمّى لهذا النوع من التنبيهات (تصعيد).'
+        : template.rung === 'primary'
+          ? 'You are the named first responder for this alert class.'
+          : 'You are the named second responder for this alert class (escalation).'
+      const drillNote = ar
+        ? 'هذا تنبيه تدريبي من فحص المراقبة، ولا يوجد عطل فعلي.'
+        : 'This page is a drill from the monitoring exercise; there is no live incident.'
+      const rows: [string, string][] = ar
+        ? [
+            ['التنبيه', template.alertId],
+            ['الخطورة', template.severity],
+            ['الوقت', template.at],
+            ['الدليل', template.runbook],
+          ]
+        : [
+            ['Alert', template.alertId],
+            ['Severity', template.severity],
+            ['Time', template.at],
+            ['Runbook', template.runbook],
+          ]
+      const table = rows
+        .map(
+          ([k, v]) =>
+            `<tr><td style="padding:4px 0;color:#616e7c">${escapeHtml(k)}</td><td style="padding:4px 12px;font-weight:bold">${escapeHtml(v)}</td></tr>`,
+        )
+        .join('')
+      const text = [template.summary, youAre, template.drill ? drillNote : '', rows.map(([k, v]) => `${k}: ${v}`).join('\n')]
+        .filter(Boolean)
+        .join('\n\n')
+      return {
+        subject,
+        text,
+        html: layout(
+          locale,
+          subject,
+          `<p>${escapeHtml(template.summary)}</p><p>${escapeHtml(youAre)}</p>${template.drill ? `<p>${escapeHtml(drillNote)}</p>` : ''}<table role="presentation">${table}</table>`,
+        ),
       }
     }
   }

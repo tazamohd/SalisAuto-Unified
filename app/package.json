@@ -17,6 +17,7 @@
     "check-a11y": "node scripts/check-a11y.mjs",
     "check-claims": "node scripts/check-verified-claims.mjs",
     "audit-arabic": "node scripts/audit-arabic.mjs",
+    "evidence:journeys": "node scripts/journey-evidence.mjs",
     "gen:headers": "node scripts/gen-headers.mjs",
     "check-headers": "node scripts/gen-headers.mjs --check",
     "check-permissions": "node scripts/check-permissions-policy.mjs",

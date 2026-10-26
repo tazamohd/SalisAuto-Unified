@@ -9,7 +9,7 @@
 
 # Portals and channels
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 Customer, technician, supplier, procurement, kiosk, call centre, website, mobile.
 

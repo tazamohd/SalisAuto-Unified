@@ -9,7 +9,7 @@
 
 # Testing and validation
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 Strategy, catalogue, coverage and the requirement-to-test trace.
 
@@ -18,6 +18,7 @@ Strategy, catalogue, coverage and the requirement-to-test trace.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`TEST_CATALOG.md`](TEST_CATALOG.md) | Test catalogue | generated |
+| [`UAT/DEF-013-ARABIC-REVIEW.md`](UAT/DEF-013-ARABIC-REVIEW.md) | DEF-013 Arabic review sheet / ورقة مراجعة الترجمة العربية | authored |
 | [`UAT/FEEDBACK_TRIAGE.md`](UAT/FEEDBACK_TRIAGE.md) | UAT feedback triage — from a finding to a DEFECTS.json entry | authored |
 | [`UAT/README.md`](UAT/README.md) | Pilot-workshop UAT pack | authored |
 | [`UAT/scripts/UAT-01-new-customer-to-paid-invoice.md`](UAT/scripts/UAT-01-new-customer-to-paid-invoice.md) | UAT-01 — New customer to paid invoice | authored |

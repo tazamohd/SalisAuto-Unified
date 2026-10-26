@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { defineConfig } from '@playwright/test'
 
 /** The live suite: a browser, the real API and a real PostgreSQL in one run.
@@ -28,8 +29,22 @@ const APP_PORT = Number(process.env.E2E_APP_PORT ?? 4174)
  *  so the build's production CSP (`connect-src 'self'`) is exercised as-is. */
 export const LIVE_API = `http://localhost:${APP_PORT}/api/v1`
 
+/** Provenance, read by `app/scripts/journey-evidence.mjs`. See the twin block in
+ *  `playwright.config.ts`: a report without a release and a lane cannot be
+ *  attributed, and this suite's green is not the fixture lane's green. */
+const RELEASE_SHA = (() => {
+  const fromEnv = process.env.SALIS_RELEASE_SHA ?? process.env.GITHUB_SHA
+  if (fromEnv) return fromEnv.trim()
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  } catch {
+    return 'unavailable'
+  }
+})()
+
 export default defineConfig({
   testDir: './e2e-live',
+  metadata: { salisReleaseSha: RELEASE_SHA, salisLane: 'e2e-live', salisBaseURL: `http://localhost:${APP_PORT}` },
   fullyParallel: false,
   /* One database shared by every spec: serial, so one spec's writes are never
    * racing another's reads. */

@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { defineConfig } from '@playwright/test'
 
 /** The browser this suite runs in.
@@ -55,8 +56,32 @@ const LIVE = process.env.SALIS_E2E_LIVE === '1'
 const LIVE_PREVIEW_PORT = Number(process.env.LIVE_PREVIEW_PORT ?? 4273)
 const LIVE_API_URL = process.env.LIVE_API_URL ?? 'http://127.0.0.1:3101'
 
+/** Provenance for every JSON report this config produces.
+ *
+ *  `app/scripts/journey-evidence.mjs` reads these two fields and refuses a
+ *  report that names another commit or the other lane. Without them a green
+ *  report is a file with no author: the fixture and live runs produce the same
+ *  shape, and a report left over from yesterday passes every status check.
+ *
+ *  The SHA is `SALIS_RELEASE_SHA` when a caller knows better, then GitHub's
+ *  own `GITHUB_SHA` (the checked-out merge commit on a pull request), then the
+ *  local HEAD. `unavailable` is recorded rather than guessed, and the evidence
+ *  runner treats it as a mismatch. */
+const RELEASE_SHA = (() => {
+  const fromEnv = process.env.SALIS_RELEASE_SHA ?? process.env.GITHUB_SHA
+  if (fromEnv) return fromEnv.trim()
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  } catch {
+    return 'unavailable'
+  }
+})()
+const LANE = LIVE ? 'live-e2e' : 'fixture'
+const BASE_URL = LIVE ? `http://localhost:${LIVE_PREVIEW_PORT}` : `http://localhost:${PORT}`
+
 export default defineConfig({
   testDir: './e2e',
+  metadata: { salisReleaseSha: RELEASE_SHA, salisLane: LANE, salisBaseURL: BASE_URL },
   // The live specs need a running API and their own build; the mock lane
   // (desktop, mobile, and every script that shells out to them) must never
   // pick them up. The `live` project overrides this with its own testIgnore.
@@ -68,7 +93,7 @@ export default defineConfig({
   reporter: 'list',
   timeout: 30_000,
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
     // `initialLanguage()` in PreferencesProvider defaults an unseeded session
     // to Arabic — the product default. This suite's ~250 test blocks assert

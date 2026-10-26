@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-19
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 32 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 38 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -56,6 +56,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 1 |
+| GET | `/api/v1/part-warranty-claims` | procurement:v | generated | — | **0** |
+| GET | `/api/v1/part-warranty-claims/:id` | procurement:v | generated | — | **0** |
+| GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | **0** |
+| POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
+| GET | `/api/v1/part-warranty-claims/export` | procurement:x | generated | — | **0** |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:v | generated | — | 4 |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 6 |
@@ -137,6 +143,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **4 of 38 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence
@@ -144,7 +151,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/procurement-reports.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/procurement.ts`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/part-warranties.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/procurement-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/procurement.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

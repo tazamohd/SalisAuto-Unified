@@ -77,6 +77,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFile
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { currentRelease, verifyGoldenRecord } from '../app/scripts/lib/journey-evidence.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
@@ -1248,9 +1249,24 @@ async function main(database) {
   /* ── 3 — golden paths ──────────────────────────────────────────────────── */
   if (golden.results) {
     const rows = Array.isArray(golden.results) ? golden.results : golden.results.paths ?? []
+    /* A record belongs to the commit it ran on. `GOLDEN_PATHS.json` said 23/23
+     * for three weeks while the tree moved; reading it as today's measurement
+     * is exactly the inherited green this gate must refuse. Provenance is
+     * checked before the statuses, because a stale PASS is worse than a stale
+     * FAIL: the failure at least looks like a finding. */
+    const stale = verifyGoldenRecord(golden.results, { sha: currentRelease(ROOT).sha })
     const failing = rows.filter((row) => String(row.status).toUpperCase() === 'FAILING')
     const unwritten = rows.filter((row) => String(row.status).toUpperCase() === 'UNWRITTEN')
-    if (failing.length) {
+    if (stale.length) {
+      gate('RB-03', 'No critical golden-path failure', {
+        status: UNCHECKABLE,
+        evidence:
+          `${golden.resultFile} is not a record of this checkout: ${stale.join('; ')}. ` +
+          `A green run from another commit or the other lane is not evidence for this tree. ` +
+          `Run \`npm run golden -- --ratchet\` in app/ from this checkout and re-evaluate.`,
+        checkedBy: 'golden-path record provenance',
+      })
+    } else if (failing.length) {
       gate('RB-03', 'No critical golden-path failure', {
         status: FAIL,
         evidence:

@@ -32,6 +32,9 @@ import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
+/* -- MVP-27: opening balances for a pilot tenant -- */
+import { registerOpeningBalanceRoutes } from './routes/opening-balances'
+/* -- end MVP-27 -- */
 import { registerBudgetRoutes } from './routes/budgets'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
@@ -153,7 +156,7 @@ import {
   type SecurityAlertSink,
 } from './auth'
 import type { OtpTransport } from './auth'
-import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
+import { EMAIL_KEYS, loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
 import type { FatooraClient } from './zatca/fatoora'
 import { ZatcaService } from './zatca/service'
 import { registerZatcaRoutes } from './routes/zatca'
@@ -197,6 +200,8 @@ import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-
 import { registerPdplRoutes } from './routes/pdpl'
 /* ── end OC-03 ── */
 import { registerBackupDrillRoutes } from './routes/backup-drills'
+/* MVP-26 · C050: the observability posture read. */
+import { registerObservabilityRoutes } from './routes/observability'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
 import { registerLoyaltyRoutes } from './routes/loyalty'
@@ -1015,8 +1020,25 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * lives on the root instance, and the child context only inherits root hooks
    * that exist when it is registered. METRICS_TOKEN is read from process.env
    * (loadEnv has already folded server/.env into it); it belongs in env.ts's
-   * schema eventually. */
-  registerMetrics(app, { token: process.env.METRICS_TOKEN, production: deps.env.NODE_ENV === 'production' })
+   * schema eventually. The same boolean feeds the observability posture read
+   * (MVP-26): `enabled` must say what the plugin actually did with the token,
+   * not what a second reading of the environment guesses. */
+  const metricsToken = process.env.METRICS_TOKEN
+  registerMetrics(app, { token: metricsToken, production: deps.env.NODE_ENV === 'production' })
+  /* MVP-26: the honest posture read. `pagingRequires` mirrors emailStatus's
+   * rule — the specific missing keys when EMAIL_TRANSPORT=smtp, the full set
+   * when the transport is not even selected — so the route, the diagnostics
+   * integrations read and the drill all name the same keys. */
+  const observabilityDeps = {
+    metricsEnabled: Boolean(metricsToken?.trim()),
+    pagingTransport: emailSender.name,
+    pagingConfigured: emailSender.configured,
+    pagingRequires: emailSender.configured
+      ? []
+      : integrationConfig.missing.email.length > 0
+        ? integrationConfig.missing.email
+        : EMAIL_KEYS,
+  }
   await app.register(
     async (api) => {
       /* First, so every route below sits behind it. */
@@ -1037,6 +1059,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerFinanceStatementRoutes(api, { db: deps.db })
+      /* -- MVP-27: open a pilot's books (base chart + one opening entry) -- */
+      registerOpeningBalanceRoutes(api, { db: deps.db })
+      /* -- end MVP-27 -- */
       registerBudgetRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })
@@ -1140,6 +1165,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
       })
       registerBackupDrillRoutes(api, { db: deps.db })
+      /* MVP-26: process-state read; no db dependency on purpose (see the
+       * route header). */
+      registerObservabilityRoutes(api, observabilityDeps)
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
       /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */

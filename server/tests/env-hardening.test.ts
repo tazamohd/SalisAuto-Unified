@@ -48,6 +48,11 @@ const production = {
    * rather than a per-test addition, so that a test about some *other* guard
    * is not really testing this one. */
   FIELD_ENCRYPTION_KEYS: FIELD_KEY,
+  /* The approval link is texted to a customer, so production refuses the
+   * development localhost default (MVP-20). Part of the baseline for the same
+   * reason as the key above: a test about another guard must not be testing
+   * this one. */
+  APPROVAL_LINK_URL_BASE: 'https://app.salisauto.app/estimate-approval',
 }
 
 describe('JWT_SECRET strength in production', () => {

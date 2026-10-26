@@ -35,12 +35,21 @@ async function asContext<T>(
 async function linkedTech(name: string) {
   const id = ulid()
   const sub = ulid()
-  await asContext({ scope: 'all', userId: SEED.systemUserId }, (tx) =>
-    tx.execute(sql`
+  await asContext({ scope: 'all', userId: SEED.systemUserId }, async (tx) => {
+    /* The login this technician is linked to. `technicians.user_id` is a
+     * composite, tenant-scoped foreign key since 0138, so the link has to
+     * name a real user of this organization — which is the point of
+     * "linked": the own-scope policy resolves through this column. */
+    await tx.execute(sql`
+      insert into users (id, org_id, email, name, role)
+      values (${sub}, ${SEED.orgId}, ${`tech.${sub.toLowerCase()}@example.sa`}, ${name}, 'technician')
+      on conflict do nothing
+    `)
+    await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, specialty, rating, active_jobs, user_id)
       values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${name}, 'Electrical', 4.5, 2, ${sub})
-    `),
-  )
+    `)
+  })
   const token = await harness.token('technician', { sub, name })
   return { id, sub, token }
 }

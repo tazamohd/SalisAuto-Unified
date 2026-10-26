@@ -8,7 +8,7 @@
 
 # BILLING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 4 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-25 · 4 tables
 
 ### BILLING
 
@@ -62,7 +62,9 @@ erDiagram
     bigint amount_halalas
     varchar status
   }
+  invoices ||--o{ invoice_lines : "org_id"
   invoices ||--o{ invoice_lines : "invoice_id"
+  invoices ||--o{ payments : "org_id"
   invoices |o--o{ payments : "invoice_id"
 ```
 

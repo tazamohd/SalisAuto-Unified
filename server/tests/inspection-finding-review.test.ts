@@ -87,6 +87,16 @@ async function freshJob(code: string): Promise<string> {
   const techRowId = ulid()
   const jobId = ulid()
   await inSeedOrg(async (tx) => {
+    /* The technician's login. `technicians.user_id` is a composite,
+     * tenant-scoped foreign key since 0138, so the technician must name a
+     * real user of this organization — which is what the own-scope check
+     * resolves through anyway. */
+    await tx.execute(sql`
+      insert into users (id, org_id, email, name, role)
+      values (${TECH}, ${SEED.orgId}, ${`gl06.${TECH.toLowerCase()}@example.sa`},
+              'GL-06 Technician', 'technician')
+      on conflict do nothing
+    `)
     await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'GL-06 Technician', ${TECH})

@@ -24,7 +24,12 @@ import { fileURLToPath } from 'node:url'
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
 const PUBLIC = path.join(APP, 'src', 'screens', 'public')
-const DICTIONARIES = [path.join(APP, 'src', 'data', 'ar-overrides.ts'), path.join(APP, 'src', 'data', 'ar-supplement.ts')]
+const DICTIONARIES = [
+  path.join(APP, 'src', 'data', 'ar-overrides-1.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-2.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-3.ts'),
+  path.join(APP, 'src', 'data', 'ar-supplement.ts'),
+]
 const REGISTER = path.join(REPO, 'project-control', 'PERMISSION_REGISTRY.json')
 
 if (process.argv.includes('--explain')) {
@@ -168,6 +173,19 @@ const staleModuleRe = new RegExp(
   'gi',
 )
 
+/* The same figure is published in shapes that carry no "permission" token at
+ * all — "14 roles × 38 modules" on PlatformArchitecture, a bare "38 modules"
+ * on the marketing site, "38 RBAC modules" in the courses. The rule above keys
+ * on "permission", so all three read as clean: rewriting PlatformArchitecture
+ * to 37 was still reported as 0 violations across 67 files. The window here is
+ * deliberately tight — the number must sit directly on the noun — because
+ * "modules" is ordinary vocabulary on these pages, whereas an outgrown count
+ * standing on "modules" is always the matrix figure. */
+const staleBareModuleRe = new RegExp(
+  `(?:${STALE_NUMBERS.join('|')})\\s*(?:RBAC\\s+|permission\\s+)?(?:modules?|وحدات)`,
+  'gi',
+)
+
 /** §4 ban list. `leading` is safe here because className is already stripped. */
 const BAN_LIST = [
   'leading',
@@ -242,13 +260,20 @@ for (const file of files) {
     while ((m = re.exec(clean)) !== null) {
       if (m[0] === '') { re.lastIndex++; continue }
       /* "Is SALIS AUTO ZATCA compliant?" is the reader asking, not the site
-       * asserting. A question is not a claim; only a bare phrase is. */
-      if (/^\s*[?'"’”؟)\]]/.test(clean.slice(m.index + m[0].length, m.index + m[0].length + 3))) continue
+       * asserting. A question is not a claim; only a bare phrase is.
+       *
+       * The question mark is what makes it a question, so it is required here.
+       * Treating a bare closing quote as one too meant any claim ending on its
+       * string boundary was waved through: t('14 roles × 37 modules') scanned
+       * clean while t('…37 modules today.') was caught. Closing punctuation is
+       * still allowed to sit between the phrase and the mark. */
+      if (/^\s*['"’”)\]]*\s*[?؟]/.test(clean.slice(m.index + m[0].length, m.index + m[0].length + 6))) continue
       report(file, rule, locate(raw, m.index))
     }
   }
 
   scan(staleModuleRe, `stale permission-module figure (registry says ${MODULES})`)
+  scan(staleBareModuleRe, `stale module count (registry says ${MODULES})`)
   /* §4 governs the public website. The dictionaries also translate the
    * authenticated app, whose screens carry their own vocabulary, so the ban list
    * is enforced on the public surface only — while §5 phrasing and the

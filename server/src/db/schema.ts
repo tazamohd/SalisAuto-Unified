@@ -289,6 +289,13 @@ export const users = pgTable(
      * overwhelming majority and is never the answer to "which accounts lapse
      * this week". */
     byExpiry: index('users_expires_idx').on(t.orgId, t.expiresAt).where(sql`expires_at IS NOT NULL`),
+    /* ADR-009 Tier 2 (`drizzle/0138`): the identity the `r_self` customer
+     *  policy narrows on, same-tenant by construction. */
+    customer: foreignKey({
+      name: 'users_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -307,7 +314,16 @@ export const userSessions = pgTable(
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
     replacedBy: varchar('replaced_by', { length: ULID_LENGTH }),
   },
-  (t) => ({ byUser: index('user_sessions_user_idx').on(t.orgId, t.userId) }),
+  (t) => ({
+    byUser: index('user_sessions_user_idx').on(t.orgId, t.userId),
+    /* ADR-009 Tier 2 (`drizzle/0138`): a session belongs to one of this
+     *  organization's users — a refresh token with no subject is refused. */
+    user: foreignKey({
+      name: 'user_sessions_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 /* ── OC-07: support impersonation ── */
@@ -479,7 +495,12 @@ export const fleets = pgTable(
     contactPhone: varchar('contact_phone', { length: 32 }),
     contactEmail: varchar('contact_email', { length: 254 }),
   },
-  (t) => ({ byOrg: index('fleets_org_idx').on(t.orgId) }),
+  (t) => ({
+    byOrg: index('fleets_org_idx').on(t.orgId),
+    /* ADR-009 (`drizzle/0138`): legal composite FK target for
+     *  `customers.fleet_id`; adds no uniqueness. */
+    orgScopedId: uniqueIndex('fleets_org_id_key').on(t.orgId, t.id),
+  }),
 )
 
 /** One proposed revision of a fleet contract, and the history of them.
@@ -613,6 +634,14 @@ export const customers = pgTable(
   (t) => ({
     byOrg: index('customers_org_idx').on(t.orgId, t.branchId),
     phonePerOrg: uniqueIndex('customers_org_phone_idx').on(t.orgId, t.phone),
+    /* ADR-009 (`drizzle/0138`): legal composite FK target for `users`,
+     *  `vehicles`, `job_cards` and `insurance_policies`; adds no uniqueness. */
+    orgScopedId: uniqueIndex('customers_org_id_key').on(t.orgId, t.id),
+    fleet: foreignKey({
+      name: 'customers_fleet_fk',
+      columns: [t.orgId, t.fleetId],
+      foreignColumns: [fleets.orgId, fleets.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -657,6 +686,14 @@ export const vehicles = pgTable(
     platePerOrg: uniqueIndex('vehicles_org_plate_idx').on(t.orgId, t.plate),
     /** `DATA_MODEL.md`: VIN unique per tenant. */
     vinPerOrg: uniqueIndex('vehicles_org_vin_idx').on(t.orgId, t.vin),
+    /* ADR-009 (`drizzle/0138`): legal composite FK target for `job_cards`
+     *  and the party/loan tables; adds no uniqueness. */
+    orgScopedId: uniqueIndex('vehicles_org_id_key').on(t.orgId, t.id),
+    customer: foreignKey({
+      name: 'vehicles_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -1119,6 +1156,18 @@ export const jobCards = pgTable(
     byRedoes: index('job_cards_redoes_idx')
       .on(t.orgId, t.redoesJobCardId)
       .where(sql`${t.redoesJobCardId} is not null`),
+    /* ADR-009 Tier 2 (`drizzle/0138`): whose car is on the ramp — both links
+     *  same-tenant by construction. */
+    customer: foreignKey({
+      name: 'job_cards_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    vehicle: foreignKey({
+      name: 'job_cards_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -1289,6 +1338,9 @@ export const estimates = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('estimates_org_code_idx').on(t.orgId, t.code),
     byOrg: index('estimates_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `invoices.estimate_id`, `estimate_lines` and `declined_jobs`. */
+    orgScopedId: uniqueIndex('estimates_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -1305,7 +1357,16 @@ export const estimateLines = pgTable(
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
   },
-  (t) => ({ byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId) }),
+  (t) => ({
+    byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): the approved total is the sum of these
+     *  lines; an orphan line is money in no document. */
+    estimate: foreignKey({
+      name: 'estimate_lines_estimate_fk',
+      columns: [t.orgId, t.estimateId],
+      foreignColumns: [estimates.orgId, estimates.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 /** Declined Job Tracking & Follow-Up (Sprint 1, P0). A row per estimate line —
@@ -1351,6 +1412,13 @@ export const declinedJobs = pgTable(
     oncePerLine: uniqueIndex('declined_jobs_line_once_idx')
       .on(t.orgId, t.estimateLineId)
       .where(sql`${t.estimateLineId} is not null and ${t.status} = 'declined' and ${t.deletedAt} is null`),
+    /* ADR-009 Tier 1 (`drizzle/0137`): the declined value is taken from the
+     *  estimate the customer said no to. */
+    estimate: foreignKey({
+      name: 'declined_jobs_estimate_fk',
+      columns: [t.orgId, t.estimateId],
+      foreignColumns: [estimates.orgId, estimates.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -1644,6 +1712,9 @@ export const cannedJobs = pgTable(
     standardPerService: uniqueIndex('canned_jobs_standard_service_idx')
       .on(t.orgId, t.service)
       .where(sql`${t.service} is not null and ${t.standardMinutes} is not null and ${t.deletedAt} is null`),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `canned_job_lines`. */
+    orgScopedId: uniqueIndex('canned_jobs_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -1666,6 +1737,13 @@ export const cannedJobLines = pgTable(
   },
   (t) => ({
     byCannedJob: index('canned_job_lines_job_idx').on(t.orgId, t.cannedJobId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): a template's lines price every job
+     *  opened from it. */
+    cannedJob: foreignKey({
+      name: 'canned_job_lines_canned_job_fk',
+      columns: [t.orgId, t.cannedJobId],
+      foreignColumns: [cannedJobs.orgId, cannedJobs.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -1752,6 +1830,15 @@ export const invoices = pgTable(
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
     /* V5-SEG: a segment's "invoiced for…" criterion walks a customer's invoices. */
     byCustomer: index('invoices_customer_idx').on(t.orgId, t.customerId).where(sql`${t.deletedAt} is null`),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for `invoice_lines`
+     *  and `payments`. */
+    orgScopedId: uniqueIndex('invoices_org_id_key').on(t.orgId, t.id),
+    /* Tier 1: the approved estimate is the invoice's authority to charge. */
+    estimate: foreignKey({
+      name: 'invoices_estimate_fk',
+      columns: [t.orgId, t.estimateId],
+      foreignColumns: [estimates.orgId, estimates.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -1806,6 +1893,13 @@ export const invoiceLines = pgTable(
   (t) => ({
     byInvoice: index('invoice_lines_invoice_idx').on(t.orgId, t.invoiceId),
     byCannedJob: index('invoice_lines_canned_job_idx').on(t.orgId, t.cannedJobId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): an invoice's total is the sum of its
+     *  lines; an orphan line is money in no document. */
+    invoice: foreignKey({
+      name: 'invoice_lines_invoice_fk',
+      columns: [t.orgId, t.invoiceId],
+      foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -1821,7 +1915,17 @@ export const payments = pgTable(
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
   },
-  (t) => ({ byInvoice: index('payments_invoice_idx').on(t.orgId, t.invoiceId) }),
+  (t) => ({
+    byInvoice: index('payments_invoice_idx').on(t.orgId, t.invoiceId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): a payment against no invoice cannot be
+     *  reconciled. Nullable (an unallocated payment), so MATCH SIMPLE skips
+     *  the check only where `invoice_id` itself is null. */
+    invoice: foreignKey({
+      name: 'payments_invoice_fk',
+      columns: [t.orgId, t.invoiceId],
+      foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 export const receipts = pgTable(
@@ -1836,7 +1940,12 @@ export const receipts = pgTable(
     amountHalalas: money('amount_halalas').notNull(),
     status: varchar('status', { length: 16 }).notNull().default('pending'),
   },
-  (t) => ({ codePerOrg: uniqueIndex('receipts_org_code_idx').on(t.orgId, t.code) }),
+  (t) => ({
+    codePerOrg: uniqueIndex('receipts_org_code_idx').on(t.orgId, t.code),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `bank_statements.matched_receipt_id`. */
+    orgScopedId: uniqueIndex('receipts_org_id_key').on(t.orgId, t.id),
+  }),
 )
 
 /** Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is
@@ -2113,6 +2222,9 @@ export const parts = pgTable(
     skuPerOrg: uniqueIndex('parts_org_sku_idx').on(t.orgId, t.sku),
     byOrg: index('parts_org_idx').on(t.orgId, t.branchId),
     byZone: index('parts_org_zone_idx').on(t.orgId, t.zoneCode),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `inventory_movements.part_id`. */
+    orgScopedId: uniqueIndex('parts_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -2132,7 +2244,16 @@ export const inventoryMovements = pgTable(
      *  provable from the ledger (F-017). Null on every other movement. */
     transferId: varchar('transfer_id', { length: ULID_LENGTH }),
   },
-  (t) => ({ byPart: index('inventory_movements_part_idx').on(t.orgId, t.partId) }),
+  (t) => ({
+    byPart: index('inventory_movements_part_idx').on(t.orgId, t.partId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): stock on hand is the sum of
+     *  movements; a movement naming no part breaks the reconstruction. */
+    part: foreignKey({
+      name: 'inventory_movements_part_fk',
+      columns: [t.orgId, t.partId],
+      foreignColumns: [parts.orgId, parts.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 /** A tenant-owned vendor directory. The parts network carried only free-text
@@ -2153,6 +2274,9 @@ export const suppliers = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('suppliers_org_code_idx').on(t.orgId, t.code),
     byOrg: index('suppliers_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `parts_network_members.supplier_id` (composite since 0137). */
+    orgScopedId: uniqueIndex('suppliers_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -2178,6 +2302,9 @@ export const requisitions = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('requisitions_org_code_idx').on(t.orgId, t.code),
     byOrg: index('requisitions_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `requisition_lines.requisition_id`. */
+    orgScopedId: uniqueIndex('requisitions_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -2193,7 +2320,16 @@ export const requisitionLines = pgTable(
     estUnitPriceHalalas: money('est_unit_price_halalas').notNull(),
     sort: integer('sort').notNull().default(0),
   },
-  (t) => ({ byReq: index('requisition_lines_req_idx').on(t.orgId, t.requisitionId) }),
+  (t) => ({
+    byReq: index('requisition_lines_req_idx').on(t.orgId, t.requisitionId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): committed spend — the estimated total
+     *  is summed from these lines by the server. */
+    requisition: foreignKey({
+      name: 'requisition_lines_requisition_fk',
+      columns: [t.orgId, t.requisitionId],
+      foreignColumns: [requisitions.orgId, requisitions.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 export const purchaseOrders = pgTable(
@@ -2226,6 +2362,9 @@ export const purchaseOrders = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('purchase_orders_org_code_idx').on(t.orgId, t.code),
     byOrg: index('purchase_orders_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `purchase_order_lines.purchase_order_id`. */
+    orgScopedId: uniqueIndex('purchase_orders_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -2244,7 +2383,16 @@ export const purchaseOrderLines = pgTable(
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     sort: integer('sort').notNull().default(0),
   },
-  (t) => ({ byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId) }),
+  (t) => ({
+    byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): committed spend — an order's lines
+     *  are what was promised. */
+    purchaseOrder: foreignKey({
+      name: 'purchase_order_lines_po_fk',
+      columns: [t.orgId, t.purchaseOrderId],
+      foreignColumns: [purchaseOrders.orgId, purchaseOrders.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 /** Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the
@@ -2297,7 +2445,16 @@ export const technicians = pgTable(
     rating: doublePrecision('rating'),
     userId: varchar('user_id', { length: ULID_LENGTH }),
   },
-  (t) => ({ byOrg: index('technicians_org_idx').on(t.orgId, t.branchId) }),
+  (t) => ({
+    byOrg: index('technicians_org_idx').on(t.orgId, t.branchId),
+    /* ADR-009 Tier 2 (`drizzle/0138`): the `own`/`assigned` data scope keys
+     *  off this column, so the link must be same-tenant by construction. */
+    user: foreignKey({
+      name: 'technicians_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 export const departments = pgTable('departments', {
@@ -2455,7 +2612,12 @@ export const chartOfAccounts = pgTable(
     childrenCount: integer('children_count').notNull().default(0),
     parentId: varchar('parent_id', { length: ULID_LENGTH }),
   },
-  (t) => ({ codePerOrg: uniqueIndex('coa_org_code_idx').on(t.orgId, t.code) }),
+  (t) => ({
+    codePerOrg: uniqueIndex('coa_org_code_idx').on(t.orgId, t.code),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `journal_lines.account_id`. */
+    orgScopedId: uniqueIndex('chart_of_accounts_org_id_key').on(t.orgId, t.id),
+  }),
 )
 
 /** The general-ledger entry header.
@@ -2494,6 +2656,17 @@ export const journalEntries = pgTable(
       .on(t.orgId, t.source, t.sourceId)
       .where(sql`${t.source} is not null and ${t.deletedAt} is null`),
     /* ── end ── */
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `journal_lines.journal_entry_id`. */
+    orgScopedId: uniqueIndex('journal_entries_org_id_key').on(t.orgId, t.id),
+    /* ── MVP-27: a tenant opens its books exactly once ── */
+    /* `drizzle/0139`: the opening entry has no document behind it, so 0048's
+     * `(org_id, source, source_id)` rule cannot make it unique — each request
+     * would bring a fresh `source_id`. This is the rule that makes it one. */
+    oneOpeningBalancePerTenant: uniqueIndex('journal_entries_opening_balance_uniq')
+      .on(t.orgId)
+      .where(sql`${t.source} = 'opening_balance' and ${t.deletedAt} is null`),
+    /* ── end MVP-27 ── */
   }),
 )
 
@@ -2530,6 +2703,18 @@ export const journalLines = pgTable(
   (t) => ({
     byEntry: index('journal_lines_entry_idx').on(t.orgId, t.journalEntryId),
     byAccount: index('journal_lines_account_idx').on(t.orgId, t.accountId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): a ledger line outside its entry, or
+     *  against no account, unbalances the books. */
+    entry: foreignKey({
+      name: 'journal_lines_entry_fk',
+      columns: [t.orgId, t.journalEntryId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+    account: foreignKey({
+      name: 'journal_lines_account_fk',
+      columns: [t.orgId, t.accountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -2635,7 +2820,16 @@ export const bankStatements = pgTable(
     matchedReceiptId: varchar('matched_receipt_id', { length: ULID_LENGTH }),
     matchedAt: timestamp('matched_at', { withTimezone: true }),
   },
-  (t) => ({ byOrg: index('bank_statements_org_idx').on(t.orgId, t.matched) }),
+  (t) => ({
+    byOrg: index('bank_statements_org_idx').on(t.orgId, t.matched),
+    /* ADR-009 Tier 1 (`drizzle/0137`): a statement line matched to a receipt
+     *  that does not exist is a reconciliation of nothing. */
+    receipt: foreignKey({
+      name: 'bank_statements_receipt_fk',
+      columns: [t.orgId, t.matchedReceiptId],
+      foreignColumns: [receipts.orgId, receipts.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 /** Saved report definitions (F-028). Lets CustomReports persist a report — its
@@ -2684,6 +2878,9 @@ export const insurancePolicies = pgTable(
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_policies_org_number_idx').on(t.orgId, t.policyNumber),
     byOrg: index('insurance_policies_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `insurance_claims.policy_id`. */
+    orgScopedId: uniqueIndex('insurance_policies_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -2740,6 +2937,13 @@ export const insuranceClaims = pgTable(
     byPolicy: index('insurance_claims_policy_idx').on(t.orgId, t.policyId),
     byOrg: index('insurance_claims_org_idx').on(t.orgId, t.branchId, t.status),
     byIncident: index('insurance_claims_incident_idx').on(t.orgId, t.incidentId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): a claim with no contract behind it is
+     *  money owed by nobody. */
+    policy: foreignKey({
+      name: 'insurance_claims_policy_fk',
+      columns: [t.orgId, t.policyId],
+      foreignColumns: [insurancePolicies.orgId, insurancePolicies.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -2767,6 +2971,9 @@ export const loanContracts = pgTable(
   (t) => ({
     numberPerOrg: uniqueIndex('loan_contracts_org_number_idx').on(t.orgId, t.contractNumber),
     byOrg: index('loan_contracts_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `loan_repayments.loan_contract_id`. */
+    orgScopedId: uniqueIndex('loan_contracts_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -2789,6 +2996,13 @@ export const loanRepayments = pgTable(
   },
   (t) => ({
     byContract: index('loan_repayments_contract_idx').on(t.orgId, t.loanContractId, t.sequence),
+    /* ADR-009 Tier 1 (`drizzle/0137`): a repayment with no contract behind
+     *  it. */
+    contract: foreignKey({
+      name: 'loan_repayments_contract_fk',
+      columns: [t.orgId, t.loanContractId],
+      foreignColumns: [loanContracts.orgId, loanContracts.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -3039,10 +3253,10 @@ export const partsNetworkMembers = pgTable(
     /** Reuse over invention: when a network member is also one of this
      *  workshop's own vendors it points at that `suppliers` row rather than
      *  duplicating the vendor concept. Null for a member that is only a
-     *  trading peer (another garage) and not a vendor of record. */
-    supplierId: varchar('supplier_id', { length: ULID_LENGTH }).references(() => suppliers.id, {
-      onDelete: 'set null',
-    }),
+     *  trading peer (another garage) and not a vendor of record. The link is
+     *  a composite, tenant-scoped key (`drizzle/0137` converted 0024's
+     *  single-column key, which accepted a foreign tenant's id). */
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     /** `active` · `pending` · `suspended`. */
     status: varchar('status', { length: 16 }).notNull().default('active'),
     /** Tenths, so a 4.6 rating is 46 — integer arithmetic, the same reason
@@ -3053,6 +3267,13 @@ export const partsNetworkMembers = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('parts_network_members_org_code_idx').on(t.orgId, t.code),
     byOrg: index('parts_network_members_org_idx').on(t.orgId, t.branchId, t.status),
+    /* Composite since `drizzle/0137`: same-tenant by construction. RESTRICT,
+     *  not 0024's SET NULL — a composite SET NULL would null `org_id` too. */
+    supplier: foreignKey({
+      name: 'parts_network_members_supplier_fk',
+      columns: [t.orgId, t.supplierId],
+      foreignColumns: [suppliers.orgId, suppliers.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -3101,6 +3322,9 @@ export const partsNetworkRequests = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('parts_network_requests_org_code_idx').on(t.orgId, t.code),
     byOrg: index('parts_network_requests_org_idx').on(t.orgId, t.branchId, t.direction, t.status),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `parts_network_quotations` and `parts_network_orders`. */
+    orgScopedId: uniqueIndex('parts_network_requests_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -3134,6 +3358,14 @@ export const partsNetworkQuotations = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('parts_network_quotations_org_code_idx').on(t.orgId, t.code),
     byRequest: index('parts_network_quotations_request_idx').on(t.orgId, t.requestId, t.status),
+    /* Composite since `drizzle/0137` (converted from 0024's single-column
+     *  key): an offer belongs to one of this organization's requests. */
+    orgScopedId: uniqueIndex('parts_network_quotations_org_id_key').on(t.orgId, t.id),
+    request: foreignKey({
+      name: 'parts_network_quotations_request_fk',
+      columns: [t.orgId, t.requestId],
+      foreignColumns: [partsNetworkRequests.orgId, partsNetworkRequests.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -3171,6 +3403,18 @@ export const partsNetworkOrders = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('parts_network_orders_org_code_idx').on(t.orgId, t.code),
     byOrg: index('parts_network_orders_org_idx').on(t.orgId, t.branchId, t.direction, t.status),
+    /* ADR-009 Tier 1 (`drizzle/0137`): an order's price comes from the
+     *  accepted quotation, and it belongs to its request. */
+    quotation: foreignKey({
+      name: 'parts_network_orders_quotation_fk',
+      columns: [t.orgId, t.quotationId],
+      foreignColumns: [partsNetworkQuotations.orgId, partsNetworkQuotations.id],
+    }).onDelete('restrict'),
+    request: foreignKey({
+      name: 'parts_network_orders_request_fk',
+      columns: [t.orgId, t.requestId],
+      foreignColumns: [partsNetworkRequests.orgId, partsNetworkRequests.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -3241,6 +3485,9 @@ export const payrollRuns = pgTable(
   (t) => ({
     periodPerOrg: uniqueIndex('payroll_runs_org_period_idx').on(t.orgId, t.period),
     byOrg: index('payroll_runs_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0137`): legal composite FK target for
+     *  `payroll_lines.payroll_run_id`. */
+    orgScopedId: uniqueIndex('payroll_runs_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -3261,6 +3508,18 @@ export const payrollLines = pgTable(
   },
   (t) => ({
     byRun: index('payroll_lines_run_idx').on(t.orgId, t.payrollRunId),
+    /* ADR-009 Tier 1 (`drizzle/0137`): a posted run's totals are frozen from
+     *  these lines, and each pays one of this organization's employees. */
+    run: foreignKey({
+      name: 'payroll_lines_run_fk',
+      columns: [t.orgId, t.payrollRunId],
+      foreignColumns: [payrollRuns.orgId, payrollRuns.id],
+    }).onDelete('restrict'),
+    employee: foreignKey({
+      name: 'payroll_lines_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -3281,6 +3540,12 @@ export const timesheets = pgTable(
   },
   (t) => ({
     byEmployee: index('timesheets_employee_idx').on(t.orgId, t.employeeId, t.workDate),
+    /* ADR-009 Tier 2 (`drizzle/0138`): whose hours a row records. */
+    employee: foreignKey({
+      name: 'timesheets_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -3352,6 +3617,18 @@ export const leaveRequests = pgTable(
   },
   (t) => ({
     byEmployee: index('leave_requests_employee_idx').on(t.orgId, t.employeeId, t.status),
+    /* ADR-009 Tier 2 (`drizzle/0138`): whose leave this is, and who decided
+     *  it — the approver link is what makes the duties separable. */
+    employee: foreignKey({
+      name: 'leave_requests_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
+    approver: foreignKey({
+      name: 'leave_requests_approver_fk',
+      columns: [t.orgId, t.approverId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
   }),
 )
 

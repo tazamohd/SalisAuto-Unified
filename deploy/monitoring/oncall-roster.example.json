@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "maintainedBy": "SET-BY-OPERATOR",
+  "_comment": [
+    "The named on-call roster (MVP-26 · C050). TEMPLATE — every value here is a",
+    "placeholder and the loader refuses this file as it stands:",
+    "`validateRoster` rejects a name that reads as a placeholder and any address",
+    "on a reserved domain. Copy it to oncall-roster.json on the monitoring host,",
+    "fill in the real people, and keep the real file OUT of the repository —",
+    "ON_CALL §4 puts the rota and the contact details with the operating",
+    "organisation, not here.",
+    "",
+    "Every one of the seven classes needs a primary AND a secondary: escalation",
+    "without a second name is a page that stops at an unanswered phone.",
+    "The drill (`npm run ops:alert-drill -- --check-routing --roster <file>`)",
+    "reads this file and proves every class resolves before it sends anything."
+  ],
+  "classes": {
+    "api": {
+      "primary": { "name": "SET-BY-OPERATOR", "email": "primary-api@example.invalid" },
+      "secondary": { "name": "SET-BY-OPERATOR", "email": "secondary-api@example.invalid" }
+    },
+    "auth": {
+      "primary": { "name": "SET-BY-OPERATOR", "email": "primary-auth@example.invalid" },
+      "secondary": { "name": "SET-BY-OPERATOR", "email": "secondary-auth@example.invalid" }
+    },
+    "jobs": {
+      "primary": { "name": "SET-BY-OPERATOR", "email": "primary-jobs@example.invalid" },
+      "secondary": { "name": "SET-BY-OPERATOR", "email": "secondary-jobs@example.invalid" }
+    },
+    "payments": {
+      "primary": { "name": "SET-BY-OPERATOR", "email": "primary-payments@example.invalid" },
+      "secondary": { "name": "SET-BY-OPERATOR", "email": "secondary-payments@example.invalid" }
+    },
+    "zatca": {
+      "primary": { "name": "SET-BY-OPERATOR", "email": "primary-zatca@example.invalid" },
+      "secondary": { "name": "SET-BY-OPERATOR", "email": "secondary-zatca@example.invalid" }
+    },
+    "backups": {
+      "primary": { "name": "SET-BY-OPERATOR", "email": "primary-backups@example.invalid" },
+      "secondary": { "name": "SET-BY-OPERATOR", "email": "secondary-backups@example.invalid" }
+    },
+    "db": {
+      "primary": { "name": "SET-BY-OPERATOR", "email": "primary-db@example.invalid" },
+      "secondary": { "name": "SET-BY-OPERATOR", "email": "secondary-db@example.invalid" }
+    }
+  }
+}

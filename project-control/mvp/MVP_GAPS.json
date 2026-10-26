@@ -1,27 +1,9 @@
 {
   "generatedAt": "2026-10-08",
-  "note": "Gaps found by inspection and test evidence in this session. GAP-001, GAP-002 and GAP-008 are closed — the fix or disposition and its verification are both recorded. The rest are open and each names what would close it. Nothing here is inferred from endpoint or screen counts alone. Reconciles against project-control/RELEASE_GATES.json (generatedAt 2026-10-13T17:42:46.156Z, 14 PASS / 0 FAIL / 0 UNCHECKABLE) and project-control/GOLDEN_PATHS.json (generatedAt 2026-10-07T18:49:47.305Z, 23/23 passing).",
+  "note": "Gaps found by inspection and test evidence in this session. GAP-001, GAP-002 and GAP-008 are closed — the fix or disposition and its verification are both recorded. GAP-005, GAP-006, GAP-007 and GAP-009 were closed by the MVP scope work (2026-10-23, re-derived 2026-10-25 by MVP-02 after the attribution fix). The rest are open and each names what would close it. Nothing here is inferred from endpoint or screen counts alone. Reconciles against `project-control/RELEASE_GATES.json` (generatedAt 2026-10-13T17:42:46.156Z, 14 PASS / 0 FAIL / 0 UNCHECKABLE) and `project-control/GOLDEN_PATHS.json` (generatedAt 2026-10-07T18:49:47.305Z, 23/23 passing).",
   "open": 2,
-  "closed": 6,
+  "closed": 8,
   "gaps": [
-    {
-      "id": "GAP-008",
-      "title": "Four golden paths fail; the registry reported all 23 passing",
-      "severity": "P0",
-      "class": "FALSE_GREEN",
-      "capability": "CAP-INVENTORY, CAP-PORTALS, CAP-WORKSHOP",
-      "status": "CLOSED",
-      "detail": "With BLK-M01 cleared, the gate measured the suite for the first time in this session: 306 tests, 301 passed, and 19 of 23 golden paths passing. project-control/STATUS.json carried 'goldenPaths: 23, goldenPathsPassing: 23, goldenPathsFailing: 0, goldenPathsMeasured: true'. That figure was generator bookkeeping inherited from an earlier run, and it was wrong. All four failures were in the desktop project only; mobile passed all 23.",
-      "failures": [
-        { "path": "Customer portal", "spec": "e2e/customer-portal.spec.ts:123", "error": "expect(received).toContain('Book Appointment')", "triage": "ASSERTION", "note": "MVP-critical - this is the customer channel booking step of GP-MVP-01." },
-        { "path": "Inventory consumption", "spec": "e2e/inventory-consumption.spec.ts:32", "error": "expect(received).toContain('Work Summary')", "triage": "ASSERTION" },
-        { "path": "Insurance claim", "spec": "e2e/insurance-claim.spec.ts:46", "error": "Test timeout of 90000ms exceeded", "triage": "TIMEOUT", "note": "Insurance is outside the approved MVP, so this one is not an MVP blocker." },
-        { "path": "Inventory receiving", "spec": "e2e/inventory-receiving.spec.ts:13,18", "error": "net::ERR_INSUFFICIENT_RESOURCES, then browser.newContext: Target crashed", "triage": "RESOURCE_EXHAUSTION", "note": "Resource exhaustion under 4 parallel workers rather than an assertion failure. Environmental, not a product defect." }
-      ],
-      "resolution": "2026-10-07 golden paths re-run serially in a quiet environment (GOLDEN_REUSE_SERVER=1 against a clean-HEAD vite preview on :4173). app/scripts/golden-paths.mjs now runs Playwright with --workers=1 by default, so the resource-exhaustion crash (inventory receiving) and the cascading timeout (insurance claim) cannot recur from parallel contention. project-control/GOLDEN_PATHS.json (generatedAt 2026-10-07T18:49:47.305Z) records 23/23 passing, 0 failing, 0 unwritten over projects desktop+mobile. Release gate RB-03 is PASS as a result, and RB-13 (mobile workflows) is PASS with all 6 phone- and kiosk-facing paths passing in the mobile project.",
-      "closes": "Triage the three non-resource failures individually. Re-run inventory-receiving with --workers=1 to separate exhaustion from defect. Then correct the registry so goldenPathsPassing reflects a measurement rather than bookkeeping - a gate that reports 23/23 while 4 fail is worse than no gate.",
-      "note": "Closed by the serial re-run: all four formerly-failing desktop paths pass, and the runner no longer defaults to parallel workers. This finding was the strongest argument in the baseline for not trusting any checked-in green number that a command in this session did not reproduce — that principle is now satisfied."
-    },
     {
       "id": "GAP-001",
       "title": "Five RLS-enabled tables carried no r_external policy",
@@ -74,7 +56,7 @@
       "status": "CLOSED",
       "detail": "CAPABILITY_REGISTRY.json gives both capabilities endpointCount 0 and screenCount 0, while STATUS.json bySurface records customer-app at 11 screens with 10 data-backed. The customer channel exists; the registry attributes its screens to the portal surface rather than to the capability. A reader scoring the matrix from the registry alone would conclude the MVP's customer channel is missing.",
       "closes": "Correct the attribution in the registry generator so capability counts and surface counts reconcile, or record the intended mapping explicitly.",
-      "resolution": "2026-10-23: the registry attributes screens by permission module, so the capabilities read 0 by construction; the matrix now carries the explicit mapping. CAP-CUSTOMERAPP 11 screens (10 data-backed) / 16 endpoints; CAP-WEBSITE 40 screens (1 data-backed) / 2 endpoints. Evidence: MVP_CAPABILITY_MATRIX.md 'Capability scope slices', MVP_CAPABILITY_SCOPE_SLICES.csv, MVP_FREEZE.md section 2. The registry itself is generated and was not edited."
+      "resolution": "2026-10-23: the registry attributed screens by permission module, so the capabilities read 0 by construction; a first pass carried the explicit mapping in the matrix. 2026-10-25 (MVP-02): the attribution is corrected in the generator itself. `tools/docs/lib/model.mjs` now attributes a screen by surface, then permission module, then domain (`capabilityOfScreen`) and an endpoint by its own path namespace (`/api/v1/customer-app/*`, `/api/v1/public/garages`, `/api/v1/public/leads`), otherwise by the guard module (`capabilityOfEndpoint`). The registries were regenerated: CAP-CUSTOMERAPP 11 screens / 16 endpoints, CAP-WEBSITE 40 / 2, CAP-IDENTITY 30 / 23, CAP-DESIGNSYSTEM 28 / 0, CAP-PLATFORM 54 / 242, CAP-PORTALS 40 / 5; 441/441 screens and 1278/1278 endpoints mapped. `docs/check.mjs` now also fails when a screen is claimed by more than one capability (check 7b), because reachability and partition are different properties. Evidence: `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`, `project-control/mvp/MVP_CAPABILITY_MATRIX_COUNTS.json`, `app/tests/mvp-scope-reconciliation.test.ts` (13 tests, capability-by-capability agreement), `node tools/docs/generate.mjs` (0 changed on a second pass)."
     },
     {
       "id": "GAP-006",
@@ -85,7 +67,7 @@
       "status": "CLOSED",
       "detail": "The largest screen surface in the product, and the MVP's security floor, is two thirds not data-backed. Much of the remainder is plausibly admin reference material, but the capability draws no line between what the MVP requires and what is reference, so the capability cannot be scored honestly either way. This is why it is the one capability marked NEEDS_FIX in the matrix.",
       "closes": "Split CAP-PLATFORM into its MVP_REQUIRED tenancy/RBAC/admin core and its REFERENCE_ONLY remainder, then re-score.",
-      "resolution": "2026-10-23: recounted at 152 screens / 50 data-backed. Split: CORE 48 screens (46 data-backed) MVP_REQUIRED; REFERENCE 28 REFERENCE_ONLY; EXTERNAL 6 blocked; 40 website and 30 auth screens belong to CAP-WEBSITE and CAP-IDENTITY. Evidence: MVP_CAPABILITY_MATRIX.md 'Capability scope slices', MVP_FREEZE.md section 2. D-RolesPermissions and F-226 remain CONTENT_ONLY MVP GAPs."
+      "resolution": "2026-10-23: recounted at 152 screens / 50 data-backed and split. 2026-10-25 (MVP-02): after the attribution fix CAP-PLATFORM holds 54 screens (48 core, 46 data-backed, 242 endpoints; 1 external and 5 future blocked screens), and the other 98 are attributed where they belong: CAP-WEBSITE 40, CAP-IDENTITY 30, CAP-DESIGNSYSTEM 28. The \"two thirds not data-backed\" reading is gone: the core is 96% data-backed and the two screens that are not (`D-RolesPermissions`, `F-226`) remain CONTENT_ONLY MVP GAPs. Evidence: `MVP_CAPABILITY_MATRIX.md` slices, `MVP_SCREEN_CLASSIFICATION.json`, `MVP_FREEZE.md` section 2."
     },
     {
       "id": "GAP-007",
@@ -96,7 +78,70 @@
       "status": "CLOSED",
       "detail": "The brief's Minimum Mechanics - technician profile, skills, assignment, workload/time, QC evidence - is MVP_REQUIRED and spans CAP-HR and CAP-WORKSHOP, while full payroll is POST_MVP. Scored as a single capability, CAP-HR misreports in one direction or the other, which is why the matrix marks it MIXED rather than choosing.",
       "closes": "Split the Minimum Mechanics subset out, assign it MVP_REQUIRED, and leave the payroll remainder POST_MVP.",
-      "resolution": "2026-10-23: CAP-HR (22 screens, 130 endpoints) split into MINIMUM_MECHANICS 12 screens / 48 endpoints MVP_REQUIRED, PAYROLL 3 / 19 POST_MVP, HR_ADMIN 5 / 63 held out pending owner decision, EXTERNAL 2. Evidence: MVP_CAPABILITY_MATRIX.md 'Capability scope slices', MVP_FREEZE.md section 2. The skills element has no registered screen."
+      "resolution": "2026-10-23: CAP-HR (22 screens, 130 endpoints) split into MINIMUM_MECHANICS 12 screens / 48 endpoints MVP_REQUIRED, PAYROLL 3 / 19 POST_MVP, HR_ADMIN 5 / 63 held out pending owner decision, and 2 externally blocked screens. 2026-10-25 (MVP-02): the two blocked screens (F-144 wearables, F-208 AR repair guide) are classified FUTURE in the ledger, which is where a technology that does not exist yet belongs. The skills element has no registered screen. Evidence: `MVP_CAPABILITY_MATRIX.md` slices, `MVP_FREEZE.md` section 2."
+    },
+    {
+      "id": "GAP-008",
+      "title": "Four golden paths fail; the registry reported all 23 passing",
+      "severity": "P0",
+      "class": "FALSE_GREEN",
+      "capability": "CAP-INVENTORY, CAP-PORTALS, CAP-WORKSHOP",
+      "status": "CLOSED",
+      "detail": "With BLK-M01 cleared, the gate measured the suite for the first time in this session: 306 tests, 301 passed, and 19 of 23 golden paths passing. project-control/STATUS.json carried 'goldenPaths: 23, goldenPathsPassing: 23, goldenPathsFailing: 0, goldenPathsMeasured: true'. That figure was generator bookkeeping inherited from an earlier run, and it was wrong. All four failures were in the desktop project only; mobile passed all 23.",
+      "failures": [
+        {
+          "path": "Customer portal",
+          "spec": "e2e/customer-portal.spec.ts:123",
+          "error": "expect(received).toContain('Book Appointment')",
+          "triage": "ASSERTION",
+          "note": "MVP-critical - this is the customer channel booking step of GP-MVP-01."
+        },
+        {
+          "path": "Inventory consumption",
+          "spec": "e2e/inventory-consumption.spec.ts:32",
+          "error": "expect(received).toContain('Work Summary')",
+          "triage": "ASSERTION"
+        },
+        {
+          "path": "Insurance claim",
+          "spec": "e2e/insurance-claim.spec.ts:46",
+          "error": "Test timeout of 90000ms exceeded",
+          "triage": "TIMEOUT",
+          "note": "Insurance is outside the approved MVP, so this one is not an MVP blocker."
+        },
+        {
+          "path": "Inventory receiving",
+          "spec": "e2e/inventory-receiving.spec.ts:13,18",
+          "error": "net::ERR_INSUFFICIENT_RESOURCES, then browser.newContext: Target crashed",
+          "triage": "RESOURCE_EXHAUSTION",
+          "note": "Resource exhaustion under 4 parallel workers rather than an assertion failure. Environmental, not a product defect."
+        }
+      ],
+      "resolution": "2026-10-07 golden paths re-run serially in a quiet environment (GOLDEN_REUSE_SERVER=1 against a clean-HEAD vite preview on :4173). app/scripts/golden-paths.mjs now runs Playwright with --workers=1 by default, so the resource-exhaustion crash (inventory receiving) and the cascading timeout (insurance claim) cannot recur from parallel contention. project-control/GOLDEN_PATHS.json (generatedAt 2026-10-07T18:49:47.305Z) records 23/23 passing, 0 failing, 0 unwritten over projects desktop+mobile. Release gate RB-03 is PASS as a result, and RB-13 (mobile workflows) is PASS with all 6 phone- and kiosk-facing paths passing in the mobile project.",
+      "closes": "Triage the three non-resource failures individually. Re-run inventory-receiving with --workers=1 to separate exhaustion from defect. Then correct the registry so goldenPathsPassing reflects a measurement rather than bookkeeping - a gate that reports 23/23 while 4 fail is worse than no gate.",
+      "note": "Closed by the serial re-run: all four formerly-failing desktop paths pass, and the runner no longer defaults to parallel workers. This finding was the strongest argument in the baseline for not trusting any checked-in green number that a command in this session did not reproduce — that principle is now satisfied."
+    },
+    {
+      "id": "GAP-009",
+      "title": "CAPABILITY_REGISTRY.json attributed a screen by its permission module alone, so four real surfaces read zero",
+      "severity": "P2",
+      "class": "REGISTRY_ATTRIBUTION",
+      "capability": "CAP-CUSTOMERAPP, CAP-WEBSITE, CAP-IDENTITY, CAP-DESIGNSYSTEM",
+      "status": "CLOSED",
+      "detail": "The generator in `tools/docs/lib/model.mjs` matched a screen to a capability by permission module, and fell back to domain only when the screen had no module at all. The customer-app screens carry `portalcustomer`, the public website and auth screens carry `ungated`, and reference screens carry `ungated` too, so CAP-CUSTOMERAPP and CAP-WEBSITE counted zero screens while CAP-PLATFORM carried 98 screens it does not own. The scope matrix worked around it with an explicit mapping, but the registry itself still published the wrong counts, and `docs:check` could not see the difference because every screen was reachable from *some* capability.",
+      "closes": "Correct the generator rule and regenerate; then assert the registry and the scope ledger agree capability by capability.",
+      "resolution": "2026-10-25 (MVP-02): `capabilityOfScreen` attributes by surface, then permission module, then domain; `capabilityOfEndpoint` attributes by own path namespace (`/api/v1/customer-app/*`, `/api/v1/public/garages`, `/api/v1/public/leads`), otherwise by the guard module. Regenerated: CAP-CUSTOMERAPP 11/16, CAP-WEBSITE 40/2, CAP-IDENTITY 30/23, CAP-DESIGNSYSTEM 28/0, CAP-PLATFORM 54/242, CAP-PORTALS 40/5; 441/441 screens and 1278/1278 endpoints. `app/tests/mvp-scope-reconciliation.test.ts` asserts agreement capability by capability; a second `node tools/docs/generate.mjs` pass reports 0 changed files."
+    },
+    {
+      "id": "GAP-010",
+      "title": "docs:check asserted that a screen maps to a capability, not that it maps to exactly one",
+      "severity": "P3",
+      "class": "REGISTRY_ATTRIBUTION",
+      "capability": "CAP-PLATFORM",
+      "status": "CLOSED",
+      "detail": "The coverage check in `tools/docs/check.mjs` failed when a screen mapped to no capability, but two capabilities could both claim the same screen and every count would still add up to more than the registry holds. With attribution by module plus domain, that was reachable: a capability that declares a domain and whose screens also carry another capability's module matched twice.",
+      "closes": "Assert the partition, not merely reachability.",
+      "resolution": "2026-10-25 (MVP-02): check 7b in `tools/docs/check.mjs` fails on any screen claimed by more than one capability and on any disagreement between the attributed count and the registry total. `capabilityOfScreen` in `tools/docs/lib/model.mjs` returns exactly one owner per screen, so the property holds by construction and is now also enforced."
     }
   ]
 }

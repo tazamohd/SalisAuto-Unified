@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-23",
+  "generatedAt": "2026-10-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 112,
+    "rules": 117,
     "guards": 25,
     "calculations": 3,
-    "constants": 14
+    "constants": 15
   },
   "rules": [
     {
@@ -815,6 +815,61 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/promotions.ts",
       "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-SERVICE-TRACKING-jobEtaMs",
+      "name": "jobEtaMs",
+      "domain": "service-tracking",
+      "kind": "HELPER",
+      "statement": "The job's estimated finish, as epoch milliseconds, or null when it cannot be stated: no expected duration recorded, or the work is paused.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/service-tracking.ts",
+      "evidence": "packages/contract/src/rules/service-tracking.ts"
+    },
+    {
+      "id": "BR-SERVICE-TRACKING-remainingWorkMinutes",
+      "name": "remainingWorkMinutes",
+      "domain": "service-tracking",
+      "kind": "HELPER",
+      "statement": "Minutes of work still owed on a job. Never negative.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/service-tracking.ts",
+      "evidence": "packages/contract/src/rules/service-tracking.ts"
+    },
+    {
+      "id": "BR-SERVICE-TRACKING-SERVICE_MOVE_EVENTS",
+      "name": "SERVICE_MOVE_EVENTS",
+      "domain": "service-tracking",
+      "kind": "CONSTANT",
+      "statement": "The moves a customer is told about, in the order a job normally meets them.",
+      "section": null,
+      "value": "[",
+      "enforcedIn": "packages/contract/src/rules/service-tracking.ts",
+      "evidence": "packages/contract/src/rules/service-tracking.ts"
+    },
+    {
+      "id": "BR-SERVICE-TRACKING-serviceMoveForPauseReason",
+      "name": "serviceMoveForPauseReason",
+      "domain": "service-tracking",
+      "kind": "HELPER",
+      "statement": "Which move a pause is, from its reason code. `waiting_customer` and the rest (prayer, break, other) are plain pauses: the customer is told the work is paused, not why a technician stepped away.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/service-tracking.ts",
+      "evidence": "packages/contract/src/rules/service-tracking.ts"
+    },
+    {
+      "id": "BR-SERVICE-TRACKING-serviceMoveMessage",
+      "name": "serviceMoveMessage",
+      "domain": "service-tracking",
+      "kind": "HELPER",
+      "statement": "The wording for one move in one language, with the job code filled in.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/service-tracking.ts",
+      "evidence": "packages/contract/src/rules/service-tracking.ts"
     },
     {
       "id": "BR-TECHNICIAN-KPIS-attendanceBps",

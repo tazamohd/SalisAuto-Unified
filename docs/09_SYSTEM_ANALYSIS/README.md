@@ -9,7 +9,7 @@
 
 # System analysis
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 Requirements catalogue with IDs, and the traceability matrix.
 

@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 The API surface, per domain, generated from the routers.
 
@@ -18,6 +18,8 @@ The API surface, per domain, generated from the routers.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`API_OVERVIEW.md`](API_OVERVIEW.md) | API overview | generated |
+| [`endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md`](endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md) | API — (dynamic: MODULE_FOR_KIND[input.kind]) | generated |
+| [`endpoints/-dynamic-MODULE-FOR-KIND-row-kind-as-BrandedKind-.md`](endpoints/-dynamic-MODULE-FOR-KIND-row-kind-as-BrandedKind-.md) | API — (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]) | generated |
 | [`endpoints/accounting.md`](endpoints/accounting.md) | API — accounting | generated |
 | [`endpoints/admin.md`](endpoints/admin.md) | API — admin | generated |
 | [`endpoints/ai.md`](endpoints/ai.md) | API — ai | generated |
@@ -33,6 +35,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/customer.md`](endpoints/customer.md) | API — customer | generated |
 | [`endpoints/customers.md`](endpoints/customers.md) | API — customers | generated |
 | [`endpoints/dashboard.md`](endpoints/dashboard.md) | API — dashboard | generated |
+| [`endpoints/def-module.md`](endpoints/def-module.md) | API — def.module | generated |
 | [`endpoints/departments.md`](endpoints/departments.md) | API — departments | generated |
 | [`endpoints/emerging.md`](endpoints/emerging.md) | API — emerging | generated |
 | [`endpoints/estimates.md`](endpoints/estimates.md) | API — estimates | generated |
@@ -42,6 +45,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/inventory.md`](endpoints/inventory.md) | API — inventory | generated |
 | [`endpoints/invoices.md`](endpoints/invoices.md) | API — invoices | generated |
 | [`endpoints/jobcards.md`](endpoints/jobcards.md) | API — jobcards | generated |
+| [`endpoints/module.md`](endpoints/module.md) | API — module | generated |
 | [`endpoints/network.md`](endpoints/network.md) | API — network | generated |
 | [`endpoints/parts.md`](endpoints/parts.md) | API — parts | generated |
 | [`endpoints/payments.md`](endpoints/payments.md) | API — payments | generated |
@@ -55,6 +59,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/quality.md`](endpoints/quality.md) | API — quality | generated |
 | [`endpoints/safety.md`](endpoints/safety.md) | API — safety | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | API — settings | generated |
+| [`endpoints/spec-module.md`](endpoints/spec-module.md) | API — spec.module | generated |
 | [`endpoints/superadmin.md`](endpoints/superadmin.md) | API — superadmin | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | API — technicians | generated |
 | [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |
@@ -76,6 +81,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/auth-device-history.md`](../gov-access/auth-device-history.md) | Sign-in device history — open questions | `KEEP` |
 | [`docs/gov-access/branded-documents.md`](../gov-access/branded-documents.md) | Branded documents and ZATCA — open questions (V5-02) | `KEEP` |
 | [`docs/gov-access/commercial-registry.md`](../gov-access/commercial-registry.md) | Commercial registry / licence check — open questions | `KEEP` |
+| [`docs/gov-access/customer-segments.md`](../gov-access/customer-segments.md) | Customer segments and marketing consent — open questions (V5-SEG) | `KEEP` |
 | [`docs/gov-access/document-expiry.md`](../gov-access/document-expiry.md) | Document expiry alerts (MM-02) — open questions | `KEEP` |
 | [`docs/gov-access/driver-licence-and-iqama.md`](../gov-access/driver-licence-and-iqama.md) | Driver licence and residence permit — open questions | `KEEP` |
 | [`docs/gov-access/employee-performance-kpis.md`](../gov-access/employee-performance-kpis.md) | Employee performance KPIs — open questions | `KEEP` |
@@ -85,10 +91,14 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/integration-center.md`](../gov-access/integration-center.md) | Integration Center — open questions | `KEEP` |
 | [`docs/gov-access/ledger-immutability.md`](../gov-access/ledger-immutability.md) | Ledger immutability — open questions | `KEEP` |
 | [`docs/gov-access/marketing-consent-pdpl.md`](../gov-access/marketing-consent-pdpl.md) | Marketing consent as PDPL evidence — open questions | `KEEP` |
+| [`docs/gov-access/mm-13-entry.md`](../gov-access/mm-13-entry.md) | mm-13-entry.md | `KEEP` |
 | [`docs/gov-access/mojaz-inspection-records.md`](../gov-access/mojaz-inspection-records.md) | Mojaz — periodic technical inspection records | `KEEP` |
 | [`docs/gov-access/moroor-traffic-records.md`](../gov-access/moroor-traffic-records.md) | Moroor (General Department of Traffic) — traffic records and report references | `KEEP` |
 | [`docs/gov-access/najm-accident-reports.md`](../gov-access/najm-accident-reports.md) | Najm — accident reports and liability determination | `KEEP` |
+| [`docs/gov-access/part-warranty.md`](../gov-access/part-warranty.md) | Part warranties and supplier/OEM claims: open questions (GL-07) | `KEEP` |
+| [`docs/gov-access/payment-acceptance.md`](../gov-access/payment-acceptance.md) | Payment acceptance — decision pack, operator run and evidence | `KEEP` |
 | [`docs/gov-access/pdpl-attendance-location.md`](../gov-access/pdpl-attendance-location.md) | PDPL and the attendance punch (CC-05) | `KEEP` |
+| [`docs/gov-access/pdpl-consent-requests.md`](../gov-access/pdpl-consent-requests.md) | PDPL consent register and access/correction requests — open questions | `KEEP` |
 | [`docs/gov-access/pdpl-retention.md`](../gov-access/pdpl-retention.md) | PDPL data retention — open questions | `KEEP` |
 | [`docs/gov-access/REGISTER.md`](../gov-access/REGISTER.md) | Government access register | `KEEP` |
 | [`docs/gov-access/store-tax-invoices.md`](../gov-access/store-tax-invoices.md) | Tax invoices for store orders — ZATCA, and the Salla order link | `KEEP` |
@@ -96,6 +106,8 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/taqdeer-damage-estimates.md`](../gov-access/taqdeer-damage-estimates.md) | Taqdeer — damage estimates and repair-cost assessment | `KEEP` |
 | [`docs/gov-access/tool-calibration.md`](../gov-access/tool-calibration.md) | Tool calibration and metrology — open questions (G-08) | `KEEP` |
 | [`docs/gov-access/vehicle-driver-documents.md`](../gov-access/vehicle-driver-documents.md) | Vehicle and driver documents — open questions for an official source | `KEEP` |
+| [`docs/gov-access/workshop-floor-pdpl.md`](../gov-access/workshop-floor-pdpl.md) | Workshop floor (CC-10): open PDPL questions | `KEEP` |
+| [`docs/gov-access/zatca-tax-mode.md`](../gov-access/zatca-tax-mode.md) | ZATCA tax mode and readiness — what is decided, what is built, what is blocked | `KEEP` |
 | [`docs/management/integration-management-plan.md`](../management/integration-management-plan.md) | SALIS AUTO -- Integration Management Plan | `MOVE` |
 | [`docs/system/api-versioning.md`](../system/api-versioning.md) | SALIS AUTO -- API Versioning Strategy | `MOVE` |
 | [`docs/system/integration/payment-gateway.md`](../system/integration/payment-gateway.md) | Payment Gateway | `MOVE` |

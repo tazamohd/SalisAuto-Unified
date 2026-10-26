@@ -8,11 +8,11 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 ## Money is an integer count of halalas
 
-Every money column is `bigint` named `*_halalas`. 70 tables carry money; 121 columns in total. There is no `numeric` money column and no floating-point money anywhere.
+Every money column is `bigint` named `*_halalas`. 73 tables carry money; 131 columns in total. There is no `numeric` money column and no floating-point money anywhere.
 
 The reason is narrow and sufficient: a `numeric` rounding surprise must not be able to reach a ledger. An integer count of the smallest unit has no rounding behaviour to be surprised by.
 
@@ -104,6 +104,11 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PROMOTIONS-normalizeDiscountCode | Normalizes a typed code for lookup and for storage: trimmed, upper-cased, spaces and dashes removed. `save 10` and `SAVE-10` are the same code. | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-PERCENT_MAX_BPS | 100 % in basis points. A code cannot be worth more than the document. | CONSTANT | promotions | `promotions.ts` |
 | BR-PROMOTIONS-quoteDiscountCode | What a code is worth right now on a document worth `subtotalHalalas`, or the failure that says why it may not be used. The route stores the `discountHalalas` from here and never a figure the client sent. | HELPER | promotions | `promotions.ts` |
+| BR-SERVICE-TRACKING-jobEtaMs | The job's estimated finish, as epoch milliseconds, or null when it cannot be stated: no expected duration recorded, or the work is paused. | HELPER | service-tracking | `service-tracking.ts` |
+| BR-SERVICE-TRACKING-remainingWorkMinutes | Minutes of work still owed on a job. Never negative. | HELPER | service-tracking | `service-tracking.ts` |
+| BR-SERVICE-TRACKING-SERVICE_MOVE_EVENTS | The moves a customer is told about, in the order a job normally meets them. | CONSTANT | service-tracking | `service-tracking.ts` |
+| BR-SERVICE-TRACKING-serviceMoveForPauseReason | Which move a pause is, from its reason code. `waiting_customer` and the rest (prayer, break, other) are plain pauses: the customer is told the work is paused, not why a technician stepped away. | HELPER | service-tracking | `service-tracking.ts` |
+| BR-SERVICE-TRACKING-serviceMoveMessage | The wording for one move in one language, with the job code filled in. | HELPER | service-tracking | `service-tracking.ts` |
 | BR-TECHNICIAN-KPIS-attendanceBps | *Attendance** — clocked against rostered time. attendance = attended minutes / scheduled minutes The numerator is the same clocked attendance productivity uses; the denominator is the published roster (`staff_schedules`, draft shifts excluded — an unpublished shift is not a commitment). Null when the technician has no published shift in the window, or no `employees` row linking them to one: a garage that does not roster has no attendance percentage, and inventing a denominator would invent the number. | HELPER | technician-kpis | `technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-avgRatingTenths | *Rating** — the customer's rating of the visits, in tenths. rating = sum of ratings / rated jobs Customer feedback on the jobs assigned to them (1…5 stars), summed as integers and divided once. This rates the *visit*, attributed to the technician the job was assigned to; it is not an appraisal, and it is not `technicians.rating`, which is a stored number nothing computes. Null when none of their jobs has been rated — an average over no ratings is undefined, not 0.0. | HELPER | technician-kpis | `technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-efficiencyBps | *Efficiency** — expected against net worked time, the brief's definition. efficiency = expected minutes of completed jobs / net minutes on them `netMinutes` is CC-01's net time, and its exact definition matters here because this is the figure that divides into it: floored whole clocked minutes less the summed minutes of the pauses whose status is `auto` or `approved`. A **pending** pause and a **rejected** pause are both working time and never enter that sum, so either pulls efficiency down — and approving a pause after the timer stopped lowers the already-stopped row's net minutes, which raises this ratio retrospectively. That is correct, not a drift: the supervisor's decision is what says whether the time was worked. `jobNetMinutes` in `rules/job-timer.ts` is the one place that sum is defined. Above 10_000 bps means the work beat its expectation. Null when no timer was ever stopped on those jobs — `net_minutes` is NULL until a stop, so there is nothing to divide by, which is exactly why this column could not exist before CC-01. | HELPER | technician-kpis | `technician-kpis.ts` |
@@ -169,4 +174,4 @@ A rule that lives only in a component is a rule a second component will contradi
 
 ## Where a rule is missing
 
-40 of 95 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.
+41 of 100 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.

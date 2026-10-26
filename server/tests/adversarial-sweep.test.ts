@@ -11,9 +11,9 @@
  *
  *  | Attack                                   | Fixed in             | Its own suite                    |
  *  | ---------------------------------------- | -------------------- | -------------------------------- |
- *  | Forged / unsigned / expired access token | Batch 1              | auth.test.ts, tenancy.test.ts    |
+ *  | Forged / unsigned / expired access token | Batch 1              | auth.test.ts, isolation.test.ts    |
  *  | Switch-role into a platform role         | S0-T4                | security-hardening.test.ts       |
- *  | Cross-tenant read and write (RLS)        | Batch 1, F-015       | tenancy.test.ts, authz-matrix    |
+ *  | Cross-tenant read and write (RLS)        | Batch 1, F-015       | isolation.test.ts, authz-matrix    |
  *  | OTP reuse and brute force                | S4, DEF-004          | otp-privileges, estimate-otp     |
  *  | Idempotency-Key replay with a new body   | Batch 2              | payment-idempotency.test.ts      |
  *  | CSRF on the refresh cookie               | S4-T9                | refresh-cookie.test.ts           |

@@ -135,6 +135,12 @@ describe('the inspection-media routes on S3', () => {
     const techRowId = ulid()
     const jobId = ulid()
     await withAuthPlane(harness.handle.db, async (tx) => {
+      /* The technician's login: `technicians.user_id` is a composite,
+       * tenant-scoped foreign key since 0138. */
+      await tx.execute(sql`
+        insert into users (id, org_id, email, name, role)
+        values (${TECH_USER}, ${SEED.orgId}, 's3.fixture.tech@example.sa', 'S3 Fixture Technician', 'technician')
+        on conflict do nothing`)
       await tx.execute(sql`
         insert into technicians (id, org_id, branch_id, name, user_id)
         values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'S3 Fixture Technician', ${TECH_USER})`)

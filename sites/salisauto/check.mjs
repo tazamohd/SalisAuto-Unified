@@ -96,9 +96,9 @@ for (const file of HTML) {
 /**
  * VERIFIED_CLAIMS.md governs what this site is allowed to say, and the one
  * fact that has drifted more than once is the permission-module count: it was
- * 28, then 34, and the registry now says 37. The site carried that number in
- * prose, in English and in Arabic, which is exactly why it drifted — nothing
- * ever compared it with the registry.
+ * 28, then 34, then 37, and the registry has moved again since. The site
+ * carried that number in prose, in English and in Arabic, which is exactly
+ * why it drifted — nothing ever compared it with the registry.
  *
  * So the count is read from project-control/PERMISSION_REGISTRY.json and the
  * rendered pages are checked against it. The HTML is checked rather than the

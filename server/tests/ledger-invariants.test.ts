@@ -188,10 +188,44 @@ interface LineSpec {
   id?: string
 }
 
-function insertLines(tx: Tx, lines: LineSpec[]) {
+/* 0137 (money and stock reference integrity) ties every ledger line to its
+ * organization's own entry header and account row, so the raw writes below
+ * create the parents they need instead of fabricated ids. */
+const accountOfOrg = new Map<string, string>()
+async function accountId(orgId: string): Promise<string> {
+  const cached = accountOfOrg.get(orgId)
+  if (cached) return cached
+  const [row] = await rows<{ id: string }>(
+    sql`select id from chart_of_accounts where org_id = ${orgId} and code = '1000' limit 1`,
+  )
+  const found = row?.id ?? id()
+  if (!row) {
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      await tx.execute(sql`
+        insert into chart_of_accounts (id, org_id, code, name, type)
+        values (${found}, ${orgId}, '1000', 'Invariants Test Cash', 'Assets')`)
+    })
+  }
+  accountOfOrg.set(orgId, found)
+  return found
+}
+
+/** A draft header for an entry the tests below assemble line by line. The
+ *  header totals are not what is asserted — `journal_lines_balanced` sums the
+ *  live lines — but the row must exist for the reference integrity to hold. */
+async function draftEntry(orgId: string, entryId: string): Promise<void> {
+  await withAuthPlane(harness.handle.db, async (tx) => {
+    await tx.execute(sql`
+      insert into journal_entries (id, org_id, code, entry_date, debit_halalas, credit_halalas, status)
+      values (${entryId}, ${orgId}, ${'JE-T9-' + entryId.slice(-12)}, '2026-07-01', 0, 0, 'draft')`)
+  })
+}
+
+async function insertLines(tx: Tx, lines: LineSpec[]) {
+  const account = await accountId(SEED.orgId)
   const values = lines.map(
     (line) =>
-      sql`(${line.id ?? id()}, ${org()}, ${line.branch ?? null}, ${line.entry}, ${id()}, '1000',
+      sql`(${line.id ?? id()}, ${org()}, ${line.branch ?? null}, ${line.entry}, ${account}, '1000',
            ${line.debit ?? 0}, ${line.credit ?? 0})`,
   )
   return tx.execute(sql`
@@ -238,6 +272,7 @@ describe('journal entries: the lines balance', () => {
 
   it('rejects an unbalanced entry written in one statement, with SQLSTATE 23514', async () => {
     const entry = id()
+    await draftEntry(SEED.orgId, entry)
     expect(
       await rejectedBy((tx) => insertLines(tx, [{ entry, debit: 100 }, { entry, credit: 90 }])),
     ).toBe('journal_lines_balanced')
@@ -247,6 +282,7 @@ describe('journal entries: the lines balance', () => {
    *  line per statement, and the entry is unbalanced between them. */
   it('accepts a balanced entry written one line per statement', async () => {
     const entry = id()
+    await draftEntry(SEED.orgId, entry)
     expect(
       await rejectedBy(async (tx) => {
         await insertLines(tx, [{ entry, debit: 100 }])
@@ -261,6 +297,7 @@ describe('journal entries: the lines balance', () => {
 
   it('checks at the statement when a caller asks for IMMEDIATE', async () => {
     const entry = id()
+    await draftEntry(SEED.orgId, entry)
     let reachedAfterInsert = false
     expect(
       await rejectedBy(async (tx) => {
@@ -326,6 +363,7 @@ describe('journal entries: the lines balance', () => {
     const B1 = '01TESTBRANCHAAAAAAAAAAAAB1'
     const B2 = '01TESTBRANCHAAAAAAAAAAAAB2'
     const entry = id()
+    await draftEntry(SEED.orgId, entry)
     await withAuthPlane(harness.handle.db, (tx) =>
       insertLines(tx, [
         { entry, debit: 100, branch: null },
@@ -377,6 +415,7 @@ describe('journal entries: the lines balance', () => {
 
   it('does not leave the platform scope raised after the trigger returns', async () => {
     const entry = id()
+    await draftEntry(SEED.orgId, entry)
     const scope = await withTenant(
       harness.handle.db,
       {
@@ -404,13 +443,15 @@ describe('journal entries: the lines balance', () => {
 
   it('checks each entry within its own org: a balanced entry elsewhere is unaffected', async () => {
     const entry = id()
+    await draftEntry(SEED.otherOrgId, entry)
+    const otherAccount = await accountId(SEED.otherOrgId)
     expect(
       await rejectedBy((tx) =>
         tx.execute(sql`
           insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
                                      debit_halalas, credit_halalas)
-          values (${id()}, ${SEED.otherOrgId}, ${entry}, ${id()}, '1000', 250, 0),
-                 (${id()}, ${SEED.otherOrgId}, ${entry}, ${id()}, '4000', 0, 250)`),
+          values (${id()}, ${SEED.otherOrgId}, ${entry}, ${otherAccount}, '1000', 250, 0),
+                 (${id()}, ${SEED.otherOrgId}, ${entry}, ${otherAccount}, '4000', 0, 250)`),
       ),
     ).toBeNull()
   })

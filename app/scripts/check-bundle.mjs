@@ -33,17 +33,17 @@ const CHUNK_BUDGET_KB = 375
 
 // Chunks allowed past CHUNK_BUDGET_KB, each with its own ceiling and its reason.
 // A name here is a decision somebody made and wrote down, not a silent pass.
-const ALLOWANCES = {
-  'ar-overrides': {
-    kb: 760,
-    why: 'The hand-authored MSA supplement: ~7,700 checked Arabic strings, one file, no code '
-      + '(715.6 kB raw / 213 kB gzip at BLK-013 wave 2, which added ~2,200 for 110 newly wired '
-      + 'screens). PreferencesProvider imports it dynamically, so it costs nothing until a '
-      + 'reader switches to Arabic, and then once. Ceiling ~6% above the measured size, so the '
-      + 'next wave has to shard it by surface (agent 20) rather than raise this again — '
-      + 'deleting translations is not the fix.',
-  },
-}
+//
+// Empty since the Arabic overrides were sharded (MVP-04): the dictionary used
+// to be one 715.6 kB chunk, allowed 760 kB, which the next wave pushed to
+// 781.7 kB raw. Rather than raise the ceiling again, ar-overrides.ts became a
+// loader over three shards (ar-overrides-1/2/3.ts), each its own lazy chunk
+// under this file's default 375 kB budget with no allowance at all. The three
+// load in parallel and merge before `t()` ever reads them, so Arabic-first
+// rendering and every translation are unchanged. Keep this mechanism for the
+// next chunk that legitimately needs a named exception — and expect the same
+// answer: shard it, don't widen the gate.
+const ALLOWANCES = {}
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = join(appDir, 'dist')

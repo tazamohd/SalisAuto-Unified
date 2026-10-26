@@ -277,6 +277,23 @@ describe('the payroll-posting invariant', () => {
 /* ------------------------------------------------------- leave lifecycle */
 
 describe('the leave-request decision', () => {
+  /* The decision records who made it, and 0138 refuses to attribute one to a
+   * user who is not on file — so this block's bearer gets its `users` row,
+   * the way every real caller has one. */
+  const HR_DECIDER = '01JHRLEAVEDECIDER000000001'
+  let hrToken: string
+
+  beforeAll(async () => {
+    hrToken = await harness.token('hr', { sub: HR_DECIDER })
+    await harness.handle.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      await tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role)
+        values (${HR_DECIDER}, ${SEED.orgId}, ${SEED.mainBranchId}, 'hr-decider@salis.test', 'HR Decider', 'hr')
+        on conflict (id) do nothing`)
+    })
+  })
+
   async function submit(token: string): Promise<string> {
     const employeeId = await firstEmployeeId(token)
     const res = await harness.app.inject({
@@ -297,7 +314,7 @@ describe('the leave-request decision', () => {
   }
 
   it('approves a submitted request, records the approver, audits, and refuses a second decision', async () => {
-    const hr = await harness.token('hr')
+    const hr = hrToken
     const id = await submit(hr)
 
     const approved = await harness.app.inject({
@@ -326,7 +343,7 @@ describe('the leave-request decision', () => {
   })
 
   it('refuses a reason-less rejection but accepts one with a reason', async () => {
-    const hr = await harness.token('hr')
+    const hr = hrToken
     const id = await submit(hr)
 
     const noReason = await harness.app.inject({

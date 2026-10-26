@@ -1,0 +1,100 @@
+# The minimum monitoring deployment (MVP-26 · C050) — an OVERLAY for the
+# staging stack, not a stack of its own:
+#
+#   docker compose --env-file /opt/salis/staging/.env \
+#     -f deploy/staging/docker-compose.yml \
+#     -f deploy/monitoring/docker-compose.monitoring.yml \
+#     --profile monitoring up -d
+#
+# The project name matches the staging compose, so both files describe ONE
+# project on ONE network: prometheus reaches the api at `api:3001` and the
+# exporters by service name. Nothing publishes a port except Grafana, and
+# that one binds to localhost — put it behind the same proxy as the API, or
+# tunnel to it, before it is reachable from anywhere else.
+#
+# What the operator must supply (see README.md in this directory):
+#   - $MONITORING_SECRETS_DIR/salis-metrics-token  (the API's METRICS_TOKEN)
+#   - $MONITORING_TEXTFILE_DIR                     (where the backup check writes)
+#   - GRAFANA_ADMIN_PASSWORD                       (refused here if unset)
+#
+# The `monitoring` profile keeps the stack off unless it is asked for: a
+# deployment that starts a monitoring stack nobody configured is a deployment
+# with alerts going to a placeholder address.
+name: salis-staging
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    profiles: ['monitoring']
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      # A short retention on purpose: this stack watches, it does not archive.
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./rules:/etc/prometheus/rules:ro
+      - ${MONITORING_SECRETS_DIR:-/opt/salis/monitoring/secrets}:/etc/prometheus/secrets:ro
+      - prometheus-data:/prometheus
+    expose:
+      - '9090'
+    depends_on:
+      - alertmanager
+      - blackbox-exporter
+      - node-exporter
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    profiles: ['monitoring']
+    restart: unless-stopped
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    expose:
+      - '9093'
+
+  # The host exporter whose textfile collector carries the backup series. The
+  # backup check writes into the mounted directory; the API never does.
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    profiles: ['monitoring']
+    restart: unless-stopped
+    command:
+      - '--collector.textfile.directory=/var/lib/node_exporter/textfile'
+    volumes:
+      - ${MONITORING_TEXTFILE_DIR:-/opt/salis/monitoring/textfile}:/var/lib/node_exporter/textfile:ro
+    expose:
+      - '9100'
+
+  # The external checks (ON_CALL A-03): the readiness and liveness probes
+  # asked from outside the deployment's own network.
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    profiles: ['monitoring']
+    restart: unless-stopped
+    expose:
+      - '9115'
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    profiles: ['monitoring']
+    restart: unless-stopped
+    environment:
+      # The admin password is the operator's, refused here if it is not set:
+      # a dashboard that needs no password is a dashboard anyone can read.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in the environment}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      # Localhost only. Put it behind the deployment's proxy before exposing it.
+      - '127.0.0.1:3002:3000'
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:

@@ -14,13 +14,13 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23
+**Status:** GENERATED · **Sources as of:** 2026-10-25
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 113 collections once. `server/src/routes/collections.ts` generates 617 endpoints from those descriptions — list, export, detail, and for the 58 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 130 collections once. `server/src/routes/collections.ts` generates 698 endpoints from those descriptions — list, export, detail, and for the 64 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,12 +49,29 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 232 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 241 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
 | Collection | Path | Module | Writable | Search | Sortable | Filterable |
 | --- | --- | --- | --- | --- | --- | --- |
+| fuelLogs | `/fuel-logs` | vehicles | read-only | 3 | 5 | 3 |
+| serviceBays | `/service-bays` | jobcards | yes | 3 | 4 | 2 |
+| workshopPhotos | `/workshop-photos` | jobcards | read-only | 1 | 1 | 4 |
+| checklistTemplates | `/checklist-templates` | jobcards | yes | 2 | 2 | 1 |
+| vehicleChecklists | `/vehicle-checklists` | jobcards | read-only | 2 | 3 | 4 |
+| vehicleWalkarounds | `/vehicle-walkarounds` | jobcards | read-only | 2 | 2 | 3 |
+| tyreSets | `/tyre-sets` | vehicles | yes | 2 | 3 | 3 |
+| tyres | `/tyres` | vehicles | yes | 3 | 3 | 3 |
+| tyreMeasurements | `/tyre-measurements` | vehicles | read-only | 1 | 1 | 2 |
+| storageSlots | `/storage-slots` | vehicles | yes | 2 | 4 | 2 |
+| storedItems | `/stored-items` | vehicles | read-only | 1 | 3 | 5 |
+| loanerVehicles | `/loaner-vehicles` | vehicles | yes | 3 | 4 | 1 |
+| loanerAgreements | `/loaner-agreements` | vehicles | read-only | 2 | 4 | 4 |
+| odometerReadings | `/odometer-readings` | vehicles | read-only | 1 | 3 | 4 |
+| partWarranties | `/part-warranties` | jobcards | read-only | 5 | 4 | 5 |
+| partWarrantyClaims | `/part-warranty-claims` | procurement | read-only | 3 | 3 | 4 |
+| fuelLogs | `/fuel-logs` | vehicles | read-only | 3 | 3 | 2 |
 | branches | `/branches` | dashboard | yes | 2 | 3 | 2 |
 | customers | `/customers` | customers | yes | 3 | 5 | 2 |
 | vehicles | `/vehicles` | vehicles | yes | 4 | 5 | 2 |
@@ -68,7 +85,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | estimates | `/estimates` | estimates | read-only | 3 | 5 | 2 |
 | cannedJobs | `/canned-jobs` | estimates | read-only | 2 | 3 | 2 |
 | declinedJobs | `/declined-jobs` | estimates | yes | 3 | 5 | 5 |
-| inspectionFindings | `/inspection-findings` | jobcards | yes | 2 | 2 | 3 |
+| inspectionFindings | `/inspection-findings` | jobcards | yes | 2 | 2 | 4 |
 | inspectionMedia | `/inspection-media` | jobcards | yes | 0 | 1 | 4 |
 | deliverySignoffs | `/delivery-signoffs` | jobcards | yes | 0 | 1 | 1 |
 | gatePasses | `/gate-passes` | jobcards | read-only | 4 | 3 | 2 |

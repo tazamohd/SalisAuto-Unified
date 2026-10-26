@@ -1730,6 +1730,33 @@ function expectedShell(entry) {
 const browser = await launchBrowser()
 const failures = []
 
+/* ── External failures: captured, not suppressed ─────────────────────────────
+ *  The tile host on the garage directory is the page's one piece of external
+ *  content; in a sandboxed CI or behind a tunnel with no egress every tile
+ *  request fails and the browser logs a console error for each. Those say
+ *  nothing about the app — but they were also invisible here before, which is
+ *  how an environment problem and an application problem got conflated. Now
+ *  they are recorded with their exact URL and the route that asked for them,
+ *  and printed at the end of the run: green stays green, and the reader can
+ *  see exactly which hosts were unreachable instead of taking "external" on
+ *  faith. Same-origin failures are never classified as external — a request
+ *  to our own origin that fails is an application defect and fails the run. */
+const BASE_ORIGIN = new URL(BASE).origin
+const isOffOrigin = (url) => {
+  try {
+    return new URL(url).origin !== BASE_ORIGIN
+  } catch {
+    return false
+  }
+}
+const externalFailures = new Map()
+let currentRoute = ''
+const recordExternalFailure = (url, error) => {
+  const hit = externalFailures.get(url) ?? { error, routes: new Set() }
+  if (currentRoute) hit.routes.add(currentRoute)
+  externalFailures.set(url, hit)
+}
+
 // ── Generated route coverage ────────────────────────────────────────────────
 {
   /* The walk used to drive all 435 routes through one page. On the CI runner
@@ -1745,20 +1772,35 @@ const failures = []
 
   let problems = []
   const onConsole = (msg) => {
-    if (msg.type() === 'error' && !isExternal(msg.text())) problems.push(`console: ${msg.text()}`)
+    if (msg.type() !== 'error') return
+    const url = msg.location()?.url ?? ''
+    if (isExternal(msg.text()) || isOffOrigin(url)) {
+      recordExternalFailure(url || '(no url)', msg.text())
+      return
+    }
+    problems.push(`console: ${msg.text()}`)
+  }
+  const onRequestFailed = (req) => {
+    if (!isOffOrigin(req.url())) {
+      problems.push(`request failed: ${req.failure()?.errorText ?? 'failed'} ${req.url()}`)
+      return
+    }
+    recordExternalFailure(req.url(), req.failure()?.errorText ?? 'failed')
   }
   const onPageError = (err) => problems.push(`pageerror: ${err.message}`)
 
   const openPage = async () => {
     const context = await newContext(browser)
     // Every guarded route needs a signed-in role; seed it before the app boots.
-    // The owner holds `view` on all 28 modules, so a redirect here means the
-    // route is broken rather than forbidden.
+    // The owner holds `view` across the permission matrix (every module but
+    // `impersonation`), so a redirect here means the route is broken rather
+    // than forbidden.
     await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
     await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     page.on('console', onConsole)
     page.on('pageerror', onPageError)
+    page.on('requestfailed', onRequestFailed)
     return { context, page }
   }
 
@@ -1773,6 +1815,7 @@ const failures = []
       ;({ context, page } = await openPage())
     }
     problems = []
+    currentRoute = entry.route
     await page.goto(BASE + entry.route, { waitUntil: 'domcontentloaded' })
     const isRendered = () =>
       page.waitForFunction(() => {
@@ -1907,6 +1950,21 @@ const failures = []
   }
 
   console.log(`  ok  ${checked - failures.length}/${checked} registry routes render their shell`)
+
+  /* Every external request that failed during the walk, itemized: the exact
+   * URL, the browser's error, and the route that asked for it. Environment
+   * egress restrictions (a sandboxed runner, a tunnel with no internet) show
+   * up here instead of either failing the run or vanishing silently. Empty
+   * output means the environment reached every host the app asks for. */
+  if (externalFailures.size) {
+    console.log(
+      `\n  external requests that failed (${externalFailures.size}) — environment egress, not app defects:`,
+    )
+    for (const [url, hit] of [...externalFailures].sort()) {
+      console.log(`    ${hit.error}  ${url}`)
+      console.log(`      asked by: ${[...hit.routes].slice(0, 5).join(', ')}${hit.routes.size > 5 ? ' …' : ''}`)
+    }
+  }
 
   if (placeholders > PLACEHOLDER_BUDGET) {
     failures.push({

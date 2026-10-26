@@ -276,6 +276,7 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── MM-04: the fuel log ──
     'Fuel-Log',
     // ── MM-05: the per-vehicle cost report ──
+    'Vehicle-Cost-Report',
     // ── BLK-013 wave 2 · pack AD ──
     'VIN-Decoder',
     'Vehicle-Health-Monitoring',
@@ -344,7 +345,6 @@ export const SCREEN_ENTRIES = composeScreens({
     'LoanReports',
     'General-Ledger',
     'Trial-Balance',
-    'Vehicle-Cost-Report',
     'Balance-Sheet',
     'Income-Statement',
     'Cash-Flow-Statement',
