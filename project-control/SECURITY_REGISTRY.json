@@ -8655,6 +8655,15 @@
         "predicate": "(SELECT app_scope()) <> 'external' OR (SELECT app_user()) = 'public-history'",
         "purpose": null,
         "file": "server/drizzle/0140_board_external_exception.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "vehicle_history_shares",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external' OR (SELECT app_user()) IN ('public-history','public-history-lookup')",
+        "purpose": null,
+        "file": "server/drizzle/0143_vehicle_history_shares_r_external_initplan.sql"
       }
     ],
     "triggers": [
@@ -10628,7 +10637,8 @@
       "server/drizzle/0139_service_reminders.sql",
       "server/drizzle/0140_board_external_exception.sql",
       "server/drizzle/0141_money_stock_reference_integrity.sql",
-      "server/drizzle/0142_ownership_reference_integrity.sql"
+      "server/drizzle/0142_ownership_reference_integrity.sql",
+      "server/drizzle/0143_vehicle_history_shares_r_external_initplan.sql"
     ]
   },
   "authenticationSurface": [
