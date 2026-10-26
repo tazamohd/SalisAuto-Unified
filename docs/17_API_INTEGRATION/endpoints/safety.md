@@ -10,7 +10,7 @@
 
 # API — safety
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 10 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-26 · 10 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

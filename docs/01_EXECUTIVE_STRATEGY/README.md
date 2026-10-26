@@ -9,7 +9,7 @@
 
 # Executive and strategy
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-26
 
 Why SALIS AUTO exists, what it is for, and what success is.
 
