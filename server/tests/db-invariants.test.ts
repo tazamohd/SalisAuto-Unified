@@ -66,6 +66,31 @@ async function rejectedBy(statement: ReturnType<typeof sql>): Promise<string | n
 
 const org = () => sql.raw(`'${SEED.orgId}'`)
 
+/** ADR-009 Tier 1 (`drizzle/0141`): a movement names a part and a line names
+ *  its order, and the keys refuse a parent that is not there. The rule under
+ *  test in these cases is about the *columns*, so the parent row is seeded
+ *  first — a dangling reference would be refused for a reason that has nothing
+ *  to do with the invariant being asserted. */
+async function seedPart(): Promise<string> {
+  const partId = id()
+  await withAuthPlane(handle.db, (tx) =>
+    tx.execute(sql`
+      insert into parts (id, org_id, name, sku, price_halalas)
+      values (${partId}, ${org()}, 'seeded part', ${'SKU-' + partId}, 100)`),
+  )
+  return partId
+}
+
+async function seedPurchaseOrder(): Promise<string> {
+  const orderId = id()
+  await withAuthPlane(handle.db, (tx) =>
+    tx.execute(sql`
+      insert into purchase_orders (id, org_id, code, supplier_name, status)
+      values (${orderId}, ${org()}, ${'PO-' + orderId}, 'Seeded Supplier', 'draft')`),
+  )
+  return orderId
+}
+
 describe('money invariants live in the database, not only the contract', () => {
   it('rejects a negative part price', async () => {
     expect(
@@ -142,10 +167,11 @@ describe('quantity invariants live in the database, not only the contract', () =
   })
 
   it('accepts a negative movement delta, which is how a consumption is recorded', async () => {
+    const partId = await seedPart()
     expect(
       await rejectedBy(sql`
         insert into inventory_movements (id, org_id, part_id, type, qty, delta)
-        values (${id()}, ${org()}, ${id()}, 'out', 3, -3)`),
+        values (${id()}, ${org()}, ${partId}, 'out', 3, -3)`),
     ).toBeNull()
   })
 
@@ -183,11 +209,12 @@ describe('invariants that are deliberately absent', () => {
    *  rule is enforced in the receiving route, which can see the approval; a
    *  CHECK here cannot, and would reject the approved case. */
   it('accepts an over-receipt, because approval is not visible to a CHECK', async () => {
+    const orderId = await seedPurchaseOrder()
     expect(
       await rejectedBy(sql`
         insert into purchase_order_lines
           (id, org_id, purchase_order_id, description, qty, received_qty, unit_price_halalas)
-        values (${id()}, ${org()}, ${id()}, 'bonus carton', 5, 8, 100)`),
+        values (${id()}, ${org()}, ${orderId}, 'bonus carton', 5, 8, 100)`),
     ).toBeNull()
   })
 })

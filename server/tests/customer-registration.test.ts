@@ -21,7 +21,7 @@ import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, organizations, otpChallenges, users } from '../src/db/schema'
+import { customers, organizations, otpChallenges, userSessions, users } from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 
@@ -77,6 +77,12 @@ beforeEach(async () => {
   /* Each test registers from scratch; the previous one's rows would otherwise
    * make the email look taken. */
   await withAuthPlane(handle.db, async (tx) => {
+    /* ADR-009 Tier 2 (`drizzle/0142`): a session belongs to one of this
+     * organization's users, and the key refuses the delete while a session
+     * still points at the account. The activated account has one, so the
+     * sessions go first. */
+    const [account] = await tx.select({ id: users.id }).from(users).where(eq(users.email, EMAIL))
+    if (account) await tx.delete(userSessions).where(eq(userSessions.userId, account.id))
     await tx.delete(users).where(eq(users.email, EMAIL))
     await tx.delete(customers).where(eq(customers.phone, PHONE))
     await tx.delete(customers).where(eq(customers.phone, PHONE_AGAIN))

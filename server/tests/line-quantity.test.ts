@@ -178,6 +178,18 @@ let n = 0
 const id = () => `01TESTQTY${String(++n).padStart(17, '0')}`
 const org = () => sql.raw(`'${SEED.orgId}'`)
 
+/** ADR-009 Tier 1 (`drizzle/0141`): an invoice line names its invoice, and the
+ *  key refuses a parent that is not there. The rule under test here is about
+ *  the *column*, so the invoice is seeded first — a dangling reference would
+ *  be refused for a reason that has nothing to do with the quantity. */
+async function seedInvoice(): Promise<string> {
+  const invoiceId = id()
+  await rows(sql`
+    insert into invoices (id, org_id, code, customer_name, due_date, status)
+    values (${invoiceId}, ${org()}, ${'INV-' + invoiceId}, 'Seeded Customer', current_date, 'draft')`)
+  return invoiceId
+}
+
 const SEVEN_TENTHS = Array.from({ length: 3 }, (_, i) => ({
   description: `Oil top-up ${i + 1}`,
   kind: 'part',
@@ -410,10 +422,11 @@ describe('the columns refuse what a float column let through', () => {
    *  query builder, so none of them sees this string. */
   it('returns the numeric text form to a raw read, which Number() maps exactly', async () => {
     const lineId = id()
+    const invoiceId = await seedInvoice()
     const [row] = await withAuthPlane(harness.handle.db, async (tx) => {
       await tx.execute(sql`
         insert into invoice_lines (id, org_id, invoice_id, description, kind, qty, unit_price_halalas)
-        values (${lineId}, ${org()}, ${id()}, 'raw', 'part', 0.1, 100)`)
+        values (${lineId}, ${org()}, ${invoiceId}, 'raw', 'part', 0.1, 100)`)
       return (await tx.execute(sql`select qty from invoice_lines where id = ${lineId}`)) as unknown as {
         qty: string
       }[]
