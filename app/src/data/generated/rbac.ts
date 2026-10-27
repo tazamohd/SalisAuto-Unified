@@ -22,6 +22,14 @@
 // and `admin:e` to write, the same module "Templates" already carries. No grant
 // moves.
 //
+// MVP-26 · C050 — one hand-applied SCREEN_MODULE entry: "Observability" reads
+// `server/src/routes/observability.ts`, which requires `settings:v` — the same
+// module "SystemIntegrations" carries, and one the static matrix grants to
+// owner, superadmin and test only. The read is deployment-level fact with no
+// tenant data in it, and the people who configure the deployment are the ones
+// who need to see that METRICS_TOKEN is what separates a scrape from a 404.
+// No grant moves.
+//
 // Exception: the "Inspection internal notes" entry in FIELD_RULES below, and
 // the "HealthCheckReport": "jobcards" / "CannedJobs": "estimates" /
 // "Warranty-Management": "accounting" / "Internal-Warehouse": "inventory" /
@@ -1320,6 +1328,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "DiagnosticReport": "jobcards",
   "OEMIntegrations": "settings",
   "SystemIntegrations": "settings",
+  "Observability": "settings",
   "Insurance-Claims": "insurance",
   "Payroll-Management": "hr",
   "Timesheet-Management": "hr",

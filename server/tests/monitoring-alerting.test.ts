@@ -28,7 +28,7 @@
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { unconfiguredEmail, mockEmail, smtpEmail } from '../src/integrations/email'
+import { unconfiguredEmail, mockEmail } from '../src/integrations/email'
 import { renderEmail } from '../src/integrations/templates'
 import { ALERT_CATALOGUE, REQUIRED_CLASSES, alertsByClass, catalogueAlert } from '../src/ops/monitoring/catalogue'
 import { checkRouting, loadRoster, resolveResponder, validateRoster, RosterError } from '../src/ops/monitoring/oncall'
@@ -136,8 +136,10 @@ describe('MVP-26 · the named-responder roster', () => {
   })
 
   it('refuses a roster with no secondary responder', () => {
-    const roster = filledRoster() as unknown as { classes: Record<string, { primary: unknown }> }
-    delete roster.classes.api.secondary
+    const roster = filledRoster() as unknown as {
+      classes: Record<string, { primary: unknown; secondary?: unknown }>
+    }
+    delete roster.classes.api?.secondary
     expect(() => validateRoster(roster)).toThrow(RosterError)
   })
 

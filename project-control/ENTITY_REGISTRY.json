@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25",
+  "generatedAt": "2026-10-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -17142,6 +17142,7 @@
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
+        "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
@@ -27495,7 +27496,8 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
-        "TS-SERVER-TESTS-BUDGETS-TEST-TS"
+        "TS-SERVER-TESTS-BUDGETS-TEST-TS",
+        "TS-SERVER-TESTS-LOAD-TEST-TEST-TS"
       ]
     },
     {

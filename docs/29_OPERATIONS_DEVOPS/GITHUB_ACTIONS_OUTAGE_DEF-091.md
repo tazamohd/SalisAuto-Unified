@@ -109,3 +109,45 @@ workflow registry for this repository, not in the repository.
    cannot satisfy it.
 5. Disable the phantom "Runner probe" entry permanently if Support does not
    remove it (it was left `disabled_manually` on 2026-10-25).
+
+## Recheck 2026-10-27 (PRIORITY-01, commit 3bb443530)
+
+The outage is still current, and the new evidence narrows the diagnosis further:
+GitHub's workflow registry is serving **stale definitions and deleted records**,
+not merely failing to parse.
+
+1. **The phantom run source is a deleted synthetic workflow.** The anonymous
+   `BuildFailed` runs have a concrete registry record:
+   [`GET /actions/workflows/390288753`](https://api.github.com/repos/tazamohd/SalisAuto-Unified/actions/workflows/390288753)
+   returns `{"id": 390288753, "name": "", "path": "BuildFailed", "state": "deleted",
+   "created_at": "2026-10-20T08:05:22Z"}`. A workflow in state `deleted` — created
+   by GitHub itself on 2026-10-20, the first day of the outage — is still the
+   attributed path of every push/PR `startup_failure` run, e.g. run
+   `40417638156` (2026-10-26 23:08:20Z, push of `3bb443530`). No repository file
+   named `BuildFailed` has ever existed.
+2. **GitHub fires triggers the checked-in file does not have.** The same push
+   produced run `40417636470`, `event: push`, `head_branch: mvp-06/staging-config`,
+   attributed to the real CI workflow (id `353576257`) — but `ci.yml`'s `on.push`
+   has been `branches: [main]` since the 2026-10-05 cost guard (comment in the
+   file, commit `2a318a448` era). A push to a feature branch must not create a
+   CI push run at all. GitHub behaved as if it still holds the pre-2026-10-05
+   definition, whose `push` trigger was `'**'`. Together with the
+   `staging-backup-drill.yml` phantom push runs in the 2026-10-25 record, this
+   is the registry serving stale workflow definitions.
+3. **The run registered under the real workflow still starts zero jobs.** Run
+   `40417636470` shows `conclusion: failure`, `run_attempt: 1`, **0 jobs** via
+   `GET /actions/runs/40417636470/jobs`, and its `name` field is the file path
+   `.github/workflows/ci.yml` rather than the workflow's `name:` key `CI` —
+   the same display-name corruption recorded for `staging-backup-drill.yml`
+   on 2026-10-25.
+4. **Registry state today** (`GET /actions/workflows`): 12 entries, 11 `active`,
+   `Runner probe` now `disabled_manually` (it was `active` on 2026-10-25 against
+   a file deleted 2026-09-25), plus `dynamic/copilot-swe-agent/copilot`. The
+   deleted `BuildFailed` entry does not appear in the list at all — only direct
+   lookup by id finds it.
+
+Updated ask for the Support ticket: add to the reproduction the two API calls in
+(1) and (3) — a `deleted` synthetic workflow receiving runs, and a run with
+`run_attempt: 1`, zero jobs and a path-as-name on a trigger the file does not
+declare. The wording "please restore workflow registration/parsing" stands;
+the registry is not reconciling with repository content.

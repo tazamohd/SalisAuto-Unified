@@ -431,6 +431,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Data-Subject-Requests',
     'SMS-Integration',
     'Sales-Guide',
+    /* MVP-26 · C050: the monitoring posture. */
+    'Observability',
   ]),
   hr: lazyBarrel(() => import('@/screens/domains/hr'), [
     'HRPayroll',

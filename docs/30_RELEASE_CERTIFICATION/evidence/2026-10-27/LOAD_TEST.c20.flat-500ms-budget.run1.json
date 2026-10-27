@@ -1,0 +1,346 @@
+{
+  "generatedAt": "2026-10-27T05:11:09.060Z",
+  "generator": "server/scripts/load-test.ts",
+  "regenerate": "npx tsx scripts/load-test.ts (in server/, against a running live-lane API)",
+  "commit": "3bb443530",
+  "release": {
+    "commit": "3bb443530",
+    "dirty": true,
+    "dirtyPaths": [
+      "MVP-16-OPEN-WORK.md",
+      "VERIFIED_CLAIMS.md",
+      "app/src/data/ar-supplement.ts",
+      "app/src/data/generated/i18n-coverage.ts",
+      "app/src/data/generated/rbac.ts",
+      "app/src/routes/index.tsx",
+      "app/src/screens/admin/api.ts",
+      "app/src/screens/domains/admin.ts",
+      "deploy/staging/README.md",
+      "docs/00_DOCUMENT_CONTROL/DOCS_INDEX.md",
+      "docs/00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
+      "docs/00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
+      "docs/00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md",
+      "docs/00_DOCUMENT_CONTROL/DOCUMENTATION_TRACEABILITY_REPORT.md",
+      "docs/04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
+      "docs/07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
+      "docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
+      "docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
+      "docs/15_C4_ARCHITECTURE_DIAGRAMS/C4_MODEL.md",
+      "docs/17_API_INTEGRATION/API_OVERVIEW.md",
+      "docs/17_API_INTEGRATION/PROVIDERS.md",
+      "docs/17_API_INTEGRATION/endpoints/invoices.md",
+      "docs/17_API_INTEGRATION/endpoints/payments.md",
+      "docs/17_API_INTEGRATION/endpoints/platform.md",
+      "docs/17_API_INTEGRATION/endpoints/settings.md",
+      "docs/21_DOMAIN_DOCUMENTATION/BILLING.md",
+      "docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md",
+      "docs/21_DOMAIN_DOCUMENTATION/PLATFORM.md",
+      "docs/27_TESTING_VALIDATION/TEST_CATALOG.md",
+      "docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md",
+      "docs/29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md",
+      "docs/29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md",
+      "docs/29_OPERATIONS_DEVOPS/OBSERVABILITY.md",
+      "docs/29_OPERATIONS_DEVOPS/ON_CALL.md",
+      "docs/29_OPERATIONS_DEVOPS/README.md",
+      "docs/29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md",
+      "docs/30_RELEASE_CERTIFICATION/DOCUMENTATION_CERTIFICATION.md",
+      "docs/30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md",
+      "docs/30_RELEASE_CERTIFICATION/RELEASE_GATES.md",
+      "docs/MASTER_GAP_REPORT.md",
+      "docs/MASTER_SCOPE_REGISTRY.md",
+      "docs/gov-access/REGISTER.md",
+      "docs/gov-access/integration-center.md",
+      "packages/contract/src/entities/integration-center.ts",
+      "packages/contract/test/opening-balance.test.ts",
+      "project-control/API_REGISTRY.json",
+      "project-control/BLK013_SCOPE.md",
+      "project-control/BLOCKERS.json",
+      "project-control/CAPABILITY_REGISTRY.json",
+      "project-control/DEFECTS.json",
+      "project-control/ENTITY_REGISTRY.json",
+      "project-control/GOLDEN_PATHS.json",
+      "project-control/MASTER_REGISTRY.json",
+      "project-control/STATUS.json",
+      "project-control/TEST_REGISTRY.json",
+      "project-control/TEST_STATUS.json",
+      "project-control/completion/evidence/MVP-01.md",
+      "project-control/mvp/MVP_CAPABILITY_MATRIX.md",
+      "project-control/mvp/MVP_CAPABILITY_MATRIX_COUNTS.json",
+      "project-control/mvp/MVP_GAPS.json"
+    ],
+    "diffStat": "85 files changed, 1728 insertions(+), 900 deletions(-)"
+  },
+  "environment": {
+    "note": "API, PostgreSQL and the load generator on one host. Indicative baseline for regressions, not production capacity.",
+    "node": "v26.2.0",
+    "cpus": 22,
+    "cpuModel": "Intel(R) Core(TM) Ultra 7 155H",
+    "memoryGb": 31,
+    "target": "http://127.0.0.1:4102",
+    "dataset": "salis_r3_drill_scale, built from the release SHA's own migrations and seed (drizzle tip 0139) and scaled with scale-drill-dataset.ts --factor 1: 50k customers, 75k vehicles, 150k estimates/invoices/appointments, 450k invoice lines, 150k payments, 300k journal entries, 1.5M audit rows, 1347 MB; invoice_summary_rollup rebuilt from the invoices"
+  },
+  "parameters": {
+    "concurrency": 20,
+    "durationSecondsPerEndpoint": 20,
+    "model": "closed loop"
+  },
+  "thresholds": {
+    "p95Ms": 500,
+    "errorRate": 0.01,
+    "source": "command line (--p95-budget-ms / --error-budget); PROPOSED, not ratified",
+    "status": "PROPOSED [D] — owner to set the SLOs; ON_CALL.md carries them once set"
+  },
+  "verdict": "PASS",
+  "endpoints": [
+    {
+      "id": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "why": "every session starts here; argon2 verification is the costliest hash on the server",
+      "requests": 1624,
+      "throughputPerSecond": 80.7,
+      "statuses": {
+        "200": 1624
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 237.4,
+        "p90": 284.7,
+        "p95": 362.8,
+        "p99": 442.8,
+        "max": 527.6
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 54.5,
+      "verdict": "PASS"
+    },
+    {
+      "id": "me",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "why": "read on every app load",
+      "requests": 8399,
+      "throughputPerSecond": 419.4,
+      "statuses": {
+        "200": 8399
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 45.5,
+        "p90": 60,
+        "p95": 74,
+        "p99": 98.3,
+        "max": 134.3
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 33.9,
+      "verdict": "PASS"
+    },
+    {
+      "id": "customers",
+      "method": "GET",
+      "path": "/api/v1/customers?limit=50",
+      "why": "front desk and advisor home list",
+      "requests": 6785,
+      "throughputPerSecond": 338.4,
+      "statuses": {
+        "200": 6785
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 58.6,
+        "p90": 69.8,
+        "p95": 77.3,
+        "p99": 98.9,
+        "max": 131.1
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 37.8,
+      "verdict": "PASS"
+    },
+    {
+      "id": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles?limit=50",
+      "why": "check-in and vehicle lookup",
+      "requests": 6943,
+      "throughputPerSecond": 346.5,
+      "statuses": {
+        "200": 6943
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 57.5,
+        "p90": 68.5,
+        "p95": 71.9,
+        "p99": 80.1,
+        "max": 97.6
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 39.9,
+      "verdict": "PASS"
+    },
+    {
+      "id": "jobs",
+      "method": "GET",
+      "path": "/api/v1/jobs?limit=50",
+      "why": "the workshop board",
+      "requests": 8178,
+      "throughputPerSecond": 408.2,
+      "statuses": {
+        "200": 8178
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 48.6,
+        "p90": 60.1,
+        "p95": 64.3,
+        "p99": 81.7,
+        "max": 107.5
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 37.7,
+      "verdict": "PASS"
+    },
+    {
+      "id": "estimates",
+      "method": "GET",
+      "path": "/api/v1/estimates?limit=50",
+      "why": "advisor approval queue",
+      "requests": 7300,
+      "throughputPerSecond": 364.3,
+      "statuses": {
+        "200": 7300
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 55.1,
+        "p90": 63.4,
+        "p95": 65.8,
+        "p99": 70.6,
+        "max": 84.2
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 30.6,
+      "verdict": "PASS"
+    },
+    {
+      "id": "invoices",
+      "method": "GET",
+      "path": "/api/v1/invoices?limit=50",
+      "why": "cashier and accountant list",
+      "requests": 6264,
+      "throughputPerSecond": 312.4,
+      "statuses": {
+        "200": 6264
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 63.8,
+        "p90": 74.8,
+        "p95": 78,
+        "p99": 86.8,
+        "max": 139.5
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 36.8,
+      "verdict": "PASS"
+    },
+    {
+      "id": "invoices-summary",
+      "method": "GET",
+      "path": "/api/v1/invoices/summary",
+      "why": "dashboard receivables tile (aggregate query)",
+      "requests": 11745,
+      "throughputPerSecond": 586.7,
+      "statuses": {
+        "200": 11745
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 33.8,
+        "p90": 42.2,
+        "p95": 43.9,
+        "p99": 47.6,
+        "max": 66.5
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 28.1,
+      "verdict": "PASS"
+    },
+    {
+      "id": "appointments",
+      "method": "GET",
+      "path": "/api/v1/appointments?limit=50",
+      "why": "booking board",
+      "requests": 6642,
+      "throughputPerSecond": 331.5,
+      "statuses": {
+        "200": 6642
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 60.1,
+        "p90": 70.7,
+        "p95": 73.7,
+        "p99": 80.2,
+        "max": 99.7
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 31.2,
+      "verdict": "PASS"
+    },
+    {
+      "id": "inventory",
+      "method": "GET",
+      "path": "/api/v1/inventory?limit=50",
+      "why": "parts desk stock list",
+      "requests": 8690,
+      "throughputPerSecond": 433.9,
+      "statuses": {
+        "200": 8690
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 46.3,
+        "p90": 53.6,
+        "p95": 55.7,
+        "p99": 61.7,
+        "max": 83.2
+      },
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 28.1,
+      "verdict": "PASS"
+    }
+  ]
+}

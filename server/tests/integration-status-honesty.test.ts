@@ -9,10 +9,14 @@
  *  1. **An adapter reports itself configured while no implementation exists
  *     behind it.** The screen badges that "Live" and the operator believes a
  *     third-party connection that refuses at runtime. This is the regression
- *     the whole MVP-16 seam exists to stop, and the OBD bridge is the case
- *     that tests it: there is no live bridge adapter in this repo, so the
- *     transport cannot even be selected as live — the environment refuses the
- *     value — and the row must stay unconfigured whatever else is set.
+ *     the whole MVP-16 seam exists to stop. Its strongest form — the
+ *     environment refusing the value outright — belongs to an adapter that
+ *     does not ship, and the card tokeniser and vision QC still test it that
+ *     way. The OBD bridge shipped a live adapter (MVP-16 §5.1), so its
+ *     guarantee moved to the computed flag: `OBD_TRANSPORT=live` is accepted,
+ *     but `obdConfigured` is true only with the bridge URL *and* token
+ *     present, and a live selection without them keeps the row unconfigured
+ *     and the bridge refusing like the default.
  *
  *  2. **The state string and the flag disagree** — a row that says "live" while
  *     its `configured` is false. The screen derives its badge from the flag
@@ -28,7 +32,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { loadIntegrationConfig } from '../src/integrations/config'
-import { mockObdBridge, obdStatus, unconfiguredObdBridge } from '../src/integrations/obd'
+import { liveObdBridge, mockObdBridge, obdBridgeFor, obdStatus, unconfiguredObdBridge } from '../src/integrations/obd'
 import { messagingStatus, type MessagingTransport } from '../src/integrations/messaging'
 import { paymentsStatus, type PaymentGateway } from '../src/integrations/payments'
 import { emailStatus, type EmailSender } from '../src/integrations/email'
@@ -39,9 +43,11 @@ import { pushStatus, type PushTransport } from '../src/notify/push'
  *  not that it works — it is that having the keys is NOT what makes an
  *  adapter real, so the assertions below still hold with it set. */
 const EVERYTHING_SET = {
-  /* The OBD bridge has no live transport: `OBD_TRANSPORT` accepts
-   * 'unconfigured' and 'mock' only. */
-  OBD_TRANSPORT: 'mock',
+  /* The OBD bridge's live transport ships (`integrations/obd.ts`), so a fully
+   * wired deployment selects it with both of its credentials. */
+  OBD_TRANSPORT: 'live',
+  OBD_BRIDGE_URL: 'https://obd.example.internal',
+  OBD_BRIDGE_TOKEN: 'bridge-token',
   MESSAGING_TRANSPORT: 'unifonic',
   MESSAGING_PROVIDER_URL: 'https://sms.example.internal',
   MESSAGING_PROVIDER_TOKEN: 'token',
@@ -89,6 +95,10 @@ const S3_STORE = { driver: 's3' } as unknown as MediaStore
 const MOCK_PUSH = { name: 'mock', configured: false } as unknown as PushTransport
 const LIVE_PUSH = { name: 'live', configured: true } as unknown as PushTransport
 
+/** The live OBD bridge the fully-wired environment selects. Its `fetch` is
+ * never used here — only `name` and `configured` reach a status row. */
+const LIVE_OBD = liveObdBridge(loadIntegrationConfig({ OBD_TRANSPORT: 'live', OBD_BRIDGE_URL: 'https://obd.example.internal', OBD_BRIDGE_TOKEN: 'bridge-token' }))
+
 type Row = { id: string; configured: boolean; state: string }
 
 /** Every row the endpoint can produce for a default deployment. */
@@ -110,7 +120,7 @@ function defaultRows(): Row[] {
 function wiredRows(): Row[] {
   const config = loadIntegrationConfig(EVERYTHING_SET)
   return [
-    obdStatus(config, mockObdBridge),
+    obdStatus(config, LIVE_OBD),
     messagingStatus(config, UNIFONIC_MESSAGING),
     paymentsStatus(config, MOYASAR_GATEWAY),
     emailStatus(config, SMTP_SENDER),
@@ -120,33 +130,41 @@ function wiredRows(): Row[] {
 }
 
 describe('an adapter with no implementation is never reported as configured', () => {
-  it('cannot select a live transport for the OBD bridge at all', () => {
-    /* The strongest form of the guarantee: there is no environment that makes
-     * the OBD row claim a live bridge, because the environment refuses the
-     * value outright. A live bridge would need a live adapter as well as the
-     * URL and the token, and the adapter does not ship. */
-    expect(() => loadIntegrationConfig({ OBD_TRANSPORT: 'live' })).toThrow(/OBD_TRANSPORT/)
-  })
-
-  it('cannot select a live transport for the card tokeniser or vision QC', () => {
+  it('keeps refusing a live transport for the card tokeniser and vision QC', () => {
+    /* The strongest form of the guarantee, for the adapters that still ship
+     * nothing: there is no environment that can select them as live, because
+     * the environment refuses the value outright. */
     expect(() => loadIntegrationConfig({ PAYMENT_TOKENISER_TRANSPORT: 'live' })).toThrow(/PAYMENT_TOKENISER_TRANSPORT/)
     expect(() => loadIntegrationConfig({ VISION_QC_TRANSPORT: 'live' })).toThrow(/VISION_QC_TRANSPORT/)
+  })
+
+  it('configures the OBD bridge only when live is selected with both credentials', () => {
+    /* The live adapter ships (MVP-16 §5.1), so the schema accepts the value —
+     * and the guarantee becomes the computed flag. Having the keys is not what
+     * makes it live either: only the transport *and* both keys together. */
+    expect(loadIntegrationConfig({ OBD_TRANSPORT: 'live' }).obdConfigured).toBe(false)
+    expect(loadIntegrationConfig({ OBD_TRANSPORT: 'live', OBD_BRIDGE_URL: 'https://obd.example.internal' }).obdConfigured).toBe(false)
+    const wired = loadIntegrationConfig({ OBD_TRANSPORT: 'live', OBD_BRIDGE_URL: 'https://obd.example.internal', OBD_BRIDGE_TOKEN: 'bridge-token' })
+    expect(wired.obdConfigured).toBe(true)
   })
 
   it('keeps their configured flags false however the environment is set', () => {
     for (const source of [{}, EVERYTHING_SET]) {
       const config = loadIntegrationConfig(source)
-      expect(config.obdConfigured).toBe(false)
       expect(config.paymentTokeniserConfigured).toBe(false)
       expect(config.visionConfigured).toBe(false)
     }
+    /* The OBD flag stays false in the default deployment, whatever else is
+     * set, because the default transport is not live. */
+    expect(loadIntegrationConfig({}).obdConfigured).toBe(false)
   })
 
-  it('keeps the OBD row unconfigured and never claims a live bridge', () => {
-    const config = loadIntegrationConfig(EVERYTHING_SET)
-    const row = obdStatus(config, mockObdBridge)
+  it('keeps the OBD row unconfigured when live is selected without the bridge credentials', () => {
+    const config = loadIntegrationConfig({ OBD_TRANSPORT: 'live', OBD_BRIDGE_TOKEN: 'bridge-token' })
+    const row = obdStatus(config, obdBridgeFor(config))
     expect(row.configured).toBe(false)
     expect(row.state).not.toMatch(/\blive\b/)
+    expect(row.state).toContain('OBD_BRIDGE_URL')
   })
 
   it('configures nothing in a default deployment', () => {

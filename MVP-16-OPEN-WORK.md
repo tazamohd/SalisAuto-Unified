@@ -155,6 +155,20 @@ The honesty test is a pure unit suite (no database), so it can be verified with
 a temporary config that omits the global-setup — that is how it was confirmed
 while the container was down.
 
+**Re-checked 2026-10-27 (MVP-04): still down, and the window is narrow.** The
+relay at `localhost:55432` was briefly answering — `npm run db:migrate`
+completed with "migrations applied" (296 public tables and 1183 RLS policies
+afterwards) — and then the connection dropped mid-suite
+(`Error: write CONNECTION_CLOSED localhost:55432`) and the port stopped
+answering altogether, because Docker Desktop itself cannot start on this host
+("Docker Desktop is unable to start"). Local Postgres on 5432 still rejects the
+project credentials. So the server suite still cannot complete here, and the
+release-gate consequence above still stands: RB-01/RB-02 are undecided, not
+passing. What did run, and is recorded in
+`project-control/completion/evidence/MVP-04.md`: the migration set applies
+cleanly and `npm run check-migrations` reports "OK — 140 migrations, journal
+and files in step, tip snapshot 0139_snapshot.json present".
+
 ### 3.4 RB-10 — three exposed GitHub PATs unconfirmed rotated
 
 Pre-existing, not MVP-16. A prefix-rule scan over the tree finds nothing, but

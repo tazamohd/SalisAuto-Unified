@@ -175,10 +175,13 @@ Then, in order, stopping with a non-zero exit at the first failure:
 There are no down migrations: every file in `server/drizzle/` is forward-only. Rolling back a failed or unwanted migration means restoring the pre-migration backup.
 
 1. Stop the API, so nothing writes during or after the restore.
-2. Restore over the database, as the owner (or a superuser), with the matching client:
+2. Restore into a **recreated** database, as the owner (or a superuser), with the matching client. Do not `pg_restore --clean` over the live database: `--clean` drops only what the dump knows, so objects a failed release *added* (0138's foreign keys, for example) survive it and then block the drops the restore depends on — the 2026-10-27 deploy rehearsal hit exactly that (`cannot drop constraint users_org_id_key … because other objects depend on it`):
 
 ```bash
-"$PG_BIN/pg_restore" --clean --if-exists --single-transaction --exit-on-error \
+psql … -c 'select pg_terminate_backend(pid) from pg_stat_activity
+           where datname = ''<db>'' and pid <> pg_backend_pid();'
+psql … -c 'drop database "<db>"' -c 'create database "<db>"'
+"$PG_BIN/pg_restore" --exit-on-error --single-transaction \
   --dbname=<database> <DEPLOY_BACKUP_DIR>/<db>-pre-migrate-<timestamp>.dump
 ```
 

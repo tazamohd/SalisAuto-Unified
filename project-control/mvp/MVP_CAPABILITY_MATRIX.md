@@ -1,6 +1,6 @@
 # MVP Capability Matrix
 
-Generated: 2026-10-24 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-10-27 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
@@ -43,17 +43,17 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 | Capability | Slice | Scope | Scope class | Screens | Data-backed | Endpoints |
 |---|---|---|---|---:|---:|---:|
-| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 34 | 169 |
+| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 34 | 171 |
 | CAP-ACCOUNTING | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 | CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 42 |
 | CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
 | CAP-AI | FUTURE | FUTURE | FULL | 8 | 0 | 0 |
 | CAP-BILLING | ALL | MVP_REQUIRED | MVP | 9 | 9 | 58 |
 | CAP-BILLING | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
-| CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 111 |
+| CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 114 |
 | CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | FULL | 4 | 4 | 6 |
-| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 10 |
+| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 12 |
 | CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 4 | 4 | 24 |
 | CAP-DESIGNSYSTEM | REFERENCE | REFERENCE_ONLY | REFERENCE | 28 | 0 | 0 |
 | CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 71 |
@@ -62,26 +62,26 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-HR | MINIMUM_MECHANICS | MVP_REQUIRED | MVP | 12 | 12 | 48 |
 | CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 19 |
 | CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 2 | 23 |
-| CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 11 | 11 | 63 |
-| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 48 | 46 | 242 |
+| CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 11 | 11 | 65 |
+| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 48 | 46 | 243 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
-| CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 38 | 38 | 5 |
+| CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 38 | 38 | 15 |
 | CAP-PORTALS | NATIVE | NOT_FROZEN | FULL | 2 | 0 | 0 |
-| CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 15 | 15 | 33 |
+| CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 15 | 15 | 38 |
 | CAP-REPORTING | ALL | NOT_FROZEN | FULL | 17 | 17 | 5 |
-| CAP-VEHICLES | ALL | MVP_REQUIRED | MVP | 13 | 13 | 59 |
+| CAP-VEHICLES | ALL | MVP_REQUIRED | MVP | 13 | 13 | 132 |
 | CAP-VEHICLES | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 3 | 0 | 0 |
 | CAP-VEHICLES | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
 | CAP-WEBSITE | ACQUISITION_ENTRY | MVP_REQUIRED | MVP | 4 | 1 | 2 |
 | CAP-WEBSITE | MARKETING_CONTENT | NOT_FROZEN | FULL | 36 | 0 | 0 |
-| CAP-WORKSHOP | ALL | MVP_REQUIRED | MVP | 44 | 44 | 225 |
+| CAP-WORKSHOP | ALL | MVP_REQUIRED | MVP | 44 | 44 | 275 |
 | CAP-WORKSHOP | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-WORKSHOP | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 
 ## Reconciliation
 
-Screens: 441 of 441 attributed. Endpoints: 1278 of 1278. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 441 of 441 attributed. Endpoints: 1426 of 1426. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

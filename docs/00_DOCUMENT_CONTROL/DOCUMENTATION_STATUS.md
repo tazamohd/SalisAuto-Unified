@@ -8,18 +8,18 @@
 
 # Documentation status
 
-**Sources as of:** 2026-10-25
+**Sources as of:** 2026-10-27
 
 ## Coverage
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2074 |
-| In the numbered architecture | 271 |
+| Documents in `docs/` | 2082 |
+| In the numbered architecture | 279 |
 | In the pre-existing folders (classified, not yet migrated) | 1803 |
 | Machine-generated from source | 148 |
-| Authored | 1905 |
-| Substantive (> 1.2 kB) | 1929 |
+| Authored | 1913 |
+| Substantive (> 1.2 kB) | 1937 |
 | Thin — placeholder or stub | 145 |
 | Required documents present | 37 of 37 |
 
@@ -29,12 +29,12 @@
 | --- | --- | --- |
 | Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 257 tables |
 | Relationship catalogue | `server/src/db/schema.ts` | 727 relationships |
-| API reference | the route files | 1425 endpoints |
+| API reference | the route files | 1426 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 570 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 117 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 100 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 880 policies |
-| Test catalogue | the spec files | 645 suites |
+| Test catalogue | the spec files | 650 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 441 screens |
 | Capability map, requirements, traceability | all of the above | 360 requirements |
 

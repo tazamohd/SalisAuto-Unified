@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24",
+  "generatedAt": "2026-10-27",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 441,
-    "endpoints": 1278,
+    "endpoints": 1426,
     "byDeliveryClass": {
       "DONE": 157,
       "NEEDS OWNERSHIP FIX": 220,
@@ -65,8 +65,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1278,
-      "attributed": 1278,
+      "total": 1426,
+      "attributed": 1426,
       "ok": true
     },
     "surfaces": [

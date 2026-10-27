@@ -215,14 +215,17 @@ const MESSAGING_CREDENTIAL_KEYS = [
   'MESSAGING_SENDER_ID',
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
+const OBD_BRIDGE_CREDENTIAL_KEYS = ['OBD_BRIDGE_URL', 'OBD_BRIDGE_TOKEN'] as const
 
 /** The catalog.
  *
- *  Three entries carry an adapter — the ZATCA e-invoicing service
+ *  Four entries carry an adapter — the ZATCA e-invoicing service
  *  (`server/src/zatca`), the card gateway (`server/src/integrations/
- *  payments.ts`) and the SMS/WhatsApp provider (`server/src/integrations/
- *  messaging.ts`). They are the reference shape: the Center reports what
- *  those three already decide, and changes nothing about how they behave.
+ *  payments.ts`), the SMS/WhatsApp provider (`server/src/integrations/
+ *  messaging.ts`) and the OBD scan-tool bridge (`server/src/integrations/
+ *  obd.ts`, whose live adapter shipped with MVP-16 §5.1). They are the
+ *  reference shape: the Center reports what those adapters already decide,
+ *  and changes nothing about how they behave.
  *
  *  The rest are listed and not connected. Where an authority is involved the
  *  boundary is `docs/gov-access/REGISTER.md`, and the entry's `hasAdapter` is
@@ -301,8 +304,8 @@ export const INTEGRATION_CATALOG: readonly IntegrationCatalogEntry[] = [
     category: 'automotive',
     icon: 'Plug',
     scope: 'deployment',
-    credentialKeys: [],
-    hasAdapter: false,
+    credentialKeys: OBD_BRIDGE_CREDENTIAL_KEYS,
+    hasAdapter: true,
   },
   {
     key: 'telematics',
@@ -634,7 +637,7 @@ export const integrationCenterList = z.object({
     live: z.number().int().min(0),
   }),
   /** How many entries this build ships an adapter for. The honest headline:
-   *  a catalog of thirty with three adapters is three. */
+   *  a catalog of thirty with four adapters is four. */
   withAdapter: z.number().int().min(0),
 })
 

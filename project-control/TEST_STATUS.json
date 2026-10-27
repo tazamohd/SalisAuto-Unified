@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25",
+  "generatedAt": "2026-10-27",
   "suites": {
     "unit": {
       "runner": "vitest",
@@ -27,7 +27,7 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "296 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
+      "note": "297 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
     },
     "routeSmoke": {
       "runner": "playwright",
@@ -39,9 +39,9 @@
     "goldenPaths": {
       "runner": "playwright",
       "present": true,
-      "covered": 0,
+      "covered": 23,
       "of": 23,
-      "note": "scripts/golden-paths.mjs — 0 failing, 23 unwritten"
+      "note": "scripts/golden-paths.mjs — 0 failing, 0 unwritten"
     },
     "mobile": {
       "runner": "playwright",

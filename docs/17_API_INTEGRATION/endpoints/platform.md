@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 57 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-27 · 57 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,8 +69,8 @@
 | POST | `/api/v1/webhooks/payments/moyasar` | — | public | — | — | 3 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
-| GET | `/health` | — | public | — | — | 3 | `server/src/routes/health.ts` |
-| GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |
+| GET | `/health` | — | public | — | — | 5 | `server/src/routes/health.ts` |
+| GET | `/ready` | — | public | — | — | 3 | `server/src/routes/health.ts` |
 
 ## Query contract for generated collection routes
 

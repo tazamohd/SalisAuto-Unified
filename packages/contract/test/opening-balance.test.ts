@@ -8,16 +8,28 @@
 import { describe, expect, it } from 'vitest'
 import { openingBalanceRequest } from '../src/entities/opening-balance'
 
-const valid = {
+/** A line of a trial balance: both sides are named, and exactly one of them is
+ *  non-zero. The schema defaults the other side to 0, so naming it here says
+ *  the same thing — but it also gives the fixture a type the compiler can
+ *  check, which is the point of pinning this at all: `creditHalalas` is a
+ *  `number` here rather than `number | undefined`, so the arithmetic the
+ *  duplicate-account case performs cannot quietly produce `NaN`. */
+interface Line {
+  accountCode: string
+  debitHalalas: number
+  creditHalalas: number
+}
+
+const valid: { entryDate: string; ref: string; narration: string; lines: Line[] } = {
   entryDate: '2026-10-24',
   ref: 'TB-2026-10-24',
   narration: 'Opening balances as at 24 October 2026',
   lines: [
-    { accountCode: '1000', debitHalalas: 84_250_000 },
-    { accountCode: '1100', debitHalalas: 15_620_000 },
-    { accountCode: '1200', debitHalalas: 23_480_000 },
-    { accountCode: '2000', creditHalalas: 9_840_000 },
-    { accountCode: '3000', creditHalalas: 113_510_000 },
+    { accountCode: '1000', debitHalalas: 84_250_000, creditHalalas: 0 },
+    { accountCode: '1100', debitHalalas: 15_620_000, creditHalalas: 0 },
+    { accountCode: '1200', debitHalalas: 23_480_000, creditHalalas: 0 },
+    { accountCode: '2000', debitHalalas: 0, creditHalalas: 9_840_000 },
+    { accountCode: '3000', debitHalalas: 0, creditHalalas: 113_510_000 },
   ],
 }
 
@@ -60,7 +72,7 @@ describe('openingBalanceRequest', () => {
 
   it('refuses the same account twice, so the entry reads as one balance per account', () => {
     const body = structuredClone(valid)
-    body.lines.push({ accountCode: '1000', debitHalalas: 1 })
+    body.lines.push({ accountCode: '1000', debitHalalas: 1, creditHalalas: 0 })
     body.lines[4].creditHalalas += 1
     expect(messages(body)).toContain('account 1000 appears more than once')
   })

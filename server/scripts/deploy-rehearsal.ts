@@ -73,6 +73,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postgres from 'postgres'
 import { DEMO_PASSWORD } from '@salis/contract'
+import { loadDotEnvFile } from '../src/env'
 import { libpqEnv, parsePgMajor, resolvePgBinary } from './backup-restore-drill'
 import { compareJournals, scanSql, verdictOf } from './check-schema-compat.mjs'
 
@@ -93,12 +94,71 @@ const PREV_SHA = flag('--prev-sha') ?? 'HEAD'
 const DATABASE = flag('--database') ?? 'mvp25_rehearsal'
 const PREV_DIR = flag('--prev-dir')
 const RECORD_ROOT = flag('--record-dir') ?? join(SERVER, 'var', 'deploy-rehearsal')
+/** Run the whole rehearsal against a throwaway PostgreSQL 16 the script
+ *  starts, owns and stops itself (a full server install, not just the client
+ *  tools: `PG_BIN` must hold `initdb` and `postgres` alongside `pg_dump`).
+ *  Useful where no configured database is reachable, or where the environment
+ *  reaps processes between commands: the cluster lives exactly as long as the
+ *  rehearsal. The data directory is inside the record directory and is deleted
+ *  with it unless `--keep`. */
+const SELF_HOSTED = args.includes('--self-hosted')
+
+/* ── a self-hosted throwaway cluster, started before anything reads the env ── */
+let clusterChild: ChildProcess | null = null
+if (SELF_HOSTED) {
+  const bin = process.env.PG_BIN?.trim() ?? 'C:\\Program Files\\PostgreSQL\\16\\bin'
+  const exe = (name: string): string => {
+    const direct = join(bin, process.platform === 'win32' ? `${name}.exe` : name)
+    if (existsSync(direct)) return direct
+    const bare = join(bin, name)
+    if (existsSync(bare)) return bare
+    console.error(`deploy-rehearsal: --self-hosted needs ${name} in ${bin} (a full PostgreSQL 16 install, not just the client tools)`)
+    process.exit(1)
+  }
+  const port = Number(flag('--pg-port') ?? 55498)
+  const dataDir = join(RECORD_ROOT, 'self-hosted-pg', `${DATABASE}-data`)
+  rmSync(dataDir, { recursive: true, force: true })
+  mkdirSync(dirname(dataDir), { recursive: true })
+  const initialised = spawnSync(exe('initdb'), ['-D', dataDir, '-U', 'postgres', '--auth=trust', '-E', 'UTF8'], { encoding: 'utf8', timeout: 5 * 60_000 })
+  if (initialised.status !== 0) {
+    console.error(`deploy-rehearsal: initdb failed: ${(initialised.stderr || '').slice(-800)}`)
+    process.exit(1)
+  }
+  const logFile = join(dirname(dataDir), 'postgres.log')
+  clusterChild = spawn(exe('postgres'), ['-D', dataDir, '-p', String(port), '-h', '127.0.0.1'], {
+    stdio: ['ignore', 'ignore', 'ignore'],
+    windowsHide: true,
+    detached: false,
+  })
+  const bootUrl = `postgresql://postgres@127.0.0.1:${port}/postgres`
+  let up = false
+  for (let attempt = 0; attempt < 60 && !up; attempt += 1) {
+    try {
+      const probe = postgres(bootUrl, { max: 1, connect_timeout: 1 })
+      await probe`select 1`
+      await probe.end({ timeout: 3 })
+      up = true
+    } catch {
+      await new Promise((pause) => setTimeout(pause, 500))
+    }
+  }
+  if (!up) {
+    console.error(`deploy-rehearsal: the self-hosted cluster never accepted connections (log: ${logFile})`)
+    process.exit(1)
+  }
+  process.env.DATABASE_ADMIN_URL = `postgresql://postgres@127.0.0.1:${port}/${DATABASE}`
+  process.env.DATABASE_URL = `postgresql://salis_app:selfhosted-rehearsal@127.0.0.1:${port}/${DATABASE}`
+  process.stdout.write(`self-hosted cluster up on 127.0.0.1:${port} (data ${dataDir})\n`)
+}
 
 function bail(message: string): never {
   throw new Error(message)
 }
-/* The configured URLs come from the environment (npm run loads server/.env);
- * only the database name is swapped, to the rehearsal database. */
+/* The configured URLs come from the environment; `server/.env` is read the
+ * way every server entry point reads it (variables already in the process
+ * win, so an operator can override either URL), and only the database name is
+ * swapped, to the rehearsal database. */
+loadDotEnvFile()
 const adminSource = process.env.DATABASE_ADMIN_URL?.trim()
 const appSource = process.env.DATABASE_URL?.trim()
 const withDatabase = (url: string, database: string): string => {
@@ -195,11 +255,23 @@ async function writeRecord(): Promise<void> {
 const IS_WIN = process.platform === 'win32'
 
 /** A command line run to completion, output captured. npm and node go through
- *  a shell on Windows (npm is npm.cmd); every path used here is space-free. */
+ *  a shell on Windows (npm is npm.cmd); every path used here is space-free.
+ *
+ *  `npm_*` variables are scrubbed first: this script usually runs under
+ *  `npm run`, which exports its whole configuration as `npm_config_*` into
+ *  child scripts, and a nested `npm ci` then reads the inherited settings as
+ *  command-line flags — with npm 12 that turns the user's `allow-scripts`
+ *  allowlist into `EALLOWSCRIPTS ... not allowed in project-scoped installs`
+ *  inside a perfectly ordinary checkout. */
 function sh(commandLine: string, options: { cwd: string; env?: NodeJS.ProcessEnv; timeoutMs?: number }): { code: number; stdout: string; stderr: string } {
+  const scrubbed: NodeJS.ProcessEnv = {}
+  for (const [key, value] of Object.entries(process.env)) {
+    if (/^npm_/i.test(key)) continue
+    scrubbed[key] = value
+  }
   const done = spawnSync(IS_WIN ? (process.env.ComSpec ?? 'cmd.exe') : '/bin/sh', IS_WIN ? ['/d', '/s', '/c', commandLine] : ['-c', commandLine], {
     cwd: options.cwd,
-    env: { ...process.env, ...options.env },
+    env: { ...scrubbed, ...options.env },
     encoding: 'utf8',
     timeout: options.timeoutMs ?? 20 * 60_000,
     maxBuffer: 64 * 1024 * 1024,
@@ -208,9 +280,16 @@ function sh(commandLine: string, options: { cwd: string; env?: NodeJS.ProcessEnv
 }
 
 function spawnLogged(commandLine: string, options: { cwd: string; env?: NodeJS.ProcessEnv; logFile: string }): ChildProcess {
+  /* Same npm_* scrub as sh(): the API processes are spawned by this script,
+   * which usually runs under `npm run`. */
+  const scrubbed: NodeJS.ProcessEnv = {}
+  for (const [key, value] of Object.entries(process.env)) {
+    if (/^npm_/i.test(key)) continue
+    scrubbed[key] = value
+  }
   const child = spawn(IS_WIN ? (process.env.ComSpec ?? 'cmd.exe') : '/bin/sh', IS_WIN ? ['/d', '/s', '/c', commandLine] : ['-c', commandLine], {
     cwd: options.cwd,
-    env: { ...process.env, ...options.env },
+    env: { ...scrubbed, ...options.env },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   })
@@ -297,14 +376,17 @@ interface HttpResult {
 }
 
 async function call(base: string, path: string, init: { method?: string; token?: string; body?: unknown; idempotencyKey?: string } = {}): Promise<HttpResult> {
+  const hasBody = init.body !== undefined
   const response = await fetch(`${base}/api/v1${path}`, {
     method: init.method ?? 'GET',
     headers: {
-      'content-type': 'application/json',
+      /* Only with a body: Fastify refuses an empty body once the header
+       * promises JSON, and the issue route legitimately takes none. */
+      ...(hasBody ? { 'content-type': 'application/json' } : {}),
       ...(init.token ? { authorization: `Bearer ${init.token}` } : {}),
       ...(init.idempotencyKey ? { 'idempotency-key': init.idempotencyKey } : {}),
     },
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    body: hasBody ? JSON.stringify(init.body) : undefined,
   })
   const text = await response.text()
   let body: Record<string, unknown> = {}
@@ -422,25 +504,42 @@ const totalsOf = (s: Snapshot): string =>
 
 /* ── database lifecycle ──────────────────────────────────────────────────── */
 const maintenanceUrl = withDatabase(adminSource, 'postgres')
+/** The database name is safe to interpolate into an identifier position only
+ *  because the argument gate at the top restricted it to this prefix and
+ *  these characters; everything else goes through parameter binding. */
+const quotedDatabase = `"${DATABASE.replace(/"/g, '')}"`
+
+async function terminateConnections(database: string): Promise<void> {
+  const sql = postgres(maintenanceUrl, { max: 1 })
+  try {
+    await sql`select pg_terminate_backend(pid) from pg_stat_activity where datname = ${database} and pid <> pg_backend_pid()`
+  } finally {
+    await sql.end({ timeout: 3 })
+  }
+}
 
 async function recreate(): Promise<void> {
   const sql = postgres(maintenanceUrl, { max: 1 })
   try {
-    await sql.unsafe(`select pg_terminate_backend(pid) from pg_stat_activity where datname = ${DATABASE} and pid <> pg_backend_pid()`)
-    await sql.unsafe(`drop database if exists "${DATABASE}"`)
-    await sql.unsafe(`create database "${DATABASE}"`)
+    await terminateConnections(DATABASE)
+    await sql.unsafe(`drop database if exists ${quotedDatabase}`)
+    await sql.unsafe(`create database ${quotedDatabase}`)
   } finally {
     await sql.end({ timeout: 3 })
   }
 }
 
 async function dropRehearsal(): Promise<void> {
-  const sql = postgres(maintenanceUrl, { max: 1 })
   try {
-    await sql.unsafe(`select pg_terminate_backend(pid) from pg_stat_activity where datname = ${DATABASE} and pid <> pg_backend_pid()`)
-    await sql.unsafe(`drop database if exists "${DATABASE}"`)
-  } finally {
-    await sql.end({ timeout: 3 })
+    await terminateConnections(DATABASE)
+    const sql = postgres(maintenanceUrl, { max: 1 })
+    try {
+      await sql.unsafe(`drop database if exists ${quotedDatabase}`)
+    } finally {
+      await sql.end({ timeout: 3 })
+    }
+  } catch {
+    /* already gone, or the cluster left with the session */
   }
 }
 
@@ -454,25 +553,46 @@ async function journalCount(): Promise<number> {
   }
 }
 
-/** The configured database, before and after: row counts, plus the only scan
- *  that can tell this rehearsal's writes from another lane's — none of the
- *  customers this rehearsal creates may exist there. Counts alone would false-
- *  alarm on a concurrent lane's writes; the name scan alone would miss a
- *  structural change; together they are the assertion worth making. */
-async function configuredState(): Promise<{ counts: string; rehearsalRows: number }> {
-  const sql = postgres(adminSource, { max: 1 })
+/** Every user database on the cluster except the rehearsal's own, before and
+ *  after: row counts where a schema exists, plus the only scan that can tell
+ *  this rehearsal's writes from another lane's — none of the customers this
+ *  rehearsal creates may exist anywhere else. Counting alone would false-alarm
+ *  on a concurrent lane's writes; the name scan alone would miss a structural
+ *  change; together they are the assertion worth making. A database that will
+ *  not accept a connection is recorded, not guessed about. */
+async function configuredState(): Promise<{ state: string; rehearsalRows: number }> {
+  const maintenance = postgres(maintenanceUrl, { max: 1 })
+  const names: string[] = []
   try {
-    const [row] = await sql`
-      select
-        (select count(*)::int from payments) as p,
-        (select count(*)::int from invoices) as i,
-        (select count(*)::int from parts) as pa,
-        (select count(*)::int from drizzle.__drizzle_migrations) as m`
-    const [names] = await sql`select count(*)::int as n from customers where name like ${REHEARSAL_NAME_PREFIX + '%'}`
-    return { counts: JSON.stringify(row), rehearsalRows: names.n }
+    const rows = await maintenance`
+      select datname from pg_database
+      where datallowconn and datname not in ('template0', 'template1', 'postgres', ${DATABASE})`
+    names.push(...rows.map((row) => String(row.datname)))
   } finally {
-    await sql.end({ timeout: 3 })
+    await maintenance.end({ timeout: 3 })
   }
+  let rehearsalRows = 0
+  const parts: string[] = []
+  if (names.length === 0) parts.push('no other user database on this cluster')
+  for (const name of names) {
+    const sql = postgres(withDatabase(adminSource ?? '', name), { max: 1, connect_timeout: 5 })
+    try {
+      const [row] = await sql`
+        select
+          (select count(*)::int from payments) as p,
+          (select count(*)::int from invoices) as i,
+          (select count(*)::int from parts) as pa,
+          (select count(*)::int from drizzle.__drizzle_migrations) as m`
+      const [namesake] = await sql`select count(*)::int as n from customers where name like ${REHEARSAL_NAME_PREFIX + '%'}`
+      rehearsalRows += Number(namesake?.n ?? 0)
+      parts.push(`${name}=${JSON.stringify(row)}`)
+    } catch (error) {
+      parts.push(`${name}=unreadable (${(error as Error).message.split('\n')[0]})`)
+    } finally {
+      await sql.end({ timeout: 3 }).catch(() => {})
+    }
+  }
+  return { state: parts.join('; '), rehearsalRows }
 }
 
 /* ── main ────────────────────────────────────────────────────────────────── */
@@ -483,11 +603,15 @@ const apis: Api[] = []
 async function main(): Promise<void> {
   const pgDump = resolvePgBinary('pg_dump')
   const pgRestore = resolvePgBinary('pg_restore')
-  const dumpMajor = parsePgMajor(sh(`"${pgDump}" --version`, { cwd: SERVER, timeoutMs: 30_000 }).stdout)
+  /* Direct argv, never through a shell: the resolved path may contain spaces
+   * (PG_BIN = C:\Program Files\…), and cmd's quoting rules mangle those. */
+  const dumpVersion = spawnSync(pgDump, ['--version'], { encoding: 'utf8', timeout: 30_000 })
+  if (dumpVersion.status !== 0) bail(`cannot run pg_dump: ${(dumpVersion.stderr ?? '').slice(0, 200)}`)
+  const dumpMajor = parsePgMajor(dumpVersion.stdout)
   if (dumpMajor !== 16) bail(`pg_dump major is ${dumpMajor}, expected the server's 16 — the tooling refuses version skew`)
 
   const before = await configuredState()
-  log(`configured database before: ${before.counts}, rehearsal rows ${before.rehearsalRows}`)
+  log(`configured database before: ${before.state}, rehearsal rows ${before.rehearsalRows}`)
 
   /* ── the previous release's code ──────────────────────────────────────── */
   if (PREV_DIR) {
@@ -623,9 +747,14 @@ async function main(): Promise<void> {
 
   const brokenTag = '0140_rehearsal_broken'
   await writeFile(join(scratch, 'server', 'drizzle', `${brokenTag}.sql`), 'ALTER TABLE rehearsal_no_such_table ADD COLUMN broken text;\n')
+  /* Above the tip's own timestamp, or drizzle's migrator skips it exactly the
+   * way it skipped 0137-0139 before their journal timestamps were raised:
+   * the deploy would still be refused (by verification, not by the broken
+   * SQL), and Phase D exists to exercise the migration-failure path. */
+  const tipWhen = newJournal.entries.at(-1)?.when ?? 0
   const brokenJournalPath = join(scratch, 'server', 'drizzle', 'meta', '_journal.json')
   const brokenJournal = JSON.parse(readFileSync(brokenJournalPath, 'utf8')) as { entries: unknown[] }
-  brokenJournal.entries.push({ idx: brokenJournal.entries.length, version: '7', when: Date.now() + 100_000, tag: brokenTag, breakpoints: true })
+  brokenJournal.entries.push({ idx: brokenJournal.entries.length, version: '7', when: tipWhen + 100_000, tag: brokenTag, breakpoints: true })
   await writeFile(brokenJournalPath, `${JSON.stringify(brokenJournal, null, 2)}\n`)
 
   const failedBackups = join(recordDir, 'failed-deploy-backups')
@@ -665,7 +794,16 @@ async function main(): Promise<void> {
   record.phaseE.restore.authorized = 'rehearsal decision on the throwaway database by deploy-rehearsal.ts; a production restore requires the repository owner [H]'
   await stopTree(apiC.child)
   log('phase E (restore path): apis stopped; restoring the phase B pre-migration backup')
-  const restore = spawnSync(pgRestore, ['--clean', '--if-exists', '--single-transaction', '--exit-on-error', '--dbname', DATABASE, backupFile], {
+  /* Restore into a recreated database, never `--clean` over the migrated one.
+   * A `--clean` restore drops only what the dump knows; objects the failed
+   * release ADDED (0138's foreign keys) are not in the dump, survive the
+   * clean, and then block the very drops the restore depends on — this run's
+   * first attempt failed exactly there ("cannot drop constraint
+   * users_org_id_key … because other objects depend on it"). Dropping and
+   * recreating the database is all-or-nothing by construction and is what the
+   * restore drill has always done into its scratch database. */
+  await recreate()
+  const restore = spawnSync(pgRestore, ['--exit-on-error', '--single-transaction', '--dbname', DATABASE, backupFile], {
     env: { ...process.env, ...libpqEnv(adminUrl) },
     encoding: 'utf8',
     timeout: 10 * 60_000,
@@ -716,7 +854,7 @@ async function main(): Promise<void> {
   /* The configured database, after: nothing of this rehearsal may be in it. */
   const after = await configuredState()
   record.configuredDatabaseUntouched = after.rehearsalRows === before.rehearsalRows
-  log(`configured database after: ${after.counts}, rehearsal rows ${after.rehearsalRows} (unchanged ${record.configuredDatabaseUntouched})`)
+  log(`configured database after: ${after.state}, rehearsal rows ${after.rehearsalRows} (unchanged ${record.configuredDatabaseUntouched})`)
 
   const failures: string[] = []
   if (verdict.verdict !== 'additive') failures.push(`static schema compatibility: ${verdict.verdict}`)
@@ -754,9 +892,14 @@ try {
       const removed = sh(`git worktree remove --force "${prevTree}"`, { cwd: REPO, timeoutMs: 120_000 })
       if (removed.code !== 0) log(`note: could not remove the worktree (${removed.stderr.slice(0, 200)})`)
     }
-    await dropRehearsal().catch((error: Error) => log(`note: could not drop the rehearsal database (${error.message})`))
+    if (SELF_HOSTED) {
+      /* Stopping the cluster is the teardown: its data directory goes below. */
+      if (clusterChild) await stopTree(clusterChild).catch(() => {})
+    } else {
+      await dropRehearsal().catch((error: Error) => log(`note: could not drop the rehearsal database (${error.message})`))
+    }
   } else {
-    log(`--keep: worktree ${prevTree} and database ${DATABASE} left in place; record in ${recordDir}`)
+    log(`--keep: worktree ${prevTree}${SELF_HOSTED ? ' and the self-hosted cluster' : ` and database ${DATABASE}`} left in place; record in ${recordDir}`)
   }
   process.exitCode = record.verdict === 'passed' ? 0 : 1
 }

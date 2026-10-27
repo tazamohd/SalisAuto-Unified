@@ -29,7 +29,7 @@ Current state, so a reader does not mistake preparation for completion:
 | `staging-db-setup.yml` (MVP-03) | Committed (`5e2d99c7e`, 2026-10-14). **No successful run is recorded anywhere in the tree**; DEF-092 says every run since 2026-10-14 failed at connectivity. |
 | `staging-uat-tenant.yml` (MVP-09) | Committed (`3d4531d29`, 2026-10-14). Cannot pass its own `Config present` guard until `STAGING_UAT_PASSWORD` exists. |
 | Cross-origin CSP (`deploy/staging/README.md` §7 calls this "MVP-05") | **Not implemented**: `app/security-headers.mjs:77` still ships `connect-src 'self'`. The queue's MVP-05 is a different task (CI and branch protection), so the README's label collides. See §9. |
-| GitHub Actions dispatch (DEF-091) | Failing to start with `startup_failure` since 2026-10-20; the newest recorded attempt is a manual dispatch of `ci.yml` at 2026-10-25 06:19Z (run `40168706031`, zero jobs). Re-check before dispatching: if the run fails to start, this is DEF-091, not this checklist. The support package is `docs/29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md`. |
+| GitHub Actions dispatch (DEF-091) | Still failing to start with `startup_failure` since 2026-10-20 (rechecked 2026-10-27, PRIORITY-01): a push of `3bb443530` to `mvp-06/staging-config` produced CI run `40417636470` with zero jobs plus an anonymous `BuildFailed` run `40417638156`, both `startup_failure`; the `BuildFailed` record is workflow id `390288753`, state `deleted`. Re-check before dispatching: if the run fails to start, this is DEF-091, not this checklist. The support package is `docs/29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md` (2026-10-27 recheck section added). |
 
 ---
 

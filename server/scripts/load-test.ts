@@ -28,7 +28,9 @@
  *    that does not say so will be quoted as a capacity figure it never was.
  *  - The row also carries the tree the run measured (`release.commit` and the
  *    uncommitted paths), because a run on top of uncommitted work is the code
- *    in the editor, not the code in the release.
+ *    in the editor, not the code in the release. `--system-under-test` says in
+ *    words what answered the requests, which matters when the API under test
+ *    is a *different* checkout from the one running this tool.
  *  - The login limiters are meant to refuse a flood, so measuring login
  *    through them measures the limiters. Raise the per-minute and per-IP
  *    budgets on the server for the run (as above), and the sign-ins rotate
@@ -70,6 +72,8 @@ interface Options {
   dataset: string
   /** Per-endpoint budgets, loaded from a ratified-SLO file with `--budgets`. */
   budgets: Budgets
+  /** What answered the requests, in the operator's words. */
+  systemUnderTest: string
 }
 
 /** The budgets a run is judged against: one default, and an optional
@@ -140,6 +144,10 @@ function parseArgs(argv: string[]): Options {
     errorBudget,
     dataset: value('dataset', 'the live-lane seed (a few rows per table)'),
     budgets: loadBudgets(value('budgets', ''), p95BudgetMs, errorBudget),
+    systemUnderTest: value(
+      'system-under-test',
+      'the API answering on this base URL, from the tree that ran this tool (see release)',
+    ),
   }
 }
 
@@ -361,6 +369,7 @@ async function main(): Promise<void> {
     regenerate: 'npx tsx scripts/load-test.ts (in server/, against a running live-lane API)',
     commit: release.commit,
     release,
+    systemUnderTest: options.systemUnderTest,
     environment: {
       note: 'API, PostgreSQL and the load generator on one host. Indicative baseline for regressions, not production capacity.',
       node: process.version,

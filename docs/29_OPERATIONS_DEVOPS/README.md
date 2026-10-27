@@ -9,7 +9,7 @@
 
 # Operations and DevOps
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-27
 
 Environments, deployment, observability, backup, runbooks.
 
@@ -19,6 +19,7 @@ Environments, deployment, observability, backup, runbooks.
 | --- | --- | --- |
 | [`BACKUP_RESTORE_DRILL.md`](BACKUP_RESTORE_DRILL.md) | Backup, restore drill and deploy migration | authored |
 | [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) | Branch protection for main | authored |
+| [`DEPLOY_ROLLBACK_REHEARSAL.md`](DEPLOY_ROLLBACK_REHEARSAL.md) | Deployment, migration, rollback and recovery — the staging procedure set | authored |
 | [`ENVIRONMENTS_AND_DEPLOYMENT.md`](ENVIRONMENTS_AND_DEPLOYMENT.md) | Environments and deployment | authored |
 | [`GITHUB_ACTIONS_OUTAGE_DEF-091.md`](GITHUB_ACTIONS_OUTAGE_DEF-091.md) | GitHub Actions outage on this repository — DEF-091 support package | authored |
 | [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) | Go-live runbook | authored |

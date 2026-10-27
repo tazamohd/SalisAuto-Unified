@@ -18,6 +18,19 @@ below; there is no further honest wiring work available under this
 blocker. `project-control/BLOCKERS.json` (generated, authoritative) agrees:
 `BLK-013`, `inventoryCount: 3`.
 
+**Status, 2026-10-27 (MVP-04): the three named below are no longer
+outstanding, so the live count is 0.** Re-checked against the current tree:
+`project-control/STATUS.json` reports `noBackend: 0` and `mockOnly: 0`
+across 441 capabilities, and `project-control/BLOCKERS.json` holds no open
+blocker at all (the `inventoryCount: 3` line above is history). Each of the
+three "dead ends" has since been wired onto a collection that exists:
+`workflowBuilder` (`server/src/registry.ts:3396`, table `workflowBuilder`),
+`emergingTechnologies` (`:3315`) and `nextGenTechnologies` (`:3338`). The
+registry agrees — `D-WorkflowBuilder`, `F-202` and `F-203` are `DATA_BACKED`
+with `dataSource` set and no `NO_BACKEND` flag. The 2026-10-14 analysis
+below is kept as the record of why they were believed unwirable then; the
+"Remaining" section is history, not a live backlog.
+
 This doc originally scoped what was in the 128 so "wire up the next one"
 had a real answer instead of a guess (investigated 2026-09-23 against
 `server/src/db/schema.ts`, 85 tables at the time). Its clusters and

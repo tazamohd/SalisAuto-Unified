@@ -278,6 +278,50 @@ export function removeAdminIpAllowlistRule(id: string): Promise<AdminIpAllowlist
 
 /* ── end OC-06 ── */
 
+/* ── MVP-26 · C050: the observability posture ──────────────────────────────── */
+
+/** What this deployment can be monitored with
+ *  (`server/src/routes/observability.ts`).
+ *
+ *  Gated on `settings:v` on the server — the module the owner, the
+ *  superadmin and the test account hold, and the same module the deployment's
+ *  own settings use. The types mirror `@salis/contract`'s observability
+ *  entity rather than importing it, the way `STAFF_ROLES` above mirrors the
+ *  server's allowlist: the app and the API are separate packages, and the
+ *  server is the one that enforces the shape.
+ *
+ *  The point of the read is the *distinction* it keeps: metrics code present
+ *  but not enabled, and paging configured or not, are four different answers
+ *  and a screen that flattened them would say "no monitoring" for a build
+ *  that ships all of it. */
+export interface ObservabilityPosture {
+  metrics: {
+    codePresent: boolean
+    enabled: boolean
+    path: string
+    requires: string[]
+    note: LocalizedText
+  }
+  probes: { path: string; touchesDatabase: boolean; purpose: string }[]
+  logs: { format: string; destination: string; redaction: LocalizedText }
+  paging: { channel: string; transport: string; configured: boolean; requires: string[] }
+  backupMonitoring: { metricPrefix: string; source: string; operatorSide: boolean }
+  alerts: {
+    id: string
+    class: string
+    severity: string
+    implements: string[]
+    responderRole: string
+    summary: LocalizedText
+  }[]
+}
+
+export function getObservabilityPosture(): Promise<ObservabilityPosture> {
+  return get('diagnostics/observability')
+}
+
+/* ── end MVP-26 ── */
+
 /** What to put in front of the user when a call above fails. The API's own
  *  wording wins wherever it has any — it is the only party that knows which
  *  rule refused. */

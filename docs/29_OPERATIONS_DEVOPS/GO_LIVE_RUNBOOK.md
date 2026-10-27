@@ -401,7 +401,7 @@ cd packages/contract && npm ci && cd ../../server && npm ci
 curl -fsS http://127.0.0.1:${PORT:-3001}/ready
 ```
 
-This is safe only when the previous code works against the current schema. Migrations are forward-only and additive by policy (RB-11: zero destructive statements, zero `ON DELETE CASCADE`), so older code usually runs against a newer schema. Verify it in the rehearsal, not during the incident. On the first go-live there is no previous API. "Roll back the API" then means stopping it and promoting the last fixture-mode app deployment (§9.1) **with an explicit [H] decision**, accepting that the service is down for real users.
+This is safe only when the previous code works against the current schema. Migrations are forward-only and additive by policy (RB-11: zero destructive statements, zero `ON DELETE CASCADE`), so older code usually runs against a newer schema. Verify it in the rehearsal, not during the incident — `docs/29_OPERATIONS_DEVOPS/DEPLOY_ROLLBACK_REHEARSAL.md` mechanises both halves: `server/scripts/check-schema-compat.mjs` gives the static range verdict a release must record, and the deploy rehearsal boots the previous release's API against the migrated schema and makes it read and write money before any of this is needed at 2am. On the first go-live there is no previous API. "Roll back the API" then means stopping it and promoting the last fixture-mode app deployment (§9.1) **with an explicit [H] decision**, accepting that the service is down for real users.
 
 ### 9.3 Database — restore from backup
 
@@ -409,10 +409,12 @@ There are **no down migrations**. Every file in `server/drizzle/` is forward-onl
 
 1. **[H]** The owner approves. **Every write accepted between the backup and now is lost**: invoices, payments, ZATCA submissions. A forward fix is often cheaper. If any invoice was issued or cleared with ZATCA after the backup, a restore rewinds the ICV/PIH chain that ZATCA has already seen. Do not restore past a ZATCA-cleared document without the tax adviser **[H]**.
 2. Stop the API and disable the `zatca:drain` cron, so that nothing writes.
-3. Restore over the database, as the owner, with the matching client (`PG_BIN` at major 16; the script family refuses skew, and a newer `pg_dump` output may not load into an older server). Connection parameters come from `PGHOST`, `PGUSER`, `PGPASSWORD` and so on, never from flags:
+3. Restore **into a recreated database**, as the owner, with the matching client (`PG_BIN` at major 16; the script family refuses skew, and a newer `pg_dump` output may not load into an older server). Connection parameters come from `PGHOST`, `PGUSER`, `PGPASSWORD` and so on, never from flags. Do **not** use `pg_restore --clean` over the live database: a `--clean` restore drops only what the dump knows, so objects the failed release *added* (0138's foreign keys, for example) survive it and then block the very drops the restore depends on — the 2026-10-27 deploy rehearsal failed exactly there. Drop and recreate the database first (terminating connections), then restore into the empty database:
 
    ```bash
-   "$PG_BIN/pg_restore" --clean --if-exists --single-transaction --exit-on-error \
+   psql … -c 'select pg_terminate_backend(pid) from pg_stat_activity where datname = ''<db>'' and pid <> pg_backend_pid();'
+   psql … -c 'drop database "<db>"' -c 'create database "<db>"'
+   "$PG_BIN/pg_restore" --exit-on-error --single-transaction \
      --dbname=<database> "$DEPLOY_BACKUP_DIR/<db>-pre-migrate-<timestamp>.dump"
    ```
 

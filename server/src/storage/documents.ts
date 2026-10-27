@@ -5,7 +5,8 @@
  *  evidence of a vehicle's condition and has no business widening that list
  *  for every caller of it. So this module keeps the *same disk discipline* —
  *  `<dir>/<orgId>/<ulid>.<ext>`, a server-generated key that is never sent to
- *  a client, a resolved-path check against escape, files written mode 0600 —
+ *  a client, a resolved-path check against escape, a prefix check that refuses
+ *  another tenant's key before a file is opened, and files written mode 0600 —
  *  with its own allowlist: PDF, PNG, JPEG, WebP.
  *
  *  **The type is proved, not declared.** `save` takes the bytes and the mime
@@ -21,16 +22,30 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, type ReadStream } from 'node:fs'
 import { mkdir, stat, unlink, writeFile } from 'node:fs/promises'
-import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { ulid } from 'ulid'
 import { DOCUMENT_MAX_BYTES, sniffDocumentType, type DocumentMimeType } from '@salis/contract'
-import { badRequest } from '../http/errors'
+import { badRequest, notFound } from '../http/errors'
 
 const EXTENSION_FOR_MIME: Readonly<Record<DocumentMimeType, string>> = {
   'application/pdf': 'pdf',
   'image/png': 'png',
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
+}
+
+/** `<orgId>/<ulid>.<ext>` — the only key shape this store writes or accepts. */
+const KEY_SHAPE = /^[0-9A-Z]{26}\/[0-9A-Z]{26}\.(pdf|png|jpg|webp)$/
+
+/** Refuses a key that is not this store's own shape or does not belong to the
+ *  caller's organization. The row a key came from was already resolved under
+ *  row-level security, so this is belt and braces — the same guard
+ *  `media.ts` applies before touching a file. */
+function assertKey(storageKey: string, orgId: string): void {
+  if (!KEY_SHAPE.test(storageKey) || !storageKey.startsWith(`${orgId}/`)) {
+    throw badRequest('Invalid storage key.', 'storageKey')
+  }
 }
 
 /** The declared type, normalised the way browsers vary it (`image/jpg`,
@@ -68,13 +83,19 @@ export interface DocumentStore {
     mimeType: DocumentMimeType
     sha256: string
   }>
-  read(storageKey: string): Promise<ReadStream>
+  read(storageKey: string, orgId: string): Promise<ReadStream>
   /** Best-effort. A row is the fact; the file is what it points to. */
   remove(storageKey: string): Promise<void>
 }
 
 function resolveDir(configuredDir: string): string {
-  const here = new URL('.', import.meta.url).pathname
+  /* `fileURLToPath`, not `URL.pathname`: on Windows the latter yields
+   * `/C:/…`, which `resolve` then reads as a relative segment and turns into
+   * `C:\C:\…` — so `DOCUMENT_STORAGE_DIR`'s default (`var/documents`,
+   * relative) resolved to a path nothing could create, and every upload failed
+   * with ENOENT, on Windows only. `media.ts`, `env.ts` and `scripts/migrate.ts`
+   * already spell it this way. */
+  const here = dirname(fileURLToPath(import.meta.url))
   const packageRoot = resolve(here, '..', '..')
   return isAbsolute(configuredDir) ? configuredDir : resolve(packageRoot, configuredDir)
 }
@@ -121,9 +142,17 @@ export function createLocalDocumentStore(configuredDir: string): DocumentStore {
       }
     },
 
-    async read(storageKey) {
+    async read(storageKey, orgId) {
+      assertKey(storageKey, orgId)
       const path = safePath(root, storageKey)
-      await stat(path)
+      /* A row can outlive its file — a restored database without the media
+       * directory is the ordinary case. That is a missing file, not a server
+       * fault: the caller gets the same 404 a missing row gives. */
+      try {
+        await stat(path)
+      } catch {
+        throw notFound('File')
+      }
       return createReadStream(path)
     },
 

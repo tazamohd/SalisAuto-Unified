@@ -950,10 +950,10 @@
       "observedAt": null
     },
     "Codex": {
-      "observedAt": "2026-10-26T07:00:45.9588118Z",
-      "evidence": "Live get_usage_limits heartbeat 2026-10-26T06:05:03Z: weekly secondary=1%, window=10080 minutes, reset=1793599998; five-hour primary=6%, reset=1793013198. No token totals inferred.",
-      "usedPercent": 1.0,
-      "source": "operator-or-tool-receipt"
+      "source": "operator-or-tool-receipt",
+      "observedAt": "2026-10-27T05:59:02.6303677Z",
+      "evidence": "Live get_usage_limits heartbeat 2026-10-27T05:57:31Z: weekly secondary=9%, window=10080 minutes, reset=1793599998; five-hour primary=6%, reset=1793091443. No token totals inferred.",
+      "usedPercent": 9.0
     },
     "MiniMax": {
       "usedPercent": null,

@@ -4244,5 +4244,32 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
     "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
 
+  // ── MVP-26 · C050: the Monitoring screen (2026-10) ──
+  // The posture read. Every string is here because the screen is new; the
+  // wording is deliberately about the *distinction* the screen exists to
+  // keep — code that ships versus configuration an operator turns on.
+  "Monitoring": "المراقبة",
+  "What this deployment can be monitored with": "ما الذي يمكن مراقبة هذا النشر به",
+  "Reading the monitoring posture…": "جارٍ قراءة حالة المراقبة…",
+  "Could not read the monitoring posture": "تعذّرت قراءة حالة المراقبة",
+  "Code present": "الشيفرة موجودة",
+  "Code missing": "الشيفرة غير موجودة",
+  "Enabled": "مفعّل",
+  "Not enabled": "غير مفعّل",
+  "Endpoint": "نقطة النهاية",
+  "Turn it on with": "يُفعَّل بـ",
+  "Paging": "التنبيه",
+  "Probes and logs": "الفحوص والسجلات",
+  "Uses the database": "يستخدم قاعدة البيانات",
+  "Does not use the database": "لا يستخدم قاعدة البيانات",
+  "What is watched": "ما الذي يُراقَب",
+  "Backup freshness comes from the host": "حداثة النسخ الاحتياطية تأتي من المضيف",
+  "Surface": "المجال",
+  "First responder": "المستجيب الأول",
+  "Scheduled jobs": "المهام المجدولة",
+  "Database": "قاعدة البيانات",
+  "The alert routes and this screen ship in every build. What the operator configures is the sink, the external checks and the named on-call roster.":
+    "مسارات التنبيه وهذاcreen part of every build. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
+  "An absent page or an absent scrape is not a missing feature: this screen separates the code that ships from the configuration an operator turns on.":
+    "غياب صفحة أو غياب التقاط ليس نقصًا في الميزة: هذه الشاشة تفصل الشيفرة المضمّنة عن الإعداد الذي يشغّله المشغّل.",
 }
-

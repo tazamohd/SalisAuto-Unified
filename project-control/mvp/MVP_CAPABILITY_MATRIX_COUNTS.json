@@ -13,7 +13,7 @@
     "FULL": 136,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-10-24",
+  "generatedAt": "2026-10-27",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -21,7 +21,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 34,
       "dataBacked": 34,
-      "endpoints": 169
+      "endpoints": 171
     },
     {
       "capability": "CAP-ACCOUNTING",
@@ -77,7 +77,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 111
+      "endpoints": 114
     },
     {
       "capability": "CAP-CRM",
@@ -101,7 +101,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 7,
       "dataBacked": 6,
-      "endpoints": 10
+      "endpoints": 12
     },
     {
       "capability": "CAP-CUSTOMERS",
@@ -173,7 +173,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 11,
       "dataBacked": 11,
-      "endpoints": 63
+      "endpoints": 65
     },
     {
       "capability": "CAP-PLATFORM",
@@ -181,7 +181,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 48,
       "dataBacked": 46,
-      "endpoints": 242
+      "endpoints": 243
     },
     {
       "capability": "CAP-PLATFORM",
@@ -205,7 +205,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 38,
       "dataBacked": 38,
-      "endpoints": 5
+      "endpoints": 15
     },
     {
       "capability": "CAP-PORTALS",
@@ -221,7 +221,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 15,
       "dataBacked": 15,
-      "endpoints": 33
+      "endpoints": 38
     },
     {
       "capability": "CAP-REPORTING",
@@ -237,7 +237,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 13,
       "dataBacked": 13,
-      "endpoints": 59
+      "endpoints": 132
     },
     {
       "capability": "CAP-VEHICLES",
@@ -277,7 +277,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 44,
       "dataBacked": 44,
-      "endpoints": 225
+      "endpoints": 275
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -303,8 +303,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1278,
-      "attributed": 1278,
+      "total": 1426,
+      "attributed": 1426,
       "ok": true
     },
     "surfaces": [

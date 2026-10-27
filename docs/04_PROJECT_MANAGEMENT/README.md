@@ -9,7 +9,7 @@
 
 # Project management
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-27
 
 The live control centre: dashboard, plan, risks, blockers, decisions.
 
@@ -175,7 +175,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/salis/LOAD_TEST.json`](../salis/LOAD_TEST.json) | LOAD_TEST.json | `KEEP` |
 | [`docs/salis/MIGRATION_CHECKS.md`](../salis/MIGRATION_CHECKS.md) | Migration checks — recorded result (P7 readiness, V5-25) | `KEEP` |
 | [`docs/salis/MONITORING_ALERTS.md`](../salis/MONITORING_ALERTS.md) | Monitoring and alert list — recorded result (P7 readiness, V5-25) | `KEEP` |
-| [`docs/salis/PERFORMANCE.md`](../salis/PERFORMANCE.md) | Performance run — recorded result (P7 readiness, V5-25) | `KEEP` |
+| [`docs/salis/PERFORMANCE.md`](../salis/PERFORMANCE.md) | Performance runs — recorded results | `KEEP` |
 | [`docs/salis/README.md`](../salis/README.md) | Readiness checks (V5-25, items P7-02..P7-10) | `KEEP` |
 | [`docs/salis/RELEASE_APPROVAL_CHECKLIST.md`](../salis/RELEASE_APPROVAL_CHECKLIST.md) | Release approval checklist (P7 readiness, V5-25) | `KEEP` |
 | [`docs/salis/RLS_COVERAGE.json`](../salis/RLS_COVERAGE.json) | RLS_COVERAGE.json | `KEEP` |

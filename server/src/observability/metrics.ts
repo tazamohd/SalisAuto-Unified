@@ -26,7 +26,16 @@
  */
 import { monitorEventLoopDelay, type IntervalHistogram } from 'node:perf_hooks'
 
-export const DURATION_BUCKETS = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10] as const
+/** The histogram's bucket boundaries, in seconds.
+ *
+ *  Two of them (0.3 s and 0.8 s) bracket the latency objectives the pilot SLO
+ *  set proposes — the interactive read budget and the sign-in budget. A
+ *  `histogram_quantile` computed over a bucket that spans the objective
+ *  interpolates a number nobody can act on: with only 0.25 s and 0.5 s around
+ *  it, "p95 ≤ 300 ms" and "p95 ≤ 500 ms" read off the same histogram, and the
+ *  alert cannot tell which one the service broke. The boundaries the objectives
+ *  are written against are therefore boundaries the histogram carries. */
+export const DURATION_BUCKETS = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.3, 0.5, 0.8, 1, 2.5, 5, 10] as const
 
 const METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])
 

@@ -28,13 +28,14 @@ const count = (fallback: number, max = 1_000_000) => z.coerce.number().int().min
 
 const schema = z.object({
   /** The OBD bridge — the on-prem service that actually talks to a scan tool in
-   *  a bay. `unconfigured` (default) refuses: there is no bridge in any
-   *  environment this code has run in, and a command that returned a plausible
-   *  scan result would be diagnosing a car that was never read. `mock` is the
-   *  development/test transport and says so on every response. There is
-   *  deliberately no `live` value: a live bridge needs an adapter this repo does
-   *  not ship (deferred), so even a populated URL stays unconfigured. */
-  OBD_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+   *  a bay. `unconfigured` (default) refuses: a command that returned a
+   *  plausible scan result without a bridge behind it would be diagnosing a
+   *  car that was never read. `mock` is the development/test transport and
+   *  says so on every response. `live` is the HTTP adapter in
+   *  `integrations/obd.ts` (MVP-16 §5.1) and needs both `OBD_BRIDGE_URL` and
+   *  `OBD_BRIDGE_TOKEN`; selected without them it stays unconfigured rather
+   *  than falling back to anything. */
+  OBD_TRANSPORT: z.enum(['unconfigured', 'mock', 'live']).default('unconfigured'),
   OBD_BRIDGE_URL: z.string().default(''),
   OBD_BRIDGE_TOKEN: z.string().default(''),
 
@@ -244,8 +245,11 @@ export interface IntegrationStatus {
 }
 
 export interface IntegrationConfig extends z.infer<typeof schema> {
-  /** True only when a real bridge is wired — never true today, because no live
-   *  adapter exists. Recorded so the status surface has one honest answer. */
+  /** True only when `OBD_TRANSPORT=live` **and** both bridge credentials are
+   *  present — the live adapter (`integrations/obd.ts`) ships, so this is
+   *  computed rather than honestly false. A `live` selection with a
+   *  credential missing keeps it false: no environment variable combination
+   *  makes a half-configured bridge command a device. */
   obdConfigured: boolean
   /** True when `MESSAGING_TRANSPORT=unifonic` and every SMS credential is set. */
   messagingConfigured: boolean
@@ -349,9 +353,11 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     ...value,
     zatcaConfigured: value.ZATCA_MODE !== 'off' && zatcaMissing.length === 0,
     zatcaMissing,
-    /* A live bridge would need the URL and token *and* a live adapter. The
-     * adapter does not exist, so this is false regardless — the honest state. */
-    obdConfigured: false,
+    /* Computed: the live adapter ships (`integrations/obd.ts`), so the
+     * transport and both credentials together decide. Anything less keeps the
+     * bridge unconfigured and device commands refusing with 503. */
+    obdConfigured:
+      value.OBD_TRANSPORT === 'live' && Boolean(value.OBD_BRIDGE_URL.trim() && value.OBD_BRIDGE_TOKEN.trim()),
     messagingConfigured: value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0,
     whatsappConfigured:
       value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0 && whatsapp.length === 0,

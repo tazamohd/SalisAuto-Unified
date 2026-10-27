@@ -1,170 +1,171 @@
 {
-  "generatedAt": "2026-10-25T17:37:27.367Z",
+  "generatedAt": "2026-10-26T23:16:04.936Z",
   "generator": "app/scripts/golden-paths.mjs",
-  "note": "A run record, not a plan. Classified from a run of the Playwright suite (npx playwright test --reporter=json) over no project. PASSING means a spec declares this path and every one of its tests passed in every project it ran in; FAILING means one ran and did not; UNWRITTEN means no spec declares that path yet. Never hand-edit — re-run the runner.",
+  "note": "A run record, not a plan. Classified from a run of the Playwright suite (npx playwright test --reporter=json) over desktop and mobile. PASSING means a spec declares this path and every one of its tests passed in every project it ran in; FAILING means one ran and did not; UNWRITTEN means no spec declares that path yet. Never hand-edit — re-run the runner.",
   "base": "http://localhost:4173",
-  "releaseSha": "211a37cfea2e99df2ae6a17c6b76c044d44e8aa4",
+  "releaseSha": "3bb4435306757beb693fe2b56691f30975f2968c",
   "releaseShaSource": "git rev-parse HEAD",
   "releaseDirty": true,
   "lane": "fixture",
   "mode": "fixture",
-  "evidenceTimestamp": "2026-10-25T17:37:27.368Z",
+  "evidenceTimestamp": "2026-10-26T23:16:04.938Z",
   "dataset": {
     "reset": "per browser context",
     "policy": "In-memory fixture repository: the build has no VITE_API_URL. Every Playwright context starts from the seeded fixture, and a reload discards writes.",
     "source": "app/playwright.config.ts",
     "database": null
   },
-  "projects": [],
+  "projects": [
+    "desktop",
+    "mobile"
+  ],
   "totals": {
     "paths": 23,
-    "passing": 0,
+    "passing": 23,
     "failing": 0,
-    "unwritten": 23,
-    "journeys": 0,
-    "modules": 0,
-    "errors": 1
+    "unwritten": 0,
+    "journeys": 23,
+    "modules": 23,
+    "errors": 0
   },
-  "errors": [
-    "the suite: Playwright could not run this — Error: Timed out waiting 180000ms from config.webServer."
-  ],
+  "errors": [],
   "paths": [
     {
       "path": "New customer to paid invoice",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/new-customer-to-paid-invoice.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Existing customer service",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/existing-customer-service.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Mobile customer booking",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/mobile-customer-booking.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Technician job completion",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/technician-job-completion.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Customer estimate approval",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/customer-estimate-approval.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Parts procurement",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/parts-procurement.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Inventory receiving",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/inventory-receiving.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Inventory consumption",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/inventory-consumption.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Supplier order",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/supplier-order.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "CRM lead conversion",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/crm-lead-conversion.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Insurance claim",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/insurance-claim.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Fleet contract",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/fleet-contract.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Loan workflow",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/loan-workflow.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Employee onboarding",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/employee-onboarding.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Organization / branch setup",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/org-branch-setup.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "User invitation + RBAC",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/user-invitation-rbac.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Accounting reconciliation",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/accounting-reconciliation.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Report generation",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/report-generation.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Customer portal",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/customer-portal.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Technician portal",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/technician-portal.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Supplier portal",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/supplier-portal.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Call center",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/call-center.spec.ts",
+      "status": "PASSING",
       "error": null
     },
     {
       "path": "Kiosk",
-      "id": null,
-      "status": "UNWRITTEN",
+      "id": "e2e/kiosk.spec.ts",
+      "status": "PASSING",
       "error": null
     }
   ]

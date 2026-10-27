@@ -8,7 +8,7 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-27
 
 Every one of the 1803 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
@@ -1973,7 +1973,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`salis/LOAD_TEST.json`](../salis/LOAD_TEST.json) | LOAD_TEST.json | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/MIGRATION_CHECKS.md`](../salis/MIGRATION_CHECKS.md) | Migration checks — recorded result (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/MONITORING_ALERTS.md`](../salis/MONITORING_ALERTS.md) | Monitoring and alert list — recorded result (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
-| [`salis/PERFORMANCE.md`](../salis/PERFORMANCE.md) | Performance run — recorded result (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
+| [`salis/PERFORMANCE.md`](../salis/PERFORMANCE.md) | Performance runs — recorded results | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/README.md`](../salis/README.md) | Readiness checks (V5-25, items P7-02..P7-10) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/RELEASE_APPROVAL_CHECKLIST.md`](../salis/RELEASE_APPROVAL_CHECKLIST.md) | Release approval checklist (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/RLS_COVERAGE.json`](../salis/RLS_COVERAGE.json) | RLS_COVERAGE.json | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |

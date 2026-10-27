@@ -1,11 +1,11 @@
 {
   "check": "rls-coverage",
-  "at": "2026-10-25T10:39:23.960Z",
-  "database": "mvp08admin@127.0.0.1:55433/salis_auto_test",
+  "at": "2026-10-27T06:16:47.768Z",
+  "database": "mvp08admin@127.0.0.1:55440/salis_auto_test",
   "appRole": "salis_app",
   "tenantTables": 286,
   "failedTables": 0,
-  "unobservedTables": 202,
+  "unobservedTables": 205,
   "staleExceptions": [],
   "ok": true,
   "tables": [
@@ -738,7 +738,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {
@@ -870,7 +870,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": false,
+      "observed": true,
       "failures": []
     },
     {
@@ -1314,7 +1314,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": false,
+      "observed": true,
       "failures": []
     },
     {
@@ -1619,7 +1619,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {
@@ -1631,7 +1631,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {
@@ -1667,7 +1667,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {
@@ -1871,7 +1871,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {
@@ -2135,7 +2135,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {
@@ -2375,7 +2375,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": false,
+      "observed": true,
       "failures": []
     },
     {
@@ -2519,7 +2519,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {
@@ -2651,7 +2651,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": false,
+      "observed": true,
       "failures": []
     },
     {
@@ -3035,7 +3035,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": false,
+      "observed": true,
       "failures": []
     },
     {
@@ -3167,7 +3167,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": false,
+      "observed": true,
       "failures": []
     },
     {
@@ -3227,7 +3227,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {
@@ -3287,7 +3287,7 @@
       "weakPolicies": [],
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
-      "observed": true,
+      "observed": false,
       "failures": []
     },
     {

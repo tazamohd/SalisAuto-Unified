@@ -285,11 +285,16 @@ describe('the Integration Center (V5-03)', () => {
         expect(row.credentialsPresent).toBe(false)
         expect(row.health).toBeNull()
       }
-      /* And the honest headline: three adapters, not thirty. */
-      expect(body.withAdapter).toBe(3)
+      /* And the honest headline: four adapters, not thirty — ZATCA, the card
+       * gateway, messaging and the OBD bridge (MVP-16 §5.1 shipped the last
+       * one's live adapter). */
+      expect(body.withAdapter).toBe(4)
       const zatca = body.integrations.find((row: { providerKey: string }) => row.providerKey === 'zatca')
       expect(zatca.hasAdapter).toBe(true)
       expect(zatca.unavailableReason).toBeNull()
+      const obd = body.integrations.find((row: { providerKey: string }) => row.providerKey === 'obd_bridge')
+      expect(obd.hasAdapter).toBe(true)
+      expect(obd.unavailableReason).toBeNull()
       const maps = body.integrations.find((row: { providerKey: string }) => row.providerKey === 'maps_geocoding')
       expect(maps.hasAdapter).toBe(false)
       expect(maps.unavailableReason.en).toContain('listed')

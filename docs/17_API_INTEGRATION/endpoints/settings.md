@@ -10,11 +10,12 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 32 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-27 · 33 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | token | — | — | 1 | `server/src/routes/loyalty.ts` |
+| GET | `/api/v1/diagnostics/observability` | settings:v | token | — | — | 1 | `server/src/routes/observability.ts` |
 | POST | `/api/v1/discount-codes` | settings:e | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/integration-center` | settings:v | token | — | — | 1 | `server/src/routes/integration-center.ts` |

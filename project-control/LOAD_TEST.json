@@ -1,16 +1,84 @@
 {
-  "generatedAt": "2026-10-05T14:25:27.969Z",
+  "generatedAt": "2026-10-27T05:37:36.278Z",
   "generator": "server/scripts/load-test.ts",
   "regenerate": "npx tsx scripts/load-test.ts (in server/, against a running live-lane API)",
-  "commit": "5d0534857",
+  "commit": "3bb443530",
+  "release": {
+    "commit": "3bb443530",
+    "dirty": true,
+    "dirtyPaths": [
+      "MVP-16-OPEN-WORK.md",
+      "VERIFIED_CLAIMS.md",
+      "app/src/data/ar-supplement.ts",
+      "app/src/data/generated/i18n-coverage.ts",
+      "app/src/data/generated/rbac.ts",
+      "app/src/routes/index.tsx",
+      "app/src/screens/admin/api.ts",
+      "app/src/screens/domains/admin.ts",
+      "deploy/staging/README.md",
+      "docs/00_DOCUMENT_CONTROL/DOCS_INDEX.md",
+      "docs/00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
+      "docs/00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
+      "docs/00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md",
+      "docs/00_DOCUMENT_CONTROL/DOCUMENTATION_TRACEABILITY_REPORT.md",
+      "docs/04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
+      "docs/07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
+      "docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
+      "docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
+      "docs/15_C4_ARCHITECTURE_DIAGRAMS/C4_MODEL.md",
+      "docs/17_API_INTEGRATION/API_OVERVIEW.md",
+      "docs/17_API_INTEGRATION/PROVIDERS.md",
+      "docs/17_API_INTEGRATION/endpoints/invoices.md",
+      "docs/17_API_INTEGRATION/endpoints/payments.md",
+      "docs/17_API_INTEGRATION/endpoints/platform.md",
+      "docs/17_API_INTEGRATION/endpoints/settings.md",
+      "docs/21_DOMAIN_DOCUMENTATION/BILLING.md",
+      "docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md",
+      "docs/21_DOMAIN_DOCUMENTATION/PLATFORM.md",
+      "docs/27_TESTING_VALIDATION/TEST_CATALOG.md",
+      "docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md",
+      "docs/29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md",
+      "docs/29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md",
+      "docs/29_OPERATIONS_DEVOPS/OBSERVABILITY.md",
+      "docs/29_OPERATIONS_DEVOPS/ON_CALL.md",
+      "docs/29_OPERATIONS_DEVOPS/README.md",
+      "docs/29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md",
+      "docs/30_RELEASE_CERTIFICATION/DOCUMENTATION_CERTIFICATION.md",
+      "docs/30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md",
+      "docs/30_RELEASE_CERTIFICATION/RELEASE_GATES.md",
+      "docs/MASTER_GAP_REPORT.md",
+      "docs/MASTER_SCOPE_REGISTRY.md",
+      "docs/gov-access/REGISTER.md",
+      "docs/gov-access/integration-center.md",
+      "packages/contract/src/entities/integration-center.ts",
+      "packages/contract/test/opening-balance.test.ts",
+      "project-control/API_REGISTRY.json",
+      "project-control/BLK013_SCOPE.md",
+      "project-control/BLOCKERS.json",
+      "project-control/CAPABILITY_REGISTRY.json",
+      "project-control/DEFECTS.json",
+      "project-control/ENTITY_REGISTRY.json",
+      "project-control/GOLDEN_PATHS.json",
+      "project-control/MASTER_REGISTRY.json",
+      "project-control/STATUS.json",
+      "project-control/TEST_REGISTRY.json",
+      "project-control/TEST_STATUS.json",
+      "project-control/completion/evidence/MVP-01.md",
+      "project-control/mvp/MVP_CAPABILITY_MATRIX.md",
+      "project-control/mvp/MVP_CAPABILITY_MATRIX_COUNTS.json",
+      "project-control/mvp/MVP_GAPS.json"
+    ],
+    "diffStat": "88 files changed, 1756 insertions(+), 903 deletions(-)"
+  },
+  "systemUnderTest": "the API of a clean checkout of release SHA 3bb443530 (server/src, server/drizzle tip 0139), serving the drill-scale database salis_r3_drill_scale on a private PostgreSQL 16.14 cluster on this host; the load generator is the working tree's instrumented server/scripts/load-test.ts",
   "environment": {
     "note": "API, PostgreSQL and the load generator on one host. Indicative baseline for regressions, not production capacity.",
-    "node": "v22.22.2",
-    "cpus": 4,
-    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-    "memoryGb": 16,
-    "target": "http://127.0.0.1:4101",
-    "dataset": "salis_drill_scale (scale-drill-dataset.ts --factor 1: 50k customers, 75k vehicles, 150k estimates/invoices/appointments, 1.6 GB) after 0078 (RLS InitPlan + list indexes) and the single-pass invoice summary"
+    "node": "v26.2.0",
+    "cpus": 22,
+    "cpuModel": "Intel(R) Core(TM) Ultra 7 155H",
+    "memoryGb": 31,
+    "target": "http://127.0.0.1:4102",
+    "dataset": "salis_r3_drill_scale: built from the release SHA's own migrations and seed, then scaled with scale-drill-dataset.ts --factor 1 (50k customers, 75k vehicles, 150k estimates/invoices/appointments, 450k invoice lines, 150k payments, 300k journal entries, 1.5M audit rows, 1347 MB); invoice_summary_rollup rebuilt from the invoices"
   },
   "parameters": {
     "concurrency": 20,
@@ -20,28 +88,34 @@
   "thresholds": {
     "p95Ms": 500,
     "errorRate": 0.01,
+    "source": "docs/30_RELEASE_CERTIFICATION/PILOT_SLO_PROPOSAL.md — PROPOSED, NOT RATIFIED; the owner has not signed it",
     "status": "PROPOSED [D] — owner to set the SLOs; ON_CALL.md carries them once set"
   },
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "endpoints": [
     {
       "id": "login",
       "method": "POST",
       "path": "/api/v1/auth/login",
       "why": "every session starts here; argon2 verification is the costliest hash on the server",
-      "requests": 1768,
-      "throughputPerSecond": 88.1,
+      "requests": 819,
+      "throughputPerSecond": 40.4,
       "statuses": {
-        "200": 1768
+        "200": 819
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 223.2,
-        "p90": 281.8,
-        "p95": 307.6,
-        "p99": 379.3,
-        "max": 458.3
+        "p50": 488.7,
+        "p90": 547.8,
+        "p95": 574.8,
+        "p99": 645.1,
+        "max": 837.5
       },
+      "budget": {
+        "p95Ms": 800,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 39.5,
       "verdict": "PASS"
     },
     {
@@ -49,19 +123,24 @@
       "method": "GET",
       "path": "/api/v1/auth/me",
       "why": "read on every app load",
-      "requests": 16025,
-      "throughputPerSecond": 800.6,
+      "requests": 4099,
+      "throughputPerSecond": 204.4,
       "statuses": {
-        "200": 16025
+        "200": 4099
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 24.2,
-        "p90": 32.6,
-        "p95": 35.6,
-        "p99": 42.7,
-        "max": 68
+        "p50": 93.7,
+        "p90": 102.3,
+        "p95": 106.1,
+        "p99": 124.9,
+        "max": 822.8
       },
+      "budget": {
+        "p95Ms": 300,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 28.8,
       "verdict": "PASS"
     },
     {
@@ -69,19 +148,24 @@
       "method": "GET",
       "path": "/api/v1/customers?limit=50",
       "why": "front desk and advisor home list",
-      "requests": 5314,
-      "throughputPerSecond": 265,
+      "requests": 3261,
+      "throughputPerSecond": 162.4,
       "statuses": {
-        "200": 5314
+        "200": 3261
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 74.9,
-        "p90": 94.7,
-        "p95": 101,
-        "p99": 114,
-        "max": 146.8
+        "p50": 123.1,
+        "p90": 134.9,
+        "p95": 138.6,
+        "p99": 145.3,
+        "max": 168.6
       },
+      "budget": {
+        "p95Ms": 300,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 33.8,
       "verdict": "PASS"
     },
     {
@@ -89,19 +173,24 @@
       "method": "GET",
       "path": "/api/v1/vehicles?limit=50",
       "why": "check-in and vehicle lookup",
-      "requests": 2703,
-      "throughputPerSecond": 134.3,
+      "requests": 3409,
+      "throughputPerSecond": 169.8,
       "statuses": {
-        "200": 2703
+        "200": 3409
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 146.9,
-        "p90": 180.8,
-        "p95": 192,
-        "p99": 215.3,
-        "max": 250.4
+        "p50": 116.4,
+        "p90": 129.6,
+        "p95": 135,
+        "p99": 152.5,
+        "max": 172.7
       },
+      "budget": {
+        "p95Ms": 300,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 30.6,
       "verdict": "PASS"
     },
     {
@@ -109,19 +198,24 @@
       "method": "GET",
       "path": "/api/v1/jobs?limit=50",
       "why": "the workshop board",
-      "requests": 12328,
-      "throughputPerSecond": 615.6,
+      "requests": 3822,
+      "throughputPerSecond": 190.5,
       "statuses": {
-        "200": 12328
+        "200": 3822
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 31.8,
-        "p90": 41.7,
-        "p95": 45.1,
-        "p99": 54.2,
-        "max": 96
+        "p50": 104.1,
+        "p90": 113.6,
+        "p95": 116.6,
+        "p99": 133.8,
+        "max": 146.1
       },
+      "budget": {
+        "p95Ms": 300,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 27.9,
       "verdict": "PASS"
     },
     {
@@ -129,19 +223,24 @@
       "method": "GET",
       "path": "/api/v1/estimates?limit=50",
       "why": "advisor approval queue",
-      "requests": 1671,
-      "throughputPerSecond": 82.8,
+      "requests": 3246,
+      "throughputPerSecond": 161.7,
       "statuses": {
-        "200": 1671
+        "200": 3246
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 237,
-        "p90": 294.4,
-        "p95": 311.5,
-        "p99": 351.9,
-        "max": 392.9
+        "p50": 122.9,
+        "p90": 135.4,
+        "p95": 140.2,
+        "p99": 148.4,
+        "max": 177.6
       },
+      "budget": {
+        "p95Ms": 300,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 30.2,
       "verdict": "PASS"
     },
     {
@@ -149,19 +248,24 @@
       "method": "GET",
       "path": "/api/v1/invoices?limit=50",
       "why": "cashier and accountant list",
-      "requests": 1394,
-      "throughputPerSecond": 69,
+      "requests": 2968,
+      "throughputPerSecond": 147.8,
       "statuses": {
-        "200": 1394
+        "200": 2968
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 281.1,
-        "p90": 359.2,
-        "p95": 383.7,
-        "p99": 455.6,
-        "max": 641.8
+        "p50": 133.2,
+        "p90": 152.9,
+        "p95": 163,
+        "p99": 178.9,
+        "max": 202.6
       },
+      "budget": {
+        "p95Ms": 300,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 29.9,
       "verdict": "PASS"
     },
     {
@@ -169,39 +273,49 @@
       "method": "GET",
       "path": "/api/v1/invoices/summary",
       "why": "dashboard receivables tile (aggregate query)",
-      "requests": 932,
-      "throughputPerSecond": 46,
+      "requests": 5038,
+      "throughputPerSecond": 251.3,
       "statuses": {
-        "200": 932
+        "200": 5038
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 423.7,
-        "p90": 547.6,
-        "p95": 588.9,
-        "p99": 652.1,
-        "max": 800.5
+        "p50": 78.7,
+        "p90": 87.8,
+        "p95": 90.9,
+        "p99": 102.2,
+        "max": 135.5
       },
-      "verdict": "FAIL"
+      "budget": {
+        "p95Ms": 500,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 28.9,
+      "verdict": "PASS"
     },
     {
       "id": "appointments",
       "method": "GET",
       "path": "/api/v1/appointments?limit=50",
       "why": "booking board",
-      "requests": 1451,
-      "throughputPerSecond": 71.7,
+      "requests": 3251,
+      "throughputPerSecond": 162.1,
       "statuses": {
-        "200": 1451
+        "200": 3251
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 270.9,
-        "p90": 342.6,
-        "p95": 364.3,
-        "p99": 405.8,
-        "max": 469.3
+        "p50": 123,
+        "p90": 140.6,
+        "p95": 150.6,
+        "p99": 176.2,
+        "max": 241.8
       },
+      "budget": {
+        "p95Ms": 300,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 35.7,
       "verdict": "PASS"
     },
     {
@@ -209,19 +323,24 @@
       "method": "GET",
       "path": "/api/v1/inventory?limit=50",
       "why": "parts desk stock list",
-      "requests": 12520,
-      "throughputPerSecond": 624.9,
+      "requests": 4178,
+      "throughputPerSecond": 208.1,
       "statuses": {
-        "200": 12520
+        "200": 4178
       },
       "errorRate": 0,
       "latencyMs": {
-        "p50": 31.3,
-        "p90": 43.1,
-        "p95": 47,
-        "p99": 55,
-        "max": 80.9
+        "p50": 100,
+        "p90": 113.3,
+        "p95": 118.2,
+        "p99": 136.2,
+        "max": 260.2
       },
+      "budget": {
+        "p95Ms": 300,
+        "errorRate": 0.01
+      },
+      "hostBusyPercent": 31.9,
       "verdict": "PASS"
     }
   ]

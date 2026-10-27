@@ -14,7 +14,7 @@ Every external dependency the API can call: what each one does, the environment 
 | --- | --- | --- |
 | `unconfigured` (default) | nothing set | **503** `external_dependency_unavailable`, naming the missing keys. Nothing is sent, charged or stored. |
 | `mock` | `…=mock` | Deterministic behaviour, every response flagged `mock: true`, no provider called. Development and tests only. |
-| live | `…=moyasar` / `unifonic` / `smtp` / `s3`, or the auth keys set | The real provider, reached **only with every credential present in the environment**. |
+| live | `…=moyasar` / `unifonic` / `smtp` / `s3` / `obd` (`OBD_TRANSPORT=live`), or the auth keys set | The real provider, reached **only with every credential present in the environment**. |
 
 A live value with a credential missing does **not** fall back to the mock or to local disk. It stays unconfigured, and the 503 and the status endpoints name exactly the keys that are still missing. Credentials come from the environment only. There is no settings screen that stores a provider secret in the database, with one exception: per-organization OIDC client secrets (§6.3), which are sealed with `AUTH_ENCRYPTION_KEY`.
 
@@ -33,8 +33,9 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 | Y | TOTP 2FA | `AUTH_ENCRYPTION_KEY` set | `AUTH_ENCRYPTION_KEY` | — |
 | Y | WebAuthn / passkeys | `WEBAUTHN_*` set | `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` | — |
 | Y | OIDC SSO | IdP configured | `SSO_REDIRECT_URIS`, plus either `SSO_ISSUER_URL`/`SSO_CLIENT_ID`/`SSO_CLIENT_SECRET`/`SSO_ORG_SLUG`, or `AUTH_ENCRYPTION_KEY` for per-organization IdPs | — |
+| — | On-prem OBD bridge (§40, F-029; live adapter MVP-16 §5.1) | `OBD_TRANSPORT=live` | `OBD_BRIDGE_URL`, `OBD_BRIDGE_TOKEN` | — |
 
-**Deferred, not built:** a live OBD bridge (`OBD_TRANSPORT` has no live value; device commands keep refusing) and BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only.
+**Deferred, not built:** BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only. The live OBD bridge adapter shipped (see §5.4).
 
 ---
 
@@ -197,6 +198,33 @@ Go-live:
 2. Create credentials limited to `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject` on `arn:…:<bucket>/<prefix>*`.
 3. If browsers fetch signed URLs directly, add a CORS rule on the bucket for the app origin (GET only).
 4. Copy any existing files from `MEDIA_STORAGE_DIR` to `<prefix><orgId>/…` with the same file names; the stored keys do not change. Then set `STORAGE_DRIVER=s3` and restart.
+
+### 5.3 Local document storage
+
+Code: `server/src/storage/documents.ts`.
+
+- **What it stores:** uploaded documents, and the brand images a printed invoice, estimate or job card inlines. PDF, PNG, JPEG and WebP up to 10 MB (`DOCUMENT_MAX_BYTES`). The type is proved from the file's own signature and must agree with the declared type, so a renamed executable — or a PNG labelled as a PDF — is refused before a byte reaches the disk. The same per-tenant rules apply as for media: keys are `<orgId>/<ulid>.<ext>`, files are written mode 0600 (on POSIX; Windows ignores the mode), and the store refuses a key whose prefix is not the caller's organization.
+- **Where:** local disk only, under `DOCUMENT_STORAGE_DIR` (default `var/documents`, resolved against the `server/` package). There is **no object-storage driver for documents**: `GO_LIVE_RUNBOOK.md` lists this setting as a persistent volume (decision **[D] OA-22**), and the store writes whatever directory it is given. Encrypting that volume, snapshotting it and copying it off-host are the operator's arrangement — this module neither does nor checks any of it.
+- **Access:** `GET /documents/:id/file` is the only path to the bytes. It requires `admin:v` and resolves the row under row-level security, so a document of another tenant is a 404. `storageKey` is never presented.
+- **Encryption at rest:** none in code for this driver. Media's S3 driver can ask the bucket to encrypt (`S3_SERVER_SIDE_ENCRYPTION`); document files rely on the volume's own encryption. The backup archive that carries them is encrypted (`BACKUP_ENCRYPTION_KEY`).
+- **Deletion and retention:** `DELETE /documents/:id` is a soft delete — the row stops being served and its file is left where it is. The retention engine and data-subject erasure act on database columns; they do not reach stored files, so a document that carries personal data is not covered by a `DATA_CLASSES` policy. That is an open question for the privacy work, not a behaviour this module implements.
+
+### 5.4 The on-prem OBD bridge
+
+Code: `server/src/integrations/obd.ts` (the live adapter, mock and refusing default), `server/src/routes/obd.ts` (device commands, reading history, the diagnostics status surface).
+
+- **What it commands:** `POST /diagnostics/devices/:id/rescan` and `POST /diagnostics/devices/:id/clear-codes` (both gated on `jobcards:e`). The live adapter POSTs the bridge at `{OBD_BRIDGE_URL}/v1/devices/{deviceCode}/rescan` or `/clear` with `Authorization: Bearer {OBD_BRIDGE_TOKEN}` and the body `{ deviceId, knownDtcs }`, and expects `{ status, dtcs: [{ code, description, severity }], readAt }`.
+- **It never fabricates a scan.** An unreachable bridge, an error status, a non-JSON body, a reply with no `dtcs` array (read as empty it would mean "car is clear"), a DTC with no code, or a missing `readAt` all answer **503** `external_dependency_unavailable`. What the bridge clearly read is persisted to `obd_dtc_readings` exactly as read, with `mock: false`.
+- **No silent fallback.** `OBD_TRANSPORT=live` with either key missing stays unconfigured and refuses, naming the missing keys. `mock: true` stays reserved for the mock transport.
+- **Deployment-scoped.** The bridge is one service for the whole deployment; the Integration Center reports it under the `obd_bridge` key and its health check issues no device command.
+
+| Key | Meaning |
+| --- | --- |
+| `OBD_TRANSPORT` | `unconfigured` \| `mock` \| `live` |
+| `OBD_BRIDGE_URL` | The bridge's base URL, e.g. `https://obd-bay.internal` |
+| `OBD_BRIDGE_TOKEN` | The bridge's bearer token |
+
+Go-live: deploy the bridge where it can reach the scan tools, set the two keys and `OBD_TRANSPORT=live`, restart, then check `obd` in `GET /diagnostics/integrations`. Run one re-scan against a device with known codes and confirm the readings and the audit trail record what the tool read.
 
 ---
 

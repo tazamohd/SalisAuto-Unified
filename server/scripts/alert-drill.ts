@@ -146,9 +146,6 @@ async function writeRecord(file: string, record: DrillRecord): Promise<void> {
 
 async function main(): Promise<number> {
   const args = parseArgs(process.argv.slice(2))
-  loadDotEnvFile()
-  const env = loadEnv()
-  const config = loadIntegrationConfig()
 
   const alert = args.alertId ? catalogueAlert(args.alertId) : args.cls ? ALERT_CATALOGUE.find((a) => a.class === args.cls) ?? null : null
   if (!alert && !args.checkRouting) {
@@ -156,6 +153,9 @@ async function main(): Promise<number> {
     return 2
   }
 
+  /* The roster is a file: reading it needs neither an environment nor a
+   * database, so the routing check and a dry run work on a laptop. The
+   * environment is loaded only when a page is actually going out. */
   const roster = await loadRoster(args.roster)
 
   if (args.checkRouting) {
@@ -187,6 +187,12 @@ async function main(): Promise<number> {
   }
 
   if (!args.dry) {
+    /* The environment and the database are needed only when a page is
+     * actually sent: the transport is the deployment's own SMTP relay, and
+     * its budget row lives in `message_deliveries`. */
+    loadDotEnvFile()
+    const env = loadEnv()
+    const config = loadIntegrationConfig()
     /* The ledger wants a database only when SMTP will actually reserve a
      * budget row; the client is lazy, so an unconfigured or mock drill never
      * connects. */

@@ -122,9 +122,9 @@ export async function loadBranchDetails(tx: Tx, orgId: string, branchId: string 
   }
 }
 
-async function bytesOf(store: DocumentStore, storageKey: string): Promise<Buffer> {
+async function bytesOf(store: DocumentStore, storageKey: string, orgId: string): Promise<Buffer> {
   const chunks: Buffer[] = []
-  for await (const chunk of await store.read(storageKey)) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+  for await (const chunk of await store.read(storageKey, orgId)) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
   return Buffer.concat(chunks)
 }
 
@@ -140,7 +140,7 @@ async function assetUri(tx: Tx, store: DocumentStore, orgId: string, id: string 
     .limit(1)
   if (!row || !BRAND_IMAGE_MIME.includes(row.mimeType) || row.sizeBytes > BRAND_IMAGE_MAX_BYTES) return null
   try {
-    const bytes = await bytesOf(store, row.storageKey)
+    const bytes = await bytesOf(store, row.storageKey, orgId)
     return `data:${row.mimeType};base64,${bytes.toString('base64')}`
   } catch {
     return null

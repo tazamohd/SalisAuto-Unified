@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25",
+  "generatedAt": "2026-10-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 645,
-    "cases": 7052,
+    "suites": 650,
+    "cases": 7106,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 330,
-      "FINANCIAL_INTEGRITY": 343,
+      "FINANCIAL_INTEGRITY": 347,
       "SECURITY": 327,
-      "UNIT_OR_API": 5349,
+      "UNIT_OR_API": 5399,
       "CONTRACT": 388,
       "DATA_FIDELITY": 18
     }
@@ -17418,6 +17418,54 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
+      "file": "server/tests/coverage-payments-list.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "GET /payments (MVP journey CYC-13)"
+      ],
+      "cases": [
+        "lists the organisation’s payments with the halalas the money path wrote",
+        "never shows a neighbouring organisation’s payment, with no filter to hide behind",
+        "narrows to one invoice when asked, and excludes the other",
+        "answers every role the way the payments grant says, and refuses rather than emptying"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payments",
+          "norm": "payments"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "technician",
+        "qc",
+        "parts",
+        "hr",
+        "callcenter"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-COVERAGE-QUALITY-TEST-TS",
       "file": "server/tests/coverage-quality.test.ts",
       "kind": "UNIT_OR_API",
@@ -19493,6 +19541,37 @@
         "owner",
         "customer"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DOCUMENT-STORAGE-BOUNDARY-TEST-TS",
+      "file": "server/tests/document-storage-boundary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the configured directory",
+        "key shape and tenant boundary",
+        "type and size allow-list"
+      ],
+      "cases": [
+        "resolves a relative DOCUMENT_STORAGE_DIR under the server package, as env.ts and the backup run do",
+        "accepts an absolute directory unchanged",
+        "writes <orgId>/<ulid>.<ext>, keeps the key server-side and reads the same bytes back",
+        "refuses another tenant’s key before touching the file",
+        "refuses traversal, absolute and foreign-shaped keys",
+        "answers 404 for a key of the right shape whose file is gone, and after remove",
+        "proves the type from the bytes and refuses a claim that disagrees",
+        "refuses an oversized document",
+        "refuses a refused upload before anything reaches the disk"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/etc/passwd",
+          "norm": "etc/passwd"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-DOCUMENT-VERIFICATION-TEST-TS",
@@ -22513,10 +22592,10 @@
         "the endpoint speaks one id vocabulary"
       ],
       "cases": [
-        "cannot select a live transport for the OBD bridge at all",
-        "cannot select a live transport for the card tokeniser or vision QC",
+        "keeps refusing a live transport for the card tokeniser and vision QC",
+        "configures the OBD bridge only when live is selected with both credentials",
         "keeps their configured flags false however the environment is set",
-        "keeps the OBD row unconfigured and never claims a live bridge",
+        "keeps the OBD row unconfigured when live is selected without the bridge credentials",
         "configures nothing in a default deployment",
         "never prints a live state on a row that is not configured",
         "leaves a configured row naming the provider it reaches",
@@ -24179,13 +24258,23 @@
       "surface": "server",
       "describes": [
         "percentile",
-        "the ten targets"
+        "the ten targets",
+        "the budgets a run is graded against",
+        "the machine load beside every latency",
+        "the tree a run measured"
       ],
       "cases": [
         "is nearest-rank over an ascending array",
-        "are ten distinct routes that exist in the API registry"
+        "are ten distinct routes that exist in the API registry",
+        "falls back to the single proposed threshold when no file is given",
+        "reads a budget file, with a per-endpoint override",
+        "refuses a file it cannot read or a file with no default",
+        "grades the repository\\'s own proposed pilot budgets without a hole",
+        "reports the busy share of the CPU over a window",
+        "reports a real fraction on this machine rather than a fixed number",
+        "names the commit and whether the tree was dirty"
       ],
-      "caseCount": 2,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": []
     },
@@ -25060,6 +25149,55 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-MONITORING-ALERTING-TEST-TS",
+      "file": "server/tests/monitoring-alerting.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "MVP-26 · the alert catalogue",
+        "MVP-26 · the deployed rules file",
+        "MVP-26 · the named-responder roster",
+        "MVP-26 · the paging boundary",
+        "MVP-26 · the honest posture",
+        "MVP-26 · the ops page template"
+      ],
+      "cases": [
+        "covers every surface the brief names",
+        "gives every entry a severity, a responder role and a bilingual summary",
+        "carries an expression only where a signal can express it",
+        "refuses an unknown alert id rather than inventing one",
+        "contains every catalogue expression verbatim",
+        "carries no alert the catalogue does not know about",
+        "labels every rule with a class, a severity and the responder rung",
+        "refuses the shipped template, so it can never pass for a roster",
+        "refuses a roster missing a class",
+        "refuses a roster with no secondary responder",
+        "resolves every class to a named primary and secondary",
+        "escalates to the secondary responder on request",
+        "reports an unconfigured transport as unconfigured, naming the keys",
+        "proves the routing against the mock transport without reaching a mailbox",
+        "keeps a secret out of the page",
+        "separates \"the code ships\" from \"this deployment turned it on\"",
+        "names the two probes and says which one touches the database",
+        "lists the whole catalogue so the reader can see what is watched",
+        "is bilingual and marks a drill in the subject"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/health",
+          "norm": "health"
+        },
+        {
+          "method": null,
+          "path": "/ready",
+          "norm": "ready"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
       "file": "server/tests/mvp-coverage-check.test.ts",
       "kind": "UNIT_OR_API",
@@ -25375,6 +25513,49 @@
       "touchesRoles": [
         "manager",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-OBSERVABILITY-ROUTE-TEST-TS",
+      "file": "server/tests/observability-route.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the observability posture read"
+      ],
+      "cases": [
+        "is refused for a role without the settings read",
+        "says the metrics code ships even when the endpoint is switched off",
+        "reports the paging transport this deployment has, and no more",
+        "lists the two probes, the log guarantee and the whole catalogue",
+        "names responder roles, never people"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostics/observability",
+          "norm": "diagnostics/observability"
+        },
+        {
+          "method": null,
+          "path": "/metrics",
+          "norm": "metrics"
+        },
+        {
+          "method": null,
+          "path": "/health",
+          "norm": "health"
+        },
+        {
+          "method": null,
+          "path": "/ready",
+          "norm": "ready"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner"
       ]
     },
     {
@@ -32240,6 +32421,33 @@
       "touchesRoles": [
         "test"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SCHEMA-COMPAT-TEST-TS",
+      "file": "server/tests/schema-compat.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "scanSql: what breaks the previous release",
+        "scanSql: what the previous release survives",
+        "compareJournals: the range must be a real release pair",
+        "verdictOf"
+      ],
+      "cases": [
+        "flags a dropped table, column and a truncate, with the file and line",
+        "flags renames, type changes, SET NOT NULL and a NOT NULL column without a default",
+        "does not read a migration that prevents a truncation as one",
+        "waves through the shape 0137/0138 actually use: composite NOT VALID foreign keys",
+        "waves through 0139\\u2019s partial unique index and plain creates",
+        "treats DROP CONSTRAINT and DROP INDEX as loosening, not breaking",
+        "returns the entries only the new tree has",
+        "refuses trees whose histories disagree — they are not a pair",
+        "an empty range (same tip) is additive by definition",
+        "additive unless a breaking finding exists; notes and dynamic SQL alone do not fail it"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-SCHEMA-PARITY-TEST-TS",

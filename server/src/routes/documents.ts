@@ -141,7 +141,7 @@ export function registerDocumentRoutes(app: FastifyInstance, deps: DocumentRoute
     const { id } = request.params as { id: string }
 
     const row = await withTenant(deps.db, principal, (tx) => findOne(tx, documentsDef(), id))
-    const stream = await deps.documentStore.read(String(row.storageKey))
+    const stream = await deps.documentStore.read(String(row.storageKey), String(row.orgId))
     const name = String(row.fileName)
     reply.header('content-type', String(row.mimeType))
     reply.header(

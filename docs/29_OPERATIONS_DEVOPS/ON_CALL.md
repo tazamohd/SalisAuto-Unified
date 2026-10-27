@@ -6,7 +6,17 @@ This document covers how an incident in production SALIS AUTO is graded, who ans
 
 Read this first. It describes what the repository provides today:
 
-- **No paging or alerting stack exists in the repository.** `OBSERVABILITY.md` §4 is accurate about that. What exists is `GET /health`, `GET /ready`, `GET /metrics` (Prometheus text, token-gated, `BACKUP_RESTORE_DRILL.md` §9), redacted JSON logs on stdout and the audit trail. The alert routes in §5 are **definitions** for the operator's Prometheus and Alertmanager, or an equivalent, to load. Choosing and paying for that stack is a human action **[H]** (GO_LIVE P-23).
+- **The alert routes are loadable.** MVP-26 (2026-10-27) turned §5 from a table
+  into a deployment: the rules are `deploy/monitoring/rules/alerts.yml`, the
+  catalogue behind them is code (`server/src/ops/monitoring/catalogue.ts`, which
+  a test keeps in step with the file), the routing is
+  `deploy/monitoring/alertmanager/alertmanager.yml` and the minimum dashboard
+  is `deploy/monitoring/grafana/`. **The sink and the named roster are still
+  the operator's** — `deploy/monitoring/oncall-roster.json`, a file on the
+  monitoring host, and a receiver pointed at a real address. Until those are
+  filled, the drill (`npm run ops:alert-drill`) reports `refused` with the keys
+  that would turn paging on, and that is a configuration gap, not a missing
+  feature. `deploy/monitoring/README.md` §3 is the checklist.
 - **The ratified defect policy grades severity but sets no response times.** `project-control/DEFECTS.json` → `policy.scale` defines P0–P3, ratified 2026-09-25. It says nothing about how fast anyone responds. The targets in §3 are therefore **[D] proposed — owner to ratify**. They are derived from the older SLA and incident-response documents, whose scale is shifted by one (§3.2).
 - **No rotation exists, and none is named here.** Roles only. The repository owner is named only where the repository already names him (`tazamohd`, in `SEVERITY_MAPPING.json`, `DEFECTS.json` and the certification report).
 
@@ -66,6 +76,20 @@ The policy grades *what is wrong*. The table below applies it to the situations 
 | **P3** | Next business day | — | — | Backlog | — | — |
 
 Business hours: Sunday to Thursday, 09:00–17:00 AST **[D] proposed**.
+
+### 3.1a Service objectives — [D] proposed, owner to ratify
+
+The response times above say how fast a person acts. The **service objectives**
+say what the service owes the workshop, and they are proposed separately in
+[`docs/30_RELEASE_CERTIFICATION/PILOT_SLO_PROPOSAL.md`](../30_RELEASE_CERTIFICATION/PILOT_SLO_PROPOSAL.md):
+an interactive read at p95 ≤ 300 ms, a sign-in at p95 ≤ 800 ms, an aggregate
+read at p95 ≤ 500 ms, an error rate ≤ 1 % and an availability of ≥ 99.5 %,
+measured per class from the `http_request_duration_seconds` histogram. The
+proposal's ratification block is **unsigned**, so until the owner completes
+it these numbers are a proposal like the response times above, and the alert
+definitions in §5 stay as they are. The latest release-SHA measurement is
+`project-control/LOAD_TEST.json`, with the measurement method, the pilot
+profile and the gaps that remain in §6 of the proposal.
 
 ### 3.2 Where these numbers come from
 
@@ -137,6 +161,17 @@ Facts about the metrics that shape these rules:
 | A-19 | `SalisDiskLow` | Free space on the volumes holding `DEPLOY_BACKUP_DIR`, `MEDIA_STORAGE_DIR`/`DOCUMENT_STORAGE_DIR` and the database < 15%. Needs a host exporter, **[D] tooling**; not emitted by the API | P1 | On-call | §7.6 |
 
 **Routing.** P0 and P1 page the on-call phone and post to the incident channel. P2 posts to the incident channel and opens a ticket for the next business hours. P3 opens a ticket only. The notification target is **[H]** (GO_LIVE P-23). During hyper-care, also send P2 to the phone **[D] proposed**.
+
+**How the routes reach a person (MVP-26).** The rules above are deployed by
+`deploy/monitoring/`. Each carries a `class` label and a `responder` **rung**;
+the rung becomes a *name* through the operator's roster
+(`deploy/monitoring/oncall-roster.json`), and the Alertmanager receiver
+delivers it. Two rules watch the alerting path itself, so a failure to reach
+anyone is never mistaken for a failure to detect: `SalisMetricsScrapeAbsent`
+(the scrape target is gone - set `METRICS_TOKEN`) and
+`SalisPagingDeliveryFailing` (the notification was refused). The drill
+(`npm run ops:alert-drill -- --class <class> --roster <file>`) proves the
+whole path end to end and records the responder it reached.
 
 ---
 
@@ -332,7 +367,7 @@ The monthly cadence is stricter than quarterly and is the one the release gate e
 | --- | --- |
 | [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) | Cutover, rollback for each component, comms templates and the hyper-care week this rota covers |
 | [`BACKUP_RESTORE_DRILL.md`](BACKUP_RESTORE_DRILL.md) | `db:migrate:deploy`, the drill, restore, and the `/metrics` endpoint |
-| [`OBSERVABILITY.md`](OBSERVABILITY.md) | Probes, logs, request ids and the audit trail. Its §4 "metrics absent" row predates `server/src/observability/` |
+| [`OBSERVABILITY.md`](OBSERVABILITY.md) | Probes, logs, request ids and the audit trail. Its §4 "metrics absent" row predates `server/src/observability/`; §4 was corrected on 2026-10-27 (MVP-26) to say what is present, what is off and what is the operator's |
 | [`RUNBOOK_INDEX.md`](RUNBOOK_INDEX.md) | The six incident runbooks in `docs/system/runbooks/` that §5 and §7 link to, and their known drift |
 | [`incident-response.md`](../system/incident-response.md) and [`sla-document.md`](../system/sla-document.md) | The source of the proposed times in §3 (on the older P1–P4 scale) |
 | [`PROVIDERS.md`](../17_API_INTEGRATION/PROVIDERS.md) | The 503 behaviour of each provider and its keys |

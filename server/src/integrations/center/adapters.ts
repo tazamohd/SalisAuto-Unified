@@ -1,13 +1,13 @@
-/** The three reference adapters (V5-03).
+/** The reference adapters (V5-03; the OBD bridge joined with MVP-16 §5.1).
  *
- *  ZATCA e-invoicing, the card gateway and the SMS/WhatsApp provider are the
- *  only three integrations this build can actually talk to, so they are the
- *  three the Center reports on honestly — and the shape every later adapter
- *  copies.
+ *  ZATCA e-invoicing, the card gateway, the SMS/WhatsApp provider and the OBD
+ *  scan-tool bridge are the integrations this build can actually talk to, so
+ *  they are the ones the Center reports on honestly — and the shape every
+ *  later adapter copies.
  *
  *  **Nothing here changes how any of them behaves.** Each adapter reads state
  *  those modules already compute: `IntegrationConfig`'s `zatcaConfigured` /
- *  `paymentsConfigured` / `messagingConfigured` and `missing` lists
+ *  `paymentsConfigured` / `obdConfigured` and `missing` lists
  *  (`integrations/config.ts`), the gateway's and transport's own `configured`
  *  and `name` (`integrations/payments.ts`, `integrations/messaging.ts`), and
  *  for ZATCA the organization's own EGS-unit row (`zatca/service.ts`
@@ -18,7 +18,7 @@
  *  **Mode is read from configuration, never assumed.** A mock transport
  *  reports `sandbox`; ZATCA's `sandbox`, `simulation` and `mock` modes report
  *  `sandbox`; only `production` with complete credentials reports `live`. The
- *  three mock transports exist already and are how the test suite runs — the
+ *  mock transports exist already and are how the test suite runs — the
  *  Center labels them rather than hiding them, which is the whole point of
  *  having a `sandbox` status at all.
  */
@@ -276,9 +276,65 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
   }
 }
 
-/** The adapters this build ships, by catalog key. Three — and the catalog
+/** The OBD scan-tool bridge (catalog key `obd_bridge`).
+ *
+ *  Deployment-scoped: the bridge is one on-prem service for the whole
+ *  deployment and its credentials are environment variables. The live adapter
+ *  is `integrations/obd.ts` `liveObdBridge` (MVP-16 §5.1); this reports what
+ *  the transport decides and issues no command — a health check must never
+ *  command a device, so a passing check proves the configuration, not that a
+ *  scan tool answered. */
+export function obdBridgeAdapter(deps: AdapterDeps): IntegrationAdapter {
+  return {
+    key: 'obd_bridge',
+    supportsSync: false,
+    async health(): Promise<IntegrationHealthResult> {
+      const { config } = deps
+      if (config.OBD_TRANSPORT === 'mock') {
+        return {
+          ok: true,
+          mode: 'sandbox',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Sandbox bridge: a re-scan echoes the codes already on record and every response is flagged as a mock. No device is commanded.',
+            ar: 'جسر اختباري: إعادة الفحص تُعيد الرموز المسجلة مسبقًا وكل استجابة تُوسم كعملية وهمية. لا يُوجَّه أي أمر إلى جهاز.',
+          },
+        }
+      }
+      if (config.OBD_TRANSPORT === 'live' && config.obdConfigured) {
+        return {
+          ok: true,
+          mode: 'live',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Live bridge: device commands are posted to the on-prem bridge, and a reply that does not clearly say what the device read is refused rather than recorded.',
+            ar: 'جسر فعلي: تُرسل أوامر الأجهزة إلى الجسر المحلي، وأي رد لا يوضّح ما قرأه الجهاز يُرفض بدلًا من تسجيله.',
+          },
+        }
+      }
+      const missing = ['OBD_BRIDGE_URL', 'OBD_BRIDGE_TOKEN'].filter((key) => !String(config[key as 'OBD_BRIDGE_URL' | 'OBD_BRIDGE_TOKEN']).trim())
+      return {
+        ok: false,
+        mode: null,
+        missingCredentialKeys: config.OBD_TRANSPORT === 'live' && missing.length > 0 ? missing : ['OBD_TRANSPORT'],
+        detail:
+          config.OBD_TRANSPORT === 'live' && missing.length > 0
+            ? {
+                en: `A bridge is selected but this deployment is missing ${missing.join(', ')}, so device commands refuse rather than reporting a scan that was never made.`,
+                ar: `تم اختيار الجسر لكن هذا النظام تفتقده الإعدادات التالية: ${missing.join(', ')}، لذلك تُرفض أوامر الأجهزة بدلًا من الإبلاغ عن فحص لم يتم.`,
+              }
+            : {
+                en: 'No OBD bridge is configured in this deployment. Device commands refuse until one is.',
+                ar: 'لا يوجد جسر OBD مُهيّأ في هذا النظام. تُرفض أوامر الأجهزة حتى يُهيّأ واحد.',
+              },
+      }
+    },
+  }
+}
+
+/** The adapters this build ships, by catalog key. Four — and the catalog
  *  lists thirty, which is why `hasAdapter` is on every row. */
 export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapter> {
-  const list = [zatcaAdapter(deps), cardGatewayAdapter(deps), messagingAdapter(deps)]
+  const list = [zatcaAdapter(deps), cardGatewayAdapter(deps), messagingAdapter(deps), obdBridgeAdapter(deps)]
   return new Map(list.map((adapter) => [adapter.key, adapter]))
 }

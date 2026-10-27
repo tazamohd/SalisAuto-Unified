@@ -1,5 +1,4 @@
-// One-shot: does the server's configured database answer, and is it migrated?
-// Reads server/.env for the real URLs; never prints the password.
+// One-shot: is there a usable Postgres on 5432 as well as the 55432 relay?
 import { readFileSync } from 'node:fs'
 import postgres from 'postgres'
 
@@ -10,35 +9,23 @@ const value = (name) =>
     .find((line) => line.startsWith(`${name}=`))
     ?.slice(name.length + 1)
     .trim()
-const url = value('DATABASE_URL')
-const admin = value('DATABASE_ADMIN_URL')
 
-for (const [label, target] of [
-  ['DATABASE_URL', url],
-  ['DATABASE_ADMIN_URL', admin],
-]) {
-  if (!target) {
-    console.log(label, 'not set')
-    continue
-  }
+const targets = []
+for (const name of ['DATABASE_URL', 'DATABASE_ADMIN_URL']) {
+  const raw = value(name)
+  if (!raw) continue
+  targets.push([name + ' @5432', raw.replace(':55432/', ':5432/')])
+  targets.push([name + ' @55432', raw])
+}
+
+for (const [label, url] of targets) {
   try {
-    const sql = postgres(target, { connect_timeout: 5, max: 1 })
+    const sql = postgres(url, { connect_timeout: 5, max: 1 })
     const [row] = await sql`select current_database() as db, current_user as usr`
     const [tables] = await sql`select count(*)::int as n from information_schema.tables where table_schema = 'public'`
-    const [policies] = await sql`select count(*)::int as n from pg_policies where schemaname = 'public'`
-    console.log(
-      label,
-      '→ OK',
-      row.db,
-      'as',
-      row.usr,
-      '| public tables:',
-      tables.n,
-      '| RLS policies:',
-      policies.n,
-    )
+    console.log(label, '→ OK', row.db, 'as', row.usr, '| tables:', tables.n)
     await sql.end()
   } catch (err) {
-    console.log(label, '→ FAIL:', err.message?.slice(0, 140))
+    console.log(label, '→ FAIL:', err.message?.slice(0, 110))
   }
 }
