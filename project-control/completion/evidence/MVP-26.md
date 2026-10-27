@@ -11,23 +11,30 @@ from the operator's roster and reports **`refused` with the keys that would turn
 honest "not configured", never a claim that a page was delivered. No page was delivered to anyone,
 no responder was contacted, no sink was configured, and nothing here is signed for the owner.
 
-**Release SHA: `3bb4435306757beb693fe2b56691f30975f2968c`** — *"chore(staging): land multi-session
-working-tree snapshot"*, committed **by the repository owner at 02:06 +0300, in the middle of this
-task**. This agent did not stage, commit or push anything at that point; the snapshot process
-committed the working tree, including most of this task's files, while the work was still in
-progress. A second snapshot, `5cee2b7b6` (*"land PRIORITY-01 verification lane and multi-session
-working tree"*, 18:14), landed the rest of this task's work, **including the two fixes** described
-below, and is the base of this task's final commit. **Two consequences of the first snapshot, both
-material:**
+**Release SHA: `203ec339b1067064930f35a2eeff11c70eeaf5de`** — *"feat(ops): cover every ON_CALL alert
+route in the monitoring catalogue (MVP-26)"*, **pushed to `origin/mvp-06/staging-config`** on the
+owner's instruction. The MVP-26 work is spread over three commits, because the repository owner
+landed the working tree twice while this task was in progress (§ below): `3bb443530` and
+`5cee2b7b6` (the snapshots) and `203ec339b` (this task's final delta — the ON_CALL coverage
+completion, the drill's path fix, the `ops:backup` script entry and this record). The **branch tip
+is green**; `203ec339b` is what CI should be run against.
 
-1. The commit captured this task's files **as they stood at 02:06**, which included two
+**The two snapshots, and what they mean.** This agent did not stage or commit anything until the
+owner asked it to; the repository's own snapshot process committed the working tree twice while the
+work was in progress — `3bb443530` (*"chore(staging): land multi-session working-tree snapshot"*,
+02:06) and `5cee2b7b6` (*"land PRIORITY-01 verification lane and multi-session working tree"*,
+18:14) — and the first of them captured this task's files as they stood at 02:06. **Two
+consequences of the first snapshot, both material:**
+
+1. That commit captured this task's files **as they stood at 02:06**, which included two
    intermediate states this task had already fixed in the working tree by then: the
    `SCREEN_MODULE` comment inside `app/src/data/generated/rbac.ts` (which made `npm run registry`
    fail to parse the file) and five duplicated Arabic keys in `app/src/data/ar-supplement.ts`
    (which made `app/tests/i18n-supplement.test.ts` fail). **Both are fixed in `5cee2b7b6`**, so
    the branch tip is green; a checkout of `3bb443530` on its own is not.
-2. Everything this task wrote **after 02:06** landed in `5cee2b7b6` instead. The split is
-   recorded in the table below.
+2. Everything this task wrote **after 02:06** landed in `5cee2b7b6` instead, and the final
+   delta — the ON_CALL coverage completion, the drill's path fix, the `ops:backup` script entry
+   and this record — is `203ec339b`.
 
 **The merge that was in progress, and was aborted.** When this task was asked to commit and push,
 the tree was **mid-merge** of `origin/main` (`56851bbf8`, *"Land the shared working tree's
@@ -39,10 +46,6 @@ migration history is not an agent's call. The merge was therefore **aborted**
 (`git merge --abort`, `ORIG_HEAD` = `5cee2b7b6`; the pre-merge tree was clean, so nothing was
 lost and the autostash was restored), and the merge can be re-run by whoever owns it:
 `git merge origin/main`. **This task's commit does not include that merge.**
-
-**Environment:** Windows 10.0.26300, PowerShell 5.1, Node v26.2.0. **PostgreSQL was NOT reachable
-from this machine** — the server suite's global setup fails with "The server suite needs PostgreSQL
-and could not reach it" — so every DB-backed test below is stated as *not run here* (§7).
 
 **Environment:** Windows 10.0.26300, PowerShell 5.1, Node v26.2.0. **PostgreSQL was NOT reachable
 from this machine** — the server suite's global setup fails with "The server suite needs PostgreSQL
@@ -287,10 +290,18 @@ Preserved, not touched:
   `docs/MASTER_SCOPE_REGISTRY.md`, `docs/MASTER_GAP_REPORT.md`,
   `app/src/data/generated/i18n-coverage.ts`).
 
-**Not done, deliberately:** `git add`, `git commit`, `git push`; no dependency added; no `.env`
-value read or written; no `BASELINE.json` edit; no owner or operator signature; no external
-message sent to anyone; no production deployment. The mid-task snapshot commit described at the top
-was made by the repository's own process, not by this agent.
+**Not done, deliberately:** no dependency added; no `.env` value read or written; no
+`BASELINE.json` edit; no owner or operator signature; no external message sent to anyone; no
+production deployment. The two snapshot commits described at the top were made by the repository's
+own process, not by this agent. **This task's own commit and push** (`203ec339b`, on the owner's
+explicit instruction) carry only seven files: the four it wrote or changed itself
+(`deploy/monitoring/rules/alerts.yml`, `server/src/ops/monitoring/catalogue.ts`,
+`server/tests/monitoring-alerting.test.ts`, this evidence file) and three from the concurrent
+verification lane that were sitting uncommitted in the tree and belong to the same feature
+(`server/package.json`, `server/scripts/alert-drill.ts`, `server/tests/alert-drill-paths.test.ts`).
+**Left uncommitted, for the owner:** `project-control/RELEASE_GATES.json` and
+`project-control/TEST_STATUS.json` — regenerated release-gate artifacts that belong to the
+PRIORITY-01 lane, not to this one.
 
 ---
 
