@@ -21,7 +21,8 @@
  *  owner's decision [H], like the restore-drill record, not the drill's.
  */
 import { mkdir, rename, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, isAbsolute, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createDb } from '../src/db/client'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import { emailSenderFor } from '../src/integrations/email'
@@ -43,6 +44,15 @@ const USAGE = [
   '  --locale <ar|en>                      the page language (default en)',
   '  --dry                                 resolve the responder and render the record; send nothing',
 ].join('\n')
+
+/** `deploy/…` and `project-control/…` are repository-relative paths, but npm
+ *  runs this script with `server/` as the working directory. Resolving them
+ *  against the process cwd put the roster at `server/deploy/…` — a path the
+ *  operator never created — so the documented `--roster
+ *  deploy/monitoring/oncall-roster.json` could never find the file. Resolve
+ *  against the repository root instead; an absolute path is left alone. */
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+export const fromRepoRoot = (path: string): string => (isAbsolute(path) ? path : resolve(REPO_ROOT, path))
 
 interface Args {
   checkRouting: boolean
@@ -156,7 +166,7 @@ async function main(): Promise<number> {
   /* The roster is a file: reading it needs neither an environment nor a
    * database, so the routing check and a dry run work on a laptop. The
    * environment is loaded only when a page is actually going out. */
-  const roster = await loadRoster(args.roster)
+  const roster = await loadRoster(fromRepoRoot(args.roster))
 
   if (args.checkRouting) {
     const routing = checkRouting(roster)
@@ -218,7 +228,7 @@ async function main(): Promise<number> {
     }
   }
 
-  await writeRecord(args.record, record)
+  await writeRecord(fromRepoRoot(args.record), record)
   process.stdout.write(`${JSON.stringify(record, null, 2)}\n`)
 
   const page = record.page

@@ -13,35 +13,36 @@ no responder was contacted, no sink was configured, and nothing here is signed f
 
 **Release SHA: `3bb4435306757beb693fe2b56691f30975f2968c`** — *"chore(staging): land multi-session
 working-tree snapshot"*, committed **by the repository owner at 02:06 +0300, in the middle of this
-task**. This agent did not stage, commit or push anything; the snapshot process committed the
-working tree, including most of this task's files, while the work was still in progress. **Two
-consequences, both material:**
+task**. This agent did not stage, commit or push anything at that point; the snapshot process
+committed the working tree, including most of this task's files, while the work was still in
+progress. A second snapshot, `5cee2b7b6` (*"land PRIORITY-01 verification lane and multi-session
+working tree"*, 18:14), landed the rest of this task's work, **including the two fixes** described
+below, and is the base of this task's final commit. **Two consequences of the first snapshot, both
+material:**
 
 1. The commit captured this task's files **as they stood at 02:06**, which included two
    intermediate states this task had already fixed in the working tree by then: the
    `SCREEN_MODULE` comment inside `app/src/data/generated/rbac.ts` (which made `npm run registry`
    fail to parse the file) and five duplicated Arabic keys in `app/src/data/ar-supplement.ts`
-   (which made `app/tests/i18n-supplement.test.ts` fail). **Both fixes are in the working tree and
-   are uncommitted.** A checkout of `3bb443530` on its own is therefore red on those two gates;
-   the working tree is green.
-2. Everything this task wrote **after 02:06** is uncommitted and in the working tree for the
-   orchestrator. The split is exact, and it is **partial** — the snapshot took the server, the
-   contract and the deployment pack, but not the app screen and not the documents:
+   (which made `app/tests/i18n-supplement.test.ts` fail). **Both are fixed in `5cee2b7b6`**, so
+   the branch tip is green; a checkout of `3bb443530` on its own is not.
+2. Everything this task wrote **after 02:06** landed in `5cee2b7b6` instead. The split is
+   recorded in the table below.
 
-   | In the snapshot commit `3bb443530` | Only in the working tree (uncommitted) |
-   | --- | --- |
-   | `packages/contract/src/entities/observability.ts`, `entities/index.ts` | `app/src/screens/admin/Observability.tsx` (new screen) |
-   | `server/src/ops/monitoring/{catalogue,oncall,paging,posture}.ts` | `app/src/screens/admin/api.ts` (the client half) |
-   | `server/src/routes/observability.ts`, `server/src/app.ts`, `server/src/integrations/templates.ts` | `app/src/screens/domains/admin.ts`, `app/src/routes/index.tsx` (registration) |
-   | `server/package.json` (`ops:alert-drill`), `server/scripts/alert-drill.ts` | `app/src/data/ar-supplement.ts` (Arabic), `app/src/data/generated/rbac.ts` (`SCREEN_MODULE`) |
-   | `deploy/monitoring/**` (the whole pack) | `server/scripts/alert-drill.ts`, `server/tests/monitoring-alerting.test.ts` (the fixes made after 02:06) |
-   | `server/tests/observability-route.test.ts`, `server/tests/monitoring-alerting.test.ts` (as of 02:06) | `docs/29_OPERATIONS_DEVOPS/{OBSERVABILITY,ON_CALL}.md`, `docs/gov-access/REGISTER.md` (the corrections) |
-   | — | `project-control/completion/evidence/MVP-26.md` (this file), and the registries the app's `npm run registry` rewrote |
+**The merge that was in progress, and was aborted.** When this task was asked to commit and push,
+the tree was **mid-merge** of `origin/main` (`56851bbf8`, *"Land the shared working tree's
+accumulated work (#222)"*) with **197 unresolved conflicts** — generated doc registries, the
+i18n-coverage artifact, `server/src/db/schema.ts` and the drizzle snapshots, the contract's
+entities, the marketing site, another lane's evidence files and the MVP-26 files among them. A
+commit is impossible in that state, and resolving 197 conflicts across other lanes' schema and
+migration history is not an agent's call. The merge was therefore **aborted**
+(`git merge --abort`, `ORIG_HEAD` = `5cee2b7b6`; the pre-merge tree was clean, so nothing was
+lost and the autostash was restored), and the merge can be re-run by whoever owns it:
+`git merge origin/main`. **This task's commit does not include that merge.**
 
-   One wart to clean up: the snapshot also captured a scratch file of mine,
-   **`server/vitest.tmp-nodb.config.ts`** (the temporary config used to run the DB-free suite
-   without the suite's PostgreSQL global setup). It is **deleted in the working tree**; the
-   deletion is uncommitted, so the next commit removes it. It must not survive into a branch.
+**Environment:** Windows 10.0.26300, PowerShell 5.1, Node v26.2.0. **PostgreSQL was NOT reachable
+from this machine** — the server suite's global setup fails with "The server suite needs PostgreSQL
+and could not reach it" — so every DB-backed test below is stated as *not run here* (§7).
 
 **Environment:** Windows 10.0.26300, PowerShell 5.1, Node v26.2.0. **PostgreSQL was NOT reachable
 from this machine** — the server suite's global setup fails with "The server suite needs PostgreSQL
@@ -58,7 +59,7 @@ mock transport (the suite's `mockEmail()`) is used only inside tests.
 
 | Prerequisite | Evidence found | What it means for this task |
 | --- | --- | --- |
-| **MVP-07** (scheduled backup + restore drill) | **No `project-control/completion/evidence/MVP-07.md` exists.** The work itself does: `.github/workflows/staging-backup-drill.yml` (committed, "MVP-07: scheduled backup + restore drill on staging, from a GitHub runner"), `project-control/BACKUP_RESTORE_DRILL.json` (a committed record with a real drill), and MVP-11's evidence line ("MVP-07 and MVP-09 — shipped as `3d4531d29`"). The `server/src/ops/backup/` module and `server/scripts/backup-scheduled.ts` — the scheduled backup, its status record and the Prometheus textfile — are **untracked work in flight in this tree** and belong to that lane, not to this one. | The backup surface MVP-26 must watch is real: the backup host writes `salis_backup_*` series into a textfile, and MVP-26's rules read them. Two consequences: (a) this task did **not** touch that module; (b) `server/package.json` has no `ops:backup` script entry, although `server/scripts/backup-scheduled.ts` and `BACKUP_RESTORE_DRILL.md` both name `npm run ops:backup -- check --textfile …`. That is a gap in the MVP-07 lane, recorded here rather than fixed, because the file is not mine to change. |
+| **MVP-07** (scheduled backup + restore drill) | **No `project-control/completion/evidence/MVP-07.md` exists.** The work itself does: `.github/workflows/staging-backup-drill.yml` (committed, "MVP-07: scheduled backup + restore drill on staging, from a GitHub runner"), `project-control/BACKUP_RESTORE_DRILL.json` (a committed record with a real drill), and MVP-11's evidence line ("MVP-07 and MVP-09 — shipped as `3d4531d29`"). The `server/src/ops/backup/` module and `server/scripts/backup-scheduled.ts` — the scheduled backup, its status record and the Prometheus textfile — landed in `3bb443530`. | The backup surface MVP-26 must watch is real: the backup host writes `salis_backup_*` series into a textfile, and MVP-26's rules read them. This task did **not** touch that module. One gap it *did* record has since been closed by the concurrent verification lane and is in this task's final commit: `server/package.json` had no `ops:backup` script entry although `server/scripts/backup-scheduled.ts` and `BACKUP_RESTORE_DRILL.md` both name `npm run ops:backup -- check --textfile …`. The entry is added; the script it names is committed. |
 | **MVP-16** (system-integrations honesty) | `MVP-16-OPEN-WORK.md` (root) records it **DONE**: the seed says `not_connected`, `drizzle/0108_integration_center.sql` refuses the word `connected`, and `server/tests/integration-status-honesty.test.ts` pins it. | The honesty layer this task must not undermine: a status is only ever "live" on stored evidence. MVP-26 follows the same rule — the posture read says "code present but not enabled" and "paging not configured", never "connected". |
 
 Neither prerequisite was worked around, and neither was assumed to be complete because of queue
@@ -96,13 +97,17 @@ responder, no drill — and a document that said "absent" for code that ships.**
 
 ### 3.1 The alert catalogue — `server/src/ops/monitoring/catalogue.ts` (new)
 
-The ON_CALL table, executable. Twelve entries across the seven required surfaces (api, auth, jobs,
+The ON_CALL table, executable. Twenty entries across the seven required surfaces (api, auth, jobs,
 payments, zatca, backups, db), each with a severity (the ratified `DEFECTS.json` P0–P3 scale), the
 ON_CALL alert ids it implements, the responder **rung** (`L1`/`L2`/`L3` — roles, never names), a
 bilingual summary, and the PromQL the deployed rule uses. An entry declares **where its signal
-lives**: `metrics`, `probe` or `textfile` get a rule; `cron` and `sql-check` do not, because no
-metric in this system can express them (the ZATCA deadline lives in a row, not in a series) — so
-their absence from the rules file is a documented fact rather than a hole.
+lives**: `metrics`, `probe` or `textfile` get a rule; `cron`, `sql-check`, `file-check` and `host`
+do not, because no metric in this system can express them (the ZATCA deadline lives in a row, not
+in a series; the memory limit belongs to the container runtime; the drill's age is in a committed
+file) — so their absence from the rules file is a documented fact rather than a hole. **A test
+asserts that all nineteen ON_CALL routes (A-01…A-19) are accounted for**, each as a rule or as an
+entry that names where its signal lives: a route that is neither is a route nobody is watching,
+and nobody would know.
 
 ### 3.2 The named-responder roster — `server/src/ops/monitoring/oncall.ts` (new)
 
@@ -248,7 +253,7 @@ This is the criterion the work was shaped around, and it is enforced in four pla
 | `cd server && npm run typecheck` | **2 errors, both pre-existing and in other lanes' files**: `scripts/deploy-rehearsal.ts(463,24)` (tracked, not mine) and `tests/obd-live-bridge.test.ts(17,10)` (untracked MVP-16 work: `liveObdBridge` is not exported). **No error in any file this task wrote.** |
 | `cd packages/contract && npm test` | **22 passed** (2 files). |
 | `cd packages/contract && npm run typecheck` | **7 errors, all pre-existing**: `test/opening-balance.test.ts` uses `structuredClone`, which this machine's TS lib does not declare. The same file's **tests pass at runtime** (22 passed above) — the errors are a type-lib gap in the other lane's file, not in any file this task touched. |
-| `cd server && npx vitest run --config <no-db config> tests/monitoring-alerting.test.ts` | **19 passed** (this task's suite: catalogue, rules-file cross-check, roster validation, paging boundary, posture, template). Run with a temporary config that omits the suite's PostgreSQL global setup — see §7. |
+| `cd server && npx vitest run --config <no-db config> tests/monitoring-alerting.test.ts tests/alert-drill-paths.test.ts` | **23 passed** (this task's suite: catalogue, the A-01…A-19 coverage assertion, rules-file cross-check, roster validation, paging boundary, posture, template — plus the drill's repository-root path resolution). Run with a temporary config that omits the suite's PostgreSQL global setup — see §7. |
 | `cd server && npm test` | **Cannot run here**: the suite's global setup fails with "The server suite needs PostgreSQL and could not reach it" before any test executes. This is environmental, not a failure of the code, and it is why the two DB-backed suites below are marked *not run here*. |
 | `cd server && npm run ops:alert-drill -- --check-routing --roster <rehearsal roster>` | **exit 0** — all seven classes resolved to a named primary and secondary, with their alert ids printed. |
 | `cd server && npm run ops:alert-drill -- --class db --dry --roster <rehearsal roster> --record <temp>` | **exit 0** — the record: `alertId: db-readiness-external`, `severity: P0`, `responder: {name, email, rung: primary}`, `page: {outcome: "not-attempted", reason: "dry run: no page was sent"}`. |
@@ -315,9 +320,14 @@ was made by the repository's own process, not by this agent.
    not in a series. They are recorded in the catalogue with `watchedBy: "sql-check"`, and
    `ON_CALL.md` §5 already assigns each to the tool that can watch it. This task did not build
    those checks.
-6. **The `ops:backup` script entry is missing from `server/package.json`** although the backup
-   module and the drill doc both name `npm run ops:backup -- check --textfile …`. The backup
-   module is another lane's untracked work; the missing entry is recorded in §1 and left alone.
+6. **The `ops:backup` script entry was missing from `server/package.json`** although the backup
+   module and the drill doc both name `npm run ops:backup -- check --textfile …`. **Closed in this
+   task's final commit** (the entry is added; the script it names, `server/scripts/backup-scheduled.ts`,
+   is already committed). The same commit also carries a fix from the concurrent verification lane
+   to a real bug in the drill: the documented `--roster deploy/monitoring/oncall-roster.json` was
+   resolved against the process cwd, which npm sets to `server/`, so the documented command could
+   never find the operator's roster. Paths now resolve against the repository root, with
+   `server/tests/alert-drill-paths.test.ts` pinning it.
 7. **`app/src/data/generated/nav.ts` was not given a nav entry** for the Monitoring screen. The
    nav is a curated, design-driven artefact (`project/gms-data.js` plus a design prototype per
    screen, with a port script that refuses to drop curated content). The screen is registered in

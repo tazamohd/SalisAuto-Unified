@@ -48,6 +48,66 @@ groups:
           description_ar: 'ربع الطلبات يفشل. صنّفه P0 واستدعِ قائد الحادث وتحقق مما إذا كان قد بدأ بنشر.'
           runbook: docs/29_OPERATIONS_DEVOPS/ON_CALL.md
 
+      - alert: SalisLatencyP95High
+        expr: 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="salis-api",route!="unmatched"}[5m]))) > 1'
+        for: 10m
+        labels:
+          severity: P2
+          class: api
+          responder: L1
+          implements: A-07
+        annotations:
+          summary: 'The 95th percentile request duration is above one second (A-07)'
+          summary_ar: 'المئين 95 من زمن الطلبات يتجاوز ثانية واحدة (A-07)'
+          description: 'Read it as a percentile, not a maximum. ON_CALL §7.1 is the playbook; the performance runbook is the reference.'
+          description_ar: 'اقرأه كـ مئين لا كحد أقصى. الدليل التشغيلي في ON_CALL §7.1، ودليل الأداء هو المرجع.'
+          runbook: docs/29_OPERATIONS_DEVOPS/ON_CALL.md
+
+      - alert: SalisLatencyP95Critical
+        expr: 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="salis-api",route!="unmatched"}[5m]))) > 2.5'
+        for: 10m
+        labels:
+          severity: P1
+          class: api
+          responder: L1
+          implements: A-08
+        annotations:
+          summary: 'The 95th percentile request duration is above 2.5 seconds (A-08)'
+          summary_ar: 'المئين 95 من زمن الطلبات يتجاوز 2.5 ثانية (A-08)'
+          description: 'Check the database connections first (ON_CALL §7.1) — a latency rise on every route at once is usually the pool.'
+          description_ar: 'تحقّق من اتصالات قاعدة البيانات أولًا (ON_CALL §7.1) — ارتفاع زمن الاستجابة على كل المسارات في وقت واحد هو غالبًا مشكلة التجمع.'
+          runbook: docs/29_OPERATIONS_DEVOPS/ON_CALL.md
+
+      - alert: SalisRestartLoop
+        expr: 'changes(process_start_time_seconds{job="salis-api"}[15m]) > 2'
+        for: 5m
+        labels:
+          severity: P1
+          class: api
+          responder: L1
+          implements: A-09
+        annotations:
+          summary: 'The API process restarted more than twice in fifteen minutes (A-09)'
+          summary_ar: 'أُعيد تشغيل عملية الواجهة أكثر من مرتين خلال خمس عشرة دقيقة (A-09)'
+          description: 'A boot refusal names the variable that caused it: read the log line with the refusal. If it started with a deploy, ON_CALL §7.2 is the playbook.'
+          description_ar: 'رفض الإقلاع يسمّي المتغيّر المسبّب: اقرأ سطر السجل المرتبط به. إن بدأ بنشر، فالدليل التشغيلي في ON_CALL §7.2.'
+          runbook: docs/29_OPERATIONS_DEVOPS/ON_CALL.md
+
+      - alert: SalisEventLoopLag
+        expr: 'nodejs_eventloop_lag_seconds{job="salis-api",quantile="0.99"} > 0.5'
+        for: 15m
+        labels:
+          severity: P2
+          class: api
+          responder: L1
+          implements: A-10
+        annotations:
+          summary: 'The event loop is lagging by more than half a second at the 99th percentile (A-10)'
+          summary_ar: 'حلقة الأحداث تتأخر بأكثر من نصف ثانية عند المئين 99 (A-10)'
+          description: 'The percentile is measured since process start, so it reacts slowly to a fresh spike.'
+          description_ar: 'المئين يُقاس منذ بدء العملية، لذا يتفاعل ببطء مع الطفرات الجديدة.'
+          runbook: docs/29_OPERATIONS_DEVOPS/ON_CALL.md
+
       - alert: SalisApiInstanceDown
         expr: 'up{job="salis-api"} == 0'
         for: 5m

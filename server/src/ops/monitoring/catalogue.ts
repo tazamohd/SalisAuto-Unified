@@ -29,11 +29,12 @@
  */
 import type { AlertCatalogueEntry, ObservabilityClass } from '@salis/contract'
 
-/** Where an entry's signal actually lives. Only `metrics` and `probe` entries
- *  carry a Prometheus expression; the rest are operator-side checks the runbook
- *  names, listed here precisely so their absence from the rules file is a
- *  documented fact rather than a missing row. */
-export type WatchedBy = 'metrics' | 'probe' | 'cron' | 'sql-check' | 'textfile'
+/** Where an entry's signal actually lives. Only `metrics`, `probe` and
+ *  `textfile` entries carry a Prometheus expression; `cron`, `sql-check`,
+ *  `file-check` and `host` are operator-side checks the runbook names, listed
+ *  here precisely so their absence from the rules file is a documented fact
+ *  rather than a missing row. */
+export type WatchedBy = 'metrics' | 'probe' | 'cron' | 'sql-check' | 'textfile' | 'file-check' | 'host'
 
 export interface CatalogueAlert extends AlertCatalogueEntry {
   /** The Prometheus alert name in `deploy/monitoring/rules/alerts.yml`.
@@ -81,6 +82,113 @@ export const ALERT_CATALOGUE: readonly CatalogueAlert[] = [
     summary: {
       en: 'More than 20% of API responses are server errors (A-05): a quarter of the traffic is failing. Grade P0 and page the incident commander.',
       ar: 'أكثر من 20٪ من استجابات الواجهة أخطاء خادم (A-05): ربع الطلبات يفشل. صنّفه P0 واستدعِ قائد الحادث.',
+    },
+  },
+  {
+    id: 'api-latency-p95',
+    class: 'api',
+    severity: 'P2',
+    implements: ['A-07'],
+    prometheusAlert: 'SalisLatencyP95High',
+    expression:
+      'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="salis-api",route!="unmatched"}[5m]))) > 1',
+    for: '10m',
+    watchedBy: 'metrics',
+    responderRole: 'L1 on-call',
+    summary: {
+      en: 'The 95th percentile request duration is above one second (A-07). Read it as a percentile, not a maximum: the buckets the API ships bound what can be said about it.',
+      ar: 'المئين 95 من زمن الطلبات يتجاوز ثانية واحدة (A-07). اقرأه كـ مئين لا كحد أقصى: حدود الد-histogram هي ما يحدّ ما يمكن قوله عنه.',
+    },
+  },
+  {
+    id: 'api-latency-p95-critical',
+    class: 'api',
+    severity: 'P1',
+    implements: ['A-08'],
+    prometheusAlert: 'SalisLatencyP95Critical',
+    expression:
+      'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="salis-api",route!="unmatched"}[5m]))) > 2.5',
+    for: '10m',
+    watchedBy: 'metrics',
+    responderRole: 'L1 on-call',
+    summary: {
+      en: 'The 95th percentile request duration is above 2.5 seconds (A-08). Check the database connections first (ON_CALL §7.1).',
+      ar: 'المئين 95 من زمن الطلبات يتجاوز 2.5 ثانية (A-08). تحقّق من اتصالات قاعدة البيانات أولًا (ON_CALL §7.1).',
+    },
+  },
+  {
+    id: 'api-restart-loop',
+    class: 'api',
+    severity: 'P1',
+    implements: ['A-09'],
+    prometheusAlert: 'SalisRestartLoop',
+    expression: 'changes(process_start_time_seconds{job="salis-api"}[15m]) > 2',
+    for: '5m',
+    watchedBy: 'metrics',
+    responderRole: 'L1 on-call',
+    summary: {
+      en: 'The API process restarted more than twice in fifteen minutes (A-09). A boot refusal names the variable that caused it — read the log line with the refusal.',
+      ar: 'أُعيد تشغيل عملية الواجهة أكثر من مرتين خلال خمس عشرة دقيقة (A-09). رفض الإقلاع يسمّي المتغيّر المسبّب — اقرأ سطر السجل المرتبط به.',
+    },
+  },
+  {
+    id: 'api-event-loop-lag',
+    class: 'api',
+    severity: 'P2',
+    implements: ['A-10'],
+    prometheusAlert: 'SalisEventLoopLag',
+    expression: 'nodejs_eventloop_lag_seconds{job="salis-api",quantile="0.99"} > 0.5',
+    for: '15m',
+    watchedBy: 'metrics',
+    responderRole: 'L1 on-call',
+    summary: {
+      en: 'The event loop is lagging by more than half a second at the 99th percentile (A-10). The percentile is measured since process start, so it reacts slowly to a fresh spike.',
+      ar: 'حلقة الأحداث تتأخر بأكثر من نصف ثانية عند المئين 99 (A-10). المئين يُقاس منذ بدء العملية، لذا يتفاعل ببطء مع الطفرات الجديدة.',
+    },
+  },
+  {
+    id: 'api-memory-high',
+    class: 'api',
+    severity: 'P2',
+    implements: ['A-11'],
+    prometheusAlert: null,
+    expression: null,
+    for: null,
+    watchedBy: 'host',
+    responderRole: 'L1 on-call',
+    summary: {
+      en: 'Resident memory above 85% of the instance limit (A-11). The limit belongs to the container runtime, not to this repository, so the rule is written on the host exporter the operator runs. Look for a steady climb in the V8 heap, which suggests a leak.',
+      ar: 'الذاكرة المقيمة تتجاوز 85٪ من حد النسخة (A-11). الحد يخصّ مُشغّل الحاويات لا هذا المستودع، لذا تُكتب القاعدة على مصدّر المضيف الذي يشغّله المشغّل. ابحث عن تصاعد ثابت في ذاكرة V8، وهو ما يشير إلى تسريب.',
+    },
+  },
+  {
+    id: 'backups-disk-low',
+    class: 'backups',
+    severity: 'P1',
+    implements: ['A-19'],
+    prometheusAlert: null,
+    expression: null,
+    for: null,
+    watchedBy: 'host',
+    responderRole: 'L1 on-call',
+    summary: {
+      en: 'Free disk on the volumes holding the backup, media and document directories below 15% (A-19). The paths belong to the deployment, so the rule is written on the host exporter. Never delete anything under the media or document directories to free space — they are customer evidence.',
+      ar: 'المساحة الحرة على الأقراص التي تحمل مجلدات النسخ الاحتياطية والصور والمستندات أقل من 15٪ (A-19). المسارات تخصّ النشر، لذا تُكتب القاعدة على مصدّر المضيف. لا تحذف شيئًا من مجلدي الصور والمستندات لتحرير مساحة — فهي أدلة عميل.',
+    },
+  },
+  {
+    id: 'backups-drill-stale',
+    class: 'backups',
+    severity: 'P2',
+    implements: ['A-18'],
+    prometheusAlert: null,
+    expression: null,
+    for: null,
+    watchedBy: 'file-check',
+    responderRole: 'L1 on-call, then whoever owns the drill',
+    summary: {
+      en: 'The last recorded restore drill is older than 25 days (A-18; the release gate fails at 30). The date lives in a committed record, not in a series, so the check is a file read.',
+      ar: 'آخر فحص استعادة مسجل أقدم من 25 يومًا (A-18؛ وبوابة الإصدار تفشل عند 30). التاريخ في سجل مُودَع لا في سلسلة قياس، لذا يكون الفحص بقراءة ملف.',
     },
   },
   {

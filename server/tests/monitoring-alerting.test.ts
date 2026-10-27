@@ -87,6 +87,24 @@ describe('MVP-26 · the alert catalogue', () => {
   it('refuses an unknown alert id rather than inventing one', () => {
     expect(() => catalogueAlert('no-such-alert')).toThrow(/Unknown alert id/)
   })
+
+  it('accounts for every alert route in ON_CALL §5, as a rule or as a named check', () => {
+    /* A-01 … A-19 are the routes `docs/29_OPERATIONS_DEVOPS/ON_CALL.md` §5
+     * defines. Every one of them is either a rule in the deployed file or a
+     * catalogue entry that says where its signal lives — a route that is
+     * neither is a route nobody is watching, and nobody would know. */
+    const covered = new Set(ALERT_CATALOGUE.flatMap((a) => a.implements))
+    for (let n = 1; n <= 19; n += 1) {
+      const id = `A-${String(n).padStart(2, '0')}`
+      expect(covered.has(id), `${id} is in ON_CALL §5 but in no catalogue entry`).toBe(true)
+    }
+    /* The two rules that watch the monitoring itself implement no ON_CALL
+     * route on purpose: they are the ones this task added. */
+    expect(ALERT_CATALOGUE.filter((a) => a.implements.length === 0).map((a) => a.id).sort()).toEqual([
+      'api-metrics-scrape-absent',
+      'api-paging-delivery-failing',
+    ])
+  })
 })
 
 describe('MVP-26 · the deployed rules file', () => {
