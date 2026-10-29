@@ -54,6 +54,7 @@ import { QualityControl } from '../quality-control/QualityControl'
 // ── CC-10 · workshop floor ──
 import { BlockedWork } from '../workshop-ops/BlockedWork'
 import { ReceptionQueue } from '../workshop-ops/ReceptionQueue'
+import { FloorBoard } from '../workshop-ops/FloorBoard'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -117,4 +118,6 @@ export const SCREENS: DomainScreens = {
   // explicitly in routes/index.tsx rather than through SCREENS / SPEC_SCREENS.
   'Blocked-Work': BlockedWork,
   'Reception-Queue': ReceptionQueue,
+  // The stage board of every car on the floor, routed the same way.
+  'Floor-Board': FloorBoard,
 }

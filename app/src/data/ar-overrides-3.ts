@@ -3258,4 +3258,16 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "هذه القطعة تخص فرعًا واحدًا اليوم. نقلها إلى فرع آخر يضيفها إلى دليل المنشأة، ليتمكن الفرع المستلم من صرفها.",
 
   "Litres above tank size": "لترات أكبر من سعة الخزان",
+
+  // ── Floor board (workshop-ops/FloorBoard) ──
+  "Floor Board": "لوحة الورشة",
+  "Every car on the floor, by stage": "كل سيارة في الورشة حسب مرحلتها",
+  "Search by job, customer or vehicle": "ابحث برقم البطاقة أو العميل أو المركبة",
+  "Check in a vehicle": "استقبال مركبة",
+  "On the floor": "في الورشة",
+  "Waiting on customer": "بانتظار موافقة العميل",
+  "Ready for delivery": "جاهزة للتسليم",
+  "Expected done": "الإنجاز المتوقع",
+  "Waiting on customer and waiting on parts are read from the live API; this build has none.":
+    "أعداد «بانتظار موافقة العميل» و«بانتظار قطع الغيار» تُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
 }

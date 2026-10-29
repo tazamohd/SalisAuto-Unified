@@ -299,6 +299,7 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── CC-10 · workshop floor (routed below, in FLOOR_ROUTES) ──
     'Blocked-Work',
     'Reception-Queue',
+    'Floor-Board',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
@@ -617,6 +618,7 @@ export const SCREEN_ENTRIES = composeScreens({
 const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
+  { name: 'Floor-Board', path: '/floor-board' },
 ] as const
 
 /** The one assistant surface, and the retired routes that redirect to it. */
