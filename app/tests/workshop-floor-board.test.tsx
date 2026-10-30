@@ -40,7 +40,7 @@ describe('FloorBoard', () => {
     renderScreen(FloorBoard, { role: 'manager' })
 
     const card = (await screen.findByText('Toyota Camry 2022')).closest('a')!
-    expect(card).toHaveAttribute('href', '/job-detail?id=A3F8B2C1')
+    expect(card).toHaveAttribute('href', '/job-card-detail?id=A3F8B2C1')
   })
 
   it('hides the check-in action from a role that cannot open a job card', async () => {

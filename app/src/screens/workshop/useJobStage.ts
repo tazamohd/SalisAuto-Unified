@@ -38,6 +38,9 @@ export interface JobStageValue {
   /** True when the refusal is final — a role, a rule, a duty conflict. Retrying
    *  the same request with the same person will be refused again. */
   refused: boolean
+  /** False when the screen was opened with no `?id=`: the card shown is only
+   *  the first one, so nothing may be saved against it. */
+  chosen: boolean
   /** The client's half of the permission check. The server re-checks; this only
    *  decides what the screen offers (§36). */
   mayAdvance: boolean
@@ -50,8 +53,9 @@ export interface JobStageValue {
 /** Resolves the job card from `?id=`, and turns a stage move into a request.
  *
  *  `?id=` carries the business code the design shows (`A3F8B2C1`). Without one
- *  the first card is used, which is what the prototypes did and what makes the
- *  stage screens openable from the sidebar.
+ *  the first card is *shown*, so the screen still reads as it did in the
+ *  prototypes, but `chosen` is false and nothing may be saved: a stage screen
+ *  opened bare used to move whichever card happened to be first.
  *
  *  The card is fetched by that id (`GET /jobs/:id`, which resolves the code),
  *  not looked up in `useCollection('jobs')`: that is page 1 of 25, and a card
@@ -76,7 +80,7 @@ export function useJobStage(): JobStageValue {
 
   const advance = useCallback(
     async (to: JobStage, options: { reason?: string; then?: string } = {}) => {
-      if (!job) return false
+      if (!job || !requested) return false
       setStatus('saving')
       setError(null)
       setRefused(false)
@@ -101,7 +105,7 @@ export function useJobStage(): JobStageValue {
       }
       return true
     },
-    [client, job, navigate, t, toast]
+    [client, job, navigate, requested, t, toast]
   )
 
   return {
@@ -115,7 +119,8 @@ export function useJobStage(): JobStageValue {
     refused,
     // `jobcards:e` is what `POST /jobs/:id/transition` requires. Passing QC
     // additionally requires `a`, which the QC screen checks for itself.
-    mayAdvance: can('jobcards', 'e') && isLive,
+    chosen: Boolean(requested),
+    mayAdvance: can('jobcards', 'e') && isLive && Boolean(requested),
     advance,
     dismissError: () => {
       setError(null)

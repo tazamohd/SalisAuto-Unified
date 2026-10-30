@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { BackLink } from '@/components/ui/BackLink'
 import { Card } from '@/components/ui/Card'
@@ -17,8 +18,9 @@ import { useToast } from '@/components/ui/Toast'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useDelete, useEntity, useRecord, type RowOf } from '@/data/useCollection'
-import { RepositoryError } from '@/data/repository'
+import { MAX_PAGE_SIZE, useCollection, useDelete, useEntity, useRecord, type RowOf } from '@/data/useCollection'
+import { history, RepositoryError, type EntityHistory, type InspectionMediaRow } from '@/data/repository'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { JobCardForm } from './JobCardForm'
 import { railIndexFor, type JobRow } from './stages'
 
@@ -37,7 +39,7 @@ import { railIndexFor, type JobRow } from './stages'
  *  lines, and the totals are the ones the server computed.
  */
 export function JobDetail() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { fieldHidden, can } = useSession()
   const isMobile = useIsMobile()
   const { confirm } = useModal()
@@ -60,6 +62,24 @@ export function JobDetail() {
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
+
+  /* What used to be two constant lists — the same three file names and the
+   * same two comments on every job card — now read the card's own records:
+   * the photos and videos recorded at check-in and inspection, and the
+   * audit trail of who moved the card and why. The trail is a server
+   * computation, so a build with no API says so rather than inventing one. */
+  const jobRef = job?._id ?? job?.id ?? ''
+  const media = useCollection(
+    'inspectionMedia',
+    { filter: { jobCardId: jobRef }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(jobRef) },
+  )
+  const trail = useQuery<EntityHistory, RepositoryError>({
+    queryKey: ['job-history', jobRef],
+    queryFn: () => history!.job(jobRef),
+    enabled: Boolean(jobRef) && Boolean(history),
+    retry: false,
+  })
 
   if (jobs.isLoading) {
     return <Loading label="Loading job card..." />
@@ -98,28 +118,21 @@ export function JobDetail() {
     : undefined
   const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
 
-  const demoAttachments: AttachmentFile[] = [
-    { id: 'att-1', name: 'checkin_form.pdf', size: '0.8 MB', type: 'PDF' },
-    { id: 'att-2', name: 'inspection_report.pdf', size: '2.1 MB', type: 'PDF' },
-    { id: 'att-3', name: 'damage_photo.jpg', size: '3.5 MB', type: 'Image' },
-  ]
+  const evidence: AttachmentFile[] = ((media.data ?? []) as readonly InspectionMediaRow[]).map((row, index) => ({
+    id: row._id ?? `${row.url}-${index}`,
+    name: `${t(row.kind === 'video' ? 'Video' : 'Photo')} · ${t(row.stage === 'after' ? 'After' : 'Before')}`,
+    size: `${Math.max(1, Math.round(row.sizeBytes / 1024))} KB`,
+    type: row.kind === 'video' ? 'Document' : 'Image',
+  }))
 
-  const demoComments: Comment[] = [
-    {
-      id: 'cmt-1',
-      author: technician?.name ?? t('Technician'),
-      role: t('Technician'),
-      text: t('Inspection completed. Waiting for parts.'),
-      time: '10:30 AM',
-    },
-    {
-      id: 'cmt-2',
-      author: job.cust,
-      role: t('Customer'),
-      text: t('Please proceed with the repair.'),
-      time: '11:15 AM',
-    },
-  ]
+  const activity: Comment[] = (trail.data?.entries ?? []).map((entry) => ({
+    id: entry.id,
+    author: entry.actorRole ? t(entry.actorRole) : t('System'),
+    text: entry.reason
+      ? `${t(AUDIT_ACTION[entry.action] ?? entry.action)} — ${entry.reason}`
+      : t(AUDIT_ACTION[entry.action] ?? entry.action),
+    time: entry.at ? formatDate(entry.at, language, DATE_TIME) : '—',
+  }))
 
   async function deleteJob() {
     if (!job) return
@@ -268,13 +281,46 @@ export function JobDetail() {
             </Card>
           )}
 
-          <Comments items={demoComments} title={t('Technician Notes')} />
+          {history === null ? (
+            <Card className="p-5">
+              <EmptyState
+                icon="MessageSquare"
+                title={t('Activity')}
+                description={t('Who moved this job card and why is read from the live API; this build has none.')}
+              />
+            </Card>
+          ) : activity.length > 0 ? (
+            <Comments items={activity} title={t('Activity')} />
+          ) : (
+            <Card className="p-5">
+              <EmptyState icon="MessageSquare" title={t('Activity')} description={t('No recorded activity on this job card yet.')} />
+            </Card>
+          )}
 
-          <Attachments files={demoAttachments} title={t('Documents')} />
+          {evidence.length > 0 ? (
+            <Attachments files={evidence} title={t('Inspection evidence')} />
+          ) : (
+            <Card className="p-5">
+              <EmptyState
+                icon="Image"
+                title={t('Inspection evidence')}
+                description={t('No photos or videos were recorded at check-in or inspection.')}
+              />
+            </Card>
+          )}
         </div>
       </div>
     </div>
   )
+}
+
+/** The audit verbs a job card's trail carries, as people say them. An action
+ *  not listed shows as the server names it. */
+const AUDIT_ACTION: Readonly<Record<string, string>> = {
+  create: 'Job card opened',
+  update: 'Job card edited',
+  transition: 'Stage changed',
+  assign: 'Technician assigned',
 }
 
 function CostRow({ label, halalas }: { label: string; halalas?: number }) {

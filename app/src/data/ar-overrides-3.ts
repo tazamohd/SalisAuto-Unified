@@ -3268,6 +3268,33 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Waiting on customer": "بانتظار موافقة العميل",
   "Ready for delivery": "جاهزة للتسليم",
   "Expected done": "الإنجاز المتوقع",
+  "More cards than fit here. Search to narrow the board.": "البطاقات أكثر مما يتسع هنا. ابحث لتضييق اللوحة.",
+
+  // ── Workshop flow, phase 1: job card next step, stage screens, reception ──
+  "Continue check-in": "متابعة الاستقبال",
+  "Continue inspection": "متابعة الفحص",
+  "Open the estimate": "فتح عرض السعر",
+  "Hand over to quality check": "التسليم لفحص الجودة",
+  "Open quality check": "فتح فحص الجودة",
+  "Start the handover": "بدء التسليم للعميل",
+  "This job card is closed.": "بطاقة العمل هذه مغلقة.",
+  "This job card has been invoiced.": "صدرت فاتورة بطاقة العمل هذه.",
+  "No job card chosen": "لم تُختر بطاقة عمل",
+  "This shows the first job card for reference. Open a card from the floor board to work on it.":
+    "تُعرض أول بطاقة عمل للاطلاع فقط. افتح بطاقة من لوحة الورشة للعمل عليها.",
+  "Open the floor board": "فتح لوحة الورشة",
+  "Start check-in": "بدء الاستقبال",
+  "Open job card": "فتح بطاقة العمل",
+  "The job card was saved": "حُفظت بطاقة العمل",
+  "Activity": "النشاط",
+  "System": "النظام",
+  "Who moved this job card and why is read from the live API; this build has none.":
+    "من نقل بطاقة العمل هذه ولماذا يُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
+  "No recorded activity on this job card yet.": "لا يوجد نشاط مسجّل على بطاقة العمل هذه بعد.",
+  "No photos or videos were recorded at check-in or inspection.": "لم تُسجَّل صور أو مقاطع فيديو عند الاستقبال أو الفحص.",
+  "Job card opened": "فُتحت بطاقة العمل",
+  "Job card edited": "عُدّلت بطاقة العمل",
+  "Stage changed": "تغيّرت المرحلة",
   "Waiting on customer and waiting on parts are read from the live API; this build has none.":
     "أعداد «بانتظار موافقة العميل» و«بانتظار قطع الغيار» تُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
 }

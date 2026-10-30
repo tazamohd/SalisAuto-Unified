@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Badge, PriorityBadge } from '@/components/ui/Badge'
@@ -9,24 +9,25 @@ import { Input } from '@/components/ui/Input'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { workshopFloorApi, type BlockedWorkItem } from '@/data/repository'
-import { useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { JobCardForm } from '@/screens/workshop/JobCardForm'
-import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import type { JobRow } from '@/screens/workshop/stages'
 import { BLOCKED_WORK_KEY } from './BlockedWork'
+import { useFloorJobs } from './floor-jobs'
 import { ageLabel } from './floor-time'
 import { AbsentNote, KpiGrid, OpsPage, when, type OpsKpi } from './OpsKit'
 
 /** Floor board — every car still on the workshop floor, one column per step of
  *  the six-step rail (check-in → delivery).
  *
- *  The column is the job card's own `stage`, placed by `railIndexFor`, so the
- *  board and the job card's stepper never disagree. Invoiced and closed cards
- *  have left the floor and are not shown; nor are delivered or cancelled ones.
- *  A row with no stage (a fixture) sits in Check-In, which is where a card that
- *  has not recorded a stage honestly is.
+ *  Each column is the server's own `stage=<stage>` list (`useFloorJobs`), so
+ *  a busy floor is not cut off at page 1, and its count is the server's total.
+ *  Invoiced and closed cards have left the floor and are not shown; nor are
+ *  delivered or cancelled ones. A card opens its job card, whose stepper
+ *  agrees with the column it came from.
  *
  *  "Waiting on customer" and "Waiting on parts" are not guessed from the card:
  *  they are the server's blocked-work list (CC-10), the same rows the
@@ -36,8 +37,6 @@ import { AbsentNote, KpiGrid, OpsPage, when, type OpsKpi } from './OpsKit'
  *  Moving a card is not done here. A stage changes only through
  *  `POST /jobs/:id/transition` on the job card, where the gates run. */
 
-const OFF_FLOOR_STATUSES = new Set(['delivered', 'cancelled'])
-const OFF_FLOOR_STAGES = new Set(['invoiced', 'closed'])
 const DELIVERY_INDEX = WORKSHOP_STAGES.length - 1
 
 const STAGE_ICON = ['LogIn', 'Search', 'FileText', 'Wrench', 'ShieldCheck', 'Car'] as const
@@ -59,21 +58,16 @@ export function FloorBoard() {
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
 
-  const jobs = useCollection('jobs')
-  const technicians = useCollection('technicians')
+  /* Deferred so typing does not send six requests per keystroke. */
+  const search = useDeferredValue(query)
+  const jobs = useFloorJobs(search)
+  const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const blocked = useQuery({
     queryKey: BLOCKED_WORK_KEY,
     queryFn: () => workshopFloorApi!.blockedWork(),
     enabled: workshopFloorApi !== null,
     refetchInterval: 60_000,
   })
-
-  const onFloor = useMemo(() => {
-    const rows = (jobs.data ?? []) as readonly JobRow[]
-    return rows.filter(
-      (job) => !OFF_FLOOR_STATUSES.has(job.st) && !(job.stage && OFF_FLOOR_STAGES.has(job.stage)),
-    )
-  }, [jobs.data])
 
   /** The blocked-work row for a card, by its id or its code. The list is oldest
    *  first, so the first match is the longest wait. */
@@ -95,23 +89,12 @@ export function FloorBoard() {
     return (id: string | null | undefined) => (id ? names.get(id) : undefined)
   }, [technicians.data])
 
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return onFloor
-    return onFloor.filter((job) =>
-      [job.id, job.cust, job.veh].some((field) => (field ?? '').toLowerCase().includes(needle)),
-    )
-  }, [onFloor, query])
-
-  const columns = useMemo(
-    () =>
-      WORKSHOP_STAGES.map((stage, index) => ({
-        stage,
-        icon: STAGE_ICON[index],
-        jobs: visible.filter((job) => railIndexFor(job.stage) === index),
-      })),
-    [visible],
-  )
+  const columns = WORKSHOP_STAGES.map((stage, index) => ({
+    stage,
+    icon: STAGE_ICON[index],
+    ...jobs.columns[index],
+  }))
+  const count = (total: number, lowerBound: boolean) => `${total}${lowerBound ? '+' : ''}`
 
   const action = can('jobcards', 'c') ? (
     <Button size="md" onClick={() => setCreating(true)} aria-label={t('Check in a vehicle')}>
@@ -128,10 +111,10 @@ export function FloorBoard() {
   )
 
   if (jobs.isLoading) return page(<Card className="p-6"><Loading label={t('Loading job cards...')} /></Card>)
-  if (jobs.isError) {
+  if (jobs.error) {
     return page(
       <Card className="p-6">
-        <ErrorState title={t("Couldn't load this")} description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
+        <ErrorState title={t("Couldn't load this")} description={jobs.error.message} onRetry={jobs.refetch} />
       </Card>,
     )
   }
@@ -144,7 +127,14 @@ export function FloorBoard() {
     blockedUnknown ? '—' : blocked.isLoading ? '…' : jobsWaiting(reason)
 
   const kpis: OpsKpi[] = [
-    { label: t('On the floor'), value: String(onFloor.length), icon: 'Car' },
+    {
+      label: t('On the floor'),
+      value: count(
+        columns.reduce((sum, column) => sum + column.total, 0),
+        columns.some((column) => column.totalIsLowerBound),
+      ),
+      icon: 'Car',
+    },
     {
       label: t('Waiting on customer'),
       value: blockedValue('approval'),
@@ -159,7 +149,7 @@ export function FloorBoard() {
     },
     {
       label: t('Ready for delivery'),
-      value: String(onFloor.filter((job) => railIndexFor(job.stage) === DELIVERY_INDEX).length),
+      value: count(columns[DELIVERY_INDEX].total, columns[DELIVERY_INDEX].totalIsLowerBound),
       icon: 'CheckCircle',
     },
   ]
@@ -199,9 +189,11 @@ export function FloorBoard() {
               <div className="flex items-center gap-2 px-1">
                 <Icon name={column.icon} size={15} className="text-salis-blue" />
                 <h2 className="m-0 flex-1 truncate text-sm font-bold text-heading">{t(column.stage)}</h2>
-                <Badge background="var(--tint-blue)" color="var(--salis-blue)">{column.jobs.length}</Badge>
+                <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+                  {count(column.total, column.totalIsLowerBound)}
+                </Badge>
               </div>
-              {column.jobs.map((job) => (
+              {column.rows.map((job) => (
                 <FloorCard
                   key={job.id}
                   job={job}
@@ -210,6 +202,11 @@ export function FloorBoard() {
                   language={language}
                 />
               ))}
+              {column.total > column.rows.length ? (
+                <p className="m-0 px-1 text-xs text-muted">
+                  {t('More cards than fit here. Search to narrow the board.')}
+                </p>
+              ) : null}
             </section>
           ))}
         </div>
@@ -233,7 +230,7 @@ function FloorCard({
   const eta = job.etaPaused ? t('Paused') : job.etaAt ? `${t('Expected done')} ${when(job.etaAt, language)}` : null
   return (
     <Link
-      to={`/job-detail?id=${encodeURIComponent(job.id)}`}
+      to={`/job-card-detail?id=${encodeURIComponent(job.id)}`}
       className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3 text-[12.5px] no-underline transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
     >
       <div className="flex items-center justify-between gap-2">

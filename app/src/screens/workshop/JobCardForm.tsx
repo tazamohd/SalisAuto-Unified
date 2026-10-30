@@ -109,10 +109,18 @@ export function JobCardForm({
   onClose,
   /** Present for an edit; absent opens a new card. */
   job,
+  prefill,
+  onCreated,
 }: {
   open: boolean
   onClose: () => void
   job?: JobRow
+  /** What the counter already knows about a new card — a reception ticket's
+   *  customer, registered vehicle and reason for the visit. Ignored on an edit. */
+  prefill?: { customerName?: string; vehicleId?: string; complaint?: string }
+  /** Runs once a new card is saved, before the screen opens it. A failure here
+   *  is reported and does not undo the card. */
+  onCreated?: (saved: RowOf<'jobs'>) => Promise<void> | void
 }) {
   const { t } = usePreferences()
   const toast = useToast()
@@ -138,14 +146,14 @@ export function JobCardForm({
   const form = useZodForm<JobCardFormValues, JobCardFormOutput>({
     schema: legacyVehicle ? jobCardFormLenient : jobCardForm,
     initial: {
-      customerName: job?.cust ?? '',
+      customerName: job?.cust ?? prefill?.customerName ?? '',
       ...vehicleInitialValues(job),
       odometerKm: job?.odometerKm === null || job?.odometerKm === undefined ? '' : String(job.odometerKm),
       service: (job?.svc ?? 'maintenance') as JobCardFormValues['service'],
       priority: (job?.pr ?? 'medium') as JobCardFormValues['priority'],
-      complaint: '',
+      complaint: job ? '' : (prefill?.complaint ?? ''),
       authorization: '',
-      vehicleId: '',
+      vehicleId: job ? '' : (prefill?.vehicleId ?? ''),
       odometerOverrideReason: '',
     } satisfies JobCardFormValues,
     async onSubmit(values) {
@@ -187,6 +195,17 @@ export function JobCardForm({
         title: t(editing ? 'Job card updated' : 'New Job Card'),
         description: saved.id,
       })
+      if (!editing && onCreated) {
+        try {
+          await onCreated(saved)
+        } catch (cause) {
+          toast.show({
+            title: t('The job card was saved'),
+            description: cause instanceof Error ? cause.message : String(cause),
+            error: true,
+          })
+        }
+      }
       onClose()
       form.reset()
       if (!editing) navigate(`/job-card-detail?id=${encodeURIComponent(saved.id)}`)
