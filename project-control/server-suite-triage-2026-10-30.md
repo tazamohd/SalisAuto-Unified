@@ -158,14 +158,37 @@ parent was never created. Postgres is right and the fixtures are wrong.
 | # | root cause | constraint / symptom | files | failures |
 | --- | --- | --- | --- | --- |
 | RC-0 | the suite outgrew the 45-minute cap | `ran: false`, 6 gates UNCHECKABLE | — | whole suite |
-| RC-1 | `technicians.user_id` points at a `users` row the fixture never created | `technicians_user_fk` | `delivery-signoff` (8), `inspection-finding-review` (15), `inspection-findings` (12), `time-clock-attendance` (5), `job-timer` (1), `storage-s3` (1), `technician-profile` (1), `time-clock` (1) | 44 |
+| RC-1 | `technicians.user_id` points at a `users` row the fixture never created | `technicians_user_fk` | `delivery-signoff` (8), `inspection-finding-review` (15), `inspection-findings` (12), `time-clock-attendance` (5), `storage-s3` (1), and `job-timer`, `technician-profile`, `time-clock` (0 each — the file failed to load) | 41 |
 | RC-2 | ledger fixture inserts journal lines for an entry / account it never created | `journal_lines_entry_fk`, `journal_lines_account_fk` | `ledger-invariants` | 11 |
 | RC-3 | leave-request approval writes an approver reference that does not resolve | route answers 422 `rule_violated` "That reference does not exist." | `hr` (2), `lifecycle-transitions` (1) | 3 |
 | RC-4 | invariant fixtures insert children of fabricated parents to reach a CHECK | `inventory_movements_part_fk`, `purchase_order_lines_po_fk`, `invoice_lines_invoice_fk` | `db-invariants` (2), `line-quantity` (1) | 3 |
 | RC-5 | `loadEnv` in production now demands `APPROVAL_LINK_URL_BASE`, and these tests do not set it | `APPROVAL_LINK_URL_BASE points at localhost` thrown before the assertion under test | `env-hardening` (5), `migrate-guard` (1) | 6 |
 | RC-6 | an RLS policy calls `app_*()` per row instead of as a scalar subquery | `vehicle_history_shares.r_external` | `rls-initplan` | 1 |
-| RC-7 | a fixture email now exists in more than one organization | 401 `unauthenticated` "exists in more than one organization" | `security-hardening` | 1 |
-| RC-8 | a `users` row is inserted with a `customer_id` that was never created | `users_customer_fk` | `push-notifications` | 1 |
+| RC-7 | a fixture email now exists in more than one organization | 401 `unauthenticated` "exists in more than one organization" | `security-hardening` (0 — the block's `beforeAll` threw) | 0 |
+| RC-8 | a `users` row is inserted with a `customer_id` that was never created | `users_customer_fk` | `push-notifications` (0 — the file failed to load) | 0 |
+| RC-9 | the registered account cannot be deleted while its own session points at it | `user_sessions_user_fk` on `user_sessions` | `customer-registration` | 7 |
+
+**The arithmetic.** 41 + 11 + 3 + 3 + 6 + 1 + 0 + 0 + 7 = **72, across 19
+files**, which is the baseline. The part that is easy to misread:
+
+- **Five of the 19 files contribute 0 assertion failures.** `job-timer`,
+  `technician-profile`, `time-clock`, `push-notifications` and
+  `security-hardening` threw in `beforeAll`, so vitest reported the file as
+  failed with no assertion results at all, and counted the tests it never
+  reached as *pending* — which is where 91 of the baseline's 92 "skipped" came
+  from. They are three distinct root causes (RC-1, RC-7, RC-8) and every one
+  had to be fixed; they simply contribute nothing to the 72. That is also why
+  "19 files" and "72 failures" cannot be reconciled by per-file arithmetic
+  alone, and why the counts above are given per file rather than only per
+  cause.
+
+A different count appears in RC-1's commit message — 44 — and it is not this
+one. That is the number of *distinct `technicians_user_fk` violations observed*
+when the 19 failing files were run together to recover their causes, where a
+file that aborts in `beforeAll` still raises the violation even though it
+reports no failing assertion. Both numbers are right about different things;
+this table counts baseline assertion failures, because that is what reconciles
+to 72.
 
 RC-6 is the only one whose fix is in product code rather than a fixture: an RLS
 policy that calls `app_*()` per row instead of once. That is a real performance
@@ -244,10 +267,12 @@ Stated rather than left for someone to discover:
    no argument, so wrapping it in a scalar subquery cannot change which rows
    it admits. A behavioural suite for those two principals is worth writing and
    is not written here.
-2. **The suite's runtime is close to its new ceiling.** Measured at over 75
-   minutes for 294 files on a 4-core host. 90 is the cap and 105 the job
-   timeout, so the margin is real but not generous, and the next tranche of
-   files will eat it. The structural fix is not a bigger number: it is that
+2. **The suite's runtime is close to its new ceiling.** The green run measures
+   **82 minutes** (4,917 s) for 294 files on a 4-core host. 120 is the cap and
+   135 the job timeout — raised from 90 and 105 once that measurement existed,
+   because 90 against 82 is 9% of headroom and a cap that tight re-creates the
+   failure it exists to prevent. The margin is now ~45%, but the next tranche
+   of files will eat into it. The structural fix is not a bigger number: it is that
    `fileParallelism: false` plus a schema reset per file makes the cost linear
    in files. A database per worker would let the files run in parallel, which
    is a change to `tests/harness.ts` and `vitest.config.ts` worth its own task
