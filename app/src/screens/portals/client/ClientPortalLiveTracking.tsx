@@ -10,6 +10,7 @@ import { useCollection } from '@/data/useCollection'
 import { formatDate } from '@/lib/format'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
+import { CustomerWorkCards } from '@/screens/customer-app/CustomerWorkCards'
 import { isDone } from '../portal-data'
 
 const STEPS = ['Check-In', 'Inspection', 'Estimate', 'Repair', 'QC', 'Pickup'] as const
@@ -23,7 +24,14 @@ const STEPS = ['Check-In', 'Inspection', 'Estimate', 'Repair', 'QC', 'Pickup'] a
  * stage rail via `railIndexFor`, the same way `TechnicianMobile.tsx` derives
  * its own progress percentage. There is no per-job technician-name field on
  * this collection, so that is dropped rather than invented. The finish estimate is real since CC-08: the job-timer routes keep
- * `etaAt` / `etaPaused` on the job card. */
+ * `etaAt` / `etaPaused` on the job card.
+ *
+ * Below the progress rail sit the same cards the customer app shows on My
+ * Orders — Approval needed, Ready for pickup (the gate-pass code) and the
+ * invoice balance — by rendering `CustomerWorkCards` itself. They read
+ * `GET /customer-app/work`, so every figure and the code are the server's, not
+ * re-derived here, and they show even when no job is "active" any more (a
+ * delivered car waiting on its pickup code). */
 export function ClientPortalLiveTracking() {
   const { t, language } = usePreferences()
   const isMobile = useIsMobile()
@@ -55,6 +63,7 @@ export function ClientPortalLiveTracking() {
         <Card className="p-5">
           <EmptyState icon="Car" title={t('No active service')} description={t('When your vehicle is in the workshop, its progress appears here.')} />
         </Card>
+        <CustomerWorkCards />
       </div>
     )
   }
@@ -90,6 +99,7 @@ export function ClientPortalLiveTracking() {
             </MobileCard>
           )
         })}
+        <CustomerWorkCards />
       </div>
     )
   }
@@ -144,6 +154,7 @@ export function ClientPortalLiveTracking() {
           </Card>
         )
       })}
+      <CustomerWorkCards />
     </div>
   )
 }
