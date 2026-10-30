@@ -27,8 +27,24 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 const NO_PICKUP = { state: 'not_applicable', code: null, expiresAt: null, usedAt: null, reason: null }
 
+/** The `jobs` collection behind the progress rail. Only its failure matters
+ *  here, so the rows stay empty and `fails` is the one switch. */
+const jobs = vi.hoisted(() => ({ fails: false }))
+
+vi.mock('@/data/useCollection', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/data/useCollection')>()
+  return {
+    ...mod,
+    useCollection: (key: string, ...rest: unknown[]) =>
+      key === 'jobs' && jobs.fails
+        ? { data: [], isLoading: false, isError: true, error: new Error('The server could not be reached.'), refetch: () => undefined }
+        : (mod.useCollection as (key: string, ...rest: unknown[]) => unknown)(key, ...rest),
+  }
+})
+
 beforeEach(() => {
   live.api = { list: vi.fn(), openApproval: vi.fn(), payOnline: vi.fn() }
+  jobs.fails = false
 })
 
 async function mount() {
@@ -99,5 +115,28 @@ describe('ClientPortalLiveTracking work cards', () => {
     expect(await screen.findByText('Live Tracking')).toBeInTheDocument()
     expect(screen.queryByText('Approval needed')).not.toBeInTheDocument()
     expect(screen.queryByText('Ready for pickup')).not.toBeInTheDocument()
+  })
+
+  /** The two reads are independent: the rail comes from the `jobs` collection
+   *  and the cards from `GET /customer-app/work`. A customer whose car is
+   *  waiting on its pickup code still needs the code when the jobs request
+   *  fails, so the error belongs beside the cards and not instead of them. */
+  it('still shows the pickup code when the jobs collection fails', async () => {
+    jobs.fails = true
+    live.api!.list.mockResolvedValue({
+      cards: [
+        {
+          jobCardId: '01JOB000000000000000000009',
+          code: 'JC-1009',
+          vehicleLabel: 'Toyota Camry',
+          stage: 'delivery',
+          approval: null,
+          pickup: { state: 'issued', code: 'G7H2K4', expiresAt: '2026-11-01T10:00:00.000Z', usedAt: null, reason: null },
+          invoices: [],
+        },
+      ],
+    })
+    await mount()
+    expect(await screen.findByText('G7H2K4')).toBeInTheDocument()
   })
 })
