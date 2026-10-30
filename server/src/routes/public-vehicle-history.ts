@@ -62,7 +62,8 @@ export function registerPublicVehicleHistoryRoutes(
       },
     },
     async (request, reply) => {
-      const parsed = shareTokenParam.safeParse(request.params)
+      // The token is the `:token` segment, not the params object around it.
+      const parsed = shareTokenParam.safeParse((request.params as { token?: unknown }).token)
       if (!parsed.success) throw badRequest('Expected a token in the URL.')
 
       /* Two hops in one transaction, because they need different scopes — the
