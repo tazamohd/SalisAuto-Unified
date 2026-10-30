@@ -23,7 +23,7 @@ import { buildApp } from '../src/app'
 import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
-import { resetDatabase, SEED } from './harness'
+import { resetDatabase, SEED, presetOrgDecisions } from './harness'
 
 let env: Env
 let handle: DbHandle
@@ -114,6 +114,9 @@ async function recordTransition(jobId: string, from: JobStage, to: JobStage, act
 
 beforeAll(async () => {
   env = await resetDatabase()
+  /* This suite's subject is not recording QC; cards leave quality check
+   * without a recorded attempt (gate D-219, proven in stage-gates.test.ts). */
+  await presetOrgDecisions(env, { 'workshop.gateQcRecorded': false })
   handle = createDb(env.DATABASE_URL, 5)
   app = await buildApp({ db: handle.db, env })
   await app.ready()

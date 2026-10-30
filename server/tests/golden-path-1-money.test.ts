@@ -43,7 +43,9 @@ beforeAll(async () => {
   /* This suite's subject is the money path, not customer approval; it walks cards from
    * estimate to repair without a signed estimate (gate D-215, proven in
    * stage-gates.test.ts). */
-  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false })
+  /* Nor is recording a QC attempt: cards leave quality check here without
+   * one (gate D-219, proven in stage-gates.test.ts). */
+  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false, 'workshop.gateQcRecorded': false })
   probe = createDb(harness.env.DATABASE_URL, 1)
 }, 120_000)
 

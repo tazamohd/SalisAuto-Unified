@@ -33,7 +33,9 @@ beforeAll(async () => {
   await setupDb()
   /* The delivery sign-off proof walks a card from estimate to repair without a
    * signed estimate; customer approval (D-215) is proven in stage-gates.test.ts. */
-  await presetOrgDecisions(testEnv(), { 'workshop.gateCustomerApproval': false })
+  /* Nor is recording a QC attempt: cards leave quality check here without
+   * one (gate D-219, proven in stage-gates.test.ts). */
+  await presetOrgDecisions(testEnv(), { 'workshop.gateCustomerApproval': false, 'workshop.gateQcRecorded': false })
   token = await login(EMAILS.test)
 })
 
