@@ -169,11 +169,14 @@ const schema = z.object({
 
   /** Where vehicle-history share links point — the page a buyer lands on.
    *  Same contract as `APPROVAL_LINK_URL_BASE`: the create route appends
-   *  `?token=…`. Defaults to the dev-time public route. */
+   *  `?token=…`. Defaults to the dev-time public route,
+   *  `/shared-vehicle-history` (app `screens/public/SharedVehicleHistory`).
+   *  Not `/vehicle-history`: that is the staff timeline behind sign-in, and a
+   *  buyer sent there only ever sees the login screen. */
   VEHICLE_HISTORY_URL_BASE: z
     .string()
     .url()
-    .default('http://localhost:5173/vehicle-history'),
+    .default('http://localhost:5173/shared-vehicle-history'),
 
   /** Tight per-IP ceiling on the unauthenticated history-read route. The token
    *  in the URL is the only credential, so the route's budget must not be the

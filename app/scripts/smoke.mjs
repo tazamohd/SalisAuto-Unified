@@ -2281,6 +2281,43 @@ const recordExternalFailure = (url, error) => {
   await context.close()
 }
 
+// The shared vehicle-history link (Brief 4) must open with no session, on a
+// phone. It is not a registry capability — like /estimate-approval and
+// /waiting-room it is routed outside the gate by hand — so the generated pass
+// above never visits it. A session gate here would send a buyer to /login, and
+// that is the failure this check exists to catch. Whatever the build's API
+// setting, the page must land on itself and render one of its own states.
+{
+  const context = await newContext(browser, { viewport: { width: 390, height: 844 } })
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto(BASE + '/shared-vehicle-history?token=smoke-0123456789abcdef', { waitUntil: 'networkidle' })
+  const problems = []
+  const landed = new URL(page.url()).pathname
+  if (landed !== '/shared-vehicle-history') problems.push(`landed on ${landed} — a buyer with no session must stay on the page`)
+  const states = [
+    'Shared vehicle history is not available here',
+    'This history link is not available',
+    'Could not reach the server',
+    'Could not load the vehicle history',
+    'Too many requests',
+    'Vehicle service history',
+  ]
+  const text = await page.locator('body').innerText()
+  if (!states.some((state) => text.includes(state))) problems.push('none of the page’s own states rendered')
+  if (text.includes('Sign In')) problems.push('rendered the sign-in screen')
+  const overflows = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+  )
+  if (overflows) problems.push('page scrolls horizontally at 390px')
+  problems.push(...errors.map((message) => `page error: ${message}`))
+  if (problems.length) failures.push({ route: 'public:/shared-vehicle-history', problems })
+  else console.log('  ok  shared vehicle history opens with no session at 390px')
+  await context.close()
+}
+
 // Tablet sweep — covers BLK-008. The plan says 768 / 820 / 834 / 1024 in both
 // orientations; portrait is the strict one (taller viewport, narrower), landscape
 // just checks that nothing breaks when you flip. We probe a representative

@@ -98,6 +98,13 @@ const WaitingRoomBoard = lazyNamed(
   () => import('@/screens/public/WaitingRoomBoard'),
   'WaitingRoomBoard'
 )
+/** The shared vehicle-history page a buyer opens from an owner's link. Same
+ *  footing as the approval page: no shell, no role check, the token in the
+ *  query string is the only credential. */
+const SharedVehicleHistory = lazyNamed(
+  () => import('@/screens/public/SharedVehicleHistory'),
+  'SharedVehicleHistory'
+)
 
 /** Screens that render without the app shell and without a role check —
  *  the auth chain and the terminal-state pages. */
@@ -750,6 +757,12 @@ export function AppRoutes() {
             approval page: a lobby screen has no session. The display token is
             the credential, and an unknown or revoked one renders "not active". */}
         <Route path="/waiting-room" element={<WaitingRoomBoard />} />
+
+        {/* The shared vehicle-history link target (Brief 4). Ungated like the
+            two above: a buyer opening an owner's link has no session. It has
+            its own path because `/vehicle-history` is the staff timeline, and
+            sending a buyer there would only ever show them the login screen. */}
+        <Route path="/shared-vehicle-history" element={<SharedVehicleHistory />} />
 
         {/* Routes the design references but SCREEN_MAP doesn't list. */}
         <Route path="/customer-app" element={<Navigate to="/customer-app/home" replace />} />

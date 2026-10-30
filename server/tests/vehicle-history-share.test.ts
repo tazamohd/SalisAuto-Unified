@@ -7,6 +7,7 @@
  *  is refused — and that the staff routes still need a session.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { loadEnv } from '../src/env'
 import { startHarness, type Harness } from './harness'
 
 let h: Harness
@@ -45,7 +46,10 @@ describe('vehicle service history share', () => {
       expiresInDays: 7,
     })
     expect(minted.statusCode, minted.body).toBe(201)
-    const { id: shareId, token } = minted.json() as { id: string; token: string }
+    const { id: shareId, token, url } = minted.json() as { id: string; token: string; url: string }
+    /* The link is the configured base plus `?token=` — the query-string form
+     * the app's public page at /shared-vehicle-history reads. */
+    expect(url).toBe(`${h.env.VEHICLE_HISTORY_URL_BASE}?token=${encodeURIComponent(token)}`)
 
     const read = await req('GET', `/public/vehicle-history/${encodeURIComponent(token)}`, null)
     expect(read.statusCode, read.body).toBe(200)
@@ -55,6 +59,13 @@ describe('vehicle service history share', () => {
 
     const after = await req('GET', `/public/vehicle-history/${encodeURIComponent(token)}`, null)
     expect(after.statusCode, after.body).toBe(404)
+  })
+
+  it('points links at the public page by default, not the staff timeline behind sign-in', () => {
+    /* `/vehicle-history` is the staff screen; a buyer sent there only ever
+     * sees the login page. The default must be the ungated public route. */
+    const base = loadEnv({ DATABASE_URL: 'postgresql://example.invalid/salis' }).VEHICLE_HISTORY_URL_BASE
+    expect(base).toBe('http://localhost:5173/shared-vehicle-history')
   })
 
   it('refuses a token it does not know, and keeps the staff routes behind a session', async () => {
