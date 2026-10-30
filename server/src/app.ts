@@ -196,6 +196,7 @@ import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerCustomerWorkRoutes } from './routes/customer-work'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
 /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
 import { registerPdplRoutes } from './routes/pdpl'
@@ -1154,6 +1155,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         tokeniser: deps.paymentTokeniser ?? paymentTokeniserFor(integrationConfig),
         config: integrationConfig,
       })
+      registerCustomerWorkRoutes(api, { db: deps.db })
       registerBackupDrillRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })

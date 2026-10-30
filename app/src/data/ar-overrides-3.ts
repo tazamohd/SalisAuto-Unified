@@ -3386,4 +3386,16 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",
   "Waiting on customer and waiting on parts are read from the live API; this build has none.":
     "أعداد «بانتظار موافقة العميل» و«بانتظار قطع الغيار» تُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
+  "An estimate is waiting for your approval.": "عرض سعر بانتظار موافقتك.",
+  "Approval needed": "مطلوب اعتمادك",
+  "Online payment is not available yet. Please pay at the workshop.": "الدفع عبر الإنترنت غير متاح بعد. يرجى السداد في الورشة.",
+  "Pay online": "الدفع عبر الإنترنت",
+  "Ready for pickup": "جاهزة للاستلام",
+  "Review and approve": "مراجعة واعتماد",
+  "The approval page could not be opened.": "تعذّر فتح صفحة الاعتماد.",
+  "This pickup code has expired. Ask the workshop for a new one.": "انتهت صلاحية رمز الاستلام هذا. اطلب رمزًا جديدًا من الورشة.",
+  "This vehicle has already left the workshop.": "غادرت هذه المركبة الورشة بالفعل.",
+  "Work on your vehicles": "الأعمال على مركباتك",
+  "Your pickup code has not been issued yet. It is released once your invoice is paid.": "لم يُصدر رمز الاستلام بعد. يُصدر بمجرد سداد فاتورتك.",
+  "Your pickup code has not been issued yet. The workshop will release it when your vehicle is ready.": "لم يُصدر رمز الاستلام بعد. ستصدره الورشة عندما تكون مركبتك جاهزة.",
 }
