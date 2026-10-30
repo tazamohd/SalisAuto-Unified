@@ -269,7 +269,7 @@ export async function recordAccess(tx: Tx, shareId: string, now = new Date()): P
  *  names, phones, emails, complaint text, or any sealed identifier. The
  *  column lists below are the whole surface, so a new column on `job_cards`
  *  cannot start leaking by being added — a test pins the shape field by
- *  field (`tests/vehicle-history-shares.test.ts`). */
+ *  field (`tests/vehicle-history-share.test.ts`). */
 export async function buildPublicView(
   tx: Tx,
   share: ShareRow,

@@ -297,6 +297,29 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       throw new Error(`APPROVAL_LINK_URL_BASE ${schemeProblem}.`)
     }
   }
+  /* The vehicle-history share link carries a single-use token in its query
+   * string just as the approval link does, so the same rules hold: structural
+   * in every environment, public host and https in production. */
+  const historyBase = value.VEHICLE_HISTORY_URL_BASE
+  const historyBaseProblem = publicBaseUrlProblem(historyBase)
+  if (historyBaseProblem) {
+    throw new Error(
+      `VEHICLE_HISTORY_URL_BASE ${historyBaseProblem}. It is the base a vehicle-history share link is built from, ` +
+        'and a token in that link is a credential.',
+    )
+  }
+  if (value.NODE_ENV === 'production') {
+    const historyHostProblem = publicHostProblem(historyBase)
+    if (historyHostProblem) {
+      throw new Error(
+        `VEHICLE_HISTORY_URL_BASE ${historyHostProblem}. A production share link must reach a buyer, not this machine.`,
+      )
+    }
+    const historySchemeProblem = publicBaseUrlProblem(historyBase, { requireHttps: true })
+    if (historySchemeProblem) {
+      throw new Error(`VEHICLE_HISTORY_URL_BASE ${historySchemeProblem}.`)
+    }
+  }
   return {
     ...value,
     PUBLIC_LEAD_ORG_ID: value.PUBLIC_LEAD_ORG_ID ?? DEV_PUBLIC_LEAD_ORG_ID,
