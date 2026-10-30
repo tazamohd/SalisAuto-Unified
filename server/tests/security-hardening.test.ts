@@ -33,6 +33,8 @@ import { assertSeedAllowed } from '../scripts/seed'
 import { resetDatabase, SEED } from './harness'
 
 const TEST_ACCOUNT = 'test@salisauto.sa'
+/** The seeded organization's slug, as `organizations.slug` carries it. */
+const SEED_ORG_SLUG = 'salis-riyadh'
 const OWNER_ACCOUNT = 'owner@salisauto.sa'
 const PASSWORD = 'a-perfectly-ordinary-password'
 
@@ -62,8 +64,16 @@ function get(url: string, token?: string) {
   })
 }
 
+/** Signs in to the seeded organization by name.
+ *
+ *  The slug is not optional decoration. The seed gives `owner@salisauto.sa` an
+ *  owner in both organizations — it is the one email in the seed that appears
+ *  twice — and login refuses an email that names more than one organization
+ *  without a slug, which is correct and is asserted further down this same
+ *  file. Signing in without it got 401 "That email address exists in more
+ *  than one organization." */
 async function signIn(email: string, on: FastifyInstance = app): Promise<string> {
-  const response = await post('/auth/login', { email, password: PASSWORD }, undefined, on)
+  const response = await post('/auth/login', { email, password: PASSWORD, orgSlug: SEED_ORG_SLUG }, undefined, on)
   expect(response.statusCode, response.body).toBe(200)
   return response.json().accessToken as string
 }
@@ -106,8 +116,12 @@ beforeAll(async () => {
   app = await buildApp({ db: handle.db, env })
   await app.ready()
 
+  /* Only this organization's users. The map is keyed by email, and the seed's
+   * duplicate owner would otherwise let the neighbour's row win and have the
+   * suite set a password on, and mint tokens for, a principal in the wrong
+   * tenant. */
   const rows = await withAuthPlane(handle.db, async (tx) =>
-    tx.select({ id: users.id, email: users.email }).from(users),
+    tx.select({ id: users.id, email: users.email }).from(users).where(eq(users.orgId, SEED.orgId)),
   )
   for (const row of rows) userIds.set(row.email, row.id)
 
