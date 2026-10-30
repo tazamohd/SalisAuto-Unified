@@ -51,6 +51,15 @@ function pgError(error: unknown): { code?: string; constraint_name?: string; mes
   return (error ?? {}) as { code?: string; constraint_name?: string; message?: string }
 }
 
+/** A fixture write that is expected to succeed, on the same plane as the
+ *  statements under test. Used for the parents the tenant-scoped reference
+ *  keys of 0137 / 0141 require. */
+async function insert(statement: ReturnType<typeof sql>): Promise<void> {
+  await withAuthPlane(handle.db, async (tx) => {
+    await tx.execute(statement)
+  })
+}
+
 async function rejectedBy(statement: ReturnType<typeof sql>): Promise<string | null> {
   try {
     await withAuthPlane(handle.db, async (tx) => {
@@ -142,10 +151,20 @@ describe('quantity invariants live in the database, not only the contract', () =
   })
 
   it('accepts a negative movement delta, which is how a consumption is recorded', async () => {
+    /* A real part: `inventory_movements_part_fk` (0141) is a composite,
+     * tenant-scoped reference, and this is one of the cases that expects the
+     * insert to succeed, so the movement has to be about a part that exists.
+     * The rejecting cases above can keep an invented id — a CHECK is evaluated
+     * before the reference trigger, so they still report the constraint they
+     * assert. */
+    const part = id()
+    await insert(sql`
+      insert into parts (id, org_id, name, sku, price_halalas, on_hand)
+      values (${part}, ${org()}, 'consumption fixture', ${'SKU-' + part}, 100, 10)`)
     expect(
       await rejectedBy(sql`
         insert into inventory_movements (id, org_id, part_id, type, qty, delta)
-        values (${id()}, ${org()}, ${id()}, 'out', 3, -3)`),
+        values (${id()}, ${org()}, ${part}, 'out', 3, -3)`),
     ).toBeNull()
   })
 
@@ -183,11 +202,18 @@ describe('invariants that are deliberately absent', () => {
    *  rule is enforced in the receiving route, which can see the approval; a
    *  CHECK here cannot, and would reject the approved case. */
   it('accepts an over-receipt, because approval is not visible to a CHECK', async () => {
+    /* A real order, for the same reason: `purchase_order_lines_po_fk` (0141)
+     * refuses a line that belongs to no order, and this case asserts the
+     * insert commits. */
+    const order = id()
+    await insert(sql`
+      insert into purchase_orders (id, org_id, code, supplier_name)
+      values (${order}, ${org()}, ${'PO-' + order.slice(-10)}, 'Over-receipt fixture')`)
     expect(
       await rejectedBy(sql`
         insert into purchase_order_lines
           (id, org_id, purchase_order_id, description, qty, received_qty, unit_price_halalas)
-        values (${id()}, ${org()}, ${id()}, 'bonus carton', 5, 8, 100)`),
+        values (${id()}, ${org()}, ${order}, 'bonus carton', 5, 8, 100)`),
     ).toBeNull()
   })
 })

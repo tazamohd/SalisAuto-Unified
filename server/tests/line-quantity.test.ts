@@ -410,10 +410,19 @@ describe('the columns refuse what a float column let through', () => {
    *  query builder, so none of them sees this string. */
   it('returns the numeric text form to a raw read, which Number() maps exactly', async () => {
     const lineId = id()
+    const invoice = id()
     const [row] = await withAuthPlane(harness.handle.db, async (tx) => {
+      /* A real invoice: `invoice_lines_invoice_fk` (0141) is a composite,
+       * tenant-scoped reference, and this case needs the line to commit so it
+       * can be read back. The rejecting cases above keep an invented id — a
+       * CHECK is evaluated before the reference trigger, so they still report
+       * the constraint they assert. */
+      await tx.execute(sql`
+        insert into invoices (id, org_id, code, customer_name, due_date)
+        values (${invoice}, ${org()}, ${'INV-QTY-' + invoice.slice(-10)}, 'Qty fixture', '2026-12-31')`)
       await tx.execute(sql`
         insert into invoice_lines (id, org_id, invoice_id, description, kind, qty, unit_price_halalas)
-        values (${lineId}, ${org()}, ${id()}, 'raw', 'part', 0.1, 100)`)
+        values (${lineId}, ${org()}, ${invoice}, 'raw', 'part', 0.1, 100)`)
       return (await tx.execute(sql`select qty from invoice_lines where id = ${lineId}`)) as unknown as {
         qty: string
       }[]
