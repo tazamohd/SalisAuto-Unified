@@ -8,7 +8,8 @@ import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { Pagination } from '@/components/ui/Pagination'
+import { MAX_PAGE_SIZE, useCollection, usePagedCollection, type Query, type RowOf } from '@/data/useCollection'
 import type { JobRow } from './stages'
 import { FindingReviewModal, ReviewStageBadge } from './FindingReviewModal'
 
@@ -49,35 +50,64 @@ const SEVERITY_TONE: Record<Finding['severity'], { bg: string; fg: string }> = {
   unsafe: { bg: 'var(--warning)', fg: 'var(--warning-fg)' },
 }
 
+const PAGE_SIZE = 25
+
+function countQuery(filter?: Record<string, string>): Query {
+  return { page: 1, pageSize: 1, ...(filter ? { filter } : {}) }
+}
+
 export function VehicleInspections() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: findings = [], isLoading, isError, error, refetch } = useCollection('inspectionFindings')
-  const { data: jobs = [] } = useCollection('jobs')
+  const [page, setPage] = useState(1)
+  const {
+    data: paged,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = usePagedCollection(
+    'inspectionFindings',
+    { sort: 'createdAt:desc', page, pageSize: PAGE_SIZE },
+    { keepPrevious: true },
+  )
+  const findings = useMemo(() => paged?.rows ?? [], [paged])
   const [reviewing, setReviewing] = useState<Finding | null>(null)
+
+  /* Label exactly the jobs the visible page refers to. A read of `jobs` is
+   * itself paged (25, oldest first), so a finding on a newer job would
+   * otherwise be labelled with the card's internal id. */
+  const jobIds = useMemo(() => [...new Set(findings.map((f) => f.jobCardId).filter(Boolean))], [findings])
+  const { data: jobs = [] } = useCollection(
+    'jobs',
+    { filter: { id: jobIds.join(',') }, pageSize: MAX_PAGE_SIZE },
+    { enabled: jobIds.length > 0, keepPrevious: true },
+  )
 
   const vehicleByJobId = useMemo(() => {
     const map = new Map<string, string>()
     for (const j of jobs as readonly JobRow[]) {
-      const id = j._id ?? j.id
-      if (id) map.set(id, j.veh)
+      if (j._id) map.set(j._id, j.veh)
+      if (j.id) map.set(j.id, j.veh)
     }
     return map
   }, [jobs])
 
-  const failCount = useMemo(() => findings.filter((f) => f.severity !== 'ok').length, [findings])
-  const unsafeCount = useMemo(() => findings.filter((f) => f.severity === 'unsafe').length, [findings])
-  const awaitingCount = useMemo(
-    () => findings.filter((f) => f.reviewStatus === 'check_requested' || f.reviewStatus === 'supervisor_approved').length,
-    [findings],
-  )
-  const vehicleCount = useMemo(
-    () => new Set(findings.map((f) => f.jobCardId).filter(Boolean)).size,
-    [findings],
-  )
+  /* The tiles count the whole log, not the page on screen: each is one
+   * server count (`pageSize` 1 reads only the envelope's `total`). */
+  const total = usePagedCollection('inspectionFindings', countQuery()).data?.page.total ?? 0
+  const okCount = usePagedCollection('inspectionFindings', countQuery({ severity: 'ok' })).data?.page.total ?? 0
+  const unsafeCount = usePagedCollection('inspectionFindings', countQuery({ severity: 'unsafe' })).data?.page.total ?? 0
+  const requestedCount =
+    usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'check_requested' })).data?.page.total ?? 0
+  const approvedCount =
+    usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'supervisor_approved' })).data?.page.total ?? 0
+  const failCount = Math.max(0, total - okCount)
+  const awaitingCount = requestedCount + approvedCount
+  const vehicleCount = jobIds.length
 
   const kpis = [
-    { label: t('Total Findings'), value: String(findings.length), icon: 'ClipboardCheck' },
+    { label: t('Total Findings'), value: String(total), icon: 'ClipboardCheck' },
     { label: t('Vehicles Inspected'), value: String(vehicleCount), icon: 'Car' },
     { label: t('Failed'), value: String(failCount), icon: 'AlertTriangle' },
     { label: t('Unsafe'), value: String(unsafeCount), icon: 'ShieldAlert' },
@@ -112,6 +142,7 @@ export function VehicleInspections() {
   ]
 
   const table = (
+    <>
     <DataTable
       caption="Vehicle inspection findings"
       columns={columns}
@@ -138,6 +169,16 @@ export function VehicleInspections() {
         </>
       )}
     />
+    {paged && paged.page.total > PAGE_SIZE ? (
+      <Pagination
+        page={page}
+        pageSize={PAGE_SIZE}
+        total={paged.page.total}
+        totalIsLowerBound={paged.page.totalIsLowerBound}
+        onPageChange={setPage}
+      />
+    ) : null}
+    </>
   )
 
   const review = reviewing ? <FindingReviewModal finding={reviewing} onClose={() => setReviewing(null)} /> : null

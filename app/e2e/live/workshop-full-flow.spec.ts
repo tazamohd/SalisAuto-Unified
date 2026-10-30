@@ -23,13 +23,8 @@
  *  Set up through the API, and why:
  *    - the customer and the registered vehicle: registration is not the walk's
  *      subject (customer-persistence and workshop-stage cover those forms), and
- *      the vehicle's owner is what puts the customer's phone on the card;
- *    - the vehicle's `legal_owner` party: the job card form names the vehicle,
- *      not the customer, and the server bills the card to the vehicle's party
- *      — which POST /vehicles never records (see the setup below);
- *    - the technician assignment: no staff screen calls POST /jobs/:id/assign
- *      (`assignJob` in screens/workshop/api.ts has no caller), so the manager's
- *      assignment is the one step with no screen to drive.
+ *      the vehicle's owner of record is what puts the customer's phone on the
+ *      card.
  *
  *  One deviation from the server recipe:
  *    - The SMS code is read from the API's log. The live API has no messaging
@@ -236,22 +231,6 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       data: { plate, makeModel: 'Toyota Camry 2024', customerId: customer._id, mileageKm: 48000 },
     })
     expect(vehicle.status(), `setup vehicle: ${await vehicle.text()}`).toBe(201)
-    /* The owner as a vehicle party (V5-05). A card opened for a registered
-     * vehicle is billed to its `responsible_payer` or `legal_owner` party
-     * (`resolvePayerForBilling`), and that is the customer whose phone the
-     * approval code goes to. POST /vehicles writes no party row — 0109 only
-     * backfilled the vehicles that existed then — so without this the card
-     * carries no customer and the public page has no phone to send a code to. */
-    const owner = await page.request.post('/api/v1/vehicle-parties', {
-      headers: { authorization: `Bearer ${advisorToken}` },
-      data: {
-        vehicleId: ((await vehicle.json()) as { _id: string })._id,
-        role: 'legal_owner',
-        partyType: 'customer',
-        partyId: customer._id,
-      },
-    })
-    expect(owner.status(), `setup legal owner: ${await owner.text()}`).toBe(201)
 
     const sessions: Session[] = []
     const as = async (email: string, landing?: RegExp) => {
@@ -405,20 +384,15 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await expect(manager).toHaveURL(/\/job-card-detail\?id=/)
       await expectCardAt(manager, managerToken, code, 'repair')
 
-      /* ---- Setup through the API: no staff screen assigns a technician. */
-      const technicians = await manager.request.get('/api/v1/technicians?pageSize=100', {
-        headers: { authorization: `Bearer ${managerToken}` },
-      })
-      expect(technicians.status(), 'read technicians').toBe(200)
-      const saeed = ((await technicians.json()) as { rows: { _id: string; name: string }[] }).rows.find(
-        (row) => row.name === TECHNICIAN_NAME,
-      )
-      expect(saeed, `the seeded technician ${TECHNICIAN_NAME}`).toBeTruthy()
-      const assigned = await manager.request.post(`/api/v1/jobs/${encodeURIComponent(code)}/assign`, {
-        headers: { authorization: `Bearer ${managerToken}` },
-        data: { techId: saeed!._id },
-      })
-      expect(assigned.status(), `assign: ${await assigned.text()}`).toBe(200)
+      /* ---- Manager: assigns the bay from the job card. */
+      await expect(manager.getByRole('heading', { name: 'Assign technician' })).toBeVisible()
+      await manager.getByRole('textbox', { name: 'Find a technician' }).fill('Saeed')
+      const picker = manager.getByRole('combobox', { name: 'Technician', exact: true })
+      const saeedOption = picker.locator('option', { hasText: TECHNICIAN_NAME })
+      await expect(saeedOption).toHaveCount(1)
+      await picker.selectOption((await saeedOption.getAttribute('value'))!)
+      await manager.getByRole('button', { name: 'Assign', exact: true }).click()
+      await expect(manager.getByText(new RegExp(`Offered to ${TECHNICIAN_NAME}`))).toBeVisible()
 
       /* ---- Technician: every approved line done, then over to QC. */
       const technician = await as(TECHNICIAN, /\/technician-portal$/)

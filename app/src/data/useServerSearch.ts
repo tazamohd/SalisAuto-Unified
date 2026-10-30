@@ -19,6 +19,8 @@ export interface ServerSearchOptions {
    *  invites a longer term beats a long one to scroll. */
   limit?: number
   debounceMs?: number
+  /** Hold the read until the picker is on screen (a closed modal asks nothing). */
+  enabled?: boolean
 }
 
 export const SERVER_SEARCH_LIMIT = 20
@@ -34,7 +36,7 @@ export function useServerSearch<K extends CollectionKey>(
     () => ({ pageSize: limit, sort: 'createdAt:desc', ...(needle ? { q: needle } : {}) }),
     [limit, needle],
   )
-  const result = useCollection(key, query, { keepPrevious: true })
+  const result = useCollection(key, query, { keepPrevious: true, enabled: options.enabled ?? true })
   return {
     rows: result.data ?? [],
     /** True while the settled term's answer is still on its way — including
