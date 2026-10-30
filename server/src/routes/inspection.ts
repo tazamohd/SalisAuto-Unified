@@ -16,7 +16,7 @@
  *    select that never names `internal_note` at all (see
  *    `packages/contract/src/entities/inspection.ts`).
  */
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import type { z } from 'zod'
@@ -28,6 +28,7 @@ import {
   inspectionFindingSupervisorDecisionBody,
   type InspectionFindingReviewStatus,
   type HealthCheckReport,
+  type InspectionFindingsSummary,
   type InspectionAnnotation,
   type InspectionMediaKind,
   type InspectionMediaStage,
@@ -35,7 +36,7 @@ import {
 } from '@salis/contract'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
-import { estimateLines, estimates, inspectionFindings, inspectionMedia } from '../db/schema'
+import { estimateLines, estimates, inspectionFindings, inspectionMedia, jobCards } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -338,6 +339,34 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
       })
       await auditMove(tx, request, principal, before, after)
       return presentRow(findingsDef(), principal, after)
+    })
+  })
+
+  /** `GET /inspection-findings/summary` — the distinct number of vehicles with a
+   *  live finding, for the Vehicle Inspections tile (a row count cannot give
+   *  it). Same permission as the findings collection's read (`jobcards:v`);
+   *  RLS on both tables bounds it to what the caller may see. The `org_id`
+   *  predicate is the planner-side echo, never the boundary. A job card with no
+   *  `vehicle_id` counts by its label so a walk-in is not silently dropped. */
+  app.get('/inspection-findings/summary', async (request): Promise<InspectionFindingsSummary> => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'v')
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const [row] = await tx
+        .select({
+          vehicles: sql<number>`count(distinct coalesce(${jobCards.vehicleId}, ${jobCards.vehicleLabel}))::int`,
+        })
+        .from(inspectionFindings)
+        .innerJoin(jobCards, eq(jobCards.id, inspectionFindings.jobCardId))
+        .where(
+          and(
+            eq(inspectionFindings.orgId, principal.orgId),
+            isNull(inspectionFindings.deletedAt),
+            isNull(jobCards.deletedAt),
+          ),
+        )
+      return { vehicles: row?.vehicles ?? 0 }
     })
   })
 

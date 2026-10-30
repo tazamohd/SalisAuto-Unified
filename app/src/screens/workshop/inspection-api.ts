@@ -202,3 +202,16 @@ export function fetchHealthCheckReport(jobCardId: string): Promise<HealthCheckRe
   if (!isLive) return Promise.reject(unsupportedError('load a health-check report'))
   return getJson(`jobs/${encodeURIComponent(jobCardId)}/health-check-report`)
 }
+
+export interface InspectionFindingsSummary {
+  vehicles: number
+}
+
+/** `GET /inspection-findings/summary` — the distinct number of vehicles with a
+ *  live finding across the whole log, which no row count can give. Needs the
+ *  API: the fixture build has no server to ask, so the screen derives it from
+ *  the fixture rows instead. */
+export function getInspectionFindingsSummary(): Promise<InspectionFindingsSummary> {
+  if (!isLive) return Promise.reject(unsupportedError('summarise inspection findings'))
+  return getJson('inspection-findings/summary')
+}

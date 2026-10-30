@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
@@ -11,6 +12,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { Pagination } from '@/components/ui/Pagination'
 import { MAX_PAGE_SIZE, useCollection, usePagedCollection, type Query, type RowOf } from '@/data/useCollection'
 import type { JobRow } from './stages'
+import { isLive } from '@/data/repository'
+import { getInspectionFindingsSummary } from './inspection-api'
 import { FindingReviewModal, ReviewStageBadge } from './FindingReviewModal'
 
 /** Vehicle Inspections (BLK-013). Previously an honest GAP state (BLK-004
@@ -104,7 +107,27 @@ export function VehicleInspections() {
     usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'supervisor_approved' })).data?.page.total ?? 0
   const failCount = Math.max(0, total - okCount)
   const awaitingCount = requestedCount + approvedCount
-  const vehicleCount = jobIds.length
+
+  /* Vehicles inspected is a DISTINCT count over the whole log, which a row
+   * count cannot give. Live, the server answers it; the fixture build has no
+   * server, so it reads every fixture finding (the fixture sends all rows when
+   * no `pageSize` is asked) and counts the distinct vehicles of their jobs. */
+  const summary = useQuery({
+    queryKey: ['inspectionFindings', 'summary'],
+    queryFn: getInspectionFindingsSummary,
+    enabled: isLive,
+  })
+  const fixtureFindings = useCollection('inspectionFindings', {}, { enabled: !isLive }).data
+  const fixtureJobs = useCollection('jobs', {}, { enabled: !isLive }).data
+  const fixtureVehicleCount = useMemo(() => {
+    const vehicleOfJob = new Map<string, string>()
+    for (const j of (fixtureJobs ?? []) as readonly JobRow[]) {
+      if (j._id) vehicleOfJob.set(j._id, j.veh)
+      if (j.id) vehicleOfJob.set(j.id, j.veh)
+    }
+    return new Set((fixtureFindings ?? []).map((f) => vehicleOfJob.get(f.jobCardId) ?? f.jobCardId)).size
+  }, [fixtureFindings, fixtureJobs])
+  const vehicleCount = isLive ? (summary.data?.vehicles ?? 0) : fixtureVehicleCount
 
   const kpis = [
     { label: t('Total Findings'), value: String(total), icon: 'ClipboardCheck' },
