@@ -224,6 +224,7 @@ export interface StageGatePolicy {
   workDone: boolean
   invoiceIssued: boolean
   paidAndSignedOff: boolean
+  qcRecorded: boolean
 }
 
 /** The org-decision key behind each gate, for the server's one reader. */
@@ -233,6 +234,7 @@ export const STAGE_GATE_DECISIONS = {
   workDone: 'workshop.gateWorkDone',
   invoiceIssued: 'workshop.gateInvoiceIssued',
   paidAndSignedOff: 'workshop.gatePaidAndSignedOff',
+  qcRecorded: 'workshop.gateQcRecorded',
 } as const satisfies Record<keyof StageGatePolicy, string>
 
 /** What the gates judge, counted by the server from the job card's own records.
@@ -257,6 +259,8 @@ export interface StageGateFacts {
   unpaidInvoices: number
   /** The delivery sign-off exists. */
   signedOff: boolean
+  /** The latest QC attempt recorded for the card, or null when none is. */
+  latestQc: 'pass' | 'return' | null
 }
 
 /** The business gate on one stage edge, after `checkStageTransition` has said
@@ -305,6 +309,14 @@ export function checkStageGates(
       return fail('workDone', `${facts.linesNotDone} approved line(s) are not marked done yet.`)
     }
   }
+  if (from === 'qc' && policy.qcRecorded) {
+    if (to === 'delivery' && facts.latestQc !== 'pass') {
+      return fail('qcRecorded', 'Record the quality check as passed, every item on the checklist, before delivery.')
+    }
+    if (to === 'repair' && facts.latestQc !== 'return') {
+      return fail('qcRecorded', 'Record why the car goes back to repair before sending it.')
+    }
+  }
   if (from === 'delivery' && to === 'invoiced' && policy.invoiceIssued && facts.issuedInvoices === 0) {
     return fail('invoiceIssued', 'Issue the invoice for this job card before marking it invoiced.')
   }
@@ -330,4 +342,5 @@ export const NO_STAGE_GATE_FACTS: StageGateFacts = {
   issuedInvoices: 0,
   unpaidInvoices: 0,
   signedOff: false,
+  latestQc: null,
 }

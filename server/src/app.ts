@@ -20,6 +20,7 @@ import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerJobWorkLineRoutes } from './routes/job-work-lines'
+import { registerQcResultRoutes } from './routes/qc-results'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
 import { registerAuditLogRoutes } from './routes/audit-log'
@@ -1071,6 +1072,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end Brief 4 ── */
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       registerJobWorkLineRoutes(api, { db: deps.db })
+      registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
 

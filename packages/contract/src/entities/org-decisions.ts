@@ -17,6 +17,7 @@ import { z } from 'zod'
 import { roleId, type ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
 import { partRequestApproverRole } from './job-part-request'
+import { qcChecklistItem } from './jobCard'
 
 export interface OrgDecisionDef {
   /** What a valid value is. Checked on every write. */
@@ -259,6 +260,18 @@ export const ORG_DECISIONS = {
     module: 'settings',
     decision: 'D-218',
     description: 'Whether a job card cannot close until its issued invoices are paid in full and the delivery is signed off.',
+  },
+  'workshop.gateQcRecorded': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-219',
+    description: 'Whether a job card leaves quality check only after the QC result is recorded: a pass to go to delivery, a return with its reason to go back to repair.',
+  },
+  'workshop.qcChecklist': {
+    schema: z.array(qcChecklistItem).min(1).max(30),
+    module: 'settings',
+    decision: 'D-220',
+    description: 'The items quality control checks on every car. Unset, the six standard items are used.',
   },
   /* CC-02 expected duration. Who may assign a job and set its expected
    * duration, and whether an omitted duration is auto-filled from the garage's

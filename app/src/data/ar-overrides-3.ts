@@ -3370,6 +3370,18 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Send back for an estimate": "إعادة لعرض سعر",
   "Mark Repair Complete": "تعليم الإصلاح كمكتمل",
   "Loading...": "جارٍ التحميل...",
+
+  // ── Workshop flow, phase 5: recorded quality control ──
+  "A job card goes to delivery only on a recorded pass with every checklist item passed, and back to repair only on a recorded return with its reason. Passing still needs approval and a second person. On unless switched off.":
+    "لا تنتقل بطاقة العمل إلى التسليم إلا بنجاح مسجّل اجتاز فيه كل بند في القائمة، ولا تعود إلى الإصلاح إلا بإرجاع مسجّل مع سببه. ويظل الاعتماد يتطلب صلاحية وشخصًا ثانيًا. مفعّل ما لم يُوقف.",
+  "Leaving quality check needs a recorded result": "مغادرة فحص الجودة تتطلب نتيجة مسجّلة",
+  "Not set: the six standard items are used.": "غير مضبوط: تُستخدم البنود الستة القياسية.",
+  "Quality check items": "بنود فحص الجودة",
+  "The items quality control checks on every car, each with a key, an English label and an Arabic label.":
+    "البنود التي يفحصها مراقب الجودة في كل سيارة، لكل منها مفتاح واسم بالإنجليزية واسم بالعربية.",
+  "Could not record the quality check": "تعذّر تسجيل فحص الجودة",
+  "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
+  "Final Inspection": "الفحص النهائي",
   "A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.":
     "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",
   "Waiting on customer and waiting on parts are read from the live API; this build has none.":

@@ -69,6 +69,7 @@ async function jobAt(stage: 'inspection' | 'estimate' | 'repair' | 'qc' | 'deliv
   await finishAllLines(jobId)
   expect((await move(jobId, 'qc')).statusCode).toBe(200)
   if (stage === 'qc') return { jobId, customerName }
+  await recordQc(jobId, 'pass')
   expect((await move(jobId, 'delivery', manager)).statusCode).toBe(200)
   return { jobId, customerName }
 }
@@ -82,6 +83,19 @@ async function finishAllLines(jobId: string): Promise<void> {
     const done = await send('POST', `/jobs/${jobId}/work-lines/${line.lineId}/done`, owner, {})
     expect(done.statusCode, done.body).toBe(200)
   }
+}
+
+/** One QC attempt on the garage's checklist: every item passed for a pass,
+ *  the first item failed (with the reason) for a return. */
+async function recordQc(jobId: string, result: 'pass' | 'return', notes = 'Brake judder on the test drive') {
+  const { items } = (await send('GET', '/workshop/qc-checklist', manager)).json() as { items: { key: string }[] }
+  const recorded = await send('POST', `/jobs/${jobId}/qc-result`, manager, {
+    result,
+    items: items.map((item, index) => ({ key: item.key, passed: result === 'pass' || index > 0 })),
+    ...(result === 'return' ? { notes } : {}),
+  })
+  expect(recorded.statusCode, recorded.body).toBe(201)
+  return recorded
 }
 
 async function estimateFor(jobId: string, customerName: string): Promise<string> {
@@ -306,6 +320,81 @@ describe('delivery → invoiced → closed follows the money (D-217, D-218)', ()
     await signOffDelivery(jobId, customerName)
     await payInFull(invoiceId)
     expect(await stageOf(jobId)).toBe('closed')
+  })
+})
+
+describe('quality check is recorded before the card leaves it (D-219)', () => {
+  it('refuses delivery with no recorded pass, and allows it after one', async () => {
+    const { jobId } = await jobAt('qc')
+    const refused = await move(jobId, 'delivery', manager)
+    expect(refused.statusCode).toBe(422)
+    expect(refused.json()).toMatchObject({ error: { field: 'qcRecorded' } })
+
+    const pass = await recordQc(jobId, 'pass')
+    expect(pass.json()).toMatchObject({ result: 'pass', passed: true })
+    expect((await move(jobId, 'delivery', manager)).statusCode).toBe(200)
+  })
+
+  it('sends the car back to repair only on a recorded return with its reason', async () => {
+    const { jobId } = await jobAt('qc')
+    expect((await move(jobId, 'repair', manager)).statusCode).toBe(422)
+
+    const returned = await recordQc(jobId, 'return')
+    const body = returned.json() as { result: string; notes: string; checklist: { key: string; passed: boolean }[] }
+    expect(body).toMatchObject({ result: 'return', notes: 'Brake judder on the test drive' })
+    expect(body.checklist.some((item) => !item.passed)).toBe(true)
+    expect((await move(jobId, 'repair', manager)).statusCode).toBe(200)
+
+    // Back at QC, the earlier return does not stand for a pass. Asked of a QC
+    // inspector: the manager who sent it back counts, for segregation of
+    // duties, as having moved it through repair.
+    await finishAllLines(jobId)
+    expect((await move(jobId, 'qc')).statusCode).toBe(200)
+    const inspector = await harness.token('qc')
+    const refused = await move(jobId, 'delivery', inspector)
+    expect(refused.statusCode, refused.body).toBe(422)
+    expect(refused.json()).toMatchObject({ error: { field: 'qcRecorded' } })
+  })
+
+  it('refuses a pass with an item not passed, an item missing, or a return with no reason', async () => {
+    const { jobId } = await jobAt('qc')
+    const { items } = (await send('GET', '/workshop/qc-checklist', manager)).json() as { items: { key: string }[] }
+    expect(items.length).toBe(6)
+
+    const partial = await send('POST', `/jobs/${jobId}/qc-result`, manager, {
+      result: 'pass',
+      items: items.map((item, index) => ({ key: item.key, passed: index > 0 })),
+    })
+    expect(partial.statusCode).toBe(422)
+    const missing = await send('POST', `/jobs/${jobId}/qc-result`, manager, {
+      result: 'pass',
+      items: items.slice(1).map((item) => ({ key: item.key, passed: true })),
+    })
+    expect(missing.statusCode).toBe(400)
+    const noReason = await send('POST', `/jobs/${jobId}/qc-result`, manager, {
+      result: 'return',
+      items: items.map((item) => ({ key: item.key, passed: false })),
+    })
+    expect(noReason.statusCode).toBe(400)
+  })
+
+  it('checks the garage’s own list when it has set one', async () => {
+    await presetOrgDecisions(harness.env, {
+      'workshop.qcChecklist': [
+        { key: 'road_test', label: 'Road test', labelAr: 'تجربة على الطريق' },
+        { key: 'torque_wheels', label: 'Wheel torque' },
+      ],
+    })
+    const { items, configured } = (await send('GET', '/workshop/qc-checklist', manager)).json() as {
+      configured: boolean
+      items: { key: string }[]
+    }
+    expect(configured).toBe(true)
+    expect(items.map((item) => item.key)).toEqual(['road_test', 'torque_wheels'])
+    const { jobId } = await jobAt('qc')
+    await recordQc(jobId, 'pass')
+    expect((await move(jobId, 'delivery', manager)).statusCode).toBe(200)
+    await admin`delete from org_decisions where key = 'workshop.qcChecklist'`
   })
 })
 

@@ -12,7 +12,7 @@
  *  only counts the facts it judges from the card's own records, and reads the
  *  garage's `workshop.gate*` decisions, which are **on** when unset (D-214..218).
  */
-import { and, eq, inArray, isNotNull, isNull, notInArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNotNull, isNull, notInArray, sql } from 'drizzle-orm'
 import type { JobStage } from '@salis/contract'
 import {
   NO_STAGE_GATE_FACTS,
@@ -26,6 +26,7 @@ import { writeAudit } from '../audit/audit'
 import { accrueDeliveredForJob } from '../commissions'
 import {
   deliverySignoffs,
+  qualityControl,
   estimates,
   inspectionFindings,
   invoices,
@@ -62,14 +63,15 @@ const NOT_ISSUED = ['draft', 'cancelled', 'rejected', 'credited'] as const
  *  `false` switches that gate off. */
 export async function readStageGatePolicy(tx: Tx, orgId: string): Promise<StageGatePolicy> {
   const read = async (key: keyof StageGatePolicy) => (await readOrgDecision(tx, orgId, STAGE_GATE_DECISIONS[key])) ?? true
-  const [findingsReviewed, customerApproval, workDone, invoiceIssued, paidAndSignedOff] = await Promise.all([
+  const [findingsReviewed, customerApproval, workDone, invoiceIssued, paidAndSignedOff, qcRecorded] = await Promise.all([
     read('findingsReviewed'),
     read('customerApproval'),
     read('workDone'),
     read('invoiceIssued'),
     read('paidAndSignedOff'),
+    read('qcRecorded'),
   ])
-  return { findingsReviewed, customerApproval, workDone, invoiceIssued, paidAndSignedOff }
+  return { findingsReviewed, customerApproval, workDone, invoiceIssued, paidAndSignedOff, qcRecorded }
 }
 
 /** The facts one edge needs, counted from the card's own records. Edges with
@@ -151,6 +153,25 @@ export async function stageGateFacts(tx: Tx, jobCardId: string, from: JobStage, 
       )
     facts.issuedInvoices = Number(row?.issued ?? 0)
     facts.unpaidInvoices = Number(row?.unpaid ?? 0)
+  }
+
+  if (from === 'qc' && (to === 'delivery' || to === 'repair')) {
+    const [latest] = await tx
+      .select({ result: qualityControl.result, passed: qualityControl.passed })
+      .from(qualityControl)
+      .where(and(eq(qualityControl.jobCardId, jobCardId), isNull(qualityControl.deletedAt)))
+      .orderBy(desc(qualityControl.createdAt), desc(qualityControl.id))
+      .limit(1)
+    /* A row from before 0144 carries no `result`; its `passed` flag is the
+     * only decision it records, so it can stand for a pass and never for a
+     * return (a failed old row says nothing about why). */
+    facts.latestQc = latest
+      ? latest.result === 'pass' || latest.result === 'return'
+        ? latest.result
+        : latest.passed
+          ? 'pass'
+          : null
+      : null
   }
 
   if (from === 'invoiced' && to === 'closed') {

@@ -3366,7 +3366,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'quality_control',
     search: ['status', 'notes'],
     sortable: ['createdAt', 'status'],
-    filterable: ['status'],
+    filterable: ['status', 'jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'desc' },
     present: (row) => ({
       ...meta(row),
@@ -3377,6 +3377,9 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       inspectedBy: row.inspectedBy ?? null,
       inspectedAt: row.inspectedAt ? new Date(row.inspectedAt as string | Date).toISOString() : null,
       notes: row.notes ?? '',
+      /* Workshop flow phase 5 (0144): what was checked, and the decision. */
+      checklist: row.checklist ?? [],
+      result: row.result ?? null,
     }),
   }),
 

@@ -16,6 +16,7 @@ const ALL_ON: StageGatePolicy = {
   workDone: true,
   invoiceIssued: true,
   paidAndSignedOff: true,
+  qcRecorded: true,
 }
 const ALL_OFF: StageGatePolicy = {
   findingsReviewed: false,
@@ -23,6 +24,7 @@ const ALL_OFF: StageGatePolicy = {
   workDone: false,
   invoiceIssued: false,
   paidAndSignedOff: false,
+  qcRecorded: false,
 }
 const facts = (over: Partial<typeof NO_STAGE_GATE_FACTS>) => ({ ...NO_STAGE_GATE_FACTS, ...over })
 
@@ -56,6 +58,14 @@ describe('checkStageGates', () => {
     expect(checkStageGates('repair', 'qc', ALL_ON, facts({}))).toBeNull()
   })
 
+  it('lets a card leave quality check only on a recorded result that matches the move', () => {
+    expect(checkStageGates('qc', 'delivery', ALL_ON, facts({}))?.field).toBe('qcRecorded')
+    expect(checkStageGates('qc', 'delivery', ALL_ON, facts({ latestQc: 'return' }))?.field).toBe('qcRecorded')
+    expect(checkStageGates('qc', 'delivery', ALL_ON, facts({ latestQc: 'pass' }))).toBeNull()
+    expect(checkStageGates('qc', 'repair', ALL_ON, facts({ latestQc: 'pass' }))?.message).toMatch(/why/)
+    expect(checkStageGates('qc', 'repair', ALL_ON, facts({ latestQc: 'return' }))).toBeNull()
+  })
+
   it('marks a card invoiced only once an invoice is issued', () => {
     expect(checkStageGates('delivery', 'invoiced', ALL_ON, facts({}))?.field).toBe('invoiceIssued')
     expect(checkStageGates('delivery', 'invoiced', ALL_ON, facts({ issuedInvoices: 1, unpaidInvoices: 1 }))).toBeNull()
@@ -77,6 +87,8 @@ describe('checkStageGates', () => {
       ['repair', 'qc'],
       ['delivery', 'invoiced'],
       ['invoiced', 'closed'],
+      ['qc', 'delivery'],
+      ['qc', 'repair'],
     ]
     for (const [from, to] of edges) {
       expect(checkStageGates(from, to, ALL_OFF, facts({ findingsAwaitingCheck: 3, liveTimers: 1, openHolds: 1 }))).toBeNull()

@@ -390,3 +390,42 @@ export type JobWorkLine = z.infer<typeof jobWorkLine>
 /** `POST /jobs/:id/work-lines/:lineId/done` — optional note ("pads 4mm, discs ok"). */
 export const jobWorkLineDone = z.object({ note: z.string().trim().max(500).optional() }).strict()
 export type JobWorkLineDone = z.infer<typeof jobWorkLineDone>
+
+/* ── Workshop flow phase 5: quality control that is recorded ── */
+
+/** One item a garage checks at QC. `key` is stable across label edits. */
+export const qcChecklistItem = z.object({
+  key: z.string().regex(/^[a-z0-9_]{1,40}$/, 'Use lower-case letters, digits and underscores.'),
+  label: nonEmpty.max(120),
+  labelAr: z.string().trim().max(120).optional(),
+})
+export type QcChecklistItem = z.infer<typeof qcChecklistItem>
+
+/** The checklist when a garage has not set `workshop.qcChecklist` (D-220):
+ *  the six items the QC screen has always asked for. */
+export const DEFAULT_QC_CHECKLIST: readonly QcChecklistItem[] = [
+  { key: 'repair_verified', label: 'Repair Verified', labelAr: 'تم التحقق من الإصلاح' },
+  { key: 'fluids_topped', label: 'Fluids Topped', labelAr: 'تم تعبئة السوائل' },
+  { key: 'test_drive', label: 'Test Drive', labelAr: 'اختبار القيادة' },
+  { key: 'cleaned', label: 'Cleaned', labelAr: 'تم التنظيف' },
+  { key: 'final_inspection', label: 'Final Inspection', labelAr: 'الفحص النهائي' },
+  { key: 'documents_ready', label: 'Documents Ready', labelAr: 'المستندات جاهزة' },
+]
+
+/** `POST /jobs/:id/qc-result` — one QC attempt, recorded before the card moves.
+ *  A pass needs every item on the garage's checklist passed; a return to
+ *  repair needs the reason, which the technician reads. */
+export const qcResultBody = z
+  .object({
+    result: z.enum(['pass', 'return']),
+    items: z
+      .array(z.object({ key: z.string().max(40), passed: z.boolean(), note: z.string().trim().max(500).optional() }).strict())
+      .max(30),
+    notes: z.string().trim().max(2000).optional(),
+  })
+  .strict()
+  .refine((v) => v.result !== 'return' || (v.notes ?? '').length > 0, {
+    message: 'Say why the car goes back to repair.',
+    path: ['notes'],
+  })
+export type QcResultBody = z.infer<typeof qcResultBody>

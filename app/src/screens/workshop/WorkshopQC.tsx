@@ -12,7 +12,7 @@ import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { sodRuleFor } from '@/data/rbac'
-import { history, type EntityHistory, type RepositoryError } from '@/data/repository'
+import { history, isLive, RepositoryError, type EntityHistory } from '@/data/repository'
 import { Checklist, countChecked, type ChecklistItem } from '@/components/ui/Checklist'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -20,14 +20,19 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
+import { fetchQcChecklist, recordQcResult, type QcChecklistItem } from './api'
+import { Textarea } from '@/components/ui/Textarea'
 
-const QC_CHECKS: ChecklistItem[] = [
-  { label: 'Repair Verified' },
-  { label: 'Fluids Topped' },
-  { label: 'Test Drive' },
-  { label: 'Cleaned' },
-  { label: 'Quality Check' },
-  { label: 'Documents Ready' },
+/** The standard six, for a build with no API to ask. The server's list
+ *  (`GET /workshop/qc-checklist`, D-220) is the one a live build checks — the
+ *  garage's own, or these same six under the same keys. */
+const STANDARD_QC_CHECKS: readonly QcChecklistItem[] = [
+  { key: 'repair_verified', label: 'Repair Verified' },
+  { key: 'fluids_topped', label: 'Fluids Topped' },
+  { key: 'test_drive', label: 'Test Drive' },
+  { key: 'cleaned', label: 'Cleaned' },
+  { key: 'final_inspection', label: 'Final Inspection' },
+  { key: 'documents_ready', label: 'Documents Ready' },
 ]
 
 /** Stage 5 — quality gate before the vehicle goes back to the customer.
@@ -49,12 +54,26 @@ export function WorkshopQC() {
   const toast = useToast()
   const stage = useJobStage()
   const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const [returnReason, setReturnReason] = useState('')
+  const [recording, setRecording] = useState(false)
 
   const job = stage.job
   const technicians = useCollection('technicians')
   const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
   const invoice = invoices.data?.[0] as { _id?: string } | undefined
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
+
+  const checklist = useQuery({
+    queryKey: ['workshop', 'qc-checklist'],
+    queryFn: fetchQcChecklist,
+    enabled: isLive,
+  })
+  const qcItems = checklist.data?.items ?? STANDARD_QC_CHECKS
+  /* The Checklist component keys by label; the label shown is the garage's own
+   * Arabic one where it gave one. The key is what the server records. */
+  const QC_CHECKS: ChecklistItem[] = qcItems.map((item) => ({ label: rtl && item.labelAr ? item.labelAr : item.label }))
+  const itemResults = () =>
+    qcItems.map((item, index) => ({ key: item.key, passed: Boolean(checked[QC_CHECKS[index]!.label]) }))
 
   const done = countChecked(QC_CHECKS, checked)
   const complete = done === QC_CHECKS.length
@@ -130,10 +149,42 @@ export function WorkshopQC() {
       })
       return
     }
+    /* The attempt is recorded first (D-219: the move out of QC reads it), then
+     * the card moves, through the gate that checks the approval and the duty
+     * conflict. A refused record stops here; nothing moved. */
+    if (!(await record('pass'))) return
     await stage.advance('delivery', {
       reason: `qc ${done}/${QC_CHECKS.length} passed`,
       then: '/workshop-signature',
     })
+  }
+
+  async function sendBack() {
+    const reason = returnReason.trim()
+    if (!reason) return
+    if (!(await record('return', reason))) return
+    if (await stage.advance('repair', { reason: `returned to repair by qc: ${reason}`.slice(0, 500) })) {
+      setReturnReason('')
+      setChecked({})
+    }
+  }
+
+  async function record(result: 'pass' | 'return', notes?: string): Promise<boolean> {
+    if (!job) return false
+    setRecording(true)
+    try {
+      await recordQcResult(job._id ?? job.id, { result, items: itemResults(), ...(notes ? { notes } : {}) })
+      return true
+    } catch (cause) {
+      toast.show({
+        title: t('Could not record the quality check'),
+        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        error: true,
+      })
+      return false
+    } finally {
+      setRecording(false)
+    }
   }
 
   const technician = job?.assignedTechId
@@ -344,12 +395,19 @@ export function WorkshopQC() {
         )}
 
         {atQc ? (
+          <label className="flex w-full flex-col gap-1 text-[12.5px] font-medium text-heading sm:w-auto sm:min-w-[320px] sm:flex-1">
+            {t('Why does it go back to repair?')}
+            <Textarea value={returnReason} onChange={(e) => setReturnReason(e.target.value)} maxLength={2000} rows={2} />
+          </label>
+        ) : null}
+
+        {atQc ? (
           <Button
             variant="outline"
             size="lg"
             className="border-salis-orange text-salis-orange-ink hover:bg-salis-orange-ink hover:text-white"
-            onClick={() => void stage.advance('repair', { reason: 'returned to repair by qc' })}
-            disabled={stageBusy(stage)}
+            onClick={() => void sendBack()}
+            disabled={stageBusy(stage) || recording || !returnReason.trim()}
           >
             <Icon name="RotateCcw" size={16} />
             {t(stageLabel(stage, 'Return to Repair'))}
@@ -369,7 +427,7 @@ export function WorkshopQC() {
           <Button
             size="lg"
             onClick={() => void approve()}
-            disabled={sodConflict || !atQc || !mayPass || stageBusy(stage)}
+            disabled={sodConflict || !atQc || !mayPass || stageBusy(stage) || recording}
           >
             <Icon name="CheckCircle" size={16} />
             {t(stageLabel(stage, 'Approve QC'))}

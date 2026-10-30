@@ -7592,6 +7592,11 @@ export const qualityControl = pgTable('quality_control', {
   inspectedBy: varchar('inspected_by', { length: ULID_LENGTH }),
   inspectedAt: timestamp('inspected_at', { withTimezone: true }),
   notes: text('notes'),
+  /** What this attempt checked, as recorded: `[{ key, label, passed, note }]`
+   *  (workshop flow phase 5, `drizzle/0144`). */
+  checklist: jsonb('checklist').notNull().default(sql`'[]'::jsonb`),
+  /** `pass` · `return`; null on rows from before 0144. */
+  result: varchar('result', { length: 16 }),
 }, (t) => ({ byOrg: index('quality_control_org_idx').on(t.orgId, t.branchId) }))
 
 /** Workflow Builder — visual workflow designer definitions.

@@ -1007,6 +1007,13 @@
       "when": 1793337600000,
       "tag": "0143_job_line_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1793341200000,
+      "tag": "0144_qc_checklist_result",
+      "breakpoints": true
     }
 ]
 }
