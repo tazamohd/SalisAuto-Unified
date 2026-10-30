@@ -18,7 +18,7 @@ import { ulid } from 'ulid'
 import type { RoleId } from '@salis/contract'
 import type { DbHandle } from '../src/db/client'
 import { branches } from '../src/db/schema'
-import { SEED, startHarness, type Harness } from './harness'
+import { insertUser, SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
@@ -44,12 +44,15 @@ async function newTech(name: string, options: { role?: RoleId; orgId?: string; b
   const sub = ulid()
   const orgId = options.orgId ?? SEED.orgId
   const branchId = options.branchId ?? SEED.mainBranchId
-  await asOrg(orgId, (tx) =>
-    tx.execute(sql`
+  await asOrg(orgId, async (tx) => {
+    /* `technicians_user_fk` (0142) is composite and tenant-scoped, so the
+     * principal this technician is has to exist as a row first. */
+    await insertUser(tx, { id: sub, orgId, branchId, role: options.role ?? 'technician', name })
+    await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${id}, ${orgId}, ${branchId}, ${name}, ${sub})
-    `),
-  )
+    `)
+  })
   const token = await harness.token(options.role ?? 'technician', { sub, orgId, branchId, name })
   return { id, sub, token }
 }
