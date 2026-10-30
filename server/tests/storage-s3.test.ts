@@ -135,6 +135,11 @@ describe('the inspection-media routes on S3', () => {
     const techRowId = ulid()
     const jobId = ulid()
     await withAuthPlane(harness.handle.db, async (tx) => {
+      // technicians.user_id references users (0142, technicians_user_fk).
+      await tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role)
+        values (${TECH_USER}, ${SEED.orgId}, ${SEED.mainBranchId}, 's3-fixture-technician@storage-s3.test', 'S3 Fixture Technician', 'technician')
+        on conflict (id) do nothing`)
       await tx.execute(sql`
         insert into technicians (id, org_id, branch_id, name, user_id)
         values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'S3 Fixture Technician', ${TECH_USER})`)

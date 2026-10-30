@@ -141,11 +141,18 @@ describe('quantity invariants live in the database, not only the contract', () =
     ).toBe('inventory_movements_qty_positive')
   })
 
+  /** An accepting case must name a real part: `inventory_movements_part_fk`
+   *  (0141) would otherwise reject the row for a reason this test is not about.
+   *  The part is written in the same statement so the row stands on its own. */
   it('accepts a negative movement delta, which is how a consumption is recorded', async () => {
     expect(
       await rejectedBy(sql`
+        with part as (
+          insert into parts (id, org_id, name, sku, price_halalas)
+          values (${id()}, ${org()}, 'consumed part', ${'SKU-' + id()}, 100)
+          returning id, org_id)
         insert into inventory_movements (id, org_id, part_id, type, qty, delta)
-        values (${id()}, ${org()}, ${id()}, 'out', 3, -3)`),
+        select ${id()}, part.org_id, part.id, 'out', 3, -3 from part`),
     ).toBeNull()
   })
 
@@ -182,12 +189,18 @@ describe('invariants that are deliberately absent', () => {
    *  carton and the ledger has to be able to say so. The `received <= ordered`
    *  rule is enforced in the receiving route, which can see the approval; a
    *  CHECK here cannot, and would reject the approved case. */
+  /** The order is written in the same statement: `purchase_order_lines_po_fk`
+   *  (0141) refuses a line for no order, which is not the rule under test. */
   it('accepts an over-receipt, because approval is not visible to a CHECK', async () => {
     expect(
       await rejectedBy(sql`
+        with po as (
+          insert into purchase_orders (id, org_id, code, supplier_name)
+          values (${id()}, ${org()}, ${'PO-' + id()}, 'bonus supplier')
+          returning id, org_id)
         insert into purchase_order_lines
           (id, org_id, purchase_order_id, description, qty, received_qty, unit_price_halalas)
-        values (${id()}, ${org()}, ${id()}, 'bonus carton', 5, 8, 100)`),
+        select ${id()}, po.org_id, po.id, 'bonus carton', 5, 8, 100 from po`),
     ).toBeNull()
   })
 })

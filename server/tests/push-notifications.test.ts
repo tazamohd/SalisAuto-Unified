@@ -20,7 +20,7 @@ import type { FastifyInstance } from 'fastify'
 import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
-import { deviceTokens, users } from '../src/db/schema'
+import { customers, deviceTokens, users } from '../src/db/schema'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { loadIntegrationConfig } from '../src/integrations/config'
@@ -47,6 +47,7 @@ const ADVISOR_A = '01JPUSHADVISORA0000000001X'
 const ADVISOR_B = '01JPUSHADVISORB0000000001X'
 const OWNER = '01JPUSHOWNER0000000000001X'
 const CUSTOMER = '01JPUSHCUSTOMER0000000001X'
+const CUSTOMER_ROW = '01JPUSHCUSTROW00000000001X'
 const OTHER_ORG = '01JPUSHOTHERORG0000000001X'
 const SYSTEM = '01JPUSHSYSTEM000000000001X'
 
@@ -101,11 +102,20 @@ beforeAll(async () => {
     await admin.db.transaction(async (tx) => {
       await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
       const base = { status: 'active', branchId: SEED.mainBranchId }
+      // users.customer_id references customers (0142, users_customer_fk), so
+      // the portal account's customer is a real row.
+      await tx.insert(customers).values({
+        id: CUSTOMER_ROW,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        name: 'Push C',
+        phone: '+966550000417',
+      })
       await tx.insert(users).values([
         { ...base, id: ADVISOR_A, orgId: SEED.orgId, email: 'push-a@test.sa', name: 'Push A', role: 'advisor' },
         { ...base, id: ADVISOR_B, orgId: SEED.orgId, email: 'push-b@test.sa', name: 'Push B', role: 'advisor' },
         { ...base, id: OWNER, orgId: SEED.orgId, email: 'push-owner@test.sa', name: 'Push Owner', role: 'owner' },
-        { ...base, id: CUSTOMER, orgId: SEED.orgId, email: 'push-c@test.sa', name: 'Push C', role: 'customer', customerId: '01JPUSHCUSTROW00000000001X' },
+        { ...base, id: CUSTOMER, orgId: SEED.orgId, email: 'push-c@test.sa', name: 'Push C', role: 'customer', customerId: CUSTOMER_ROW },
         { ...base, id: OTHER_ORG, orgId: SEED.otherOrgId, branchId: SEED.otherBranchId, email: 'push-o@test.sa', name: 'Push O', role: 'advisor' },
       ] as never)
     })

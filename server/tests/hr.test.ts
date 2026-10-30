@@ -277,6 +277,17 @@ describe('the payroll-posting invariant', () => {
 /* ------------------------------------------------------- leave lifecycle */
 
 describe('the leave-request decision', () => {
+  /** A token for the seeded HR login. The decision records `approver_id` from
+   *  the token's subject, and `leave_requests_approver_fk` (0142) requires that
+   *  subject to be a real user — the harness's synthetic default sub is not. */
+  async function hrDecider(): Promise<string> {
+    const [user] = await query<{ id: string }>(sql`
+      select id from users where org_id = ${SEED.orgId} and email = 'hr@salisauto.sa'
+    `)
+    if (!user) throw new Error('the seed carries no hr@salisauto.sa')
+    return harness.token('hr', { sub: user.id })
+  }
+
   async function submit(token: string): Promise<string> {
     const employeeId = await firstEmployeeId(token)
     const res = await harness.app.inject({
@@ -297,7 +308,7 @@ describe('the leave-request decision', () => {
   }
 
   it('approves a submitted request, records the approver, audits, and refuses a second decision', async () => {
-    const hr = await harness.token('hr')
+    const hr = await hrDecider()
     const id = await submit(hr)
 
     const approved = await harness.app.inject({
@@ -326,7 +337,7 @@ describe('the leave-request decision', () => {
   })
 
   it('refuses a reason-less rejection but accepts one with a reason', async () => {
-    const hr = await harness.token('hr')
+    const hr = await hrDecider()
     const id = await submit(hr)
 
     const noReason = await harness.app.inject({

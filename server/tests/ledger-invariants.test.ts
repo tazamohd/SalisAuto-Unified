@@ -188,10 +188,44 @@ interface LineSpec {
   id?: string
 }
 
+/** A line must name a real entry and a real account in its own org:
+ *  `journal_lines_entry_fk` and `journal_lines_account_fk` (0141) refuse it
+ *  otherwise, immediately and with 23503 — before the deferred balance rule
+ *  these blocks are about ever runs. One fixture account per org, created
+ *  once; one draft header per entry (0031 leaves header totals unconstrained,
+ *  so the lines alone decide the balance). */
+const accounts = new Map<string, string>()
+
+async function accountIn(orgId: string): Promise<string> {
+  const known = accounts.get(orgId)
+  if (known) return known
+  const account = id()
+  await withAuthPlane(harness.handle.db, (tx) =>
+    tx.execute(sql`
+      insert into chart_of_accounts (id, org_id, code, name, type)
+      values (${account}, ${orgId}, ${'T9-' + account.slice(-8)}, 'Ledger invariant fixture', 'asset')`),
+  )
+  accounts.set(orgId, account)
+  return account
+}
+
+async function newEntry(orgId: string = SEED.orgId): Promise<string> {
+  const entry = id()
+  await accountIn(orgId)
+  await withAuthPlane(harness.handle.db, (tx) =>
+    tx.execute(sql`
+      insert into journal_entries (id, org_id, code, entry_date, status)
+      values (${entry}, ${orgId}, ${'JE-T9-' + entry.slice(-12)}, '2026-07-01', 'draft')`),
+  )
+  return entry
+}
+
 function insertLines(tx: Tx, lines: LineSpec[]) {
+  const account = accounts.get(SEED.orgId)
+  if (!account) throw new Error('insertLines before newEntry: no fixture account yet')
   const values = lines.map(
     (line) =>
-      sql`(${line.id ?? id()}, ${org()}, ${line.branch ?? null}, ${line.entry}, ${id()}, '1000',
+      sql`(${line.id ?? id()}, ${org()}, ${line.branch ?? null}, ${line.entry}, ${account}, '1000',
            ${line.debit ?? 0}, ${line.credit ?? 0})`,
   )
   return tx.execute(sql`
@@ -214,6 +248,7 @@ async function balancedEntry(): Promise<{ entry: string; debitLine: string; cred
   const entry = id()
   const debitLine = id()
   const creditLine = id()
+  await accountIn(SEED.orgId)
   await withAuthPlane(harness.handle.db, async (tx) => {
     await tx.execute(sql`
       insert into journal_entries (id, org_id, code, entry_date, debit_halalas, credit_halalas, status)
@@ -237,7 +272,7 @@ describe('journal entries: the lines balance', () => {
   })
 
   it('rejects an unbalanced entry written in one statement, with SQLSTATE 23514', async () => {
-    const entry = id()
+    const entry = await newEntry()
     expect(
       await rejectedBy((tx) => insertLines(tx, [{ entry, debit: 100 }, { entry, credit: 90 }])),
     ).toBe('journal_lines_balanced')
@@ -246,7 +281,7 @@ describe('journal entries: the lines balance', () => {
   /** The reason the trigger is deferred: a hand-written correction adds one
    *  line per statement, and the entry is unbalanced between them. */
   it('accepts a balanced entry written one line per statement', async () => {
-    const entry = id()
+    const entry = await newEntry()
     expect(
       await rejectedBy(async (tx) => {
         await insertLines(tx, [{ entry, debit: 100 }])
@@ -260,7 +295,7 @@ describe('journal entries: the lines balance', () => {
   })
 
   it('checks at the statement when a caller asks for IMMEDIATE', async () => {
-    const entry = id()
+    const entry = await newEntry()
     let reachedAfterInsert = false
     expect(
       await rejectedBy(async (tx) => {
@@ -325,7 +360,7 @@ describe('journal entries: the lines balance', () => {
   it('cannot be fooled by the invoker’s RLS view of the entry', async () => {
     const B1 = '01TESTBRANCHAAAAAAAAAAAAB1'
     const B2 = '01TESTBRANCHAAAAAAAAAAAAB2'
-    const entry = id()
+    const entry = await newEntry()
     await withAuthPlane(harness.handle.db, (tx) =>
       insertLines(tx, [
         { entry, debit: 100, branch: null },
@@ -376,7 +411,7 @@ describe('journal entries: the lines balance', () => {
   })
 
   it('does not leave the platform scope raised after the trigger returns', async () => {
-    const entry = id()
+    const entry = await newEntry()
     const scope = await withTenant(
       harness.handle.db,
       {
@@ -403,14 +438,15 @@ describe('journal entries: the lines balance', () => {
   })
 
   it('checks each entry within its own org: a balanced entry elsewhere is unaffected', async () => {
-    const entry = id()
+    const entry = await newEntry(SEED.otherOrgId)
+    const account = await accountIn(SEED.otherOrgId)
     expect(
       await rejectedBy((tx) =>
         tx.execute(sql`
           insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
                                      debit_halalas, credit_halalas)
-          values (${id()}, ${SEED.otherOrgId}, ${entry}, ${id()}, '1000', 250, 0),
-                 (${id()}, ${SEED.otherOrgId}, ${entry}, ${id()}, '4000', 0, 250)`),
+          values (${id()}, ${SEED.otherOrgId}, ${entry}, ${account}, '1000', 250, 0),
+                 (${id()}, ${SEED.otherOrgId}, ${entry}, ${account}, '4000', 0, 250)`),
       ),
     ).toBeNull()
   })
