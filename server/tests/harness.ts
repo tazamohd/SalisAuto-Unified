@@ -30,6 +30,16 @@ function swapDatabase(url: string, database: string): string {
   return parsed.toString()
 }
 
+/** The subject `token(role)` signs when a suite does not name one.
+ *
+ *  Exported because it is also an id a fixture may have to create a `users`
+ *  row for: a route that records *who decided* writes `principal.userId` into
+ *  a column with a tenant-scoped reference to `users` (`leave_requests`'s
+ *  approver, since 0142). In production that principal signed in and always
+ *  has a row; in a suite it exists only in the JWT unless the fixture makes
+ *  one. One definition here so the formula is not copied into the suites. */
+export const principalId = (role: RoleId): string => `01JUSER${role.toUpperCase().padEnd(18, 'X').slice(0, 18)}`
+
 export interface Harness {
   app: FastifyInstance
   handle: DbHandle
@@ -172,7 +182,7 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
         scope: 'platform',
       })
         .setProtectedHeader({ alg: 'HS256' })
-        .setSubject(overrides.sub ?? `01JUSER${role.toUpperCase().padEnd(18, 'X').slice(0, 18)}`)
+        .setSubject(overrides.sub ?? principalId(role))
         .setIssuer(env.JWT_ISSUER)
         .setAudience(env.JWT_AUDIENCE)
         .setIssuedAt()
