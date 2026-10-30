@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
+import { CloseJobCardButton } from './CloseJobCard'
 import { railIndexFor, railLabelFor, stageScreenFor, type JobRow } from './stages'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
@@ -214,12 +215,19 @@ function NextStep({ job, invoice }: { job: JobRow; invoice?: InvoiceRow }) {
         <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={14} />
       </Button>
     )
-  } else if (job.stage === 'invoiced' && invoice) {
+  } else if (job.stage === 'invoiced') {
     body = (
-      <Button variant="outline" size="md" onClick={() => navigate(`/invoice-detail?id=${encodeURIComponent(invoice.id)}`)}>
-        <Icon name="Receipt" size={14} />
-        {t('Open the invoice')}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        {invoice ? (
+          <Button variant="outline" size="md" onClick={() => navigate(`/invoice-detail?id=${encodeURIComponent(invoice.id)}`)}>
+            <Icon name="Receipt" size={14} />
+            {t('Open the invoice')}
+          </Button>
+        ) : (
+          <p className="m-0 text-[13px] text-muted">{t('This job card has been invoiced.')}</p>
+        )}
+        <CloseJobCardButton job={job} />
+      </div>
     )
   } else {
     body = (

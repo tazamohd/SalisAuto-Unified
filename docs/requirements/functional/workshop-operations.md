@@ -207,11 +207,12 @@ The `WorkshopDelivery` and `WorkshopSignature` screens handle:
 
 1. **Delivery Checklist** — Final items verification before handover
 2. **Customer Signature** — Digital signature capture for handover acknowledgment
-3. **Vehicle Handover** — The gate pass lets the vehicle leave. Writing the vehicle's `last_service_at` on close is not implemented yet (workshop flow plan, phase 6)
+3. **Invoice and payment** — From the delivery stage the desk raises the invoice from the card's approved estimate (`POST /estimates/:id/invoice`), issues it (`POST /invoices/:id/issue`) and records the payment (`POST /invoices/:id/payments`). Issuing moves the card to `invoiced` by itself (D-217).
+4. **Vehicle Handover** — The gate pass (`POST /job-cards/:id/gate-pass`) lets the vehicle leave. It is issued only once every issued invoice on the card is paid in full, unless the garage switched `workshop.gatePassRequiresPayment` (D-221) off to release on account; the refusal is a 422 in both languages. The customer reads their own pass at `GET /portal/customer/job-cards/:id/gate-pass` (`customerGatePassResponse`).
 
 ### 8.2 Stage Transition
 
-Delivery is the `delivery` stage. Moving to `invoiced` does **not** generate an invoice: the invoice is raised and issued first, and issuing it moves the card to `invoiced` (gate D-217). Moving to `closed` marks the job as `delivered` status; it happens by itself once the invoice is paid in full and the delivery is signed off (gate D-218).
+Delivery is the `delivery` stage. Moving to `invoiced` does **not** generate an invoice: the invoice is raised and issued first, and issuing it moves the card to `invoiced` (gate D-217). Moving to `closed` marks the job as `delivered` status; it happens by itself once the invoice is paid in full and the delivery is signed off (gate D-218). A manager may also close the card by hand from the job card (`POST /jobs/:id/transition` to `closed`, which needs `jobcards:a`), through the same gate. Either way, closing writes the vehicle's `last_service_at` (never moving a later recorded service backwards).
 
 ## 9. Appointments
 

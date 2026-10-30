@@ -58,7 +58,6 @@ import { settleFindingsForLines } from '../services/finding-review'
 import type { Principal, Tx } from '../db/tenant'
 import { badRequest, notFound, ruleViolated } from '../http/errors'
 import { metaOf } from '../http/context'
-import { autoAdvanceJob } from './stage-gates'
 import {
   ResendTooSoon,
   TransportUnavailable,
@@ -637,12 +636,10 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
           .returning({ status: estimates.status, totalHalalas: estimates.totalHalalas })
         if (!updated) throw notFound('Estimate')
         after = { ...after, status: updated.status, totalHalalas: updated.totalHalalas, customerSignedAt: signedAt.toISOString() }
-        /* Workshop flow: signed on an estimate the shop already approved, the
-         * car goes to repair. `autoAdvanceJob` runs the one update under a
-         * branch-scoped system context, as the findings hand-off below does. */
-        if (updated.status === 'approved') {
-          await autoAdvanceJob(tx, principal, est.jobCardId, 'estimate', 'repair', 'estimate approved and signed', metaOf(request))
-        }
+        /* No automatic move here: a link is only issued on an estimate the
+         * shop has not approved yet, and the shop's approval moves the version
+         * the link is bound to, so a link signature always comes first. The
+         * move to repair happens on the shop's approval (`estimates.ts`). */
       } else if (body.data.action === 'reject') {
         const [updated] = await tx
           .update(estimates)

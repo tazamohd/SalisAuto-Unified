@@ -79,6 +79,7 @@ function useSettingCopy(): Record<string, SettingCopy> {
     'workshop.gateInvoiceIssued': { title: t('Invoiced waits for an issued invoice'), description: t('A job card stays at delivery until its invoice is issued; issuing it moves the card on by itself. On unless switched off.'), unset: gateOn },
     'workshop.gatePaidAndSignedOff': { title: t('Closing waits for payment and sign-off'), description: t('A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.'), unset: gateOn },
     'workshop.gateQcRecorded': { title: t('Leaving quality check needs a recorded result'), description: t('A job card goes to delivery only on a recorded pass with every checklist item passed, and back to repair only on a recorded return with its reason. Passing still needs approval and a second person. On unless switched off.'), unset: gateOn },
+    'workshop.gatePassRequiresPayment': { title: t('Gate pass waits for payment'), description: t('The gate pass that lets the vehicle out is issued only once every issued invoice on the job card is paid in full. Switch off to release vehicles on account, for fleet or insurance customers. On unless switched off.'), unset: gateOn },
     'workshop.qcChecklist': { title: t('Quality check items'), description: t('The items quality control checks on every car, each with a key, an English label and an Arabic label.'), unset: t('Not set: the six standard items are used.') },
   }
 }

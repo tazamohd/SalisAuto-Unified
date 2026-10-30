@@ -273,6 +273,15 @@ export const ORG_DECISIONS = {
     decision: 'D-220',
     description: 'The items quality control checks on every car. Unset, the six standard items are used.',
   },
+  /* Workshop flow phase 6. Read by `POST /job-cards/:id/gate-pass` alone.
+   * Unset means **on**, like the stage gates above; a garage that releases
+   * cars on account (fleet, insurance) switches it off. */
+  'workshop.gatePassRequiresPayment': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-221',
+    description: 'Whether a gate pass is issued only once every issued invoice on the job card is paid in full.',
+  },
   /* CC-02 expected duration. Who may assign a job and set its expected
    * duration, and whether an omitted duration is auto-filled from the garage's
    * own median net time.

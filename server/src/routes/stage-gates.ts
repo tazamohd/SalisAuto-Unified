@@ -33,6 +33,7 @@ import {
   jobCards,
   jobHolds,
   jobTimeEntries,
+  vehicles,
 } from '../db/schema'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../db/tenant'
 import { conflict } from '../http/errors'
@@ -72,6 +73,30 @@ export async function readStageGatePolicy(tx: Tx, orgId: string): Promise<StageG
     read('qcRecorded'),
   ])
   return { findingsReviewed, customerApproval, workDone, invoiceIssued, paidAndSignedOff, qcRecorded }
+}
+
+/** The card's issued invoices, and how many of them are not paid in full.
+ *  One count for the invoiced/closed gates and for the gate pass (D-221), so
+ *  "paid" cannot mean one thing at the barrier and another at closing. */
+export async function jobInvoiceSettlement(
+  tx: Tx,
+  jobCardId: string,
+): Promise<{ issuedInvoices: number; unpaidInvoices: number }> {
+  const [row] = await tx
+    .select({
+      issued: sql<string>`count(*)`,
+      unpaid: sql<string>`count(*) filter (where ${invoices.status} <> 'paid')`,
+    })
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.jobCardId, jobCardId),
+        isNotNull(invoices.issuedAt),
+        notInArray(invoices.status, [...NOT_ISSUED]),
+        isNull(invoices.deletedAt),
+      ),
+    )
+  return { issuedInvoices: Number(row?.issued ?? 0), unpaidInvoices: Number(row?.unpaid ?? 0) }
 }
 
 /** The facts one edge needs, counted from the card's own records. Edges with
@@ -137,22 +162,9 @@ export async function stageGateFacts(tx: Tx, jobCardId: string, from: JobStage, 
   }
 
   if ((from === 'delivery' && to === 'invoiced') || (from === 'invoiced' && to === 'closed')) {
-    const [row] = await tx
-      .select({
-        issued: count,
-        unpaid: sql<string>`count(*) filter (where ${invoices.status} <> 'paid')`,
-      })
-      .from(invoices)
-      .where(
-        and(
-          eq(invoices.jobCardId, jobCardId),
-          isNotNull(invoices.issuedAt),
-          notInArray(invoices.status, [...NOT_ISSUED]),
-          isNull(invoices.deletedAt),
-        ),
-      )
-    facts.issuedInvoices = Number(row?.issued ?? 0)
-    facts.unpaidInvoices = Number(row?.unpaid ?? 0)
+    const settlement = await jobInvoiceSettlement(tx, jobCardId)
+    facts.issuedInvoices = settlement.issuedInvoices
+    facts.unpaidInvoices = settlement.unpaidInvoices
   }
 
   if (from === 'qc' && (to === 'delivery' || to === 'repair')) {
@@ -226,6 +238,13 @@ export async function moveJobStage(
     await accrueDeliveredForJob(tx, principal, after)
   }
 
+  /* Phase 6: a closed card is a finished service, so the vehicle's last
+   * service moves to now. Here, in the one writer, so the automatic close and
+   * the manager's close cannot differ. */
+  if (to === 'closed' && before.stage !== 'closed') {
+    await recordVehicleService(tx, principal, after, actorId, options.meta)
+  }
+
   await writeAudit(tx, {
     actor: principal,
     action: 'transition',
@@ -237,6 +256,48 @@ export async function moveJobStage(
     ...options.meta,
   })
   return { before, after }
+}
+
+/** Writes `vehicles.last_service_at` for the card's vehicle at close.
+ *
+ *  `greatest(...)` so a later service already on the record (imported history,
+ *  a second card closed first) is never moved backwards. A card with no linked
+ *  vehicle — opened from a label only — has nothing to write, and that is not
+ *  a reason to refuse the close. The vehicle is read under the same principal
+ *  as the move: a vehicle that principal cannot see is left alone rather than
+ *  written past its RLS. */
+async function recordVehicleService(
+  tx: Tx,
+  principal: Principal,
+  job: JobRow,
+  actorId: string | null,
+  meta: Partial<RequestMeta>,
+): Promise<void> {
+  if (!job.vehicleId) return
+  const [vehicle] = await tx
+    .select({ id: vehicles.id, lastServiceAt: vehicles.lastServiceAt })
+    .from(vehicles)
+    .where(and(eq(vehicles.id, job.vehicleId), isNull(vehicles.deletedAt)))
+    .limit(1)
+  if (!vehicle) return
+  const [updated] = await tx
+    .update(vehicles)
+    .set({
+      lastServiceAt: sql`greatest(coalesce(${vehicles.lastServiceAt}, now()), now())`,
+      updatedBy: actorId,
+    })
+    .where(eq(vehicles.id, vehicle.id))
+    .returning({ lastServiceAt: vehicles.lastServiceAt })
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'update',
+    entity: 'vehicle',
+    entityId: vehicle.id,
+    before: { lastServiceAt: vehicle.lastServiceAt },
+    after: { lastServiceAt: updated?.lastServiceAt ?? null, jobCardId: job.id },
+    reason: `job card ${job.code} closed`,
+    ...meta,
+  })
 }
 
 /** Moves a card one stage on by itself when the event that finishes its

@@ -45,6 +45,12 @@ export const NAV: readonly NavGroup[] = [
         "route": "/blocked-work"
       },
       {
+        "label": "Gate Pass",
+        "key": "gate-pass",
+        "screen": "GatePass",
+        "route": "/gate-pass"
+      },
+      {
         "label": "Appointments",
         "key": "appointments",
         "screen": "Appointments",

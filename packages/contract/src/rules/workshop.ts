@@ -331,6 +331,52 @@ export function checkStageGates(
   return null
 }
 
+/* ── Workshop flow, phase 6: the gate pass waits for the money ── */
+
+/** The org-decision key behind the gate-pass rule (D-221). Unset reads as on. */
+export const GATE_PASS_PAYMENT_DECISION = 'workshop.gatePassRequiresPayment' as const
+
+/** A refusal the customer-facing desk shows as it stands, so it carries both
+ *  languages rather than leaving the Arabic to a client dictionary. */
+export interface BilingualRuleFailure extends RuleFailure {
+  messages: { en: string; ar: string }
+}
+
+/** Whether a gate pass may be issued for a card, given its invoices.
+ *
+ *  `requiresPayment` is the garage's D-221 answer. On, the car leaves only
+ *  once the card has an issued invoice and none of its issued invoices is
+ *  still unpaid — the same counting the invoiced → closed gate uses. Off, the
+ *  pass is released on account (a fleet or an insurer settles later), and
+ *  this rule never refuses. The stage rule (`delivery` or later) is the
+ *  route's own and runs before this one. */
+export function checkGatePassRelease(args: {
+  requiresPayment: boolean
+  issuedInvoices: number
+  unpaidInvoices: number
+}): BilingualRuleFailure | null {
+  if (!args.requiresPayment) return null
+  const fail = (en: string, ar: string): BilingualRuleFailure => ({
+    code: 'rule_violated',
+    message: en,
+    field: 'gatePassRequiresPayment',
+    messages: { en, ar },
+  })
+  if (args.issuedInvoices === 0) {
+    return fail(
+      'Issue the invoice for this job card and record its payment before the gate pass.',
+      'أصدر فاتورة بطاقة العمل هذه وسجّل سدادها قبل إصدار تصريح الخروج.',
+    )
+  }
+  if (args.unpaidInvoices > 0) {
+    return fail(
+      `${args.unpaidInvoices} invoice(s) on this job card are not paid in full. The gate pass is issued once they are.`,
+      `${args.unpaidInvoices} فاتورة على بطاقة العمل هذه لم تُسدَّد بالكامل. يصدر تصريح الخروج بعد سدادها.`,
+    )
+  }
+  return null
+}
+
 /** Neutral facts: every count zero, nothing approved or signed. */
 export const NO_STAGE_GATE_FACTS: StageGateFacts = {
   findingsAwaitingCheck: 0,

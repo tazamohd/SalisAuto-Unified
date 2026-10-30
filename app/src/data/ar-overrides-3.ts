@@ -3398,4 +3398,29 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Work on your vehicles": "الأعمال على مركباتك",
   "Your pickup code has not been issued yet. It is released once your invoice is paid.": "لم يُصدر رمز الاستلام بعد. يُصدر بمجرد سداد فاتورتك.",
   "Your pickup code has not been issued yet. The workshop will release it when your vehicle is ready.": "لم يُصدر رمز الاستلام بعد. ستصدره الورشة عندما تكون مركبتك جاهزة.",
+
+  // ── Workshop flow, phase 6: delivery invoice, gate pass rule (D-221), close ──
+  "Could not issue the invoice": "تعذّر إصدار الفاتورة",
+  "The invoice could not be issued.": "تعذّر إصدار الفاتورة.",
+  "Enter the due date": "أدخل تاريخ الاستحقاق",
+  "Could not raise the invoice": "تعذّر إنشاء الفاتورة",
+  "The invoice could not be raised.": "تعذّر إنشاء الفاتورة.",
+  "No approved estimate on this job card to invoice yet.": "لا يوجد عرض سعر معتمد على بطاقة العمل هذه لفوترته بعد.",
+  "Approved estimates not yet invoiced": "عروض أسعار معتمدة لم تُفوتر بعد",
+  "Raise invoice": "إنشاء الفاتورة",
+  "Raising and issuing the invoice needs create and edit on invoices.": "إنشاء الفاتورة وإصدارها يتطلبان صلاحيتي الإنشاء والتعديل على الفواتير.",
+  "Issue invoice": "إصدار الفاتورة",
+  "Every invoice on this job card is settled.": "سُدّدت كل فواتير بطاقة العمل هذه.",
+  "Delivery checklist saved": "حُفظت قائمة التسليم",
+  "The estimates could not be loaded": "تعذّر تحميل عروض الأسعار",
+  "The pass is issued once the invoice is paid in full, unless this garage releases vehicles on account.":
+    "يصدر التصريح بعد سداد الفاتورة بالكامل، ما لم تكن الورشة تسلّم المركبات على الحساب.",
+  "The job card could not be closed.": "تعذّر إغلاق بطاقة العمل.",
+  "Could not close the job card": "تعذّر إغلاق بطاقة العمل",
+  "Close job card": "إغلاق بطاقة العمل",
+  "Gate pass waits for payment": "تصريح الخروج ينتظر السداد",
+  "The gate pass that lets the vehicle out is issued only once every issued invoice on the job card is paid in full. Switch off to release vehicles on account, for fleet or insurance customers. On unless switched off.":
+    "لا يصدر تصريح خروج المركبة إلا بعد سداد كل فاتورة صادرة على بطاقة العمل بالكامل. أوقفه لتسليم المركبات على الحساب لعملاء الأساطيل أو التأمين. مفعّل ما لم يُوقف.",
+  "pending clearance": "بانتظار الاعتماد",
+  "credited": "مُشعَر دائن",
 }

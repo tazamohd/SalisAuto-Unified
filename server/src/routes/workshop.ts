@@ -68,8 +68,13 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
      * `va` on jobcards — it passes quality, it releases no money (F-002) — so
      * the one transition that *is* the QC gate, qc → delivery, is gated on
      * `jobcards:a`. Every other transition moves the work itself and still
-     * requires `jobcards:e`. The matrix was right; this route was wrong. */
-    requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' ? 'a' : 'e')
+     * requires `jobcards:e`. The matrix was right; this route was wrong.
+     *
+     * Workshop flow phase 6: closing a card by hand is the same kind of act —
+     * a manager signing the job off past the automatic close — so it needs
+     * `jobcards:a` too. The automatic close (`autoAdvanceJob`) runs as the
+     * system and is not a person's grant. */
+    requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' || parsed.data.to === 'closed' ? 'a' : 'e')
     const { id } = request.params as { id: string }
 
     const moved = await withTenant(deps.db, principal, async (tx) => {
