@@ -25,6 +25,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
+import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
+import { calendarDay } from '../src/routes/maintenance-schedules'
 import { SEED, startHarness, type Harness } from './harness'
 import { client, expectStatus } from './route-client'
 
@@ -57,7 +59,9 @@ const CREATE = {
   policyNo: 'MTR-1048821',
   claimRef: 'CLM-2026-004812',
   najmRef: 'RD26104455',
-  lossDate: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString().slice(0, 10),
+  /* Riyadh's day, not UTC's: `checkLossDate` compares against the Riyadh
+   * date, so after 21:00 UTC a UTC day is already a day behind it. */
+  lossDate: calendarDay(DEFAULT_ORG_TIMEZONE, new Date(Date.now() - 2 * 24 * 3600 * 1000)),
   vehicleMake: 'Toyota Camry',
   vehicleYear: 2023,
   vehiclePlate: 'RKB 4821',
@@ -99,7 +103,7 @@ describe('the repair-authorization stage machine', () => {
     expectStatus(
       await api('accountant').post('/api/v1/repair-cases', undefined, {
         ...CREATE,
-        lossDate: new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10),
+        lossDate: calendarDay(DEFAULT_ORG_TIMEZONE, new Date(Date.now() + 24 * 3600 * 1000)),
       }),
       400,
     )
