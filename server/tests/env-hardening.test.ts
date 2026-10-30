@@ -48,6 +48,12 @@ const production = {
    * rather than a per-test addition, so that a test about some *other* guard
    * is not really testing this one. */
   FIELD_ENCRYPTION_KEYS: FIELD_KEY,
+  /* Same reasoning as the key above. `APPROVAL_LINK_URL_BASE` defaults to
+   * `http://localhost:5173/estimate-approval`, and production additionally
+   * requires a public host and https — a token in that link is a credential.
+   * Left unset, every test below would throw on this guard instead of the one
+   * it names. */
+  APPROVAL_LINK_URL_BASE: 'https://portal.example.sa/estimate-approval',
 }
 
 describe('JWT_SECRET strength in production', () => {
