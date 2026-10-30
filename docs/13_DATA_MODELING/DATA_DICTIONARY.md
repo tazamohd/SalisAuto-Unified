@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-30
 
-Every column of every table, 4760 in total.
+Every column of every table, 4776 in total.
 
 ## `organizations`
 
@@ -1155,6 +1155,32 @@ A job waiting on parts, or on an approval no other row holds (CC-10). Recorded, 
 | `job_holds_open_idx` | yes | orgId, jobCardId, reason |
 | `job_holds_job_idx` | no | orgId, jobCardId |
 | `job_holds_org_idx` | no | orgId, branchId |
+
+## `job_line_progress`
+
+Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). One live row per estimate line; undo soft-deletes it, so who marked it done and when survives. The repair → qc gate (D-216) counts the approved lines with no live row here.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | FK → jobCards | — | — |
+| `estimate_line_id` | varchar(ULID_LENGTH) | NOT NULL | FK → estimateLines | — | — |
+| `done_at` | timestamptz | NOT NULL | — | now() | — |
+| `done_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `job_line_progress_live_idx` | yes | orgId, estimateLineId |
+| `job_line_progress_job_idx` | no | orgId, jobCardId |
 
 ## `reception_queue_entries`
 
@@ -6886,6 +6912,8 @@ Quality Control — final inspection process before vehicle delivery. One row pe
 | `inspected_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `inspected_at` | timestamptz | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `checklist` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
+| `result` | varchar(16) | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

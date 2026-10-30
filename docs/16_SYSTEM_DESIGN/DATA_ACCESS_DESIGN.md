@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-10-30
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 243 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 244 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -175,7 +175,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | salesPlaybookEntries | `/sales-playbook` | crm | yes | 2 | 4 | 3 |
 | emergingTechnologies | `/emerging-technologies` | ai | read-only | 2 | 2 | 2 |
 | nextGenTechnologies | `/next-gen-technologies` | ai | read-only | 2 | 2 | 2 |
-| qualityControl | `/quality-control` | jobcards | read-only | 2 | 2 | 1 |
+| qualityControl | `/quality-control` | jobcards | read-only | 2 | 2 | 2 |
 | workflowBuilder | `/workflow-builder` | aiadmin | yes | 1 | 2 | 2 |
 | callLogs | `/call-logs` | callcenter | yes | 7 | 8 | 9 |
 | supplierBills | `/accounting/supplier-bills` | accounting | read-only | 3 | 7 | 3 |

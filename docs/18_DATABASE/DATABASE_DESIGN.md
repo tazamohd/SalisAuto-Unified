@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-10-30
 
-PostgreSQL, accessed through Drizzle ORM. 260 tables, 4760 columns, 143 migrations.
+PostgreSQL, accessed through Drizzle ORM. 261 tables, 4776 columns, 145 migrations.
 
 ## Migrations
 
@@ -159,24 +159,26 @@ PostgreSQL, accessed through Drizzle ORM. 260 tables, 4760 columns, 143 migratio
 | `server/drizzle/0140_board_external_exception.sql` | — |
 | `server/drizzle/0141_money_stock_reference_integrity.sql` | — |
 | `server/drizzle/0142_ownership_reference_integrity.sql` | — |
+| `server/drizzle/0143_job_line_progress.sql` | — |
+| `server/drizzle/0144_qc_checklist_result.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 285 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 285 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 32 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 285 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 286 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 286 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 33 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 286 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 243 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 244 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 73 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **318 of 733** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 415 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **321 of 737** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 416 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -269,6 +271,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_holds` | `job_holds_open_idx` | yes | orgId, jobCardId, reason |
 | `job_holds` | `job_holds_job_idx` | no | orgId, jobCardId |
 | `job_holds` | `job_holds_org_idx` | no | orgId, branchId |
+| `job_line_progress` | `job_line_progress_live_idx` | yes | orgId, estimateLineId |
+| `job_line_progress` | `job_line_progress_job_idx` | no | orgId, jobCardId |
 | `reception_queue_entries` | `reception_queue_entries_ticket_idx` | yes | orgId, branchId, serviceDate, ticketNumber |
 | `reception_queue_entries` | `reception_queue_entries_appointment_idx` | yes | orgId, appointmentId |
 | `reception_queue_entries` | `reception_queue_entries_day_idx` | no | orgId, branchId, serviceDate, status |

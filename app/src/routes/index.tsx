@@ -466,7 +466,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
       'Technician-Portal-Attendance', 'Technician-Portal-Guides', 'Technician-Portal-Software',
-      'Technician-Mobile', 'Technician-App-Home', 'Technician-App-Jobs',
+      'Technician-App-Home',
       'Technician-App-Clock', 'Technician-App-Lookup', 'Technician-App-Profile',
       'Purchase-Agent-Dashboard', 'Purchase-Agent-Tasks', 'Purchase-Agent-Quotations',
       'Purchase-Agent-Payments', 'Purchase-Agent-Delivery', 'Purchase-Agent-Orders',
@@ -628,6 +628,10 @@ const FLOOR_ROUTES = [
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
 
+/** The technician's one job list, and the two retired lists that redirect to it. */
+const TECHNICIAN_JOBS_ROUTE = '/technician-portal-my-jobs'
+const RETIRED_TECHNICIAN_JOB_ROUTES = ['/technician-app-jobs', '/technician-mobile'] as const
+
 export function AppRoutes() {
   return (
     // One boundary for the whole table: a lazy screen suspends here to the
@@ -755,6 +759,11 @@ export function AppRoutes() {
             surface. Their old URLs still land somewhere real. */}
         {RETIRED_AI_ROUTES.map((path) => (
           <Route key={path} path={path} element={<Navigate to={ASSISTANT_ROUTE} replace />} />
+        ))}
+        {/* Three technician job lists folded into My Jobs; old links and
+            installed-app shortcuts still land on the real one. */}
+        {RETIRED_TECHNICIAN_JOB_ROUTES.map((path) => (
+          <Route key={path} path={path} element={<Navigate to={TECHNICIAN_JOBS_ROUTE} replace />} />
         ))}
         <Route path="*" element={<Navigate to="/error404" replace />} />
       </Routes>

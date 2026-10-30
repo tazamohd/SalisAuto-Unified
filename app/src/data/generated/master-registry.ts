@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-10-23'
+export const REGISTRY_GENERATED_AT = '2026-10-30'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -6248,25 +6248,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": "project/spec-shots/101-Technician-Performance.png"
   },
   {
-    "screenId": "F-102",
-    "name": "Technician-Mobile",
-    "title": "Technician Mobile",
-    "route": "/technician-mobile",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "jobcards",
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/102-Technician-Mobile.png"
-  },
-  {
     "screenId": "F-103",
     "name": "Technician-App-Home",
     "title": "Technician App Home",
@@ -6284,25 +6265,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/103-Technician-App-Home.png"
-  },
-  {
-    "screenId": "F-104",
-    "name": "Technician-App-Jobs",
-    "title": "Technician App Jobs",
-    "route": "/technician-app-jobs",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "jobcards",
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/104-Technician-App-Jobs.png"
   },
   {
     "screenId": "F-105",

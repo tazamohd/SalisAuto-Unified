@@ -12,13 +12,13 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-10-30 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens |
 | --- | --- | --- | --- | --- | --- |
-| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 46 | 275 | 31 | 45 of 46 |
+| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 44 | 280 | 31 | 43 of 44 |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 4 | 24 | 2 | 4 of 4 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 18 | 135 | 13 | 13 of 18 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 11 | 66 | 6 | 11 of 11 |
@@ -31,8 +31,8 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 71 | 7 | 8 of 8 |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 40 | 17 | 0 | 38 of 40 |
 | AI and automation | [CAP-AI](AI.md) | 22 | 42 | 5 | 13 of 22 |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 54 | 244 | 13 | 47 of 54 |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 54 | 246 | 13 | 47 of 54 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 23 | 0 | 2 of 30 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 40 | 2 | 0 | 1 of 40 |
-| Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 18 | 0 | 10 of 11 |
+| Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 21 | 0 | 10 of 11 |
 | Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 28 | 0 | 0 | 0 of 28 |

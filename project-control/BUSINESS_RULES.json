@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26",
+  "generatedAt": "2026-10-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 118,
-    "guards": 25,
+    "rules": 122,
+    "guards": 27,
     "calculations": 3,
-    "constants": 15
+    "constants": 17
   },
   "rules": [
     {
@@ -1339,6 +1339,17 @@
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
     {
+      "id": "BR-WORKSHOP-checkGatePassRelease",
+      "name": "checkGatePassRelease",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one.",
+      "section": "§Workshop",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkInvoiceable",
       "name": "checkInvoiceable",
       "domain": "workshop",
@@ -1347,6 +1358,19 @@
       "section": "§Workshop",
       "messages": [
         "A job must reach delivery before it can be invoiced."
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-checkStageGates",
+      "name": "checkStageGates",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing.",
+      "section": "§Workshop",
+      "messages": [
+        "string): RuleFailure => ({"
       ],
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
@@ -1362,6 +1386,17 @@
         "The job is already at ${to}.",
         "A job at ${from} cannot move to ${to}."
       ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-GATE_PASS_PAYMENT_DECISION",
+      "name": "GATE_PASS_PAYMENT_DECISION",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "The org-decision key behind the gate-pass rule (D-221). Unset reads as on.",
+      "section": "§Workshop",
+      "value": "'workshop.gatePassRequiresPayment' as const",
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
@@ -1384,6 +1419,17 @@
       "statement": "An appointment cannot double-book a bay. Half-open intervals, so a job ending at 10:30 and one starting at 10:30 do not collide.",
       "section": "§Workshop",
       "messages": [],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-STAGE_GATE_DECISIONS",
+      "name": "STAGE_GATE_DECISIONS",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "The org-decision key behind each gate, for the server's one reader.",
+      "section": "§Workshop",
+      "value": "{",
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     }

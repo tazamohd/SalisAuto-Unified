@@ -7,11 +7,11 @@
 
 # Exception scenarios
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-10-30
 
 Every refusal the system can produce from a business rule, derived from the guard functions rather than imagined. Each is a scenario somebody has to design a screen for: a user who hits it needs to know what happened and what to do next.
 
-25 guards, each returning a named failure with a message intended for the user.
+27 guards, each returning a named failure with a message intended for the user.
 
 | Scenario | Trigger | What the user is told | Enforced in |
 | --- | --- | --- | --- |
@@ -38,7 +38,9 @@ Every refusal the system can produce from a business rule, derived from the guar
 | SCN-WORKSHOP-checkBayFree | `checkBayFree` | "${candidate.bay} is already booked for that time." | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkCheckInPolicy | Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records ("whether the check-in offers add-on suggestions") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape. | "This workshop requires the exterior-condition walkaround to be recorded before the vehicle can move to inspection." / "This workshop requires the check-in walkaround photo before the vehicle can move to inspection." / "This vehicle arrived ${Math.round(facts.minutesLate)} minutes after its booked time, and this workshop requires a manager to approve a late arrival before check" | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkEstimateFresh | An expired estimate cannot be approved. | "This estimate has expired and cannot be approved." | `packages/contract/src/rules/workshop.ts` |
+| SCN-WORKSHOP-checkGatePassRelease | Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one. | _no message string found in the guard_ | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkInvoiceable | A completed job card is required before invoicing. | "A job must reach delivery before it can be invoiced." | `packages/contract/src/rules/workshop.ts` |
+| SCN-WORKSHOP-checkStageGates | The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing. | "string): RuleFailure => ({" | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkStageTransition | A stage gate cannot be skipped. The table is consulted through the shared lifecycle framework (`rules/transitions.ts`), but the job keeps its own sentences and its `to` field: `POST /jobs/:id/transition` and the app's workshop screens pin these exact messages, and routing them through `checkTransition` would append " closed is final." to the closed case. | "The job is already at ${to}." / "A job at ${from} cannot move to ${to}." | `packages/contract/src/rules/workshop.ts` |
 
 ## Authorization refusals
