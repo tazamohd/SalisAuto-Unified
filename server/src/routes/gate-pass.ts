@@ -24,7 +24,7 @@
  *  to the job, not the creation of a new one.
  */
 import { randomBytes } from 'node:crypto'
-import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import { and, eq, gt, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { GATE_PASS_VALIDITY_HOURS, gatePassScanBody, type CustomerGatePassResponse } from '@salis/contract'
@@ -41,6 +41,7 @@ import { presentRow, type RouteDeps } from './collections'
 import { readOrgDecision } from './org-decisions'
 import { CUSTOMER, requirePersona } from './portal'
 import { jobInvoiceSettlement } from './stage-gates'
+import { latestGatePass, presentCustomerPass } from '../services/customer-gate-pass'
 
 /** Crockford base32 minus the letters a shop floor misreads as numbers
  *  (`I`/`L` for `1`, `O` for `0`) — the code is read off a phone screen at a
@@ -252,27 +253,8 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     return withTenant(deps.db, principal, async (tx) => {
       const job = await findOne(tx, jobsDef(), jobCardIdParam)
-      const [row] = await tx
-        .select()
-        .from(gatePasses)
-        .where(and(eq(gatePasses.jobCardId, String(job.id)), isNull(gatePasses.deletedAt)))
-        .orderBy(desc(gatePasses.createdAt), desc(gatePasses.id))
-        .limit(1)
-      if (!row) return { pass: null }
-      const expiresAt = new Date(row.expiresAt)
-      return {
-        pass: {
-          id: row.id,
-          jobCardId: row.jobCardId,
-          jobCardCode: row.jobCardCode ?? null,
-          vehicleLabel: row.vehicleLabel ?? null,
-          code: row.code,
-          status: row.status === 'used' ? 'used' : 'issued',
-          expiresAt: expiresAt.toISOString(),
-          expired: row.status !== 'used' && expiresAt.getTime() <= Date.now(),
-          usedAt: row.usedAt ? new Date(row.usedAt).toISOString() : null,
-        },
-      }
+      const row = await latestGatePass(tx, String(job.id))
+      return { pass: row ? presentCustomerPass(row) : null }
     })
   })
 }
