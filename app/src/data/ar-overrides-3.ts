@@ -3304,8 +3304,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Repair starts once the shop has approved the estimate and the customer has signed it; the card then moves to repair by itself. On unless switched off.":
     "يبدأ الإصلاح بعد اعتماد الورشة لعرض السعر وتوقيع العميل عليه، ثم تنتقل البطاقة إلى الإصلاح تلقائيًا. مفعّل ما لم يُوقف.",
   "Quality check waits for the work to stop": "فحص الجودة ينتظر توقف العمل",
-  "A job card cannot go to quality check while a job timer is running or paused on it, or a hold is open. On unless switched off.":
-    "لا تنتقل بطاقة العمل إلى فحص الجودة ما دام مؤقت عمل يعمل أو متوقفًا مؤقتًا عليها، أو كان عليها تعليق مفتوح. مفعّل ما لم يُوقف.",
+  "A job card cannot go to quality check while a job timer is running or paused on it, a hold is open, or an approved line is not marked done. On unless switched off.":
+    "لا تنتقل بطاقة العمل إلى فحص الجودة ما دام مؤقت عمل يعمل أو متوقفًا مؤقتًا عليها، أو عليها تعليق مفتوح، أو بند معتمد لم يُعلَّم كمنجز. مفعّل ما لم يُوقف.",
   "Invoiced waits for an issued invoice": "الفوترة تنتظر إصدار الفاتورة",
   "A job card stays at delivery until its invoice is issued; issuing it moves the card on by itself. On unless switched off.":
     "تبقى بطاقة العمل في مرحلة التسليم حتى تصدر فاتورتها، وإصدارها ينقل البطاقة تلقائيًا. مفعّل ما لم يُوقف.",
@@ -3344,6 +3344,32 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "أوقف العميل رسائل عروض الأسعار على هذه القناة. انسخ الرابط بدلًا من ذلك.",
   "The customer record has no phone number. Copy the link instead.": "لا يوجد رقم جوال في سجل العميل. انسخ الرابط بدلًا من ذلك.",
   "The message could not be sent. Copy the link instead.": "تعذّر إرسال الرسالة. انسخ الرابط بدلًا من ذلك.",
+
+  // ── Workshop flow, phase 4: the technician's repair bay ──
+  "%n approved line(s) not marked done": "%n من البنود المعتمدة لم يُعلَّم كمنجز",
+  "Approved work": "الأعمال المعتمدة",
+  "Could not send it back": "تعذّر إعادتها",
+  "Could not start the timer": "تعذّر تشغيل المؤقت",
+  "Found something new": "وجدت شيئًا جديدًا",
+  "How serious is it?": "ما مدى خطورته؟",
+  "No approved lines on this job card.": "لا توجد بنود معتمدة على بطاقة العمل هذه.",
+  "No timer running": "لا يوجد مؤقت يعمل",
+  "Note for the advisor": "ملاحظة لمستشار الخدمة",
+  "Open the job timer": "فتح مؤقت العمل",
+  "Request parts": "طلب قطع",
+  "Sent back for an estimate": "أُعيدت لعرض سعر",
+  "Sent to quality check": "أُرسلت لفحص الجودة",
+  "Start timer on this job": "تشغيل المؤقت على هذا العمل",
+  "Stop the timer on this job first": "أوقف المؤقت على هذا العمل أولًا",
+  "The job card goes back to the estimate. Repair continues once the customer approves the extra work.":
+    "تعود بطاقة العمل إلى عرض السعر. يستمر الإصلاح بعد موافقة العميل على العمل الإضافي.",
+  "What did you find?": "ماذا وجدت؟",
+  "Your timer is running on %code": "مؤقتك يعمل على %code",
+  "Timer paused on this job": "المؤقت متوقف مؤقتًا على هذا العمل",
+  "Timer running on this job": "المؤقت يعمل على هذا العمل",
+  "Send back for an estimate": "إعادة لعرض سعر",
+  "Mark Repair Complete": "تعليم الإصلاح كمكتمل",
+  "Loading...": "جارٍ التحميل...",
   "A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.":
     "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",
   "Waiting on customer and waiting on parts are read from the live API; this build has none.":

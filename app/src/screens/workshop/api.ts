@@ -412,3 +412,50 @@ export function isExternalDependency(error: unknown): boolean {
 }
 
 export { RepositoryError }
+
+/* ── Workshop flow phase 4: the approved work, line by line ── */
+
+/** One approved line as `GET /jobs/:id/work-lines` returns it — no prices.
+ *  Mirrors `jobWorkLine` in `packages/contract/src/entities/jobCard.ts`. */
+export interface JobWorkLine {
+  lineId: string
+  estimateId: string
+  estimateCode: string
+  description: string
+  descriptionAr: string | null
+  kind: 'part' | 'labour'
+  qty: number
+  done: boolean
+  doneAt: string | null
+  doneBy: string | null
+  note: string | null
+}
+
+export interface JobWorkLines {
+  jobCardId: string
+  stage: string
+  rows: JobWorkLine[]
+}
+
+/** `GET /jobs/:id/work-lines` — the live lines of the card's approved estimates. */
+export function fetchWorkLines(jobRef: string): Promise<JobWorkLines> {
+  return get(`jobs/${encodeURIComponent(jobRef)}/work-lines`)
+}
+
+/** Marks one approved line done, or takes it back. Only while the card is at
+ *  repair; the server answers with the card's lines as they now stand. */
+export function setWorkLineDone(jobRef: string, lineId: string, done: boolean, note?: string): Promise<JobWorkLines> {
+  return post(
+    `jobs/${encodeURIComponent(jobRef)}/work-lines/${encodeURIComponent(lineId)}/${done ? 'done' : 'undone'}`,
+    note ? { note } : {},
+  )
+}
+
+/** `POST /job-cards/:id/inspection-findings` — a finding recorded by the
+ *  technician during repair (GL-06 starts it at `recorded`). */
+export function recordFinding(
+  jobRef: string,
+  body: { category: string; item: string; severity: 'monitor' | 'attention' | 'urgent' | 'unsafe'; internalNote?: string },
+): Promise<Record<string, unknown>> {
+  return post(`job-cards/${encodeURIComponent(jobRef)}/inspection-findings`, body)
+}

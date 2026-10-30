@@ -242,6 +242,11 @@ export interface StageGateFacts {
   findingsAwaitingCheck: number
   /** An estimate on this card that the shop approved and the customer signed. */
   approvedAndSigned: boolean
+  /** Estimates on this card still open (draft or sent) — a supplementary
+   *  estimate for work found mid-repair holds repair until it is decided. */
+  openEstimates: number
+  /** Live lines of the card's approved estimates not yet marked done. */
+  linesNotDone: number
   /** Job timers on this card still running or paused. */
   liveTimers: number
   /** Holds on this card not yet released. */
@@ -275,11 +280,19 @@ export function checkStageGates(
       `${facts.findingsAwaitingCheck} finding(s) are still waiting on a supervisor check. Decide them before the estimate.`,
     )
   }
-  if (from === 'estimate' && to === 'repair' && policy.customerApproval && !facts.approvedAndSigned) {
-    return fail(
-      'customerApproval',
-      'Repair starts once the shop has approved the estimate and the customer has signed it.',
-    )
+  if (from === 'estimate' && to === 'repair' && policy.customerApproval) {
+    if (!facts.approvedAndSigned) {
+      return fail(
+        'customerApproval',
+        'Repair starts once the shop has approved the estimate and the customer has signed it.',
+      )
+    }
+    if (facts.openEstimates > 0) {
+      return fail(
+        'customerApproval',
+        'An estimate on this job card is still open. Repair resumes once it is approved and signed, or rejected.',
+      )
+    }
   }
   if (from === 'repair' && to === 'qc' && policy.workDone) {
     if (facts.liveTimers > 0) {
@@ -287,6 +300,9 @@ export function checkStageGates(
     }
     if (facts.openHolds > 0) {
       return fail('workDone', 'This job card has an open hold. Release it before quality check.')
+    }
+    if (facts.linesNotDone > 0) {
+      return fail('workDone', `${facts.linesNotDone} approved line(s) are not marked done yet.`)
     }
   }
   if (from === 'delivery' && to === 'invoiced' && policy.invoiceIssued && facts.issuedInvoices === 0) {
@@ -307,6 +323,8 @@ export function checkStageGates(
 export const NO_STAGE_GATE_FACTS: StageGateFacts = {
   findingsAwaitingCheck: 0,
   approvedAndSigned: false,
+  openEstimates: 0,
+  linesNotDone: 0,
   liveTimers: 0,
   openHolds: 0,
   issuedInvoices: 0,

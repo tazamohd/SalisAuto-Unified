@@ -246,7 +246,7 @@ export const ORG_DECISIONS = {
     schema: z.boolean(),
     module: 'settings',
     decision: 'D-216',
-    description: 'Whether a job card cannot go to quality check while a job timer is running or paused on it, or a hold is open.',
+    description: 'Whether a job card cannot go to quality check while a job timer is running or paused on it, a hold is open, or an approved line is not marked done.',
   },
   'workshop.gateInvoiceIssued': {
     schema: z.boolean(),

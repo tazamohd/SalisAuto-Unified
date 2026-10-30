@@ -1650,6 +1650,32 @@ export const jobHolds = pgTable(
   }),
 )
 
+/** Which approved lines of work are done (workshop flow phase 4,
+ *  `drizzle/0143`). One live row per estimate line; undo soft-deletes it, so
+ *  who marked it done and when survives. The repair → qc gate (D-216) counts
+ *  the approved lines with no live row here. */
+export const jobLineProgress = pgTable(
+  'job_line_progress',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => jobCards.id, { onDelete: 'restrict' }),
+    estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => estimateLines.id, { onDelete: 'restrict' }),
+    doneAt: timestamp('done_at', { withTimezone: true }).notNull().defaultNow(),
+    doneBy: varchar('done_by', { length: ULID_LENGTH }).notNull(),
+    note: varchar('note', { length: 500 }),
+  },
+  (t) => ({
+    livePerLine: uniqueIndex('job_line_progress_live_idx')
+      .on(t.orgId, t.estimateLineId)
+      .where(sql`${t.deletedAt} is null`),
+    byJob: index('job_line_progress_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
 /** The reception counter's waiting order (CC-10): a walk-in, or an arrival for
  *  a booking. `ticketNumber` counts per branch per Riyadh day and is what the
  *  counter calls out and the waiting-room board shows — never the name. A

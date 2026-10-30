@@ -66,10 +66,22 @@ async function jobAt(stage: 'inspection' | 'estimate' | 'repair' | 'qc' | 'deliv
   expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
   expect(await stageOf(jobId)).toBe('repair')
   if (stage === 'repair') return { jobId, customerName }
+  await finishAllLines(jobId)
   expect((await move(jobId, 'qc')).statusCode).toBe(200)
   if (stage === 'qc') return { jobId, customerName }
   expect((await move(jobId, 'delivery', manager)).statusCode).toBe(200)
   return { jobId, customerName }
+}
+
+type WorkLines = { rows: { lineId: string; done: boolean }[] }
+
+/** Marks every approved line on the card done, as the technician does. */
+async function finishAllLines(jobId: string): Promise<void> {
+  const lines = (await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as WorkLines
+  for (const line of lines.rows) {
+    const done = await send('POST', `/jobs/${jobId}/work-lines/${line.lineId}/done`, owner, {})
+    expect(done.statusCode, done.body).toBe(200)
+  }
 }
 
 async function estimateFor(jobId: string, customerName: string): Promise<string> {
@@ -212,12 +224,53 @@ describe('repair → qc waits for the work to stop (D-216)', () => {
 
     const holdId = (hold.json() as { id: string }).id
     expect((await send('POST', `/job-holds/${holdId}/release`, owner, {})).statusCode).toBe(200)
+    await finishAllLines(jobId)
     expect((await move(jobId, 'qc')).statusCode).toBe(200)
   })
 
-  it('allows supplementary work to go back to the estimate', async () => {
+  it('refuses quality check until every approved line is marked done', async () => {
     const { jobId } = await jobAt('repair')
+    const lines = (await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as WorkLines
+    expect(lines.rows.length).toBeGreaterThan(0)
+    expect(lines.rows.every((line) => !line.done)).toBe(true)
+
+    const refused = await move(jobId, 'qc')
+    expect(refused.statusCode).toBe(422)
+    expect((refused.json() as { error: { message: string } }).error.message).toMatch(/not marked done/)
+
+    await finishAllLines(jobId)
+    expect((await move(jobId, 'qc')).statusCode).toBe(200)
+  })
+
+  it('lets a line be taken back, and only marks lines while the card is at repair', async () => {
+    const { jobId } = await jobAt('repair')
+    const [line] = ((await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as WorkLines).rows
+    const done = (await send('POST', `/jobs/${jobId}/work-lines/${line!.lineId}/done`, owner, { note: 'pads 4mm' })).json() as WorkLines
+    expect(done.rows.find((row) => row.lineId === line!.lineId)?.done).toBe(true)
+    const undone = (await send('POST', `/jobs/${jobId}/work-lines/${line!.lineId}/undone`, owner, {})).json() as WorkLines
+    expect(undone.rows.find((row) => row.lineId === line!.lineId)?.done).toBe(false)
+
+    expect((await send('POST', `/jobs/${jobId}/work-lines/${ulid()}/done`, owner, {})).statusCode).toBe(404)
+
+    await finishAllLines(jobId)
+    expect((await move(jobId, 'qc')).statusCode).toBe(200)
+    const late = await send('POST', `/jobs/${jobId}/work-lines/${line!.lineId}/undone`, owner, {})
+    expect(late.statusCode).toBe(422)
+  })
+
+  it('allows supplementary work to go back to the estimate, and holds repair while it is open', async () => {
+    const { jobId, customerName } = await jobAt('repair')
     expect((await move(jobId, 'estimate')).statusCode).toBe(200)
+
+    // The first estimate is still approved and signed; the new one is not.
+    const supplementary = await estimateFor(jobId, customerName)
+    const held = await move(jobId, 'repair')
+    expect(held.statusCode).toBe(422)
+    expect((held.json() as { error: { message: string } }).error.message).toMatch(/still open/)
+
+    await signAsCustomer(supplementary)
+    expect((await send('POST', `/estimates/${supplementary}/approve`, manager, {})).statusCode).toBe(200)
+    expect(await stageOf(jobId)).toBe('repair')
   })
 })
 
@@ -253,6 +306,14 @@ describe('delivery → invoiced → closed follows the money (D-217, D-218)', ()
     await signOffDelivery(jobId, customerName)
     await payInFull(invoiceId)
     expect(await stageOf(jobId)).toBe('closed')
+  })
+})
+
+describe('who sees the work lines', () => {
+  it('hides a card from a technician it is not assigned to', async () => {
+    const { jobId } = await jobAt('repair')
+    const technician = await harness.token('technician', { sub: SEED.techUserId })
+    expect((await send('GET', `/jobs/${jobId}/work-lines`, technician)).statusCode).toBe(404)
   })
 })
 

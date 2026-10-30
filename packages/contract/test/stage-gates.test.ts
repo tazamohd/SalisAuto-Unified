@@ -39,6 +39,17 @@ describe('checkStageGates', () => {
     expect(checkStageGates('estimate', 'inspection', ALL_ON, facts({}))).toBeNull()
   })
 
+  it('holds repair while a supplementary estimate is still open', () => {
+    const refused = checkStageGates('estimate', 'repair', ALL_ON, facts({ approvedAndSigned: true, openEstimates: 1 }))
+    expect(refused?.field).toBe('customerApproval')
+    expect(refused?.message).toMatch(/still open/)
+  })
+
+  it('sends work to quality check only once every approved line is done', () => {
+    expect(checkStageGates('repair', 'qc', ALL_ON, facts({ linesNotDone: 2 }))?.message).toMatch(/2 approved line/)
+    expect(checkStageGates('repair', 'qc', ALL_OFF, facts({ linesNotDone: 2 }))).toBeNull()
+  })
+
   it('sends work to quality check only with no live timer and no open hold', () => {
     expect(checkStageGates('repair', 'qc', ALL_ON, facts({ liveTimers: 1 }))?.message).toMatch(/timer/)
     expect(checkStageGates('repair', 'qc', ALL_ON, facts({ openHolds: 1 }))?.message).toMatch(/hold/)

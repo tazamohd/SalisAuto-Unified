@@ -19,6 +19,7 @@ import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
+import { registerJobWorkLineRoutes } from './routes/job-work-lines'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
 import { registerAuditLogRoutes } from './routes/audit-log'
@@ -1069,6 +1070,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPublicVehicleHistoryRoutes(api, { db: deps.db, env: deps.env })
       /* ── end Brief 4 ── */
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
+      registerJobWorkLineRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
 

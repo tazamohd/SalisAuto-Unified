@@ -36,6 +36,7 @@ import {
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../db/tenant'
 import { conflict } from '../http/errors'
 import type { RequestMeta } from '../http/context'
+import { approvedWorkLines } from './job-work-lines'
 import { readOrgDecision } from './org-decisions'
 
 type JobRow = typeof jobCards.$inferSelect
@@ -104,6 +105,13 @@ export async function stageGateFacts(tx: Tx, jobCardId: string, from: JobStage, 
         ),
       )
     facts.approvedAndSigned = Number(row?.n ?? 0) > 0
+    const [open] = await tx
+      .select({ n: count })
+      .from(estimates)
+      .where(
+        and(eq(estimates.jobCardId, jobCardId), inArray(estimates.status, ['draft', 'sent']), isNull(estimates.deletedAt)),
+      )
+    facts.openEstimates = Number(open?.n ?? 0)
   }
 
   if (from === 'repair' && to === 'qc') {
@@ -123,6 +131,7 @@ export async function stageGateFacts(tx: Tx, jobCardId: string, from: JobStage, 
       .where(and(eq(jobHolds.jobCardId, jobCardId), isNull(jobHolds.releasedAt), isNull(jobHolds.deletedAt)))
     facts.liveTimers = Number(timers?.n ?? 0)
     facts.openHolds = Number(holds?.n ?? 0)
+    facts.linesNotDone = (await approvedWorkLines(tx, jobCardId)).filter((line) => !line.done).length
   }
 
   if ((from === 'delivery' && to === 'invoiced') || (from === 'invoiced' && to === 'closed')) {

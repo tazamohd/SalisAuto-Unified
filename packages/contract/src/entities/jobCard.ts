@@ -366,3 +366,27 @@ export const jobCardRow = appRow({
 })
 
 export type JobCardRow = z.infer<typeof jobCardRow>
+
+/* ── Workshop flow phase 4: the approved work, line by line ── */
+
+/** One line of approved work as the technician sees it
+ *  (`GET /jobs/:id/work-lines`). No prices: the technician needs the work, not
+ *  the bill. `done` is a live `job_line_progress` row. */
+export const jobWorkLine = z.object({
+  lineId: ulid,
+  estimateId: ulid,
+  estimateCode: z.string(),
+  description: z.string(),
+  descriptionAr: z.string().nullable(),
+  kind: z.enum(['part', 'labour']),
+  qty: z.number(),
+  done: z.boolean(),
+  doneAt: z.string().nullable(),
+  doneBy: z.string().nullable(),
+  note: z.string().nullable(),
+})
+export type JobWorkLine = z.infer<typeof jobWorkLine>
+
+/** `POST /jobs/:id/work-lines/:lineId/done` — optional note ("pads 4mm, discs ok"). */
+export const jobWorkLineDone = z.object({ note: z.string().trim().max(500).optional() }).strict()
+export type JobWorkLineDone = z.infer<typeof jobWorkLineDone>

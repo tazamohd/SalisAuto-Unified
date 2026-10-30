@@ -75,7 +75,7 @@ function useSettingCopy(): Record<string, SettingCopy> {
     /* Workshop flow stage gates (D-214..D-218): on until switched off. */
     'workshop.gateFindingsReviewed': { title: t('Hold inspection for supervisor checks'), description: t('A job card cannot leave inspection while a finding is still waiting on a supervisor check. On unless switched off.'), unset: gateOn },
     'workshop.gateCustomerApproval': { title: t('Repair waits for customer approval'), description: t('Repair starts once the shop has approved the estimate and the customer has signed it; the card then moves to repair by itself. On unless switched off.'), unset: gateOn },
-    'workshop.gateWorkDone': { title: t('Quality check waits for the work to stop'), description: t('A job card cannot go to quality check while a job timer is running or paused on it, or a hold is open. On unless switched off.'), unset: gateOn },
+    'workshop.gateWorkDone': { title: t('Quality check waits for the work to stop'), description: t('A job card cannot go to quality check while a job timer is running or paused on it, a hold is open, or an approved line is not marked done. On unless switched off.'), unset: gateOn },
     'workshop.gateInvoiceIssued': { title: t('Invoiced waits for an issued invoice'), description: t('A job card stays at delivery until its invoice is issued; issuing it moves the card on by itself. On unless switched off.'), unset: gateOn },
     'workshop.gatePaidAndSignedOff': { title: t('Closing waits for payment and sign-off'), description: t('A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.'), unset: gateOn },
   }
