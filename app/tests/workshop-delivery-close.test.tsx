@@ -124,7 +124,7 @@ describe('CloseJobCardButton', () => {
     renderWithProviders(<CloseJobCardButton job={JOB} />, { role: 'manager' })
 
     await userEvent.click(screen.getByRole('button', { name: /Close job card/ }))
-    expect(transitionJob).toHaveBeenCalledWith('01JOB00000000000000000000D', 'closed', 'closed by a manager')
+    expect(transitionJob).toHaveBeenCalledWith('01JOB00000000000000000000D', 'closed', 'closed by hand')
     expect(await screen.findByText('Job card closed')).toBeInTheDocument()
   })
 
@@ -136,6 +136,14 @@ describe('CloseJobCardButton', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /Close job card/ }))
     expect(await screen.findByRole('alert')).toHaveTextContent('The job card closes once its invoice is paid in full.')
+  })
+
+  it('is offered to an advisor, and not to the QC inspector who holds approve to pass QC', () => {
+    const advisor = renderWithProviders(<CloseJobCardButton job={JOB} />, { role: 'advisor' })
+    expect(screen.getByRole('button', { name: /Close job card/ })).toBeInTheDocument()
+    advisor.unmount()
+    renderWithProviders(<CloseJobCardButton job={JOB} />, { role: 'qc' })
+    expect(screen.queryByRole('button', { name: /Close job card/ })).not.toBeInTheDocument()
   })
 
   it('is not offered to a role without approve on job cards', () => {
