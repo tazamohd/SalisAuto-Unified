@@ -19,6 +19,8 @@ import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
+import { registerJobWorkLineRoutes } from './routes/job-work-lines'
+import { registerQcResultRoutes } from './routes/qc-results'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
 import { registerAuditLogRoutes } from './routes/audit-log'
@@ -194,6 +196,7 @@ import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerCustomerWorkRoutes } from './routes/customer-work'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
 /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
 import { registerPdplRoutes } from './routes/pdpl'
@@ -1059,6 +1062,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerApprovalLinkRoutes(api, {
         db: deps.db,
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
+        messaging: messagingTransport,
       })
       /* ── Brief 4: shareable vehicle service history ── */
       registerVehicleHistoryShareRoutes(api, {
@@ -1068,6 +1072,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPublicVehicleHistoryRoutes(api, { db: deps.db, env: deps.env })
       /* ── end Brief 4 ── */
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
+      registerJobWorkLineRoutes(api, { db: deps.db })
+      registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
 
@@ -1149,6 +1155,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         tokeniser: deps.paymentTokeniser ?? paymentTokeniserFor(integrationConfig),
         config: integrationConfig,
       })
+      registerCustomerWorkRoutes(api, { db: deps.db })
       registerBackupDrillRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })

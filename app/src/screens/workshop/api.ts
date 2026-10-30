@@ -412,3 +412,73 @@ export function isExternalDependency(error: unknown): boolean {
 }
 
 export { RepositoryError }
+
+/* ── Workshop flow phase 4: the approved work, line by line ── */
+
+/** One approved line as `GET /jobs/:id/work-lines` returns it — no prices.
+ *  Mirrors `jobWorkLine` in `packages/contract/src/entities/jobCard.ts`. */
+export interface JobWorkLine {
+  lineId: string
+  estimateId: string
+  estimateCode: string
+  description: string
+  descriptionAr: string | null
+  kind: 'part' | 'labour'
+  qty: number
+  done: boolean
+  doneAt: string | null
+  doneBy: string | null
+  note: string | null
+}
+
+export interface JobWorkLines {
+  jobCardId: string
+  stage: string
+  rows: JobWorkLine[]
+}
+
+/** `GET /jobs/:id/work-lines` — the live lines of the card's approved estimates. */
+export function fetchWorkLines(jobRef: string): Promise<JobWorkLines> {
+  return get(`jobs/${encodeURIComponent(jobRef)}/work-lines`)
+}
+
+/** Marks one approved line done, or takes it back. Only while the card is at
+ *  repair; the server answers with the card's lines as they now stand. */
+export function setWorkLineDone(jobRef: string, lineId: string, done: boolean, note?: string): Promise<JobWorkLines> {
+  return post(
+    `jobs/${encodeURIComponent(jobRef)}/work-lines/${encodeURIComponent(lineId)}/${done ? 'done' : 'undone'}`,
+    note ? { note } : {},
+  )
+}
+
+/** `POST /job-cards/:id/inspection-findings` — a finding recorded by the
+ *  technician during repair (GL-06 starts it at `recorded`). */
+export function recordFinding(
+  jobRef: string,
+  body: { category: string; item: string; severity: 'monitor' | 'attention' | 'urgent' | 'unsafe'; internalNote?: string },
+): Promise<Record<string, unknown>> {
+  return post(`job-cards/${encodeURIComponent(jobRef)}/inspection-findings`, body)
+}
+
+/* ── Workshop flow phase 5: quality control that is recorded ── */
+
+/** One item a garage checks at QC (`workshop.qcChecklist`, D-220). */
+export interface QcChecklistItem {
+  key: string
+  label: string
+  labelAr?: string
+}
+
+/** `GET /workshop/qc-checklist` — the garage's list, or the standard six. */
+export function fetchQcChecklist(): Promise<{ configured: boolean; items: QcChecklistItem[] }> {
+  return get('workshop/qc-checklist')
+}
+
+/** `POST /jobs/:id/qc-result` — records one QC attempt; it does not move the
+ *  card. A pass needs every item passed; a return needs its reason. */
+export function recordQcResult(
+  jobRef: string,
+  body: { result: 'pass' | 'return'; items: { key: string; passed: boolean }[]; notes?: string },
+): Promise<Record<string, unknown>> {
+  return post(`jobs/${encodeURIComponent(jobRef)}/qc-result`, body)
+}

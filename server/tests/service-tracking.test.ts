@@ -25,7 +25,7 @@ import {
   type MessagingDispatch,
   type MessagingTransport,
 } from '../src/integrations/messaging'
-import { SEED, startHarness, type Harness } from './harness'
+import { SEED, startHarness, type Harness, presetOrgDecisions } from './harness'
 
 let harness: Harness
 const sent: MessagingDispatch[] = []
@@ -167,6 +167,9 @@ async function backdateOpenPause(jobId: string, minutes: number) {
 
 beforeAll(async () => {
   harness = await startHarness({ messagingTransport: transport })
+  /* This suite's subject is not recording QC; cards leave quality check
+   * without a recorded attempt (gate D-219, proven in stage-gates.test.ts). */
+  await presetOrgDecisions(harness.env, { 'workshop.gateQcRecorded': false })
   manager = await harness.token('manager', { sub: ulid() })
   await call('PUT', '/job-timer/settings', manager, { requireOpenShift: false })
 }, 120_000)

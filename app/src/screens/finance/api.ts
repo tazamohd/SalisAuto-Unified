@@ -261,6 +261,47 @@ export async function issueInvoice(ref: string): Promise<InvoiceResult> {
   return body as InvoiceResult
 }
 
+/** Raises a draft invoice from an approved estimate
+ *  (`POST /estimates/:id/invoice`).
+ *
+ *  The server copies the estimate's lines, customer, vehicle and job card, and
+ *  refuses unless the estimate is approved, the card has reached delivery, the
+ *  estimate is not already invoiced and its lines still come to the approved
+ *  total. The client sends only what the server cannot know: the due date.
+ *  The key makes a double-click one invoice, not two. */
+export async function invoiceFromEstimate(
+  estimateRef: string,
+  input: { dueDate: string },
+  idempotencyKey: string
+): Promise<InvoiceResult & { code?: string }> {
+  requireLive('raise invoices')
+  const url = `${API_URL.replace(/\/$/, '')}/estimates/${encodeURIComponent(estimateRef)}/invoice`
+  const headers = new Headers({
+    accept: 'application/json',
+    'content-type': 'application/json',
+    'idempotency-key': idempotencyKey,
+  })
+  const token = readAccessToken()
+  if (token) headers.set('authorization', `Bearer ${token}`)
+
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(input),
+      credentials: 'include',
+    })
+  } catch {
+    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+  }
+
+  const text = await response.text()
+  const body: unknown = text ? JSON.parse(text) : null
+  if (!response.ok) throw errorFrom(body, response.status)
+  return body as InvoiceResult & { code?: string }
+}
+
 /** Records a payment against an invoice, and the receipt behind it.
  *
  *  The server holds the rules — `amount ≤ balance`, no payment on a cancelled

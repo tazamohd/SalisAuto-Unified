@@ -17,6 +17,7 @@ import { z } from 'zod'
 import { roleId, type ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
 import { partRequestApproverRole } from './job-part-request'
+import { qcChecklistItem } from './jobCard'
 
 export interface OrgDecisionDef {
   /** What a valid value is. Checked on every write. */
@@ -224,6 +225,62 @@ export const ORG_DECISIONS = {
     module: 'settings',
     decision: 'D-093',
     description: 'Whether a late arrival needs approval before check-in proceeds.',
+  },
+  /* Workshop flow stage gates (phase 2). Unlike the check-in flags above,
+   * unset means **on**: the owner chose that every garage gets the full flow
+   * until it switches a gate off. Each key is read by the
+   * `POST /jobs/:id/transition` gate and by the automatic moves, through
+   * `readStageGatePolicy`, so the two cannot disagree. */
+  'workshop.gateFindingsReviewed': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-214',
+    description: 'Whether a job card cannot leave inspection while a finding is still waiting on a supervisor check.',
+  },
+  'workshop.gateCustomerApproval': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-215',
+    description: 'Whether repair cannot start until the shop has approved the estimate and the customer has signed it.',
+  },
+  'workshop.gateWorkDone': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-216',
+    description: 'Whether a job card cannot go to quality check while a job timer is running or paused on it, a hold is open, or an approved line is not marked done.',
+  },
+  'workshop.gateInvoiceIssued': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-217',
+    description: 'Whether a job card cannot be marked invoiced until an invoice for it has been issued.',
+  },
+  'workshop.gatePaidAndSignedOff': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-218',
+    description: 'Whether a job card cannot close until its issued invoices are paid in full and the delivery is signed off.',
+  },
+  'workshop.gateQcRecorded': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-219',
+    description: 'Whether a job card leaves quality check only after the QC result is recorded: a pass to go to delivery, a return with its reason to go back to repair.',
+  },
+  'workshop.qcChecklist': {
+    schema: z.array(qcChecklistItem).min(1).max(30),
+    module: 'settings',
+    decision: 'D-220',
+    description: 'The items quality control checks on every car. Unset, the six standard items are used.',
+  },
+  /* Workshop flow phase 6. Read by `POST /job-cards/:id/gate-pass` alone.
+   * Unset means **on**, like the stage gates above; a garage that releases
+   * cars on account (fleet, insurance) switches it off. */
+  'workshop.gatePassRequiresPayment': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-221',
+    description: 'Whether a gate pass is issued only once every issued invoice on the job card is paid in full.',
   },
   /* CC-02 expected duration. Who may assign a job and set its expected
    * duration, and whether an omitted duration is auto-filled from the garage's

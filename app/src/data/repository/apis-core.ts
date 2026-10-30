@@ -553,6 +553,19 @@ export interface ApprovalLinkIssued {
   url: string
   expiresAt: string
   estimateVersion: number
+  /** Present when the link was sent to the customer: the channel, and what the
+   *  messaging boundary answered — an acceptance at best, never a delivery. */
+  delivery?: { channel: 'sms' | 'whatsapp'; outcome: ApprovalLinkDeliveryOutcome } | null
+}
+
+/** Mirrors `approvalLinkDeliveryOutcome` in `packages/contract/src/entities/approval.ts`. */
+export type ApprovalLinkDeliveryOutcome = 'accepted' | 'sent_mock' | 'unavailable' | 'opted_out' | 'no_phone' | 'failed'
+
+/** The totals of a partial selection, as `POST /public/estimates/:token/quote` computes them. */
+export interface PublicQuote {
+  subtotalHalalas: number
+  taxHalalas: number
+  totalHalalas: number
 }
 
 /** The shape `GET /public/estimates/:token` returns. Enough for the
@@ -638,7 +651,8 @@ export interface PublicSignInput {
  *  is a server transition under the same audit discipline the staff approve
  *  action is. The mock cannot fake one without inventing a token hash. */
 export interface ApprovalLinksApi {
-  issue(estimateId: string): Promise<ApprovalLinkIssued>
+  /** `deliver` also sends the link to the customer's phone on that channel. */
+  issue(estimateId: string, deliver?: { channel: 'sms' | 'whatsapp' }): Promise<ApprovalLinkIssued>
   revoke(estimateId: string, reason: string): Promise<{ id: string | null; revoked: boolean }>
 }
 
@@ -646,10 +660,10 @@ export function createApprovalLinksApi(baseUrl: string): ApprovalLinksApi {
   const root = baseUrl.replace(/\/$/, '')
   const est = (id: string) => `${root}/estimates/${encodeURIComponent(id)}`
   return {
-    async issue(estimateId) {
+    async issue(estimateId, deliver) {
       return request<ApprovalLinkIssued>(`${est(estimateId)}/issue-approval-link`, {
         method: 'POST',
-        body: '{}',
+        body: JSON.stringify(deliver ? { deliver } : {}),
       })
     },
     async revoke(estimateId, reason) {
@@ -677,6 +691,8 @@ export interface PublicEstimateApi {
     code: string,
   ): Promise<PublicOtpVerified | { verified: false; reason: string; attemptsLeft?: number }>
   sign(token: string, body: PublicSignInput): Promise<PublicSignResult>
+  /** The server's totals for the lines the customer has ticked. */
+  quote(token: string, acceptedLineIds: readonly string[]): Promise<PublicQuote>
 }
 
 export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
@@ -702,6 +718,12 @@ export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
       return request<PublicSignResult>(`${est(token)}/sign`, {
         method: 'POST',
         body: JSON.stringify(body),
+      })
+    },
+    async quote(token, acceptedLineIds) {
+      return request<PublicQuote>(`${est(token)}/quote`, {
+        method: 'POST',
+        body: JSON.stringify({ acceptedLineIds }),
       })
     },
   }

@@ -299,6 +299,7 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── CC-10 · workshop floor (routed below, in FLOOR_ROUTES) ──
     'Blocked-Work',
     'Reception-Queue',
+    'Floor-Board',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
@@ -617,6 +618,10 @@ export const SCREEN_ENTRIES = composeScreens({
 const FLOOR_ROUTES = [
   { name: 'Blocked-Work', path: '/blocked-work' },
   { name: 'Reception-Queue', path: '/reception-queue' },
+  { name: 'Floor-Board', path: '/floor-board' },
+  /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
+   * the gate-pass routes but never given a path until now. */
+  { name: 'GatePass', path: '/gate-pass' },
 ] as const
 
 /** The one assistant surface, and the retired routes that redirect to it. */

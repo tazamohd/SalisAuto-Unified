@@ -112,6 +112,8 @@ export {
 export type {
   ApprovalItem,
   ApprovalLinkIssued,
+  ApprovalLinkDeliveryOutcome,
+  PublicQuote,
   ApprovalLinksApi,
   ApprovalQueue,
   ApprovalsApi,
@@ -157,6 +159,7 @@ export * from './repository/ai'
 export * from './repository/accessors'
 export * from './repository/apis-finance-portal'
 export * from './repository/apis-customer'
+export * from './repository/apis-customer-work'
 export * from './repository/apis-promotions'
 export * from './repository/apis-workshop-floor'
 export * from './repository/apis-branding'

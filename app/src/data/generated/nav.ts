@@ -27,6 +27,30 @@ export const NAV: readonly NavGroup[] = [
         "route": "/job-cards"
       },
       {
+        "label": "Floor Board",
+        "key": "floor-board",
+        "screen": "Floor-Board",
+        "route": "/floor-board"
+      },
+      {
+        "label": "Reception Queue",
+        "key": "reception-queue",
+        "screen": "Reception-Queue",
+        "route": "/reception-queue"
+      },
+      {
+        "label": "Blocked Work",
+        "key": "blocked-work",
+        "screen": "Blocked-Work",
+        "route": "/blocked-work"
+      },
+      {
+        "label": "Gate Pass",
+        "key": "gate-pass",
+        "screen": "GatePass",
+        "route": "/gate-pass"
+      },
+      {
         "label": "Appointments",
         "key": "appointments",
         "screen": "Appointments",

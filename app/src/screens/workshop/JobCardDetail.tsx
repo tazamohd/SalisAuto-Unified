@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -14,7 +15,8 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
-import { railIndexFor, railLabelFor, type JobRow } from './stages'
+import { CloseJobCardButton } from './CloseJobCard'
+import { railIndexFor, railLabelFor, stageScreenFor, type JobRow } from './stages'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
@@ -167,6 +169,8 @@ export function JobCardDetail() {
 
       <WorkflowStepper current={stageLabel} />
 
+      <NextStep job={job} invoice={invoice} />
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <CustomerPanel
           job={job}
@@ -188,6 +192,59 @@ export function JobCardDetail() {
         <CostSummary invoice={invoice} className="w-full sm:w-[320px]" />
       </div>
     </div>
+  )
+}
+
+/* --------------------------------------------------------------- next step */
+
+/** Where the card goes from here: the stage screen that holds this stage's
+ *  work, opened on this card. The move itself happens there, through the
+ *  server, so nothing on this screen changes the stage. Past delivery there is
+ *  no stage screen: an invoiced card opens its invoice, and a closed one says
+ *  it is closed. */
+function NextStep({ job, invoice }: { job: JobRow; invoice?: InvoiceRow }) {
+  const { t, rtl } = usePreferences()
+  const navigate = useNavigate()
+  const step = stageScreenFor(job)
+
+  let body: ReactNode
+  if (step) {
+    body = (
+      <Button size="md" onClick={() => navigate(step.href)}>
+        {t(step.action)}
+        <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={14} />
+      </Button>
+    )
+  } else if (job.stage === 'invoiced') {
+    body = (
+      <div className="flex flex-wrap items-center gap-2">
+        {invoice ? (
+          <Button variant="outline" size="md" onClick={() => navigate(`/invoice-detail?id=${encodeURIComponent(invoice.id)}`)}>
+            <Icon name="Receipt" size={14} />
+            {t('Open the invoice')}
+          </Button>
+        ) : (
+          <p className="m-0 text-[13px] text-muted">{t('This job card has been invoiced.')}</p>
+        )}
+        <CloseJobCardButton job={job} />
+      </div>
+    )
+  } else {
+    body = (
+      <p className="m-0 text-[13px] text-muted">
+        {t(job.stage === 'closed' ? 'This job card is closed.' : 'This job card has been invoiced.')}
+      </p>
+    )
+  }
+
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <div className="min-w-0">
+        <p className="m-0 text-xs font-semibold text-muted">{t('Next step')}</p>
+        <p className="m-0 text-sm font-bold text-heading">{t(railLabelFor(job.stage))}</p>
+      </div>
+      {body}
+    </Card>
   )
 }
 
@@ -227,6 +284,7 @@ function MobileLayout({
       <MobileStageStrip current={stageLabel} />
 
       <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-3 p-4">
+        <NextStep job={job} invoice={invoice} />
         <Card className="flex items-center gap-2.5 rounded-xl p-3.5">
           <Avatar name={job.cust} size={38} />
           <div className="min-w-0">

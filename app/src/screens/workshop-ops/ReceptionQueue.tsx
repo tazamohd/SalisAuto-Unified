@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -16,6 +17,7 @@ import {
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
+import { JobCardForm } from '@/screens/workshop/JobCardForm'
 import { KpiGrid, Labeled, OpsPage, Section, useOpsAction, when } from './OpsKit'
 import { ageLabel } from './floor-time'
 
@@ -138,8 +140,16 @@ function QueueList({ entries, mayMove }: { entries: readonly ReceptionQueueEntry
 
 function QueueRow({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove: boolean }) {
   const { t, language } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
+  const client = useQueryClient()
   const { run, busy } = useOpsAction(['workshop-floor'])
+  const [checkingIn, setCheckingIn] = useState(false)
   const active = entry.status === 'called'
+  /* A called visitor is checked in from here: the card opens with what the
+   * ticket already holds, and saving it serves the ticket with the card
+   * linked, so the queue and the floor board name the same car. */
+  const mayCheckIn = active && mayMove && can('jobcards', 'c')
   return (
     <li className="flex flex-col gap-2 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
@@ -185,7 +195,38 @@ function QueueRow({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove: boo
               </Button>
             ))
           : null}
+        {mayCheckIn ? (
+          <Button size="sm" onClick={() => setCheckingIn(true)}>
+            <Icon name="ClipboardList" size={13} aria-hidden />
+            {t('Start check-in')}
+          </Button>
+        ) : null}
+        {entry.status === 'served' && entry.jobCardId ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate(`/job-card-detail?id=${encodeURIComponent(entry.jobCardId ?? '')}`)}
+          >
+            <Icon name="ClipboardList" size={13} aria-hidden />
+            {t('Open job card')}
+          </Button>
+        ) : null}
       </div>
+      {checkingIn ? (
+        <JobCardForm
+          open
+          onClose={() => setCheckingIn(false)}
+          prefill={{
+            customerName: entry.customerName,
+            vehicleId: entry.vehicleId ?? undefined,
+            complaint: entry.reason ?? undefined,
+          }}
+          onCreated={async (saved) => {
+            await workshopFloorApi!.moveTicket(entry.id, 'served', saved._id ?? saved.id)
+            await client.invalidateQueries({ queryKey: ['workshop-floor'] })
+          }}
+        />
+      ) : null}
     </li>
   )
 }

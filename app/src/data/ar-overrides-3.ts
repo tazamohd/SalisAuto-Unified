@@ -3258,4 +3258,169 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "هذه القطعة تخص فرعًا واحدًا اليوم. نقلها إلى فرع آخر يضيفها إلى دليل المنشأة، ليتمكن الفرع المستلم من صرفها.",
 
   "Litres above tank size": "لترات أكبر من سعة الخزان",
+
+  // ── Floor board (workshop-ops/FloorBoard) ──
+  "Floor Board": "لوحة الورشة",
+  "Every car on the floor, by stage": "كل سيارة في الورشة حسب مرحلتها",
+  "Search by job, customer or vehicle": "ابحث برقم البطاقة أو العميل أو المركبة",
+  "Check in a vehicle": "استقبال مركبة",
+  "On the floor": "في الورشة",
+  "Waiting on customer": "بانتظار موافقة العميل",
+  "Ready for delivery": "جاهزة للتسليم",
+  "Expected done": "الإنجاز المتوقع",
+  "More cards than fit here. Search to narrow the board.": "البطاقات أكثر مما يتسع هنا. ابحث لتضييق اللوحة.",
+
+  // ── Workshop flow, phase 1: job card next step, stage screens, reception ──
+  "Continue check-in": "متابعة الاستقبال",
+  "Continue inspection": "متابعة الفحص",
+  "Open the estimate": "فتح عرض السعر",
+  "Hand over to quality check": "التسليم لفحص الجودة",
+  "Open quality check": "فتح فحص الجودة",
+  "Start the handover": "بدء التسليم للعميل",
+  "This job card is closed.": "بطاقة العمل هذه مغلقة.",
+  "This job card has been invoiced.": "صدرت فاتورة بطاقة العمل هذه.",
+  "No job card chosen": "لم تُختر بطاقة عمل",
+  "This shows the first job card for reference. Open a card from the floor board to work on it.":
+    "تُعرض أول بطاقة عمل للاطلاع فقط. افتح بطاقة من لوحة الورشة للعمل عليها.",
+  "Open the floor board": "فتح لوحة الورشة",
+  "Start check-in": "بدء الاستقبال",
+  "Open job card": "فتح بطاقة العمل",
+  "The job card was saved": "حُفظت بطاقة العمل",
+  "Activity": "النشاط",
+  "System": "النظام",
+  "Who moved this job card and why is read from the live API; this build has none.":
+    "من نقل بطاقة العمل هذه ولماذا يُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
+  "No recorded activity on this job card yet.": "لا يوجد نشاط مسجّل على بطاقة العمل هذه بعد.",
+  "No photos or videos were recorded at check-in or inspection.": "لم تُسجَّل صور أو مقاطع فيديو عند الاستقبال أو الفحص.",
+  "Job card opened": "فُتحت بطاقة العمل",
+  "Job card edited": "عُدّلت بطاقة العمل",
+  "Stage changed": "تغيّرت المرحلة",
+
+  // ── Workshop flow, phase 2: stage gates (D-214..D-218) ──
+  "Hold inspection for supervisor checks": "إيقاف الفحص حتى مراجعة المشرف",
+  "A job card cannot leave inspection while a finding is still waiting on a supervisor check. On unless switched off.":
+    "لا تغادر بطاقة العمل مرحلة الفحص ما دامت ملاحظة بانتظار مراجعة المشرف. مفعّل ما لم يُوقف.",
+  "Repair waits for customer approval": "الإصلاح ينتظر موافقة العميل",
+  "Repair starts once the shop has approved the estimate and the customer has signed it; the card then moves to repair by itself. On unless switched off.":
+    "يبدأ الإصلاح بعد اعتماد الورشة لعرض السعر وتوقيع العميل عليه، ثم تنتقل البطاقة إلى الإصلاح تلقائيًا. مفعّل ما لم يُوقف.",
+  "Quality check waits for the work to stop": "فحص الجودة ينتظر توقف العمل",
+  "A job card cannot go to quality check while a job timer is running or paused on it, a hold is open, or an approved line is not marked done. On unless switched off.":
+    "لا تنتقل بطاقة العمل إلى فحص الجودة ما دام مؤقت عمل يعمل أو متوقفًا مؤقتًا عليها، أو عليها تعليق مفتوح، أو بند معتمد لم يُعلَّم كمنجز. مفعّل ما لم يُوقف.",
+  "Invoiced waits for an issued invoice": "الفوترة تنتظر إصدار الفاتورة",
+  "A job card stays at delivery until its invoice is issued; issuing it moves the card on by itself. On unless switched off.":
+    "تبقى بطاقة العمل في مرحلة التسليم حتى تصدر فاتورتها، وإصدارها ينقل البطاقة تلقائيًا. مفعّل ما لم يُوقف.",
+  "Closing waits for payment and sign-off": "الإغلاق ينتظر السداد والتوقيع",
+  "Not set: this check is on.": "غير مضبوط: هذا التحقق مفعّل.",
+
+  // ── Workshop flow, phase 3: estimate, approval link, customer signature ──
+  "The total for this selection could not be calculated. Try again.": "تعذّر حساب الإجمالي لهذا الاختيار. حاول مرة أخرى.",
+  "Could not create the estimate": "تعذّر إنشاء عرض السعر",
+  "Create estimate": "إنشاء عرض السعر",
+  "Create the estimate": "إنشاء عرض السعر",
+  "No package — type the first line below": "بدون باقة — اكتب البند الأول أدناه",
+  "Start from one of the shop’s packages, or the first line of work. Findings released from the inspection are added to it after.":
+    "ابدأ بإحدى باقات الورشة أو بأول بند عمل. تُضاف ملاحظات الفحص المعتمدة إليه بعد ذلك.",
+  "Unit price (SAR, before VAT)": "سعر الوحدة (ريال، قبل الضريبة)",
+  "Approval link": "رابط الموافقة",
+  "Approved and signed. The job card moves to repair.": "معتمد وموقّع. تنتقل بطاقة العمل إلى الإصلاح.",
+  "Could not copy the link. Select it and copy it yourself.": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
+  "Could not send the approval link": "تعذّر إرسال رابط الموافقة",
+  "Link copied": "نُسخ الرابط",
+  "Repair starts once the shop has approved the estimate and the customer has signed it.":
+    "يبدأ الإصلاح بعد اعتماد الورشة لعرض السعر وتوقيع العميل عليه.",
+  "Send approval link": "إرسال رابط الموافقة",
+  "Send by": "الإرسال عبر",
+  "Sending an approval link needs the live API.": "إرسال رابط الموافقة يحتاج الاتصال بالخادم المباشر.",
+  "Shop approval": "اعتماد الورشة",
+  "Sign at the counter with an SMS code": "التوقيع في الاستقبال برمز رسالة نصية",
+  "Signed": "موقّع",
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
+  "Sent. The provider accepted the message.": "أُرسلت. قبل مزوّد الخدمة الرسالة.",
+  "Sent through the test messaging transport; no real message left the system.":
+    "أُرسلت عبر قناة الرسائل التجريبية؛ لم تخرج أي رسالة حقيقية من النظام.",
+  "Messaging is not set up for this garage. Copy the link and send it yourself.":
+    "الرسائل غير مُعدّة لهذه الورشة. انسخ الرابط وأرسله بنفسك.",
+  "The customer turned off estimate messages on this channel. Copy the link instead.":
+    "أوقف العميل رسائل عروض الأسعار على هذه القناة. انسخ الرابط بدلًا من ذلك.",
+  "The customer record has no phone number. Copy the link instead.": "لا يوجد رقم جوال في سجل العميل. انسخ الرابط بدلًا من ذلك.",
+  "The message could not be sent. Copy the link instead.": "تعذّر إرسال الرسالة. انسخ الرابط بدلًا من ذلك.",
+
+  // ── Workshop flow, phase 4: the technician's repair bay ──
+  "%n approved line(s) not marked done": "%n من البنود المعتمدة لم يُعلَّم كمنجز",
+  "Approved work": "الأعمال المعتمدة",
+  "Could not send it back": "تعذّر إعادتها",
+  "Could not start the timer": "تعذّر تشغيل المؤقت",
+  "Found something new": "وجدت شيئًا جديدًا",
+  "How serious is it?": "ما مدى خطورته؟",
+  "No approved lines on this job card.": "لا توجد بنود معتمدة على بطاقة العمل هذه.",
+  "No timer running": "لا يوجد مؤقت يعمل",
+  "Note for the advisor": "ملاحظة لمستشار الخدمة",
+  "Open the job timer": "فتح مؤقت العمل",
+  "Request parts": "طلب قطع",
+  "Sent back for an estimate": "أُعيدت لعرض سعر",
+  "Sent to quality check": "أُرسلت لفحص الجودة",
+  "Start timer on this job": "تشغيل المؤقت على هذا العمل",
+  "Stop the timer on this job first": "أوقف المؤقت على هذا العمل أولًا",
+  "The job card goes back to the estimate. Repair continues once the customer approves the extra work.":
+    "تعود بطاقة العمل إلى عرض السعر. يستمر الإصلاح بعد موافقة العميل على العمل الإضافي.",
+  "What did you find?": "ماذا وجدت؟",
+  "Your timer is running on %code": "مؤقتك يعمل على %code",
+  "Timer paused on this job": "المؤقت متوقف مؤقتًا على هذا العمل",
+  "Timer running on this job": "المؤقت يعمل على هذا العمل",
+  "Send back for an estimate": "إعادة لعرض سعر",
+  "Mark Repair Complete": "تعليم الإصلاح كمكتمل",
+  "Loading...": "جارٍ التحميل...",
+
+  // ── Workshop flow, phase 5: recorded quality control ──
+  "A job card goes to delivery only on a recorded pass with every checklist item passed, and back to repair only on a recorded return with its reason. Passing still needs approval and a second person. On unless switched off.":
+    "لا تنتقل بطاقة العمل إلى التسليم إلا بنجاح مسجّل اجتاز فيه كل بند في القائمة، ولا تعود إلى الإصلاح إلا بإرجاع مسجّل مع سببه. ويظل الاعتماد يتطلب صلاحية وشخصًا ثانيًا. مفعّل ما لم يُوقف.",
+  "Leaving quality check needs a recorded result": "مغادرة فحص الجودة تتطلب نتيجة مسجّلة",
+  "Not set: the six standard items are used.": "غير مضبوط: تُستخدم البنود الستة القياسية.",
+  "Quality check items": "بنود فحص الجودة",
+  "The items quality control checks on every car, each with a key, an English label and an Arabic label.":
+    "البنود التي يفحصها مراقب الجودة في كل سيارة، لكل منها مفتاح واسم بالإنجليزية واسم بالعربية.",
+  "Could not record the quality check": "تعذّر تسجيل فحص الجودة",
+  "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
+  "Final Inspection": "الفحص النهائي",
+  "A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.":
+    "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",
+  "Waiting on customer and waiting on parts are read from the live API; this build has none.":
+    "أعداد «بانتظار موافقة العميل» و«بانتظار قطع الغيار» تُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
+  "An estimate is waiting for your approval.": "عرض سعر بانتظار موافقتك.",
+  "Approval needed": "مطلوب اعتمادك",
+  "Online payment is not available yet. Please pay at the workshop.": "الدفع عبر الإنترنت غير متاح بعد. يرجى السداد في الورشة.",
+  "Pay online": "الدفع عبر الإنترنت",
+  "Ready for pickup": "جاهزة للاستلام",
+  "Review and approve": "مراجعة واعتماد",
+  "The approval page could not be opened.": "تعذّر فتح صفحة الاعتماد.",
+  "This pickup code has expired. Ask the workshop for a new one.": "انتهت صلاحية رمز الاستلام هذا. اطلب رمزًا جديدًا من الورشة.",
+  "This vehicle has already left the workshop.": "غادرت هذه المركبة الورشة بالفعل.",
+  "Work on your vehicles": "الأعمال على مركباتك",
+  "Your pickup code has not been issued yet. It is released once your invoice is paid.": "لم يُصدر رمز الاستلام بعد. يُصدر بمجرد سداد فاتورتك.",
+  "Your pickup code has not been issued yet. The workshop will release it when your vehicle is ready.": "لم يُصدر رمز الاستلام بعد. ستصدره الورشة عندما تكون مركبتك جاهزة.",
+
+  // ── Workshop flow, phase 6: delivery invoice, gate pass rule (D-221), close ──
+  "Could not issue the invoice": "تعذّر إصدار الفاتورة",
+  "The invoice could not be issued.": "تعذّر إصدار الفاتورة.",
+  "Enter the due date": "أدخل تاريخ الاستحقاق",
+  "Could not raise the invoice": "تعذّر إنشاء الفاتورة",
+  "The invoice could not be raised.": "تعذّر إنشاء الفاتورة.",
+  "No approved estimate on this job card to invoice yet.": "لا يوجد عرض سعر معتمد على بطاقة العمل هذه لفوترته بعد.",
+  "Approved estimates not yet invoiced": "عروض أسعار معتمدة لم تُفوتر بعد",
+  "Raise invoice": "إنشاء الفاتورة",
+  "Raising and issuing the invoice needs create and edit on invoices.": "إنشاء الفاتورة وإصدارها يتطلبان صلاحيتي الإنشاء والتعديل على الفواتير.",
+  "Issue invoice": "إصدار الفاتورة",
+  "Every invoice on this job card is settled.": "سُدّدت كل فواتير بطاقة العمل هذه.",
+  "Delivery checklist saved": "حُفظت قائمة التسليم",
+  "The estimates could not be loaded": "تعذّر تحميل عروض الأسعار",
+  "The pass is issued once the invoice is paid in full, unless this garage releases vehicles on account.":
+    "يصدر التصريح بعد سداد الفاتورة بالكامل، ما لم تكن الورشة تسلّم المركبات على الحساب.",
+  "The job card could not be closed.": "تعذّر إغلاق بطاقة العمل.",
+  "Could not close the job card": "تعذّر إغلاق بطاقة العمل",
+  "Close job card": "إغلاق بطاقة العمل",
+  "Gate pass waits for payment": "تصريح الخروج ينتظر السداد",
+  "The gate pass that lets the vehicle out is issued only once every issued invoice on the job card is paid in full. Switch off to release vehicles on account, for fleet or insurance customers. On unless switched off.":
+    "لا يصدر تصريح خروج المركبة إلا بعد سداد كل فاتورة صادرة على بطاقة العمل بالكامل. أوقفه لتسليم المركبات على الحساب لعملاء الأساطيل أو التأمين. مفعّل ما لم يُوقف.",
+  "pending clearance": "بانتظار الاعتماد",
+  "credited": "مُشعَر دائن",
 }

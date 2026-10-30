@@ -21,7 +21,7 @@ import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
-import { resetDatabase, SEED } from './harness'
+import { resetDatabase, SEED, presetOrgDecisions } from './harness'
 
 let app: FastifyInstance
 let handle: DbHandle
@@ -92,6 +92,12 @@ async function driveToQc(jobId: string, driver: string): Promise<void> {
 
 beforeAll(async () => {
   env = await resetDatabase()
+  /* This suite's subject is not customer approval; it walks cards from
+   * estimate to repair without a signed estimate (gate D-215, proven in
+   * stage-gates.test.ts). */
+  /* Nor is recording a QC attempt: cards leave quality check here without
+   * one (gate D-219, proven in stage-gates.test.ts). */
+  await presetOrgDecisions(env, { 'workshop.gateCustomerApproval': false, 'workshop.gateQcRecorded': false })
   handle = createDb(env.DATABASE_URL, 5)
   app = await buildApp({ db: handle.db, env })
   await app.ready()

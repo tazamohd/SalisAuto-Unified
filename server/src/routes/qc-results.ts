@@ -1,0 +1,120 @@
+/** Quality control that is recorded (workshop flow, phase 5).
+ *
+ *    GET   /workshop/qc-checklist   jobcards:v        the garage's checklist (D-220), or the standard six
+ *    POST  /jobs/:id/qc-result      jobcards:a | e    one QC attempt: pass (needs `a`) or return (`e` or `a`)
+ *
+ *  An attempt is a new `quality_control` row (0082, extended by 0144) holding
+ *  what was checked, as the inspector saw it, and the decision. It never moves
+ *  the card: passing QC is a person's act, and the move out of `qc` stays on
+ *  `POST /jobs/:id/transition`, where `jobcards:a` and segregation of duties
+ *  are checked. The gate there (D-219) reads the latest attempt — a pass to go
+ *  to delivery, a return with its reason to go back to repair.
+ */
+import type { FastifyInstance } from 'fastify'
+import { ulid } from 'ulid'
+import { DEFAULT_QC_CHECKLIST, qcResultBody, type QcChecklistItem } from '@salis/contract'
+import { writeAudit } from '../audit/audit'
+import { qualityControl } from '../db/schema'
+import { withTenant, type Tx } from '../db/tenant'
+import { badRequest, ruleViolated } from '../http/errors'
+import { metaOf, principalOf } from '../http/context'
+import { hasPermission, requirePermission } from '../security/permissions'
+import { presentRow, type RouteDeps } from './collections'
+import { collectionByKey } from '../registry'
+import { readOrgDecision } from './org-decisions'
+import { loadJob } from './workshop'
+
+/** The garage's QC checklist, or the standard six when it has not set one. */
+export async function readQcChecklist(tx: Tx, orgId: string): Promise<{ configured: boolean; items: readonly QcChecklistItem[] }> {
+  const configured = await readOrgDecision(tx, orgId, 'workshop.qcChecklist')
+  return configured ? { configured: true, items: configured } : { configured: false, items: DEFAULT_QC_CHECKLIST }
+}
+
+function qcDef() {
+  const found = collectionByKey('qualityControl')
+  if (!found) throw new Error('collection "qualityControl" is not registered')
+  return found
+}
+
+export function registerQcResultRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  app.get('/workshop/qc-checklist', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'v')
+    return withTenant(deps.db, principal, (tx) => readQcChecklist(tx, principal.orgId))
+  })
+
+  app.post('/jobs/:id/qc-result', async (request, reply) => {
+    const principal = principalOf(request)
+    const parsed = qcResultBody.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid QC result.', issue?.path.join('.'))
+    }
+    const body = parsed.data
+    /* Passing is the approval the QC role is named for (`jobcards:a`, F-014);
+     * a return for rework is also open to whoever may edit the card. */
+    if (body.result === 'pass') requirePermission(principal, 'jobcards', 'a')
+    else if (!hasPermission(principal, 'jobcards', 'a')) requirePermission(principal, 'jobcards', 'e')
+    const { id } = request.params as { id: string }
+
+    const row = await withTenant(deps.db, principal, async (tx) => {
+      const job = await loadJob(tx, id, { forUpdate: true })
+      if (job.stage !== 'qc') {
+        throw ruleViolated(`Job card ${job.code} is at ${job.stage}; a QC result is recorded at quality check.`, 'stage')
+      }
+
+      /* Every item on the garage's list, once each, and nothing else: a pass
+       * with an item missing is a pass nobody checked. */
+      const { items: checklist } = await readQcChecklist(tx, principal.orgId)
+      const given = new Map(body.items.map((item) => [item.key, item]))
+      if (given.size !== body.items.length) throw badRequest('An item is listed twice.', 'items')
+      const unknown = body.items.find((item) => !checklist.some((c) => c.key === item.key))
+      if (unknown) throw badRequest(`"${unknown.key}" is not on this garage's QC checklist.`, 'items')
+      const missing = checklist.find((c) => !given.has(c.key))
+      if (missing) throw badRequest(`"${missing.label}" was not checked.`, 'items')
+      const failed = checklist.filter((c) => !given.get(c.key)!.passed)
+      if (body.result === 'pass' && failed.length > 0) {
+        throw ruleViolated(`A pass needs every item passed; not passed: ${failed.map((c) => c.label).join(', ')}.`, 'items')
+      }
+
+      const recorded = checklist.map((c) => ({
+        key: c.key,
+        label: c.label,
+        ...(c.labelAr ? { labelAr: c.labelAr } : {}),
+        passed: given.get(c.key)!.passed,
+        ...(given.get(c.key)!.note ? { note: given.get(c.key)!.note } : {}),
+      }))
+      const [created] = await tx
+        .insert(qualityControl)
+        .values({
+          id: ulid(),
+          orgId: principal.orgId,
+          branchId: job.branchId,
+          jobCardId: job.id,
+          status: body.result === 'pass' ? 'passed' : 'returned',
+          passed: body.result === 'pass',
+          result: body.result,
+          inspectedBy: principal.userId,
+          inspectedAt: new Date(),
+          notes: body.notes ?? null,
+          checklist: recorded,
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        })
+        .returning()
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'create',
+        entity: 'quality_control',
+        entityId: created!.id,
+        after: { jobCardId: job.id, result: body.result, checklist: recorded, notes: body.notes ?? null },
+        reason: body.result === 'return' ? (body.notes ?? null) : null,
+        ...metaOf(request),
+      })
+      return created!
+    })
+
+    reply.code(201)
+    return presentRow(qcDef(), principal, row as Record<string, unknown>)
+  })
+}

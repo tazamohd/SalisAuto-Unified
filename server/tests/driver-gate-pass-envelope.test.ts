@@ -12,12 +12,16 @@
  *  the envelope asserted on what a screen would receive.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { startHarness, type Harness } from './harness'
+import { presetOrgDecisions, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
 beforeAll(async () => {
   harness = await startHarness()
+  /* The gate pass here is about its envelope, not payment: the seeded
+   * delivery card has no invoice. D-221 is proven in
+   * gate-pass-payment.test.ts. */
+  await presetOrgDecisions(harness.env, { 'workshop.gatePassRequiresPayment': false })
 }, 120_000)
 
 afterAll(async () => {

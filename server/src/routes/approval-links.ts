@@ -19,8 +19,11 @@ import type { FastifyInstance } from 'fastify'
 import { and, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
-import { estimates } from '../db/schema'
-import { withTenant } from '../db/tenant'
+import { approvalLinkIssue, type ApprovalLinkDeliveryOutcome } from '@salis/contract'
+import { customers, estimates } from '../db/schema'
+import { withTenant, type Principal } from '../db/tenant'
+import { MessagingUnavailable, type MessagingTransport } from '../integrations/messaging'
+import { mayContact } from '../notify/customer-preferences'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
@@ -34,6 +37,38 @@ export interface ApprovalLinkRouteDeps extends RouteDeps {
    *  `?token=…` so a deployment behind a different origin (or a feature-flagged
    *  rewrite) does not have to recompile. */
   publicUrlBase: string
+  /** Workshop flow phase 3: the boundary a link is sent to the customer
+   *  through. Absent, or unconfigured, a delivery reports `unavailable`. */
+  messaging?: MessagingTransport
+}
+
+/** Sends one issued link to the customer's phone, after the link is committed.
+ *  Never throws: the link exists either way, and the advisor can still copy
+ *  it. Only an acceptance by the provider is ever reported, never a delivery. */
+async function deliverLink(
+  deps: ApprovalLinkRouteDeps,
+  principal: Principal,
+  link: { id: string; url: string; code: string; customerId: string | null; phone: string | null },
+  channel: 'sms' | 'whatsapp',
+): Promise<ApprovalLinkDeliveryOutcome> {
+  if (!link.customerId || !link.phone) return 'no_phone'
+  const decision = await mayContact(deps.db, principal, { customerId: link.customerId, channel, event: 'estimate' })
+  if (!decision.allowed) return 'opted_out'
+  if (!deps.messaging) return 'unavailable'
+  try {
+    const result = await deps.messaging.dispatch({
+      kind: 'message',
+      channel,
+      to: link.phone,
+      body:
+        `عرض السعر ${link.code} جاهز للمراجعة والتوقيع: ${link.url}\n` +
+        `Your estimate ${link.code} is ready to review and sign: ${link.url}`,
+      reference: { entity: 'approval_link', id: link.id },
+    })
+    return result.mock ? 'sent_mock' : 'accepted'
+  } catch (error) {
+    return error instanceof MessagingUnavailable ? 'unavailable' : 'failed'
+  }
 }
 
 export function registerApprovalLinkRoutes(
@@ -44,6 +79,8 @@ export function registerApprovalLinkRoutes(
     const principal = principalOf(request)
     requirePermission(principal, 'estimates', 'e')
     const { id } = request.params as { id: string }
+    const body = approvalLinkIssue.safeParse(request.body ?? {})
+    if (!body.success) throw badRequest(body.error.issues[0]?.message ?? 'Invalid request.', 'deliver')
 
     const result = await withTenant(deps.db, principal, async (tx) => {
       /* Guard rails before minting:
@@ -52,7 +89,13 @@ export function registerApprovalLinkRoutes(
        *  - The advisor must be in the same tenant — enforced by RLS, but a
        *    `notFound` is friendlier than a constraint violation. */
       const [estimate] = await tx
-        .select({ id: estimates.id, version: estimates.version, status: estimates.status })
+        .select({
+          id: estimates.id,
+          code: estimates.code,
+          version: estimates.version,
+          status: estimates.status,
+          customerId: estimates.customerId,
+        })
         .from(estimates)
         .where(and(eq(estimates.id, id), isNull(estimates.deletedAt)))
         .limit(1)
@@ -79,16 +122,45 @@ export function registerApprovalLinkRoutes(
         ...metaOf(request),
       })
 
-      return issued
+      const [customer] = estimate.customerId
+        ? await tx
+            .select({ phone: customers.phone })
+            .from(customers)
+            .where(and(eq(customers.id, estimate.customerId), isNull(customers.deletedAt)))
+            .limit(1)
+        : []
+      return { ...issued, code: estimate.code, customerId: estimate.customerId, phone: customer?.phone ?? null }
     })
+    const url = `${deps.publicUrlBase.replace(/\/$/, '')}?token=${encodeURIComponent(result.token)}`
+
+    /* Sent after the commit, so a messaging fault never undoes the link. The
+     * outcome is audited, because "we sent it" is a claim someone will ask
+     * about. */
+    let delivery: { channel: 'sms' | 'whatsapp'; outcome: ApprovalLinkDeliveryOutcome } | null = null
+    if (body.data.deliver) {
+      const channel = body.data.deliver.channel
+      const outcome = await deliverLink(deps, principal, { ...result, url }, channel)
+      delivery = { channel, outcome }
+      await withTenant(deps.db, principal, (tx) =>
+        writeAudit(tx, {
+          actor: principal,
+          action: 'command',
+          entity: 'approval_link',
+          entityId: result.id,
+          after: { command: 'deliver', channel, outcome },
+          ...metaOf(request),
+        }),
+      )
+    }
 
     reply.code(201)
     return {
       id: result.id,
       token: result.token,
-      url: `${deps.publicUrlBase.replace(/\/$/, '')}?token=${encodeURIComponent(result.token)}`,
+      url,
       expiresAt: result.expiresAt.toISOString(),
       estimateVersion: result.estimateVersion,
+      delivery,
     }
   })
 

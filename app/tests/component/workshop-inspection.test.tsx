@@ -34,7 +34,7 @@ describe('WorkshopInspection (fixture build)', () => {
   })
 
   it('is honestly read-only without a live API, not a click that silently does nothing', async () => {
-    renderWithProviders(<WorkshopInspection />, { role: 'technician' })
+    renderWithProviders(<WorkshopInspection />, { role: 'technician', route: '/x?id=A3F8B2C1' })
     await screen.findByRole('heading', { name: 'Vehicle Inspection' })
     expect(
       await screen.findByText(/your role does not hold edit on job cards, or no API is configured/)

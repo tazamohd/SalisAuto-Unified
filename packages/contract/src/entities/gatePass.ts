@@ -59,3 +59,36 @@ export const gatePassRow = appRow({
   usedAt: z.string().nullable(),
 })
 export type GatePassRow = z.infer<typeof gatePassRow>
+
+/** `GET /portal/customer/job-cards/:id/gate-pass` — the pass a customer
+ *  shows at the barrier, as their own portal reads it.
+ *
+ *  Which job card is "theirs" is the database's answer: `gate_passes.r_self`
+ *  narrows to a pass on a job card the customer's `job_cards.r_self` already
+ *  shows them, so another customer's card 404s exactly like a missing one.
+ *  The latest pass on the card is returned, spent or not, so the customer
+ *  sees "released" after the guard's scan rather than an empty state; a pass
+ *  past its expiry says so with `expired` (the barrier refuses it, and the
+ *  desk issues a fresh one). `pass` is null while none has been issued — the
+ *  normal answer until the invoice is paid (D-221). */
+export const customerGatePass = z.object({
+  id: ulid,
+  jobCardId: ulid,
+  jobCardCode: z.string().nullable(),
+  vehicleLabel: z.string().nullable(),
+  /** The code the customer shows and the guard scans. */
+  code: z.string(),
+  status: gatePassStatus,
+  /** ISO instant the pass stops being spendable. */
+  expiresAt: z.string(),
+  /** True once `expiresAt` has passed and the pass was never spent. */
+  expired: z.boolean(),
+  /** ISO instant the vehicle left the yard — null until the scan. */
+  usedAt: z.string().nullable(),
+})
+export type CustomerGatePass = z.infer<typeof customerGatePass>
+
+export const customerGatePassResponse = z.object({
+  pass: customerGatePass.nullable(),
+})
+export type CustomerGatePassResponse = z.infer<typeof customerGatePassResponse>

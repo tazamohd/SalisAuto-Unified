@@ -11,6 +11,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { GATE_PASS_VALIDITY_HOURS } from '@salis/contract'
 import { asPlatform, call, startKit, SEED, type Kit } from './crm-loyalty-kit'
+import { presetOrgDecisions } from './harness'
 
 let kit: Kit
 let advisor: string
@@ -18,6 +19,11 @@ let guard: string
 
 beforeAll(async () => {
   kit = await startKit()
+  /* This suite's subject is issuing and spending the pass (MM-09), not
+   * payment: its cards owe nothing because they have no invoice. The rule
+   * that the pass waits for payment (D-221) is proven in
+   * gate-pass-payment.test.ts. */
+  await presetOrgDecisions(kit.harness.env, { 'workshop.gatePassRequiresPayment': false })
   advisor = await kit.token('advisor')
   guard = await kit.token('manager')
 }, 120_000)

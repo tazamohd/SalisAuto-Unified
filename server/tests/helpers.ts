@@ -88,6 +88,12 @@ export async function setupDb(): Promise<void> {
   apiInstance = createApi(appInstance)
 }
 
+/** The environment `setupDb()` built the database with. */
+export function testEnv(): Env {
+  if (!envInstance) throw new Error('setupDb() must run before testEnv()')
+  return envInstance
+}
+
 export async function teardownDb(): Promise<void> {
   if (appInstance) await appInstance.close()
   if (dbHandle) await dbHandle.close()

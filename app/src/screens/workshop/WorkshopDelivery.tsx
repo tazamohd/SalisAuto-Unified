@@ -16,13 +16,14 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
-import { RepositoryError, type DeliverySignoffChecklist } from '@/data/repository'
+import { RepositoryError, type DeliverySignoffChecklist, type EstimateRow } from '@/data/repository'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
 import { StageNotice, stageBusy } from './StageNotice'
 import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
 import { GatePassQr } from './GatePassQr'
+import { DeliveryBilling } from './DeliveryBilling'
 
 type ChecklistKey = 'customerNotified' | 'keysReturned' | 'documentsReady' | 'invoiceAttached' | 'cleaned' | 'qualityCheck'
 
@@ -116,6 +117,9 @@ export function WorkshopDelivery() {
 
   const invoices = useCollection('invoices', { filter: { jobCardId } })
   const invoiceRows = (invoices.data ?? []) as readonly Invoice[]
+  /* Phase 6: the approved estimates the invoice is raised from, here at the
+   * desk rather than on a finance screen the advisor would have to find. */
+  const estimates = useCollection('estimates', { filter: { jobCardId } })
   const invoice = invoiceRows[0]
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
   const lineRows = (lines.data ?? []) as readonly RowOf<'invoiceLines'>[]
@@ -191,6 +195,15 @@ export function WorkshopDelivery() {
     }
     setCompleting(false)
 
+    /* Issuing the invoice already moved the card on (D-217), and payment plus
+     * this sign-off may have closed it (D-218). Past delivery there is no
+     * move left to ask for: the checklist was the last thing to save. */
+    if (stage.job?.stage && stage.job.stage !== 'delivery') {
+      toast.show({ title: t('Delivery checklist saved'), description: stage.job.id })
+      navigate('/job-cards')
+      return
+    }
+
     await stage.advance('invoiced', {
       reason: 'vehicle delivered to customer',
       then: '/job-cards',
@@ -211,7 +224,12 @@ export function WorkshopDelivery() {
       })
       void gatePasses.refetch()
     } catch (cause) {
-      const message = cause instanceof RepositoryError ? cause.message : t('The gate pass could not be issued.')
+      /* The payment rule (D-221) refuses in both languages; the server's own
+       * wording is shown in the reader's. */
+      const message =
+        cause instanceof RepositoryError
+          ? (cause.messages ? (language === 'ar' ? cause.messages.ar : cause.messages.en) : cause.message)
+          : t('The gate pass could not be issued.')
       toast.show({ title: t('Could not issue the gate pass'), description: message, error: true })
     } finally {
       setIssuingPass(false)
@@ -306,21 +324,41 @@ export function WorkshopDelivery() {
                 description={invoiceError?.message}
                 onRetry={retryInvoice}
               />
-            ) : !invoice ? (
-              <EmptyState
-                icon="ReceiptText"
-                title={t('No invoice yet')}
-                description={t('No invoice is linked to this job card yet.')}
-              />
             ) : (
-              <div className="flex flex-col gap-2">
-                <SummaryRow label={t('Parts')} sar={partsTotal} />
-                <SummaryRow label={t('Labor')} sar={labourTotal} />
-                <SummaryRow label={t('VAT (15%)')} sar={vat} />
-                <div className="flex justify-between border-t border-border pt-2 text-lg font-extrabold text-heading">
-                  <span>{t('Grand Total')}</span>
-                  <Money sar={grandTotal} className="font-extrabold" />
-                </div>
+              <div className="flex flex-col gap-3">
+                {!invoice ? (
+                  <EmptyState
+                    icon="ReceiptText"
+                    title={t('No invoice yet')}
+                    description={t('No invoice is linked to this job card yet.')}
+                  />
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <SummaryRow label={t('Parts')} sar={partsTotal} />
+                    <SummaryRow label={t('Labor')} sar={labourTotal} />
+                    <SummaryRow label={t('VAT (15%)')} sar={vat} />
+                    <div className="flex justify-between border-t border-border pt-2 text-lg font-extrabold text-heading">
+                      <span>{t('Grand Total')}</span>
+                      <Money sar={grandTotal} className="font-extrabold" />
+                    </div>
+                  </div>
+                )}
+                {estimates.isError ? (
+                  <ErrorState
+                    title={t('The estimates could not be loaded')}
+                    description={estimates.error?.message}
+                    onRetry={() => void estimates.refetch()}
+                  />
+                ) : jobCardId ? (
+                  <DeliveryBilling
+                    invoices={invoiceRows}
+                    estimates={(estimates.data ?? []) as readonly EstimateRow[]}
+                    onChanged={() => {
+                      stage.reload()
+                      void gatePasses.refetch()
+                    }}
+                  />
+                ) : null}
               </div>
             )}
           </Panel>
@@ -413,6 +451,9 @@ export function WorkshopDelivery() {
               <div className="flex flex-col gap-2">
                 <p className="text-[12.5px] text-muted">
                   {t('Issue a pass the customer shows at the gate to collect the vehicle.')}
+                </p>
+                <p className="text-[11.5px] text-muted">
+                  {t('The pass is issued once the invoice is paid in full, unless this garage releases vehicles on account.')}
                 </p>
                 {mayDeliver ? (
                   <Button size="sm" onClick={() => void issuePass()} disabled={issuingPass}>

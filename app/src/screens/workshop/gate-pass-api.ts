@@ -17,15 +17,29 @@ import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/reposit
 import type { GatePassRow } from '@/data/repository'
 
 interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
+  error?: {
+    code?: string
+    message?: string
+    field?: string
+    requestId?: string
+    messages?: { en: string; ar: string }
+  }
 }
 
+/** The refusal as the server sent it. `messages` is kept: the payment rule on
+ *  the pass (D-221) refuses in both languages, so the desk can show it as the
+ *  server worded it rather than through the client dictionary. */
 function errorFrom(body: unknown, status: number): RepositoryError {
   const envelope = (body ?? {}) as ErrorBody
   return new RepositoryError(
     (envelope.error?.code as RepositoryError['code']) ?? 'internal',
     envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId }
+    {
+      field: envelope.error?.field,
+      status,
+      requestId: envelope.error?.requestId,
+      messages: envelope.error?.messages,
+    }
   )
 }
 

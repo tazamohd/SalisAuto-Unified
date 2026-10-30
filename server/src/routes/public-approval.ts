@@ -76,7 +76,7 @@ import {
   publicPrincipal,
 } from '../services/approval-link-service'
 import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
-import { approvalLinkSign, ulid as ulidSchema } from '@salis/contract'
+import { approvalLinkQuote, approvalLinkSign, ulid as ulidSchema } from '@salis/contract'
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { Database } from '../db/client'
@@ -193,6 +193,54 @@ function sendLinkError(reply: import('fastify').FastifyReply, requestId: string,
 }
 
 export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicApprovalRouteDeps): void {
+  /* ------------------------------------------------------------ /quote */
+
+  /** `POST /public/estimates/:token/quote` — the totals of the lines the
+   *  customer has ticked so far (workshop flow, phase 3). Read-only: nothing is
+   *  written and the link is not consumed. The sum is `computeInvoiceTotals`
+   *  over the kept lines with the estimate's own discount, which is exactly
+   *  what `/sign` writes back when the customer approves that selection, so
+   *  the figure the page shows is the figure the shop will hold. */
+  app.post('/public/estimates/:token/quote', async (request, reply) => {
+    const parsed = tokenParam.safeParse(request.params)
+    if (!parsed.success) throw badRequest('Expected a token in the URL.')
+    const body = approvalLinkQuote.safeParse(request.body ?? {})
+    if (!body.success) {
+      const issue = body.error.issues[0]
+      throw badRequest(issue?.message ?? 'Select at least one line.', 'acceptedLineIds')
+    }
+
+    const found = await loadAndContext(deps.db, parsed.data.token)
+    if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
+
+    return withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), async (tx) => {
+      const [est] = await tx
+        .select({ id: estimates.id, discountHalalas: estimates.discountHalalas })
+        .from(estimates)
+        .where(eq(estimates.id, found.link.estimateId))
+        .limit(1)
+      if (!est) throw notFound('Estimate')
+      const lines = await tx
+        .select({ id: estimateLines.id, qty: estimateLines.qty, unitPriceHalalas: estimateLines.unitPriceHalalas })
+        .from(estimateLines)
+        .where(and(eq(estimateLines.estimateId, est.id), isNull(estimateLines.deletedAt)))
+      const wanted = new Set(body.data.acceptedLineIds)
+      const kept = lines.filter((line) => wanted.has(line.id))
+      if (kept.length !== wanted.size) {
+        throw badRequest('One or more selected lines are not on this estimate.', 'acceptedLineIds')
+      }
+      const totals = computeInvoiceTotals(
+        kept.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
+        est.discountHalalas,
+      )
+      return {
+        subtotalHalalas: totals.subtotalHalalas,
+        taxHalalas: totals.taxHalalas,
+        totalHalalas: totals.totalHalalas,
+      }
+    })
+  })
+
   /* ---------------------------------------------------------- GET estimate */
 
   app.get('/public/estimates/:token', async (request, reply) => {
@@ -588,6 +636,10 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
           .returning({ status: estimates.status, totalHalalas: estimates.totalHalalas })
         if (!updated) throw notFound('Estimate')
         after = { ...after, status: updated.status, totalHalalas: updated.totalHalalas, customerSignedAt: signedAt.toISOString() }
+        /* No automatic move here: a link is only issued on an estimate the
+         * shop has not approved yet, and the shop's approval moves the version
+         * the link is bound to, so a link signature always comes first. The
+         * move to repair happens on the shop's approval (`estimates.ts`). */
       } else if (body.data.action === 'reject') {
         const [updated] = await tx
           .update(estimates)

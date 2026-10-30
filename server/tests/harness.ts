@@ -9,6 +9,7 @@
 import { sql } from 'drizzle-orm'
 import { SignJWT } from 'jose'
 import postgres from 'postgres'
+import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { ROLE_META, type RoleId } from '@salis/contract'
 import { buildApp, type AppDeps } from '../src/app'
@@ -189,4 +190,26 @@ export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'
 export function ceilingHalalas(role: RoleId): number | null {
   const sar = ROLE_META[role].limitSar
   return sar === null ? null : sar * 100
+}
+
+/** Sets org decisions for the seeded organization straight after a reset, as
+ *  the database owner, so a suite can describe the garage it tests.
+ *
+ *  Used by suites whose subject is *not* a workshop stage gate but which walk a
+ *  job card across a gated edge — QC independence, the audit trail, the reports.
+ *  Each switches off only the gate it does not set up (D-214..D-218, on when
+ *  unset), and the gates themselves are proven in `stage-gates.test.ts`. */
+export async function presetOrgDecisions(env: Env, values: Readonly<Record<string, unknown>>): Promise<void> {
+  const admin = postgres(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, { max: 1, onnotice: () => {} })
+  try {
+    for (const [key, value] of Object.entries(values)) {
+      await admin`
+        insert into org_decisions (id, org_id, key, value)
+        values (${ulid()}, ${SEED.orgId}, ${key}, ${admin.json(value as never)})
+        on conflict (org_id, key) do update set value = excluded.value
+      `
+    }
+  } finally {
+    await admin.end({ timeout: 5 })
+  }
 }

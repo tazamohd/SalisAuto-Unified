@@ -46,7 +46,9 @@ export const JOB_STAGE_TRANSITIONS: Readonly<Record<JobStage, readonly JobStage[
   checkin: ['inspection'],
   inspection: ['estimate'],
   estimate: ['repair', 'inspection'],
-  repair: ['qc'],
+  /* repair → estimate: work found mid-repair goes back to the customer as a
+   * supplementary estimate before it is done (workshop flow, phase 2). */
+  repair: ['qc', 'estimate'],
   qc: ['delivery', 'repair'],
   delivery: ['invoiced'],
   invoiced: ['closed'],
@@ -364,3 +366,66 @@ export const jobCardRow = appRow({
 })
 
 export type JobCardRow = z.infer<typeof jobCardRow>
+
+/* ── Workshop flow phase 4: the approved work, line by line ── */
+
+/** One line of approved work as the technician sees it
+ *  (`GET /jobs/:id/work-lines`). No prices: the technician needs the work, not
+ *  the bill. `done` is a live `job_line_progress` row. */
+export const jobWorkLine = z.object({
+  lineId: ulid,
+  estimateId: ulid,
+  estimateCode: z.string(),
+  description: z.string(),
+  descriptionAr: z.string().nullable(),
+  kind: z.enum(['part', 'labour']),
+  qty: z.number(),
+  done: z.boolean(),
+  doneAt: z.string().nullable(),
+  doneBy: z.string().nullable(),
+  note: z.string().nullable(),
+})
+export type JobWorkLine = z.infer<typeof jobWorkLine>
+
+/** `POST /jobs/:id/work-lines/:lineId/done` — optional note ("pads 4mm, discs ok"). */
+export const jobWorkLineDone = z.object({ note: z.string().trim().max(500).optional() }).strict()
+export type JobWorkLineDone = z.infer<typeof jobWorkLineDone>
+
+/* ── Workshop flow phase 5: quality control that is recorded ── */
+
+/** One item a garage checks at QC. `key` is stable across label edits. */
+export const qcChecklistItem = z.object({
+  key: z.string().regex(/^[a-z0-9_]{1,40}$/, 'Use lower-case letters, digits and underscores.'),
+  label: nonEmpty.max(120),
+  labelAr: z.string().trim().max(120).optional(),
+})
+export type QcChecklistItem = z.infer<typeof qcChecklistItem>
+
+/** The checklist when a garage has not set `workshop.qcChecklist` (D-220):
+ *  the six items the QC screen has always asked for. */
+export const DEFAULT_QC_CHECKLIST: readonly QcChecklistItem[] = [
+  { key: 'repair_verified', label: 'Repair Verified', labelAr: 'تم التحقق من الإصلاح' },
+  { key: 'fluids_topped', label: 'Fluids Topped', labelAr: 'تم تعبئة السوائل' },
+  { key: 'test_drive', label: 'Test Drive', labelAr: 'اختبار القيادة' },
+  { key: 'cleaned', label: 'Cleaned', labelAr: 'تم التنظيف' },
+  { key: 'final_inspection', label: 'Final Inspection', labelAr: 'الفحص النهائي' },
+  { key: 'documents_ready', label: 'Documents Ready', labelAr: 'المستندات جاهزة' },
+]
+
+/** `POST /jobs/:id/qc-result` — one QC attempt, recorded before the card moves.
+ *  A pass needs every item on the garage's checklist passed; a return to
+ *  repair needs the reason, which the technician reads. */
+export const qcResultBody = z
+  .object({
+    result: z.enum(['pass', 'return']),
+    items: z
+      .array(z.object({ key: z.string().max(40), passed: z.boolean(), note: z.string().trim().max(500).optional() }).strict())
+      .max(30),
+    notes: z.string().trim().max(2000).optional(),
+  })
+  .strict()
+  .refine((v) => v.result !== 'return' || (v.notes ?? '').length > 0, {
+    message: 'Say why the car goes back to repair.',
+    path: ['notes'],
+  })
+export type QcResultBody = z.infer<typeof qcResultBody>

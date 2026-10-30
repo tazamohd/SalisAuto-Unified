@@ -8,6 +8,7 @@ import { EstimateStatusBadge, InvoiceStatusBadge } from '@/screens/registry/badg
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
 import { AppNotice } from './bits'
+import { CustomerWorkCards } from './CustomerWorkCards'
 
 /** Customer app · My Orders (BLK-013).
  *
@@ -96,6 +97,8 @@ export function CustomerAppOrders() {
   return (
     <>
       <AppSection title={t('My Orders')} />
+
+      <CustomerWorkCards />
 
       <Section title="Service jobs" total={jobs.data?.page.total} />
       {jobRows.length === 0 ? (
