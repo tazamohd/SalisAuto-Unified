@@ -17,7 +17,7 @@ import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { createS3MediaStore, mediaStoreFor } from '../src/storage/media'
-import { SEED, startHarness, type Harness } from './harness'
+import { insertUser, SEED, startHarness, type Harness } from './harness'
 import { startS3Mock, type S3Mock } from './provider-mocks'
 
 const ACCESS_KEY = 'contract-test-access-key'
@@ -135,6 +135,9 @@ describe('the inspection-media routes on S3', () => {
     const techRowId = ulid()
     const jobId = ulid()
     await withAuthPlane(harness.handle.db, async (tx) => {
+      /* `technicians_user_fk` (0142) is composite and tenant-scoped, so the
+       * principal this technician is has to exist as a row first. */
+      await insertUser(tx, { id: TECH_USER, name: 'S3 Fixture Technician' })
       await tx.execute(sql`
         insert into technicians (id, org_id, branch_id, name, user_id)
         values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'S3 Fixture Technician', ${TECH_USER})`)

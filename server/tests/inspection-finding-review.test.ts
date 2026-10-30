@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { customers, declinedJobs, estimateLines, estimates, inspectionFindings } from '../src/db/schema'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
-import { SEED, startHarness, type Harness } from './harness'
+import { insertUser, SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
 let transport: MemoryTransport
@@ -87,6 +87,9 @@ async function freshJob(code: string): Promise<string> {
   const techRowId = ulid()
   const jobId = ulid()
   await inSeedOrg(async (tx) => {
+      /* `technicians_user_fk` (0142) is composite and tenant-scoped, so the
+       * principal this technician is has to exist as a row first. */
+    await insertUser(tx, { id: TECH, name: 'GL-06 Technician' })
     await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'GL-06 Technician', ${TECH})

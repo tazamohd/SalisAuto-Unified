@@ -192,6 +192,41 @@ export function ceilingHalalas(role: RoleId): number | null {
   return sar === null ? null : sar * 100
 }
 
+/** The `users` row behind a principal a fixture mints a token for.
+ *
+ *  `harness.token()` signs a JWT for any subject — the auth plane does not
+ *  require the subject to exist as a row, which is why fixtures used to invent
+ *  a ULID for a technician's `user_id` and move on. The database does require
+ *  it: `0142_ownership_reference_integrity` added `technicians_user_fk` as a
+ *  composite, tenant-scoped reference, so a `technicians` row whose
+ *  `(org_id, user_id)` names no `users` row is refused — correctly, because
+ *  the `own` / `assigned` data scope keys off that column and a dangling value
+ *  there narrows the wrong principal. Create the principal's row with this
+ *  before the row that points at it.
+ *
+ *  The email is derived from the id, which is unique, so repeated calls cannot
+ *  collide on `users_org_email_idx` and no fixture email can end up in two
+ *  organizations. `on conflict do nothing` keeps it safe to call for a
+ *  principal a suite has already created. */
+export async function insertUser(
+  tx: Tx,
+  user: { id: string; orgId?: string; branchId?: string; role?: RoleId; name?: string },
+): Promise<string> {
+  await tx.execute(sql`
+    insert into users (id, org_id, branch_id, email, name, role)
+    values (
+      ${user.id},
+      ${user.orgId ?? SEED.orgId},
+      ${user.branchId ?? SEED.mainBranchId},
+      ${`${user.id.toLowerCase()}@fixture.test`},
+      ${user.name ?? 'Fixture Principal'},
+      ${user.role ?? 'technician'}
+    )
+    on conflict (id) do nothing
+  `)
+  return user.id
+}
+
 /** Sets org decisions for the seeded organization straight after a reset, as
  *  the database owner, so a suite can describe the garage it tests.
  *

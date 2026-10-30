@@ -11,7 +11,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { DbHandle } from '../src/db/client'
 import { auditLog } from '../src/db/schema'
-import { SEED, startHarness, type Harness } from './harness'
+import { insertUser, SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
@@ -35,12 +35,15 @@ async function asContext<T>(
 async function linkedTech(name: string) {
   const id = ulid()
   const sub = ulid()
-  await asContext({ scope: 'all', userId: SEED.systemUserId }, (tx) =>
-    tx.execute(sql`
+  await asContext({ scope: 'all', userId: SEED.systemUserId }, async (tx) => {
+    /* `technicians_user_fk` (0142) is composite and tenant-scoped, so the
+     * principal this technician is has to exist as a row first. */
+    await insertUser(tx, { id: sub, name })
+    await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, specialty, rating, active_jobs, user_id)
       values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${name}, 'Electrical', 4.5, 2, ${sub})
-    `),
-  )
+    `)
+  })
   const token = await harness.token('technician', { sub, name })
   return { id, sub, token }
 }
