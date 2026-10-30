@@ -188,10 +188,43 @@ interface LineSpec {
   id?: string
 }
 
-function insertLines(tx: Tx, lines: LineSpec[]) {
+/** The one `chart_of_accounts` row every fixture line here points at. */
+const FIXTURE_ACCOUNT = id()
+
+/** The parents a fixture line needs before it can exist.
+ *
+ *  0137 made `journal_lines.account_id` and `.journal_entry_id` composite,
+ *  tenant-scoped foreign keys. These tests write lines by raw SQL on purpose —
+ *  the subject is that *storage* refuses an unbalanced entry — but a line
+ *  whose account or entry was never created is now refused by a reference key
+ *  (23503) at the statement, long before the deferred balance trigger is
+ *  reached at COMMIT. `rejectedBy` rethrows anything that is not a check
+ *  violation, so that surfaced as the suite failing rather than as a wrong
+ *  verdict, which is the right behaviour from the test and a gap in the
+ *  fixture. `ledger-immutability.test.ts` already does this, for this reason.
+ *
+ *  The header is a draft with zero totals: the balance trigger sums the lines
+ *  of an entry and never reads the header's own `debit_halalas` /
+ *  `credit_halalas`, so it leaves the invariant under test untouched. */
+async function ensureParents(tx: Tx, lines: LineSpec[]): Promise<void> {
+  await tx.execute(sql`
+    insert into chart_of_accounts (id, org_id, code, name, type)
+    values (${FIXTURE_ACCOUNT}, ${org()}, ${'T9-' + FIXTURE_ACCOUNT.slice(-8)},
+            'Ledger invariants fixture', 'asset')
+    on conflict (id) do nothing`)
+  for (const entry of new Set(lines.map((line) => line.entry))) {
+    await tx.execute(sql`
+      insert into journal_entries (id, org_id, code, entry_date, debit_halalas, credit_halalas, status)
+      values (${entry}, ${org()}, ${'JE-T9-' + entry.slice(-12)}, '2026-07-01', 0, 0, 'draft')
+      on conflict (id) do nothing`)
+  }
+}
+
+async function insertLines(tx: Tx, lines: LineSpec[]) {
+  await ensureParents(tx, lines)
   const values = lines.map(
     (line) =>
-      sql`(${line.id ?? id()}, ${org()}, ${line.branch ?? null}, ${line.entry}, ${id()}, '1000',
+      sql`(${line.id ?? id()}, ${org()}, ${line.branch ?? null}, ${line.entry}, ${FIXTURE_ACCOUNT}, '1000',
            ${line.debit ?? 0}, ${line.credit ?? 0})`,
   )
   return tx.execute(sql`
@@ -404,14 +437,25 @@ describe('journal entries: the lines balance', () => {
 
   it('checks each entry within its own org: a balanced entry elsewhere is unaffected', async () => {
     const entry = id()
+    const account = id()
     expect(
-      await rejectedBy((tx) =>
-        tx.execute(sql`
+      await rejectedBy(async (tx) => {
+        /* The other organization's own parents. The reference keys are
+         * tenant-scoped, so the seeded org's account and entry would not
+         * satisfy a line written here — which is the point of the test. */
+        await tx.execute(sql`
+          insert into chart_of_accounts (id, org_id, code, name, type)
+          values (${account}, ${SEED.otherOrgId}, ${'T9-' + account.slice(-8)},
+                  'Ledger invariants fixture', 'asset')`)
+        await tx.execute(sql`
+          insert into journal_entries (id, org_id, code, entry_date, debit_halalas, credit_halalas, status)
+          values (${entry}, ${SEED.otherOrgId}, ${'JE-T9-' + entry.slice(-12)}, '2026-07-01', 0, 0, 'draft')`)
+        await tx.execute(sql`
           insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
                                      debit_halalas, credit_halalas)
-          values (${id()}, ${SEED.otherOrgId}, ${entry}, ${id()}, '1000', 250, 0),
-                 (${id()}, ${SEED.otherOrgId}, ${entry}, ${id()}, '4000', 0, 250)`),
-      ),
+          values (${id()}, ${SEED.otherOrgId}, ${entry}, ${account}, '1000', 250, 0),
+                 (${id()}, ${SEED.otherOrgId}, ${entry}, ${account}, '4000', 0, 250)`)
+      }),
     ).toBeNull()
   })
 

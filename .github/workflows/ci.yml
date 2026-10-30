@@ -735,13 +735,22 @@ jobs:
   server-test:
     name: Server / Unit Tests
     runs-on: ubuntu-latest
-    # release-gates allows the suite 45 minutes internally (overridable), then
+    # release-gates allows the suite 120 minutes internally (overridable), then
     # writes RELEASE_GATES.json and the next step reads it — even when the
     # suite times out, that reports UNCHECKABLE honestly rather than cancelling.
     # The job timeout must outlive that inner allowance plus the install and
     # result/upload steps, or GitHub cancels the whole job first and the
     # structured failure check and artifacts never run.
-    timeout-minutes: 55
+    #
+    # Both numbers were 45 and 55. The suite outgrew them: 294 spec files, each
+    # resetting the schema, run serially (`fileParallelism: false`), is over 45
+    # minutes on a 4-core host — which is this runner's shape — so the suite was
+    # killed mid-run and the job failed with "The server suite did not run"
+    # without naming a test. A full green run on that host measures 82 minutes,
+    # so the inner allowance is 120 and this is 135, keeping the ~15 minutes
+    # over it that the install, the gates' own static checks and the two
+    # uploads need.
+    timeout-minutes: 135
     services:
       postgres:
         image: postgres:16

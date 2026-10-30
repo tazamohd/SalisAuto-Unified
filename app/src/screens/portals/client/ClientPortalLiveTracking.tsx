@@ -54,7 +54,19 @@ export function ClientPortalLiveTracking() {
   }
 
   if (isLoading) return <Loading label={t('Loading your service...')} />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  /* The work cards read `GET /customer-app/work`, not this collection, so a
+   * failed jobs request must not take them down with it: the card a customer
+   * most needs here is the pickup code, and it is still being served. The
+   * jobs error keeps its own place above them. */
+  if (isError) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        <PageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service progress')} />
+        <ErrorState description={error?.message} onRetry={() => void refetch()} />
+        <CustomerWorkCards />
+      </div>
+    )
+  }
 
   if (active.length === 0) {
     return (

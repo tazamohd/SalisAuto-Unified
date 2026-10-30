@@ -21,7 +21,7 @@ import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, organizations, otpChallenges, users } from '../src/db/schema'
+import { customers, organizations, otpChallenges, userSessions, users } from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 
@@ -77,6 +77,19 @@ beforeEach(async () => {
   /* Each test registers from scratch; the previous one's rows would otherwise
    * make the email look taken. */
   await withAuthPlane(handle.db, async (tx) => {
+    /* The sessions first. Verifying signs the new account in, so by the second
+     * test there is a `user_sessions` row pointing at the user this deletes,
+     * and `user_sessions_user_fk` (0142) is ON DELETE RESTRICT — deliberately:
+     * its migration calls a session for no user "a refresh token with no
+     * subject". The account goes, so its sessions go with it; the key is left
+     * strict. */
+    const accounts = (await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, EMAIL))) as { id: string }[]
+    for (const account of accounts) {
+      await tx.delete(userSessions).where(eq(userSessions.userId, account.id))
+    }
     await tx.delete(users).where(eq(users.email, EMAIL))
     await tx.delete(customers).where(eq(customers.phone, PHONE))
     await tx.delete(customers).where(eq(customers.phone, PHONE_AGAIN))

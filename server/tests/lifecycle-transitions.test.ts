@@ -28,10 +28,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { startHarness, type Harness } from './harness'
+import { insertUser, startHarness, type Harness } from './harness'
 
 let harness: Harness
 let owner: string
+const OWNER_SUB = '01JPACKKLIFECYCLEOWNER0001'
 
 const API = '/api/v1'
 
@@ -40,7 +41,14 @@ beforeAll(async () => {
   /* The owner holds every grant these lifecycles need (`network:a` to accept
    * a quotation, `hr:a` to decide leave, `estimates:a` to decline a line), so
    * one bearer keeps the tests about the state machine, not the matrix. */
-  owner = await harness.token('owner', { sub: '01JPACKKLIFECYCLEOWNER0001' })
+  owner = await harness.token('owner', { sub: OWNER_SUB })
+  /* And as a row: deciding a leave request records the decider as
+   * `principal.userId`, and `leave_requests_approver_fk` (0142) references
+   * `users(org_id, id)`. Without the row the approval is refused with "That
+   * reference does not exist" and the state machine never gets a say. */
+  await withAuthPlane(harness.handle.db, (tx) =>
+    insertUser(tx, { id: OWNER_SUB, role: 'owner', name: 'Lifecycle Owner' }),
+  )
 }, 120_000)
 
 afterAll(async () => {

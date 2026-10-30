@@ -1014,6 +1014,13 @@
       "when": 1793341200000,
       "tag": "0144_qc_checklist_result",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1793344800000,
+      "tag": "0145_vehicle_history_shares_initplan",
+      "breakpoints": true
     }
-]
+  ]
 }

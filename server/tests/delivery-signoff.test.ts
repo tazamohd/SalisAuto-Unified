@@ -20,7 +20,7 @@ import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { customers, users } from '../src/db/schema'
 import { withAuthPlane } from '../src/auth/context'
-import { resetDatabase, SEED } from './harness'
+import { insertUser, resetDatabase, SEED } from './harness'
 
 let app: FastifyInstance
 let handle: DbHandle
@@ -105,6 +105,9 @@ async function freshJobForTech(code: string, techUserId: string): Promise<string
   const techRowId = ulid()
   const jobId = ulid()
   await asPlatform(async (tx) => {
+      /* `technicians_user_fk` (0142) is composite and tenant-scoped, so the
+       * principal this technician is has to exist as a row first. */
+    await insertUser(tx, { id: techUserId, name: 'Sign-off Fixture Technician' })
     await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Sign-off Fixture Technician', ${techUserId})

@@ -23,6 +23,11 @@ describe('migrate --reset in production', () => {
      * would pass on the wrong refusal and stop proving anything about
      * `--reset`. Nothing is sealed with it; the run never reaches a database. */
     vi.stubEnv('FIELD_ENCRYPTION_KEYS', `1:${'k'.repeat(43)}=`)
+    /* And for the same reason: production requires an approval-link base on a
+     * public host over https, and the default is `http://localhost:5173/...`,
+     * so `loadEnv()` would throw on that instead and this test would again be
+     * passing on the wrong refusal. */
+    vi.stubEnv('APPROVAL_LINK_URL_BASE', 'https://portal.example.sa/estimate-approval')
     await expect(runMigrations({ reset: true })).rejects.toThrow(/refuses to run with NODE_ENV=production/)
   })
 })
