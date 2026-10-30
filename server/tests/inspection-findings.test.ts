@@ -106,13 +106,6 @@ async function freshJobForTech(code: string, techUserId: string): Promise<string
   const techRowId = ulid()
   const jobId = ulid()
   await asPlatform(async (tx) => {
-    /* `technicians_user_fk` (0142) requires the technician's login to exist:
-     * the `own`/`assigned` scope keys off `user_id`, so it must name a user. */
-    await tx.execute(sql`
-      insert into users (id, org_id, branch_id, email, name, role)
-      values (${techUserId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${techUserId.toLowerCase()}@dvhc.test`}, 'DVHC Fixture Technician', 'technician')
-      on conflict (id) do nothing
-    `)
     await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'DVHC Fixture Technician', ${techUserId})

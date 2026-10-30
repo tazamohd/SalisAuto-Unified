@@ -87,13 +87,6 @@ async function freshJob(code: string): Promise<string> {
   const techRowId = ulid()
   const jobId = ulid()
   await inSeedOrg(async (tx) => {
-    /* `technicians_user_fk` (0142) requires the technician's login to exist:
-     * the `own`/`assigned` scope keys off `user_id`, so it must name a user. */
-    await tx.execute(sql`
-      insert into users (id, org_id, branch_id, email, name, role)
-      values (${TECH}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${TECH.toLowerCase()}@gl06.test`}, 'GL-06 Technician', 'technician')
-      on conflict (id) do nothing
-    `)
     await tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${techRowId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'GL-06 Technician', ${TECH})

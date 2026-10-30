@@ -48,10 +48,6 @@ const production = {
    * rather than a per-test addition, so that a test about some *other* guard
    * is not really testing this one. */
   FIELD_ENCRYPTION_KEYS: FIELD_KEY,
-  /* Production refuses the localhost default for the approval link base
-   * (#222; asserted in `email-delivery-boundary.test.ts`), so the baseline
-   * names a public https one for the same reason as the key above. */
-  APPROVAL_LINK_URL_BASE: 'https://app.salisauto.app/estimate-approval',
 }
 
 describe('JWT_SECRET strength in production', () => {

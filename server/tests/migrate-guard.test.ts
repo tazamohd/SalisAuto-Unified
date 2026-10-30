@@ -23,10 +23,6 @@ describe('migrate --reset in production', () => {
      * would pass on the wrong refusal and stop proving anything about
      * `--reset`. Nothing is sealed with it; the run never reaches a database. */
     vi.stubEnv('FIELD_ENCRYPTION_KEYS', `1:${'k'.repeat(43)}=`)
-    /* Likewise production refuses the localhost approval-link default
-     * (email-delivery-boundary.test.ts pins that rule), which would otherwise
-     * be the refusal this test sees. A public https base; the run never reaches a network. */
-    vi.stubEnv('APPROVAL_LINK_URL_BASE', 'https://app.salisauto.app/estimate-approval')
     await expect(runMigrations({ reset: true })).rejects.toThrow(/refuses to run with NODE_ENV=production/)
   })
 })

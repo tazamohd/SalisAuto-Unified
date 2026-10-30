@@ -410,15 +410,10 @@ describe('the columns refuse what a float column let through', () => {
    *  query builder, so none of them sees this string. */
   it('returns the numeric text form to a raw read, which Number() maps exactly', async () => {
     const lineId = id()
-    const invoiceId = id()
     const [row] = await withAuthPlane(harness.handle.db, async (tx) => {
-      // A line that is stored needs its invoice (0141, invoice_lines_invoice_fk).
-      await tx.execute(sql`
-        insert into invoices (id, org_id, code, customer_name, due_date)
-        values (${invoiceId}, ${org()}, ${`INV-QTY-${invoiceId.slice(-6)}`}, 'Raw read', current_date)`)
       await tx.execute(sql`
         insert into invoice_lines (id, org_id, invoice_id, description, kind, qty, unit_price_halalas)
-        values (${lineId}, ${org()}, ${invoiceId}, 'raw', 'part', 0.1, 100)`)
+        values (${lineId}, ${org()}, ${id()}, 'raw', 'part', 0.1, 100)`)
       return (await tx.execute(sql`select qty from invoice_lines where id = ${lineId}`)) as unknown as {
         qty: string
       }[]

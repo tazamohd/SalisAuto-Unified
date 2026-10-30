@@ -28,7 +28,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { SEED, startHarness, type Harness } from './harness'
+import { startHarness, type Harness } from './harness'
 
 let harness: Harness
 let owner: string
@@ -40,16 +40,7 @@ beforeAll(async () => {
   /* The owner holds every grant these lifecycles need (`network:a` to accept
    * a quotation, `hr:a` to decide leave, `estimates:a` to decline a line), so
    * one bearer keeps the tests about the state machine, not the matrix. */
-  const ownerId = '01JPACKKLIFECYCLEOWNER0001'
-  /* A decision records its approver from the token's subject, and
-   * `leave_requests_approver_fk` (0142) requires that subject to be a real
-   * user, so the bearer's identity is seeded as one. */
-  await withAuthPlane(harness.handle.db, (tx) =>
-    tx.execute(sql`
-      insert into users (id, org_id, branch_id, email, name, role)
-      values (${ownerId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'lifecycle-owner@lifecycle.test', 'Lifecycle Owner', 'owner')`),
-  )
-  owner = await harness.token('owner', { sub: ownerId })
+  owner = await harness.token('owner', { sub: '01JPACKKLIFECYCLEOWNER0001' })
 }, 120_000)
 
 afterAll(async () => {

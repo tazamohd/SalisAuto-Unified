@@ -15,13 +15,13 @@
  *  usable account before the code comes back, or let the body ask for a role.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, organizations, otpChallenges, userSessions, users } from '../src/db/schema'
+import { customers, organizations, otpChallenges, users } from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 
@@ -77,11 +77,6 @@ beforeEach(async () => {
   /* Each test registers from scratch; the previous one's rows would otherwise
    * make the email look taken. */
   await withAuthPlane(handle.db, async (tx) => {
-    /* The sessions first: `user_sessions_user_fk` (0142) is ON DELETE
-     * RESTRICT, so a verified account's refresh session pins its user row. */
-    await tx
-      .delete(userSessions)
-      .where(inArray(userSessions.userId, tx.select({ id: users.id }).from(users).where(eq(users.email, EMAIL))))
     await tx.delete(users).where(eq(users.email, EMAIL))
     await tx.delete(customers).where(eq(customers.phone, PHONE))
     await tx.delete(customers).where(eq(customers.phone, PHONE_AGAIN))

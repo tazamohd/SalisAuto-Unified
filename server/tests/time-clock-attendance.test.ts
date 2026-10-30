@@ -44,20 +44,13 @@ async function newTech(name: string, options: { role?: RoleId; orgId?: string; b
   const sub = ulid()
   const orgId = options.orgId ?? SEED.orgId
   const branchId = options.branchId ?? SEED.mainBranchId
-  const role = options.role ?? 'technician'
-  // technicians.user_id references users (0142, technicians_user_fk), so the
-  // account the token claims to be is a real row.
-  await asOrg(orgId, async (tx) => {
-    await tx.execute(sql`
-      insert into users (id, org_id, branch_id, email, name, role)
-      values (${sub}, ${orgId}, ${branchId}, ${`${sub.toLowerCase()}@time-clock-attendance.test`}, ${name}, ${role})
-    `)
-    await tx.execute(sql`
+  await asOrg(orgId, (tx) =>
+    tx.execute(sql`
       insert into technicians (id, org_id, branch_id, name, user_id)
       values (${id}, ${orgId}, ${branchId}, ${name}, ${sub})
-    `)
-  })
-  const token = await harness.token(role, { sub, orgId, branchId, name })
+    `),
+  )
+  const token = await harness.token(options.role ?? 'technician', { sub, orgId, branchId, name })
   return { id, sub, token }
 }
 

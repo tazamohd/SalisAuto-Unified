@@ -26,7 +26,7 @@ import { hashPassword } from '../src/auth'
 import { withAuthPlane } from '../src/auth/context'
 import { SWITCHABLE_TARGET_ROLES } from '../src/auth/service'
 import { createDb, type DbHandle } from '../src/db/client'
-import { userSessions, users } from '../src/db/schema'
+import { users } from '../src/db/schema'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { assertSeedAllowed } from '../scripts/seed'
@@ -248,15 +248,13 @@ describe('login orgSlug is the organization slug (S0-T12)', () => {
   const login = (orgSlug?: string) =>
     post('/auth/login', { email: OWNER_ACCOUNT, password: PASSWORD, ...(orgSlug ? { orgSlug } : {}) })
 
-  const neighbourOwnerId = ulid()
-
   beforeAll(async () => {
     // The same address in the neighbouring tenant — legal, because the unique
     // index is (org_id, email) — so the hint becomes load-bearing.
     const passwordHash = await hashPassword(PASSWORD, app.auth.config)
     await withAuthPlane(handle.db, async (tx) =>
       tx.insert(users).values({
-        id: neighbourOwnerId,
+        id: ulid(),
         orgId: SEED.otherOrgId,
         branchId: SEED.otherBranchId,
         email: OWNER_ACCOUNT,
@@ -267,15 +265,12 @@ describe('login orgSlug is the organization slug (S0-T12)', () => {
     )
   })
 
-  /* The duplicate address must be gone before the next block signs in
-   * without a hint, or every later sign-in is the ambiguous 401 above. The
-   * sign-ins here opened sessions, and `user_sessions_user_fk` (0142) is
-   * ON DELETE RESTRICT, so those go first. A failure is left to surface: a
-   * swallowed one is what hid this from the suites below. */
   afterAll(async () => {
-    await withAuthPlane(handle.db, async (tx) => {
-      await tx.delete(userSessions).where(eq(userSessions.userId, neighbourOwnerId))
-      await tx.delete(users).where(eq(users.id, neighbourOwnerId))
+    await withAuthPlane(handle.db, async (tx) =>
+      tx.delete(users).where(eq(users.orgId, SEED.otherOrgId)).returning({ id: users.id }),
+    ).catch(() => {
+      /* Other seeded rows may reference neighbour users; the database is
+       * rebuilt per file regardless. */
     })
   })
 
