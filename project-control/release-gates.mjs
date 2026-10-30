@@ -220,11 +220,14 @@ let activeTeardown = () => {}
  *  committed record before it is 200 files / 3,100 tests / 1,116 s, which puts
  *  the per-file cost near 5.6 s on top of ~1.85 s of fork startup.
  *
- *  So 90 is the default, which is what a self-provisioned run already allowed
- *  for exactly this reason ("a shared or small machine needs far longer") —
- *  there is no longer a case for a dedicated host being given less.
+ *  A full green run on that host then measured **82 minutes** (4,917 s for
+ *  294 files, 4,861 tests). So the cap is 120: a cap is only useful if the
+ *  margin survives an ordinary bad day on a shared runner, and 90 against a
+ *  measured 82 is 9% — one slow file away from reporting UNCHECKABLE and
+ *  failing the job without naming a test, which is the whole failure this
+ *  number exists to prevent. 120 is ~45% over the measurement.
  *  RELEASE_GATES_SUITE_TIMEOUT_MIN overrides it. */
-let suiteTimeoutMs = (Number(process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) || 90) * 60 * 1000
+let suiteTimeoutMs = (Number(process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) || 120) * 60 * 1000
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
 function docker(args, options = {}) {
