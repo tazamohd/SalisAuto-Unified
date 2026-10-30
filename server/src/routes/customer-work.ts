@@ -24,8 +24,11 @@
  *  that is already decided.
  *
  *  **The gate-pass code** is served only while the pass is `issued` and not
- *  expired. When there is none the card says why: waiting on payment when an
- *  issued invoice still has a balance, otherwise waiting on the workshop.
+ *  expired. When there is none the card says why: waiting on payment when the
+ *  garage's D-221 rule is on and an issued invoice is unpaid, otherwise waiting
+ *  on the workshop. The pass and that reason come from
+ *  `services/customer-gate-pass.ts`, shared with the portal's
+ *  `GET /portal/customer/job-cards/:id/gate-pass`, so the two cannot disagree.
  *
  *  **Paying online** is not a capability. There is no provider, so the route
  *  answers through the `OnlinePaymentProvider` port with an explicit refusal
@@ -43,7 +46,7 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { approvalLinks, estimates, gatePasses, invoices, jobCards } from '../db/schema'
+import { approvalLinks, estimates, invoices, jobCards } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, conflict, externalDependencyUnavailable, forbidden, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -51,6 +54,7 @@ import { GovAccessNotConfigured } from '../gov/ports/document-verifier'
 import { onlinePaymentProvider } from '../gov/ports/online-payment'
 import { requirePermission } from '../security/permissions'
 import { issueLink } from '../services/approval-link-service'
+import { latestGatePasses, pickupOf } from '../services/customer-gate-pass'
 
 export interface CustomerWorkDeps {
   db: Database
@@ -125,17 +129,7 @@ export function registerCustomerWorkRoutes(app: FastifyInstance, deps: CustomerW
         )
         .orderBy(desc(approvalLinks.createdAt))
 
-      const passes = await tx
-        .select({
-          jobCardId: gatePasses.jobCardId,
-          code: gatePasses.code,
-          status: gatePasses.status,
-          expiresAt: gatePasses.expiresAt,
-          usedAt: gatePasses.usedAt,
-        })
-        .from(gatePasses)
-        .where(and(inArray(gatePasses.jobCardId, jobIds), isNull(gatePasses.deletedAt)))
-        .orderBy(desc(gatePasses.createdAt))
+      const passes = await latestGatePasses(tx, jobIds)
 
       const invoiceRows = await tx
         .select({
@@ -159,7 +153,8 @@ export function registerCustomerWorkRoutes(app: FastifyInstance, deps: CustomerW
         .orderBy(desc(invoices.createdAt))
 
       const now = Date.now()
-      const cards: CustomerWorkCard[] = jobs.map((job) => {
+      const cards: CustomerWorkCard[] = []
+      for (const job of jobs) {
         const link = job.stage === 'estimate' ? openLinks.find((l) => l.jobCardId === job.id) : undefined
         const jobInvoices: CustomerWorkInvoice[] = invoiceRows
           .filter((invoice) => invoice.jobCardId === job.id)
@@ -172,33 +167,11 @@ export function registerCustomerWorkRoutes(app: FastifyInstance, deps: CustomerW
             balanceHalalas: balanceOf(invoice),
           }))
 
-        let pickup: CustomerWorkPickup = {
-          state: 'not_applicable',
-          code: null,
-          expiresAt: null,
-          usedAt: null,
-          reason: null,
-        }
-        if (PICKUP_STAGES.includes(job.stage)) {
-          const pass = passes.find((p) => p.jobCardId === job.id)
-          if (!pass) {
-            const owing = jobInvoices.some((invoice) => invoice.balanceHalalas > 0)
-            pickup = { ...pickup, state: 'not_issued', reason: owing ? 'awaiting_payment' : 'awaiting_pass' }
-          } else if (pass.status === 'used') {
-            pickup = { ...pickup, state: 'used', usedAt: pass.usedAt ? new Date(pass.usedAt).toISOString() : null }
-          } else if (new Date(pass.expiresAt).getTime() <= now) {
-            pickup = { ...pickup, state: 'expired', expiresAt: new Date(pass.expiresAt).toISOString() }
-          } else {
-            pickup = {
-              ...pickup,
-              state: 'issued',
-              code: pass.code,
-              expiresAt: new Date(pass.expiresAt).toISOString(),
-            }
-          }
-        }
+        const pickup: CustomerWorkPickup = PICKUP_STAGES.includes(job.stage)
+          ? await pickupOf(tx, principal.orgId, job.id, passes.get(job.id), now)
+          : { state: 'not_applicable', code: null, expiresAt: null, usedAt: null, reason: null }
 
-        return {
+        cards.push({
           jobCardId: job.id,
           code: job.code,
           vehicleLabel: job.vehicleLabel,
@@ -212,8 +185,8 @@ export function registerCustomerWorkRoutes(app: FastifyInstance, deps: CustomerW
             : null,
           pickup,
           invoices: jobInvoices,
-        }
-      })
+        })
+      }
       return { cards }
     })
   })

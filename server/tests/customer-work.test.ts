@@ -10,7 +10,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import type { CustomerWorkResponse } from '@salis/contract'
+import type { CustomerGatePassResponse, CustomerWorkResponse } from '@salis/contract'
 import { ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
@@ -62,6 +62,8 @@ async function invoice(customerId: string, jobCardId: string, code: string, tota
       customerName: 'Test Customer',
       dueDate: '2026-12-31',
       jobCardId,
+      /* An issued invoice: D-221's settlement count only sees issued ones. */
+      issuedAt: new Date(),
       status: paidHalalas >= totalHalalas ? 'paid' : paidHalalas > 0 ? 'partial' : 'unpaid',
       subtotalHalalas: totalHalalas,
       totalHalalas,
@@ -201,6 +203,34 @@ describe('GET /customer-app/work', () => {
     const card = (res.json() as CustomerWorkResponse).cards.find((c) => c.code === 'P7-F-OLD')!
     expect(card.pickup).toMatchObject({ state: 'expired', code: null })
     expect(res.body).not.toContain('OLDPASS001')
+  })
+
+  it('agrees with the portal gate-pass endpoint on the pass and its state for the same card', async () => {
+    const token = await asAhmed()
+    const { cards } = (await call('GET', '/customer-app/work', token)).json() as CustomerWorkResponse
+    const fatimaToken = await asFatima()
+    const hers = (await call('GET', '/customer-app/work', fatimaToken)).json() as CustomerWorkResponse
+    const expect_ = [
+      { token, card: cards.find((c) => c.code === 'P7-A-PICK')! },
+      { token, card: cards.find((c) => c.code === 'P7-A-OWE')! },
+      { token: fatimaToken, card: hers.cards.find((c) => c.code === 'P7-F-OLD')! },
+    ]
+    for (const { token: bearer, card } of expect_) {
+      const res = await call('GET', `/portal/customer/job-cards/${card.jobCardId}/gate-pass`, bearer)
+      expect(res.statusCode, res.body).toBe(200)
+      const { pass } = res.json() as CustomerGatePassResponse
+      if (!pass) {
+        expect(card.pickup.state).toBe('not_issued')
+        continue
+      }
+      const state = pass.status === 'used' ? 'used' : pass.expired ? 'expired' : 'issued'
+      expect(card.pickup.state).toBe(state)
+      expect(card.pickup.code).toBe(state === 'issued' ? pass.code : null)
+      expect(card.pickup.expiresAt === null ? null : new Date(card.pickup.expiresAt).getTime()).toBe(
+        state === 'used' ? null : new Date(pass.expiresAt).getTime(),
+      )
+    }
+    expect(expect_.map((e) => e.card.pickup.state)).toEqual(['issued', 'not_issued', 'expired'])
   })
 
   it('refuses staff with 403 instead of serving every customer', async () => {
