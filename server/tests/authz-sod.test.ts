@@ -16,7 +16,7 @@ import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { auditLog, jobCards } from '../src/db/schema'
 import type { Env } from '../src/env'
-import { resetDatabase, SEED } from './harness'
+import { resetDatabase, SEED, presetOrgDecisions } from './harness'
 
 let app: FastifyInstance
 let handle: DbHandle
@@ -90,6 +90,10 @@ async function freshJob(code: string): Promise<string> {
 
 beforeAll(async () => {
   env = await resetDatabase()
+  /* This suite's subject is not customer approval; it walks cards from
+   * estimate to repair without a signed estimate (gate D-215, proven in
+   * stage-gates.test.ts). */
+  await presetOrgDecisions(env, { 'workshop.gateCustomerApproval': false })
   handle = createDb(env.DATABASE_URL, 5)
   app = await buildApp({ db: handle.db, env })
   await app.ready()

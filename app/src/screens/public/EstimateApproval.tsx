@@ -32,6 +32,7 @@ import {
   publicEstimateApi,
   RepositoryError,
   type PublicEstimate,
+  type PublicQuote,
   type PublicSignInput,
   type PublicSignResult,
 } from '@/data/repository'
@@ -110,6 +111,20 @@ export function EstimateApproval() {
     onError: (error) => setOutcome({ kind: 'failed', message: error.message || t('Something went wrong.') }),
   })
 
+  /* A partial selection is priced by the server (`/quote`), with the same
+   * function `/sign` writes back, so the page never sums or scales money. Every
+   * line ticked needs no request: the estimate already carries its totals. */
+  const partialIds =
+    load.data && excludedIds.size > 0
+      ? load.data.lines.filter((line) => !excludedIds.has(line.id)).map((line) => line.id).sort()
+      : null
+  const quote = useQuery<PublicQuote, RepositoryError>({
+    queryKey: ['public-estimate-quote', token, partialIds],
+    queryFn: () => publicEstimateApi!.quote(token as string, partialIds ?? []),
+    enabled: Boolean(token) && Boolean(publicEstimateApi) && Boolean(partialIds && partialIds.length > 0),
+    retry: false,
+  })
+
   if (!publicEstimateApi) {
     return <NotConnectedView />
   }
@@ -144,7 +159,6 @@ export function EstimateApproval() {
   }
 
   const included = estimate.lines.filter((line) => !excludedIds.has(line.id))
-  const subtotalHalalas = included.reduce((sum, line) => sum + line.lineTotalHalalas, 0)
 
   function handleSign(action: PublicSignInput['action']) {
     /* The same two conditions the server's `approvalLinkSign` refine enforces,
@@ -174,10 +188,15 @@ export function EstimateApproval() {
   }
 
   const allSelected = excludedIds.size === 0
-  const totalHalalas = estimate.estimate.totalHalalas
-  const proportion = allSelected || totalHalalas === 0 ? 1 : subtotalHalalas / totalHalalas
-  const visibleTax = Math.round(estimate.estimate.taxHalalas * proportion)
-  const grand = subtotalHalalas + visibleTax
+  const totals: PublicQuote | null = allSelected
+    ? {
+        subtotalHalalas: estimate.estimate.subtotalHalalas,
+        taxHalalas: estimate.estimate.taxHalalas,
+        totalHalalas: estimate.estimate.totalHalalas,
+      }
+    : included.length > 0
+      ? (quote.data ?? null)
+      : { subtotalHalalas: 0, taxHalalas: 0, totalHalalas: 0 }
 
   const signatureReady =
     signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
@@ -222,12 +241,7 @@ export function EstimateApproval() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3.5">
-          <SummaryCard
-            estimate={estimate}
-            subtotalHalalas={subtotalHalalas}
-            visibleTaxHalalas={visibleTax}
-            grandHalalas={grand}
-          />
+          <SummaryCard estimate={estimate} totals={totals} allSelected={allSelected} quoteFailed={quote.isError} />
 
           <OtpFlow token={token} onReady={setChallengeId} />
 
@@ -240,9 +254,11 @@ export function EstimateApproval() {
             <Icon name={outcome.kind === 'submitting' ? 'Loader' : 'CheckCircle2'} size={16} />
             {outcome.kind === 'submitting'
               ? t('Saving...')
-              : allSelected
-                ? `${t('Approve')} · ${formatSar(grand)}`
-                : `${t('Approve')} ${formatSar(grand)} of ${formatSar(totalHalalas)}`}
+              : !totals
+                ? t('Approve')
+                : allSelected
+                  ? `${t('Approve')} · ${formatSar(totals.totalHalalas)}`
+                  : `${t('Approve')} ${formatSar(totals.totalHalalas)} of ${formatSar(estimate.estimate.totalHalalas)}`}
           </Button>
           <p className="min-h-[15px] text-center text-[11px] text-muted">
             {!signatureReady
@@ -672,32 +688,36 @@ function SignatureCard({
 
 function SummaryCard({
   estimate,
-  subtotalHalalas,
-  visibleTaxHalalas,
-  grandHalalas,
+  totals,
+  allSelected,
+  quoteFailed,
 }: {
   estimate: PublicEstimate
-  subtotalHalalas: number
-  visibleTaxHalalas: number
-  grandHalalas: number
+  /** The server's figures for the current selection; null while they load. */
+  totals: PublicQuote | null
+  allSelected: boolean
+  quoteFailed: boolean
 }) {
   const { t } = usePreferences()
-  const allSelected = subtotalHalalas === estimate.estimate.totalHalalas
+  const money = (halalas: number | undefined) => (halalas === undefined ? '…' : <Money sar={halalas / 100} />)
 
   return (
     <Card className="p-4">
       <p className="mb-3 font-display text-[14px] font-bold text-heading">{t('Summary')}</p>
+      {quoteFailed ? (
+        <p className="mb-2 text-[12px] text-salis-orange-ink">{t('The total for this selection could not be calculated. Try again.')}</p>
+      ) : null}
       <dl className="m-0 flex list-none flex-col gap-2 p-0 text-[12.5px]">
-        <Row label={t('Subtotal')} value={<Money sar={subtotalHalalas / 100} />} />
-        <Row label={`${t('VAT')} 15%`} value={<Money sar={visibleTaxHalalas / 100} />} />
+        <Row label={t('Subtotal')} value={money(totals?.subtotalHalalas)} />
+        <Row label={`${t('VAT')} 15%`} value={money(totals?.taxHalalas)} />
         {!allSelected ? (
           <Row
             label={t('Deferred')}
-            value={<Money sar={(estimate.estimate.totalHalalas - subtotalHalalas) / 100} />}
+            value={money(totals ? estimate.estimate.totalHalalas - totals.totalHalalas : undefined)}
             negative
           />
         ) : null}
-        <Row label={t('Total due')} value={<Money sar={grandHalalas / 100} />} bold />
+        <Row label={t('Total due')} value={money(totals?.totalHalalas)} bold />
       </dl>
       {!allSelected ? (
         <div className="mt-3 flex items-start gap-2 rounded-lg bg-salis-blue/[.06] p-2.5 text-[11.5px] leading-relaxed text-body">

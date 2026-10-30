@@ -77,7 +77,14 @@ Each transition is enforced server-side via `POST /jobs/:id/transition` with the
 
 ### 3.3 Transition Rules
 
-- Transitions are validated by `checkStageTransition()` — only forward-adjacent moves allowed
+- Transitions are validated by `checkStageTransition()` against `JOB_STAGE_TRANSITIONS` — forward-adjacent moves, plus three ways back: estimate → inspection, repair → estimate (supplementary work) and qc → repair
+- Business gates on five edges (`checkStageGates()`, server `routes/stage-gates.ts`), each a per-garage org decision that is **on when unset** (D-214..D-218):
+  - inspection → estimate: no finding still waiting on a supervisor check
+  - estimate → repair: an estimate the shop approved **and** the customer signed (link or SMS code)
+  - repair → qc: no job timer running or paused on the card, no open hold
+  - delivery → invoiced: an issued invoice for the card
+  - invoiced → closed: every issued invoice paid in full, and the delivery signed off
+- Automatic moves, through the same gate and audited as the system with the trigger in the reason: approved-and-signed estimate → repair; invoice issued → invoiced; paid in full with sign-off (whichever comes last) → closed
 - The QC-to-delivery transition requires `jobcards:a` permission (approval, not edit)
 - Every transition is audited with `action: 'transition'`, recording `before` and `after` stage/status
 - Optimistic concurrency: the update uses `WHERE version = :current_version`; a conflict returns HTTP 409
@@ -200,11 +207,11 @@ The `WorkshopDelivery` and `WorkshopSignature` screens handle:
 
 1. **Delivery Checklist** — Final items verification before handover
 2. **Customer Signature** — Digital signature capture for handover acknowledgment
-3. **Vehicle Handover** — Updates vehicle's `last_service_at` timestamp
+3. **Vehicle Handover** — The gate pass lets the vehicle leave. Writing the vehicle's `last_service_at` on close is not implemented yet (workshop flow plan, phase 6)
 
 ### 8.2 Stage Transition
 
-Delivery is the `delivery` stage. Moving to `invoiced` triggers invoice generation. Moving to `closed` marks the job as `delivered` status.
+Delivery is the `delivery` stage. Moving to `invoiced` does **not** generate an invoice: the invoice is raised and issued first, and issuing it moves the card to `invoiced` (gate D-217). Moving to `closed` marks the job as `delivered` status; it happens by itself once the invoice is paid in full and the delivery is signed off (gate D-218).
 
 ## 9. Appointments
 

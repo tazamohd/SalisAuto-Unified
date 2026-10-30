@@ -46,7 +46,9 @@ export const JOB_STAGE_TRANSITIONS: Readonly<Record<JobStage, readonly JobStage[
   checkin: ['inspection'],
   inspection: ['estimate'],
   estimate: ['repair', 'inspection'],
-  repair: ['qc'],
+  /* repair → estimate: work found mid-repair goes back to the customer as a
+   * supplementary estimate before it is done (workshop flow, phase 2). */
+  repair: ['qc', 'estimate'],
   qc: ['delivery', 'repair'],
   delivery: ['invoiced'],
   invoiced: ['closed'],

@@ -20,6 +20,7 @@ import { deliverySignoffs } from '../db/schema'
 import { withTenant } from '../db/tenant'
 import { badRequest, conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { autoAdvanceJob } from './stage-gates'
 import { collectionByKey } from '../registry'
 import { findOne } from '../query'
 import { requirePermission } from '../security/permissions'
@@ -112,6 +113,8 @@ export function registerDeliveryRoutes(app: FastifyInstance, deps: DeliveryRoute
         after: row as Record<string, unknown>,
         ...metaOf(request),
       })
+      /* Workshop flow: signed off after the invoice was paid closes the card. */
+      await autoAdvanceJob(tx, principal, jobCardId, 'invoiced', 'closed', 'delivery signed off', metaOf(request))
       return presentRow(signoffsDef(), principal, row as Record<string, unknown>)
     })
 

@@ -213,3 +213,103 @@ export function checkCheckInPolicy(
   }
   return null
 }
+
+/* ── Workshop flow, phase 2: the stage gates ── */
+
+/** Which gates a garage holds. Each is a `workshop.gate*` org decision that
+ *  reads as **on** when unset (D-214..D-218). */
+export interface StageGatePolicy {
+  findingsReviewed: boolean
+  customerApproval: boolean
+  workDone: boolean
+  invoiceIssued: boolean
+  paidAndSignedOff: boolean
+}
+
+/** The org-decision key behind each gate, for the server's one reader. */
+export const STAGE_GATE_DECISIONS = {
+  findingsReviewed: 'workshop.gateFindingsReviewed',
+  customerApproval: 'workshop.gateCustomerApproval',
+  workDone: 'workshop.gateWorkDone',
+  invoiceIssued: 'workshop.gateInvoiceIssued',
+  paidAndSignedOff: 'workshop.gatePaidAndSignedOff',
+} as const satisfies Record<keyof StageGatePolicy, string>
+
+/** What the gates judge, counted by the server from the job card's own records.
+ *  Only the facts the edge needs are read; the rest stay at their neutral value. */
+export interface StageGateFacts {
+  /** Findings sent for a supervisor check and not yet decided. */
+  findingsAwaitingCheck: number
+  /** An estimate on this card that the shop approved and the customer signed. */
+  approvedAndSigned: boolean
+  /** Job timers on this card still running or paused. */
+  liveTimers: number
+  /** Holds on this card not yet released. */
+  openHolds: number
+  /** Invoices for this card that were issued and not cancelled, rejected or credited. */
+  issuedInvoices: number
+  /** Of those, how many are not paid in full. */
+  unpaidInvoices: number
+  /** The delivery sign-off exists. */
+  signedOff: boolean
+}
+
+/** The business gate on one stage edge, after `checkStageTransition` has said
+ *  the edge exists. Pure, so the route and the automatic moves share it and it
+ *  is tested without a database. A gate the garage switched off never fails.
+ *  The `field` names the gate, so a screen can say which step is missing. */
+export function checkStageGates(
+  from: JobStage,
+  to: JobStage,
+  policy: StageGatePolicy,
+  facts: StageGateFacts,
+): RuleFailure | null {
+  const fail = (field: keyof StageGatePolicy, message: string): RuleFailure => ({
+    code: 'rule_violated',
+    message,
+    field,
+  })
+  if (from === 'inspection' && to === 'estimate' && policy.findingsReviewed && facts.findingsAwaitingCheck > 0) {
+    return fail(
+      'findingsReviewed',
+      `${facts.findingsAwaitingCheck} finding(s) are still waiting on a supervisor check. Decide them before the estimate.`,
+    )
+  }
+  if (from === 'estimate' && to === 'repair' && policy.customerApproval && !facts.approvedAndSigned) {
+    return fail(
+      'customerApproval',
+      'Repair starts once the shop has approved the estimate and the customer has signed it.',
+    )
+  }
+  if (from === 'repair' && to === 'qc' && policy.workDone) {
+    if (facts.liveTimers > 0) {
+      return fail('workDone', 'A job timer is still running or paused on this job card. Stop it before quality check.')
+    }
+    if (facts.openHolds > 0) {
+      return fail('workDone', 'This job card has an open hold. Release it before quality check.')
+    }
+  }
+  if (from === 'delivery' && to === 'invoiced' && policy.invoiceIssued && facts.issuedInvoices === 0) {
+    return fail('invoiceIssued', 'Issue the invoice for this job card before marking it invoiced.')
+  }
+  if (from === 'invoiced' && to === 'closed' && policy.paidAndSignedOff) {
+    if (facts.issuedInvoices === 0 || facts.unpaidInvoices > 0) {
+      return fail('paidAndSignedOff', 'The job card closes once its invoice is paid in full.')
+    }
+    if (!facts.signedOff) {
+      return fail('paidAndSignedOff', 'The job card closes once the delivery is signed off.')
+    }
+  }
+  return null
+}
+
+/** Neutral facts: every count zero, nothing approved or signed. */
+export const NO_STAGE_GATE_FACTS: StageGateFacts = {
+  findingsAwaitingCheck: 0,
+  approvedAndSigned: false,
+  liveTimers: 0,
+  openHolds: 0,
+  issuedInvoices: 0,
+  unpaidInvoices: 0,
+  signedOff: false,
+}

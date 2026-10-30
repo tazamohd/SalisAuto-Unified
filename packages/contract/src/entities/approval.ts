@@ -181,3 +181,42 @@ export const publicSignResult = z.object({
 export type PublicOtpRequested = z.infer<typeof publicOtpRequested>
 export type PublicOtpVerified = z.infer<typeof publicOtpVerified>
 export type PublicSignResult = z.infer<typeof publicSignResult>
+
+/* ── Workshop flow, phase 3: sending the link, and the partial total ── */
+
+/** `POST /estimates/:id/issue-approval-link` body. Empty issues the link and
+ *  returns it, as before. `deliver` also sends it to the customer's phone on
+ *  the chosen channel, through the messaging boundary, if the customer's
+ *  `estimate` notification preference allows it. */
+export const approvalLinkIssue = z
+  .object({
+    deliver: z.object({ channel: z.enum(['sms', 'whatsapp']) }).strict().optional(),
+  })
+  .strict()
+export type ApprovalLinkIssue = z.infer<typeof approvalLinkIssue>
+
+/** What happened to a delivery attempt. Only ever an acceptance by the
+ *  provider (`accepted`, or `sent_mock` on the test transport), never a
+ *  delivery: nothing in this deployment observes one. */
+export const approvalLinkDeliveryOutcome = z.enum([
+  'accepted',
+  'sent_mock',
+  'unavailable',
+  'opted_out',
+  'no_phone',
+  'failed',
+])
+export type ApprovalLinkDeliveryOutcome = z.infer<typeof approvalLinkDeliveryOutcome>
+
+/** `POST /public/estimates/:token/quote` — the totals of the lines the
+ *  customer has ticked, computed by the server with the same function the
+ *  signature uses, so the page never sums money itself. */
+export const approvalLinkQuote = z.object({ acceptedLineIds: z.array(ulid).min(1).max(500) }).strict()
+export type ApprovalLinkQuote = z.infer<typeof approvalLinkQuote>
+
+export const approvalLinkQuoteResult = z.object({
+  subtotalHalalas: halalas,
+  taxHalalas: halalas,
+  totalHalalas: halalas,
+})
+export type ApprovalLinkQuoteResult = z.infer<typeof approvalLinkQuoteResult>

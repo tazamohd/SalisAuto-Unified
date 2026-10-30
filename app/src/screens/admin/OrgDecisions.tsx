@@ -49,8 +49,14 @@ const MONTHS = [
 /** Titles and descriptions for the catalog keys this build knows, as literals
  *  so both reach the Arabic dictionary. A key added later falls back to its
  *  own `description` from the server. */
-function useSettingCopy(): Record<string, { title: string; description: string }> {
+/** A setting's display copy. `unset` says what an unconfigured key means when
+ *  it is not "nothing is assumed" — the workshop stage gates are on until a
+ *  garage switches them off. */
+type SettingCopy = { title: string; description: string; unset?: string }
+
+function useSettingCopy(): Record<string, SettingCopy> {
   const { t } = usePreferences()
+  const gateOn = t('Not set: this check is on.')
   return {
     'finance.fiscalYearStartMonth': { title: t('Financial year start month'), description: t('The calendar month the financial year starts in. Fiscal periods on the finance and BI screens are computed from it.') },
     'kpi.monthlyRevenueTargetHalalas': { title: t('Monthly revenue target'), description: t('Revenue the ledger should recognise in a month.') },
@@ -66,6 +72,12 @@ function useSettingCopy(): Record<string, { title: string; description: string }
     'hr.timeZone': { title: t('Workshop time zone'), description: t('The time zone work dates and clock times are recorded in.') },
     'quality.calibrationDueSoonDays': { title: t('Calibration due-soon window'), description: t('Days before a tool’s next calibration date that it counts as due soon.') },
     'environment.monthlyWasteLimits': { title: t('Monthly waste limits'), description: t('The most of each waste type the permit allows to be disposed of per calendar month.') },
+    /* Workshop flow stage gates (D-214..D-218): on until switched off. */
+    'workshop.gateFindingsReviewed': { title: t('Hold inspection for supervisor checks'), description: t('A job card cannot leave inspection while a finding is still waiting on a supervisor check. On unless switched off.'), unset: gateOn },
+    'workshop.gateCustomerApproval': { title: t('Repair waits for customer approval'), description: t('Repair starts once the shop has approved the estimate and the customer has signed it; the card then moves to repair by itself. On unless switched off.'), unset: gateOn },
+    'workshop.gateWorkDone': { title: t('Quality check waits for the work to stop'), description: t('A job card cannot go to quality check while a job timer is running or paused on it, or a hold is open. On unless switched off.'), unset: gateOn },
+    'workshop.gateInvoiceIssued': { title: t('Invoiced waits for an issued invoice'), description: t('A job card stays at delivery until its invoice is issued; issuing it moves the card on by itself. On unless switched off.'), unset: gateOn },
+    'workshop.gatePaidAndSignedOff': { title: t('Closing waits for payment and sign-off'), description: t('A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.'), unset: gateOn },
   }
 }
 
@@ -249,7 +261,7 @@ function SettingEditor({ row, title }: { row: OrgDecisionEditorRow; title: strin
   )
 }
 
-function SettingCard({ row, copy }: { row: OrgDecisionEditorRow; copy?: { title: string; description: string } }) {
+function SettingCard({ row, copy }: { row: OrgDecisionEditorRow; copy?: SettingCopy }) {
   const { t } = usePreferences()
   const title = copy?.title ?? row.key
   return (
@@ -281,7 +293,7 @@ function SettingCard({ row, copy }: { row: OrgDecisionEditorRow; copy?: { title:
       {!row.configured ? (
         <p className="m-0 flex items-center gap-1.5 text-[12px] text-muted">
           <Icon name="Info" size={13} className="flex-shrink-0 text-salis-blue" />
-          {t('Not configured: screens that depend on this say so instead of assuming a value.')}
+          {copy?.unset ?? t('Not configured: screens that depend on this say so instead of assuming a value.')}
         </p>
       ) : null}
       {row.editable ? (

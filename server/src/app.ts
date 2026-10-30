@@ -1059,6 +1059,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerApprovalLinkRoutes(api, {
         db: deps.db,
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
+        messaging: messagingTransport,
       })
       /* ── Brief 4: shareable vehicle service history ── */
       registerVehicleHistoryShareRoutes(api, {

@@ -3295,6 +3295,57 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Job card opened": "فُتحت بطاقة العمل",
   "Job card edited": "عُدّلت بطاقة العمل",
   "Stage changed": "تغيّرت المرحلة",
+
+  // ── Workshop flow, phase 2: stage gates (D-214..D-218) ──
+  "Hold inspection for supervisor checks": "إيقاف الفحص حتى مراجعة المشرف",
+  "A job card cannot leave inspection while a finding is still waiting on a supervisor check. On unless switched off.":
+    "لا تغادر بطاقة العمل مرحلة الفحص ما دامت ملاحظة بانتظار مراجعة المشرف. مفعّل ما لم يُوقف.",
+  "Repair waits for customer approval": "الإصلاح ينتظر موافقة العميل",
+  "Repair starts once the shop has approved the estimate and the customer has signed it; the card then moves to repair by itself. On unless switched off.":
+    "يبدأ الإصلاح بعد اعتماد الورشة لعرض السعر وتوقيع العميل عليه، ثم تنتقل البطاقة إلى الإصلاح تلقائيًا. مفعّل ما لم يُوقف.",
+  "Quality check waits for the work to stop": "فحص الجودة ينتظر توقف العمل",
+  "A job card cannot go to quality check while a job timer is running or paused on it, or a hold is open. On unless switched off.":
+    "لا تنتقل بطاقة العمل إلى فحص الجودة ما دام مؤقت عمل يعمل أو متوقفًا مؤقتًا عليها، أو كان عليها تعليق مفتوح. مفعّل ما لم يُوقف.",
+  "Invoiced waits for an issued invoice": "الفوترة تنتظر إصدار الفاتورة",
+  "A job card stays at delivery until its invoice is issued; issuing it moves the card on by itself. On unless switched off.":
+    "تبقى بطاقة العمل في مرحلة التسليم حتى تصدر فاتورتها، وإصدارها ينقل البطاقة تلقائيًا. مفعّل ما لم يُوقف.",
+  "Closing waits for payment and sign-off": "الإغلاق ينتظر السداد والتوقيع",
+  "Not set: this check is on.": "غير مضبوط: هذا التحقق مفعّل.",
+
+  // ── Workshop flow, phase 3: estimate, approval link, customer signature ──
+  "The total for this selection could not be calculated. Try again.": "تعذّر حساب الإجمالي لهذا الاختيار. حاول مرة أخرى.",
+  "Could not create the estimate": "تعذّر إنشاء عرض السعر",
+  "Create estimate": "إنشاء عرض السعر",
+  "Create the estimate": "إنشاء عرض السعر",
+  "No package — type the first line below": "بدون باقة — اكتب البند الأول أدناه",
+  "Start from one of the shop’s packages, or the first line of work. Findings released from the inspection are added to it after.":
+    "ابدأ بإحدى باقات الورشة أو بأول بند عمل. تُضاف ملاحظات الفحص المعتمدة إليه بعد ذلك.",
+  "Unit price (SAR, before VAT)": "سعر الوحدة (ريال، قبل الضريبة)",
+  "Approval link": "رابط الموافقة",
+  "Approved and signed. The job card moves to repair.": "معتمد وموقّع. تنتقل بطاقة العمل إلى الإصلاح.",
+  "Could not copy the link. Select it and copy it yourself.": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
+  "Could not send the approval link": "تعذّر إرسال رابط الموافقة",
+  "Link copied": "نُسخ الرابط",
+  "Repair starts once the shop has approved the estimate and the customer has signed it.":
+    "يبدأ الإصلاح بعد اعتماد الورشة لعرض السعر وتوقيع العميل عليه.",
+  "Send approval link": "إرسال رابط الموافقة",
+  "Send by": "الإرسال عبر",
+  "Sending an approval link needs the live API.": "إرسال رابط الموافقة يحتاج الاتصال بالخادم المباشر.",
+  "Shop approval": "اعتماد الورشة",
+  "Sign at the counter with an SMS code": "التوقيع في الاستقبال برمز رسالة نصية",
+  "Signed": "موقّع",
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
+  "Sent. The provider accepted the message.": "أُرسلت. قبل مزوّد الخدمة الرسالة.",
+  "Sent through the test messaging transport; no real message left the system.":
+    "أُرسلت عبر قناة الرسائل التجريبية؛ لم تخرج أي رسالة حقيقية من النظام.",
+  "Messaging is not set up for this garage. Copy the link and send it yourself.":
+    "الرسائل غير مُعدّة لهذه الورشة. انسخ الرابط وأرسله بنفسك.",
+  "The customer turned off estimate messages on this channel. Copy the link instead.":
+    "أوقف العميل رسائل عروض الأسعار على هذه القناة. انسخ الرابط بدلًا من ذلك.",
+  "The customer record has no phone number. Copy the link instead.": "لا يوجد رقم جوال في سجل العميل. انسخ الرابط بدلًا من ذلك.",
+  "The message could not be sent. Copy the link instead.": "تعذّر إرسال الرسالة. انسخ الرابط بدلًا من ذلك.",
+  "A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.":
+    "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",
   "Waiting on customer and waiting on parts are read from the live API; this build has none.":
     "أعداد «بانتظار موافقة العميل» و«بانتظار قطع الغيار» تُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
 }

@@ -17,7 +17,8 @@
  *  body delivery-signoff.test.ts uses.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
-import { api, EMAILS, login, rawInject, setupDb } from './helpers'
+import { api, EMAILS, login, rawInject, setupDb, testEnv } from './helpers'
+import { presetOrgDecisions } from './harness'
 
 let token = ''
 const auth = () => ({ Authorization: `Bearer ${token}` })
@@ -30,6 +31,9 @@ const MISSING = '01JDZZZZZZZZZZZZZZZZZZZZZZ'
 
 beforeAll(async () => {
   await setupDb()
+  /* The delivery sign-off proof walks a card from estimate to repair without a
+   * signed estimate; customer approval (D-215) is proven in stage-gates.test.ts. */
+  await presetOrgDecisions(testEnv(), { 'workshop.gateCustomerApproval': false })
   token = await login(EMAILS.test)
 })
 

@@ -225,6 +225,41 @@ export const ORG_DECISIONS = {
     decision: 'D-093',
     description: 'Whether a late arrival needs approval before check-in proceeds.',
   },
+  /* Workshop flow stage gates (phase 2). Unlike the check-in flags above,
+   * unset means **on**: the owner chose that every garage gets the full flow
+   * until it switches a gate off. Each key is read by the
+   * `POST /jobs/:id/transition` gate and by the automatic moves, through
+   * `readStageGatePolicy`, so the two cannot disagree. */
+  'workshop.gateFindingsReviewed': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-214',
+    description: 'Whether a job card cannot leave inspection while a finding is still waiting on a supervisor check.',
+  },
+  'workshop.gateCustomerApproval': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-215',
+    description: 'Whether repair cannot start until the shop has approved the estimate and the customer has signed it.',
+  },
+  'workshop.gateWorkDone': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-216',
+    description: 'Whether a job card cannot go to quality check while a job timer is running or paused on it, or a hold is open.',
+  },
+  'workshop.gateInvoiceIssued': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-217',
+    description: 'Whether a job card cannot be marked invoiced until an invoice for it has been issued.',
+  },
+  'workshop.gatePaidAndSignedOff': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-218',
+    description: 'Whether a job card cannot close until its issued invoices are paid in full and the delivery is signed off.',
+  },
   /* CC-02 expected duration. Who may assign a job and set its expected
    * duration, and whether an omitted duration is auto-filled from the garage's
    * own median net time.

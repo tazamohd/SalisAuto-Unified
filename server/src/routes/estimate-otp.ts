@@ -62,6 +62,7 @@ import { writeAudit } from '../audit/audit'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { autoAdvanceJob } from './stage-gates'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { ulid as ulidSchema } from '@salis/contract'
 import { issueChallenge, verifyBoundChallenge, ResendTooSoon, TransportUnavailable } from '../auth/otp'
@@ -300,6 +301,11 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
         },
         ...metaOf(request),
       })
+      /* Workshop flow: the customer's signature on an estimate the shop has
+       * already approved is the last thing repair waits on. */
+      if (estimate.status === 'approved') {
+        await autoAdvanceJob(tx, principal, estimate.jobCardId, 'estimate', 'repair', 'estimate approved and signed', metaOf(request))
+      }
       return {
         verified: true,
         challengeId: verdict.challengeId,

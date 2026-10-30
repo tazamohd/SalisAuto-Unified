@@ -62,6 +62,7 @@ import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../db/document
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { autoAdvanceJob } from './stage-gates'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { redact, requireApproval, requirePermission } from '../security/permissions'
@@ -782,6 +783,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
        * issued. A version conflict above, or a failed posting below, rolls the
        * chain back with it. */
       await advanceInvoiceChain(tx, before.orgId, after.hashSelf as string)
+      /* Workshop flow: issuing the card's invoice moves it on from delivery. */
+      await autoAdvanceJob(tx, principal, after.jobCardId, 'delivery', 'invoiced', 'invoice issued', metaOf(request))
 
       const submissionId =
         unit && deps.zatca
@@ -1921,6 +1924,11 @@ export async function settleInvoice(
     })
   }
 
+  /* Workshop flow: paid in full (by any route that settles — a payment, a
+   * receipt, a gateway capture) closes the card if it is also signed off. */
+  if (updated?.status === 'paid') {
+    await autoAdvanceJob(tx, principal, updated.jobCardId, 'invoiced', 'closed', 'invoice paid in full', request ? metaOf(request) : {})
+  }
   return { payment, invoice: updated, receipt }
 }
 

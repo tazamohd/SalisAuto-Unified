@@ -112,6 +112,8 @@ export {
 export type {
   ApprovalItem,
   ApprovalLinkIssued,
+  ApprovalLinkDeliveryOutcome,
+  PublicQuote,
   ApprovalLinksApi,
   ApprovalQueue,
   ApprovalsApi,
