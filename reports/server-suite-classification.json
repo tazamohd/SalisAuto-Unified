@@ -1,0 +1,191 @@
+{
+  "label": "before",
+  "note": "Every failing file in the baseline run, classified. ENV entries are this host's invocation and were each re-run alone with the environment corrected, where they pass; REAL entries are defects in the repository, with the commit that fixed each.",
+  "totals": {
+    "files": 22,
+    "filesENV": 3,
+    "filesREAL": 19,
+    "filesUnclassified": 0,
+    "failedAssertions": 75,
+    "failedAssertionsENV": 3,
+    "failedAssertionsREAL": 72
+  },
+  "classification": [
+    {
+      "file": "drivers.test.ts",
+      "category": "ENV",
+      "failedAssertions": 1,
+      "rootCause": "The driver master record is one of the four heavy files; under four concurrent suite runs it exceeds the 30 s test timeout and reports STACK_TRACE_ERROR.",
+      "fix": "Run it alone (it passes).",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "field-encryption-at-rest.test.ts",
+      "category": "ENV",
+      "failedAssertions": 1,
+      "rootCause": "The sealed-column scan is one of the four heavy files; under four concurrent suite runs it exceeds the 30 s test timeout and reports STACK_TRACE_ERROR.",
+      "fix": "Run it alone (it passes).",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "retention-coverage.test.ts",
+      "category": "ENV",
+      "failedAssertions": 1,
+      "rootCause": "The subject-erasure sweep walks every column of every table. It is budgeted 180 s at the file level but each assertion carries the suite's 30 s test timeout, and four concurrent suite runs on this host push it over. vitest reports STACK_TRACE_ERROR with no assertion message.",
+      "fix": "Run it alone (it passes), or raise the suite budget on a host that runs the suites in parallel.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "inspection-finding-review.test.ts",
+      "category": "REAL",
+      "failedAssertions": 15,
+      "rootCause": "technicians.user_id named a users row the fixture never created, so the tenant-scoped reference-integrity migration (0137/0141/0142) refused the insert.",
+      "fix": "4d53a52 — a shared insertUser helper in tests/harness.ts, called before the technician row.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "inspection-findings.test.ts",
+      "category": "REAL",
+      "failedAssertions": 12,
+      "rootCause": "the same technicians.user_id reference.",
+      "fix": "4d53a52.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "ledger-invariants.test.ts",
+      "category": "REAL",
+      "failedAssertions": 11,
+      "rootCause": "The ledger fixture invented an account_id per line and named an entry the caller never created, so the journal_lines foreign keys refused the rows.",
+      "fix": "b5f546c — one chart_of_accounts row per file plus the entry's draft header, on conflict do nothing.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "delivery-signoff.test.ts",
+      "category": "REAL",
+      "failedAssertions": 8,
+      "rootCause": "the same technicians.user_id reference.",
+      "fix": "4d53a52.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "customer-registration.test.ts",
+      "category": "REAL",
+      "failedAssertions": 7,
+      "rootCause": "The registered account could not be deleted while its own session pointed at it: user_sessions_user_fk is ON DELETE RESTRICT.",
+      "fix": "6c686f0 — delete the account's user_sessions first; the key stays RESTRICT.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "env-hardening.test.ts",
+      "category": "REAL",
+      "failedAssertions": 5,
+      "rootCause": "loadEnv's production guard on APPROVAL_LINK_URL_BASE was missing from the test's production baseline, so every assertion in the block got that refusal instead of the one it named.",
+      "fix": "f473a2a — add the variable to the production baseline.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "time-clock-attendance.test.ts",
+      "category": "REAL",
+      "failedAssertions": 5,
+      "rootCause": "the same technicians.user_id reference.",
+      "fix": "4d53a52.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "db-invariants.test.ts",
+      "category": "REAL",
+      "failedAssertions": 2,
+      "rootCause": "The invariant fixtures wrote children of fabricated parents to reach a CHECK — a CHECK is evaluated before a reference trigger, so the insert was refused instead.",
+      "fix": "1cd8d20 — create the parts / purchase_orders / invoices row; the rejecting halves deliberately keep their invented ids.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "hr.test.ts",
+      "category": "REAL",
+      "failedAssertions": 2,
+      "rootCause": "The leave-request approval wrote principal.userId, which existed only in the JWT, so the approver reference did not resolve and the route answered 422 rule_violated.",
+      "fix": "6c686f0 — principalId(role) exported from the harness, with the row created in beforeAll.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "lifecycle-transitions.test.ts",
+      "category": "REAL",
+      "failedAssertions": 1,
+      "rootCause": "the same unresolved approver reference.",
+      "fix": "6c686f0.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "line-quantity.test.ts",
+      "category": "REAL",
+      "failedAssertions": 1,
+      "rootCause": "the same fabricated-parent fixture.",
+      "fix": "1cd8d20.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "migrate-guard.test.ts",
+      "category": "REAL",
+      "failedAssertions": 1,
+      "rootCause": "the same missing production baseline.",
+      "fix": "f473a2a.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "rls-initplan.test.ts",
+      "category": "REAL",
+      "failedAssertions": 1,
+      "rootCause": "vehicle_history_shares.r_external called app_user() per row instead of once as a scalar subquery — migration 0140 rewrote three external policies and missed a fourth that 0138 had created.",
+      "fix": "2ded542 — migration 0145 recreates the policy as (SELECT app_user()); the predicate is unchanged in meaning.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "storage-s3.test.ts",
+      "category": "REAL",
+      "failedAssertions": 1,
+      "rootCause": "the same technicians.user_id reference.",
+      "fix": "4d53a52.",
+      "abortedInBeforeAll": false
+    },
+    {
+      "file": "job-timer.test.ts",
+      "category": "REAL",
+      "failedAssertions": 0,
+      "rootCause": "the same technicians.user_id reference — the file threw in beforeAll, so vitest reported it failed with no assertion results and counted the tests it never reached as pending.",
+      "fix": "4d53a52.",
+      "abortedInBeforeAll": true
+    },
+    {
+      "file": "push-notifications.test.ts",
+      "category": "REAL",
+      "failedAssertions": 0,
+      "rootCause": "A users row claimed a customer_id that was never created, so users_customer_fk refused it — the file aborted in beforeAll.",
+      "fix": "1cd8d20 — create the customers row beside it.",
+      "abortedInBeforeAll": true
+    },
+    {
+      "file": "security-hardening.test.ts",
+      "category": "REAL",
+      "failedAssertions": 0,
+      "rootCause": "The seed email exists in two organizations, and signIn did not name the organization, so the lookup was ambiguous — the file aborted in beforeAll.",
+      "fix": "5047d1d — sign in by slug, and narrow the email lookup to the seed org.",
+      "abortedInBeforeAll": true
+    },
+    {
+      "file": "technician-profile.test.ts",
+      "category": "REAL",
+      "failedAssertions": 0,
+      "rootCause": "the same technicians.user_id reference, again aborting in beforeAll.",
+      "fix": "4d53a52.",
+      "abortedInBeforeAll": true
+    },
+    {
+      "file": "time-clock.test.ts",
+      "category": "REAL",
+      "failedAssertions": 0,
+      "rootCause": "the same technicians.user_id reference, again aborting in beforeAll.",
+      "fix": "4d53a52.",
+      "abortedInBeforeAll": true
+    }
+  ]
+}
