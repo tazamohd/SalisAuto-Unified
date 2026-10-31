@@ -1,10 +1,11 @@
 {
   "label": "before",
-  "note": "Every failing file in the baseline run, classified. ENV entries are this host's invocation and were each re-run alone with the environment corrected, where they pass; REAL entries are defects in the repository, with the commit that fixed each.",
+  "note": "Every failing file in the baseline run, classified, plus the isolation defect this branch fixes. ENV entries are this host's invocation and were each re-run alone with the environment corrected, where they pass; REAL entries are defects in the repository, with the commit that fixed each; ISOLATION entries are shared state between runs, which a single sequential run cannot show and which were reproduced by running the file twice at once.",
   "totals": {
     "files": 22,
     "filesENV": 3,
     "filesREAL": 19,
+    "filesISOLATION": 1,
     "filesUnclassified": 0,
     "failedAssertions": 75,
     "failedAssertionsENV": 3,
@@ -186,6 +187,16 @@
       "rootCause": "the same technicians.user_id reference, again aborting in beforeAll.",
       "fix": "4d53a52.",
       "abortedInBeforeAll": true
+    }
+  ],
+  "isolationDefects": [
+    {
+      "file": "zatca-chain-migration.test.ts",
+      "category": "ISOLATION",
+      "failedAssertions": 5,
+      "rootCause": "The file creates its own scratch database — it needs the schema at 0046 before 0047 is applied — and hardcoded the name, so two suite runs against one PostgreSQL instance collided on it. The second failed in beforeAll with a duplicate pg_database_datname_index and lost all five of its tests. Every other suite derives its database from TEST_DATABASE, the variable tests/harness.ts honours precisely so concurrent runs stay apart.",
+      "fix": "This branch: the name derives from TEST_DATABASE, folded to a bare identifier and clipped to PostgreSQL's 63-byte limit, with four behaviour-contract tests pinning it.",
+      "reproducedBy": "two concurrent runs of the file against one PostgreSQL instance: the second fails in beforeAll with duplicate key value violates unique constraint \"pg_database_datname_index\""
     }
   ]
 }
