@@ -49,9 +49,18 @@ const VARIANTS: Record<ButtonVariant, string> = {
     'border border-border bg-card text-body ' +
     'hover:border-salis-blue hover:bg-blue-tint hover:text-salis-blue-ink ' +
     'disabled:bg-chip disabled:text-muted',
+  // Hover deepens the ink in light and lightens it in dark, via the one token
+  // that knows which theme it is in. It used to hover to --salis-orange-hover,
+  // a *brighter* orange: in light that moved away from the deepened ink
+  // instead of further into it, in dark it darkened a fill that should lift,
+  // and it flipped the label from white to dark ink in the middle of a hover
+  // on a destructive control. Same bug, and the same fix, as
+  // Modal's DESTRUCTIVE_BUTTON — which is what the app actually uses today;
+  // this variant has no call sites, and the two should not disagree if one
+  // ever appears.
   destructive:
     'border border-salis-orange-ink bg-salis-orange-ink text-white ' +
-    'hover:bg-salis-orange-hover hover:border-salis-orange-hover hover:text-on-orange ' +
+    'hover:border-salis-orange-ink-hover hover:bg-salis-orange-ink-hover ' +
     'disabled:border-border disabled:bg-chip disabled:text-muted',
 }
 

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { loadArOverrides } from '@/data/ar-overrides'
+import { CHROME_PAIRS } from '@/data/chrome-pairs'
 import type { Language, Theme } from '@/data/types'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import { localizeLabel } from '@/lib/format'
@@ -206,14 +207,28 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setNotifications,
       t: translate,
       tPair: (source: string) => {
-        const primary = translate(source)
-        // `secondary` is deliberately absent rather than empty when there is
-        // no second reading: a navigation item that renders an undefined
-        // sub-label collapses to one line, which is what the English session
-        // should see. It is also what an untranslated key gets, so a gap in
-        // the dictionary shows up as a missing sub-label and not as the same
-        // English word printed twice under itself.
-        return primary === source ? { primary } : { primary, secondary: source }
+        // The reading in the other language, whichever way round the session
+        // is. In Arabic that is the dictionary's translation, with the English
+        // source underneath — what this always did. In English it is the
+        // static chrome map: `translate` returns the source unchanged there,
+        // so there was no second reading to show and every two-line label in
+        // the app collapsed to one line, which is not the same interface.
+        //
+        // `secondary` stays absent rather than empty when there is genuinely
+        // no second reading, so a label with no Arabic renders one line
+        // instead of the same word printed twice under itself.
+        const translated = translate(source)
+        const fromChrome = CHROME_PAIRS[source]
+        if (rtl) {
+          // An Arabic session normally has the full dictionary. The chrome map
+          // is the fallback for the window before the lazy chunks resolve, and
+          // for a key the dictionary happens to miss.
+          const arabic = translated !== source ? translated : fromChrome
+          return arabic ? { primary: arabic, secondary: source } : { primary: source }
+        }
+        return fromChrome
+          ? { primary: source, secondary: fromChrome }
+          : { primary: translated }
       },
     }
   }, [theme, language, notifications, arLookup, setTheme, setLanguage, setNotifications])

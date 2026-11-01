@@ -18,6 +18,19 @@ export default {
       // and the hook can never disagree about which design is on screen.
       screens: {
         desktop: '861px',
+        // A touch device at a desktop width. `Inspection.Tablet` is 1180×820
+        // landscape — well above the 861px line, so it is a desktop *layout*
+        // whose tablet-ness is target size rather than width: 56px back, 64px
+        // choice, photo and CTA targets, which a mouse does not need and a
+        // thumb on a bay-side tablet does.
+        //
+        // A `raw` query, not a width, because that is the whole point: it has
+        // to be able to say "coarse pointer" where a breakpoint cannot. And
+        // deliberately additive — `MOBILE_QUERY` (860px) and its `desktop:`
+        // complement are untouched, because `useIsMobile()`, every shell's
+        // layout decision and `e2e/tablet.spec.ts`'s assertions for all 441
+        // routes read that line and it is ratcheted at zero.
+        tablet: { raw: '(pointer: coarse) and (min-width: 861px)' },
       },
       colors: {
         salis: {
