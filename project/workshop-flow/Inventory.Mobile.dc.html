@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Inventory (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+input::placeholder{color:#5B6878}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #0B1F3B; color: #FFFFFF">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 20px; line-height: 26px; font-weight: 700">المخزون<span style="font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; color: #AFC0D6">Inventory · 23 low · 7 out</span></h1>
+      <a href="GoodsReceipt.Mobile.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 14px; font-weight: 600; text-decoration: none">استلام</a>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <label style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 8px; background: #FFFFFF; color: #5B6878; cursor: text">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3"></path></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">بحث · Search</span>
+        <input type="search" value="{{ q }}" onInput="{{ onQuery }}" placeholder="قطعة، SKU، OEM" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: #16202E; outline: none">
+      </label>
+      <button type="button" aria-label="مسح الباركود · Scan barcode" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #22344B; background: #10284A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M7 8v8 M11 8v8 M15 8v8 M18 8v8"></path></svg></button>
+    </div>
+  </header>
+
+  <div role="tablist" aria-label="تصفية · Filter" style="display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+      <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }} <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ t.n }}</span></button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 16px">
+    <sc-for list="{{ parts }}" as="p" hint-placeholder-count="5">
+      <a href="PartDetail.Mobile.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; text-decoration: none; color: #16202E">
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 15px; font-weight: 600">{{ p.ar }}</span>
+          <span style="{{ p.chip }}">{{ p.st }}</span>
+        </span>
+        <span style="display: flex; justify-content: space-between; font-size: 12px; color: #5B6878">
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ p.sku }} · {{ p.bin }}</span>
+          <span>متاح <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #16202E">{{ p.avail }} / {{ p.rop }}</span></span>
+        </span>
+        <span role="img" aria-label="{{ p.barLabel }}" style="display: block; height: 6px; border-radius: 999px; background: #E8EEF6; overflow: hidden"><span style="{{ p.bar }}"></span></span>
+      </a>
+    </sc-for>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 16px; text-align: center">
+        <span style="font-size: 16px; font-weight: 600">لا توجد قطع مطابقة</span>
+        <a href="PartsRequest.Mobile.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; color: #0A5ED7; font-size: 14px; font-weight: 600; text-decoration: none">اطلب من الشبكة · Request</a>
+      </div>
+    </sc-if>
+  </div>
+
+  <nav aria-label="التنقل السفلي · Tab bar" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #DCE3EC; padding: 6px 4px 10px">
+    <a href="Dashboard.Mobile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; color: #5B6878; text-decoration: none; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z"></path></svg>الرئيسية</a>
+    <a href="JobCards.Mobile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; color: #5B6878; text-decoration: none; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M9 12h6 M9 16h4"></path></svg>البطاقات</a>
+    <a href="Inventory.Mobile.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; color: #0A5ED7; text-decoration: none; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z M3 8v8l9 5 9-5V8 M12 13v8"></path></svg>المخزون</a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; color: #5B6878; text-decoration: none; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"></path></svg>المزيد</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'all', q: '' }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const S = { ok: ['متوفر', chipBase + 'background: #E8EEF6; color: #16202E'], low: ['منخفض', chipBase + 'background: #FFF0E4; color: #A84A0C'], out: ['نفد', chipBase + 'background: #F97316; color: #1E0D00'], po: ['قيد الطلب', chipBase + 'background: #E3EEFD; color: #0A4FB8'] };
+    const raw = [
+      ['BP-RR-221', 'فحمات فرامل خلفية', 'B-02-02', 0, 6, 'out'], ['CF-TY-07', 'فلتر مكيف', 'A-03-05', 0, 10, 'po'], ['BP-FR-220', 'فحمات فرامل أمامية', 'B-02-01', 1, 6, 'low'],
+      ['BT-70AH', 'بطارية 70 أمبير', 'C-01-01', 2, 3, 'low'], ['OF-TY-118', 'فلتر زيت تويوتا', 'A-01-03', 36, 20, 'ok'], ['EO-5W30-4L', 'زيت محرك 5W-30', 'D-01-01', 22, 15, 'ok']
+    ];
+    const tab = this.state.tab, q = this.state.q, needle = q.trim().toLowerCase();
+    const tabs = [['all', 'الكل', 1248], ['low', 'منخفض', 23], ['out', 'نفد', 7], ['po', 'قيد الطلب', 4]].map(([k, label, n]) => ({
+      label, n: String(n), sel: k === tab ? 'true' : 'false', pick: () => this.setState({ tab: k }),
+      style: 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (k === tab ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') }));
+    const parts = raw.map(([sku, ar, bin, avail, rop, st]) => ({ sku, ar, bin, avail: String(avail), rop: String(rop), st: S[st][0], chip: S[st][1], k: st,
+      barLabel: avail + ' متاح من ' + rop,
+      bar: 'display: block; height: 100%; border-radius: 999px; width: ' + Math.min(100, Math.round(avail / (rop * 2) * 100)) + '%; background: ' + (avail < rop ? '#F97316' : '#0A5ED7') }))
+      .filter(p => (tab === 'all' || p.k === tab || (tab === 'low' && p.k === 'out')) && (!needle || [p.sku, p.ar].some(v => v.toLowerCase().includes(needle))));
+    return { tabs, parts, q, empty: parts.length === 0, onQuery: (e) => this.setState({ q: e.target.value }) };
+  }
+}
+</script>
+</body>
+</html>

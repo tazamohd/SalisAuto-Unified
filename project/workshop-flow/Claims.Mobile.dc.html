@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Insurance claims (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Dashboard.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">مطالبات التأمين<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Insurance claims</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 12px; color: #5B6878">مفتوحة · Open</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; text-align: right">7</span></div>
+      <a href="ClaimSettlement.Mobile.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: #FFF0E4; border: 1px solid #F7C9A4; border-radius: 12px; color: #A84A0C; text-decoration: none"><span style="font-size: 12px">مستحق من المؤمِّنين</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; text-align: right">69,670.00</span></a>
+    </div>
+    <div role="group" aria-label="تصفية · Filter" style="display: flex; gap: 8px; overflow-x: auto">
+          <sc-for list="{{ filters }}" as="t" hint-placeholder-count="5"><button type="button" aria-pressed="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+        </div>
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+      <a href="{{ r.href }}" style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; color: #16202E; text-decoration: none">
+        <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600">{{ r.no }}</span><span style="{{ r.chip }}">{{ r.st }}</span></span>
+        <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{ r.cust }}</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600">{{ r.amt }}</span></span>
+        <span style="font-size: 12px; color: #5B6878">{{ r.veh }} · {{ r.ins }}</span>
+        <span style="{{ r.noteStyle }}">{{ r.note }}</span>
+      </a>
+    </sc-for>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 24px 0; text-align: center; font-size: 14px; color: #5B6878">لا مطالبات · No claims</p></sc-if>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC">
+    <a href="ClaimSubmit.Mobile.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">+ مطالبة جديدة · New claim</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { f: 'open' }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html', f = this.state.f;
+    const chip = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const S = {
+      draft: ['مسودة', chip + 'background: #E8EEF6; color: #16202E'], wait: ['بانتظار المؤمِّن', chip + 'background: #E3EEFD; color: #0A4FB8'],
+      survey: ['معاينة مجدولة', chip + 'background: #E3EEFD; color: #0A4FB8'], partial: ['موافقة جزئية', chip + 'background: #FFF0E4; color: #A84A0C'],
+      repair: ['قيد الإصلاح', chip + 'background: #0A5ED7; color: #FFFFFF'], invoice: ['جاهز للفوترة', chip + 'background: #0A5ED7; color: #FFFFFF'],
+      settle: ['بانتظار السداد', chip + 'background: #FFF0E4; color: #A84A0C'], paid: ['مُسدّد', chip + 'background: #E8EEF6; color: #5B6878']
+    };
+    const D = [
+      ['CLM-26-00214', 'عبدالرحمن الشهري', 'كورولا 2021 · RUH 3390', 'المؤمِّن أ', 'partial', '6,739.00', 'رد المؤمِّن قبل ساعتين · يحتاج قرارك', true, 'ClaimDetail', 'act'],
+      ['CLM-26-00215', 'سلمان العتيبي', 'كامري 2020 · RUH 6120', 'المؤمِّن ب', 'draft', '—', 'ناقص: 3 صور + رقم تقرير نجم', true, 'ClaimSubmit', 'act'],
+      ['CLM-26-00209', 'مها الحربي', 'يارس 2022 · RUH 5574', 'المؤمِّن ب', 'wait', '4,120.00', 'أُرسلت قبل يومين · المهلة 3 أيام', false, '', 'open'],
+      ['CLM-26-00207', 'شركة النخبة لتأجير السيارات', 'أكسنت 2023 · RUH 8841', 'المؤمِّن أ', 'survey', '3,380.00', 'المعاين غداً 10:00 ص', false, '', 'open'],
+      ['CLM-26-00205', 'بندر القحطاني', 'سوناتا 2022 · DMM 2207', 'المؤمِّن ج', 'repair', '11,480.00', 'منصة 3 · التسليم المتوقع الخميس', false, '', 'open'],
+      ['CLM-26-00201', 'نوف الدوسري', 'توسان 2021 · RUH 4402', 'المؤمِّن أ', 'invoice', '7,215.50', 'اكتمل الإصلاح أمس', true, '', 'act'],
+      ['CLM-26-00198', 'مؤسسة الأفق للنقل', 'هايلكس 2022 · RUH 9910', 'المؤمِّن ج', 'settle', '9,350.00', 'فوترت قبل 45 يوماً · متأخرة', true, 'ClaimSettlement', 'act'],
+      ['CLM-26-00190', 'فهد القحطاني', 'سبورتاج 2021 · DMM 1420', 'المؤمِّن أ', 'paid', '5,612.00', 'سُدّدت 9 جمادى الأولى', false, '', 'done']
+    ];
+    const pass = (r) => f === 'all' || (f === 'open' && r[9] !== 'done') || (f === 'act' && r[9] === 'act') || (f === r[4]);
+    const rows = D.filter(pass).map(([no, cust, veh, ins, s, amt, note, urgent, link]) => ({ no, cust, veh, ins, amt, note, st: S[s][0], chip: S[s][1],
+      href: link ? link + sfx : '#', noteStyle: 'font-size: 12px; ' + (urgent ? 'color: #A84A0C; font-weight: 600' : 'color: #5B6878') }));
+    const F = [['open', 'المفتوحة · Open', '7'], ['act', 'تحتاج إجراء · Needs action', '4'], ['wait', 'بانتظار المؤمِّن', '1'], ['settle', 'بانتظار السداد', '1'], ['all', 'الكل · All', '8']];
+    const filters = F.map(([k, label, c]) => ({ label: label + ' (' + c + ')', sel: k === f ? 'true' : 'false', pick: () => this.setState({ f: k }),
+      style: 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (k === f ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') }));
+    const P = [['مسودة', 1, 'draft'], ['بانتظار المؤمِّن', 1, 'wait'], ['معاينة', 1, 'survey'], ['قرار', 1, 'partial'], ['إصلاح', 1, 'repair'], ['فوترة', 1, 'invoice'], ['سداد', 1, 'settle']];
+    const pipe = P.map(([ar, n, k]) => ({ ar, n: String(n), pick: () => this.setState({ f: k }), on: f === k ? 'true' : 'false',
+      style: 'flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px 4px; border-radius: 8px; font: inherit; ' + (f === k ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') }));
+    return { rows, filters, pipe, empty: rows.length === 0, actNow: () => this.setState({ f: 'act' }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Reviews (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Dashboard.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">التقييمات<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">4.7 ★ · 128 تقييماً</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">التقييمات <span style="font-size: 12px; font-weight: 400; color: #5B6878">Reviews</span></h2>
+          <div role="group" aria-label="تصفية · Filter" style="display: flex; gap: 8px; overflow-x: auto"><sc-for list="{{ filters }}" as="t" hint-placeholder-count="4"><button type="button" aria-pressed="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div><sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid #DCE3EC">
+              <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; font-weight: 600">{{ r.name }}</span><span role="img" aria-label="{{ r.aria }}" dir="ltr" style="display: inline-flex; gap: 1px"><sc-for list="{{ r.stars }}" as="s" hint-placeholder-count="5"><span style="{{ s.style }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"></path></svg></span></sc-for></span></span><span style="font-size: 12px; color: #5B6878">{{ r.when }}</span></span>
+              <span style="font-size: 14px; line-height: 1.6">“{{ r.text }}”</span>
+              <span style="font-size: 12px; color: #5B6878" dir="ltr">{{ r.job }}</span>
+              <sc-if value="{{ r.needs }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #F3F6FA"><span style="font-size: 12px; font-weight: 600; color: #0A4FB8">رد مقترح · Suggested reply</span><span style="font-size: 13px">{{ r.suggestion }}</span><span style="display: flex; gap: 8px"><button type="button" onClick="{{ r.reply }}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0A5ED7; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">إرسال الرد · Send</button><button type="button" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 13px; font-weight: 600">تعديل · Edit</button></span></div></sc-if>
+              <sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 600; color: #0A4FB8">✓ تم الرد · Replied</span></sc-if>
+            </div>
+          </sc-for><sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 20px; text-align: center; color: #5B6878">لا تقييمات تنتظر الرد · All caught up</p></sc-if>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">التقييم العام <span style="font-size: 12px; font-weight: 400; color: #5B6878">Overall · آخر 90 يوماً</span></h2>
+          <span style="display: flex; align-items: baseline; gap: 8px"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 40px; font-weight: 600">4.7</span><span style="font-size: 13px; color: #5B6878">من 128 تقييماً · 72% من العملاء قيّموا</span></span><sc-for list="{{ dist }}" as="d" hint-placeholder-count="5"><span style="display: grid; grid-template-columns: 32px 1fr 32px; gap: 8px; align-items: center; font-size: 12px"><span dir="ltr" style="font-weight: 600">{{ d.s }}</span><span style="display: block; background: #E8EEF6; border-radius: 999px; overflow: hidden"><span style="{{ d.bar }}"></span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; text-align: right">{{ d.n }}</span></span></sc-for>
+        </section><section style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFF0E4; border: 1px solid #F7C9A4; border-radius: 12px"><span style="font-size: 14px; font-weight: 700; color: #A84A0C">تقييم منخفض · هند القرني 2★</span><span style="font-size: 13px">التقييمات ≤3 تُحوَّل لمدير الفرع خلال ساعة ولا تُطلب نشرها علناً.</span><sc-if value="{{ noTask }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ makeTask }}" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">إسناد مكالمة استرضاء · Assign call</button></sc-if><sc-if value="{{ task }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; font-weight: 600; color: #0A4FB8">✓ أُسندت لمدير الفرع · اليوم قبل 5:00 م</span></sc-if></section><section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #E3EEFD; border: 1px solid #C4D9F8; border-radius: 12px"><span style="font-size: 12px; font-weight: 600; color: #0A4FB8">اقتراح فقط · Suggestion only</span><span style="font-size: 14px">"الانتظار" ذُكر في 7 من آخر 10 تقييمات أقل من 5. أرسل رسالة "سيارتك ستجهز خلال 15 دقيقة" تلقائياً.</span></section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { f: 'reply', replied: {}, task: false }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #E3EEFD; color: #0A4FB8', warn: 'background: #FFF0E4; color: #A84A0C', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #E8EEF6; color: #16202E', mute: 'background: #E8EEF6; color: #5B6878' }[k] || 'background: #E8EEF6; color: #16202E');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #FFFFFF; color: #0B1F3B' : 'background: transparent; color: #5B6878');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #FFFFFF' : 'border: 2px solid #5B6878');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; border: 2px solid #5B6878');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #DCE3EC');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #FFFFFF';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const R = [['r1', 'هند القرني', 2, 'انتظرت ساعة رغم الموعد، والسعر أعلى مما قيل لي بالهاتف.', 'JC-26-04150 · راف 4', 'أمس', true], ['r2', 'محمد حسن', 5, 'شغل نظيف وتواصل ممتاز على الواتساب. الصور قبل وبعد ميزة رائعة.', 'JC-26-04176 · لكزس', 'اليوم', true], ['r3', 'سارة المطيري', 4, 'سريع، لكن مكان الانتظار حار.', 'JC-26-04179 · إكسبلورر', 'اليوم', true], ['r4', 'أحمد الراشد', 5, 'خدمة سريعة وتواصل ممتاز.', 'JC-26-03602 · إلنترا', '3 ربيع الآخر', false], ['r5', 'فهد القحطاني', 5, 'أفضل ورشة تعاملت معها في الرياض.', 'JC-26-03890 · سبورتاج', '9 جمادى الأولى', false]];
+    const rows = R.filter(r => st.f === 'all' || (st.f === 'reply' && r[6] && !st.replied[r[0]]) || (st.f === 'low' && r[2] <= 3)).map(([k, name, n, text, job, when, needs]) => { const done = !!st.replied[k];
+      return { name, text, job, when, n: n + ' / 5', low: n <= 3, notLow: n > 3, stars: [1, 2, 3, 4, 5].map(i => ({ style: 'display: inline-flex; color: ' + (i <= n ? '#F97316' : '#DCE3EC') })), aria: n + ' من 5 نجوم',
+        needs: needs && !done, done, reply: () => this.setState(s => ({ replied: { ...s.replied, [k]: true } })), suggestion: n <= 3 ? 'نعتذر يا ' + name.split(' ')[0] + '، سيتواصل معك مدير الفرع اليوم لمراجعة الفاتورة والموعد.' : 'شكراً ' + name.split(' ')[0] + '! سعدنا بخدمتك ونراك في الزيارة القادمة.' }; });
+    const dist = [[5, 98], [4, 19], [3, 6], [2, 3], [1, 2]].map(([s, n]) => ({ s: s + '★', n: String(n), bar: 'display: block; height: 10px; border-radius: 999px; background: ' + (s >= 4 ? '#0A5ED7' : '#F97316') + '; width: ' + Math.round(n / 98 * 100) + '%' }));
+    return { rows, dist, empty: rows.length === 0, filters: mkPills([['reply', 'تحتاج رد'], ['low', 'منخفضة ≤3'], ['all', 'الكل (128)']], st.f, 'f'), task: st.task, noTask: !st.task, makeTask: () => this.setState({ task: true }), campHref: 'Campaigns' + sfx };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Claim CLM-26-00214 (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#08121F;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(1.12)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#13243A}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="insurance" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #0F1C2E; border-bottom: 1px solid #22344B">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #97A6B8"><a href="Claims.Dark.dc.html" style="text-decoration: none">مطالبات التأمين</a><span aria-hidden="true">/</span><span style="color: #E6EDF6; font-weight: 600">CLM-26-00214</span></nav>
+      <div style="flex: 1"></div>
+      
+    </header>
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+<section style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 20px 24px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+        <span style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px">
+          <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 26px; font-weight: 700; color: #E6EDF6">رد المؤمِّن أ</h1><span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #3A1F0B; color: #FFB27A; font-size: 12px; font-weight: 600">موافقة جزئية · {{ pct }}</span></span>
+          <span style="font-size: 14px; color: #97A6B8"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">CLM-26-00214</span> · عبدالرحمن الشهري · كورولا 2021 <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">RUH 3390</span> · مرجع المؤمِّن <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">A-883410</span></span>
+        </span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 12px; color: #97A6B8">المعتمد شامل الضريبة · Approved incl. VAT</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600">{{ total }}</span><span style="font-size: 12px; color: #FFB27A">أقل من المطلوب بـ <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ gap }}</span> قبل الضريبة</span></span>
+      </section>
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px; background: #0E2D57; border: 1px solid #1C4A85; border-radius: 12px"><span style="flex: 1; font-size: 14px; font-weight: 600; color: #8CC2FF">✓ {{ doneLine }}</span><a href="{{ jobHref }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">بطاقة العمل · Job card</a></div></sc-if>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><section style="display: flex; flex-direction: column; padding: 8px 20px 12px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 10px 0 4px; font-size: 16px; font-weight: 700">البنود: المطلوب مقابل المعتمد <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Requested vs approved</span></h2>
+          <sc-for list="{{ lines }}" as="l" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid #22344B">
+              <span style="display: flex; align-items: center; gap: 10px"><span style="flex: 1; font-size: 14px; font-weight: 600">{{ l.ar }}</span><span style="{{ l.chip }}">{{ l.st }}</span></span>
+              <span style="display: flex; gap: 16px; font-size: 13px"><span style="color: #97A6B8">مطلوب <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; text-decoration: line-through">{{ l.req }}</span></span><span>معتمد <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ l.appr }}</span></span></span>
+              <sc-if value="{{ l.hasWhy }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #97A6B8">سبب المؤمِّن: {{ l.why }}</span></sc-if>
+              <sc-if value="{{ l.canDispute }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="{{ l.disp }}" onClick="{{ l.toggle }}" style="{{ l.dispStyle }}">{{ l.dispLabel }}</button></sc-if>
+            </div>
+          </sc-for>
+        </section>
+          <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">رفض الرد كاملاً · Reject</button><button type="button" onClick="{{ accept }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid #F97316; background: #F97316; color: #1E0D00; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">{{ acceptLabel }}</button></div></sc-if>
+        </div>
+        <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px"><section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #0E2D57; border: 1px solid #1C4A85; border-radius: 12px"><span style="font-size: 12px; font-weight: 600; color: #8CC2FF">اقتراح فقط · Suggestion only</span><span style="font-size: 14px">رُفض الرديتر لعدم ظهوره في الصور. صورة "أسفل المقدمة" تُظهر تسرّباً — أرفقها مع الاعتراض. قبل المؤمِّن أ 3 من آخر 4 اعتراضات مماثلة.</span></section><section style="display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 700">من يدفع ماذا <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Payment split</span></h2>
+          <span style="display: flex; justify-content: space-between; font-size: 14px"><span>المعتمد قبل الضريبة</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ appr }}</span></span>
+          <span style="display: flex; justify-content: space-between; font-size: 14px; color: #97A6B8"><span>ضريبة 15%</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ vat }}</span></span>
+          <span style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; background: #0E2D57; color: #8CC2FF; font-size: 14px; font-weight: 600"><span>يدفعه المؤمِّن · Insurer</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ ins }}</span></span>
+          <span style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; background: #08121F; font-size: 14px; font-weight: 600"><span>تحمّل العميل · Deductible</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ ded }}</span></span>
+          <span style="font-size: 12px; color: #97A6B8">تصدر فاتورتان: للمؤمِّن وللعميل · Two invoices are issued.</span>
+        </section><section style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">المسار <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Timeline</span></h2>
+          <sc-for list="{{ timeline }}" as="t" hint-placeholder-count="5"><span style="display: flex; gap: 10px"><span style="{{ t.dot }}"></span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ t.ar }}</span><span style="font-size: 12px; color: #97A6B8">{{ t.n }}</span></span></span></sc-for>
+        </section><section style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <span style="font-size: 14px; font-weight: 700">ضرر إضافي عند الفك؟ <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Hidden damage</span></span>
+          <span style="font-size: 13px; color: #97A6B8">أرسل ملحقاً للمطالبة بالصور بدل فتح مطالبة جديدة · Send a supplement.</span>
+          <sc-if value="{{ noSupp }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ addSupp }}" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">+ ملحق · Supplement</button></sc-if>
+          <sc-if value="{{ supp }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; font-weight: 600; color: #8CC2FF">✓ أُنشئ الملحق S1 كمسودة · Supplement S1 drafted</span></sc-if>
+        </section></div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1480}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dispute: {}, done: false, supp: false };}
+  renderVals() {
+    const st = this.state, mob = !!this.props.mobile, sfx = mob ? '.Mobile.Dark.dc.html' : '.Dark.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chip = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const L = [
+      ['bumper', 'مصد أمامي · أصلي', 1250, 1250, 'ok', ''],
+      ['lamp', 'شمعة أمامية يمين', 1980, 1150, 'cut', 'اعتُمد بديل تجاري بدل الأصلي · Aftermarket approved'],
+      ['support', 'قاعدة الرديتر', 860, 860, 'ok', ''],
+      ['paint', 'دهان وخامات', 1400, 1100, 'cut', 'تقليص مساحة الدهان · Paint area reduced'],
+      ['labour', 'عمالة سمكرة', 1800, 1500, 'cut', '10 س بدل 12 س · 10 h instead of 12'],
+      ['rad', 'رديتر', 740, 0, 'no', 'لا يظهر ضرر في الصور · No damage visible in photos']
+    ];
+    const S = { ok: ['معتمد', chip + 'background: #0A5ED7; color: #FFFFFF'], cut: ['مخفّض', chip + 'background: #3A1F0B; color: #FFB27A'], no: ['مرفوض', chip + 'background: #F97316; color: #1E0D00'] };
+    const lines = L.map(([k, ar, req, appr, s, why]) => { const disp = !!st.dispute[k]; return { ar, req: fmt(req), appr: s === 'no' ? '—' : fmt(appr), why, hasWhy: !!why, st: S[s][0], chip: S[s][1],
+      canDispute: s !== 'ok' && !st.done, disp, dispLabel: disp ? '✓ سيُعترض مع صور إضافية' : 'اعتراض · Dispute', toggle: () => this.setState(x => ({ dispute: { ...x.dispute, [k]: !disp } })),
+      dispStyle: 'align-self: flex-start; height: 36px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 600; ' + (disp ? 'border: 1px solid #1C4A85; background: #0E2D57; color: #8CC2FF' : 'border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6') }; });
+    const req = L.reduce((a, l) => a + l[2], 0), appr = L.reduce((a, l) => a + l[3], 0);
+    const vat = Math.round(appr * 15) / 100, total = appr + vat, ded = 500;
+    const nDisp = Object.values(st.dispute).filter(Boolean).length;
+    const T = [['done', 'أُرسلت المطالبة', '11 جمادى الأولى 4:00 م'], ['done', 'معاينة المقيّم', 'م. طارق — 12 جمادى الأولى 11:30 ص'], ['now', 'رد المؤمِّن: موافقة جزئية', 'اليوم 11:40 ص · خلال يومين'], ['todo', 'الإصلاح', 'بعد قبول الرد'], ['todo', 'الفوترة والسداد', '']];
+    const timeline = T.map(([k, ar, n], i) => ({ ar, n, dot: 'width: 14px; height: 14px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; margin-top: 3px; ' + (k === 'done' ? 'background: #0A5ED7' : k === 'now' ? 'background: #F97316' : 'background: #0F1C2E; border: 2px solid #22344B') }));
+    return { lines, timeline, req: fmt(req), appr: fmt(appr), vat: fmt(vat), total: fmt(total), ded: fmt(ded), ins: fmt(total - ded), gap: fmt(req - appr), pct: Math.round(appr / req * 100) + '%',
+      nDisp, hasDisp: nDisp > 0, noDisp: nDisp === 0, done: st.done, notDone: !st.done,
+      acceptLabel: nDisp ? 'قبول المعتمد وإرسال ' + nDisp + ' اعتراض · Accept + dispute' : 'قبول الرد وبدء الإصلاح · Accept &amp; start repair',
+      accept: () => this.setState({ done: true }), doneLine: nDisp ? 'بدأ الإصلاح على البنود المعتمدة، وأُرسل ' + nDisp + ' اعتراض للمؤمِّن' : 'بدأ الإصلاح · أُبلغ العميل بمبلغ التحمّل 500.00',
+      supp: st.supp, noSupp: !st.supp, addSupp: () => this.setState({ supp: true }), jobHref: 'JobCardDetail' + sfx, listHref: 'Claims' + sfx };
+  }
+}
+</script>
+</body>
+</html>

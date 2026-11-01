@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Verify code (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#08121F;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+aside :focus-visible{outline-color:#0BB3FF}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(1.12)}
+a:active,button:active{filter:brightness(.92)}
+input:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <main style="flex: 1 1 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box">
+    <div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 24px">
+      <a href="SignIn.Dark.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>تغيير الرقم · Change number</a>
+
+      <sc-if value="{{ notVerified }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 24px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 32px; line-height: 40px; font-weight: 700; color: #E6EDF6">رمز التحقق</h1>
+            <span style="font-size: 15px; color: #97A6B8">أرسلنا رمزاً إلى <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #E6EDF6">+966 55 482 11••</span> · Enter the 6-digit code</span>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">الرمز · Code
+            <input value="{{ code }}" onInput="{{ onCode }}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" aria-invalid="{{ invalid }}" aria-describedby="code-msg" style="{{ codeStyle }}">
+          </label>
+          <div dir="ltr" aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: -16px">
+            <sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><span style="{{ d }}"></span></sc-for>
+          </div>
+          <span id="code-msg" role="status" style="{{ msgStyle }}">{{ msg }}</span>
+          <button type="button" onClick="{{ verify }}" aria-disabled="{{ cantVerify }}" style="{{ verifyStyle }}">تحقق · Verify</button>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px">
+            <span style="color: #97A6B8">إعادة الإرسال بعد <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #E6EDF6">0:42</span></span>
+            <button type="button" style="height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 13px; font-weight: 600">إرسال عبر واتساب · Send via WhatsApp</button>
+          </div>
+          <span style="font-size: 12px; color: #97A6B8">لن نطلب منك هذا الرمز عبر الهاتف أبداً · We never ask for this code by phone.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ verified }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <span role="status" style="display: inline-flex; align-self: flex-start; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: #0E2D57; color: #8CC2FF; font-size: 13px; font-weight: 600">✓ تم التحقق · Verified</span>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 30px; line-height: 38px; font-weight: 700; color: #E6EDF6">أهلاً خالد، اختر الفرع</h1>
+            <span style="font-size: 15px; color: #97A6B8">Welcome back, Khalid — choose a branch</span>
+          </div>
+          <div role="radiogroup" aria-label="الفرع · Branch" style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ branches }}" as="b" hint-placeholder-count="3">
+              <button type="button" role="radio" aria-checked="{{ b.on }}" onClick="{{ b.pick }}" style="{{ b.style }}">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: right"><span style="font-size: 15px; font-weight: 600">{{ b.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ b.en }} · {{ b.role }}</span></span>
+                <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600">{{ b.jobs }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <a href="Main.Dark.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 16px; font-weight: 600; text-decoration: none">متابعة إلى لوحة التحكم · Continue</a>
+        </div>
+      </sc-if>
+    </div>
+  </main>
+
+  <aside style="flex: 1 1 480px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 56px; box-sizing: border-box; background: #0B1F3B; color: #FFFFFF">
+    <span style="display: flex; flex-direction: column; gap: 2px">
+      <span dir="ltr" style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 0.04em; text-align: right">SALIS <span style="color: #0BB3FF">AUTO</span></span>
+      <span style="font-size: 15px; color: #AFC0D6">سلس أوتو · نظام إدارة الورش</span>
+    </span>
+    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 460px; padding: 24px; border-radius: 12px; border: 1px solid #22344B">
+      <span style="font-size: 13px; font-weight: 600; color: #AFC0D6">آخر دخول · Last sign-in</span>
+      <span style="font-size: 16px">الخميس 11 جمادى الأولى · 7:52 م</span>
+      <span style="font-size: 14px; color: #D5DEEA">Chrome · Windows · الرياض</span>
+      <span style="font-size: 13px; color: #AFC0D6">لست أنت؟ <a href="#" style="color: #0BB3FF; font-weight: 600">أبلغ عن نشاط مريب</a></span>
+    </div>
+    <span style="font-size: 13px; color: #AFC0D6">© 2026 SALIS AUTO · الرياض</span>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { code: '2718', err: false, ok: false, branch: 'olaya' }; }
+  renderVals() {
+    const code = this.state.code.replace(/\D/g, '').slice(0, 6), full = code.length === 6, err = this.state.err;
+    const dots = Array.from({ length: 6 }, (_, i) => 'height: 4px; border-radius: 999px; background: ' + (err ? '#F97316' : i < code.length ? '#0A5ED7' : '#22344B'));
+    const B = [['olaya', 'فرع الرياض — العليا', 'Riyadh · Olaya', 'مستشار خدمة', '27 jobs'], ['malqa', 'فرع الرياض — الملقا', 'Riyadh · Al Malqa', 'مستشار خدمة', '14 jobs'], ['dammam', 'فرع الدمام', 'Dammam', 'قراءة فقط · View only', '9 jobs']];
+    const branches = B.map(([k, ar, en, role, jobs]) => { const on = this.state.branch === k; return { ar, en, role, jobs, on: on ? 'true' : 'false', pick: () => this.setState({ branch: k }),
+      style: 'display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 10px; font: inherit; ' + (on ? 'background: #0E2D57; color: #8CC2FF; border: 2px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B') }; });
+    return { code, dots, invalid: err ? 'true' : 'false', onCode: (e) => this.setState({ code: e.target.value, err: false }),
+      codeStyle: 'height: 64px; box-sizing: border-box; padding: 0 16px; border: ' + (err ? '2px solid #F97316' : '1px solid #22344B') + '; border-radius: 10px; background: #0F1C2E; font-family: \'JetBrains Mono\', monospace; font-size: 28px; font-weight: 600; letter-spacing: 0.5em; text-align: center; color: #E6EDF6',
+      msg: err ? 'رمز غير صحيح — تبقّت محاولتان · Wrong code, 2 tries left' : full ? 'جاهز للتحقق · Ready' : 'تبقّى ' + (6 - code.length) + ' أرقام · ' + code.length + ' / 6',
+      msgStyle: 'font-size: 13px; margin-top: -8px; color: ' + (err ? '#FFB27A' : '#97A6B8'),
+      cantVerify: full ? 'false' : 'true', verify: () => { if (!full) return; if (code === '000000') this.setState({ err: true }); else this.setState({ ok: true }); },
+      verifyStyle: 'height: 52px; border-radius: 8px; font: inherit; font-size: 16px; font-weight: 600; ' + (full ? 'border: 1px solid #F97316; background: #F97316; color: #1E0D00' : 'border: 1px solid #22344B; background: #172A42; color: #97A6B8; cursor: not-allowed'),
+      verified: this.state.ok, notVerified: !this.state.ok, branches };
+  }
+}
+</script>
+</body>
+</html>

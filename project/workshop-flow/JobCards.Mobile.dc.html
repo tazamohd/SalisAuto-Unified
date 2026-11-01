@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Job cards (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+input::placeholder{color:#5B6878}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #0B1F3B; color: #FFFFFF">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 20px; line-height: 26px; font-weight: 700">بطاقات العمل<span style="font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; color: #AFC0D6">Job cards · 27 open</span></h1>
+      <a href="CheckIn.Mobile.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 14px; font-weight: 600; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"></path></svg>جديدة</a>
+    </div>
+    <label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 8px; background: #FFFFFF; color: #5B6878">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">بحث · Search</span>
+      <input type="search" value="{{ q }}" onInput="{{ onQuery }}" placeholder="رقم البطاقة، اللوحة، العميل" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: #16202E; outline: none">
+    </label>
+  </header>
+
+  <div role="tablist" aria-label="تصفية · Filter" style="display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }} <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ t.n }}</span></button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 16px">
+    <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="5">
+      <a href="JobCardDetail.Mobile.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; text-decoration: none; color: #16202E">
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: #0A5ED7">{{ j.id }}</span>
+          <span style="{{ j.chip }}">{{ j.st }}</span>
+        </span>
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 15px; font-weight: 600">{{ j.cust }}</span>
+          <span dir="ltr" style="padding: 2px 8px; border: 1px solid #DCE3EC; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600">{{ j.plate }}</span>
+        </span>
+        <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #5B6878">
+          <span>{{ j.veh }} · {{ j.svc }}</span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ j.total }}</span>
+        </span>
+      </a>
+    </sc-for>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 16px; text-align: center">
+        <span style="width: 56px; height: 56px; border-radius: 999px; background: #E8EEF6; color: #5B6878; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3"></path></svg></span>
+        <span style="font-size: 16px; font-weight: 600">لا توجد بطاقات مطابقة</span>
+        <span style="font-size: 13px; color: #5B6878">No matching job cards</span>
+        <button type="button" onClick="{{ resetAll }}" style="margin-top: 6px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; background: #FFFFFF; color: #0A5ED7; font: inherit; font-size: 14px; font-weight: 600">مسح الفلاتر · Clear</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <nav aria-label="التنقل السفلي · Tab bar" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #DCE3EC; padding: 6px 4px 10px">
+    <a href="Dashboard.Mobile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; color: #5B6878; text-decoration: none; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z"></path></svg>الرئيسية</a>
+    <a href="JobCards.Mobile.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; color: #0A5ED7; text-decoration: none; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M9 12h6 M9 16h4"></path></svg>البطاقات</a>
+    <a href="CheckIn.Mobile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; color: #5B6878; text-decoration: none; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"></path></svg>استلام</a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; color: #5B6878; text-decoration: none; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"></path></svg>المزيد</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'all', q: '' }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const C = { neutral: chipBase + 'background: #E8EEF6; color: #16202E', progress: chipBase + 'background: #E3EEFD; color: #0A4FB8', done: chipBase + 'background: #0A5ED7; color: #FFFFFF', attn: chipBase + 'background: #FFF0E4; color: #A84A0C' };
+    const tab = this.state.tab;
+    const tabs = [['all', 'الكل', 27], ['wait', 'بانتظار العميل', 4], ['repair', 'قيد الإصلاح', 9], ['qc', 'الجودة', 4], ['ready', 'جاهزة', 6]].map(([k, label, n]) => ({
+      label, n: String(n), sel: k === tab ? 'true' : 'false', pick: () => this.setState({ tab: k }),
+      style: 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; ' + (k === tab ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC')
+    }));
+    const all = [
+      { k: 'repair', id: 'JC-26-04181', cust: 'أحمد الراشد', plate: 'RUH 4821', veh: 'كامري 2022', svc: 'صيانة + فرامل', st: 'قيد الإصلاح', chip: C.progress, total: '1,546.75 SAR' },
+      { k: 'wait', id: 'JC-26-04182', cust: 'فاطمة الزهراني', plate: 'JED 5512', veh: 'باترول 2021', svc: 'فرامل', st: 'بانتظار العميل', chip: C.attn, total: '2,310.00 SAR' },
+      { k: 'ready', id: 'JC-26-04183', cust: 'عمر الغامدي', plate: 'DMM 8830', veh: 'سوناتا 2023', svc: 'تشخيص', st: 'جاهزة', chip: C.done, total: '480.00 SAR' },
+      { k: 'qc', id: 'JC-26-04184', cust: 'محمد حسن', plate: 'RUH 2207', veh: 'لكزس ES 2020', svc: 'فحص شامل', st: 'فحص الجودة', chip: C.progress, total: '895.00 SAR' },
+      { k: 'in', id: 'JC-26-04185', cust: 'سارة المطيري', plate: 'RUH 7314', veh: 'إكسبلورر 2022', svc: 'إطارات', st: 'تم الاستلام', chip: C.neutral, total: '—' },
+      { k: 'wait', id: 'JC-26-04186', cust: 'فهد القحطاني', plate: 'DMM 1420', veh: 'سبورتاج 2021', svc: 'تكييف', st: 'بانتظار العميل', chip: C.attn, total: '1,120.00 SAR' }
+    ];
+    const q = this.state.q, needle = q.trim().toLowerCase();
+    const jobs = all.filter(j => (tab === 'all' || j.k === tab) && (!needle || [j.id, j.cust, j.plate, j.veh].some(v => v.toLowerCase().includes(needle))));
+    return { tabs, jobs, q, empty: jobs.length === 0,
+      onQuery: (e) => this.setState({ q: e.target.value }),
+      resetAll: () => this.setState({ q: '', tab: 'all' }) };
+  }
+}
+</script>
+</body>
+</html>
