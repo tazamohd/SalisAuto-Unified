@@ -216,13 +216,26 @@ const MESSAGING_CREDENTIAL_KEYS = [
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
 
+/** The fields the Odoo adapter reads — the workshop's own Odoo server, so
+ *  the set is tenant-scoped and sealed per organization. These are the four
+ *  things Odoo's documented external API needs to authenticate: the server's
+ *  URL, the database name, the login, and an API key (Odoo issues one under
+ *  Settings → Users → API Keys; a password also works but a key is revocable
+ *  on its own). Exported so the server's adapter and its tests name the same
+ *  fields instead of retyping them. */
+export const ODOO_CREDENTIAL_KEYS = ['base_url', 'database', 'username', 'api_key'] as const
+
 /** The catalog.
  *
- *  Three entries carry an adapter — the ZATCA e-invoicing service
+ *  Four entries carry an adapter — the ZATCA e-invoicing service
  *  (`server/src/zatca`), the card gateway (`server/src/integrations/
- *  payments.ts`) and the SMS/WhatsApp provider (`server/src/integrations/
- *  messaging.ts`). They are the reference shape: the Center reports what
- *  those three already decide, and changes nothing about how they behave.
+ *  payments.ts`), the SMS/WhatsApp provider (`server/src/integrations/
+ *  messaging.ts`) and Odoo ERP (`server/src/integrations/odoo/`). The first
+ *  three are the reference shape: the Center reports what those already
+ *  decide, and changes nothing about how they behave. Odoo is the first
+ *  tenant-scoped adapter: its credentials are the workshop's own sealed set,
+ *  its health check is a real authenticated ping to the workshop's own
+ *  server, and its sync pushes issued invoices as drafts.
  *
  *  The rest are listed and not connected. Where an authority is involved the
  *  boundary is `docs/gov-access/REGISTER.md`, and the entry's `hasAdapter` is
@@ -416,6 +429,21 @@ export const INTEGRATION_CATALOG: readonly IntegrationCatalogEntry[] = [
     scope: 'tenant',
     credentialKeys: [],
     hasAdapter: false,
+  },
+  {
+    /** Odoo ERP (`server/src/integrations/odoo/`). The one ERP this build
+     *  ships an adapter for: the health check authenticates against the
+     *  workshop's own Odoo server over Odoo's documented JSON-RPC external
+     *  API, and the sync pushes issued invoices into it as *draft* customer
+     *  invoices for an accountant to review — it never posts one. */
+    key: 'odoo',
+    nameEn: 'Odoo ERP',
+    nameAr: 'نظام أودو لتخطيط الموارد',
+    category: 'accounting',
+    icon: 'Database',
+    scope: 'tenant',
+    credentialKeys: ODOO_CREDENTIAL_KEYS,
+    hasAdapter: true,
   },
   {
     key: 'erp_suite',

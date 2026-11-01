@@ -1,9 +1,11 @@
-/** The three reference adapters (V5-03).
+/** The three reference adapters (V5-03), plus the Odoo adapter they shaped.
  *
- *  ZATCA e-invoicing, the card gateway and the SMS/WhatsApp provider are the
- *  only three integrations this build can actually talk to, so they are the
- *  three the Center reports on honestly — and the shape every later adapter
- *  copies.
+ *  ZATCA e-invoicing, the card gateway and the SMS/WhatsApp provider were the
+ *  first three integrations this build could actually talk to, so they are
+ *  the three the Center reports on honestly — and the shape every later
+ *  adapter copies. The fourth, Odoo ERP, lives in `../odoo/adapter.ts`: the
+ *  first tenant-scoped adapter, whose health check really connects to the
+ *  tenant's own server and whose sync really exports.
  *
  *  **Nothing here changes how any of them behaves.** Each adapter reads state
  *  those modules already compute: `IntegrationConfig`'s `zatcaConfigured` /
@@ -27,6 +29,7 @@ import { zatcaEgsUnits } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import type { IntegrationConfig } from '../config'
 import type { MessagingTransport } from '../messaging'
+import { odooAdapter } from '../odoo/adapter'
 import type { PaymentGateway } from '../payments'
 import type { IntegrationAdapter, IntegrationHealthContext, IntegrationHealthResult } from './port'
 
@@ -276,9 +279,14 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
   }
 }
 
-/** The adapters this build ships, by catalog key. Three — and the catalog
- *  lists thirty, which is why `hasAdapter` is on every row. */
+/** The adapters this build ships, by catalog key. Four — and the catalog
+ *  lists thirty-one, which is why `hasAdapter` is on every row. */
 export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapter> {
-  const list = [zatcaAdapter(deps), cardGatewayAdapter(deps), messagingAdapter(deps)]
+  const list = [
+    zatcaAdapter(deps),
+    cardGatewayAdapter(deps),
+    messagingAdapter(deps),
+    odooAdapter({ tx: deps.tx }),
+  ]
   return new Map(list.map((adapter) => [adapter.key, adapter]))
 }

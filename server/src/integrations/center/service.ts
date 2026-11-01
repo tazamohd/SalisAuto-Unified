@@ -14,11 +14,13 @@
  *     nowhere else;
  *   - **the trail**, one `integration_events` row per act.
  *
- *  **No credential value leaves this file.** `present()` returns field names
- *  and a digest; the ciphertext is read back only to answer "which declared
- *  fields are on record", and the plaintext is discarded in the same
- *  expression. A credential never reaches a presenter, a log line, an audit
- *  `after` blob or an event detail.
+ *  **No credential value leaves this file towards a person.** `present()`
+ *  returns field names and a digest, and a credential never reaches a
+ *  presenter, a log line, an audit `after` blob or an event detail. The one
+ *  party a value does reach is a **tenant-scoped adapter** (Odoo), through
+ *  the `openCredentials` closure on the health/sync context — that is what
+ *  the credential was stored *for*, and the port binds the adapter to keep it
+ *  out of every log and message.
  */
 import { createHash } from 'node:crypto'
 import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm'
@@ -203,6 +205,40 @@ async function loadRecord(tx: Tx, orgId: string, key: string): Promise<Integrati
     )
     .limit(1)
   return (row as IntegrationRecord | undefined) ?? null
+}
+
+/** The opener a tenant-scoped adapter unseals its own credentials with.
+ *
+ *  Scoped three ways before a value exists at all: only a `tenant` entry
+ *  opens anything (the deployment adapters' keys are in the environment and
+ *  ZATCA's are its own), only this organization's row is read, and nothing is
+ *  returned when no sealing key is configured or the ciphertext does not
+ *  parse. The value goes to the adapter and nowhere else. */
+function sealedCredentialOpener(
+  tx: Tx,
+  orgId: string,
+  entry: IntegrationCatalogEntry,
+  sealer: () => SecretBox | null,
+): () => Promise<Record<string, string> | null> {
+  return async () => {
+    if (entry.scope !== 'tenant') return null
+    const box = sealer()
+    if (!box) return null
+    const [row] = await tx
+      .select({ sealed: integrations.credentialsSealed })
+      .from(integrations)
+      .where(
+        and(eq(integrations.orgId, orgId), eq(integrations.providerKey, entry.key), isNull(integrations.deletedAt)),
+      )
+      .limit(1)
+    if (!row?.sealed) return null
+    try {
+      const opened: unknown = JSON.parse(box.open(row.sealed))
+      return opened && typeof opened === 'object' ? (opened as Record<string, string>) : null
+    } catch {
+      return null
+    }
+  }
 }
 
 /** The catalog entry for a key. Throws the caller's 404 shape through the
@@ -489,6 +525,8 @@ export async function runHealthCheck(
     entry: IntegrationCatalogEntry
     adapter: IntegrationAdapter | undefined
     occurredAt: string
+    /** Unseals a tenant-scoped entry's credentials for its adapter. */
+    sealer: () => SecretBox | null
   },
 ): Promise<WriteOutcome> {
   const { entry, adapter, occurredAt } = input
@@ -514,6 +552,7 @@ export async function runHealthCheck(
     orgId: principal.orgId,
     checkedAt: occurredAt,
     storedCredentialKeys: before?.credentialKeys ?? [],
+    openCredentials: sealedCredentialOpener(tx, principal.orgId, entry, input.sealer),
   })
   const health = healthOf(result, occurredAt)
   const id = await ensureRow(tx, principal, entry)
@@ -645,16 +684,27 @@ export async function setSync(
 
 /** Runs a sync now.
  *
- *  Every shipped adapter answers `supportsSync: false`, and this refuses for
- *  all of them — in writing, with the reason. ZATCA clears an invoice as it
- *  is issued, the gateway is driven by checkouts and webhooks, and a message
- *  goes out when something sends one: none of the three has a batch to pull,
- *  and a sync button that pulled nothing while reporting success is the
- *  fabricated result this repository forbids. */
+ *  The three deployment-scoped adapters answer `supportsSync: false`, and
+ *  this refuses for them — in writing, with the reason. ZATCA clears an
+ *  invoice as it is issued, the gateway is driven by checkouts and webhooks,
+ *  and a message goes out when something sends one: none of the three has a
+ *  batch to pull, and a sync button that pulled nothing while reporting
+ *  success is the fabricated result this repository forbids.
+ *
+ *  An adapter with a real sync (Odoo) runs it — against a connected
+ *  integration only — and the run's own verdict, counts and all, is what the
+ *  trail records. A run that could not reach its provider records `failed`
+ *  with the reason; nothing maps it to success. */
 export async function runSync(
   tx: Tx,
   principal: Principal,
-  input: { entry: IntegrationCatalogEntry; adapter: IntegrationAdapter | undefined; occurredAt: string },
+  input: {
+    entry: IntegrationCatalogEntry
+    adapter: IntegrationAdapter | undefined
+    occurredAt: string
+    /** Unseals a tenant-scoped entry's credentials for its adapter. */
+    sealer: () => SecretBox | null
+  },
 ): Promise<WriteOutcome> {
   const { entry, adapter, occurredAt } = input
   const before = await loadRecord(tx, principal.orgId, entry.key)
@@ -662,7 +712,7 @@ export async function runSync(
 
   const refusal: LocalizedMessage | null = !adapter
     ? (unavailableReasonFor(entry) ?? INTEGRATION_NOT_AVAILABLE_MESSAGE)
-    : !adapter.supportsSync
+    : !adapter.supportsSync || !adapter.sync
       ? {
           en: 'This integration has no batch to sync: it acts when something happens — an invoice is issued, a payment is taken, a message is sent — rather than on a schedule. Nothing was sent to the provider.',
           ar: 'لا يوجد لهذا التكامل دفعة للمزامنة: يعمل عند حدوث شيء — إصدار فاتورة أو تحصيل دفعة أو إرسال رسالة — لا وفق جدول زمني. لم يُرسل أي شيء إلى المزوّد.',
@@ -674,8 +724,24 @@ export async function runSync(
           }
         : null
 
+  /* The run itself, when nothing refused it. The adapter answers what
+   * happened rather than throwing for an unreachable provider, so a failed
+   * run is recorded evidence, not a rolled-back transaction that forgets the
+   * attempt was made. */
+  const run: { outcome: IntegrationEventOutcome; detail: LocalizedMessage } | null =
+    refusal || !adapter?.sync
+      ? null
+      : await adapter
+          .sync({
+            orgId: principal.orgId,
+            checkedAt: occurredAt,
+            storedCredentialKeys: before?.credentialKeys ?? [],
+            openCredentials: sealedCredentialOpener(tx, principal.orgId, entry, input.sealer),
+          })
+          .then((result) => ({ outcome: (result.ok ? 'ok' : 'failed') as IntegrationEventOutcome, detail: result.detail }))
+
   const id = await ensureRow(tx, principal, entry)
-  const outcome: IntegrationEventOutcome = refusal ? 'refused' : 'ok'
+  const outcome: IntegrationEventOutcome = refusal ? 'refused' : (run?.outcome ?? 'ok')
   await tx
     .update(integrations)
     .set({
@@ -693,7 +759,7 @@ export async function runSync(
     outcome,
     statusBefore: current.status,
     statusAfter: row.status,
-    detail: refusal ?? { en: 'Sync completed.', ar: 'اكتملت المزامنة.' },
+    detail: refusal ?? run?.detail ?? { en: 'Sync completed.', ar: 'اكتملت المزامنة.' },
     occurredAt,
   })
   return { integration: row, event }
