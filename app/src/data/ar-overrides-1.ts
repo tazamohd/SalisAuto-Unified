@@ -3194,4 +3194,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "RUH 4821": "RUH 4821",
   "Raise Order": "رفع أمر",
   "Raise a purchase requisition": "رفع طلب شراء",
+  "No connection — saving on this device": "لا يوجد اتصال — يتم الحفظ على هذا الجهاز",
+  "Your work is kept here and syncs when you reconnect.": "يُحفظ عملك هنا ويُزامن عند عودة الاتصال.",
+  "changes will sync when you reconnect.": "تغييرات ستُزامن عند عودة الاتصال.",
 }
