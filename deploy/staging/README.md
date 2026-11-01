@@ -203,11 +203,15 @@ browser app can reach this API only:
   API, as the `location ^~ /api/` block in the repo's `nginx.conf` does for the
   docker-compose stack. No CORS and no CSP change are involved; leave
   `CORS_ORIGINS` empty.
-- **(b) cross-origin, after regenerating the CSP**: add
-  `https://<api-hostname>` to `connect-src` in `app/security-headers.mjs`, run
-  `npm run gen:headers` in `app/` (rewrites `vercel.json` and `nginx.conf`;
-  `npm run check-headers` is the CI gate), build the app with
-  `VITE_API_URL=https://<api-hostname>/api/v1`, redeploy it, and set
-  `CORS_ORIGINS=https://<app-origin>` here. Not done yet: tracked as MVP-05.
+- **(b) cross-origin, after regenerating the CSP**: name the exact https origin
+  in `API_CSP_ORIGINS` (`app/api-config.mjs`), run `npm run gen:headers` in
+  `app/` (rewrites `vercel.json` and `nginx.conf`; `npm run check-headers` is
+  the CI gate), build the app with
+  `VITE_API_URL=https://<api-hostname>/api/v1` and
+  `SALIS_BUILD_KIND=production`, redeploy it, and set
+  `CORS_ORIGINS=https://<app-origin>` here. The build refuses a
+  `VITE_API_URL` the list does not name exactly — and refuses a list broader
+  than the build uses — so the browser is never handed an API its own policy
+  blocks (`app/scripts/check-api-config.mjs`). Not done yet: tracked as MVP-05.
 
 curl and the workflow's own probes are unaffected (no browser, no CSP).

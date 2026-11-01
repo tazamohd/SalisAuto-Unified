@@ -53,6 +53,13 @@ jobs:
         run: npm run test --if-present
 
       - name: Build
+        # A CI verification build: it is delivered nowhere, so it must not
+        # pretend otherwise. scripts/check-api-config.mjs refuses a build that
+        # does not declare what it is, and refuses fixture mode shipped as
+        # production. This one is a test build on the design fixtures — the
+        # live API lane below is the one that proves writes.
+        env:
+          SALIS_BUILD_KIND: test
         run: npm run build
 
       # The entry chunk is what every first paint downloads. This gate existed
@@ -253,6 +260,11 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Build
+        # Same declaration as the build job's: a fixture test build. The
+        # browser suite here proves screens render and refuse to save honestly;
+        # the live-e2e job is the one that proves a save against a real API.
+        env:
+          SALIS_BUILD_KIND: test
         run: npm run build
 
       - name: Start preview
@@ -1423,6 +1435,10 @@ jobs:
         env:
           VITE_API_URL: http://localhost:4174/api/v1
           E2E_LIVE_API_TARGET: http://127.0.0.1:4100
+          # A live build, but not a delivery: it is served from this runner's
+          # own origin behind the preview's /api proxy. Declared so the build
+          # gate reads it as what it is.
+          SALIS_BUILD_KIND: test
         run: |
           npx vite build --outDir dist-live
           nohup npx vite preview --outDir dist-live --port 4174 --strictPort > "$RUNNER_TEMP/app.log" 2>&1 &
