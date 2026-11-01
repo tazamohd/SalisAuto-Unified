@@ -3,180 +3,266 @@
 The handoff file for the workshop-flow design port. A session picks the work up from here; it
 should not need the conversation that produced it.
 
-- **Plan**: `/root/.claude/plans/pla-it-all-first-magical-parnas.md` — read it first, in full.
 - **Design canvas**: https://claude.ai/code/artifact/bfa35329-5e3f-4339-a267-fadac4cf0260
 - **Branch**: `claude/design-implementation-69zk0o`
 - **Already shipped**: PR #232 — the token set and 7 shared components.
 
+> **The plan file is gone.** Earlier revisions of this file pointed at
+> `/root/.claude/plans/pla-it-all-first-magical-parnas.md` and said to read it first. That path
+> lived in a session container that has since been reclaimed, and the file was never committed, so
+> it is unrecoverable. Everything the pre-wave needed was in *this* file, which is why it was
+> written to stand alone — but the **21-stream breakdown and the five-tier structure went with the
+> plan**. They need reconstructing before the fan-out, and the pilot is where the material to do
+> that comes from. Do not go looking for the plan; it is not on disk anywhere.
+
 ## What this effort is
 
 Port 75 designed screens: desktop + mobile compositions, light + dark, Arabic + English,
-front + back. 21 work streams, five agent tiers, pilot-then-fan-out. The plan holds the full
-breakdown; this file holds only what has happened and what is next.
+front + back. The pilot-then-fan-out shape still holds; the stream list does not survive (above).
 
-## Pre-wave: eight items. 2 done, 6 open.
+**The 75 is now derived, not asserted.** `project/workshop-flow/canvas.json` holds 291 boards,
+which collapse to 80 names once `.Dark`, `.Mobile` and `.Tablet` fold together. Five of those are
+not screens — `States` and `SystemStates` specify primitives, `Sidebar` and `Stepper` are chrome,
+`Main` is the frame — leaving exactly 75. `app/scripts/check-design-coverage.mjs` does this
+arithmetic on every run and fails loudly if it stops coming to 75.
 
-### P1 — Import the artboards — **DONE**
+## Pre-wave: eight items. All eight done, P5 split. Plus the matrix, the gate and the agents.
 
-`project/workshop-flow/` now holds **291 `.dc.html` artboards**, `canvas.json` (291 boards, 85
-notes) and `ds/salis-auto/tokens.json`. 4.4 MB. Verified: file count matches the board count,
-`canvas.json` parses, spot-checked boards are non-empty and well-formed.
+### P1 — Import the artboards — **DONE** (earlier session)
 
-Deliberately a **subdirectory**: `project/` already holds flat `Customers.dc.html`,
-`Invoices.dc.html`, `Inventory.dc.html` etc. from the old bundle, and the new canvas reuses those
-names. Flattening into `project/` would have silently overwritten design sources that
-`app/scripts/port-design-data.mjs` and the registry's `designSource` field still read.
+`project/workshop-flow/` holds **291 `.dc.html` artboards**, `canvas.json` and
+`ds/salis-auto/tokens.json`. 4.4 MB. Deliberately a **subdirectory**: `project/` already holds flat
+`Customers.dc.html`, `Invoices.dc.html` etc. from the old bundle under the same names, and
+flattening would have overwritten design sources that `app/scripts/port-design-data.mjs` and the
+registry's `designSource` field still read. **This matters downstream**: a reviewer or builder
+pointed at `project/<Screen>.dc.html` is looking at the *previous* design.
 
-### P4 — Close the gate gap — **DONE**
+### P4 — Close the gate gap — **DONE** (earlier session)
 
-`app/scripts/check-tokens.mjs` read hex and `rgb()` literals only, so a forbidden hue written as a
-Tailwind palette class was invisible to it. Added `FORBIDDEN_CLASS`, which matches
-`(bg|text|border|ring|outline|divide|decoration|shadow|accent|caret|fill|stroke|placeholder|from|via|to)-`
-× `(red|green|yellow|amber|lime|emerald|teal|cyan|purple|violet|fuchsia|pink|rose)` × `-\d{2,3}`
-with an optional `/opacity`. Findings land in the existing `forbiddenColours` counter, so
-**no `BASELINE.json` edit was needed** — AGENTS.md forbids touching it.
+`check-tokens.mjs` read hex and `rgb()` only, so a forbidden hue written as a Tailwind palette
+class was invisible. Added `FORBIDDEN_CLASS`; findings land in the existing `forbiddenColours`
+counter, so no `BASELINE.json` edit was needed. Found and fixed 5 live violations that had been
+passing CI, two of which hand-grepping for `green-` had missed.
 
-Scoped to families that carry *banned meaning*. Tailwind's own `blue-500` / `slate-400` is off-token
-too, but that is drift rather than a brand violation, and `bg-black/50` scrims and `text-white` on a
-blue fill are legitimate; folding those in would spike a ratchet held at zero for another reason.
-19 cases unit-tested for both false positives and false negatives.
+### P7 + the 2×2 sweep matrix — **DONE** — `eef5416`
 
-It found **5 live violations** that had been passing CI, all now fixed:
+One change, because the dark-mode gaps are only findable once something runs in dark mode.
 
-| File | Was | Now | Why |
-|---|---|---|---|
-| `ui/ExportCenter.tsx:180` | `text-red-600 dark:text-red-400` | `text-salis-orange-ink` | error = orange |
-| `ui/ImportCenter.tsx:200` | `bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-400` | `border border-orange-tint-border bg-orange-tint text-salis-orange-ink` | error = orange, matches the design's banner |
-| `ui/ExportCenter.tsx:173` | `text-emerald-600 dark:text-emerald-400` | `text-salis-blue-ink` | success = blue |
-| `ui/ImportCenter.tsx:164` | `text-emerald-500` | `text-salis-blue-ink` | success = blue |
+`color-scheme` was read in `PreferencesProvider` and `test-setup` and declared nowhere, so it
+computed to `normal` and native chrome — scrollbars, autofill, date pickers, select popups — was
+painted from the OS preference while the page was painted from `.dark`.
 
-The two `emerald` ones were **not** found by hand-grepping for `green-`; the gate found them. That
-is the argument for extending the gate before porting 75 screens rather than after.
+**Deviation from this file's own earlier instruction, deliberately.** It said to put
+`color-scheme: light dark` on `:root`. That is wrong: `initialTheme()` resolves a stored preference
+to an explicit theme and `.dark` is the single switch that renders it, so `light dark` hands the
+choice back to the OS and a forced-light session on a dark machine gets dark native controls inside
+a light app. Declared `light` on `:root` and `dark` under `.dark`, keyed to the class.
 
-Also corrected the stale gate prose the reviewer tier reads:
-`.claude/agents/salis-gate-keeper.md` and `.claude/skills/salis-verify/SKILL.md` both claimed
-`gates` was "ten gates" including `lint:css`, `lint:a11y` and a non-existent
-`check-registry-ratchet`. It is **twelve** links and excludes those three (CI runs `lint:css` and
-`lint:a11y` as separate steps). Both files now say to read `app/package.json` rather than trust a
-written-down count, including the one in those files.
+`DESTRUCTIVE_BUTTON` hovered with `brightness-90` — one multiplier for a token that inverts between
+themes, so it darkened correctly in light and, in dark, pulled a light fill toward the page and read
+as disabled. Replaced with `--salis-orange-ink-hover`, which deepens in light and lightens in dark.
+A background is also something `check-tokens` can see; a filter is not.
 
-Verified: `check-tokens` 0 forbidden / 0 drift / 3 inline · `lint:css` clean · `lint:a11y` clean ·
-`typecheck` clean.
+**The matrix is why that was invisible.** `default-storage-state.json` seeded `salis-lang` and never
+`salis-theme`, so `initialTheme()` fell through to `prefers-color-scheme` — light, under Playwright
+— and all ~250 blocks were light-English blocks whatever they were named. Nothing in `e2e/` wrote
+`salis-theme` at all. Three of the four quadrants were **never loaded**, not merely under-tested.
 
-### P2 — Mobile shell contract — **OPEN**
+Added `light-en` / `dark-en` / `light-ar` / `dark-ar` projects, each seeding both the storage key the
+app reads and the matching `colorScheme`. Scoped by `testMatch`, because four full runs would take
+`a11y-inventory` from 882 checks to 3,528 and `tablet` from 3,497 to ~14,000. `desktop` and `mobile`
+`testIgnore` the same list. `helpers.ts` gained `seedTheme` and `quadrant()` — the inventory sweeps
+call `browser.newContext()` themselves and inherit no `storageState`, so they read the quadrant off
+the project name and seed their own contexts. `e2e/theme-quadrant.spec.ts` asserts what actually
+varies, including that the ink hover moves *away* from the page in whichever theme is rendered
+(directional, not a hex, so a palette revision need not come back here).
 
-Extend `app/src/components/shell/MobileShell.tsx` with four parts. The contract is confirmed from
-`JobCards.Mobile`, `Receivables.Mobile` and `PartsQuotes.Mobile` — mobile chrome has exactly two
-variants:
+### P2 — Mobile shell contract — **DONE** — `435357e`
 
-| | Root screen | Detail screen |
-|---|---|---|
-| Header | navy, title + primary CTA + search | navy, 44px back link + two-line title (17px/700 over 12px `on-navy-muted`) |
-| Below | horizontal-scroll filter pills, `role="tablist"` | optional progress/status strip |
-| Body | card list, never a table | scrolling sections |
-| Bottom | bottom tab bar, 4 items, 52px targets | sticky action bar — white, top hairline, 52px orange CTA |
+`MobileTopHeader`, `MobileSubHeader`, `MobileTabBar`, `MobileActionBar`, plus a shared
+`TwoLineTitle` that reads `tPair`. Read from `JobCards.Mobile` and `JobCardDetail.Mobile` and
+cross-checked against `Receivables.Mobile` and `PartsQuotes.Mobile`.
 
-→ `MobileTopHeader`, `MobileTabBar`, `MobileSubHeader`, `MobileActionBar`. Follow
-`PortalShell.tsx`, which already swaps sidebar for bottom tab bar at the `desktop:` line.
+Three things that are not transcription: the tab bar is **white with a top hairline**, not
+`PortalShell`'s navy (that is the customer portal's treatment); the back chevron is **swapped by
+name** (`ChevronRight` in Arabic) because `tailwind.config.js` defines no `rtl:` variant and a
+`rtl:rotate-180` would have silently shipped an arrow pointing the wrong way; and none of the four
+is `fixed` or `sticky`, because in the artboards they sit outside the scroll container.
 
-### P3 — Tablet treatment — **OPEN**
+> **OPEN DECISION — the pilot's first call.** The four parts are **not wired into `AppShell`**.
+> `AppShell` renders `MobileHeader` unconditionally below 860px (`AppShell.tsx:116`), so a screen
+> cannot own its top bar, and the design's root header **has no hamburger** — it reaches navigation
+> through the tab bar's fourth item. `e2e/tablet.spec.ts` requires a visible button labelled
+> "Open menu" on every `data-shell="app"` route at a mobile width, across 441 routes ratcheted at
+> zero. Making the swap therefore means **changing that gate's contract**, which is adjacent to
+> raising a ratchet and is not a call to make without a screen in hand. `MobileTabBar` takes
+> `onOpenNav`, which renders the design's "More" as exactly such a button — that is the likely
+> answer, but it needs deciding, not assuming.
 
-Add a `@media (pointer: coarse) and (min-width: 861px)` variant to `app/tailwind.config.js`. Do
-**not** move `MOBILE_QUERY` (860px) — it is read by `useIsMobile()`, the `desktop:` screen and
-`e2e/tablet.spec.ts`'s shell assertions for all 441 routes, currently ratcheted at zero.
-`Inspection.Tablet` is 1180×820 landscape, already above 861, so it is a desktop-width layout whose
-tablet-ness is target size (56px back, 64px choice/photo/CTA), not width.
+### P8 — The primitives the `States` boards specify — **DONE** — `17de6bc`, `c5b39f6`, `3f34d95`, `c3b1580`
 
-### P5 — Routes + RBAC for the 6 net-new screens — **OPEN**
+`States.dc.html` has eight sections and `SystemStates.dc.html` four pages; neither is a screen.
+Done in four clusters:
 
-`DailyClose`, `GoodsReceipt`, `FleetInvoice`, `FleetPortal`, `PartDetail`, `WorkshopSetup` do not
-exist at any route. Each needs: component, a line in its `app/src/screens/domains/<domain>.ts`
+**Loading / empty / error** (`17de6bc`). The skeleton pulse was already in the repo and wired to
+nothing: `tokens/effects.css` carries `@keyframes salis-skeleton` — the artboard's exact curve — and
+no rule referenced it, so every skeleton ran Tailwind's `animate-pulse` at 2s on a cubic-bezier
+where the design says 1.6s ease-in-out. The empty and error discs were wrong three ways each: now
+one shared `StateDisc` at 64px on the **solid** `--blue-tint` / `--orange-tint` rather than the 10 %
+`--tint-*` overlays the error state reached for. `ErrorState` gained the `ref ERR-…` line, optional
+and never invented — it renders only with a real reference off the failed response.
+
+**Form validation and button states** (`c5b39f6`). The summary was a 1px 30 %-opacity border on a
+6 % wash; it is now 2px `--salis-orange` on solid `--orange-tint` with ink text, and it gained a
+**link per rejected field**. `Button` gained `loading`: the artboard's .8s spinner with the width
+held by keeping the label in the layout invisible, and `aria-disabled`/`aria-busy` rather than
+`disabled`, because a busy button keeps its orange fill and its place in the tab order.
+
+**Toast, offline banner, toggle, tabs** (`3f34d95`). The toast is now the drawn thing — navy ground,
+32px blue disc, the bright-blue Undo that was missing, 5s, pausing on hover and focus, bottom-start.
+`OfflineBanner` is its own export and `role="status"`, not `role="alert"`, because a flapping
+connection must not cut across a screen reader repeatedly. `Toggle` went from 44×24 (under the 44px
+minimum in its short dimension) to the drawn 52×32. `Tab` got an explicit `h-10`.
+
+**The confirm dialog** needed nothing: `ConfirmDialog` already had the role, the layout and the
+destructive treatment. But `Button`'s own `destructive` *variant* still hovered to the brighter
+orange — wrong in both themes and flipping the label white→dark mid-hover. Fixed in `c3b1580`. It
+has **no call sites**; `DESTRUCTIVE_BUTTON` is what the app uses.
+
+### P6 — Arabic/English interface parity — **DONE** — `c3b1580`
+
+`src/data/chrome-pairs.ts`, 139 pairs, read by `tPair` before its old behaviour. Every label in
+`generated/nav.ts`, the six workshop stages, the CRM pipeline, and the recurring table headers.
+
+**Every value was resolved from the existing Arabic dictionaries by script**, in the same precedence
+`translate` uses — not retyped and not written fresh. A chrome label with no Arabic anywhere is
+deliberately absent and keeps falling back to one line rather than being handed a guess. All 139
+resolved, so nothing is missing.
+
+**Cost, worth knowing before the next eager import.** It has to be eager — English needs the second
+reading at first paint or every label pops from one line to two — and it moves the entry chunk
+**285.0 → 290.4 kB against a 300 kB budget**. That leaves **9.6 kB of headroom where there were 15**.
+
+### P3 — Tablet treatment — **DONE** — `c3b1580`
+
+A `tablet:` variant, `(pointer: coarse) and (min-width: 861px)`. A `raw` query rather than a width,
+because saying "coarse pointer" is the whole point: `Inspection.Tablet` is 1180×820 landscape, so it
+is a desktop *layout* whose tablet-ness is target size, not width. Purely additive — `MOBILE_QUERY`
+and its `desktop:` complement are untouched.
+
+### P5 — Routes + RBAC for the 6 net-new screens — **SPLIT: gap list DONE, screens DEFERRED**
+
+`DailyClose`, `GoodsReceipt`, `FleetInvoice`, `FleetPortal`, `PartDetail`, `WorkshopSetup` still do
+not exist at any route.
+
+**The routing half cannot be done in a pre-wave, and this is a finding rather than a shortfall.**
+A PRODUCT screen registered with the `PLACEHOLDER` flag counts against `placeholderRoutes`, and
+`uxRatchet` holds `screensWithoutRbacModule`, `loadingStateMissingOnDataBacked`,
+`errorStateMissingOnDataBacked`, `emptyStateMissingOnDataBacked`, `successStateOwed`, `axeUnswept`,
+`tabletUnverified` and `arabicUnverifiedProduct` all at **zero**. So adding a route for a new screen
+requires an RBAC module, all four states, and axe/tablet/Arabic sweeps — i.e. a **fully built and
+swept screen**. "Scaffold the route now, build the screen later" is not a state this repo permits,
+by design. These six are therefore six of the 75 and belong to a wave, not to the shared layer.
+
+Still true and still needed: each needs a component, a line in its `app/src/screens/domains/<domain>.ts`
 barrel, **a line in `app/src/routes/index.tsx`** (each barrel's names are listed there a second
-time; a barrel entry alone never routes — `AGENTS.md` is wrong about this), a route source in
-generated `screens.ts` or a `FLOOR_ROUTES`-style entry, and an RBAC module.
+time; a barrel entry alone never routes — `AGENTS.md` is wrong about this), a route source, and an
+RBAC module.
 
-Also publish the backend gap list so no builder fakes a result: Claims → Najm/Taqdeer/Moroor
-(G-09/10/11, no port, no adapter); Inbox → no telephony port; CustomerPay → Moyasar built but
-unconfigured + G-16 `online-payment.ts` has no provider. All must surface as
-`GovAccessNotConfigured` → 503 with bilingual `error.messages.{en,ar}`.
+**The gap list half is DONE** — `24db47c`, published on `docs/gov-access/REGISTER.md` as AGENTS.md
+requires, with two genuinely new rows:
 
-### P6 — Arabic/English interface parity — **OPEN**
+- **G-17, inbound telephony.** `CallScreen` is titled "Incoming call"; nothing in the tree can make
+  a phone ring. `call_logs` is hand-entered and there is no dialer, routing, call state or
+  recording. Buildable as a log entry, not as a screen-pop. `docs/gov-access/telephony.md`.
+- **G-18, inbound messaging.** `Inbox` draws two-way threads;
+  `server/src/integrations/messaging.ts` is **outbound only** with no webhook path and says so
+  itself. A thread of fixture replies would be a fabricated record of what a customer said.
+  `docs/gov-access/inbound-messaging.md`.
 
-`tPair()` gives bilingual pairs in Arabic mode only: in English `translate()` returns the source
-unchanged, so `secondary` is omitted and the label collapses to one line. The user explicitly
-requires the same interface in both languages.
+Already registered, with the design-port consumers now recorded: Claims → **G-09/10/11**
+(Najm/Taqdeer/Moroor; no ports written, blocked on GV-01); CustomerPay → **G-16** (port built, no
+provider; Moyasar built but unconfigured). All must surface `GovAccessNotConfigured` → **503** with
+bilingual `error.messages.{en,ar}`.
 
-Do **not** load the Arabic dictionary into English sessions — ~14,500 keys over four lazy chunks,
-and it would blow `check-bundle.mjs`'s 760 kB allowance. Ship a small static bilingual map for
-**chrome labels only** (~60 strings: 20 nav items, 3 group headings, 6 workshop stages, 4 parts
-stages, recurring table headers). `tPair` reads it first, falls back to current behaviour.
+### The completion gate — **DONE** — `24db47c`
 
-### P7 — Dark-mode shared-layer gaps — **OPEN**
+`app/scripts/check-design-coverage.mjs`, the **13th link in `gates`**. Per screen: a registry entry
+whose `designSource` and `designMobileSource` point at a **workshop-flow** board (every screen
+already has *a* `designSource`, so "has one" would have read as finished on day one), no
+`PLACEHOLDER`, an RBAC module, a non-empty `dataSource`, all four states, and all four quadrants.
 
-1. `color-scheme` is **never declared** in `src/` or `index.html` — only read, in
-   `PreferencesProvider.tsx:53` and `test-setup.ts`. Add `light dark` on `:root` and `dark` under
-   `.dark` in `app/src/styles/tokens/base.css`, or native controls, scrollbars, autofill and date
-   pickers render light-on-dark.
-2. Hover direction inverts in the design: `filter:brightness(.96)` light, `1.12` dark. Prefer
-   replacing `filter` with a token-driven background change, which `check-tokens` can then see.
-3. Seed `salis-theme` in a second Playwright storage state (see the 2×2 matrix below).
+Quadrant sweeps are mechanical: a screen counts as swept when **`app/e2e/quadrants/<Screen>.spec.ts`
+exists**, and the quadrant projects now run that directory. The gate reads `playwright.config.ts` to
+confirm they still do, and reports everything as unswept rather than quietly passing if that wiring
+is removed.
 
-### P8 — The primitives the `States` boards specify — **OPEN**
+It ratchets in **its own ledger**, `project-control/design-port/COVERAGE.json` — not
+`BASELINE.json`, which `AGENTS.md` forbids editing. The count may fall and never rise, which is what
+lets it sit in `gates` from the start. **Currently 0 of 75 ported, ledger 75.** Both directions were
+tested: lowering the ledger makes it exit 1 and name the regressed screen.
 
-`States.dc.html` and `SystemStates.dc.html` are **not screens**; they specify primitives all 75
-screens use. Skipping this means 21 streams each inventing their own error state. Each has an
-existing component: `ui/States.tsx` (skeleton `pulse 1.6s`, never a spinner; empty state 64px
-`blue-tint` disc; error state 64px `orange-tint` disc with a monospace `ref ERR-…`),
-`ui/Form.tsx` + `ui/Input.tsx` (validation summary `role="alert"` on 2px orange linking to each
-field, inline field errors, and a *valid* state on 1px blue), `ui/Button.tsx` (loading state,
-fixed width), `ui/Toast.tsx` (navy ground, 32px blue check disc, bright-blue Undo, 5s, pauses on
-hover), `ui/Alert.tsx` (offline banner), `ui/Modal.tsx` (confirm dialog, destructive on
-`orange-ink`), `ui/Toggle.tsx` + `ui/Tabs.tsx` (52×32 toggle, 20px radio, 24px checkbox, 40px tabs
-and pills).
+Lower it with `npm run check-design-coverage -- --update`. `--verbose` lists every screen's gaps.
 
-`SystemStates`' four pages map onto existing routes — `auth/StatusScreens.tsx`,
-`auth/Maintenance.tsx`, `auth/Error404.tsx` — so that stream reskins rather than adds routes.
+### The three agent definitions — **DONE** — `24db47c`
 
-### Also open, before the pilot
+`salis-design-review` (read-only; carries the hex→token table, because a reviewer who reports
+`var(--salis-orange)` as a mismatch for `#F97316` generates pure noise, and is told which `project/`
+directory is the *old* bundle), `salis-sweeps` (run-only; told the Chromium path the configs get
+wrong, and that moving a ratchet to make a sweep pass is the one forbidden act), `salis-acceptance`
+(read-only; accepts only against pasted evidence, may not accept conditionally, treats a
+hand-edited ratchet as an automatic reject). `salis`, `salis-gate-keeper` and `salis-db-guard` are
+reused as-is — `salis-gate-keeper.md` was corrected from "twelve links" to thirteen.
 
-- **The 2×2 sweep matrix.** Three of four light/dark × ar/en quadrants are unswept today:
-  `e2e/default-storage-state.json` seeds only `salis-lang: en` and never `salis-theme`, so
-  `initialTheme()` falls through to `prefers-color-scheme`, which Playwright defaults to light.
-  Grepping `app/e2e/` for `colorScheme`, `'dark'` or `STORAGE_KEYS.theme` returns zero hits. Add
-  `light-en` / `dark-en` / `light-ar` / `dark-ar` projects to `app/playwright.config.ts`, with the
-  three new quadrants scoped to the 75 ported screens (otherwise `a11y-inventory` goes 882 → 3,528
-  and `tablet` 3,497 → ~14,000).
-- **The completion gate.** `app/scripts/check-design-coverage.mjs` as a 13th `gates` link: walk
-  `project/workshop-flow/canvas.json`, and for each of the 75 assert a registry entry with both
-  `designSource` and `designMobileSource`, not `PLACEHOLDER`, an RBAC module, a non-empty
-  `dataSource`, all four of loading/empty/error/success, and all four quadrants swept. Starts red
-  at 75, ends at 0. This is what makes "finished" a command with an exit code.
-- **Three new agent definitions**: `salis-design-review` (read-only, diffs a built screen against
-  its artboard), `salis-sweeps` (run-only, the tester tier), `salis-acceptance` (read-only, accept
-  or reject with a reason). `salis`, `salis-gate-keeper` and `salis-db-guard` already exist and are
-  reused as-is.
+## Found on the way, not fixed — each is its own small task
+
+- **`app/src/screens/admin/Profile.tsx` sets `aria-invalid` on its password field with no
+  `aria-describedby`**, so the server's refusal is not programmatically associated with the input. It
+  renders its own control instead of using `Field`, which does wire this. Found by a test assertion;
+  out of scope for P8.
+- **`project-control` generated drift.** `npm run registry` rewrites `MASTER_REGISTRY.json`,
+  `STATUS.json`, `TEST_STATUS.json` and `docs/MASTER_SCOPE_REGISTRY.md` with ~161 lines of churn
+  that reproduces on a clean checkout. Every commit on this branch reverted it deliberately. It is
+  a separate cleanup and it will keep reappearing in `git status` after any `npm run gates`.
+- **`Button`'s `destructive` variant has no call sites** while `DESTRUCTIVE_BUTTON` does the work.
+  Two mechanisms for one treatment; both now correct, but one should probably go.
 
 ## Environment notes worth not rediscovering
 
-- **PostgreSQL 16 is installed**; cluster `16/main` on 5432, status `down`. `pg_ctlcluster 16 main
-  start` makes the 294 server specs runnable locally, with RLS in force.
+- **A fresh session container starts empty.** This session's began with no repo and no
+  `~/.claude/`; the repo had to be re-attached and cloned. Anything not committed is gone — which is
+  how the plan was lost.
+- **`npm install` is needed** in `app/`, `server/` and `packages/contract/`.
 - **Playwright configs point at the wrong Chromium.** All three hardcode `chromium-1194`;
-  `chromium-1243` is what is installed. `app/scripts/lib/browser.mjs` resolves
-  `/opt/pw-browsers/chromium` correctly, so `smoke` and `audit-arabic` are fine, but any
-  `npx playwright test` run needs `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
-- **`npm install` is needed** in `app/`, `server/` and `packages/contract/` — `node_modules` starts
-  empty. Installed TypeScript is 6.0.2 against a `^5.7.2` pin, so `npm run typecheck` prints one
-  pre-existing `TS5101 baseUrl is deprecated` diagnostic on a clean `main`. Ignore it; it is not
-  yours.
-- **Pre-existing generated drift**: `npm run registry` rewrites four `project-control`/`docs` files
-  with ~161 lines of churn that reproduces on a clean `main` checkout. Keep it out of design-port
-  commits; it is a separate cleanup.
-- **`git push` and `git commit` may need explicit user permission** in this environment — the auto
-  mode classifier has denied both at least once. Ask rather than working around it.
+  `/opt/pw-browsers/chromium` is what exists. `smoke` and `audit-arabic` resolve it themselves, but
+  any `npx playwright test` run needs `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- **`npm run build` refuses without `SALIS_BUILD_KIND`.** Use `SALIS_BUILD_KIND=demo npm run build`
+  locally; `check-bundle` needs a build first.
+- **PostgreSQL 16** is installed; `pg_ctlcluster 16 main start` makes the 294 server specs runnable.
+- **The full `app` suite is 312 files / 6005 tests, ~5½ minutes.** `gates` is ~2 minutes. Budget
+  about 8 minutes per verification cycle and batch related edits into one.
+- **`check-tokens` reads comments.** A token's hex quoted in a doc comment counts as an inline
+  literal against a budget of 3. Name tokens in prose instead; this cost one debugging round.
+
+## Verified state of the branch
+
+From `app/`, at `24db47c`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden / 0 drift /
+3 inline (baseline untouched), i18n 6688 of 6688, `check-design-coverage` 0 of 75 ported against a
+ledger of 75 · `lint:css` clean · `lint:a11y` clean · `typecheck` clean · `check-bundle` OK at
+290.4 kB of 300 kB · **312 test files, 6005 tests passed**, 1 expected fail.
+
+No ratchet in `BASELINE.json` was raised, and the file was not edited.
 
 ## Next action
 
-P2, P3, P6, P7, P8, the 2×2 matrix, the completion gate and the three agent definitions — all
-architect-owned shared-layer work, all independent of each other except that P7(3) and the matrix
-are the same change. Then P5, then the Workshop flow pilot (8 screens) through all five tiers,
-whose exit artefact is the calibrated stream brief for the remaining 20 streams.
+**The next session starts the Workshop flow pilot** — 8 screens, through all five tiers, whose exit
+artefact is the calibrated stream brief for the remaining streams. That brief matters more than
+usual now: the 21-stream breakdown died with the plan file and has to be rebuilt from what the pilot
+teaches.
+
+Start by settling the **P2 open decision** above, because every mobile screen in the pilot depends
+on it, and it is the one thing in the shared layer that was deliberately left unresolved.
+
+For each pilot screen: build it, add `app/e2e/quadrants/<Screen>.spec.ts`, point its registry entry
+at the workshop-flow boards, then run `npm run check-design-coverage -- --verbose` and watch the
+owed count fall. Lower the ledger with `--update` when it does.
