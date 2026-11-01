@@ -143,12 +143,24 @@ resolved, so nothing is missing.
 reading at first paint or every label pops from one line to two — and it moves the entry chunk
 **285.0 → 290.4 kB against a 300 kB budget**. That leaves **9.6 kB of headroom where there were 15**.
 
-### P3 — Tablet treatment — **DONE** — `c3b1580`
+### P3 — Tablet treatment — **DONE, after shipping broken** — `c3b1580`, fixed in `92e3c86`
 
-A `tablet:` variant, `(pointer: coarse) and (min-width: 861px)`. A `raw` query rather than a width,
-because saying "coarse pointer" is the whole point: `Inspection.Tablet` is 1180×820 landscape, so it
-is a desktop *layout* whose tablet-ness is target size, not width. Purely additive — `MOBILE_QUERY`
-and its `desktop:` complement are untouched.
+A `tablet:` variant for `(pointer: coarse) and (min-width: 861px)`: `Inspection.Tablet` is 1180×820
+landscape, so it is a desktop *layout* whose tablet-ness is target size, not width. Purely additive
+— `MOBILE_QUERY` and its `desktop:` complement are untouched.
+
+**It did not work as first shipped, and nothing caught it.** `screens: { tablet: { raw: … } }` is
+Tailwind 3 syntax; this is Tailwind 4, where a `screens` value is a width. It compiled to
+`max-width: (pointer: coarse) and (min-width: 861px)` — not a length — the build printed
+"Unexpected token ParenthesisBlock" as a warning nothing reads, and **no `tablet:` rule was emitted
+at all**. `lint:css` only checks logical properties, so every gate stayed green over a variant that
+existed in name only.
+
+Now an `@custom-variant` in `src/styles/index.css`, beside the `dark` one, which is where v4 puts a
+variant of its own. It must be `(@media …)` and not a bare `(…)`: the parenthesised form also
+compiles to nothing, silently. **Verify a variant by building a probe class and reading the output
+CSS**, which is how this was confirmed:
+`@media(pointer:coarse)and (min-width:861px){.tablet\:h-14{…}}`.
 
 ### P5 — Routes + RBAC for the 6 net-new screens — **SPLIT: gap list DONE, screens DEFERRED**
 
@@ -311,24 +323,43 @@ gap at Repair, which is the canvas's choice and not an omission to fix.
   imported all 291 boards at once, so "a board exists" is true everywhere and
   would have marked the port finished on day one.
 
-### Findings that change the work
+### Screens
 
-- **JobCards' desktop board needs a capability the server does not have.** The
-  board draws row selection, a navy bulk-actions bar and **"إسناد فني · Assign
-  technician"**, plus select-all and pagination. `server/src/routes/job-assignment.ts`
-  exposes only `GET /jobs/:id/assignment` (read the live offer),
-  `POST /jobs/:id/assignment/respond` (the *technician* accepts, rejects or
-  requests a change) and `POST /jobs/:id/assignment/answer` (the assigner
-  replies). **Nothing creates an assignment offer** — there is no insert of
-  `jobAssignments` anywhere in `server/src/`. So bulk assign cannot be wired
-  honestly: a selection UI whose only action does nothing, or 503s, is worse
-  than no selection UI. Either an offer-creating endpoint is built first (its
-  own task, with the offer/accept workflow's rules) or the bulk bar is descoped
-  from the reskin and recorded. **Decide before building JobCards' desktop
-  half.**
+**JobCards — mobile DONE** (`92e3c86`), desktop owed.
+`e2e/quadrants/JobCards.spec.ts` is green 16/16 across all four quadrants, and `/job-cards` is in
+`OWNS_MOBILE_CHROME`. It is **not** in `PORTED.json` and the coverage gate still owes it, correctly:
+`designSource` would then claim the desktop board too, and the desktop half is unported.
+
+Three things the board draws that are deliberately absent, because the data does not exist:
+the **plate** and the **total** on each card (`RowOf<'jobs'>` is `{id, cust, veh, svc, st, pr}` —
+no plate, no money), and the header's **"· 27 open"** ("open" is not one of the four statuses the
+data has, so the figure would encode a definition nobody agreed). The filter-pill counts are real,
+derived from the statuses actually present rather than the board's five fixture labels.
+
+### Decisions taken
+
+- **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
+  selection, a navy bulk bar and "إسناد فني · Assign technician", and
+  `server/src/routes/job-assignment.ts` exposes only `GET /jobs/:id/assignment`,
+  `POST …/respond` (the *technician* answers) and `POST …/answer` (the assigner replies).
+  **Nothing creates an assignment offer** — no insert of `jobAssignments` anywhere in `server/src/`.
+  So the desktop reskin ships without the bulk bar, and an offer-creating endpoint is a separate
+  task with the offer/accept workflow's own rules. Select-all and pagination are unaffected.
+
+### Findings that change the work
 - **`Inspection` has tablet boards** (`Inspection.Tablet{,.Dark}`) and is the
   only screen in the port that does. That is what P3's `tablet:` variant exists
   for, and it makes Inspection the screen that proves it.
+- **A quadrant spec must never query by a label.** Every aria-label in this app
+  is a translated string, so `/open menu/i` and `/clear filters/i` passed in
+  `light-en` and failed in both `-ar` quadrants on the matrix's first run —
+  exactly the class of bug three unswept quadrants were hiding. Locate things
+  by role, by structure, or by a stable attribute like `data-shell-nav`.
+  `e2e/tablet.spec.ts` can match English labels only because it seeds English.
+- **Do not count scrollers to find a stray one.** CSS computes the other axis
+  of a non-visible overflow to `auto`, so the deliberately `overflow-x-auto`
+  filter rail reads as a vertical scroller. Assert the specific thing — that
+  `main` does not scroll.
 
 ### The per-screen recipe, now that the rails exist
 
@@ -345,14 +376,15 @@ The pilot's rails are in: the denominator is right, the mobile shell question is
 registry can record which design a screen was built from. **No screen is reskinned yet** — the
 coverage gate reads 0 of 72, honestly.
 
-**Build the 8 pilot screens**, in the canvas's own order. `JobCards` is the obvious first: it
-already has its route, RBAC module, `dataSource` and all four states, so it is a reskin rather than
-a new screen, and it exercises the whole chain cheaply.
+**JobCards' desktop half** is next, and it is unblocked: the bulk bar is descoped (see Decisions
+taken), so it is breadcrumb, the 34px title and subtitle, the status filter rail, the table and
+pagination. When it lands, add `JobCards` to `PORTED.json`, extend
+`e2e/quadrants/JobCards.spec.ts` with the desktop viewport, and the coverage gate should clear its
+row — the first of 72.
 
-Before starting its **desktop** half, settle the bulk-assign finding above — the board draws an
-action with no server capability behind it, and that is a decision (build the endpoint, or descope
-the bulk bar and say so) rather than something to improvise at the keyboard. Its **mobile** half has
-no such blocker and can go first.
+Then the remaining 6, in the canvas's order. `Inspection` is worth doing early: it is the only
+screen with tablet boards, so it is what proves P3's `tablet:` variant now that the variant actually
+compiles.
 
 The exit artefact is still the calibrated stream brief for the remaining streams, and it matters
 more than usual: the 21-stream breakdown died with the plan file and has to be rebuilt from what
