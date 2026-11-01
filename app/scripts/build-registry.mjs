@@ -293,6 +293,43 @@ const designFiles = fs.existsSync(PROJECT)
 const designDesktop = new Set(designFiles.filter((f) => !f.includes('.Mobile.')).map((f) => f.replace('.dc.html', '')))
 const designMobile = new Set(designFiles.filter((f) => f.includes('.Mobile.')).map((f) => f.replace('.Mobile.dc.html', '')))
 
+/** Screens built against the workshop-flow artboards rather than the older
+ *  flat bundle in `project/`.
+ *
+ *  Read from a list rather than from what is on disk, and that is the whole
+ *  point: `project/workshop-flow/` already holds all 291 boards, so "a new
+ *  board exists" is true for every screen and would mark the entire port
+ *  finished on day one. Being on this list means somebody built the screen
+ *  against that board. `check-design-coverage.mjs` reads the registry rather
+ *  than this file and still demands the RBAC module, the four states and the
+ *  four-quadrant sweep, so listing a screen early cannot make it pass. */
+const WORKSHOP_FLOW = path.join(PROJECT, 'workshop-flow')
+const PORTED_FILE = path.join(REPO, 'project-control/design-port/PORTED.json')
+const ported = new Set(
+  fs.existsSync(PORTED_FILE)
+    ? (JSON.parse(fs.readFileSync(PORTED_FILE, 'utf8')).screens ?? [])
+    : []
+)
+
+/** The canvas's name for a screen the registry calls something else. The
+ *  Dashboard's desktop boards are `Main{,.Dark}.dc.html` while its phone
+ *  boards are `Dashboard.Mobile{,.Dark}.dc.html`. */
+const CANVAS_NAME = new Map([['Dashboard', 'Main']])
+
+const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
+
+/** That screen's workshop-flow board, trying both stems, or null if the file
+ *  is not there. Checked against the filesystem so a rename in the canvas
+ *  surfaces as a missing source rather than a path that resolves to nothing. */
+function flowBoard(name, suffix) {
+  for (const stem of [name, CANVAS_NAME.get(name)]) {
+    if (!stem) continue
+    const file = `${stem}${suffix}.dc.html`
+    if (fs.existsSync(path.join(WORKSHOP_FLOW, file))) return `project/workshop-flow/${file}`
+  }
+  return null
+}
+
 /** `[registryName, componentName]` for every screen the app declares.
  *
  *  A declaration maps the registry's name for a screen onto the component that
@@ -1717,8 +1754,16 @@ for (const s of SCREENS) {
     domain,
     owner,
     source: ['design'],
-    designSource: designDesktop.has(s.name) ? `project/${s.name}.dc.html` : null,
-    designMobileSource: hasMobileDesign ? `project/${s.name}.Mobile.dc.html` : null,
+    designSource: isPorted(s.name)
+      ? flowBoard(s.name, '')
+      : designDesktop.has(s.name)
+        ? `project/${s.name}.dc.html`
+        : null,
+    designMobileSource: isPorted(s.name)
+      ? flowBoard(s.name, '.Mobile')
+      : hasMobileDesign
+        ? `project/${s.name}.Mobile.dc.html`
+        : null,
     featureMapSource: null,
     mobileType: hasMobileDesign ? 'A-designed' : surface === 'native' ? 'native-frame' : 'B-responsive',
     purpose: s.purpose,
