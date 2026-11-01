@@ -17,8 +17,8 @@ From `app/`:
 ```
 npm run gates      # registry, expand-assertions, check-no-fake, check-tokens,
                    # check-ux, check-i18n, check-a11y, check-headers,
-                   # check-permissions, check-icons, check-native, check-store
-                   # — twelve links in one chain
+                   # check-permissions, check-icons, check-native, check-store,
+                   # check-design-coverage — thirteen links in one chain
 npm run lint:css   # NOT in `gates`; CI runs it as its own step
 npm run lint:a11y  # NOT in `gates`; CI runs it as its own step
 npm run typecheck

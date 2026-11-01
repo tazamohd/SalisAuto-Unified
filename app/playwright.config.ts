@@ -89,7 +89,16 @@ function quadrantState(theme: 'light' | 'dark', lang: 'en' | 'ar') {
  *  quadrants carry what is actually theme- and direction-dependent: the shared
  *  layer's contract here, and each ported screen's own sweep as the design
  *  port lands it. */
-const QUADRANT_SPECS = ['**/theme-quadrant.spec.ts']
+const QUADRANT_SPECS = [
+  // The shared layer's own contract.
+  '**/theme-quadrant.spec.ts',
+  // One spec per ported screen. A file here runs once per quadrant by
+  // construction, which is what makes "swept in all four" a fact rather than
+  // an intention — `scripts/check-design-coverage.mjs` counts a screen as
+  // swept when `e2e/quadrants/<Screen>.spec.ts` exists, and reads this config
+  // to confirm the projects really do run that directory.
+  '**/quadrants/*.spec.ts',
+]
 
 const QUADRANTS = [
   { theme: 'light', lang: 'en' },
