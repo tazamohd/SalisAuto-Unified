@@ -270,16 +270,90 @@ ledger of 75 · `lint:css` clean · `lint:a11y` clean · `typecheck` clean · `c
 
 No ratchet in `BASELINE.json` was raised, and the file was not edited.
 
+## Wave 1 — the Workshop flow pilot, started
+
+### The pilot set is the canvas's own first section, not a guess
+
+`canvas.json` carries 85 `title1` notes that label vertical sections, and the
+boards' `y` places each one. The first section is literally **"سطح المكتب ·
+Desktop — Workshop flow"**, and the screen is identified by its `x` column,
+consistent across the Desktop, Mobile and both Dark sections. The pilot is
+those **8 columns**, in order:
+
+| x | Screen | Boards |
+|---|---|---|
+| 0 | **Main** (the Dashboard) | `Main{,.Dark}` + `Dashboard.Mobile{,.Dark}` |
+| 1520 | **JobCards** | `JobCards{,.Dark,.Mobile,.Mobile.Dark}` |
+| 3040 | **JobCardDetail** | same four |
+| 4560 | **CheckIn** — stage 1 | same four |
+| 6080 | **Inspection** — stage 2 | same four, plus `Inspection.Tablet{,.Dark}` |
+| 7600 | **Estimate** — stage 3 | same four |
+| 9120 | **QualityCheck** — stage 5 | same four |
+| 10640 | **Delivery** — stage 6 | same four |
+
+**Stage 4, Repair, is not in this section.** The rail is six stages
+(`WORKSHOP_STAGES`) but the canvas draws five of them here; `RepairGuide` sits
+in "Inspections & repair guides" instead. So the pilot covers the flow with a
+gap at Repair, which is the canvas's choice and not an omission to fix.
+
+### Done this wave so far
+
+- **The denominator was wrong, and is now 72** — see P-gate below and `e78a1a7`.
+- **P2's open decision is settled** — `e78a1a7`. `AppShell` hands a ported route
+  the whole mobile column via `src/components/shell/mobile-chrome.tsx`, and the
+  tablet gate's contract is **met as written, not changed**: the artboards reach
+  navigation through the tab bar's "More", and `MobileTabBar`'s `onOpenNav`
+  renders that as the `button[aria-label="Open menu"]` the gate looks for. The
+  opt-in set ships empty; each screen adds its route in its own commit.
+- **The registry can now say which design a screen was built from** —
+  `515f9f8`. `project-control/design-port/PORTED.json`, read by
+  `build-registry.mjs`. Deliberately a list and not a filesystem check: P1
+  imported all 291 boards at once, so "a board exists" is true everywhere and
+  would have marked the port finished on day one.
+
+### Findings that change the work
+
+- **JobCards' desktop board needs a capability the server does not have.** The
+  board draws row selection, a navy bulk-actions bar and **"إسناد فني · Assign
+  technician"**, plus select-all and pagination. `server/src/routes/job-assignment.ts`
+  exposes only `GET /jobs/:id/assignment` (read the live offer),
+  `POST /jobs/:id/assignment/respond` (the *technician* accepts, rejects or
+  requests a change) and `POST /jobs/:id/assignment/answer` (the assigner
+  replies). **Nothing creates an assignment offer** — there is no insert of
+  `jobAssignments` anywhere in `server/src/`. So bulk assign cannot be wired
+  honestly: a selection UI whose only action does nothing, or 503s, is worse
+  than no selection UI. Either an offer-creating endpoint is built first (its
+  own task, with the offer/accept workflow's rules) or the bulk bar is descoped
+  from the reskin and recorded. **Decide before building JobCards' desktop
+  half.**
+- **`Inspection` has tablet boards** (`Inspection.Tablet{,.Dark}`) and is the
+  only screen in the port that does. That is what P3's `tablet:` variant exists
+  for, and it makes Inspection the screen that proves it.
+
+### The per-screen recipe, now that the rails exist
+
+For each of the 8: reskin both compositions against the four boards · add the
+route to `OWNS_MOBILE_CHROME` in the same commit that gives it its mobile chrome
+· add `app/e2e/quadrants/<Screen>.spec.ts` · add the screen to `PORTED.json` ·
+run `npm run check-design-coverage -- --verbose` and watch its row clear · lower
+the ledger with `--update`. `salis-design-review`, `salis-sweeps` and
+`salis-acceptance` are the tiers that then sign it off.
+
 ## Next action
 
-**The next session starts the Workshop flow pilot** — 8 screens, through all five tiers, whose exit
-artefact is the calibrated stream brief for the remaining streams. That brief matters more than
-usual now: the 21-stream breakdown died with the plan file and has to be rebuilt from what the pilot
-teaches.
+The pilot's rails are in: the denominator is right, the mobile shell question is settled, and the
+registry can record which design a screen was built from. **No screen is reskinned yet** — the
+coverage gate reads 0 of 72, honestly.
 
-Start by settling the **P2 open decision** above, because every mobile screen in the pilot depends
-on it, and it is the one thing in the shared layer that was deliberately left unresolved.
+**Build the 8 pilot screens**, in the canvas's own order. `JobCards` is the obvious first: it
+already has its route, RBAC module, `dataSource` and all four states, so it is a reskin rather than
+a new screen, and it exercises the whole chain cheaply.
 
-For each pilot screen: build it, add `app/e2e/quadrants/<Screen>.spec.ts`, point its registry entry
-at the workshop-flow boards, then run `npm run check-design-coverage -- --verbose` and watch the
-owed count fall. Lower the ledger with `--update` when it does.
+Before starting its **desktop** half, settle the bulk-assign finding above — the board draws an
+action with no server capability behind it, and that is a decision (build the endpoint, or descope
+the bulk bar and say so) rather than something to improvise at the keyboard. Its **mobile** half has
+no such blocker and can go first.
+
+The exit artefact is still the calibrated stream brief for the remaining streams, and it matters
+more than usual: the 21-stream breakdown died with the plan file and has to be rebuilt from what
+these 8 teach.
