@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { NavLink } from 'react-router'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
+import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { GlobalSearchPalette, useGlobalSearch } from './GlobalSearch'
@@ -175,6 +177,242 @@ export function MobileCardRow({
 /** Vertical stack for a mobile list body, with the design's 16px page padding. */
 export function MobileList({ children }: { children: ReactNode }) {
   return <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-3">{children}</div>
+}
+
+/* ---------------------------------------------------------------------------
+ * The workshop-flow mobile chrome.
+ *
+ * The 291 artboards in `project/workshop-flow/` draw mobile as its own
+ * composition rather than a narrowed desktop, and they draw exactly two
+ * variants of it. Confirmed against `JobCards.Mobile` and
+ * `JobCardDetail.Mobile`, and consistent across `Receivables.Mobile` and
+ * `PartsQuotes.Mobile`:
+ *
+ *                 Root screen                     Detail screen
+ *   Header        navy, two-line title +          navy, 44px back +
+ *                 44px CTA + 44px search          two-line title + 44px action
+ *   Below         filter pills, role=tablist      progress / status strip
+ *   Body          card list, never a table        scrolling sections
+ *   Bottom        tab bar, 4 items, 52px          action bar, 52px orange CTA
+ *
+ * These four parts are the chrome; `MobileCard` and `MobileList` above are the
+ * body. All four are bottom or top *siblings* of the scrolling body, the way
+ * the artboards lay them out — a `h-viewport` flex column with the body as the
+ * only `flex-1 overflow-y-auto` child. They are deliberately not `fixed` or
+ * `sticky`: in the artboards they sit outside the scroll container, and
+ * `position` on them would fight the shell that owns the column.
+ *
+ * NOT YET WIRED INTO `AppShell`, and that is a decision rather than an
+ * omission. `AppShell` renders `MobileHeader` unconditionally below 860px
+ * (AppShell.tsx:116), so a screen cannot own its top bar today, and the
+ * design's root header has no hamburger — it reaches navigation through the
+ * tab bar's fourth item. `e2e/tablet.spec.ts` requires a visible button
+ * labelled "Open menu" on every `data-shell="app"` route at a mobile width,
+ * across 441 routes ratcheted at zero. `MobileTabBar` therefore takes
+ * `onOpenNav`, which renders that fourth item as exactly such a button; the
+ * shell swap itself belongs to the pilot, with the artboards in hand.
+ * ------------------------------------------------------------------------- */
+
+/** Two-line label, the way every artboard sets a title: the reading for the
+ *  current language over the other one, smaller and dimmed.
+ *
+ *  `tPair` is what decides whether there is a second line, so this renders one
+ *  `<span>` or two without the caller testing. `code` sets the primary line in
+ *  the mono face and pins it LTR — job ids, invoice numbers and plates are
+ *  Latin in both languages. */
+function TwoLineTitle({
+  title,
+  subtitle,
+  code,
+  size,
+}: {
+  title: string
+  subtitle?: ReactNode
+  code?: boolean
+  size: 'root' | 'detail'
+}) {
+  const { tPair } = usePreferences()
+  const pair = tPair(title)
+  const second = subtitle ?? pair.secondary
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <h1
+        dir={code ? 'ltr' : undefined}
+        className={cn(
+          'm-0 truncate text-on-navy',
+          code ? 'font-mono font-semibold' : 'font-display font-bold',
+          size === 'root' ? 'text-xl leading-[26px]' : 'text-[17px] leading-[22px]',
+        )}
+      >
+        {code ? title : pair.primary}
+      </h1>
+      {second ? (
+        <span className="truncate text-xs font-normal text-on-navy-muted">{second}</span>
+      ) : null}
+    </span>
+  )
+}
+
+/** Root-screen header: the navy block at the top of a mobile list screen.
+ *
+ *  Carries the screen's identity and its one primary action, and — when the
+ *  screen is searchable — the 44px field the artboards put directly under the
+ *  title row rather than behind an icon. */
+export function MobileTopHeader({
+  title,
+  subtitle,
+  action,
+  search,
+}: {
+  title: string
+  /** Overrides the English reading under the title — the artboards often put a
+   *  count there instead ("Job cards · 27 open"). */
+  subtitle?: ReactNode
+  action?: ReactNode
+  /** Renders the search field. Omit on a screen with nothing to search. */
+  search?: { value: string; onChange: (value: string) => void; placeholder: string }
+}) {
+  const { t } = usePreferences()
+  return (
+    <header className="flex flex-shrink-0 flex-col gap-3 bg-sidebar p-4 pt-[calc(1rem+var(--safe-top))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+      <div className="flex items-center gap-3">
+        <TwoLineTitle title={title} subtitle={subtitle} size="root" />
+        {action}
+      </div>
+      {search ? (
+        <label className="flex h-11 items-center gap-2 rounded-lg bg-card px-3 text-muted">
+          <Icon name="Search" size={18} />
+          <input
+            type="search"
+            value={search.value}
+            onChange={(event) => search.onChange(event.target.value)}
+            placeholder={t(search.placeholder)}
+            aria-label={t('Search')}
+            className="min-w-0 flex-1 border-0 bg-transparent font-ui text-sm text-body outline-none"
+          />
+        </label>
+      ) : null}
+    </header>
+  )
+}
+
+/** Detail-screen header: back, then what you came to look at.
+ *
+ *  The back target is a route rather than `history.back()` so the header is
+ *  the same control whether the screen was reached by tap, by deep link or by
+ *  a reload — `back-stack.ts` owns the Android hardware button separately. */
+export function MobileSubHeader({
+  backTo,
+  title,
+  subtitle,
+  code,
+  action,
+}: {
+  backTo: string
+  title: string
+  subtitle?: ReactNode
+  /** Set the title in the mono face, LTR — a job id or invoice number. */
+  code?: boolean
+  action?: ReactNode
+}) {
+  const { t, rtl } = usePreferences()
+  return (
+    <header className="flex flex-shrink-0 items-center gap-2 bg-sidebar py-3 pt-[calc(0.75rem+var(--safe-top))] ps-[calc(0.5rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+      <NavLink
+        to={backTo}
+        aria-label={t('Back')}
+        className="flex h-11 w-11 flex-shrink-0 items-center justify-center text-on-navy no-underline hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue-bright"
+      >
+        {/* "Back" points the other way in Arabic. Swapped by name rather than
+            rotated: there is no `rtl:` variant in tailwind.config.js, so a
+            `rtl:rotate-180` would silently do nothing. This is the pattern
+            CalendarView already uses for its month arrows. */}
+        <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={22} />
+      </NavLink>
+      <TwoLineTitle title={title} subtitle={subtitle} code={code} size="detail" />
+      {action}
+    </header>
+  )
+}
+
+export interface MobileTab {
+  to: string
+  icon: string
+  label: string
+  end?: boolean
+}
+
+/** The four-item bottom bar on a root screen.
+ *
+ *  White with a top hairline, not the portal's navy — the staff app's phone
+ *  chrome puts its one dark surface at the top of the screen and keeps the
+ *  bottom on the page's own ground. 52px minimum targets, which is the
+ *  artboards' figure and above the 44px floor.
+ *
+ *  `onOpenNav` replaces the fourth item with the design's "More": a button
+ *  labelled "Open menu", which is both what the design means by it and what
+ *  `e2e/tablet.spec.ts` looks for on an app-shell route at a mobile width. */
+export function MobileTabBar({
+  items,
+  onOpenNav,
+}: {
+  items: MobileTab[]
+  onOpenNav?: () => void
+}) {
+  const { t } = usePreferences()
+  const slot =
+    'flex min-h-[52px] flex-col items-center justify-center gap-0.5 font-action text-[11px] font-semibold no-underline hover:no-underline'
+  return (
+    <nav
+      aria-label={t('Primary')}
+      data-shell-nav="tabs"
+      data-hide-on-keyboard
+      className="grid flex-shrink-0 grid-cols-4 border-t border-border bg-card pb-safe-bottom ps-safe-start pe-safe-end"
+    >
+      {items.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.end ?? false}
+          className={({ isActive }) => cn(slot, isActive ? 'text-salis-blue' : 'text-muted')}
+        >
+          <Icon name={item.icon} size={22} />
+          <span>{t(item.label)}</span>
+        </NavLink>
+      ))}
+      {onOpenNav ? (
+        <button
+          type="button"
+          onClick={onOpenNav}
+          aria-label={t('Open menu')}
+          className={cn(slot, 'cursor-pointer border-none bg-transparent text-muted')}
+        >
+          <Icon name="Menu" size={22} />
+          <span>{t('More')}</span>
+        </button>
+      ) : null}
+    </nav>
+  )
+}
+
+/** The action bar at the foot of a detail screen.
+ *
+ *  One primary action, full width at 52px, plus up to a couple of 52px square
+ *  icon buttons beside it. The square ones are `secondary`; they are icon-only
+ *  in the design, so each needs its own translated label at the call site. */
+export function MobileActionBar({
+  primary,
+  secondary,
+}: {
+  primary: ReactNode
+  secondary?: ReactNode
+}) {
+  return (
+    <div className="flex flex-shrink-0 items-center gap-2 border-t border-border bg-card px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+      {secondary}
+      <div className="flex min-w-0 flex-1 flex-col">{primary}</div>
+    </div>
+  )
 }
 
 /** Compact page title for mobile screens (the 48px gradient heading doesn't

@@ -2307,6 +2307,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Monthly payroll runs and their lines": "دورات الرواتب الشهرية وبنودها",
   "Monthly records": "السجلات الشهرية",
   "Monthly salary (SAR)": "الراتب الشهري (SAR)",
+  "More": "المزيد",
   "More sensitive": "أكثر حساسية",
   "Movement Breakdown": "تفصيل الحركات",
   "Movement recorded": "تم تسجيل الحركة",
