@@ -66,26 +66,90 @@ const SIZES: Record<ButtonSize, string> = {
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
+  /** In flight: shows the spinner, keeps the width, and refuses further
+   *  clicks. See the note on `aria-disabled` below for why this is not the
+   *  `disabled` attribute. */
+  loading?: boolean
+  /** Replaces the label while loading ("Saving…"). Omitted, the spinner sits
+   *  alone over the button's own width. */
+  loadingLabel?: string
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', className, type = 'button', ...props },
+  {
+    variant = 'primary',
+    size = 'md',
+    className,
+    type = 'button',
+    loading,
+    loadingLabel,
+    children,
+    onClick,
+    disabled,
+    ...props
+  },
   ref
 ) {
   return (
     <button
       ref={ref}
       type={type}
+      // `aria-disabled`, not `disabled`. Two reasons, both from the artboard:
+      // the loading button keeps its orange fill, where `disabled` would swap
+      // it for the chip fill and muted ink and read as "you cannot do this"
+      // rather than "this is happening"; and a `disabled` button drops out of
+      // the tab order, so a keyboard user who pressed Enter on it loses their
+      // place mid-submit and a screen reader goes quiet. This keeps focus and
+      // announces busy, and the click guard below is what actually prevents
+      // the second submit.
+      aria-disabled={loading || disabled || undefined}
+      aria-busy={loading || undefined}
+      disabled={disabled}
+      // Dropping `onClick` is not enough on its own: this is usually
+      // `type="submit"`, and a click on a submit button that is not natively
+      // `disabled` still submits its form, handler or no handler. Preventing
+      // the default on the click is what actually stops the second save — a
+      // test caught this firing `onSubmit` twice.
+      onClick={
+        loading
+          ? (event) => {
+              event.preventDefault()
+              event.stopPropagation()
+            }
+          : onClick
+      }
       className={cn(
-        'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded font-action font-semibold',
+        'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded font-action font-semibold',
         'cursor-pointer transition-colors duration-200 ease-salis',
         'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-focus',
         'disabled:pointer-events-none',
+        loading && 'cursor-progress',
         VARIANTS[variant],
         SIZES[size],
         className
       )}
       {...props}
-    />
+    >
+      {loading ? (
+        <>
+          {/* The label stays in the layout, invisible, so the button keeps the
+              width it had — "Loading keeps the button width fixed so nothing
+              shifts" (States.dc.html §5). Measuring and pinning a pixel width
+              would do the same thing and go stale on a font swap. */}
+          <span aria-hidden className="invisible inline-flex items-center gap-2">
+            {children}
+          </span>
+          <span className="absolute inset-0 inline-flex items-center justify-center gap-2">
+            <span
+              aria-hidden
+              className="h-3.5 w-3.5 flex-shrink-0 animate-spinner rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+            />
+            {loadingLabel}
+          </span>
+        </>
+      ) : (
+        children
+      )}
+    </button>
   )
 })

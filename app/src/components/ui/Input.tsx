@@ -13,8 +13,14 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   icon?: ReactNode
   /** Trailing control, e.g. a password visibility toggle. */
   trailing?: ReactNode
-  /** Marks the field invalid and colours the border. */
+  /** Marks the field invalid: a 2px orange rule, as drawn. The extra pixel is
+   *  the point — it is what makes a rejected field findable at a glance
+   *  without a second colour, in a palette that has no red. */
   invalid?: boolean
+  /** The checked-and-good state the States artboard draws on the VIN field: a
+   *  1px blue rule. Blue is success here; green does not exist. Ignored while
+   *  `invalid`, so a field can never claim both. */
+  valid?: boolean
   inputSize?: 'sm' | 'md' | 'lg'
 }
 
@@ -25,7 +31,7 @@ const SIZES = {
 } as const
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { icon, trailing, invalid, inputSize = 'lg', className, ...props },
+  { icon, trailing, invalid, valid, inputSize = 'lg', className, ...props },
   ref
 ) {
   return (
@@ -43,7 +49,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           'transition-all duration-200 ease-salis',
           'focus:border-salis-blue focus:bg-card focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]',
           'disabled:cursor-not-allowed disabled:opacity-60',
-          invalid ? 'border-salis-orange' : 'border-border',
+          invalid
+            ? 'border-2 border-salis-orange'
+            : valid
+              ? 'border-salis-blue'
+              : 'border-border',
           icon && 'ps-10',
           trailing && 'pe-11',
           SIZES[inputSize],

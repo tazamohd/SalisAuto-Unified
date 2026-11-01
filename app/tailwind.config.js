@@ -174,6 +174,11 @@ export default {
         // were never wired to anything, so every skeleton in the app was
         // pulsing at the wrong rate on the wrong curve.
         skeleton: 'salis-skeleton 1.6s ease-in-out infinite',
+        // The button spinner from the States artboard: .8s linear, against
+        // Tailwind's `animate-spin` at 1s. A spinning ring is the one place
+        // the design allows one — a busy *button* spins, a loading *panel*
+        // pulses as a skeleton.
+        spinner: 'spin .8s linear infinite',
       },
     },
   },

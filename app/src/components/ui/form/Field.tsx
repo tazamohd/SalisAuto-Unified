@@ -47,7 +47,7 @@ export function Field({
 
   // Registers this name as "really on screen" for the submit-refusal path
   // above — see `registerField`'s doc comment.
-  useEffect(() => form.registerField(name), [form, name])
+  useEffect(() => form.registerField(name, label), [form, name, label])
 
   const id = fieldId(form.id, name)
   const messageId = `${id}-message`
@@ -421,9 +421,13 @@ export function Field({
       {showError ? (
         <span
           id={messageId}
-          className="flex items-center gap-1.5 text-[11px] font-medium text-salis-orange"
+          className="flex items-center gap-1.5 text-[13px] font-medium text-salis-orange-ink"
         >
-          <Icon name="AlertCircle" size={12} className="flex-shrink-0" />
+          {/* 13px on --salis-orange-ink, not 11px on --salis-orange. The
+              artboard sets this line at 13px, and the bright orange is a fill
+              value: as text it is below AA on a card, which is the whole
+              reason the ink shade exists (tokens/colors.css). */}
+          <Icon name="AlertCircle" size={14} className="flex-shrink-0" />
           {t(error ?? '')}
         </span>
       ) : hint ? (
