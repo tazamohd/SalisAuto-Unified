@@ -57,6 +57,22 @@
    equivalent — `.dark` on an ancestor, as tokens/colors.css expects. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* A touch device at a desktop width. `Inspection.Tablet` is 1180×820
+   landscape — well above the 861px line — so it is a desktop *layout* whose
+   tablet-ness is target size rather than width: 56px back, 64px choice, photo
+   and CTA, which a mouse does not need and a thumb on a bay-side tablet does.
+
+   A variant and not a `screens` entry, because it is a media query and not a
+   breakpoint: v4 reads a `screens` value as a width, and `{ raw: … }` from v3
+   compiled to `max-width: (pointer: coarse) and (min-width: 861px)` — not a
+   length, and invalid CSS the build only warned about.
+
+   Deliberately additive. `MOBILE_QUERY` (860px) and its `desktop:` complement
+   are untouched: `useIsMobile()`, every shell's layout decision and
+   e2e/tablet.spec.ts's assertions across 441 routes read that line, and it is
+   ratcheted at zero. */
+@custom-variant tablet (@media (pointer: coarse) and (min-width: 861px));
+
 /* Tailwind 4 defaults that changed from v3, restored so existing markup renders
    as before: a bare `border`/`divide` took the default border colour (v3 gray-200,
    v4 currentColor) - now the `--border-default` token, so no foreign grey enters

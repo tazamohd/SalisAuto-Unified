@@ -18,19 +18,13 @@ export default {
       // and the hook can never disagree about which design is on screen.
       screens: {
         desktop: '861px',
-        // A touch device at a desktop width. `Inspection.Tablet` is 1180×820
-        // landscape — well above the 861px line, so it is a desktop *layout*
-        // whose tablet-ness is target size rather than width: 56px back, 64px
-        // choice, photo and CTA targets, which a mouse does not need and a
-        // thumb on a bay-side tablet does.
-        //
-        // A `raw` query, not a width, because that is the whole point: it has
-        // to be able to say "coarse pointer" where a breakpoint cannot. And
-        // deliberately additive — `MOBILE_QUERY` (860px) and its `desktop:`
-        // complement are untouched, because `useIsMobile()`, every shell's
-        // layout decision and `e2e/tablet.spec.ts`'s assertions for all 441
-        // routes read that line and it is ratcheted at zero.
-        tablet: { raw: '(pointer: coarse) and (min-width: 861px)' },
+        // `tablet:` is NOT here. It is a media query rather than a width, and
+        // this is Tailwind 4, where a `screens` entry is a breakpoint and the
+        // v3 `{ raw: … }` escape hatch is gone: written here it compiled to
+        // `max-width: (pointer: coarse) and (min-width: 861px)`, which is not
+        // a length, and the build said so as a warning nothing was reading.
+        // It lives in src/styles/index.css as an `@custom-variant`, beside the
+        // `dark` one, which is where v4 puts a variant of its own.
       },
       colors: {
         salis: {

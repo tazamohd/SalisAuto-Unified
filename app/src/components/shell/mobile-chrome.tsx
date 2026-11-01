@@ -35,14 +35,14 @@ import { createContext, useContext, type ReactNode } from 'react'
  *  shape was chosen over editing the spec. A screen that opts in here and does
  *  not pass `onOpenNav` to its tab bar will fail that gate, correctly.
  */
-/** Empty until a screen actually draws the chrome.
- *
- *  A route listed here gets no `MobileHeader` from the shell, so adding it
- *  before the screen renders `MobileTopHeader` and a `MobileTabBar` leaves that
- *  screen with no header and no way to reach navigation — and fails the tablet
- *  gate, correctly. Each workshop-flow screen adds its own route in the commit
- *  that gives it its chrome, not before. */
-const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([])
+/** A route listed here gets no `MobileHeader` from the shell, so it is added
+ *  only in the commit that gives that screen its own `MobileTopHeader` and
+ *  `MobileTabBar` — never ahead of it. Listed early, the screen would render
+ *  with no header and no way to reach navigation, and would fail the tablet
+ *  gate, correctly. */
+const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
+  '/job-cards', // JobCards.Mobile.dc.html
+])
 
 export function ownsMobileChrome(pathname: string): boolean {
   return OWNS_MOBILE_CHROME.has(pathname)

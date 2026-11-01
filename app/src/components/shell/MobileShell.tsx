@@ -335,6 +335,72 @@ export function MobileSubHeader({
   )
 }
 
+export interface MobileFilterPill {
+  id: string
+  /** English source string; translated here. */
+  label: string
+  /** Rendered LTR in the mono face — it is a numeral, not part of the label. */
+  count?: number
+}
+
+/** The filter rail under a root screen's header.
+ *
+ *  A `tablist` rather than a row of buttons, which is what every root artboard
+ *  draws and what tells a screen reader that picking one changes the list
+ *  below rather than navigating. 40px pills, the selected one filled navy.
+ *
+ *  Horizontally scrollable and never wrapped: the sets run to five or six
+ *  pills with counts, and wrapping them pushes the first card below the fold
+ *  on a 390px screen. */
+export function MobileFilterPills({
+  pills,
+  active,
+  onPick,
+  label,
+}: {
+  pills: readonly MobileFilterPill[]
+  active: string
+  onPick: (id: string) => void
+  /** Names the rail — "Filter by status". An English source string. */
+  label: string
+}) {
+  const { t } = usePreferences()
+  return (
+    <div
+      role="tablist"
+      aria-label={t(label)}
+      className="flex flex-shrink-0 gap-2 overflow-x-auto border-b border-border bg-card px-4 py-3 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]"
+    >
+      {pills.map((pill) => {
+        const selected = pill.id === active
+        return (
+          <button
+            key={pill.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onPick(pill.id)}
+            className={cn(
+              'inline-flex h-10 flex-shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5',
+              'font-action text-[13px] font-semibold',
+              selected
+                ? 'border-salis-navy bg-salis-navy text-on-navy'
+                : 'border-border bg-card text-body'
+            )}
+          >
+            {t(pill.label)}
+            {pill.count === undefined ? null : (
+              <span dir="ltr" className="font-mono">
+                {pill.count}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export interface MobileTab {
   to: string
   icon: string
@@ -356,7 +422,7 @@ export function MobileTabBar({
   items,
   onOpenNav,
 }: {
-  items: MobileTab[]
+  items: readonly MobileTab[]
   onOpenNav?: () => void
 }) {
   const { t } = usePreferences()

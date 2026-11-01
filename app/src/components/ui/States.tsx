@@ -147,15 +147,31 @@ export function EmptyState({
   title,
   description,
   action,
+  announce,
 }: {
   icon?: string
   title?: string
   description?: string
   action?: ReactNode
+  /** Announce this to a screen reader as a polite live region, which is how
+   *  the mobile boards draw an empty result.
+   *
+   *  Opt-in, and false by default, because a live region should report a
+   *  *change*: when a search or a filter has just emptied the list, a sighted
+   *  user sees that at once and a screen-reader user gets silence, so it is
+   *  worth announcing. When this is simply a page's starting state — no
+   *  invoices yet, no saved reports — there is nothing to announce, and a
+   *  region that fires on first paint is noise. It also collides: several
+   *  screens carry a `role="status"` line of their own, and a second
+   *  unconditional one makes `getByRole('status')` ambiguous for them. */
+  announce?: boolean
 }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-col items-center gap-2 py-8 text-center">
+    <div
+      role={announce ? 'status' : undefined}
+      className="flex flex-col items-center gap-2 py-8 text-center"
+    >
       <StateDisc icon={icon} tone="empty" />
       <p className="font-action text-[17px] font-semibold text-heading">
         {t(title ?? 'No results')}
