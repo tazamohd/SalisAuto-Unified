@@ -6,14 +6,43 @@
  *  two languages. Without it, "done" is a claim in a status file that nothing
  *  can contradict; with it, done is this command exiting 0 with a count of 0.
  *
- *  THE 75. Derived, not typed: `project/workshop-flow/canvas.json` holds 291
- *  boards keyed by filename, which collapse to 80 distinct screen names once
- *  the `.Dark`, `.Mobile` and `.Tablet` variants are folded together. Five of
- *  those 80 are not screens — States and SystemStates specify primitives,
- *  Sidebar and Stepper are chrome, Main is the shell frame — leaving exactly
- *  the 75 the plan counts. They are excluded by name below, and the script
- *  fails loudly if that arithmetic ever stops working, because a canvas
- *  revision that adds a board should not silently change the denominator.
+ *  THE 72. Derived, not typed: `project/workshop-flow/canvas.json` holds 291
+ *  boards keyed by filename, which collapse to 80 stems once the `.Dark`,
+ *  `.Mobile` and `.Tablet` variants are folded together. Eight of those 80 are
+ *  not deliverable screens, and two of them are one screen:
+ *
+ *    States, SystemStates   specify primitives, not screens (P8 built them)
+ *    Sidebar, Stepper       shared chrome, in the canvas's own
+ *                           "Shared components" section
+ *    Dashboard.Bento        design directions B, C and D, in the canvas's
+ *    Dashboard.Floor        "Design directions — A is the dashboard at the
+ *    Dashboard.Night        top" section. A won; these three lost, confirmed
+ *                           with the owner 2026-11-01. They are explorations,
+ *                           not screens to build.
+ *    Main + Dashboard       ONE screen. The Dashboard's desktop boards are
+ *                           named Main{,.Dark} and its phone boards
+ *                           Dashboard.Mobile{,.Dark} — different stems, same
+ *                           x=0 column in both the Workshop-flow and Mobile
+ *                           sections of the canvas.
+ *
+ *  80 − 7 non-screens − 1 merged = **72**.
+ *
+ *  This is worth spelling out because the figure quoted throughout the effort
+ *  was 75, and 75 is wrong in a way that cancelled out: it excluded `Main`,
+ *  which is a real screen, while counting the three dead design directions as
+ *  three screens. A denominator that is wrong in both directions at once still
+ *  looks plausible, and a wrong one means the port either can never reach zero
+ *  or reaches it with screens missing. The script fails loudly if the
+ *  arithmetic stops coming to 72, because a canvas revision should be a
+ *  decision rather than a silent change of scope.
+ *
+ *  COMPOSITIONS ARE PER SCREEN, not a blanket rule. Most screens have a
+ *  desktop and a phone board; the five customer-app screens
+ *  (CustomerHome, CustomerBooking, CustomerEstimate, CustomerJob, CustomerPay)
+ *  have light and dark only, because that app *is* the phone and its single
+ *  composition is the phone one. Requiring a `.Mobile` board of them would be
+ *  unsatisfiable, so each screen's expected boards are read off the canvas and
+ *  `designMobileSource` is owed only by a screen that actually has one.
  *
  *  WHAT PORTED MEANS. A screen is ported when its registry entry points at the
  *  *workshop-flow* artboards. Every screen in the registry already has a
@@ -56,8 +85,21 @@ const PLAYWRIGHT_CONFIG = path.join(APP, 'playwright.config.ts')
 const verbose = process.argv.includes('--verbose')
 const updating = process.argv.includes('--update')
 
-/** Boards that specify primitives or chrome rather than a screen. See THE 75. */
-const NOT_SCREENS = new Set(['States', 'SystemStates', 'Sidebar', 'Stepper', 'Main'])
+/** Stems that are not deliverable screens. See THE 72. */
+const NOT_SCREENS = new Set([
+  'States',
+  'SystemStates',
+  'Sidebar',
+  'Stepper',
+  'Dashboard.Bento',
+  'Dashboard.Floor',
+  'Dashboard.Night',
+])
+
+/** Stems that are the same screen under another name. The Dashboard's phone
+ *  boards are `Dashboard.Mobile{,.Dark}` while its desktop boards are
+ *  `Main{,.Dark}`; folded here so the screen has one identity and one row. */
+const STEM_ALIAS = new Map([['Dashboard', 'Main']])
 
 /** The four theme × direction combinations, named as the Playwright projects
  *  are so a missing one can be reported by the name a developer would run. */
@@ -74,25 +116,40 @@ if (!fs.existsSync(REGISTRY)) die('no MASTER_REGISTRY.json — run scripts/build
 // ── The denominator ─────────────────────────────────────────────────────────
 
 const canvas = JSON.parse(fs.readFileSync(CANVAS, 'utf8'))
+
+/** Each screen's boards, keyed by the composition they draw. `desktop` is the
+ *  board with no `.Mobile` in its name — for a customer-app screen that is its
+ *  only composition and it draws a phone, which is why nothing here assumes
+ *  `desktop` means "wide". */
 const boardsByScreen = new Map()
+const allStems = new Set()
 for (const file of Object.keys(canvas.boards ?? {})) {
-  const name = file.replace(/\.dc\.html$/, '').replace(/\.(Dark|Mobile|Tablet)/g, '')
-  if (!boardsByScreen.has(name)) boardsByScreen.set(name, [])
-  boardsByScreen.get(name).push(file)
+  const stem = file.replace(/\.dc\.html$/, '').replace(/\.(Dark|Mobile|Tablet)/g, '')
+  allStems.add(stem)
+  if (NOT_SCREENS.has(stem)) continue
+  const screen = STEM_ALIAS.get(stem) ?? stem
+  if (!boardsByScreen.has(screen)) boardsByScreen.set(screen, {})
+  const slot =
+    (file.includes('.Tablet') ? 'tablet' : file.includes('.Mobile') ? 'mobile' : 'desktop') +
+    (file.includes('.Dark') ? 'Dark' : '')
+  boardsByScreen.get(screen)[slot] = file
 }
 
-const screens = [...boardsByScreen.keys()].filter((name) => !NOT_SCREENS.has(name)).sort()
+const screens = [...boardsByScreen.keys()].sort()
 
 // A canvas revision that changes the count should be a decision, not a
-// surprise: the plan, the stream briefs and the ledger all say 75.
-const EXPECTED = 75
+// surprise. See THE 72 above for where the number comes from and why the 75
+// quoted earlier in the effort was wrong in two directions at once.
+const EXPECTED = 72
 if (screens.length !== EXPECTED) {
   die(
     `the canvas now collapses to ${screens.length} screens, not ${EXPECTED}.\n` +
-      `  ${boardsByScreen.size} distinct names, minus ${NOT_SCREENS.size} non-screens ` +
-      `(${[...NOT_SCREENS].join(', ')}).\n` +
-      '  If the canvas really did gain or lose a screen, update EXPECTED here and the ' +
-      'ledger prose in project-control/design-port/WAVE-0.md in the same change.',
+      `  ${allStems.size} stems, minus ${NOT_SCREENS.size} non-screens ` +
+      `(${[...NOT_SCREENS].join(', ')}), minus ${STEM_ALIAS.size} folded into another ` +
+      `screen (${[...STEM_ALIAS].map(([a, b]) => `${a}→${b}`).join(', ')}).\n` +
+      '  If the canvas really did gain or lose a screen, change EXPECTED here and the ' +
+      'ledger in project-control/design-port/WAVE-0.md in the same commit, and say which ' +
+      'screen and why.',
   )
 }
 
@@ -105,13 +162,38 @@ for (const entry of registry.entries ?? []) {
   if (!byName.has(entry.name)) byName.set(entry.name, entry)
 }
 
+/** The registry's name for a screen, which is not always the canvas's.
+ *
+ *  The Dashboard is the case this exists for: its boards are `Main*` so the
+ *  canvas identity is `Main`, while the registry — and the route, `/dashboard`
+ *  — call it `Dashboard`. The alias is declared once, above, and read in both
+ *  directions so neither side has to rename anything. */
+const ALIASES_OF = new Map()
+for (const [stem, screen] of STEM_ALIAS) {
+  if (!ALIASES_OF.has(screen)) ALIASES_OF.set(screen, [])
+  ALIASES_OF.get(screen).push(stem)
+}
+const entryFor = (screen) => {
+  const names = [screen, ...(ALIASES_OF.get(screen) ?? [])]
+  for (const name of names) {
+    const found = byName.get(name)
+    if (found) return found
+  }
+  return undefined
+}
+
 /** A state field counts as resolved when it is DONE, or N/A for a screen that
  *  genuinely cannot have it — a static auth page has no empty state. "MISSING"
  *  and absent both count as owed. */
 const resolved = (value) => value === 'DONE' || value === 'VERIFIED' || value === 'N/A'
 
-const inWorkshopFlow = (value) =>
-  typeof value === 'string' && value.includes('workshop-flow/')
+/** Does this registry field point at the given workshop-flow board?
+ *
+ *  The board's own filename, not just the directory. Pointing `designSource`
+ *  at some other screen's board would otherwise count as ported, which is the
+ *  kind of copy-paste a 72-screen port invites. */
+const pointsAt = (value, board) =>
+  typeof value === 'string' && value.includes('workshop-flow/') && value.endsWith(`/${board}`)
 
 /** Which quadrants a screen is swept in.
  *
@@ -144,15 +226,20 @@ function sweptQuadrants(name) {
 
 const report = []
 for (const name of screens) {
-  const entry = byName.get(name)
+  const entry = entryFor(name)
   const gaps = []
+
+  const boards = boardsByScreen.get(name) ?? {}
 
   if (!entry) {
     gaps.push('no registry entry')
   } else {
-    if (!inWorkshopFlow(entry.designSource)) gaps.push('designSource not a workshop-flow board')
-    if (!inWorkshopFlow(entry.designMobileSource))
-      gaps.push('designMobileSource not a workshop-flow board')
+    if (!pointsAt(entry.designSource, boards.desktop))
+      gaps.push(`designSource is not ${boards.desktop}`)
+    // Owed only by a screen that has a phone board. The customer-app screens
+    // have none, because that app is the phone — see COMPOSITIONS above.
+    if (boards.mobile && !pointsAt(entry.designMobileSource, boards.mobile))
+      gaps.push(`designMobileSource is not ${boards.mobile}`)
     if ((entry.flags ?? []).includes('PLACEHOLDER')) gaps.push('flagged PLACEHOLDER')
     if (!entry.module || entry.module === 'ungated') gaps.push('no RBAC module')
     if (!Array.isArray(entry.dataSource) || entry.dataSource.length === 0)
