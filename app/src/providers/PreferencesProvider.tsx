@@ -36,6 +36,11 @@ interface PreferencesValue {
   /** Translate an English source string. Falls back to the source when a key
    *  has no Arabic yet — never renders an empty label. */
   t: (source: string) => string
+  /** Both readings of one label, for the places the design stacks them: an
+   *  Arabic line with its English underneath, in the sidebar, the stage rail,
+   *  table headers and KPI tiles. `secondary` is omitted when there is only
+   *  one reading to show, so the caller renders one line without a test. */
+  tPair: (source: string) => { primary: string; secondary?: string }
 }
 
 const PreferencesContext = createContext<PreferencesValue | null>(null)
@@ -174,6 +179,20 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const value = useMemo<PreferencesValue>(() => {
     const rtl = language === 'ar'
     const dict = arLookup
+    const translate = (source: string) => {
+      if (!rtl || !dict || typeof source !== 'string') return source
+      // Own keys only: any string can arrive here now, and a bare lookup of
+      // "constructor" would return Object's, not undefined.
+      if (Object.hasOwn(dict, source)) return dict[source]
+      // A date, time or "3 days ago" is a value, not a key: re-render it.
+      const localized = localizeLabel(source, 'ar')
+      if (localized !== source) return localized
+      // A quantity whose unit is a key — "85 tons" — keeps its number.
+      const quantity = QUANTITY.exec(source)
+      if (quantity && Object.hasOwn(dict, quantity[2])) return `${quantity[1]} ${dict[quantity[2]]}`
+      reportMiss(source)
+      return source
+    }
     return {
       theme,
       language,
@@ -185,19 +204,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setLanguage,
       toggleLanguage: () => setLanguage(rtl ? 'en' : 'ar'),
       setNotifications,
-      t: (source: string) => {
-        if (!rtl || !dict || typeof source !== 'string') return source
-        // Own keys only: any string can arrive here now, and a bare lookup of
-        // "constructor" would return Object's, not undefined.
-        if (Object.hasOwn(dict, source)) return dict[source]
-        // A date, time or "3 days ago" is a value, not a key: re-render it.
-        const localized = localizeLabel(source, 'ar')
-        if (localized !== source) return localized
-        // A quantity whose unit is a key — "85 tons" — keeps its number.
-        const quantity = QUANTITY.exec(source)
-        if (quantity && Object.hasOwn(dict, quantity[2])) return `${quantity[1]} ${dict[quantity[2]]}`
-        reportMiss(source)
-        return source
+      t: translate,
+      tPair: (source: string) => {
+        const primary = translate(source)
+        // `secondary` is deliberately absent rather than empty when there is
+        // no second reading: a navigation item that renders an undefined
+        // sub-label collapses to one line, which is what the English session
+        // should see. It is also what an untranslated key gets, so a gap in
+        // the dictionary shows up as a missing sub-label and not as the same
+        // English word printed twice under itself.
+        return primary === source ? { primary } : { primary, secondary: source }
       },
     }
   }, [theme, language, notifications, arLookup, setTheme, setLanguage, setNotifications])

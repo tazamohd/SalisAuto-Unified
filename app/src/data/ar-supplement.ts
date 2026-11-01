@@ -4245,5 +4245,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
     "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
 
-}
+  // ── Workshop stage rail (WorkflowStepper) ───────────────────────────────────
+  // Each disc announces its position and state, because "4" on its own tells a
+  // screen-reader user nothing about how far along the car is. The state words
+  // are stage-specific rather than the dictionary's generic "done": they agree
+  // with "المرحلة", which is feminine.
+  "Job stages": "مراحل البطاقة",
+  "Step {n} of {total}": "المرحلة {n} من {total}",
+  "stage done": "مكتملة",
+  "stage current": "الحالية",
+  "stage not started": "لم تبدأ",
 
+}
