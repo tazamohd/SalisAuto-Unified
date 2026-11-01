@@ -30,6 +30,9 @@ export default {
           'orange-hover': 'var(--salis-orange-hover)',
           // Text on light surfaces: the same hues deepened to clear AA 4.5:1.
           'orange-ink': 'var(--salis-orange-ink)',
+          // Hover for a solid ink fill. A token, not `brightness()`, because
+          // the ink inverts between themes — see tokens/colors.css.
+          'orange-ink-hover': 'var(--salis-orange-ink-hover)',
           'bright-ink': 'var(--salis-bright-ink)',
           'blue-ink': 'var(--salis-blue-ink)',
         },

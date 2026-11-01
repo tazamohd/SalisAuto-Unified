@@ -4,6 +4,21 @@
  *  Links are brand blue and darken on hover in light, lighten in dark — the
  *  deepened/lightened end of the same hue is --salis-blue-ink, which is why
  *  the hover colour is a token read rather than a second literal. */
+/* Which palette the *browser* paints its own chrome from: scrollbars, form
+ * controls, autofill backgrounds, date and select popups, spellcheck
+ * underlines. Nothing in `src/` declared this before, so those were painted
+ * from the OS preference while the page was painted from `.dark` — a session
+ * holding light on a dark-mode machine got dark native controls inside a light
+ * app, and the autofilled login fields came back dark-on-dark.
+ *
+ * Deliberately `light` here and `dark` under `.dark`, NOT `light dark` on
+ * `:root`. `light dark` delegates the choice back to the OS, which is the bug:
+ * `initialTheme()` resolves a stored preference to an explicit theme and
+ * `.dark` is the single switch that renders it, so a forced light session on a
+ * dark machine would desynchronise again. Keyed to the class, the native
+ * chrome follows whatever the app actually rendered. */
+:root{color-scheme:light}
+.dark{color-scheme:dark}
 body{background:var(--bg-page);color:var(--text-body);font-family:var(--font-ui);font-size:var(--text-body-size);line-height:var(--text-body-leading);font-feature-settings:"rlig" 1,"calt" 1;margin:0}
 h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:700;color:var(--text-heading);margin:0}
 h1{font-size:var(--text-h1-size);font-weight:var(--text-h1-weight);letter-spacing:var(--text-h1-tracking);line-height:var(--text-h1-leading)}

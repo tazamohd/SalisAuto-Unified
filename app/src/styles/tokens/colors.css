@@ -27,6 +27,14 @@
    the page, and on the hue's own tint. Fills and icons keep the bright values
    above; text and the solid pills that carry text use these. */
 --salis-orange-ink:#A84A0C;--salis-blue-ink:#0A4FB8;--salis-bright-ink:#035F92;
+/* The hover value for a solid ink fill, as a token rather than a `filter`.
+   A single `brightness()` cannot serve both themes: the ink inverts between
+   them (deep orange on white, light orange on navy), so one multiplier
+   darkens the fill in light — correct — and darkens it again in dark, where
+   hover has to lighten. Two tokens, one per theme, move in the right
+   direction on both, and `check-tokens` can see a background it could not see
+   inside a filter. */
+--salis-orange-ink-hover:#8C3D0A;
 --salis-gradient:linear-gradient(135deg,#0A5ED7 0%,#0BB3FF 100%); /* @kind color */
 --salis-gradient-hover:linear-gradient(135deg,#0952C0 0%,#0AA3EE 100%); /* @kind color */
 --salis-gradient-r:linear-gradient(90deg,#0A5ED7 0%,#0BB3FF 100%); /* @kind color */
@@ -89,6 +97,9 @@
 /* On a dark ground the deepened inks invert: the tint is dark now, so the
    text on it has to be the light end of the same hue. */
 --salis-orange-ink:#FFB27A;--salis-bright-ink:#0BB3FF;--salis-blue-ink:#8CC2FF;
+/* Lighter than the ink, where light mode's is darker — the inversion the
+   hover token exists for. */
+--salis-orange-ink-hover:#FFC79B;
 
 --success:var(--salis-blue-bright);--info:var(--salis-blue);
 --ring:var(--salis-blue-bright);

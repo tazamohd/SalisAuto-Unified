@@ -55,6 +55,49 @@ const LIVE = process.env.SALIS_E2E_LIVE === '1'
 const LIVE_PREVIEW_PORT = Number(process.env.LIVE_PREVIEW_PORT ?? 4273)
 const LIVE_API_URL = process.env.LIVE_API_URL ?? 'http://127.0.0.1:3101'
 
+/** The app is drawn in four combinations — light and dark × English and
+ *  Arabic — and until these projects existed the suite only ever ran one of
+ *  them. `default-storage-state.json` seeds `salis-lang` and nothing else, so
+ *  `initialTheme()` fell through to `prefers-color-scheme`, which Playwright
+ *  reports as light; every spec in the suite was a light-English spec whatever
+ *  its name said. Nothing in `e2e/` wrote `salis-theme` at all.
+ *
+ *  Both the key and the media query are set. The key is what the app actually
+ *  reads; `colorScheme` is set to match so the browser's own chrome and any
+ *  `prefers-color-scheme` rule agree with it, rather than the context
+ *  disagreeing with the page it renders. */
+function quadrantState(theme: 'light' | 'dark', lang: 'en' | 'ar') {
+  const localStorage = [
+    { name: 'salis-lang', value: lang },
+    { name: 'salis-theme', value: theme },
+  ]
+  return {
+    cookies: [],
+    origins: [
+      { origin: `http://localhost:${PORT}`, localStorage },
+      { origin: 'http://localhost:4174', localStorage },
+    ],
+  }
+}
+
+/** What the quadrant projects run.
+ *
+ *  Deliberately a short list rather than the whole suite. Running all ~250
+ *  blocks four times over would take `a11y-inventory` from 882 checks to 3,528
+ *  and `tablet` from 3,497 to roughly 14,000 — hours, to re-assert in dark
+ *  Arabic a great many things that have no theme or direction in them. The
+ *  quadrants carry what is actually theme- and direction-dependent: the shared
+ *  layer's contract here, and each ported screen's own sweep as the design
+ *  port lands it. */
+const QUADRANT_SPECS = ['**/theme-quadrant.spec.ts']
+
+const QUADRANTS = [
+  { theme: 'light', lang: 'en' },
+  { theme: 'dark', lang: 'en' },
+  { theme: 'light', lang: 'ar' },
+  { theme: 'dark', lang: 'ar' },
+] as const
+
 export default defineConfig({
   testDir: './e2e',
   // The live specs need a running API and their own build; the mock lane
@@ -150,17 +193,36 @@ export default defineConfig({
         },
       ]
     : [
+        // These two carry the suite's ~250 existing blocks and keep its
+        // historical defaults (English, light by fall-through). The quadrant
+        // specs are excluded so they run once per quadrant below rather than
+        // a fifth and sixth time here under a default they do not describe.
         {
           name: 'desktop',
+          testIgnore: QUADRANT_SPECS,
           use: {
             viewport: { width: 1280, height: 720 },
           },
         },
         {
           name: 'mobile',
+          testIgnore: QUADRANT_SPECS,
           use: {
             viewport: { width: 390, height: 844 },
           },
         },
+        // The 2×2 matrix. Named `<theme>-<lang>` because `quadrant()` in
+        // helpers.ts parses the name: the inventory sweeps open their own
+        // contexts and cannot inherit `storageState`, so they read the
+        // quadrant back off the project and seed it themselves.
+        ...QUADRANTS.map(({ theme, lang }) => ({
+          name: `${theme}-${lang}`,
+          testMatch: QUADRANT_SPECS,
+          use: {
+            viewport: { width: 1280, height: 720 },
+            storageState: quadrantState(theme, lang),
+            colorScheme: theme,
+          },
+        })),
       ],
 })
