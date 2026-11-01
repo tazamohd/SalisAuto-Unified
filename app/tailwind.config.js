@@ -168,6 +168,12 @@ export default {
         'fade-up': 'fadeUp 0.3s ease',
         float: 'float 4s ease-in-out infinite',
         'spin-slow': 'spin 8s linear infinite',
+        // The skeleton pulse the States artboard specifies: 1.6s ease-in-out,
+        // against Tailwind's own `animate-pulse` at 2s on a cubic-bezier. The
+        // keyframes came over with the design system (tokens/effects.css) and
+        // were never wired to anything, so every skeleton in the app was
+        // pulsing at the wrong rate on the wrong curve.
+        skeleton: 'salis-skeleton 1.6s ease-in-out infinite',
       },
     },
   },

@@ -42,7 +42,7 @@ export function Loading({
       >
         <span
           aria-hidden
-          className="h-[15px] w-[15px] flex-shrink-0 animate-pulse rounded-[3px] bg-salis-blue/[.14] motion-reduce:animate-none"
+          className="h-[15px] w-[15px] flex-shrink-0 animate-skeleton rounded-[3px] bg-salis-blue/[.14] motion-reduce:animate-none"
         />
         {text}
       </span>
@@ -73,7 +73,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={cn('block h-4 w-full animate-pulse rounded bg-inset motion-reduce:animate-none', className)}
+      className={cn('block h-4 w-full animate-skeleton rounded bg-inset motion-reduce:animate-none', className)}
     />
   )
 }
@@ -81,7 +81,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: number }) {
   const { t } = usePreferences()
   return (
-    <div role="status" aria-label={t('Loading')} className="w-full animate-pulse motion-reduce:animate-none">
+    <div role="status" aria-label={t('Loading')} className="w-full animate-skeleton motion-reduce:animate-none">
       <div className="flex gap-4 border-b border-border px-4 py-3">
         {Array.from({ length: cols }, (_, i) => (
           <span key={i} aria-hidden className={cn('h-3 rounded bg-inset', i === 0 ? 'w-32' : 'w-20')} />
@@ -101,7 +101,7 @@ export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
 export function CardSkeleton({ count = 3 }: { count?: number }) {
   const { t } = usePreferences()
   return (
-    <div role="status" aria-label={t('Loading')} className="grid gap-4 animate-pulse sm:grid-cols-2 lg:grid-cols-3 motion-reduce:animate-none">
+    <div role="status" aria-label={t('Loading')} className="grid gap-4 animate-skeleton sm:grid-cols-2 lg:grid-cols-3 motion-reduce:animate-none">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} aria-hidden className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
           <span className="h-4 w-3/4 rounded bg-inset" />
@@ -110,6 +110,32 @@ export function CardSkeleton({ count = 3 }: { count?: number }) {
         </div>
       ))}
     </div>
+  )
+}
+
+/** The disc behind an empty or error state's icon.
+ *
+ *  64px, and the hue carries the meaning: blue for "nothing here yet", orange
+ *  for "this failed". Both are the *solid* tints (`--blue-tint`,
+ *  `--orange-tint`) over the matching ink, not the 10 % `--tint-*` overlays
+ *  the error state used to reach for: the States artboard draws the solid
+ *  values, and the overlays sit visibly lighter against a card.
+ *
+ *  Named rather than quoted, because check-tokens reads comments too — a hex
+ *  written here to document the artboard still counts as an inline literal,
+ *  and the budget for those is 3. */
+function StateDisc({ icon, tone }: { icon: string; tone: 'empty' | 'error' }) {
+  return (
+    <span
+      className={cn(
+        'flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full',
+        tone === 'error'
+          ? 'bg-orange-tint text-salis-orange-ink'
+          : 'bg-blue-tint text-salis-blue-ink',
+      )}
+    >
+      <Icon name={icon} size={28} />
+    </span>
   )
 }
 
@@ -129,19 +155,15 @@ export function EmptyState({
 }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-col items-center gap-3 py-6 text-center">
-      <span className="flex rounded-full bg-inset p-4 text-muted">
-        <Icon name={icon} size={24} />
-      </span>
-      <div>
-        <p className="font-action text-sm font-semibold text-heading">
-          {t(title ?? 'No results')}
-        </p>
-        <p className="mt-1 text-[13px] text-muted">
-          {t(description ?? 'Nothing matches the current filters.')}
-        </p>
-      </div>
-      {action}
+    <div className="flex flex-col items-center gap-2 py-8 text-center">
+      <StateDisc icon={icon} tone="empty" />
+      <p className="font-action text-[17px] font-semibold text-heading">
+        {t(title ?? 'No results')}
+      </p>
+      <p className="max-w-[300px] text-sm text-muted">
+        {t(description ?? 'Nothing matches the current filters.')}
+      </p>
+      {action ? <div className="mt-2">{action}</div> : null}
     </div>
   )
 }
@@ -177,6 +199,12 @@ export function ErrorState({
   description,
   onRetry,
   retryLabel,
+  /** The failure's own identifier, rendered as the artboard's `ref ERR-…`
+   *  line. Optional, and never invented: it is shown only when the caller has
+   *  a real reference from the failed response, because the whole point of the
+   *  line is that a user can read it out to support and have them find the
+   *  exact request. Monospace and LTR — a Latin code in both languages. */
+  reference,
   /** Extra route out, e.g. a link to service status. */
   secondaryAction,
 }: {
@@ -184,24 +212,26 @@ export function ErrorState({
   description?: string
   onRetry: () => void
   retryLabel?: string
+  reference?: string
   secondaryAction?: ReactNode
 }) {
   const { t } = usePreferences()
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 py-6 text-center">
-      <span className="flex rounded-full bg-tint-orange p-4 text-salis-orange-ink">
-        <Icon name="CloudOff" size={24} />
-      </span>
-      <div>
-        <p className="font-action text-sm font-semibold text-heading">
-          {title ?? t("Couldn't load this")}
-        </p>
-        <p className="mt-1 max-w-[380px] text-[13px] text-muted">
-          {description ??
-            t('The request failed. Your data is safe — retry, or check the service status if this keeps happening.')}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
+    <div role="alert" className="flex flex-col items-center gap-2 py-8 text-center">
+      <StateDisc icon="CloudOff" tone="error" />
+      <p className="font-action text-[17px] font-semibold text-heading">
+        {title ?? t("Couldn't load this")}
+      </p>
+      <p className="max-w-[300px] text-sm text-muted">
+        {description ??
+          t('The request failed. Your data is safe — retry, or check the service status if this keeps happening.')}
+      </p>
+      {reference ? (
+        <span dir="ltr" className="font-mono text-xs text-muted">
+          {`ref ${reference}`}
+        </span>
+      ) : null}
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
         {secondaryAction}
         <Button onClick={onRetry}>
           <Icon name="RefreshCw" size={15} />
