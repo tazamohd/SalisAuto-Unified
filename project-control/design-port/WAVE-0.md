@@ -232,6 +232,23 @@ reused as-is — `salis-gate-keeper.md` was corrected from "twelve links" to thi
 - **A fresh session container starts empty.** This session's began with no repo and no
   `~/.claude/`; the repo had to be re-attached and cloned. Anything not committed is gone — which is
   how the plan was lost.
+- **A re-attached clone has no remote-tracking ref for this branch, and `git status` lies about it.**
+  `git clone --depth 1` leaves a single-branch refspec, `+refs/heads/main:refs/remotes/origin/main`.
+  Checking this branch out of `FETCH_HEAD` therefore creates no `refs/remotes/origin/claude/…`, and
+  `git push -u` writes the upstream *config* but cannot store the tracking *ref* — so `git status -sb`
+  prints a bare branch name with no ahead/behind, `git log @{u}..HEAD` fails outright with
+  "not stored as a remote-tracking branch", and anything reading those (a stop hook, a status line)
+  reports unpushed commits that are already on the remote. It cost one false alarm here: the hook
+  counted the branch's 10 commits ahead of `main` and called them unpushed while `git ls-remote`
+  showed the remote branch at exactly local `HEAD`.
+  Fix it once per clone, before trusting any push status:
+  ```
+  git config --add remote.origin.fetch \
+    '+refs/heads/claude/design-implementation-69zk0o:refs/remotes/origin/claude/design-implementation-69zk0o'
+  git fetch origin claude/design-implementation-69zk0o
+  ```
+  **Verify a push against `git ls-remote origin <branch>` rather than `git status`** in a clone that
+  has not had this done — `ls-remote` asks the remote and is the only answer that means anything.
 - **`npm install` is needed** in `app/`, `server/` and `packages/contract/`.
 - **Playwright configs point at the wrong Chromium.** All three hardcode `chromium-1194`;
   `/opt/pw-browsers/chromium` is what exists. `smoke` and `audit-arabic` resolve it themselves, but
