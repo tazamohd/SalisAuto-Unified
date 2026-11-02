@@ -48,6 +48,12 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * gate's menu button comes from the header's own "More" control instead of a
    * tab bar's fourth item. Same contract, different part of the design. */
   '/job-card-detail',
+  /* CheckIn.Mobile.dc.html — a stage screen, same chrome shape as the detail
+   * board: `MobileSubHeader` over one scroller over `MobileActionBar`. Its
+   * board draws no overflow control at all, so the nav opener in the header is
+   * an addition the tablet gate requires rather than a reskin of something
+   * drawn; see the comment at its call site. */
+  '/workshop-check-in',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

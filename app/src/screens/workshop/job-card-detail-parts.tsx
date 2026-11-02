@@ -17,6 +17,7 @@ import { history, type EntityHistory } from '@/data/repository'
 import { type JobWorkLine } from './api'
 import { CloseJobCardButton } from './CloseJobCard'
 import { AUDIT_ACTION, railIndexFor, railLabelFor, stageScreenFor, type JobRow } from './stages'
+import { StageSegments } from './stage-chrome'
 
 /** The parts `JobCardDetail` is assembled from — the board's hero, its work
  *  list, its callouts and its sidebar cards.
@@ -172,21 +173,7 @@ export function MobileStageBar({ job }: { job: JobRow }) {
         </span>
         <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
       </div>
-      <div aria-hidden className="grid grid-cols-6 gap-1">
-        {WORKSHOP_STAGES.map((stage, position) => (
-          <span
-            key={stage}
-            className={cn(
-              'h-1.5 rounded-full',
-              position < index
-                ? 'bg-salis-blue'
-                : position === index
-                  ? 'bg-salis-orange'
-                  : 'bg-chip'
-            )}
-          />
-        ))}
-      </div>
+      <StageSegments index={index} />
     </>
   )
 }

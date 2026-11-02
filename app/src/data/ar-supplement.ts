@@ -19,6 +19,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Not started": "لم يبدأ",
   "Vehicle received": "تم استلام المركبة",
 
+  // The check-in board's section titles and its auto-fill notice, from
+  // `CheckIn.dc.html` / `.Mobile.dc.html`. Everything else that screen needs —
+  // the odometer label, the fuel legend, the photo and assignment headings —
+  // was already in the dictionaries and is reused rather than retyped (P6).
+  "Vehicle & customer": "المركبة والعميل",
+  "Condition on arrival": "حالة المركبة عند الاستلام",
+  "Auto-filled from vehicle history": "عُبّئت تلقائياً من سجل المركبة",
+  "Last recorded": "آخر قراءة مسجلة",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
