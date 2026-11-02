@@ -96,17 +96,24 @@ export function VehicleInspections() {
     return map
   }, [jobs])
 
-  /* The tiles count the whole log, not the page on screen: each is one
-   * server count (`pageSize` 1 reads only the envelope's `total`). */
-  const total = usePagedCollection('inspectionFindings', countQuery()).data?.page.total ?? 0
-  const okCount = usePagedCollection('inspectionFindings', countQuery({ severity: 'ok' })).data?.page.total ?? 0
-  const unsafeCount = usePagedCollection('inspectionFindings', countQuery({ severity: 'unsafe' })).data?.page.total ?? 0
-  const requestedCount =
-    usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'check_requested' })).data?.page.total ?? 0
-  const approvedCount =
-    usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'supervisor_approved' })).data?.page.total ?? 0
-  const failCount = Math.max(0, total - okCount)
-  const awaitingCount = requestedCount + approvedCount
+  /* The tiles count the whole log, not the page on screen. A paged read caps
+   * its `total` at `COUNT_CEILING` and flags it as a lower bound, so two of
+   * them subtracted can say "0 failed" on a log with thousands: 5,100 ok of
+   * 5,200 reads as 5,000 − 5,000. Live, the counts come from the server's own
+   * aggregates; the fixture build has no server and no such ceiling, so the
+   * paged envelope is exact there. */
+  const pagedTotal = usePagedCollection('inspectionFindings', countQuery(), { enabled: !isLive }).data?.page.total ?? 0
+  const pagedOk =
+    usePagedCollection('inspectionFindings', countQuery({ severity: 'ok' }), { enabled: !isLive }).data?.page.total ?? 0
+  const pagedUnsafe =
+    usePagedCollection('inspectionFindings', countQuery({ severity: 'unsafe' }), { enabled: !isLive }).data?.page
+      .total ?? 0
+  const pagedRequested =
+    usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'check_requested' }), { enabled: !isLive }).data
+      ?.page.total ?? 0
+  const pagedApproved =
+    usePagedCollection('inspectionFindings', countQuery({ reviewStatus: 'supervisor_approved' }), { enabled: !isLive })
+      .data?.page.total ?? 0
 
   /* Vehicles inspected is a DISTINCT count over the whole log, which a row
    * count cannot give. Live, the server answers it; the fixture build has no
@@ -128,6 +135,10 @@ export function VehicleInspections() {
     return new Set((fixtureFindings ?? []).map((f) => vehicleOfJob.get(f.jobCardId) ?? f.jobCardId)).size
   }, [fixtureFindings, fixtureJobs])
   const vehicleCount = isLive ? (summary.data?.vehicles ?? 0) : fixtureVehicleCount
+  const total = isLive ? (summary.data?.total ?? 0) : pagedTotal
+  const failCount = isLive ? (summary.data?.failed ?? 0) : Math.max(0, pagedTotal - pagedOk)
+  const unsafeCount = isLive ? (summary.data?.unsafe ?? 0) : pagedUnsafe
+  const awaitingCount = isLive ? (summary.data?.awaitingReview ?? 0) : pagedRequested + pagedApproved
 
   const kpis = [
     { label: t('Total Findings'), value: String(total), icon: 'ClipboardCheck' },

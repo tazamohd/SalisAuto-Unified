@@ -18,7 +18,7 @@
  *     and how often" is answerable from two ledgers, not one.
  */
 import { createHash, randomBytes } from 'node:crypto'
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNotNull, isNull, notInArray, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   SHARE_MAX_RECORDS,
@@ -33,6 +33,7 @@ import {
   vehicles,
 } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
+import { NOT_ISSUED } from '../routes/stage-gates'
 
 /** 32 bytes of URL-safe entropy — 256 bits, the same size the approval links
  *  use. The token is what a buyer clicks, so it must survive being forwarded
@@ -316,7 +317,19 @@ export async function buildPublicView(
     ? await tx
         .select({ createdAt: invoices.createdAt, totalHalalas: invoices.totalHalalas })
         .from(invoices)
-        .where(and(eq(invoices.vehicleId, share.vehicleId), isNull(invoices.deletedAt)))
+        /* Only invoices the garage actually issued. A draft is a working
+         * figure and a cancelled, rejected or credited one is not owed: on a
+         * page the owner forwards to a buyer, either would be a price the
+         * garage never charged. Same rule as the stage gates and the gate
+         * pass. */
+        .where(
+          and(
+            eq(invoices.vehicleId, share.vehicleId),
+            isNotNull(invoices.issuedAt),
+            notInArray(invoices.status, [...NOT_ISSUED]),
+            isNull(invoices.deletedAt),
+          ),
+        )
         .orderBy(desc(invoices.createdAt))
         .limit(SHARE_MAX_RECORDS)
     : null

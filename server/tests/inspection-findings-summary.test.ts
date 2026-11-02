@@ -6,7 +6,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { createDb, type DbHandle } from '../src/db/client'
 import { withAuthPlane } from '../src/auth/context'
-import { SEED, startHarness, type Harness } from './harness'
+import { principalId, SEED, startHarness, type Harness } from './harness'
 
 let h: Harness
 let admin: DbHandle
@@ -42,11 +42,25 @@ async function insertJob(orgId: string, branchId: string, vehicleId: string | nu
   return id
 }
 
-async function insertFinding(orgId: string, branchId: string, jobCardId: string, item: string): Promise<void> {
+async function insertFinding(
+  orgId: string,
+  branchId: string,
+  jobCardId: string,
+  item: string,
+  severity = 'attention',
+  reviewStatus = 'recorded',
+): Promise<void> {
   await withAuthPlane(admin.db, (tx) =>
     tx.execute(sql`
-      insert into inspection_findings (id, org_id, branch_id, job_card_id, category, item, severity)
-      values (${ulid()}, ${orgId}, ${branchId}, ${jobCardId}, 'Brakes', ${item}, 'attention')
+      insert into inspection_findings (
+        id, org_id, branch_id, job_card_id, category, item, severity, review_status,
+        check_requested_by, check_requested_at
+      )
+      values (
+        ${ulid()}, ${orgId}, ${branchId}, ${jobCardId}, 'Brakes', ${item}, ${severity}, ${reviewStatus},
+        ${reviewStatus === 'check_requested' ? principalId('advisor') : null},
+        ${reviewStatus === 'check_requested' ? new Date().toISOString() : null}
+      )
     `),
   )
 }
@@ -84,6 +98,32 @@ describe('GET /inspection-findings/summary', () => {
     const foreign = await summary('owner', SEED.otherOrgId)
     expect(foreign.statusCode).toBe(200)
     expect((foreign.json() as { vehicles: number }).vehicles).toBe(1)
+  })
+
+  it('counts by severity and review state as exact aggregates, not a subtraction', async () => {
+    /* The tiles used to read `total − ok` from two paged envelopes, each
+     * capped at COUNT_CEILING: past the cap that says "0 failed" on a log
+     * full of them. These are aggregates, so they stay exact. */
+    const before = await summary('owner')
+    const base = before.json() as { total: number; failed: number; unsafe: number; awaitingReview: number }
+
+    const vehicleId = await insertVehicle(SEED.orgId, SEED.mainBranchId, 'SUM 1003')
+    const job = await insertJob(SEED.orgId, SEED.mainBranchId, vehicleId, 'Severity Car')
+    await insertFinding(SEED.orgId, SEED.mainBranchId, job, 'Ok item', 'ok')
+    await insertFinding(SEED.orgId, SEED.mainBranchId, job, 'Worn pads', 'attention')
+    await insertFinding(SEED.orgId, SEED.mainBranchId, job, 'Cracked disc', 'unsafe', 'check_requested')
+
+    const after = (await summary('owner')).json() as {
+      total: number
+      failed: number
+      unsafe: number
+      awaitingReview: number
+    }
+    expect(after.total).toBe(base.total + 3)
+    // Everything but `ok` counts as failed; `ok` never does.
+    expect(after.failed).toBe(base.failed + 2)
+    expect(after.unsafe).toBe(base.unsafe + 1)
+    expect(after.awaitingReview).toBe(base.awaitingReview + 1)
   })
 
   it('fails closed for a customer token that claims no customer record', async () => {

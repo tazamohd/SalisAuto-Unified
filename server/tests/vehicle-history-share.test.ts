@@ -68,6 +68,53 @@ describe('vehicle service history share', () => {
     expect(base).toBe('http://localhost:5173/shared-vehicle-history')
   })
 
+  it('shows only invoices the garage issued, never a draft', async () => {
+    /* The page goes to whoever holds the link — often a buyer. A draft is a
+     * working figure and a cancelled one is not owed, so either would be a
+     * price the garage never charged. */
+    const manager = await h.token('manager')
+    const accountant = await h.token('accountant')
+    const vehicle = await req('POST', '/vehicles', manager, { plate: 'VHS 4502', makeModel: 'Nissan Patrol 2021' })
+    expect(vehicle.statusCode, vehicle.body).toBe(201)
+    const vehicleId = (vehicle.json() as { _id: string })._id
+
+    const line = (price: number) => [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: price }]
+    const draft = await req('POST', '/invoices', accountant, {
+      customerName: 'History Buyer',
+      vehicleId,
+      dueDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
+      lines: line(11_100),
+    })
+    expect(draft.statusCode, draft.body).toBe(201)
+
+    const issued = await req('POST', '/invoices', accountant, {
+      customerName: 'History Buyer',
+      vehicleId,
+      dueDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
+      lines: line(22_200),
+    })
+    expect(issued.statusCode, issued.body).toBe(201)
+    const issuedId = (issued.json() as { _id: string })._id
+    const published = await req('POST', `/invoices/${issuedId}/issue`, accountant, {})
+    expect(published.statusCode, published.body).toBe(200)
+
+    const minted = await req('POST', `/vehicles/${vehicleId}/history-shares`, manager, {
+      vehicleId,
+      includePrices: true,
+      includeGarageIdentity: false,
+      expiresInDays: 7,
+    })
+    expect(minted.statusCode, minted.body).toBe(201)
+    const token = (minted.json() as { token: string }).token
+
+    const page = await req('GET', `/public/vehicle-history/${encodeURIComponent(token)}`, null)
+    expect(page.statusCode, page.body).toBe(200)
+    const { prices } = page.json() as { prices: { totalHalalas: number }[] }
+    const totals = prices.map((entry) => entry.totalHalalas)
+    expect(totals).toContain((published.json() as { totalHalalas: number }).totalHalalas)
+    expect(totals).not.toContain((draft.json() as { totalHalalas: number }).totalHalalas)
+  })
+
   it('refuses a token it does not know, and keeps the staff routes behind a session', async () => {
     const unknown = await req('GET', `/public/vehicle-history/${'x'.repeat(43)}`, null)
     expect(unknown.statusCode, unknown.body).toBe(404)

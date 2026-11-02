@@ -57,8 +57,10 @@ export const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
   closed: 'delivered',
 }
 
-/** Invoice statuses that do not count as an issued invoice for the card. */
-const NOT_ISSUED = ['draft', 'cancelled', 'rejected', 'credited'] as const
+/** Invoice statuses that do not count as an issued invoice for the card.
+ *  Exported so anything that shows or counts "issued" invoices — the gates,
+ *  the gate pass, the shared vehicle history — means the same thing by it. */
+export const NOT_ISSUED = ['draft', 'cancelled', 'rejected', 'credited'] as const
 
 /** The garage's gates. An unset key is **on** (the owner's decision); a stored
  *  `false` switches that gate off. */

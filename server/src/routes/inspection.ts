@@ -342,9 +342,10 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
     })
   })
 
-  /** `GET /inspection-findings/summary` — the distinct number of vehicles with a
-   *  live finding, for the Vehicle Inspections tile (a row count cannot give
-   *  it). Same permission as the findings collection's read (`jobcards:v`);
+  /** `GET /inspection-findings/summary` — the Vehicle Inspections tiles, as
+   *  aggregates: the distinct number of vehicles with a live finding (a row
+   *  count cannot give it), and exact totals the paged reads cannot, because
+   *  they cap theirs at `COUNT_CEILING`. Same permission as the findings collection's read (`jobcards:v`);
    *  RLS on both tables bounds it to what the caller may see. The `org_id`
    *  predicate is the planner-side echo, never the boundary. A job card with no
    *  `vehicle_id` counts by its label so a walk-in is not silently dropped. */
@@ -356,6 +357,10 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
       const [row] = await tx
         .select({
           vehicles: sql<number>`count(distinct coalesce(${jobCards.vehicleId}, ${jobCards.vehicleLabel}))::int`,
+          total: sql<number>`count(*)::int`,
+          failed: sql<number>`count(*) filter (where ${inspectionFindings.severity} <> 'ok')::int`,
+          unsafe: sql<number>`count(*) filter (where ${inspectionFindings.severity} = 'unsafe')::int`,
+          awaitingReview: sql<number>`count(*) filter (where ${inspectionFindings.reviewStatus} in ('check_requested','supervisor_approved'))::int`,
         })
         .from(inspectionFindings)
         .innerJoin(jobCards, eq(jobCards.id, inspectionFindings.jobCardId))
@@ -366,7 +371,13 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
             isNull(jobCards.deletedAt),
           ),
         )
-      return { vehicles: row?.vehicles ?? 0 }
+      return {
+        vehicles: row?.vehicles ?? 0,
+        total: row?.total ?? 0,
+        failed: row?.failed ?? 0,
+        unsafe: row?.unsafe ?? 0,
+        awaitingReview: row?.awaitingReview ?? 0,
+      }
     })
   })
 
