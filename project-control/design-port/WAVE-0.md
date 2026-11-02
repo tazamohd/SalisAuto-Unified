@@ -326,8 +326,9 @@ gap at Repair, which is the canvas's choice and not an omission to fix.
   compositions, `39cf86d` / `48d8054` / `648edb8`. The ledger is 71 and
   `PORTED.json` is no longer empty, so the recipe below is proven rather than
   proposed.
-- **The second screen is ported** — `JobCardDetail`, both compositions. Two of
-  72 done, 6 of the pilot's 8 to go.
+- **The second screen is ported** — `JobCardDetail`, both compositions.
+- **The third screen is ported, and the gate was fixed to see it** — `CheckIn`.
+  Three of 72 done, 5 of the pilot's 8 to go.
 
 ### Screens
 
@@ -623,17 +624,135 @@ and "الإجماليات" — **the dictionary wins**, which is P6's rule: a ch
 existing Arabic rather than retyped from an artboard, so one term does not read two ways across the
 app.
 
+### Screens — CheckIn
+
+**CheckIn — DONE, both compositions.** Stage 1, against `CheckIn.dc.html` and
+`CheckIn.Mobile.dc.html`. The screen is registered as **`WorkshopCheckIn`**, which is why the
+coverage gate had to be fixed first.
+
+#### The gate could not resolve six of the pilot's eight screens
+
+**Found here and fixed in `d25aa8c`.** The gate matches a board to a registry entry by name, and
+only `JobCards` and `JobCardDetail` have names that match. It reported the other six as
+`no registry entry`, which reads as "not built yet" and was not that at all:
+
+| Canvas board | Registry entry |
+|---|---|
+| `CheckIn` | `WorkshopCheckIn` |
+| `Inspection` | `WorkshopInspection` |
+| `Estimate` | `WorkshopEstimate` |
+| `QualityCheck` | `WorkshopQC` |
+| `Delivery` | `WorkshopDelivery` |
+| `RepairGuide` | `AR-Repair-Guide` (to confirm when it is ported) |
+
+`STEM_ALIAS` could not express this. It folds two *canvas stems* into one screen and doubles as a
+registry lookup only because the Dashboard's second stem (`Dashboard`) happens to also be its
+registry name — a coincidence that does not generalise, and using it here would have meant
+declaring a stem no board is named after. So each script now carries an explicit map in the
+direction it asks about: `REGISTRY_ALIAS` in `check-design-coverage.mjs` ("which registry entry is
+this board's?") and an entry in `build-registry.mjs`'s existing `CANVAS_NAME` ("which board is this
+entry's?"). Both are seeded with `CheckIn → WorkshopCheckIn` only, and an entry is added as the
+port reaches each screen.
+
+**Deliberately explicit rather than a `Workshop` prefix rule**: `KioskCheckIn` is also a check-in
+screen and is not this one. It maps names and nothing else — the screen still has to earn its row.
+The denominator is untouched at 72, because the alias is read when a registry entry is looked up
+and not when the canvas is collapsed.
+
+**The thing to carry forward: this gate had only ever been exercised on the two screens whose names
+line up.** Expect to add an alias entry with each of the next five, and `PORTED.json` keeps the
+canvas's name (`CheckIn`, not `WorkshopCheckIn`).
+
+#### Most of the form was already real
+
+The walkaround photos through `inspectionFindings`/`inspectionMedia`, the garage's own
+`requirePhoto` / `conditionLog` policy blocking completion, the policy-gated add-on packages from
+`cannedJobs`, and the transition itself were all already there. The reskin is the board's layout
+plus two additions.
+
+**Completing check-in now writes the two fields that have columns.** `odometerKm` and `complaint`
+are on the contract's `jobCardRow` and `jobCardUpdate`, and the screen was collecting both and
+putting them only into the transition's audit reason — free text capped at 500 characters. They are
+PATCHed onto the card now, which is what the board's fields imply and what `JobCardDetail`'s hero
+and the odometer-rollback check already read. Owner's call. An empty or non-numeric reading sends
+nothing rather than `0`, and a failed PATCH aborts before the transition rather than advancing the
+stage with the record unwritten. Fuel, belongings and accepted add-ons have no columns anywhere and
+still travel in the reason.
+
+**The technician picker is real, and it corrects this file** — see the Decisions correction below.
+`POST /jobs/:id/assign` sets `assignedTechId` *and* files the offer. Only technicians the server can
+address by id are offered: the collection is typed off a fixture whose rows are
+`{name, specialty, jobs, rating}` with **no id**, so the id is the row's `_id` — present on a live
+read, absent on a seeded demo row. A row without one is not offered rather than offered and refused,
+which is why the Assignment panel shows its empty state in a demo build.
+
+#### What the boards draw that the data cannot hold
+
+| Board element | Why not |
+|---|---|
+| **Bay** | No column. Same as the detail board. |
+| **Promised time** | No `promisedAt` — and here it is an *input*, so shipping it would accept a time and drop it. |
+| **"Save draft" / "Save"** | Nothing persists a partial check-in; the only write is completing it. |
+| **"Customer signed the arrival condition"** | No check-in signature is stored anywhere; `deliverySignoff` is the handover at the other end of the flow. |
+| **Six named photo tiles + "4 of 6 required"** | `inspectionMedia` carries no angle, so a photo cannot claim to be the dash rather than the interior. The walkaround strip is the real record and the policy is still enforced against it. |
+| **The visible-damage diagram** | Nothing stores diagram coordinates. `inspectionMedia.annotations` marks up a *photo*, which `InspectionEvidence` already draws inside the walkaround strip, so damage is recorded there. |
+| **An editable plate** | The board makes it the one editable identity field; the plate belongs to the vehicle record and nothing here writes one. |
+| **Any way to reach navigation on the phone** | The board draws none at all — see below. |
+
+#### Two deliberate improvements on the boards
+
+- **The fuel gauge is a radiogroup of five**, not the board's row of `aria-pressed` buttons. It is
+  one choice of five, which is what `role="radio"` says and what a screen reader navigates with
+  arrows. The ends read `Empty` / `Full` rather than the board's `E` / `F`: those are glyphs on a
+  dial, and a bare "E" on an Arabic page says nothing. Both words were already in the dictionaries.
+- **The subtitle is the card's own `_createdAt`,** not the clock. A check-in screen reopened
+  tomorrow must not relabel yesterday's arrival as today's.
+
+#### The phone board draws no nav opener, so one was added
+
+`/workshop-check-in` joins `OWNS_MOBILE_CHROME` with `MobileSubHeader` over one scroller over
+`MobileActionBar`. Unlike `JobCardDetail.Mobile`, whose "More" control could be repurposed, **this
+board draws no overflow control at all** — so the navigation opener in its header is an addition
+rather than a reskin of something drawn. `e2e/tablet.spec.ts` requires a visible "Open menu" button
+on every `data-shell="app"` route at a mobile width, 441 routes ratcheted at zero, and a stage
+screen is one of them. The artboards simply do not show how this screen reaches navigation; the
+shell's drawer is the answer the rest of the app already uses. Verified: 66 tablet-gate tests pass
+across the three ported routes on every portrait and landscape viewport.
+
+`StageSegments` moved to `stage-chrome.tsx` now that a second board asks for it — `JobCardDetail`
+puts the bar inside a card, `CheckIn` in a strip of its own, so only the bar is shared. Always
+`aria-hidden`; both boards name the stage in words beside it.
+
+#### Added to the Arabic catalog (CheckIn)
+
+Four keys, all lifted from the boards: `Vehicle & customer` → المركبة والعميل ·
+`Condition on arrival` → حالة المركبة عند الاستلام · `Auto-filled from vehicle history` →
+عُبّئت تلقائياً من سجل المركبة · `Last recorded` → آخر قراءة مسجلة.
+
+Everything else was already covered and is reused rather than retyped (P6) — including
+`Vehicle Check-In`, whose stored Arabic (استلام المركبة) is already the desktop board's own h1.
+
 ### Decisions taken
 
 - **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
-  selection, a navy bulk bar and "إسناد فني · Assign technician", and
-  `server/src/routes/job-assignment.ts` exposes only `GET /jobs/:id/assignment`,
-  `POST …/respond` (the *technician* answers) and `POST …/answer` (the assigner replies).
-  **Nothing creates an assignment offer** — no insert of `jobAssignments` anywhere in `server/src/`.
-  So the desktop reskin ships without the bulk bar, and an offer-creating endpoint is a separate
-  task with the offer/accept workflow's own rules. Select-all and pagination are unaffected.
-  **Shipped that way** — and `e2e/quadrants/JobCards.spec.ts` asserts no checkbox exists in the
-  table, so the descope is enforced rather than remembered.
+  selection, a navy bulk bar and "إسناد فني · Assign technician". **Shipped that way**, and
+  `e2e/quadrants/JobCards.spec.ts` asserts no checkbox exists in the table, so the descope is
+  enforced rather than remembered.
+
+  > **CORRECTION, 2026-11-02 — the reason recorded here was wrong.** This entry said "nothing
+  > creates an assignment offer — no insert of `jobAssignments` anywhere in `server/src/`". It
+  > does. `POST /jobs/:id/assign` (`routes/workshop.ts`) requires `jobcards:e`, sets the card's
+  > `assignedTechId`, and calls `offerAssignment()` in `routes/job-assignment.ts`, which inserts
+  > the offer — superseding any live one through the partial unique index on
+  > `(org_id, job_card_id) where superseded_at is null`. `job-assignment.ts` says so in its own
+  > header; only the three routes it *defines* are read-only, and the entry read that file's route
+  > list as the whole story.
+  >
+  > Found while porting CheckIn, whose board has a technician picker — which is now built on that
+  > endpoint and works. **The descope stands as the owner's decision**, but it no longer rests on a
+  > missing endpoint, and "an offer-creating endpoint is a separate task" has come off the owed
+  > list. Anyone revisiting the bulk bar needs a per-row loop over an endpoint that exists, plus a
+  > decision about what bulk-superseding several offers at once should mean.
 
 - **JobCards' desktop columns: ship what has data** — owner's call, 2026-11-02. Of the board's
   seven columns and three cell sub-lines, the two unbacked columns (technician, total) and the two
@@ -666,20 +785,20 @@ run `npm run check-design-coverage -- --verbose` and watch its row clear · lowe
 the ledger with `--update`. `salis-design-review`, `salis-sweeps` and
 `salis-acceptance` are the tiers that then sign it off.
 
-## Verified state of the branch, with JobCardDetail in
+## Verified state of the branch, with three screens in
 
 From `app/`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden / 0 drift / 3 inline
-(baseline untouched), `check-ux-ratchet` OK, i18n **6,691 of 6,691**,
-`check-design-coverage` **2 of 72 ported against a ledger of 70** · `lint:css` clean ·
+(baseline untouched), `check-ux-ratchet` OK, i18n **6,694 of 6,694**,
+`check-design-coverage` **3 of 72 ported against a ledger of 69** · `lint:css` clean ·
 `lint:a11y` clean · `typecheck` clean · **312 test files, 6005 tests passed**, 1 expected fail.
 
-Quadrant sweeps, run with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`:
+Sweeps, run with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`:
 
-- `e2e/quadrants/JobCards.spec.ts` — **32 passed** across all four quadrants.
-- `e2e/quadrants/JobCardDetail.spec.ts` — **28 passed** across all four quadrants.
-- `e2e/tablet.spec.ts`, filtered to the two routes this wave changed — **50 passed**:
-  `/job-card-detail` and `/job-cards` on every portrait and landscape tablet viewport, plus the
-  rotation test and the shell-width test.
+- `e2e/quadrants/` — **88 passed** across all four quadrants: JobCards 32, JobCardDetail 28,
+  CheckIn 28.
+- `e2e/tablet.spec.ts`, filtered to the three routes this wave changed — **66 passed**:
+  `/job-cards`, `/job-card-detail` and `/workshop-check-in` on every portrait and landscape tablet
+  viewport, plus the rotation and shell-width tests.
 
 **On running the tablet gate.** The whole sweep is **7,090 tests** and does not finish in a
 reasonable time; two attempts here ran past twenty minutes without completing. Each route is its own
@@ -695,12 +814,13 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 ## Next action
 
-**JobCards and JobCardDetail are both done, both compositions each** — two of the 72, so the
-per-screen recipe is proven end to end rather than proposed.
+**JobCards, JobCardDetail and CheckIn are done, both compositions each** — three of the 72.
 
-**`CheckIn` is next**, the canvas's `x = 4560` column and stage 1 of the flow. Then the rest of the
-pilot in the canvas's order. `Inspection` is worth pulling early: it is the only screen with tablet
-boards, so it is what proves P3's `tablet:` variant now that the variant actually compiles.
+**`Inspection` is next**, the canvas's `x = 6080` column and stage 2. It is also the screen worth
+doing next on its own merits: it is the **only** screen in the port with tablet boards
+(`Inspection.Tablet{,.Dark}`), so it is what finally proves P3's `tablet:` variant now that the
+variant actually compiles. Expect to add `Inspection → WorkshopInspection` to both alias maps
+before its row can clear.
 
 ### What the first two screens teach, for the next six
 
@@ -749,11 +869,25 @@ boards, so it is what proves P3's `tablet:` variant now that the variant actuall
 
 - The jobs read model behind technician / plate / phone / total on the list.
 - An `export` method on the repository's `Collection` interface (the server route exists).
-- An offer-creating endpoint, before any bulk-assign bar.
 - A `job_notes` table, route and collection, for the detail board's free-form note.
 - `PartsRequest` has no route, so "Request parts" has no destination.
 - The nine dead `salis-blue-bright` call sites, and the P8 claim they falsify.
 - **Two screens render one job card** — `JobDetail` and `JobCardDetail`. Which survives is undecided.
+- **A per-angle label on `inspectionMedia`**, for the check-in board's six named photo tiles.
+- **A damage-mark store** (coordinates against a car diagram), for the check-in board's
+  visible-damage panel. Photo annotations are a different thing and already exist.
+- **No store for**: bay, a promised delivery time, a check-in signature, or a draft check-in. Four
+  separate small decisions, all of which several boards draw.
+
+~~An offer-creating endpoint, before any bulk-assign bar.~~ **Not owed** — `POST /jobs/:id/assign`
+does this and always did. See the correction under *Decisions taken*.
+
+**A standing lesson from three screens: this ledger's own claims need re-checking before they are
+built on.** Two have now proved wrong — "nothing creates an assignment offer" (it does) and P8's
+bright-blue Undo (never emitted). Both were written in good faith from a partial read, and both
+would have sent the next session down a wrong path. Re-verify a blocking claim against the code
+before accepting it, the way the handover's typecheck probe was meant to be re-run rather than
+quoted.
 
 The exit artefact is still the calibrated stream brief for the remaining streams, and it matters
 more than usual: the 21-stream breakdown died with the plan file and has to be rebuilt from what
