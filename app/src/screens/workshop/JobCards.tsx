@@ -45,6 +45,20 @@ const WORKSHOP_TABS = [
  *  set is already in memory here because the filter pills count across it. */
 const PAGE_SIZE = 10
 
+/** Where a row opens, for both compositions.
+ *
+ *  `/job-card-detail` is `JobCardDetail`, which the workshop-flow boards link
+ *  a row to (`JobCards.dc.html` → `JobCardDetail.dc.html`) and which is ported
+ *  against them. Both compositions sent rows to `/job-detail` before: that is
+ *  `JobDetail`, a screen from the older flat bundle with no workshop-flow
+ *  board and not one of the port's 72, so the designed detail screen was
+ *  unreachable from the list designed to open it.
+ *
+ *  `JobDetail` is untouched and still answers at its own route. Two screens
+ *  rendering one job card is a real duplication and its own cleanup — this
+ *  only fixes which one the board's row points at. */
+const JOB_CARD_ROUTE = (id: string) => `/job-card-detail?id=${encodeURIComponent(id)}`
+
 /** Job card registry — the workshop's work queue.
  *
  *  "New Job Card" is gated on `jobcards:c`: a technician or QC inspector can
@@ -298,7 +312,7 @@ export function JobCards() {
             />
           ) : (
             filtered.map((job) => (
-              <MobileCard key={job.id} onClick={() => navigate(`/job-detail?id=${job.id}`)}>
+              <MobileCard key={job.id} onClick={() => navigate(JOB_CARD_ROUTE(job.id))}>
                 <MobileCardHeader
                   title={job.id}
                   code
@@ -454,7 +468,7 @@ export function JobCards() {
         rows={paged}
         rowKey={(job) => job.id}
         loading={isLoading}
-        onRowClick={(job) => navigate(`/job-detail?id=${job.id}`)}
+        onRowClick={(job) => navigate(JOB_CARD_ROUTE(job.id))}
         pagination={{
           page: currentPage,
           pageSize: PAGE_SIZE,
