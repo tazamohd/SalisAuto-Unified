@@ -1,48 +1,88 @@
-import type { ReactNode } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import { DATE_TIME, formatDate } from '@/lib/format'
-import { cn } from '@/lib/cn'
+import { Link, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { Panel } from '@/components/ui/FieldGrid'
-import { Money, SummaryRow } from '@/components/ui/Money'
-import { Avatar } from '@/components/ui/Avatar'
-import { PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
-import { WORKSHOP_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
+import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
-import { CloseJobCardButton } from './CloseJobCard'
-import { railIndexFor, railLabelFor, stageScreenFor, type JobRow } from './stages'
+import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord } from '@/data/useCollection'
+import { fetchWorkLines, type JobWorkLines } from './api'
+import { railLabelFor, type JobRow } from './stages'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
 /* ── end CC-03 ── */
+import {
+  ActivityCard,
+  CustomerCard,
+  ExpectedDone,
+  Figure,
+  HeroCard,
+  MobileStageBar,
+  PartsPanel,
+  StageAction,
+  SuggestionCallout,
+  TechnicianNotesPanel,
+  TotalsCard,
+  WorkItemsPanel,
+  formatKm,
+  type CustomerRow,
+  type EstimateRow,
+  type FindingRow,
+  type InvoiceRow,
+  type LineRow,
+  type SharedProps,
+  type TechnicianRow,
+  type VehicleRow,
+} from './job-card-detail-parts'
 
 /** The job card as one record: who, what vehicle, which stage, what it costs.
  *
  *  `JobCardDetail.dc.html` and `JobCardDetail.Mobile.dc.html` are two different
- *  layouts, not one layout at two widths — the phone drops the sidebar for a
- *  56px bar, turns the six-step rail into a horizontally scrolling strip of
- *  16px dots, and stacks every panel into a single column. Both are here.
+ *  layouts, not one layout at two widths — the phone drops the sidebar and the
+ *  six-step rail for a navy sub-header, a six-segment progress bar and one
+ *  column of cards over a fixed action bar. Both are here.
  *
- *  **Where this screen deviates from the design, and why.** The prototype fills
- *  its panels with figures that no column in `job_cards` holds — an estimated
- *  completion time, a service advisor, a bay, a fuel level, four invented part
- *  lines and a parts/labour split of the total. Rendering those from constants
- *  is the fake-completion this codebase gates against, and computing the money
- *  split in the browser is what Part 5b forbids outright ("the server computes,
- *  the client displays"). So each panel renders what the API actually returns
- *  and says plainly when there is nothing: an empty parts list is a fact about
- *  this job card, not a hole in the screen. The gaps are filed as requests
- *  rather than papered over.
+ *  **What the boards draw that the data cannot fill**, recorded in
+ *  `project-control/design-port/WAVE-0.md` rather than invented here:
+ *
+ *   - **Bay** ("Tech · Bay"). No column on `job_cards`.
+ *   - **A promised delivery time.** There is no `promisedAt`. The cell renders
+ *     CC-08's `etaAt` instead and is labelled "Expected done", which is what
+ *     that field is — a finish estimate the server derives from
+ *     `expectedMinutes`, not a commitment made to the customer. `etaPaused`
+ *     renders as paused rather than as a stale time.
+ *   - **Hours per work item** ("1.0 h"). `jobWorkLine` carries no duration;
+ *     `expectedMinutes` is one figure for the whole card, not per line.
+ *   - **A third work-item state.** The board chips Done / In progress / Not
+ *     started; `done` is a boolean, so there are two states and they are the
+ *     two that exist.
+ *   - **The parts/labour split** in the totals. `invoices` exposes subtotal,
+ *     tax and total; splitting them in the browser is a frontend financial
+ *     calculation, which Part 5b forbids outright. Work lines do carry `kind`,
+ *     but they carry no prices, so even grouping them yields no money.
+ *   - **"via WhatsApp 11:42 AM"** under the approval. Inbound messaging does
+ *     not exist (WAVE-0, G-18), so the channel and time of a customer's reply
+ *     are not recorded anywhere.
+ *   - **"Request parts"** and **"Update customer"**. `PartsRequest` is one of
+ *     the 72 unported screens and has no route; no app-side messaging client
+ *     exists. Both would be controls that do nothing.
+ *   - The mobile header's **"More"** overflow menu is the navigation opener
+ *     here, not a record menu — see `MobileChrome` below.
+ *
+ *  **What it keeps that the boards do not draw**, because dropping working
+ *  features to match an artboard loses data to gain nothing: the service chip,
+ *  `AssignmentOfferPanel` (CC-03), `PartWarrantyPanel`, the billed parts list
+ *  and `CloseJobCardButton`.
  */
 export function JobCardDetail() {
-  const { t, rtl } = usePreferences()
-  const { fieldHidden } = useSession()
+  const { t } = usePreferences()
+  const { fieldHidden, can } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
 
@@ -53,6 +93,7 @@ export function JobCardDetail() {
   const requested = params.get('id')
   const jobs = useRecord('jobs', requested)
   const job = jobs.data as JobRow | undefined
+  const jobRef = job?._id ?? job?.id ?? ''
 
   /* The links the API models: an invoice names its job card, a line names its
    * invoice. Both are server-side filters rather than a list fetched and sieved
@@ -70,6 +111,31 @@ export function JobCardDetail() {
   const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) })
   const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) })
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
+
+  /* The board's work-items section. `GET /jobs/:id/work-lines` is the live
+   * state of the card's approved estimate lines — the same endpoint the
+   * technician's repair panel reads, so the two cannot disagree about what was
+   * approved. `retry: false` because a card with no approved estimate answers
+   * 404 and that is an answer, not a failure worth retrying. */
+  const workLines = useQuery<JobWorkLines>({
+    queryKey: ['job-work-lines', jobRef],
+    queryFn: () => fetchWorkLines(jobRef),
+    enabled: Boolean(jobRef) && can('jobcards', 'v'),
+    retry: false,
+  })
+
+  /* The board's "Suggestion only" callout, and the estimate behind its
+   * approval chip. Both are real rows filtered server-side on this card. */
+  const findings = useCollection(
+    'inspectionFindings',
+    { filter: { jobCardId: job?._id ?? '' } },
+    { enabled: Boolean(job?._id) }
+  )
+  const estimates = useCollection(
+    'estimates',
+    { filter: { jobCardId: job?._id ?? '' } },
+    { enabled: Boolean(job?._id) }
+  )
 
   if (jobs.isLoading) return <Loading label="Loading job card..." />
 
@@ -110,636 +176,236 @@ export function JobCardDetail() {
     ? (technicians.data as TechnicianRow | undefined)
     : undefined
 
-  const hideContact = fieldHidden('Customer contact details')
-  const stageLabel = railLabelFor(job.stage)
+  /* The one estimate this card's approval chip speaks for. `approved` is the
+   * status the customer-approval flow writes; anything else is not an
+   * approval and gets no chip. */
+  const estimate = (estimates.data as readonly EstimateRow[] | undefined)?.find(
+    (row) => row.status === 'approved'
+  )
 
-  const shared = {
+  /* A finding with no `estimateLineId` has not been offered to the customer
+   * yet, which is exactly what the board's callout says: a suggestion, not
+   * approved work. `ok` findings are not suggestions — nothing is being
+   * proposed — so they are left out. */
+  const suggestions = (
+    (findings.data as readonly FindingRow[] | undefined) ?? []
+  ).filter((row) => row.estimateLineId === null && row.severity !== 'ok')
+
+  const shared: SharedProps = {
     job,
     customer,
     vehicle,
     technician,
     invoice,
+    estimate,
+    suggestions,
     lines: (lines.data ?? []) as readonly LineRow[],
     linesLoading: lines.isLoading,
-    hideContact,
+    workLines: workLines.data?.rows ?? [],
+    workLinesLoading: workLines.isLoading,
+    hideContact: fieldHidden('Customer contact details'),
   }
 
-  if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} />
+  if (isMobile) return <MobileLayout {...shared} />
+  return <DesktopLayout {...shared} />
+}
+
+/* ----------------------------------------------------------------- desktop */
+
+/** `JobCardDetail.dc.html`: a 1240px column of the header strip, the hero card
+ *  with its six-cell `dl`, the stage rail, then a two-column body — the work
+ *  on the left and the record's context on the right. */
+function DesktopLayout({
+  job,
+  customer,
+  vehicle,
+  technician,
+  invoice,
+  estimate,
+  suggestions,
+  lines,
+  linesLoading,
+  workLines,
+  workLinesLoading,
+  hideContact,
+}: SharedProps) {
+  const { t } = usePreferences()
+  const stageLabel = railLabelFor(job.stage)
 
   return (
-    <div className="flex max-w-[1200px] animate-fade-up motion-reduce:animate-none flex-col gap-6">
-      <div>
-        <Link
-          to="/job-cards"
-          className="inline-flex items-center gap-1.5 font-action text-[13px] text-muted no-underline hover:no-underline"
-        >
-          <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={14} />
-          {t('Back to Job Cards')}
-        </Link>
-      </div>
-
+    <div className="flex w-full max-w-[1240px] flex-col gap-6">
+      {/* The board's header strip. The breadcrumb is the screen's; the
+          notifications button beside it on the board is Topbar's, which
+          AppShell already renders. Print stays here because the shell has no
+          print control and this record has a print layout. */}
       <div className="flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div
-              className="absolute inset-0 rounded-xl bg-salis-blue opacity-30 blur-lg"
-              aria-hidden
-            />
-            <div className="relative flex rounded-xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-              <Icon name="ClipboardList" size={28} />
-            </div>
-          </div>
-          <div>
-            <h1 className="font-display text-[26px] font-black text-heading" dir="ltr">
-              {job.id}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted">
-              {t('Created')}: <CreatedAt value={job._createdAt} />
-            </p>
-          </div>
-        </div>
+        <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-label text-muted">
+          <Link to="/dashboard" className="text-muted no-underline hover:text-salis-blue">
+            {t('Dashboard')}
+          </Link>
+          <span aria-hidden>/</span>
+          <Link to="/job-cards" className="text-muted no-underline hover:text-salis-blue">
+            {t('Job cards')}
+          </Link>
+          <span aria-hidden>/</span>
+          <span aria-current="page" dir="ltr" className="font-mono font-semibold text-heading">
+            {job.id}
+          </span>
+        </nav>
         <span className="flex-1" />
-        <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
-        <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
         <Button variant="subtle" size="md" onClick={() => window.print()}>
-          <Icon name="Printer" size={14} />
+          <Icon name="Printer" size={16} />
           {t('Print')}
         </Button>
       </div>
 
+      <HeroCard
+        job={job}
+        vehicle={vehicle}
+        technician={technician}
+        action={<StageAction job={job} invoice={invoice} />}
+      />
+
       <WorkflowStepper current={stageLabel} />
 
-      <NextStep job={job} invoice={invoice} />
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <WorkItemsPanel rows={workLines} loading={workLinesLoading} />
+          {suggestions.map((finding) => (
+            <SuggestionCallout key={finding._id ?? finding.item} finding={finding} job={job} />
+          ))}
+          <TechnicianNotesPanel rows={workLines} loading={workLinesLoading} />
+          <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
+          <PartWarrantyPanel jobCardId={job._id} lines={lines} />
+        </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <CustomerPanel
-          job={job}
-          customer={customer}
-          vehicle={vehicle}
-          hideContact={hideContact}
-        />
-        <AssignmentPanel job={job} technician={technician} />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <ServicesPanel job={job} />
-        <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
-      </div>
-
-      <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} />
-
-      <div className="flex justify-end">
-        <CostSummary invoice={invoice} className="w-full sm:w-[320px]" />
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          <CustomerCard
+            job={job}
+            customer={customer}
+            estimate={estimate}
+            hideContact={hideContact}
+          />
+          <TotalsCard invoice={invoice} />
+          <ActivityCard job={job} rows={workLines} estimate={estimate} />
+          {/* CC-03: the offer behind the technician named in the hero —
+              accepted, rejected, or waiting on an answer the office owes. */}
+          <AssignmentOfferPanel jobRef={job._id ?? job.id} />
+        </aside>
       </div>
     </div>
   )
 }
 
-/* --------------------------------------------------------------- next step */
-
-/** Where the card goes from here: the stage screen that holds this stage's
- *  work, opened on this card. The move itself happens there, through the
- *  server, so nothing on this screen changes the stage. Past delivery there is
- *  no stage screen: an invoiced card opens its invoice, and a closed one says
- *  it is closed. */
-function NextStep({ job, invoice }: { job: JobRow; invoice?: InvoiceRow }) {
-  const { t, rtl } = usePreferences()
-  const navigate = useNavigate()
-  const step = stageScreenFor(job)
-
-  let body: ReactNode
-  if (step) {
-    body = (
-      <Button size="md" onClick={() => navigate(step.href)}>
-        {t(step.action)}
-        <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={14} />
-      </Button>
-    )
-  } else if (job.stage === 'invoiced') {
-    body = (
-      <div className="flex flex-wrap items-center gap-2">
-        {invoice ? (
-          <Button variant="outline" size="md" onClick={() => navigate(`/invoice-detail?id=${encodeURIComponent(invoice.id)}`)}>
-            <Icon name="Receipt" size={14} />
-            {t('Open the invoice')}
-          </Button>
-        ) : (
-          <p className="m-0 text-[13px] text-muted">{t('This job card has been invoiced.')}</p>
-        )}
-        <CloseJobCardButton job={job} />
-      </div>
-    )
-  } else {
-    body = (
-      <p className="m-0 text-[13px] text-muted">
-        {t(job.stage === 'closed' ? 'This job card is closed.' : 'This job card has been invoiced.')}
-      </p>
-    )
-  }
-
-  return (
-    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-      <div className="min-w-0">
-        <p className="m-0 text-xs font-semibold text-muted">{t('Next step')}</p>
-        <p className="m-0 text-sm font-bold text-heading">{t(railLabelFor(job.stage))}</p>
-      </div>
-      {body}
-    </Card>
-  )
-}
+/** The board's hero: the code as the page's h1, the state chips beside it, the
+ *  customer and vehicle under it, the stage action opposite, and the record's
+ *  six identifying figures across the foot. */
 
 /* ------------------------------------------------------------------ mobile */
 
-/** `JobCardDetail.Mobile.dc.html`: a 56px bar with the code and both pills, a
- *  scrolling stage strip under it, then one column of cards at 16px padding. */
+/** `JobCardDetail.Mobile.dc.html`: the navy sub-header, a stage card with the
+ *  six-segment bar, one scrolling column, and the action bar pinned under it.
+ *
+ *  `/job-detail` is in `OWNS_MOBILE_CHROME`, so `AppShell` renders no
+ *  `MobileHeader` and stops scrolling `main` — before this, the shell's header
+ *  and this screen's own bar were both on screen at once. */
 function MobileLayout({
   job,
   customer,
   vehicle,
   technician,
   invoice,
+  estimate,
+  suggestions,
   lines,
   linesLoading,
+  workLines,
+  workLinesLoading,
   hideContact,
-  stageLabel,
-}: SharedProps & { stageLabel: string }) {
-  const { t, rtl } = usePreferences()
+}: SharedProps) {
+  const { t } = usePreferences()
+  const openNav = useMobileNav()
 
   return (
-    <div className="-mx-4 -my-4 flex flex-col">
-      <div className="flex items-center gap-2.5 border-b border-border bg-sidebar px-4 py-3.5">
-        <Link to="/job-cards" aria-label={t('Back to Job Cards')} className="flex text-muted">
-          <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={20} />
-        </Link>
-        <h1
-          className="min-w-0 flex-1 truncate font-display text-[17px] font-extrabold text-heading"
-          dir="ltr"
-        >
-          {job.id}
-        </h1>
-        <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
-        <PriorityBadge value={job.pr} label={t(job.pr)} />
-      </div>
+    <>
+      <MobileSubHeader
+        backTo="/job-cards"
+        title={job.id}
+        code
+        subtitle={`${job.cust} · ${job.veh}`}
+        action={
+          openNav ? (
+            <button
+              type="button"
+              onClick={openNav}
+              /* The board draws a "More" overflow here. There is no record
+                 menu behind it, and a mobile route under `data-shell="app"`
+                 does need a way to reach navigation — `e2e/tablet.spec.ts`
+                 requires a visible button named "Open menu" on every one of
+                 441 routes, ratcheted at zero. So the control the board draws
+                 is the navigation opener, named for what it opens. Same
+                 reasoning as `MobileTabBar`'s "More" on the root screens. */
+              aria-label={t('Open menu')}
+              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+            >
+              {/* `MoreHorizontal` is the registry's own name for lucide's
+                  `Ellipsis` (`MoreHorizontal: Ellipsis` in the generated map);
+                  the board draws the vertical one, which the registry does
+                  not carry. Passing the lucide name renders nothing at
+                  runtime, and `icon-registry.test.ts` is the guard that says
+                  so — it caught exactly that here. */}
+              <Icon name="MoreHorizontal" size={20} />
+            </button>
+          ) : null
+        }
+      />
 
-      <MobileStageStrip current={stageLabel} />
-
-      <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-3 p-4">
-        <NextStep job={job} invoice={invoice} />
-        <Card className="flex items-center gap-2.5 rounded-xl p-3.5">
-          <Avatar name={job.cust} size={38} />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-heading">{job.cust}</p>
-            <p className="mt-px truncate text-[11px] text-muted">
-              {job.veh}
-              {vehicle ? ` · ${vehicle.plate}` : ''}
-            </p>
-          </div>
+      {/* The only scrolling region. `min-h-0` so it shrinks inside the column
+          rather than pushing the action bar off the bottom. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        <Card className="flex flex-col gap-2.5 p-4">
+          <MobileStageBar job={job} />
+          <dl className="m-0 grid grid-cols-2 gap-2.5 pt-1.5">
+            <Figure label={t('Plate')} value={vehicle?.plate} code />
+            <Figure
+              label={t('Odometer')}
+              value={
+                job.odometerKm !== null && job.odometerKm !== undefined
+                  ? formatKm(job.odometerKm)
+                  : vehicle?.mileage
+              }
+              code
+            />
+            <Figure label="VIN" value={vehicle?.vin} code className="col-span-2" />
+            <Figure label={t('Technician')} value={technician?.name} />
+            <ExpectedDone job={job} />
+          </dl>
         </Card>
 
-        <div className="grid grid-cols-2 gap-2">
-          <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
-          <Stat
-            label={t('Odometer Reading')}
-            value={
-              job.odometerKm !== null && job.odometerKm !== undefined ? (
-                <span dir="ltr">{formatKm(job.odometerKm)}</span>
-              ) : vehicle ? (
-                <span dir="ltr">{vehicle.mileage}</span>
-              ) : (
-                NOT_RECORDED
-              )
-            }
-          />
-        </div>
-
-        <Card className="flex items-center gap-2.5 rounded-[10px] p-3">
-          {technician ? (
-            <>
-              <Avatar name={technician.name} size={32} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-heading">{technician.name}</p>
-                <p className="mt-px text-[10px] text-muted">{t('Assigned Technician')}</p>
-              </div>
-              {technician.rating ? (
-                <span className="text-[11px] font-semibold text-salis-blue" dir="ltr">
-                  ★ {technician.rating}
-                </span>
-              ) : null}
-            </>
-          ) : (
-            <p className="text-xs text-muted">{t('No technician assigned yet')}</p>
-          )}
-        </Card>
-
-        {/* CC-03: the same offer the desktop panel shows, under the name. */}
-        <AssignmentOfferPanel jobRef={job._id ?? job.id} />
-
-        <ServicesPanel job={job} />
+        <WorkItemsPanel rows={workLines} loading={workLinesLoading} />
+        {suggestions.map((finding) => (
+          <SuggestionCallout key={finding._id ?? finding.item} finding={finding} job={job} />
+        ))}
+        <TotalsCard invoice={invoice} />
+        <TechnicianNotesPanel rows={workLines} loading={workLinesLoading} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
-        <CostSummary invoice={invoice} />
 
-        {hideContact || !customer ? null : (
-          <Card className="flex flex-col gap-1 rounded-xl p-3.5">
-            <span className="font-action text-[11px] font-medium text-muted">{t('Phone')}</span>
-            <a
-              href={`tel:${customer.phone.replace(/\s/g, '')}`}
-              dir="ltr"
-              className="font-mono text-[13px]"
-            >
-              {customer.phone}
-            </a>
-          </Card>
-        )}
-      </div>
-    </div>
-  )
-}
+        {/* CC-03: the same offer the desktop aside shows. */}
+        <AssignmentOfferPanel jobRef={job._id ?? job.id} />
 
-/** The phone's stage rail: 16px dots, 9px labels, scrolls sideways rather than
- *  compressing six steps into 390px. */
-function MobileStageStrip({ current }: { current: string }) {
-  const { t } = usePreferences()
-  const currentIndex = WORKSHOP_STAGES.indexOf(current as (typeof WORKSHOP_STAGES)[number])
-
-  return (
-    <ol
-      aria-label={t('Progress')}
-      tabIndex={0}
-      className="flex list-none items-center overflow-x-auto border-b border-border bg-card px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue"
-    >
-      {WORKSHOP_STAGES.map((stage, index) => {
-        const isCurrent = index === currentIndex
-        const isDone = index < currentIndex
-        return (
-          <li key={stage} className="flex flex-shrink-0 items-center">
-            <span
-              className="flex items-center gap-[3px]"
-              aria-current={isCurrent ? 'step' : undefined}
-            >
-              <span
-                className={cn(
-                  'flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold',
-                  isCurrent
-                    ? 'bg-salis-gradient text-white'
-                    : isDone
-                      ? 'bg-salis-blue text-white'
-                      : 'border border-border bg-inset text-muted'
-                )}
-              >
-                {isDone ? <Icon name="Check" size={9} strokeWidth={3} aria-label={t('Completed')} /> : index + 1}
-              </span>
-              <span
-                className={cn(
-                  'whitespace-nowrap font-action text-[9px] font-semibold',
-                  isCurrent ? 'text-salis-blue' : isDone ? 'text-heading' : 'text-muted'
-                )}
-              >
-                {t(stage)}
-              </span>
-            </span>
-            {index < WORKSHOP_STAGES.length - 1 ? (
-              <span
-                className={cn(
-                  'mx-0.5 h-0.5 w-2.5 flex-shrink-0 rounded-sm',
-                  isDone ? 'bg-salis-blue' : 'bg-border'
-                )}
-              />
-            ) : null}
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
-/* ------------------------------------------------------------------ panels */
-
-function CustomerPanel({
-  job,
-  customer,
-  vehicle,
-  hideContact,
-}: {
-  job: JobRow
-  customer?: CustomerRow
-  vehicle?: VehicleRow
-  hideContact: boolean
-}) {
-  const { t, rtl } = usePreferences()
-  const contact = [customer?.phone, customer?.email].filter(Boolean).join(' · ')
-
-  return (
-    <Panel icon="User" title={rtl ? AR.customerVehicle : 'Customer & Vehicle'}>
-      <div className="flex items-center gap-3 rounded-[10px] border border-border bg-inset p-3">
-        <Avatar name={job.cust} size={40} />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-heading">{job.cust}</p>
-          {hideContact ? (
-            <p className="mt-0.5 text-xs text-muted" title={t('Hidden for your role')}>
-              —
-            </p>
-          ) : (
-            <p className="mt-0.5 truncate text-xs text-muted" dir="ltr">
-              {contact || '—'}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2.5">
-        <Cell label={t('Vehicle')} value={job.veh} />
-        <Cell label={t('Plate')} value={vehicle?.plate ?? NOT_RECORDED} code />
-        {/* The card's own check-in reading first; the vehicle record's latest
-            known mileage only for a card opened before the reading was taken. */}
-        <Cell
-          label={t('Odometer Reading')}
-          value={
-            job.odometerKm !== null && job.odometerKm !== undefined
-              ? formatKm(job.odometerKm)
-              : (vehicle?.mileage ?? NOT_RECORDED)
-          }
-          code
+        <CustomerCard
+          job={job}
+          customer={customer}
+          estimate={estimate}
+          hideContact={hideContact}
         />
-        {/* The design's fourth cell is Fuel Level. Check-In captures it, no
-            column stores it, and inventing "3/4" here would be exactly the
-            fabricated data this rebuild exists to remove — so the cell carries
-            the VIN, which the vehicle record really holds. */}
-        <Cell label="VIN" value={vehicle?.vin ?? NOT_RECORDED} code />
+        <ActivityCard job={job} rows={workLines} estimate={estimate} />
       </div>
-    </Panel>
+
+      {/* The board's bottom bar. Its 52px "Message customer" button is absent:
+          no app-side messaging client exists, so it would do nothing. */}
+      <MobileActionBar primary={<StageAction job={job} invoice={invoice} mobile />} />
+    </>
   )
 }
-
-function AssignmentPanel({ job, technician }: { job: JobRow; technician?: TechnicianRow }) {
-  const { t, rtl } = usePreferences()
-
-  return (
-    <Panel icon="Users" title={rtl ? AR.assignment : 'Assignment & Schedule'}>
-      {technician ? (
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-border bg-inset p-3">
-          <Avatar name={technician.name} size={36} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-heading">{technician.name}</p>
-            <p className="mt-px text-[11px] text-muted">
-              {technician.specialty || (rtl ? AR.leadTechnician : 'Lead Technician')}
-            </p>
-          </div>
-          {technician.rating ? (
-            <span className="text-[11px] font-semibold text-salis-blue" dir="ltr">
-              ★ {technician.rating}
-            </span>
-          ) : null}
-        </div>
-      ) : (
-        <div className="rounded-[10px] border border-border bg-inset p-3">
-          <EmptyState
-            icon="Users"
-            title={t('No technician assigned yet')}
-            description={t('Assign one from the technician schedule.')}
-          />
-        </div>
-      )}
-
-      {/* CC-03: the offer behind the name above — accepted, rejected, or
-          waiting on an answer the office owes the technician. */}
-      <AssignmentOfferPanel jobRef={job._id ?? job.id} />
-
-      <div className="grid grid-cols-2 gap-2.5">
-        {/* Check-In Time is the record's own creation stamp. The design's other
-            three cells — Est. Completion, Service Advisor, Bay — have no column
-            in `job_cards`; service and priority are what the record does carry. */}
-        <Cell label={rtl ? AR.checkInTime : 'Check-In Time'} value={<CreatedAt value={job._createdAt} />} />
-        <Cell label={t('Last Updated')} value={<CreatedAt value={job._updatedAt} />} />
-        <Cell
-          label={t('Service')}
-          value={<ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />}
-        />
-        <Cell
-          label={t('Priority')}
-          value={<PriorityBadge value={job.pr} label={t(job.pr)} />}
-        />
-      </div>
-    </Panel>
-  )
-}
-
-/** The job's service line, with its position on the rail read as its state.
- *
- *  A job card carries exactly one service in this schema, so this is one row —
- *  the prototype's three were three different jobs' worth of work drawn onto
- *  one card. */
-function ServicesPanel({ job }: { job: JobRow }) {
-  const { t, rtl } = usePreferences()
-  const index = railIndexFor(job.stage)
-  const state = index >= 5 ? 'Completed' : index === 0 ? 'Pending' : 'In Progress'
-
-  return (
-    <Panel icon="Wrench" title={rtl ? AR.services : 'Services'}>
-      <div className="flex items-center gap-2.5 py-2.5">
-        <span className="flex flex-shrink-0 rounded-lg bg-salis-blue/[.08] p-1.5 text-salis-blue">
-          <Icon name="Wrench" size={14} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-body">
-            {t(job.svc.replace(/_/g, ' '))}
-          </p>
-          <p className="mt-px text-[11px] text-muted">{t(railLabelFor(job.stage))}</p>
-        </div>
-        <StatusBadge value={index >= 5 ? 'completed' : index === 0 ? 'pending' : 'in_progress'} label={t(state)} />
-      </div>
-    </Panel>
-  )
-}
-
-/** Parts consumed, read from the job's invoice lines — the only place the API
- *  records what a job actually used. */
-function PartsPanel({
-  lines,
-  loading,
-  invoice,
-}: {
-  lines: readonly LineRow[]
-  loading: boolean
-  invoice?: InvoiceRow
-}) {
-  const { t } = usePreferences()
-  const parts = lines.filter((line) => line.kind === 'part')
-
-  return (
-    <Panel icon="Package" title={t('Parts')}>
-      {loading ? (
-        <Loading inline label="Loading parts..." />
-      ) : parts.length === 0 ? (
-        <EmptyState
-          icon="Package"
-          title={t('No parts recorded')}
-          description={
-            invoice
-              ? t('This job card has an invoice, but no part lines on it yet.')
-              : t('Parts appear here once they are billed to this job card.')
-          }
-        />
-      ) : (
-        <ul className="flex list-none flex-col p-0">
-          {parts.map((line, index) => (
-            <li
-              key={line._id ?? `${line.part}-${index}`}
-              className="flex items-center gap-2.5 border-b border-border py-2 last:border-b-0"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-medium text-body">{line.desc}</p>
-                {line.part ? (
-                  <p className="mt-px font-mono text-[11px] text-muted" dir="ltr">
-                    {line.part}
-                  </p>
-                ) : null}
-              </div>
-              <span className="flex-shrink-0 font-mono text-xs text-muted" dir="ltr">
-                ×{line.qty}
-              </span>
-              <Money sar={line.unit} className="flex-shrink-0 text-[13px] font-semibold text-heading" />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  )
-}
-
-/** The money, exactly as the server computed it.
- *
- *  The design splits the total into parts and labour. Deriving that split in
- *  the browser would be a frontend financial calculation, which Part 5b forbids
- *  — `invoices` exposes subtotal, tax and total, so those are the three rows. */
-function CostSummary({ invoice, className }: { invoice?: InvoiceRow; className?: string }) {
-  const { t } = usePreferences()
-
-  if (!invoice) {
-    return (
-      <Card className={cn('p-5', className)}>
-        <EmptyState
-          icon="Receipt"
-          title={t('Not invoiced yet')}
-          description={t('Totals appear once this job card is invoiced.')}
-        />
-      </Card>
-    )
-  }
-
-  return (
-    <Card className={cn('flex flex-col gap-2 p-5', className)}>
-      <SummaryRow label={t('Subtotal')} halalas={invoice.subtotalHalalas} />
-      <SummaryRow label={t('VAT (15%)')} halalas={invoice.taxHalalas} />
-      <div className="h-px bg-border" />
-      <div className="flex items-center justify-between gap-3 text-xl font-extrabold text-heading">
-        <span>{t('Grand Total')}</span>
-        <Money sar={halalas(invoice.totalHalalas)} className="font-extrabold" />
-      </div>
-      <p className="text-[11px] text-muted">
-        {t('Invoice')} <span dir="ltr" className="font-mono">{invoice.id}</span> ·{' '}
-        {t(invoice.status)}
-      </p>
-    </Card>
-  )
-}
-
-/* ------------------------------------------------------------------ pieces */
-
-/** Halalas on the wire, SAR at the boundary — never the other way round. */
-function halalas(value: number | undefined): number {
-  return (value ?? 0) / 100
-}
-
-const NOT_RECORDED = '—'
-
-/** `42180` → `42,180 km` — the same shape the vehicle record's `mileage` string
- *  already has, so the two readings sit in the same cell without a seam. */
-function formatKm(value: number): string {
-  return `${value.toLocaleString('en-US')} km`
-}
-
-function Cell({
-  label,
-  value,
-  code,
-}: {
-  label: string
-  value: React.ReactNode
-  code?: boolean
-}) {
-  return (
-    <div className="min-w-0">
-      <span className="font-action text-[11px] text-muted">{label}</span>
-      <p
-        dir={code ? 'ltr' : undefined}
-        className={cn(
-          'mt-0.5 truncate font-semibold text-heading',
-          code ? 'font-mono text-[13px]' : 'text-[13px]'
-        )}
-      >
-        {value}
-      </p>
-    </div>
-  )
-}
-
-function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <Card className="rounded-[10px] p-2.5">
-      <span className="text-[10px] text-muted">{label}</span>
-      <p className="mt-0.5 truncate text-xs font-semibold text-heading">{value}</p>
-    </Card>
-  )
-}
-
-
-/** An ISO stamp from the API, or an em dash when the row has none — which is
- *  every fixture row, because the design bundle has no timestamps. */
-function CreatedAt({ value, short }: { value?: string; short?: boolean }) {
-  const { language } = usePreferences()
-  if (!value) return <>{NOT_RECORDED}</>
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return <>{NOT_RECORDED}</>
-  return <span>{formatDate(date, language, short ? SHORT_STAMP : DATE_TIME)}</span>
-}
-
-/* In the reader's language. The server's own `dateUS` strings reach Arabic
- * through `t()`, which re-renders them the same way, so one record still reads
- * one way whichever endpoint served it. */
-const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
-
-/** Five labels the design writes in Arabic that `data/generated/ar.ts` does not
- *  carry. That file belongs to the Arabic agent, so the strings live here, taken
- *  verbatim from `JobCardDetail.dc.html` rather than translated by guess — and
- *  they are a standing request to fold into the generated dictionary. */
-const AR = {
-  customerVehicle: 'العميل والمركبة',
-  assignment: 'التعيين والجدول',
-  leadTechnician: 'الفني الرئيسي',
-  checkInTime: 'وقت الاستلام',
-  services: 'الخدمات',
-} as const
-
-/* ------------------------------------------------------------------- types */
-
-interface SharedProps {
-  job: JobRow
-  customer?: CustomerRow
-  vehicle?: VehicleRow
-  technician?: TechnicianRow
-  invoice?: InvoiceRow
-  lines: readonly LineRow[]
-  linesLoading: boolean
-  hideContact: boolean
-}
-
-/** `customers`/`vehicles`/`technicians`/`invoices` now carry the columns the
- *  design fixtures never had directly on `Repository` (F-020); `invoiceId` on
- *  a line is the one survivor here, since `invoiceLines` has no per-entity
- *  extras declared there yet. */
-type CustomerRow = RowOf<'customers'>
-type VehicleRow = RowOf<'vehicles'>
-type TechnicianRow = RowOf<'technicians'>
-type InvoiceRow = RowOf<'invoices'>
-type LineRow = RowOf<'invoiceLines'> & { invoiceId?: string }

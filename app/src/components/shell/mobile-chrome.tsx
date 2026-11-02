@@ -42,6 +42,12 @@ import { createContext, useContext, type ReactNode } from 'react'
  *  gate, correctly. */
 const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   '/job-cards', // JobCards.Mobile.dc.html
+  /* JobCardDetail.Mobile.dc.html. A detail screen, so its chrome is
+   * `MobileSubHeader` (back chevron + code) rather than `MobileTopHeader`, and
+   * `MobileActionBar` rather than `MobileTabBar` — which means the tablet
+   * gate's menu button comes from the header's own "More" control instead of a
+   * tab bar's fourth item. Same contract, different part of the design. */
+  '/job-card-detail',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

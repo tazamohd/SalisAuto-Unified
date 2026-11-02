@@ -7,6 +7,18 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // design's own word, not a fresh translation.
   "Breadcrumb": "مسار التنقل",
 
+  // The job-card detail board's section titles and work-item states, each taken
+  // from `JobCardDetail.dc.html` / `.Mobile.dc.html`, which write both scripts
+  // side by side. The Arabic half is lifted verbatim; none of it is translated
+  // by guess. "Vehicle received" is the wording the board's own activity log
+  // uses for the card's opening event.
+  "Work items": "بنود العمل",
+  "Suggestion only": "اقتراح فقط",
+  "Add to estimate": "إضافة لعرض السعر",
+  "Technician notes": "ملاحظات الفني",
+  "Not started": "لم يبدأ",
+  "Vehicle received": "تم استلام المركبة",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
