@@ -173,8 +173,33 @@ for (const [stem, screen] of STEM_ALIAS) {
   if (!ALIASES_OF.has(screen)) ALIASES_OF.set(screen, [])
   ALIASES_OF.get(screen).push(stem)
 }
+
+/** The registry's name for a canvas screen, where the two simply differ.
+ *
+ *  `STEM_ALIAS` above folds two *canvas* stems into one screen, and happens to
+ *  double as a registry lookup because the Dashboard's second stem is also its
+ *  registry name. That coincidence does not generalise: the workshop flow's
+ *  stage screens are drawn as `CheckIn`, `Inspection`, `Estimate`,
+ *  `QualityCheck` and `Delivery`, and the app registers them as
+ *  `WorkshopCheckIn`, `WorkshopInspection` and so on. One canvas stem, one
+ *  screen, two names — which `STEM_ALIAS` cannot express without claiming a
+ *  stem that does not exist.
+ *
+ *  So this is its own map, and it is deliberately explicit rather than a
+ *  `Workshop` prefix rule: `KioskCheckIn` is also a check-in screen and is not
+ *  this one, and a rule that guessed would have quietly matched it. Each entry
+ *  is added as the port reaches that screen, so a wrong guess cannot sit here
+ *  unnoticed ahead of the work.
+ *
+ *  It maps names only. The screen still has to earn its row: designSource,
+ *  designMobileSource, no PLACEHOLDER, an RBAC module, a dataSource, all four
+ *  states and all four quadrants are checked exactly as before. */
+const REGISTRY_ALIAS = new Map([['CheckIn', 'WorkshopCheckIn']])
+
 const entryFor = (screen) => {
   const names = [screen, ...(ALIASES_OF.get(screen) ?? [])]
+  const aliased = REGISTRY_ALIAS.get(screen)
+  if (aliased) names.push(aliased)
   for (const name of names) {
     const found = byName.get(name)
     if (found) return found

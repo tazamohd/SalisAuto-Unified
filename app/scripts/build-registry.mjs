@@ -313,8 +313,22 @@ const ported = new Set(
 
 /** The canvas's name for a screen the registry calls something else. The
  *  Dashboard's desktop boards are `Main{,.Dark}.dc.html` while its phone
- *  boards are `Dashboard.Mobile{,.Dark}.dc.html`. */
-const CANVAS_NAME = new Map([['Dashboard', 'Main']])
+ *  boards are `Dashboard.Mobile{,.Dark}.dc.html`.
+ *
+ *  The workshop flow's stage screens are the other case: drawn as `CheckIn`,
+ *  `Inspection`, `Estimate`, `QualityCheck` and `Delivery`, registered as
+ *  `WorkshopCheckIn` and friends. Entries are added as the port reaches each
+ *  screen — `check-design-coverage.mjs` carries the same pairing in its own
+ *  `REGISTRY_ALIAS`, pointing the other way, because that script asks "which
+ *  registry entry is this board's?" and this one asks "which board is this
+ *  entry's?".
+ *
+ *  Deliberately explicit rather than a `Workshop` prefix rule: `KioskCheckIn`
+ *  is also a check-in screen and is not this one. */
+const CANVAS_NAME = new Map([
+  ['Dashboard', 'Main'],
+  ['WorkshopCheckIn', 'CheckIn'],
+])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
 
