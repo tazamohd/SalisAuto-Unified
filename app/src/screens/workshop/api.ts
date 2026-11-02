@@ -159,6 +159,26 @@ export function assignJob(
   return post(`jobs/${encodeURIComponent(ref)}/assign`, expected ? { techId, expected } : { techId })
 }
 
+/** `GET /jobs/:id/expected-duration` — what the assigning control prefills with
+ *  (`expectedDurationAdvice` in the contract). `mayAssign` mirrors the garage's
+ *  own role list (D-094); the assign route is still the boundary. */
+export interface ExpectedDurationAdvice {
+  service: string
+  standardMinutes: number | null
+  suggestedMinutes: number | null
+  sampleCount: number
+  minSamples: number
+  autoFill: boolean | null
+  prefill: number | null
+  prefillSource: JobExpectedDuration['source'] | null
+  mayAssign: boolean
+  allowedRoles: string[] | null
+}
+
+export function fetchExpectedDuration(ref: string): Promise<ExpectedDurationAdvice> {
+  return get(`jobs/${encodeURIComponent(ref)}/expected-duration`)
+}
+
 /* ── CC-03: the technician answers an assignment (W9 · N20) ── */
 
 /** The live assignment offer for a job — `GET /jobs/:id/assignment`.

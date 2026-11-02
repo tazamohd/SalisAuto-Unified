@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-10-30
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-349 behavioural use cases.
+355 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -122,6 +122,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID | PATCH /customer-app/catalogue/canned-jobs/:id | — | (dynamic: module):e | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-PATCH-CUSTOMER-APP-CATALOGUE-PARTS-ID | PATCH /customer-app/catalogue/parts/:id | — | (dynamic: module):e | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-INSURANCE-INCIDENTS | POST /customer-app/insurance/incidents | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-app.ts` |
+| UC-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE | POST /customer-app/invoices/:id/pay-online | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-work.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATION-PREFERENCES-MARKETING-CONSENT | POST /customer-app/notification-preferences/marketing-consent | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-notification-preferences.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATIONS | POST /customer-app/notifications | owner, manager, advisor, callcenter, test | crm:c | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATIONS-ID-READ | POST /customer-app/notifications/:id/read | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | — | `server/src/routes/customer-app.ts` |
@@ -130,6 +131,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CUSTOMER-APP-PRIVACY-REQUESTS-ID-WITHDRAW | POST /customer-app/privacy-requests/:id/withdraw | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | — | `server/src/routes/pdpl.ts` |
 | UC-POST-CUSTOMER-APP-WALLET-TOKENS | POST /customer-app/wallet/tokens | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID | DELETE /customer-app/wallet/tokens/:id | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | — | `server/src/routes/customer-app.ts` |
+| UC-POST-CUSTOMER-APP-WORK-ID-APPROVAL-LINK | POST /customer-app/work/:id/approval-link | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-work.ts` |
 | UC-POST-CUSTOMERS-ID-PORTAL-ACCESS | POST /customers/:id/portal-access | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-DATA-IMPORT-ENTITY | POST /data-import/:entity | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/data-import.ts` |
 | UC-POST-DEBIT-NOTES-ID-CANCEL | POST /debit-notes/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/debit-notes.ts` |
@@ -159,7 +161,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-ESTIMATES-ID-APPLY-DISCOUNT-CODE | POST /estimates/:id/apply-discount-code | owner, manager, advisor, test | estimates:c | — | — | — | — | `server/src/routes/promotions.ts` |
 | UC-POST-ESTIMATES-ID-APPROVE | POST /estimates/:id/approve | owner, manager, test | estimates:a | yes | — | — | yes | `server/src/routes/estimates.ts` |
 | UC-POST-ESTIMATES-ID-INVOICE | POST /estimates/:id/invoice | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
-| UC-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK | POST /estimates/:id/issue-approval-link | owner, manager, advisor, test | estimates:e | — | — | — | — | `server/src/routes/approval-links.ts` |
+| UC-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK | POST /estimates/:id/issue-approval-link | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/approval-links.ts` |
 | UC-POST-ESTIMATES-ID-LINES-LINEID-DECLINE | POST /estimates/:id/lines/:lineId/decline | owner, manager, test | estimates:a | — | — | — | yes | `server/src/routes/estimates.ts` |
 | UC-POST-ESTIMATES-ID-REJECT | POST /estimates/:id/reject | owner, manager, test | estimates:a | — | — | — | — | `server/src/routes/estimates.ts` |
 | UC-POST-ESTIMATES-ID-REQUEST-APPROVAL-OTP | POST /estimates/:id/request-approval-otp | owner, manager, advisor, test | estimates:e | — | — | — | — | `server/src/routes/estimate-otp.ts` |
@@ -221,7 +223,10 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-JOBS-ID-ASSIGNMENT-ANSWER | POST /jobs/:id/assignment/answer | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
 | UC-POST-JOBS-ID-ASSIGNMENT-RESPOND | POST /jobs/:id/assignment/respond | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
 | UC-POST-JOBS-ID-HOLDS | POST /jobs/:id/holds | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop-floor.ts` |
+| UC-POST-JOBS-ID-QC-RESULT | POST /jobs/:id/qc-result | owner, manager, advisor, qc, test | jobcards:a | — | — | — | yes | `server/src/routes/qc-results.ts` |
 | UC-POST-JOBS-ID-TRANSITION | POST /jobs/:id/transition | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop.ts` |
+| UC-POST-JOBS-ID-WORK-LINES-LINEID-DONE | POST /jobs/:id/work-lines/:lineId/done | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-work-lines.ts` |
+| UC-POST-JOBS-ID-WORK-LINES-LINEID-UNDONE | POST /jobs/:id/work-lines/:lineId/undone | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-work-lines.ts` |
 | UC-POST-LEAVE-REQUESTS-ID-APPROVE | POST /leave-requests/:id/approve | owner, hr, test | hr:a | — | — | — | yes | `server/src/routes/leave.ts` |
 | UC-POST-LEAVE-REQUESTS-ID-REJECT | POST /leave-requests/:id/reject | owner, hr, test | hr:a | — | — | — | — | `server/src/routes/leave.ts` |
 | UC-POST-LOANERS-AGREEMENTS | POST /loaners/agreements | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | — | `server/src/routes/workshop-ops/loaners.ts` |
@@ -276,6 +281,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-PUBLIC-CUSTOMERS-REGISTER | POST /public/customers/register | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-POST-PUBLIC-CUSTOMERS-RESEND-OTP | POST /public/customers/resend-otp | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-POST-PUBLIC-CUSTOMERS-VERIFY-OTP | POST /public/customers/verify-otp | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
+| UC-POST-PUBLIC-ESTIMATES-TOKEN-QUOTE | POST /public/estimates/:token/quote | — | public / auth | — | — | — | yes | `server/src/routes/public-approval.ts` |
 | UC-POST-PUBLIC-ESTIMATES-TOKEN-REQUEST-OTP | POST /public/estimates/:token/request-otp | — | public / auth | — | — | — | yes | `server/src/routes/public-approval.ts` |
 | UC-POST-PUBLIC-ESTIMATES-TOKEN-SIGN | POST /public/estimates/:token/sign | — | public / auth | — | — | — | yes | `server/src/routes/public-approval.ts` |
 | UC-POST-PUBLIC-ESTIMATES-TOKEN-VERIFY-OTP | POST /public/estimates/:token/verify-otp | — | public / auth | — | — | — | yes | `server/src/routes/public-approval.ts` |

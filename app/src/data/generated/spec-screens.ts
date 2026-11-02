@@ -2,7 +2,7 @@
 // Source: project/gms-data.js (the design bundle's source of truth).
 import type { SpecScreenRef } from '../types'
 
-/** The product's full feature map — 235 screens parsed from
+/** The product's full feature map — 233 screens parsed from
  *  project/spec/. 30 have a matching `.dc.html` design;
  *  the rest have only a screenshot and a templated spec.
  *  Routing fields only; the prose is in `spec-screen-details.ts`,
@@ -716,24 +716,10 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "designScreen": null
   },
   {
-    "id": "102",
-    "name": "Technician-Mobile",
-    "title": "Technician Mobile",
-    "route": "/technician-mobile",
-    "designScreen": null
-  },
-  {
     "id": "103",
     "name": "Technician-App-Home",
     "title": "Technician App Home",
     "route": "/technician-app-home",
-    "designScreen": null
-  },
-  {
-    "id": "104",
-    "name": "Technician-App-Jobs",
-    "title": "Technician App Jobs",
-    "route": "/technician-app-jobs",
     "designScreen": null
   },
   {

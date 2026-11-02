@@ -43,9 +43,7 @@ import { TechnicianPortalProfile } from '../portals/technician/TechnicianPortalP
 import { TechnicianPortalAttendance } from '../portals/technician/TechnicianPortalAttendance'
 import { TechnicianPortalGuides } from '../portals/technician/TechnicianPortalGuides'
 import { TechnicianPortalSoftware } from '../portals/technician/TechnicianPortalSoftware'
-import { TechnicianMobile } from '../portals/technician/TechnicianMobile'
 import { TechnicianAppHome } from '../portals/technician/TechnicianAppHome'
-import { TechnicianAppJobs } from '../portals/technician/TechnicianAppJobs'
 import { TechnicianAppClock } from '../portals/technician/TechnicianAppClock'
 import { TechnicianAppLookup } from '../portals/technician/TechnicianAppLookup'
 import { TechnicianAppProfile } from '../portals/technician/TechnicianAppProfile'
@@ -102,9 +100,7 @@ export const SCREENS: DomainScreens = {
   'Technician-Portal-Attendance': { component: TechnicianPortalAttendance, shell: PortalShell },
   'Technician-Portal-Guides': { component: TechnicianPortalGuides, shell: PortalShell },
   'Technician-Portal-Software': { component: TechnicianPortalSoftware, shell: PortalShell },
-  'Technician-Mobile': { component: TechnicianMobile, shell: PortalShell },
   'Technician-App-Home': { component: TechnicianAppHome, shell: PortalShell },
-  'Technician-App-Jobs': { component: TechnicianAppJobs, shell: PortalShell },
   'Technician-App-Clock': { component: TechnicianAppClock, shell: PortalShell },
   'Technician-App-Lookup': { component: TechnicianAppLookup, shell: PortalShell },
   'Technician-App-Profile': { component: TechnicianAppProfile, shell: PortalShell },

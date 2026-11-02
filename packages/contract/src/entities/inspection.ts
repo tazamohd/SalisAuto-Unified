@@ -282,3 +282,19 @@ export const healthCheckReport = z.object({
   findings: z.array(healthCheckFinding),
 })
 export type HealthCheckReport = z.infer<typeof healthCheckReport>
+
+/** `GET /inspection-findings/summary` — what a count of rows cannot say: how
+ *  many distinct vehicles the live findings log covers. A finding belongs to a
+ *  job card; a job card carries a `vehicle_id` (null for a walk-in recorded by
+ *  label only, which then counts by its label). */
+export const inspectionFindingsSummary = z.object({
+  vehicles: z.number().int().nonnegative(),
+  /** Exact counts for the tiles. The paged reads cap their totals
+   *  (`COUNT_CEILING`), so subtracting two capped figures can report no
+   *  failures on a log that has them; these are aggregates, uncapped. */
+  total: z.number().int().nonnegative(),
+  failed: z.number().int().nonnegative(),
+  unsafe: z.number().int().nonnegative(),
+  awaitingReview: z.number().int().nonnegative(),
+})
+export type InspectionFindingsSummary = z.infer<typeof inspectionFindingsSummary>
