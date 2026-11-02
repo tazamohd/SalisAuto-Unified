@@ -273,7 +273,7 @@ reused as-is — `salis-gate-keeper.md` was corrected from "twelve links" to thi
 - **`check-tokens` reads comments.** A token's hex quoted in a doc comment counts as an inline
   literal against a budget of 3. Name tokens in prose instead; this cost one debugging round.
 
-## Verified state of the branch
+## Verified state of the branch at the end of the pre-wave
 
 From `app/`, at `24db47c`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden / 0 drift /
 3 inline (baseline untouched), i18n 6688 of 6688, `check-design-coverage` 0 of 75 ported against a
@@ -322,19 +322,130 @@ gap at Repair, which is the canvas's choice and not an omission to fix.
   `build-registry.mjs`. Deliberately a list and not a filesystem check: P1
   imported all 291 boards at once, so "a board exists" is true everywhere and
   would have marked the port finished on day one.
+- **The first screen is ported and the gate has moved** — `JobCards`, both
+  compositions, `39cf86d` / `48d8054` / `648edb8`. The ledger is 71 and
+  `PORTED.json` is no longer empty, so the recipe below is proven rather than
+  proposed. One screen of 72 done, 7 of the pilot's 8 to go.
 
 ### Screens
 
-**JobCards — mobile DONE** (`92e3c86`), desktop owed.
-`e2e/quadrants/JobCards.spec.ts` is green 16/16 across all four quadrants, and `/job-cards` is in
-`OWNS_MOBILE_CHROME`. It is **not** in `PORTED.json` and the coverage gate still owes it, correctly:
-`designSource` would then claim the desktop board too, and the desktop half is unported.
+**JobCards — DONE, both compositions.** Mobile `92e3c86`, desktop `39cf86d`, sweep `48d8054`,
+ledger `648edb8`. `e2e/quadrants/JobCards.spec.ts` is green **32/32** across all four quadrants
+(was 16/16), `/job-cards` is in `OWNS_MOBILE_CHROME`, and JobCards is in `PORTED.json` — **the
+first of 72 to clear the coverage gate**, which now reads 1 of 72 against a ledger of 71.
 
-Three things the board draws that are deliberately absent, because the data does not exist:
+Three things the mobile board draws that are deliberately absent, because the data does not exist:
 the **plate** and the **total** on each card (`RowOf<'jobs'>` is `{id, cust, veh, svc, st, pr}` —
 no plate, no money), and the header's **"· 27 open"** ("open" is not one of the four statuses the
 data has, so the figure would encode a definition nobody agreed). The filter-pill counts are real,
 derived from the statuses actually present rather than the board's five fixture labels.
+
+#### The desktop board has seven columns, not ten — and five things are owed
+
+The handover rounded this and the rounding mattered. `JobCards.dc.html`'s `colDefs` is **seven**
+columns, and three of the fields that read as missing columns are **sub-lines inside cells**: the
+date under the job number, the phone under the customer, the plate under the vehicle. So the
+unbacked set is two whole columns and two sub-lines, not four columns.
+
+Re-verified by typecheck, not by reading. A probe asking for six keys returned one error each:
+`RowOf<'jobs'>` is exactly `"id" | "cust" | "veh" | "svc" | "st" | "pr" | keyof EntityMeta`, so
+`stage`, `assignedTechId`, `plate`, `phone`, `total` and `promisedAt` are **all** absent.
+
+| Board field | Where it sits | Shipped? |
+|---|---|---|
+| job id | column | **yes** — mono, LTR |
+| date | sub-line under the id | **yes**, as `_createdAt` labelled "Opened" — see below |
+| customer | column | **yes** |
+| phone | sub-line under the customer | **no** — belongs to the customer |
+| vehicle | column | **yes** |
+| plate | chip under the vehicle | **no** — belongs to the vehicle |
+| service | column | **yes** — `ServiceBadge` |
+| status | column | **yes** — `StatusBadge` |
+| technician | column | **no** — not on the row, and an id would need a name lookup |
+| total | column | **no** — belongs to an estimate or invoice |
+
+**Owner's decision, 2026-11-02: ship what has data, record the rest as owed.** Nothing was
+invented. Five items are owed, and the fifth was found on the way:
+
+1. **technician column** — needs `assignedTechId` on the app's `jobs` row *and* a technician-name
+   lookup. The contract already has the id (below).
+2. **total column** — needs an estimate or invoice join.
+3. **phone sub-line** — needs a customer join.
+4. **plate sub-line** — needs a vehicle join.
+5. **the Export button** — the board draws it and `GET /jobs/export` **already exists** on the
+   server (`routes/collections.ts`, generic per collection, gated on `jobcards:x`, audited). What
+   is missing is on the app side: `Collection` in `app/src/data/repository/types.ts` has no
+   `export` method, so there is nothing to call. Shipping the button would have been a control that
+   does nothing — which is what `screens/finance/Invoices.tsx` does today
+   (`onExport={async () => { /* server-side export */ }}`), and that pattern was deliberately not
+   copied.
+
+**The widening task is smaller than it looks for two of those, and bigger for the rest.** The
+contract's `jobCardRow` is *already* much wider than the app's type admits — it carries `stage`,
+`assignedTechId`, `vehicleBrand/Series/Model/Year`, `odometerKm`, `expectedMinutes`, `etaAt` and
+more. The app's `jobs` collection is typed off the **fixture** shape
+(`WithMeta<(typeof T.JOBS)[number]>` in `repository/collections.ts`), not off the contract, so
+`stage` and `assignedTechId` are a *typing* gap on the client, not missing server work. Plate,
+phone and total are genuinely absent even from the contract and need the joins. A job list joining
+vehicle, customer and invoice is a **read model**, not a wider table — that design question is
+still open and still belongs to its own task.
+
+**The date is `_createdAt` and the screen says so.** Owner's call, and the board's own fixtures
+settle the semantics: they run *backwards* against progress — `Ready` on 23 Oct, `Checked in` on
+24 Oct — which is a check-in date, not a delivery promise. It renders as "Opened ⟨date⟩" through
+`formatDate`, so neither reading is left to the reader. Two things to know: `EntityMeta` makes
+`_createdAt` **optional**, and the mock repository stamps meta on **create only** (`applyMeta` has
+two call sites, both creates) — so the five seeded demo rows carry none and the line is correctly
+absent in a demo build. Against the server it is real, because the contract's `jobCardRow` is
+`appRow(…)`, which merges `entityMeta`.
+
+**Priority is shipped and is not on the board.** The board spent that slot on technician and
+total. `pr` is real data the screen already showed, so matching the board exactly would have
+dropped a working column to gain two that cannot be filled. Six columns ship, not five.
+
+#### What the shell already owned, so the screen did not draw it
+
+Only the **breadcrumb** was added. `AppShell` renders `Topbar` above every desktop route and it
+already carries the 44px notifications button the board draws; page padding, the max width and the
+backdrop are the shell's too. Drawing the board's header strip would have put a second header
+inside a padded one. The breadcrumb had no equivalent anywhere in the app — it is the first one.
+
+**Pagination needed no new component.** `DataTable` already takes a `pagination` prop and
+`Pagination` renders a real "from–to of total" with translated controls, so the board's footer was
+slicing, not building. The board's "of 27" is a fixture; the total is `filtered.length`. Narrowing
+resets to page 1 **and** the page is clamped, because `filtered` can shrink without anyone
+narrowing it.
+
+**`DataTable` gained a `toolbar` slot** — the board puts search and the filter trigger in a padded
+strip with a bottom hairline *inside* the table's own card, not in a card above it, and the
+remaining list boards draw the same strip. The board's two pickers next to the search ("Technician",
+"This week") were not built: one needs technician data the row lacks, the other a date filter. The
+screen keeps its real `AdvancedFilters` panel instead.
+
+**Still descoped, unchanged:** row selection, the navy bulk bar, select-all. The desktop spec
+asserts there is no checkbox in the table, so the descope is pinned rather than remembered.
+
+#### What the quadrant run found
+
+- **`nav [aria-current="page"]` matches two elements, not one.** The sidebar's active link carries
+  it as well — correctly — so the breadcrumb's trailing crumb has to be located as
+  `nav span[aria-current="page"]`. It is a `span` and not a link precisely because it is the page
+  you are already on. This failed strict mode in **all four** quadrants, so it was not a
+  language-specific bug like the first run's `/open menu/i`; it is simply a loose locator, and the
+  desktop's extra `nav` is what exposed it.
+- **`check-a11y` reads comments, exactly as `check-tokens` does.** Quoting the board's own labelled
+  breadcrumb nav inside a comment in `ar-supplement.ts` failed `lint:a11y` as a literal
+  `aria-label`. WAVE-0 already warned about a hex in prose; the same applies to an attribute in
+  prose. Name it in words.
+- The anti-fabrication assertions pass in both scripts: the table's text matches neither a currency
+  nor a Saudi plate pattern. That is the gate for the one class of error no static check can see.
+
+#### Added to the Arabic catalog
+
+One key, `"Breadcrumb"` → `"مسار التنقل"`, in `ar-supplement.ts`. Taken from the artboard, which
+labels that landmark in both scripts — the design's own word, not a fresh translation.
+`ar-coverage.test.ts` holds `AR_SUPPLEMENT`'s orphans at **zero** (a stricter rule than the
+`ar-overrides-*` ratchet), so the key is used by the source that asked for it.
 
 ### Decisions taken
 
@@ -345,6 +456,15 @@ derived from the statuses actually present rather than the board's five fixture 
   **Nothing creates an assignment offer** — no insert of `jobAssignments` anywhere in `server/src/`.
   So the desktop reskin ships without the bulk bar, and an offer-creating endpoint is a separate
   task with the offer/accept workflow's own rules. Select-all and pagination are unaffected.
+  **Shipped that way** — and `e2e/quadrants/JobCards.spec.ts` asserts no checkbox exists in the
+  table, so the descope is enforced rather than remembered.
+
+- **JobCards' desktop columns: ship what has data** — owner's call, 2026-11-02. Of the board's
+  seven columns and three cell sub-lines, the two unbacked columns (technician, total) and the two
+  unbacked sub-lines (phone, plate) are **omitted and recorded as owed**, rather than widening the
+  `jobs` collection first. The date sub-line ships as `_createdAt` labelled "Opened". **Priority
+  ships although the board has no column for it**, because `pr` is real and the screen already
+  showed it. Full table and the five owed items under *Screens* above.
 
 ### Findings that change the work
 - **`Inspection` has tablet boards** (`Inspection.Tablet{,.Dark}`) and is the
@@ -370,21 +490,42 @@ run `npm run check-design-coverage -- --verbose` and watch its row clear · lowe
 the ledger with `--update`. `salis-design-review`, `salis-sweeps` and
 `salis-acceptance` are the tiers that then sign it off.
 
+## Verified state of the branch, at `648edb8`
+
+From `app/`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden / 0 drift / 3 inline
+(baseline untouched), `check-design-coverage` **1 of 72 ported against a ledger of 71** · `lint:css`
+clean · `lint:a11y` clean · `typecheck` clean · **312 test files, 6005 tests passed**, 1 expected
+fail · `e2e/quadrants/JobCards.spec.ts` **32 passed** across `light-en`, `dark-en`, `light-ar`,
+`dark-ar`.
+
+No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered only by
+`check-design-coverage -- --update`.
+
 ## Next action
 
-The pilot's rails are in: the denominator is right, the mobile shell question is settled, and the
-registry can record which design a screen was built from. **No screen is reskinned yet** — the
-coverage gate reads 0 of 72, honestly.
+**JobCards is done, both compositions** — the first of the 72 to clear, so the per-screen recipe
+below is now proven end to end rather than proposed.
 
-**JobCards' desktop half** is next, and it is unblocked: the bulk bar is descoped (see Decisions
-taken), so it is breadcrumb, the 34px title and subtitle, the status filter rail, the table and
-pagination. When it lands, add `JobCards` to `PORTED.json`, extend
-`e2e/quadrants/JobCards.spec.ts` with the desktop viewport, and the coverage gate should clear its
-row — the first of 72.
+**`JobCardDetail` is next**, the canvas's `x = 3040` column and the other half of the screen just
+finished. Then the rest of the pilot in the canvas's order. `Inspection` is worth pulling early: it
+is the only screen with tablet boards, so it is what proves P3's `tablet:` variant now that the
+variant actually compiles.
 
-Then the remaining 6, in the canvas's order. `Inspection` is worth doing early: it is the only
-screen with tablet boards, so it is what proves P3's `tablet:` variant now that the variant actually
-compiles.
+Three things JobCards learned that the next screen should start from:
+
+- **Read the board's own `colDefs`/render block, not a summary of it.** The handover described ten
+  columns; the board has seven plus three cell sub-lines, and the difference changed what "ship the
+  columns that have data" meant.
+- **Check the contract before calling a field missing.** `jobCardRow` is far wider than the app's
+  `RowOf<'jobs'>`, because the collection is typed off the fixture shape rather than the contract.
+  Some of what looks like server work is a client typing gap.
+- **A control the board draws but nothing can serve is omitted and recorded, never stubbed.** Export
+  was the fifth owed item on this screen and the server route for it already exists; the gap was on
+  the app side.
+
+**Owed across the port, carried forward from JobCards** (each its own task, none blocking a screen):
+the jobs read model behind technician/plate/phone/total, an `export` method on the repository's
+`Collection` interface, and an offer-creating endpoint before any bulk-assign bar.
 
 The exit artefact is still the calibrated stream brief for the remaining streams, and it matters
 more than usual: the 21-stream breakdown died with the plan file and has to be rebuilt from what
