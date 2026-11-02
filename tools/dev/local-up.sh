@@ -162,7 +162,16 @@ export JWT_SECRET="${JWT_SECRET:-local-dev-only-jwt-secret-do-not-deploy-0123456
 # http://127.0.0.1:5173 against an allowlist naming only http://localhost:5173
 # has every API call blocked, login included. The script advertises
 # SPA_HOST below and allows the other spelling anyway.
-export CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:$SPA_PORT,http://127.0.0.1:$SPA_PORT}"
+# Both loopback spellings, plus SPA_HOST itself when it is neither of them: the
+# SPA is served on SPA_HOST, so that is the Origin the browser sends, and a
+# custom one (demo.localhost, say) would otherwise be missing from the list and
+# have its API calls blocked.
+default_cors_origins="http://localhost:$SPA_PORT,http://127.0.0.1:$SPA_PORT"
+case "$SPA_HOST" in
+  localhost | 127.0.0.1) ;;
+  *) default_cors_origins="http://$SPA_HOST:$SPA_PORT,$default_cors_origins" ;;
+esac
+export CORS_ORIGINS="${CORS_ORIGINS:-$default_cors_origins}"
 export SALIS_SEED_DEMO="${SALIS_SEED_DEMO:-true}"
 
 # packages/contract is imported from source, so it needs its own install.
@@ -213,10 +222,22 @@ mkdir -p "$RUN_DIR"
 # `npm run start` loses the bind, exits, and the health check below passes
 # against the stale process, so the script reports a stack that is not the one
 # it just built. Refuse instead, and say what to do.
+# A TCP connect, not an HTTP request: what matters is whether anything holds the
+# port, not what it would answer. `curl -f` treats 4xx as failure, so a service
+# replying 404 or 401 read as "free" and the guard below waved it through -- the
+# API then died with EADDRINUSE instead of saying which port was taken.
+port_in_use() {
+  local port="$1"
+  if (exec 3<>"/dev/tcp/127.0.0.1/$port") >/dev/null 2>&1; then return 0; fi
+  # Fallbacks, for a bash built without /dev/tcp: a port scan, then any HTTP
+  # answer at all (no -f, so 4xx and 5xx count as "something is there").
+  if command -v nc >/dev/null 2>&1 && nc -z 127.0.0.1 "$port" >/dev/null 2>&1; then return 0; fi
+  curl -sS -o /dev/null -m 2 "http://127.0.0.1:$port/" >/dev/null 2>&1
+}
+
 assert_port_free() {
   local port="$1" what="$2"
-  if curl -fsS -m 2 "http://127.0.0.1:$port/" >/dev/null 2>&1 ||
-     curl -fsS -m 2 "http://127.0.0.1:$port/health" >/dev/null 2>&1; then
+  if port_in_use "$port"; then
     echo "Something is already listening on port $port, where the $what goes." >&2
     echo "Stop it first (an earlier run of this script, perhaps), or pick another" >&2
     echo "port: API_PORT=... SPA_PORT=... tools/dev/local-up.sh" >&2
