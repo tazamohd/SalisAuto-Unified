@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 661,
-    "cases": 7149,
+    "suites": 669,
+    "cases": 7195,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 352,
       "SECURITY": 327,
-      "UNIT_OR_API": 5421,
-      "CONTRACT": 388,
+      "UNIT_OR_API": 5466,
+      "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
   },
@@ -1435,11 +1435,6 @@
           "norm": "vehicles"
         },
         {
-          "method": "POST",
-          "path": "/api/v1/vehicle-parties",
-          "norm": "vehicle-parties"
-        },
-        {
           "method": null,
           "path": "/floor-board",
           "norm": "floor-board"
@@ -1460,16 +1455,6 @@
           "norm": "estimate-approval"
         },
         {
-          "method": "GET",
-          "path": "/api/v1/technicians",
-          "norm": "technicians"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/jobs/${encodeURIComponent(code)}/assign",
-          "norm": "jobs/*/assign"
-        },
-        {
           "method": null,
           "path": "/technician-portal/job-detail",
           "norm": "technician-portal/job-detail"
@@ -1486,8 +1471,7 @@
         }
       ],
       "touchesRoles": [
-        "qc",
-        "customer"
+        "qc"
       ]
     },
     {
@@ -3926,9 +3910,10 @@
       "cases": [
         "shows the approval card, the pickup code and the server balance under the tracking",
         "withholds the code and says why while the invoice is unpaid",
-        "shows no work cards on a build without the API, and the tracking still renders"
+        "shows no work cards on a build without the API, and the tracking still renders",
+        "still shows the pickup code when the jobs collection fails"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "customer"
@@ -6113,6 +6098,39 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SHARED-VEHICLE-HISTORY-TEST-TSX",
+      "file": "app/tests/component/shared-vehicle-history.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SharedVehicleHistory — loaded",
+        "SharedVehicleHistory — the states without a history",
+        "createSharedVehicleHistoryApi"
+      ],
+      "cases": [
+        "shows the vehicle, its visits and the expiry, and no prices when the share withholds them",
+        "shows invoice totals in SAR from halalas, and the garage, when the share includes them",
+        "says so when the share includes prices but the vehicle has no invoices",
+        "renders in Arabic, with the garage’s Arabic name",
+        "reads a 404 as one message for unknown, expired and revoked alike, without retrying",
+        "reads a 429 as \"wait, then try again\", and retries only when asked",
+        "reads a network failure as \"check your connection\"",
+        "says the page is not available when no API is configured, and shows no history",
+        "asks for a link when the URL carries none, without calling the server",
+        "reads the public endpoint with no bearer token and no cookies",
+        "surfaces the server’s 404 and 429 as statuses the page can tell apart"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/shared-vehicle-history",
+          "norm": "shared-vehicle-history"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-STAFF-PERFORMANCE-REVIEW-TEST-TSX",
       "file": "app/tests/component/staff-performance-review.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6901,13 +6919,15 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "VehicleInspections (fixture build)"
+        "VehicleInspections (fixture build)",
+        "Vehicles Inspected tile"
       ],
       "cases": [
         "lists a real finding against the real vehicle its job belongs to",
-        "counts failed and unsafe findings in the KPIs"
+        "counts failed and unsafe findings in the KPIs",
+        "counts a vehicle once however many findings it has, across the whole log"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": [
         "technician"
@@ -7409,6 +7429,29 @@
         "owner",
         "technician",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-LIST-PAGING-TEST-TSX",
+      "file": "app/tests/component/workshop-list-paging.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Vehicle Inspections past 25 findings",
+        "Releasing a finding past 25 estimates",
+        "New job card vehicle picker past 25 vehicles"
+      ],
+      "cases": [
+        "shows the newest finding first, labels it with its vehicle, and reaches the oldest on page 2",
+        "finds the job estimate on the server instead of in page 1",
+        "searches the server so the 30th vehicle (neither on page 1 nor among the newest) can be picked"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "advisor",
+        "manager"
       ]
     },
     {
@@ -10032,6 +10075,38 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-SHARED-VEHICLE-HISTORY-ROUTE-TEST-TSX",
+      "file": "app/tests/shared-vehicle-history-route.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "/shared-vehicle-history routing"
+      ],
+      "cases": [
+        "renders the shared page with no session and stays on its own URL",
+        "leaves the staff timeline at /vehicle-history behind sign-in"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicle-history",
+          "norm": "vehicle-history"
+        },
+        {
+          "method": null,
+          "path": "/shared-vehicle-history",
+          "norm": "shared-vehicle-history"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
       "file": "app/tests/technician-jobs-redirect.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11351,6 +11426,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-ROUTE-BARREL-NAMES-TEST-TS",
+      "file": "app/tests/unit/route-barrel-names.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "lazy route entries"
+      ],
+      "cases": [
+        "resolve /vehicle-cost-report to the workshop screen",
+        "every name resolves to a component in the barrel it is filed under"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicle-cost-report",
+          "norm": "vehicle-cost-report"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-ROUTE-SHELLS-PARSER-TEST-TS",
       "file": "app/tests/unit/route-shells-parser.test.ts",
       "kind": "UNIT_OR_API",
@@ -11704,6 +11801,36 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
+      "file": "app/tests/workshop-assign-technician.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Assign technician on the job card"
+      ],
+      "cases": [
+        "renders for a manager and lists the technicians the server returns",
+        "is hidden for a role without edit on job cards (QC), and never asks the server for advice",
+        "is hidden for a technician when the garage has not put that role on its assign list",
+        "calls assignJob with the chosen technician and the prefilled standard duration",
+        "sends a typed duration as manual, and none when the field is emptied",
+        "shows the server's refusal as worded"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "technician",
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-WORKSHOP-DELIVERY-CLOSE-TEST-TSX",
       "file": "app/tests/workshop-delivery-close.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11720,14 +11847,17 @@
         "does not offer to raise the invoice to a role without invoice rights",
         "closes the card through the transition for a role with approve",
         "shows the gate’s refusal as the server worded it",
+        "is offered to an advisor, and not to the QC inspector who holds approve to pass QC",
         "is not offered to a role without approve on job cards"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "owner",
         "technician",
-        "manager"
+        "manager",
+        "advisor",
+        "qc"
       ]
     },
     {
@@ -20153,7 +20283,8 @@
         "a refused recipient is recorded as a failure, never as a delivery",
         "what a failed invite leaves behind",
         "the public origin cannot be configured into a broken link",
-        "the approval link base cannot be the development default in production"
+        "the approval link base cannot be the development default in production",
+        "and neither can the vehicle-history share link base"
       ],
       "cases": [
         "emails a reset link on that origin, with its base path, and the link resets the password",
@@ -20168,10 +20299,14 @@
         "accepts a base path, with or without its trailing slash",
         "refuses http and test hosts in production, and allows both outside it",
         "refuses the localhost default, so no customer is texted a link to their own phone",
+        "refuses the localhost default in production",
+        "refuses plain http in production",
+        "accepts a public https URL in production",
+        "leaves development on the localhost default",
         "accepts a public https URL and leaves development on the default",
         "refuses a base that already carries a query in every environment"
       ],
-      "caseCount": 14,
+      "caseCount": 18,
       "touches": [
         {
           "method": "POST",
@@ -20515,11 +20650,12 @@
         "sends it to the customer’s phone on the chosen channel and reports the acceptance",
         "reports no_phone, and sends nothing, for a walk-in with no customer record",
         "still only returns the link when nothing asks to send it",
+        "reaches the owner of a vehicle registered through POST /vehicles when the card names only the car",
         "refuses an unknown channel",
         "prices the ticked lines the way the signature will, without consuming the link",
         "refuses a line that is not on the estimate"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -20545,6 +20681,16 @@
           "method": "POST",
           "path": "/estimates/${estimateId}/issue-approval-link",
           "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
         },
         {
           "method": "GET",
@@ -21644,9 +21790,10 @@
         "refuses an invoice against an expired fleet contract and accepts one against an active, in-term contract",
         "refuses a suspended fleet contract at transaction time",
         "refuses an active contract whose term has already lapsed (the date half of the rule)",
+        "holds a fleet billed only through its vehicle to the same rule (job card and invoice)",
         "leaves a walk-in (no fleet) and an active fleet untouched"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": "POST",
@@ -21672,6 +21819,11 @@
           "method": "POST",
           "path": "/api/v1/jobs",
           "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
         }
       ],
       "touchesRoles": [
@@ -22757,6 +22909,31 @@
         "technician",
         "advisor",
         "manager",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INSPECTION-FINDINGS-SUMMARY-TEST-TS",
+      "file": "server/tests/inspection-findings-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /inspection-findings/summary"
+      ],
+      "cases": [
+        "counts a vehicle once however many findings it has, and never counts another tenant",
+        "fails closed for a customer token that claims no customer record"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-findings/summary",
+          "norm": "inspection-findings/summary"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
         "customer"
       ]
     },
@@ -24834,6 +25011,26 @@
           "norm": "vehicles/export"
         }
       ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-LIST-FILTER-IDS-TEST-TS",
+      "file": "server/tests/list-filter-ids.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "filter[id] on jobs"
+      ],
+      "cases": [
+        "returns exactly the named rows, including ones past the first page",
+        "an id that does not exist (or belongs to another tenant) is simply absent",
+        "refuses more than 200 ids and an empty list",
+        "stays a 400 on a collection that did not opt in"
+      ],
+      "caseCount": 4,
+      "touches": [],
       "touchesRoles": [
         "owner"
       ]
@@ -34616,6 +34813,56 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
+      "file": "server/tests/vehicle-history-share.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "vehicle service history share"
+      ],
+      "cases": [
+        "opens through its link without a login, and stops once revoked",
+        "points links at the public page by default, not the staff timeline behind sign-in",
+        "refuses a token it does not know, and keeps the staff routes behind a session"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles/${vehicleId}/history-shares",
+          "norm": "vehicles/*/history-shares"
+        },
+        {
+          "method": "GET",
+          "path": "/public/vehicle-history/${encodeURIComponent(token)}",
+          "norm": "public/vehicle-history/*"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles/${vehicleId}/history-shares/${shareId}/revoke",
+          "norm": "vehicles/*/history-shares/*/revoke"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-history",
+          "norm": "vehicle-history"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles/01JVHS0000000000000000000A/history-shares",
+          "norm": "vehicles/*/history-shares"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
       "file": "server/tests/vehicle-identity.test.ts",
       "kind": "UNIT_OR_API",
@@ -34725,6 +34972,10 @@
         "refuses the identical (vehicle, role, party) pairing twice while live",
         "bills the legal owner when no customer is named",
         "the responsible payer wins over the owner",
+        "bills the owner of record when the vehicle has no payer or owner role",
+        "a recorded payer still wins over the owner of record",
+        "an ended owner role is not overridden by the owner of record",
+        "a vehicle with no owner of record leaves the card as sent",
         "a named customer is never overridden",
         "creates one legal_owner party per owned vehicle, none for the rest, and leaves the vehicle untouched",
         "is idempotent — a re-run adds nothing",
@@ -34732,7 +34983,7 @@
         "a vehicle this tenant cannot see is a 400, not a cross-tenant link",
         "a party this tenant cannot see is a 400"
       ],
-      "caseCount": 12,
+      "caseCount": 16,
       "touches": [
         {
           "method": "POST",
@@ -35240,7 +35491,7 @@
         "delivery → invoiced waits for an issued invoice (invoiceIssued)",
         "invoiced → closed waits for payment in full and the sign-off (paidAndSignedOff)",
         "lets the move through that the gate would have refused",
-        "refuses a technician, holds a manager to the gate, and lets the manager close once the garage switched it off"
+        "refuses a technician and the QC inspector, holds an advisor and a manager to the gate, and lets the manager close once the garage switched it off"
       ],
       "caseCount": 9,
       "touches": [

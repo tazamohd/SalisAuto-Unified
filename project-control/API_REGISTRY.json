@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1438,
+    "endpoints": 1439,
     "generated": 695,
-    "explicit": 743,
+    "explicit": 744,
     "unauthenticated": 35,
-    "withPermissionGuard": 1343,
+    "withPermissionGuard": 1344,
     "withOtherNamedGuard": 21,
     "idempotent": 16,
-    "withTests": 1267
+    "withTests": 1272
   },
   "collections": [
     {
@@ -754,6 +754,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -26305,6 +26306,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -26660,6 +26662,43 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-INSPECTION-FINDINGS-SUMMARY",
+      "method": "GET",
+      "path": "/api/v1/inspection-findings/summary",
+      "source": "server/src/routes/inspection.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "inspection.InspectionFindingsSummary"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -32076,6 +32115,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32142,6 +32182,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32214,6 +32255,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32268,6 +32310,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32285,6 +32328,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
@@ -32332,6 +32376,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32387,7 +32432,6 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-ASSIGNMENT-RESPONSE-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
@@ -32948,6 +32992,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -33002,6 +33047,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -33056,6 +33102,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -33073,6 +33120,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
@@ -43546,7 +43594,9 @@
         "vehicle-history-share.shareTokenParam"
       ],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-PUBLIC-WAITING-ROOM-TOKEN",
@@ -50944,7 +50994,6 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-TECHNICIAN-PORTAL-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
@@ -55606,7 +55655,6 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS"
       ]
     },
@@ -56327,11 +56375,14 @@
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
@@ -56547,7 +56598,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLES-ID-HISTORY-SHARES",
@@ -56578,7 +56631,9 @@
         "vehicle-history-share.vehicleHistoryShareCreate"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLES-ID-HISTORY-SHARES-SHAREID-REVOKE",
@@ -56609,7 +56664,9 @@
         "vehicle-history-share.vehicleHistoryShareRevoke"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-VEHICLES-ID-MAINTENANCE",

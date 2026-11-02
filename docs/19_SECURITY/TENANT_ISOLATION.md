@@ -937,6 +937,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own` | `job_line_progress` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR job_card_id IN (SELECT id FROM job_cards)` |
 | `r_self` | `job_line_progress` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `job_line_progress` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `vehicle_history_shares` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (SELECT app_user()) IN ('public-history','public-history-lookup')` |
 
 ## Triggers
 

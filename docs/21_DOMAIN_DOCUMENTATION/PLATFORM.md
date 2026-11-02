@@ -288,7 +288,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 4 |
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 3 |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 4 |
-| GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | **0** |
+| GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/registration` | admin:e | explicit | — | 1 |
@@ -509,7 +509,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **7 of 54 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **10 of 246 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **9 of 246 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

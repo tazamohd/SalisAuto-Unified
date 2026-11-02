@@ -150,7 +150,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:d | generated | — | 1 |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:e | generated | — | 1 |
 | GET | `/api/v1/staff-schedules/export` | technicians:x | generated | — | 2 |
-| GET | `/api/v1/technicians` | technicians:v | generated | — | 9 |
+| GET | `/api/v1/technicians` | technicians:v | generated | — | 8 |
 | GET | `/api/v1/technicians/:id` | technicians:v | generated | — | 2 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/technicians/export` | technicians:x | generated | — | 2 |

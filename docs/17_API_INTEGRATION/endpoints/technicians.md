@@ -23,7 +23,7 @@
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:d | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:e | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/staff-schedules/export` | technicians:x | token | `staffSchedules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/technicians` | technicians:v | token | `technicians` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technicians` | technicians:v | token | `technicians` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technicians/:id` | technicians:v | token | `technicians` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/technicians/export` | technicians:x | token | `technicians` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

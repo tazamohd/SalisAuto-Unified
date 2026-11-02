@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 439,
     "screensTotal": 439,
-    "endpointsMapped": 1438,
-    "endpointsTotal": 1438
+    "endpointsMapped": 1439,
+    "endpointsTotal": 1439
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 280,
+      "endpointCount": 281,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -210,6 +210,7 @@
         "API-INSPECTIONFINDINGS-POSTBULK-DELETE",
         "API-INSPECTIONFINDINGS-POSTBULK-UPDATE",
         "API-INSPECTIONFINDINGS-GETEXPORT",
+        "API-GET-INSPECTION-FINDINGS-SUMMARY",
         "API-INSPECTIONMEDIA-GET-LIST",
         "API-INSPECTIONMEDIA-POST-LIST",
         "API-INSPECTIONMEDIA-DELETEID",

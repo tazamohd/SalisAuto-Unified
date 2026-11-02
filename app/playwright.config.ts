@@ -96,7 +96,14 @@ export default defineConfig({
         // bundle against the right database.
         reuseExistingServer: false,
         timeout: 180_000,
-        env: { VITE_API_URL: `http://localhost:${LIVE_PREVIEW_PORT}/api/v1`, LIVE_API_URL },
+        env: {
+          VITE_API_URL: `http://localhost:${LIVE_PREVIEW_PORT}/api/v1`,
+          LIVE_API_URL,
+          // A live build against a real API, served from this runner's own
+          // origin behind the preview's /api proxy. Declared for the build
+          // gate (scripts/check-api-config.mjs).
+          SALIS_BUILD_KIND: 'test',
+        },
       }
     : {
         command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
@@ -111,6 +118,10 @@ export default defineConfig({
         // run, so refusing reuse costs a build and buys a trustworthy result.
         reuseExistingServer: false,
         timeout: 180_000,
+        // The fixture lane: no VITE_API_URL, so the screens read the design
+        // fixtures. Declared so the build gate (scripts/check-api-config.mjs)
+        // reads it as the test build it is.
+        env: { SALIS_BUILD_KIND: 'test' },
       },
   projects: LIVE
     ? [

@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 122,
+    "rules": 123,
     "guards": 27,
     "calculations": 3,
     "constants": 17
@@ -1408,6 +1408,17 @@
       "statement": "How late an arrival may be before `workshop.checkInLateArrivalApproval` bites, in minutes past the booked start. A garage that turns the flag on is asking for a manager's eye on a car that missed its slot, not on one that pulled in four minutes after the hour. Stated here rather than configured: the four flags are the four questions the owner was asked (D-090 to D-093) and a grace length is not one of them, so inventing a fifth decision key would be inventing a question. The one grace the system does configure — `time_clock_policies.late_grace_minutes`, default 0 — is deliberately not reused: it is about an employee clocking in against their own shift, not a customer arriving for a booking, and binding the two would mean a garage tightening its payroll rule silently tightened what it does to its customers' cars. If a garage asks for its own number, this is the constant that becomes a decision key.",
       "section": "§Workshop",
       "value": "15",
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-mayCloseJobByHand",
+      "name": "mayCloseJobByHand",
+      "domain": "workshop",
+      "kind": "HELPER",
+      "statement": null,
+      "section": "§Workshop",
+      "messages": [],
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     },

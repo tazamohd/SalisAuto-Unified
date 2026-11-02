@@ -36,16 +36,22 @@
  *    img-src             'self' plus data: — no data: URI survives the build
  *                        today, but icon libraries emit them and a build that
  *                        starts to would otherwise fail silently in production.
- *    connect-src         'self' only. THIS IS THE ONE TO EDIT: when
- *                        VITE_API_URL points at another origin — which it does
- *                        in every deployment where nginx does not proxy the
- *                        API — that origin must be added here or every
- *                        request the app makes is blocked.
+ *    connect-src         'self', plus the cross-origin API origins
+ *                        `app/api-config.mjs` names (`API_CSP_ORIGINS`).
+ *                        Empty for every same-origin deployment, which is
+ *                        the default and the recommendation. A cross-origin
+ *                        API names its exact https origin in that list and
+ *                        runs `npm run gen:headers`; the build refuses a
+ *                        build whose `VITE_API_URL` and that list disagree,
+ *                        so the policy and the bundle always name the same
+ *                        API.
  *    frame-ancestors     'none' — nothing here is ever meant to be framed, and
  *                        this is the directive that enforces it. X-Frame-Options
  *                        is kept alongside for browsers that predate CSP3.
  *    object-src 'none'   No plugins. Removes a whole injection class for free.
  */
+
+import { API_CSP_ORIGINS } from './api-config.mjs'
 
 /** @type {Record<string, string>} */
 export const SECURITY_HEADERS = {
@@ -74,7 +80,17 @@ export const SECURITY_HEADERS = {
     // host here in the same change.
     "img-src 'self' data: https://*.tile.openstreetmap.org",
     "font-src 'self'",
-    "connect-src 'self'",
+    // 'self' plus the cross-origin API origins `app/api-config.mjs` names.
+    //
+    // The list is empty for every same-origin deployment — the repository's
+    // default, where nginx or Caddy forwards `/api/` to the API — so the
+    // policy stays exactly as narrow as the deployment. A cross-origin API
+    // names its exact https origin in `API_CSP_ORIGINS` and runs
+    // `npm run gen:headers`, which propagates it here and into nginx.conf and
+    // vercel.json. The build gate (`scripts/check-api-config.mjs`) refuses a
+    // build whose `VITE_API_URL` and this list disagree in either direction,
+    // so the policy and the bundle can no longer name different APIs.
+    `connect-src 'self'${API_CSP_ORIGINS.map((origin) => ` ${origin}`).join('')}`,
     "manifest-src 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

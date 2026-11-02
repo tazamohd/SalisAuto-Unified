@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-30
 
-PostgreSQL, accessed through Drizzle ORM. 261 tables, 4776 columns, 145 migrations.
+PostgreSQL, accessed through Drizzle ORM. 261 tables, 4776 columns, 146 migrations.
 
 ## Migrations
 
@@ -161,6 +161,7 @@ PostgreSQL, accessed through Drizzle ORM. 261 tables, 4776 columns, 145 migratio
 | `server/drizzle/0142_ownership_reference_integrity.sql` | — |
 | `server/drizzle/0143_job_line_progress.sql` | — |
 | `server/drizzle/0144_qc_checklist_result.sql` | — |
+| `server/drizzle/0145_vehicle_history_shares_initplan.sql` | — |
 
 ## Structural guarantees
 
