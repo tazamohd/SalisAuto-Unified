@@ -1,5 +1,12 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Design port · workshop flow (2026-11) ───────────────────────────────────
+  // The trail above a desktop list board's title. Taken from the artboards,
+  // which name that landmark themselves: `JobCards.dc.html` labels its
+  // breadcrumb nav in both scripts, and this is the Arabic half of it — the
+  // design's own word, not a fresh translation.
+  "Breadcrumb": "مسار التنقل",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
