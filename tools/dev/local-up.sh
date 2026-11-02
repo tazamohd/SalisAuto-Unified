@@ -220,31 +220,49 @@ done
 # and a cluster running socket-only leaves that TCP port free for a different
 # server entirely. The roles would then be created in ours and the migrations
 # run in theirs. The cluster's own identifier is what settles it.
+#
+# What identifies a server here is the data directory it is actually serving,
+# asked of each connection in turn. `system_identifier` looks like the obvious
+# answer and is not: a physical copy of a cluster inherits it, so an original
+# and a running copy of it compare equal while being two different servers.
+# Measured, with a copy of this stack's own cluster on the TCP port:
+#     system_identifier  socket 7703600696029773239 == TCP 7703600696029773239
+#     data_directory     socket /…/salis-scram      != TCP /…/salis-copy
+# Nor is it enough to check either side against PGDATA_DIR, because
+# postgresql.conf may set `data_directory` and override the -D this script
+# passed. The two connections being on the same directory is the actual
+# requirement, so that is what is compared.
 say "Cluster identity"
-socket_id="$(as_pg "\"$PSQL\" -h '$PGDATA_DIR' -p $PG_PORT -U postgres -tAc \
-  'SELECT system_identifier FROM pg_control_system()'" 2>/dev/null | tr -d '[:space:]' || true)"
-tcp_id="$("$PSQL" "$DATABASE_ADMIN_URL" -tAc \
-  'SELECT system_identifier FROM pg_control_system()' 2>/dev/null | tr -d '[:space:]' || true)"
-if [ -z "$socket_id" ]; then
-  echo "Could not read the cluster identifier from the socket in $PGDATA_DIR." >&2
+resolve_path() {
+  if command -v realpath >/dev/null 2>&1; then realpath -m -- "$1" 2>/dev/null || printf '%s\n' "$1"
+  else printf '%s\n' "$1"; fi
+}
+trim() { sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+socket_dir="$(as_pg "\"$PSQL\" -h '$PGDATA_DIR' -p $PG_PORT -U postgres -tAc 'SHOW data_directory'" \
+  2>/dev/null | trim || true)"
+tcp_dir="$("$PSQL" "$DATABASE_ADMIN_URL" -tAc 'SHOW data_directory' 2>/dev/null | trim || true)"
+if [ -z "$socket_dir" ]; then
+  echo "Could not ask the server on the socket in $PGDATA_DIR which data directory it serves." >&2
   echo "Refusing to migrate, because nothing here can confirm which cluster that is." >&2
   exit 1
 fi
-if [ -z "$tcp_id" ]; then
-  echo "Could not read the cluster identifier over TCP at 127.0.0.1:$PG_PORT." >&2
+if [ -z "$tcp_dir" ]; then
+  echo "Could not ask the server at 127.0.0.1:$PG_PORT which data directory it serves." >&2
   echo "Refusing to migrate: the port answers, but not as this stack's own cluster." >&2
   exit 1
 fi
-if [ "$socket_id" != "$tcp_id" ]; then
-  echo "127.0.0.1:$PG_PORT is a different PostgreSQL cluster from $PGDATA_DIR." >&2
-  echo "  socket  (that data directory) -> $socket_id" >&2
-  echo "  TCP     (where migrations go) -> $tcp_id" >&2
+socket_dir="$(resolve_path "$socket_dir")"
+tcp_dir="$(resolve_path "$tcp_dir")"
+if [ "$socket_dir" != "$tcp_dir" ]; then
+  echo "127.0.0.1:$PG_PORT is a different PostgreSQL server from the socket in $PGDATA_DIR." >&2
+  echo "  socket  (bootstrap went here) -> $socket_dir" >&2
+  echo "  TCP     (migrations go here)  -> $tcp_dir" >&2
   echo "Refusing to migrate: the roles would be created in one cluster and this" >&2
   echo "stack's migrations run in the other. Stop whatever else holds the port, or" >&2
   echo "use another one: POSTGRES_PORT=... tools/dev/local-up.sh" >&2
   exit 1
 fi
-echo "  $socket_id (socket and TCP agree)"
+echo "  $socket_dir (socket and TCP serve the same data directory)"
 
 say "Migrations"
 (cd "$REPO/server" && npm run db:migrate)
