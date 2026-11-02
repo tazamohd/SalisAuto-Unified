@@ -1,0 +1,83 @@
+name: Verify
+
+# DEF-091 repair and replacement verification lane.
+#
+# Why this file exists at a new path rather than as an edit to ci.yml: since
+# 2026-10-19 every workflow in this repository has failed to start, and runs
+# arrive against workflow id 390288753 — a path of "BuildFailed" that belongs
+# to no file here and was already deleted. Two repairs did not move it: a
+# comment-only touch of all eleven workflow files (8549c6aee), so GitHub would
+# re-parse and re-register them, and toggling the repository's Actions
+# permission off and on. Both reuse the existing registrations. A path GitHub
+# has never seen registers a new workflow entity instead, which is the one
+# intervention left that does not need GitHub Support.
+#
+# It is therefore both the experiment and, if it starts, the lane that carries
+# verification until ci.yml is re-registered: one job, the checks AGENTS.md
+# mandates, nothing that needs a secret or a database.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, tests and gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install (contract)
+        working-directory: packages/contract
+        run: npm ci
+
+      - name: Typecheck (contract)
+        working-directory: packages/contract
+        run: npm run typecheck
+
+      - name: Test (contract)
+        working-directory: packages/contract
+        run: npm test
+
+      - name: Install (app)
+        working-directory: app
+        run: npm ci
+
+      - name: Typecheck (app)
+        working-directory: app
+        run: npm run typecheck
+
+      - name: Gates (app)
+        working-directory: app
+        run: npm run gates
+
+      - name: Test (app)
+        working-directory: app
+        run: npm test
+
+      - name: Install (server)
+        working-directory: server
+        run: npm ci
+
+      - name: Typecheck (server)
+        working-directory: server
+        run: npm run typecheck
+
+      # The server suite needs PostgreSQL and takes ~82 minutes on a 4-core
+      # runner (measured, commit f59cbcd). It stays in ci.yml's server-test
+      # job rather than here: this lane exists to prove a workflow can start
+      # and to carry the fast checks, not to replace that one.
