@@ -359,10 +359,20 @@ Re-verified by typecheck, not by reading. A probe asking for six keys returned o
 | phone | sub-line under the customer | **no** — belongs to the customer |
 | vehicle | column | **yes** |
 | plate | chip under the vehicle | **no** — belongs to the vehicle |
-| service | column | **yes** — `ServiceBadge` |
+| service | column | **yes** — `ServiceBadge`, deliberately not the board's plain text |
 | status | column | **yes** — `StatusBadge` |
 | technician | column | **no** — not on the row, and an id would need a name lookup |
 | total | column | **no** — belongs to an estimate or invoice |
+
+**Two deliberate deviations from the board, both confirmed by the owner — do not "fix" either.**
+A design reviewer diffing the screen against `JobCards.dc.html` will find both, so they are
+recorded here rather than rediscovered each time:
+
+- **Service renders as a `ServiceBadge`; the board renders it as plain text** (`<td>{{ j.svc }}</td>`,
+  no chip style — only `st` is chipped there). The handover's own column table specified
+  `ServiceBadge`, the mobile half and the pre-port desktop both used it, and dropping it would have
+  been a visual regression for no gain. Owner confirmed 2026-11-02: keep it.
+- **Priority is a column; the board has none** — see below.
 
 **Owner's decision, 2026-11-02: ship what has data, record the rest as owed.** Nothing was
 invented. Five items are owed, and the fifth was found on the way:
