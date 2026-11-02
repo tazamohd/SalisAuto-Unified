@@ -93,6 +93,51 @@ workflow registry for this repository, not in the repository.
   `39877093053` / `39880162969` (2026-10-23), dispatch of CI `40168706031`
   (2026-10-25), `workflow_run`-triggered `40168707194` (2026-10-25).
 
+## The decisive test: a new path cannot register either (2026-11-02)
+
+This is the strongest single fact for Support, and it was added after the
+ticket was first written. Everything before it tested existing workflow
+registrations. This tests whether the repository can acquire a NEW one.
+
+`.github/workflows/verify.yml` was added on branch
+`claude/clever-mendel-ngkn0n` (commit `889956b`) at a path this repository
+has never used. A new path cannot inherit a corrupted registration: GitHub
+must either create a new workflow entity for it or ignore the file.
+
+It was ignored.
+
+- The push produced run `41491312035` (2026-11-02 17:27Z): the same synthetic
+  run as every other — `workflow_id` **390288753**, `path` **"BuildFailed"**,
+  empty `name`, conclusion `startup_failure`.
+- `GET /repos/tazamohd/SalisAuto-Unified/actions/workflows` still answers
+  **13 entries and `verify.yml` is not among them**. No new workflow was
+  registered.
+- Every one of those 13 entries still reports `updated_at` of
+  **2026-10-25**, although many commits have landed since, including commits
+  that add and change files under `.github/workflows/`.
+- Workflow id 390288753 is still absent from that list of 13 — a workflow
+  that no longer exists is still the only one receiving this repository's
+  runs, 14 days on.
+
+Read together: **this repository's workflow index is frozen.** GitHub is
+neither re-reading the eleven files it already knows nor registering new
+ones, and it routes every event to a deleted workflow instead. That is not a
+state any change inside the repository can reach or leave — the three repairs
+attempted from here (a comment-only touch of all eleven files to force a
+re-parse, `8549c6aee`; toggling the repository's Actions permission off and
+on; and now a brand-new workflow path) have each failed for the same reason.
+
+The YAML is not the problem and was never the problem: the same eleven files,
+byte-identical, ran successfully until 2026-10-19, and all of them parse,
+carry no duplicate keys, and satisfy every schema rule a parser can be asked
+about. The GitHub Actions incidents of 2026-10-21 and 2026-10-22, cited when
+this defect was opened, have long since closed and no longer explain it.
+
+**What to ask Support for:** re-index or rebuild this repository's Actions
+workflow registrations, and delete the orphaned workflow entity 390288753
+(`path: "BuildFailed"`) that is receiving the runs. Quote run
+`41491312035` and the frozen `updated_at` of 2026-10-25 above.
+
 ## After GitHub fixes it
 
 1. Push to `main` and confirm a real `CI` run starts and its jobs execute
@@ -109,3 +154,8 @@ workflow registry for this repository, not in the repository.
    cannot satisfy it.
 5. Disable the phantom "Runner probe" entry permanently if Support does not
    remove it (it was left `disabled_manually` on 2026-10-25).
+6. Delete `.github/workflows/verify.yml`, or keep it as the fast lane and
+   trim the overlap with `ci.yml` — it was added as the test above and only
+   becomes useful once registration works. Its checks pass locally
+   (contract 35 tests; app 312 files / 6008 tests; app gates; contract, app
+   and server typecheck), so it is ready either way.
