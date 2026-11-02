@@ -5815,8 +5815,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/JobCards.dc.html",
-      "designMobileSource": "project/JobCards.Mobile.dc.html",
+      "designSource": "project/workshop-flow/JobCards.dc.html",
+      "designMobileSource": "project/workshop-flow/JobCards.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "List of active job cards",
