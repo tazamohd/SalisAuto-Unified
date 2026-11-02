@@ -48,11 +48,33 @@ done
 
 say() { printf '\n== %s\n' "$1"; }
 
-PGBIN="$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1 || true)"
-if [ -z "$PGBIN" ] && ! command -v pg_ctl >/dev/null 2>&1; then
-  echo "PostgreSQL server binaries not found (looked in /usr/lib/postgresql/*/bin and \$PATH)." >&2
-  echo "Install postgresql-16, or use: docker compose up --build" >&2
-  exit 1
+# The major version this stack is built for (docker-compose.yml pins postgres:16),
+# not merely the newest installed: binaries of one major cannot start another
+# major's cluster, so picking the highest version would break a machine that has
+# both -- it would initialize a newer cluster than the stack expects, or fail to
+# start the existing 16 one.
+PG_MAJOR="${SALIS_PG_MAJOR:-16}"
+PGBIN=""
+for candidate in \
+  "/usr/lib/postgresql/$PG_MAJOR/bin" \
+  "/usr/pgsql-$PG_MAJOR/bin" \
+  "/opt/homebrew/opt/postgresql@$PG_MAJOR/bin" \
+  "/usr/local/opt/postgresql@$PG_MAJOR/bin"
+do
+  if [ -x "$candidate/initdb" ]; then PGBIN="$candidate"; break; fi
+done
+if [ -z "$PGBIN" ]; then
+  # Nothing version-specific found: accept a PATH pg_ctl only if it is the right
+  # major, so we never silently drive the cluster with the wrong binaries.
+  if command -v pg_ctl >/dev/null 2>&1 && pg_ctl --version 2>/dev/null | grep -qE "[( ]$PG_MAJOR\."; then
+    PGBIN=""
+  else
+    echo "PostgreSQL $PG_MAJOR server binaries not found." >&2
+    echo "Looked in /usr/lib/postgresql/$PG_MAJOR/bin, /usr/pgsql-$PG_MAJOR/bin," >&2
+    echo "the Homebrew postgresql@$PG_MAJOR prefixes, and \$PATH." >&2
+    echo "Install postgresql-$PG_MAJOR, or use: docker compose up --build" >&2
+    exit 1
+  fi
 fi
 PG_CTL="${PGBIN:+$PGBIN/}pg_ctl"
 INITDB="${PGBIN:+$PGBIN/}initdb"
@@ -68,10 +90,43 @@ if [ ! -f "$PGDATA_DIR/PG_VERSION" ]; then
   mkdir -p "$PGDATA_DIR"
   if [ "$(id -u)" -eq 0 ]; then chown postgres:postgres "$PGDATA_DIR"; fi
   chmod 700 "$PGDATA_DIR"
-  as_pg "$INITDB -D '$PGDATA_DIR' -U postgres --auth-local=trust --auth-host=trust -E UTF8"
+  # `--auth-host=scram-sha-256`, not trust: a TCP listener that trusts every
+  # caller lets any process on the machine connect as the superuser without a
+  # password, which loopback binding does not prevent -- it keeps other hosts
+  # out, not other local users. The API and the migrations authenticate with
+  # the passwords set below, so they are unaffected.
+  #
+  # Local socket connections stay on trust, but the socket is placed inside
+  # PGDATA (mode 0700, owned by the cluster's own user) rather than in /tmp,
+  # so reaching it already requires being that user or root. That is what the
+  # bootstrap `psql`/`createdb` below use, as that user.
+  as_pg "$INITDB -D '$PGDATA_DIR' -U postgres --auth-local=trust --auth-host=scram-sha-256 -E UTF8"
+else
+  existing="$(cat "$PGDATA_DIR/PG_VERSION" 2>/dev/null || echo '')"
+  if [ -n "$existing" ] && [ "$existing" != "$PG_MAJOR" ]; then
+    echo "The cluster at $PGDATA_DIR is PostgreSQL $existing, but this script drives $PG_MAJOR." >&2
+    echo "Starting it with $PG_MAJOR binaries would fail or damage it. Either point this" >&2
+    echo "run at its own directory (SALIS_PGDATA=... tools/dev/local-up.sh), or drive the" >&2
+    echo "existing one (SALIS_PG_MAJOR=$existing), or remove it if it is disposable." >&2
+    exit 1
+  fi
 fi
-if ! pg_isready -h 127.0.0.1 -p "$PG_PORT" >/dev/null 2>&1; then
-  as_pg "$PG_CTL -D '$PGDATA_DIR' -l '$PGDATA_DIR/server.log' -o '-p $PG_PORT -k /tmp -c listen_addresses=127.0.0.1' start"
+
+# Whether OUR cluster is up, not merely whether something answers on the port.
+# `pg_isready` only proves a server is listening: if another cluster holds the
+# port, skipping the start and carrying on would create roles and run this
+# stack's migrations inside someone else's database.
+cluster_is_running() { as_pg "$PG_CTL status -D '$PGDATA_DIR'" >/dev/null 2>&1; }
+
+if cluster_is_running; then
+  :
+elif pg_isready -h 127.0.0.1 -p "$PG_PORT" >/dev/null 2>&1; then
+  echo "A PostgreSQL server is already listening on port $PG_PORT, and it is not the" >&2
+  echo "cluster at $PGDATA_DIR. Refusing to create roles or run migrations in it." >&2
+  echo "Stop it, or use another port: POSTGRES_PORT=... tools/dev/local-up.sh" >&2
+  exit 1
+else
+  as_pg "$PG_CTL -D '$PGDATA_DIR' -l '$PGDATA_DIR/server.log' -o '-p $PG_PORT -k \"$PGDATA_DIR\" -c listen_addresses=127.0.0.1' start"
 fi
 pg_isready -h 127.0.0.1 -p "$PG_PORT"
 
@@ -79,16 +134,20 @@ pg_isready -h 127.0.0.1 -p "$PG_PORT"
 # non-superuser salis_app role the API connects as, so row-level security
 # applies to every API query.
 say "Roles and database"
-psql -h 127.0.0.1 -p "$PG_PORT" -U postgres -v ON_ERROR_STOP=1 -q <<'SQL'
+bootstrap_sql="$(mktemp)"
+chmod a+r "$bootstrap_sql"
+cat >"$bootstrap_sql" <<'SQL'
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'salis') THEN
     CREATE ROLE salis LOGIN SUPERUSER PASSWORD 'salis-local-dev';
   END IF;
 END $$;
 SQL
-psql -h 127.0.0.1 -p "$PG_PORT" -U postgres -tAc \
-  "SELECT 1 FROM pg_database WHERE datname = 'salis_auto'" | grep -q 1 ||
-  createdb -h 127.0.0.1 -p "$PG_PORT" -U postgres -O salis salis_auto
+as_pg "psql -h '$PGDATA_DIR' -p $PG_PORT -U postgres -v ON_ERROR_STOP=1 -q -f '$bootstrap_sql'"
+rm -f "$bootstrap_sql"
+if ! as_pg "psql -h '$PGDATA_DIR' -p $PG_PORT -U postgres -tAc \"SELECT 1 FROM pg_database WHERE datname = 'salis_auto'\"" | grep -q 1; then
+  as_pg "createdb -h '$PGDATA_DIR' -p $PG_PORT -U postgres -O salis salis_auto"
+fi
 
 export NODE_ENV="${NODE_ENV:-development}"
 export PORT="$API_PORT"
@@ -213,9 +272,25 @@ echo
 
 if [ "$api_only" -eq 0 ]; then
   say "SPA on http://$SPA_HOST:$SPA_PORT"
+  # --strictPort: without it Vite quietly moves to the next free port, while the
+  # banner below, VITE_API_URL and CORS_ORIGINS all still name SPA_PORT -- so the
+  # address printed would serve nothing, or something else entirely.
   (cd "$REPO/app" && VITE_API_URL="http://$SPA_HOST:$API_PORT/api/v1" \
-    npx vite --host "$SPA_HOST" --port "$SPA_PORT" >"$RUN_DIR/spa.log" 2>&1) &
+    npx vite --host "$SPA_HOST" --port "$SPA_PORT" --strictPort >"$RUN_DIR/spa.log" 2>&1) &
   pids+=("$!")
+
+  # And then prove it: --strictPort turns a taken port into an exit rather than a
+  # silent move, which is only an improvement if we notice. Same contract as the
+  # API check above -- the banner claims nothing this script has not reached.
+  for _ in $(seq 1 30); do
+    if curl -fsS -m 2 "http://$SPA_HOST:$SPA_PORT/" >/dev/null 2>&1; then break; fi
+    sleep 1
+  done
+  if ! curl -fsS -m 2 "http://$SPA_HOST:$SPA_PORT/" >/dev/null 2>&1; then
+    echo "The SPA did not come up on port $SPA_PORT. Last log lines:" >&2
+    tail -30 "$RUN_DIR/spa.log" >&2
+    exit 1
+  fi
 fi
 
 cat <<EOF
