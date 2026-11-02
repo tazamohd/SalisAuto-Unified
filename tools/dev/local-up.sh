@@ -129,7 +129,7 @@ else
   existing="$(cat "$PGDATA_DIR/PG_VERSION" 2>/dev/null || echo '')"
   if [ -n "$existing" ] && [ "$existing" != "$PG_MAJOR" ]; then
     echo "The cluster at $PGDATA_DIR is PostgreSQL $existing, but this script drives $PG_MAJOR." >&2
-    echo "Starting it with $PG_MAJOR binaries would fail or damage it. Either point this" >&2
+    echo "Binaries of one major refuse to start another major's cluster. Either point this" >&2
     echo "run at its own directory (SALIS_PGDATA=... tools/dev/local-up.sh), or drive the" >&2
     echo "existing one (SALIS_PG_MAJOR=$existing), or remove it if it is disposable." >&2
     exit 1
@@ -211,6 +211,40 @@ for pkg in packages/contract server $([ "$api_only" -eq 1 ] || echo app); do
     fi
   fi
 done
+
+# The bootstrap above went through the socket inside PGDATA; everything from
+# here on -- the migrations, the seed, the API -- goes over TCP through
+# DATABASE_ADMIN_URL/DATABASE_URL. Those are two different doors, and nothing so
+# far has established that they open onto the same cluster: `pg_ctl status`
+# proves our cluster runs, `pg_isready` proves something answers on the port,
+# and a cluster running socket-only leaves that TCP port free for a different
+# server entirely. The roles would then be created in ours and the migrations
+# run in theirs. The cluster's own identifier is what settles it.
+say "Cluster identity"
+socket_id="$(as_pg "\"$PSQL\" -h '$PGDATA_DIR' -p $PG_PORT -U postgres -tAc \
+  'SELECT system_identifier FROM pg_control_system()'" 2>/dev/null | tr -d '[:space:]' || true)"
+tcp_id="$("$PSQL" "$DATABASE_ADMIN_URL" -tAc \
+  'SELECT system_identifier FROM pg_control_system()' 2>/dev/null | tr -d '[:space:]' || true)"
+if [ -z "$socket_id" ]; then
+  echo "Could not read the cluster identifier from the socket in $PGDATA_DIR." >&2
+  echo "Refusing to migrate, because nothing here can confirm which cluster that is." >&2
+  exit 1
+fi
+if [ -z "$tcp_id" ]; then
+  echo "Could not read the cluster identifier over TCP at 127.0.0.1:$PG_PORT." >&2
+  echo "Refusing to migrate: the port answers, but not as this stack's own cluster." >&2
+  exit 1
+fi
+if [ "$socket_id" != "$tcp_id" ]; then
+  echo "127.0.0.1:$PG_PORT is a different PostgreSQL cluster from $PGDATA_DIR." >&2
+  echo "  socket  (that data directory) -> $socket_id" >&2
+  echo "  TCP     (where migrations go) -> $tcp_id" >&2
+  echo "Refusing to migrate: the roles would be created in one cluster and this" >&2
+  echo "stack's migrations run in the other. Stop whatever else holds the port, or" >&2
+  echo "use another one: POSTGRES_PORT=... tools/dev/local-up.sh" >&2
+  exit 1
+fi
+echo "  $socket_id (socket and TCP agree)"
 
 say "Migrations"
 (cd "$REPO/server" && npm run db:migrate)
