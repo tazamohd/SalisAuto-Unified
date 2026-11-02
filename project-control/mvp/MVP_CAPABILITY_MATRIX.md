@@ -75,13 +75,13 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-VEHICLES | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
 | CAP-WEBSITE | ACQUISITION_ENTRY | MVP_REQUIRED | MVP | 4 | 1 | 2 |
 | CAP-WEBSITE | MARKETING_CONTENT | NOT_FROZEN | FULL | 36 | 0 | 0 |
-| CAP-WORKSHOP | ALL | MVP_REQUIRED | MVP | 42 | 42 | 280 |
+| CAP-WORKSHOP | ALL | MVP_REQUIRED | MVP | 42 | 42 | 281 |
 | CAP-WORKSHOP | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-WORKSHOP | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 
 ## Reconciliation
 
-Screens: 439 of 439 attributed. Endpoints: 1438 of 1438. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 439 of 439 attributed. Endpoints: 1439 of 1439. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|
