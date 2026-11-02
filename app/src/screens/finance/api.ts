@@ -98,6 +98,28 @@ export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   'Credit',
 ]
 
+/** What a method is CALLED on screen, as distinct from the value stored and
+ *  sent (`PaymentMethod`, a zod enum in packages/contract — renaming a member
+ *  would change what the API receives).
+ *
+ *  Only 'Credit' differs, and it has to. The bare word carried two senses at
+ *  once: here it is the customer paying on account, but in the ledger,
+ *  the trial balance and the general ledger it is the opposite of Debit, which
+ *  in Arabic is دائن rather than ائتمان. One dictionary key cannot hold both,
+ *  so the ledger keeps the bare key and the payment method is labelled for
+ *  what it actually is. DEF-013 §2A, owner decision of 2026-11-02.
+ *
+ *  Field translates `option.label`, so the label is the Arabic lookup key. */
+export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+  Mada: 'Mada',
+  Cash: 'Cash',
+  Visa: 'Visa',
+  Mastercard: 'Mastercard',
+  'Bank transfer': 'Bank transfer',
+  Cheque: 'Cheque',
+  Credit: 'Credit (on account)',
+}
+
 export interface PaymentInput {
   /** What the customer actually handed over, in halalas. Never a total this
    *  page computed from a balance it may be holding stale. */

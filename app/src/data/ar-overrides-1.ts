@@ -1301,7 +1301,14 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Create, update and delete confirmations": "تأكيدات الإنشاء والتحديث والحذف",
   "Created": "أُنشئ",
   "Creating your account…": "جارٍ إنشاء حسابك…",
-  "Credit": "ائتمان",
+  // DEF-013 §2A, owner decision 2026-11-02: split. One English word carried
+  // two senses. The bare key is the ledger column — the opposite of Debit,
+  // which in Arabic is دائن — and is served by the generated dictionary, so it
+  // deliberately carries NO override here. The credit-facility sense moved to
+  // its own key below, because 'Credit' is also a PaymentMethod value in
+  // packages/contract (a wire value that cannot be renamed); the payment
+  // screens render it through PAYMENT_METHOD_LABEL in screens/finance/api.ts.
+  "Credit (on account)": "ائتمان",
   "Creditor": "الدائن",
   "Critical/High": "حرج/عالي",
   "Cross-location performance overview": "نظرة عامة على الأداء عبر المواقع",
@@ -1987,6 +1994,12 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Issue Invoice": "إصدار فاتورة",
   "Issue Loaner": "إصدار سيارة بديلة",
   "Issue stock from the store": "صرف مخزون من المستودع",
+  // DEF-013 §2B, owner decision 2026-11-02: صادرة, not the generated
+  // "صدرت في". That reads as the lead-in to a date ("issued on …") and is
+  // feminine plural, but every use is a bare label — a KPI tile and a column
+  // header in TaxManagement.tsx and InvoicePreview.tsx, and a step title in
+  // SupplyChain.tsx — where no date follows it.
+  "Issued": "صادرة",
   "Issued To": "صادر لـ",
   "Issued to job card": "صُرِف إلى بطاقة العمل",
   "Issues parts to the job card and answers for every unit. To SAR 10,000": "يصرف القطع إلى بطاقة العمل ويُسأل عن كل وحدة. حتى SAR 10,000",
@@ -2048,6 +2061,10 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Key Value": "القيمة الرئيسية",
   "Key performance indicators at a glance": "مؤشرات الأداء الرئيسية في لمحة",
   "Keyboard-aware layout": "تخطيط يراعي لوحة المفاتيح",
+  // DEF-013 §2C, owner decision 2026-11-02: the generated "تم إعادة المفاتيح"
+  // is ungrammatical — تم takes the verbal noun, so the feminine تمت agrees
+  // with إعادة. A delivery-checklist item in WorkshopDelivery.tsx.
+  "Keys Returned": "تمت إعادة المفاتيح",
   "Khalid Ibrahim": "خالد إبراهيم",
   "Khalid Omar": "خالد عمر",
   "Khobar · Branch 12": "الخبر · الفرع ١٢",

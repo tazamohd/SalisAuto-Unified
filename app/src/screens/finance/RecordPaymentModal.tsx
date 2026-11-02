@@ -20,6 +20,7 @@ import { queryKeys } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import {
   PAYMENT_METHODS,
+  PAYMENT_METHOD_LABEL,
   newIdempotencyKey,
   recordPayment,
   writeFailureMessage,
@@ -317,7 +318,7 @@ export function RecordPaymentModal({
             kind="select"
             required
             placeholder={t('Select a method')}
-            options={PAYMENT_METHODS.map((method) => ({ value: method, label: method }))}
+            options={PAYMENT_METHODS.map((method) => ({ value: method, label: PAYMENT_METHOD_LABEL[method] }))}
           />
           <Field name="reference" label="Reference" placeholder={t('TXN-884201')} />
           <Field name="paidOn" label="Received on" kind="date" />

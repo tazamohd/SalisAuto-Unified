@@ -27,16 +27,21 @@ Questions for the reviewer on this table:
 
 ## 2. Needs a decision / بنود تحتاج قرارًا
 
-PR #193 left these three unchanged and flagged them for the owner. No Arabic below has been altered.
+**Decided by the owner on 2026-11-02 and implemented.** All three are now served and pinned by
+`app/src/data/ar-def013.test.ts`. The Decision column records what was chosen; the rows are kept for the
+audit trail rather than rewritten.
 
 | # | Key / المفتاح | English source | Current Arabic | Issue / المشكلة | Question for the owner / سؤال للمالك | Decision / القرار |
 |---|---|---|---|---|---|---|
-| A | `Credit` | Credit | ائتمان (override, `ar-overrides.ts`); the generated dictionary says دائن | One key serves two senses. In the accounting ledger and journal columns (`Accounting.tsx`, trial balance, general ledger) it is the opposite of Debit, which in Arabic is دائن. In finance and customer-credit contexts ائتمان (credit facility) fits. | Should the ledger column be split onto its own key rendered دائن, leaving `Credit` as ائتمان elsewhere? | [ ] split  [ ] keep ائتمان everywhere  [ ] keep دائن everywhere |
-| B | `Issued` | Issued | صدرت في (generated, "issued on", a date prefix) | Used as a KPI or column label in `TaxManagement.tsx` and `InvoicePreview.tsx`, where a bare status or column name is needed, and as a step title in `SupplyChain.tsx`. The phrase "صدرت في" reads as a date lead-in and is feminine plural. | Which wording for a KPI label: صادرة, تاريخ الإصدار, or keep صدرت في? | [ ] صادرة  [ ] تاريخ الإصدار  [ ] keep |
-| C | `Keys Returned` | Keys Returned | تم إعادة المفاتيح (generated) | Grammar: with تم the verbal noun should follow (تمت إعادة المفاتيح, or تم إرجاع المفاتيح). Appears as a delivery checklist item in `WorkshopDelivery.tsx`. | Which form: تمت إعادة المفاتيح, تم إرجاع المفاتيح, or the shorter إعادة المفاتيح؟ | [ ] تمت إعادة المفاتيح  [ ] تم إرجاع المفاتيح  [ ] إعادة المفاتيح |
+| A | `Credit` | Credit | ائتمان (override, `ar-overrides.ts`); the generated dictionary says دائن | One key serves two senses. In the accounting ledger and journal columns (`Accounting.tsx`, trial balance, general ledger) it is the opposite of Debit, which in Arabic is دائن. In finance and customer-credit contexts ائتمان (credit facility) fits. | Should the ledger column be split onto its own key rendered دائن, leaving `Credit` as ائتمان elsewhere? | **[x] split** — done the other way round, because `'Credit'` is also a `PaymentMethod` member in `packages/contract/src/entities/payment.ts`, a value the API receives and so not renameable. The **bare key keeps the ledger sense** (دائن, from the generated dictionary, with no override) and the facility sense moved to the new key **`Credit (on account)` → ائتمان**, rendered through `PAYMENT_METHOD_LABEL` in `app/src/screens/finance/api.ts`. English in the ledger is unchanged; the payment method now reads "Credit (on account)". |
+| B | `Issued` | Issued | صدرت في (generated, "issued on", a date prefix) | Used as a KPI or column label in `TaxManagement.tsx` and `InvoicePreview.tsx`, where a bare status or column name is needed, and as a step title in `SupplyChain.tsx`. The phrase "صدرت في" reads as a date lead-in and is feminine plural. | Which wording for a KPI label: صادرة, تاريخ الإصدار, or keep صدرت في? | **[x] صادرة** — a bare label, which is what a KPI tile and a column header need. Override added in `ar-overrides-1.ts`. |
+| C | `Keys Returned` | Keys Returned | تم إعادة المفاتيح (generated) | Grammar: with تم the verbal noun should follow (تمت إعادة المفاتيح, or تم إرجاع المفاتيح). Appears as a delivery checklist item in `WorkshopDelivery.tsx`. | Which form: تمت إعادة المفاتيح, تم إرجاع المفاتيح, or the shorter إعادة المفاتيح؟ | **[x] تمت إعادة المفاتيح** — the minimal correction: تمت agrees with the verbal noun إعادة. Override added in `ar-overrides-1.ts`. |
 
 ## 3. After the review / بعد المراجعة
 
+- **Section 2 is settled (owner decision, 2026-11-02) and implemented.** What still blocks DEF-013 is section 1:
+  the eight rows above have not been ticked by an Arabic-speaking owner representative. The strings are served and
+  pinned, so this is a sign-off, not development work.
 - If every row in section 1 is approved, record the reviewer's name and date in the evidence of DEF-013 in `project-control/DEFECTS.json` and close it, since `closeWhen` is then met.
 - Any change the reviewer asks for is made in `app/src/data/ar-overrides.ts` and in `app/src/data/ar-def013.test.ts` together, so the test keeps pinning the served value.
 - Decisions in section 2 that change Arabic need the same two-file edit.

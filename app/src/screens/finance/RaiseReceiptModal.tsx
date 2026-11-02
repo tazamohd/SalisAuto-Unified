@@ -18,7 +18,13 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { queryKeys, useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { Loading } from '@/components/ui/States'
-import { PAYMENT_METHODS, createReceipt, writeFailureMessage, type PaymentMethod } from './api'
+import {
+  PAYMENT_METHODS,
+  PAYMENT_METHOD_LABEL,
+  createReceipt,
+  writeFailureMessage,
+  type PaymentMethod,
+} from './api'
 import { fromHalalas, invoiceMoney } from './money'
 
 /** Raise a receipt against an invoice.
@@ -166,7 +172,7 @@ export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: (
                 label="Method"
                 kind="select"
                 required
-                options={PAYMENT_METHODS.map((method) => ({ value: method, label: method }))}
+                options={PAYMENT_METHODS.map((method) => ({ value: method, label: PAYMENT_METHOD_LABEL[method] }))}
               />
             </>
           )}

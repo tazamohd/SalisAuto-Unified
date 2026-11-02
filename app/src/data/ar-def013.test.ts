@@ -21,8 +21,21 @@ describe('DEF-013 Arabic labels', () => {
     ['Est. Return', 'موعد العودة المتوقع'],
     ['Check In', 'إيداع'],
     ['Check Out', 'إخراج'],
+    // Section 2 of the review sheet: the three the owner decided on
+    // 2026-11-02, having been left for a human because each needed a choice
+    // between readings rather than a correction.
+    ['Credit (on account)', 'ائتمان'],
+    ['Issued', 'صادرة'],
+    ['Keys Returned', 'تمت إعادة المفاتيح'],
   ])('%s is %s', (key, arabic) => {
     expect(served[key]).toBe(arabic)
+  })
+
+  it('serves the ledger sense of a bare Credit, not the facility sense', () => {
+    // The split only holds while the bare key stays out of the overrides: an
+    // override reintroducing ائتمان here would silently relabel the Debit /
+    // Credit columns of the ledger, the trial balance and the general ledger.
+    expect(served.Credit).toBe('دائن')
   })
 
   it('no longer serves the wrong readings', () => {
