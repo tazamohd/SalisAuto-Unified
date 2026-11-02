@@ -1519,8 +1519,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/JobCardDetail.dc.html",
-    "designMobileSource": "project/JobCardDetail.Mobile.dc.html",
+    "designSource": "project/workshop-flow/JobCardDetail.dc.html",
+    "designMobileSource": "project/workshop-flow/JobCardDetail.Mobile.dc.html",
     "featureMapSource": null
   },
   {
