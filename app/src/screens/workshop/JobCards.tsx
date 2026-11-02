@@ -398,7 +398,12 @@ export function JobCards() {
                   dir="ltr"
                   className={cn(
                     'rounded-full px-2 font-mono text-caption',
-                    selected ? 'bg-salis-blue-bright text-salis-navy' : 'bg-chip text-body'
+                    // `bg-salis-bright`, not `bg-salis-blue-bright`: the config
+                    // nests the token as `colors.salis.bright`, so the latter
+                    // matches no key and Tailwind emits nothing at all for it —
+                    // silently, the same way P3's variant shipped dead. Verified
+                    // by grepping dist/assets/*.css for both names.
+                    selected ? 'bg-salis-bright text-salis-navy' : 'bg-chip text-body'
                   )}
                 >
                   {pill.count}
