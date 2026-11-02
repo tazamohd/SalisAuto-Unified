@@ -15712,8 +15712,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/WorkshopCheckIn.dc.html",
-      "designMobileSource": "project/WorkshopCheckIn.Mobile.dc.html",
+      "designSource": "project/workshop-flow/CheckIn.dc.html",
+      "designMobileSource": "project/workshop-flow/CheckIn.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Vehicle intake at the workshop",
@@ -15734,6 +15734,8 @@
         "customers",
         "inspectionFindings",
         "inspectionMedia",
+        "jobs",
+        "technicians",
         "vehicles",
         "workshop/check-in-policy"
       ],

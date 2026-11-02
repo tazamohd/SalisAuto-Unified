@@ -4457,8 +4457,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/WorkshopCheckIn.dc.html",
-    "designMobileSource": "project/WorkshopCheckIn.Mobile.dc.html",
+    "designSource": "project/workshop-flow/CheckIn.dc.html",
+    "designMobileSource": "project/workshop-flow/CheckIn.Mobile.dc.html",
     "featureMapSource": null
   },
   {
