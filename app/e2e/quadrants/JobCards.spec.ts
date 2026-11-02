@@ -14,17 +14,22 @@ import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpe
  *  back off the project name so the seeding matches the project the test is
  *  running in — a context made by hand inherits no `storageState`.
  *
- *  SCOPE. The mobile composition only, because that is what is ported. The
- *  desktop half of `JobCards.dc.html` still renders the pre-port screen and is
- *  blocked on a decision about its bulk-assign bar (no endpoint creates an
- *  assignment offer — see WAVE-0). Desktop assertions arrive with that half;
- *  asserting them now would either fail or encode the old design. */
+ *  SCOPE. Both compositions, which is what is ported: the mobile half against
+ *  `JobCards.Mobile.dc.html` and the desktop half against `JobCards.dc.html`.
+ *  Row selection and the bulk bar are deliberately absent from both and from
+ *  these assertions — the owner descoped them because nothing in `server/src/`
+ *  creates an assignment offer (see WAVE-0). */
 
 const PHONE = { width: 390, height: 844 }
+const DESKTOP = { width: 1280, height: 720 }
 
-async function open(browser: Browser, info: Parameters<typeof quadrant>[0]) {
+async function open(
+  browser: Browser,
+  info: Parameters<typeof quadrant>[0],
+  viewport: { width: number; height: number } = PHONE,
+) {
   const { theme, lang } = quadrant(info)
-  const context = await browser.newContext({ viewport: PHONE, colorScheme: theme })
+  const context = await browser.newContext({ viewport, colorScheme: theme })
   await seedRole(context, 'owner')
   await seedTheme(context, theme)
   // After seedRole, which pins English — a quadrant that wants Arabic has to
@@ -132,6 +137,124 @@ test.describe('JobCards — mobile', () => {
       await clear.click()
       // Cleared, so the rows are back and the empty state is gone.
       await expect(page.getByRole('status')).toHaveCount(0)
+    } finally {
+      await context.close()
+    }
+  })
+})
+
+test.describe('JobCards — desktop', () => {
+  test('renders the board\'s blocks, and the shell\'s rather than the phone\'s chrome', async ({
+    browser,
+  }, info) => {
+    const { context, page } = await open(browser, info, DESKTOP)
+    try {
+      // The breadcrumb, which is the one part of the board's header strip the
+      // shell had no equivalent for. Found by `aria-current` on a span, not by
+      // its text: both crumbs are translated. The span is what distinguishes
+      // it from the sidebar's active link, which carries `aria-current="page"`
+      // too and correctly so — the trailing crumb is deliberately not a link,
+      // because it is the page you are already on. Matching `nav
+      // [aria-current="page"]` resolves to both and fails strict mode, which
+      // is how this was found.
+      await expect(page.locator('nav span[aria-current="page"]')).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      // The shell's own top bar — it carries the 44px notifications button the
+      // board draws, which is why the screen does not draw one.
+      await expect(page.locator('header').first()).toBeVisible()
+      // And NOT the mobile column. `AppShell` gates OWNS_MOBILE_CHROME on
+      // `isMobile`, so a regression that dropped that guard would hand the
+      // desktop a tab bar and an unscrollable `main`; this is what notices.
+      await expect(page.locator('[data-shell-nav="tabs"]')).toHaveCount(0)
+      await expect(page.getByRole('table')).toBeVisible()
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('ships the six columns the data can fill, and invents nothing', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, DESKTOP)
+    try {
+      const table = page.getByRole('table')
+      // Six, counted rather than named — the headers are translated. This is
+      // the descope, pinned: the board draws a technician and a total column,
+      // neither has data behind it, and a seventh header appearing here would
+      // mean one of them had been filled in with something.
+      await expect(table.getByRole('columnheader')).toHaveCount(6)
+
+      // No selection column either, so no checkbox in the table at all.
+      await expect(table.locator('input[type="checkbox"]')).toHaveCount(0)
+
+      // The board's fixture rows carry money and Saudi plates. Neither exists
+      // on `RowOf<'jobs'>`, so neither may appear — and a plausible-looking
+      // plate is exactly what no static gate can catch. Both patterns are
+      // script-independent: the ids are unspaced hex and the vehicle labels
+      // are words, so nothing legitimate matches either.
+      const body = await table.innerText()
+      expect(body).not.toMatch(/SAR|ر\.س/)
+      expect(body).not.toMatch(/\b[A-Z]{3}[  ]\d{4}\b/)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('the status rail narrows the table, and the pager agrees with it', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, DESKTOP)
+    try {
+      const table = page.getByRole('table')
+      const rows = table.locator('tbody tr')
+      const all = await rows.count()
+      expect(all).toBeGreaterThan(0)
+
+      // The pager's total must be the real one. The board's footer says "of
+      // 27" — a fixture — so a pager still reporting a hardcoded total would
+      // disagree with the rows beside it. Below one page there is exactly one
+      // page button between a disabled previous and a disabled next; that is
+      // only true if the total came from the rows.
+      const pager = page.locator('nav').filter({ has: page.getByRole('button', { disabled: true }) })
+      await expect(pager.getByRole('button')).toHaveCount(3)
+
+      // Picking a status narrows the list rather than navigating — which is
+      // what `role="tab"` tells a screen reader, so it had better be true.
+      // By position, never by label: this file runs in Arabic too.
+      const rail = page.getByRole('tablist')
+      await expect(rail.getByRole('tab').first()).toBeVisible()
+      await rail.getByRole('tab').nth(1).click()
+      const narrowed = await rows.count()
+      expect(narrowed).toBeGreaterThan(0)
+      expect(narrowed).toBeLessThan(all)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('fits 1280 with the table, not the page, taking the overflow', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, DESKTOP)
+    try {
+      // The board's table is `min-width: 1000px` inside a horizontal scroller,
+      // and the sidebar takes 264px of 1280 — so something has to absorb the
+      // remainder, and it must be the table's own region rather than the
+      // document. Asserted on the document, and on the specific scroller,
+      // rather than by counting scrollers: CSS computes the other axis of a
+      // non-visible overflow to `auto`, so a count finds innocent elements.
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow).toBeLessThanOrEqual(1)
+
+      const tableScrollsPage = await page.evaluate(() => {
+        const table = document.querySelector('table')
+        if (!table) return 'no table'
+        // Walk out of the table to whichever ancestor absorbs the width, and
+        // confirm it is not <body> or <html>.
+        let node: HTMLElement | null = table.parentElement
+        while (node && node !== document.body) {
+          if (/(auto|scroll)/.test(getComputedStyle(node).overflowX)) return false
+          node = node.parentElement
+        }
+        return true
+      })
+      expect(tableScrollsPage).toBe(false)
     } finally {
       await context.close()
     }
