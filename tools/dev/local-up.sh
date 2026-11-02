@@ -19,6 +19,10 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PG_PORT="${POSTGRES_PORT:-5432}"
 API_PORT="${API_PORT:-3001}"
 SPA_PORT="${SPA_PORT:-5173}"
+# The hostname the SPA is served on, which is therefore the Origin the browser
+# sends to the API and the host the API URL must use. One name for all three, or
+# CORS refuses the calls (see CORS_ORIGINS below).
+SPA_HOST="${SPA_HOST:-localhost}"
 # As root the cluster must be owned by the system `postgres` account (initdb and
 # the server refuse to run as root), so it lives where that account can write.
 # As an ordinary user it is owned by that user, under their data directory.
@@ -94,7 +98,12 @@ export DATABASE_ADMIN_URL="postgresql://salis:salis-local-dev@127.0.0.1:$PG_PORT
 export DATABASE_URL="postgresql://salis_app:salis-app-local-dev@127.0.0.1:$PG_PORT/salis_auto"
 export DB_APP_PASSWORD="salis-app-local-dev"
 export JWT_SECRET="${JWT_SECRET:-local-dev-only-jwt-secret-do-not-deploy-0123456789}"
-export CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:$SPA_PORT}"
+# Both loopback spellings, because the browser sends whichever one is in the
+# address bar and `@fastify/cors` matches the Origin exactly: a SPA opened on
+# http://127.0.0.1:5173 against an allowlist naming only http://localhost:5173
+# has every API call blocked, login included. The script advertises
+# SPA_HOST below and allows the other spelling anyway.
+export CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:$SPA_PORT,http://127.0.0.1:$SPA_PORT}"
 export SALIS_SEED_DEMO="${SALIS_SEED_DEMO:-true}"
 
 # packages/contract is imported from source, so it needs its own install.
@@ -116,26 +125,78 @@ say "Migrations"
 
 # scripts/seed.ts inserts fixed ids and is not idempotent, so it only runs on a
 # database that has not been seeded yet. To reseed from scratch, which drops and
-# rebuilds the schema: cd server && npm run db:reset
+# rebuilds the schema: cd server && npm run db:reset && npm run db:seed:passwords
+#
+# The password step is deliberately NOT conditional on that. `seed.ts` never
+# writes a password hash ("a seeded password hash in a repository is a
+# credential in a repository"), and `db:reset` does not run
+# set-demo-passwords.ts either, so a database that has been reset has the demo
+# org but no account anyone can sign in to. Keying the password step off the
+# org's existence would print credentials that return 401. It is idempotent, so
+# it simply runs whenever the demo tenant is wanted.
 if [ "$seed" -eq 1 ]; then
   seeded="$(psql "$DATABASE_ADMIN_URL" -tAc \
     "SELECT count(*) FROM organizations WHERE id = '01JAAAAAAAAAAAAAAAAAAAAAA1'" 2>/dev/null || echo 0)"
   if [ "${seeded:-0}" -eq 0 ]; then
     say "Demo tenant"
-    (cd "$REPO/server" && npm run db:seed && npm run db:seed:passwords)
+    (cd "$REPO/server" && npm run db:seed)
   else
-    say "Demo tenant already present - skipping seed (reseed: cd server && npm run db:reset)"
+    say "Demo tenant already present - skipping seed"
   fi
+  say "Demo passwords"
+  (cd "$REPO/server" && npm run db:seed:passwords)
 fi
 
 mkdir -p "$RUN_DIR"
+
+# A port already answering is a server this script did not start — most often
+# one orphaned by an earlier run. Starting anyway is the dangerous case: the new
+# `npm run start` loses the bind, exits, and the health check below passes
+# against the stale process, so the script reports a stack that is not the one
+# it just built. Refuse instead, and say what to do.
+assert_port_free() {
+  local port="$1" what="$2"
+  if curl -fsS -m 2 "http://127.0.0.1:$port/" >/dev/null 2>&1 ||
+     curl -fsS -m 2 "http://127.0.0.1:$port/health" >/dev/null 2>&1; then
+    echo "Something is already listening on port $port, where the $what goes." >&2
+    echo "Stop it first (an earlier run of this script, perhaps), or pick another" >&2
+    echo "port: API_PORT=... SPA_PORT=... tools/dev/local-up.sh" >&2
+    exit 1
+  fi
+}
+
+# Job control, so each background job below becomes the leader of its own
+# process group. `npm run start` is a chain -- subshell, npm, sh, tsx, node --
+# and a signal sent to the job's pid reaches only the subshell: the node server
+# survives, keeps the port, and outlives the launcher. Killing the group
+# reaches the whole chain.
+set -m
+
 pids=()
+stop_tree() {
+  local pid="$1" signal="${2:-TERM}"
+  kill -"$signal" "-$pid" 2>/dev/null || kill -"$signal" "$pid" 2>/dev/null || true
+}
 cleanup() {
-  for pid in "${pids[@]:-}"; do [ -n "$pid" ] && kill "$pid" 2>/dev/null || true; done
+  trap - EXIT INT TERM
+  for pid in "${pids[@]:-}"; do [ -n "$pid" ] && stop_tree "$pid" TERM; done
+  # Give them a moment to go down cleanly, then insist.
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    local alive=0
+    for pid in "${pids[@]:-}"; do
+      [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && alive=1
+    done
+    [ "$alive" -eq 0 ] && return 0
+    sleep 0.5
+  done
+  for pid in "${pids[@]:-}"; do [ -n "$pid" ] && stop_tree "$pid" KILL; done
 }
 trap cleanup EXIT INT TERM
 
-say "API on http://127.0.0.1:$API_PORT"
+assert_port_free "$API_PORT" "API"
+[ "$api_only" -eq 0 ] && assert_port_free "$SPA_PORT" "SPA"
+
+say "API on http://$SPA_HOST:$API_PORT"
 (cd "$REPO/server" && npm run start >"$RUN_DIR/api.log" 2>&1) &
 pids+=("$!")
 
@@ -151,17 +212,17 @@ fi
 echo
 
 if [ "$api_only" -eq 0 ]; then
-  say "SPA on http://127.0.0.1:$SPA_PORT"
-  (cd "$REPO/app" && VITE_API_URL="http://localhost:$API_PORT/api/v1" \
-    npx vite --host 127.0.0.1 --port "$SPA_PORT" >"$RUN_DIR/spa.log" 2>&1) &
+  say "SPA on http://$SPA_HOST:$SPA_PORT"
+  (cd "$REPO/app" && VITE_API_URL="http://$SPA_HOST:$API_PORT/api/v1" \
+    npx vite --host "$SPA_HOST" --port "$SPA_PORT" >"$RUN_DIR/spa.log" 2>&1) &
   pids+=("$!")
 fi
 
 cat <<EOF
 
 SALIS AUTO is up.
-  API   http://127.0.0.1:$API_PORT/api/v1   (health: /health)
-$([ "$api_only" -eq 0 ] && echo "  SPA   http://127.0.0.1:$SPA_PORT")
+  API   http://$SPA_HOST:$API_PORT/api/v1   (health: /health)
+$([ "$api_only" -eq 0 ] && echo "  SPA   http://$SPA_HOST:$SPA_PORT")
   Login owner@salisauto.sa / Salis-Demo-2026
   Logs  $RUN_DIR/
 
