@@ -76,8 +76,32 @@ if [ -z "$PGBIN" ]; then
     exit 1
   fi
 fi
-PG_CTL="${PGBIN:+$PGBIN/}pg_ctl"
-INITDB="${PGBIN:+$PGBIN/}initdb"
+# Every PostgreSQL tool is resolved here, the client ones included. Locating only
+# the server binaries and then calling `psql`, `pg_isready` and `createdb` by
+# bare name made them depend on $PATH -- and the directories searched above
+# (/usr/pgsql-16/bin, the Homebrew prefixes) are commonly not on it, so the
+# script would start the cluster and then die on `pg_isready: command not found`.
+# Resolving them together also keeps every call on the chosen major version
+# rather than whichever client happens to come first on $PATH.
+pg_tool() {
+  local name="$1"
+  if [ -n "$PGBIN" ] && [ -x "$PGBIN/$name" ]; then
+    printf '%s\n' "$PGBIN/$name"
+    return 0
+  fi
+  if command -v "$name" >/dev/null 2>&1; then
+    command -v "$name"
+    return 0
+  fi
+  echo "PostgreSQL tool '$name' not found (looked in ${PGBIN:-\$PATH} and \$PATH)." >&2
+  echo "Install the postgresql-$PG_MAJOR client tools, or use: docker compose up --build" >&2
+  return 1
+}
+PG_CTL="$(pg_tool pg_ctl)"
+INITDB="$(pg_tool initdb)"
+PG_ISREADY="$(pg_tool pg_isready)"
+PSQL="$(pg_tool psql)"
+CREATEDB="$(pg_tool createdb)"
 
 # initdb and postgres refuse to run as root, so when this script is root the
 # cluster is owned by the system `postgres` account instead.
@@ -120,7 +144,7 @@ cluster_is_running() { as_pg "$PG_CTL status -D '$PGDATA_DIR'" >/dev/null 2>&1; 
 
 if cluster_is_running; then
   :
-elif pg_isready -h 127.0.0.1 -p "$PG_PORT" >/dev/null 2>&1; then
+elif "$PG_ISREADY" -h 127.0.0.1 -p "$PG_PORT" >/dev/null 2>&1; then
   echo "A PostgreSQL server is already listening on port $PG_PORT, and it is not the" >&2
   echo "cluster at $PGDATA_DIR. Refusing to create roles or run migrations in it." >&2
   echo "Stop it, or use another port: POSTGRES_PORT=... tools/dev/local-up.sh" >&2
@@ -128,7 +152,7 @@ elif pg_isready -h 127.0.0.1 -p "$PG_PORT" >/dev/null 2>&1; then
 else
   as_pg "$PG_CTL -D '$PGDATA_DIR' -l '$PGDATA_DIR/server.log' -o '-p $PG_PORT -k \"$PGDATA_DIR\" -c listen_addresses=127.0.0.1' start"
 fi
-pg_isready -h 127.0.0.1 -p "$PG_PORT"
+"$PG_ISREADY" -h 127.0.0.1 -p "$PG_PORT"
 
 # The owner role runs the migrations; scripts/migrate.ts then creates the
 # non-superuser salis_app role the API connects as, so row-level security
@@ -143,10 +167,10 @@ DO $$ BEGIN
   END IF;
 END $$;
 SQL
-as_pg "psql -h '$PGDATA_DIR' -p $PG_PORT -U postgres -v ON_ERROR_STOP=1 -q -f '$bootstrap_sql'"
+as_pg "\"$PSQL\" -h '$PGDATA_DIR' -p $PG_PORT -U postgres -v ON_ERROR_STOP=1 -q -f '$bootstrap_sql'"
 rm -f "$bootstrap_sql"
-if ! as_pg "psql -h '$PGDATA_DIR' -p $PG_PORT -U postgres -tAc \"SELECT 1 FROM pg_database WHERE datname = 'salis_auto'\"" | grep -q 1; then
-  as_pg "createdb -h '$PGDATA_DIR' -p $PG_PORT -U postgres -O salis salis_auto"
+if ! as_pg "\"$PSQL\" -h '$PGDATA_DIR' -p $PG_PORT -U postgres -tAc \"SELECT 1 FROM pg_database WHERE datname = 'salis_auto'\"" | grep -q 1; then
+  as_pg "\"$CREATEDB\" -h '$PGDATA_DIR' -p $PG_PORT -U postgres -O salis salis_auto"
 fi
 
 export NODE_ENV="${NODE_ENV:-development}"
@@ -203,8 +227,19 @@ say "Migrations"
 # org's existence would print credentials that return 401. It is idempotent, so
 # it simply runs whenever the demo tenant is wanted.
 if [ "$seed" -eq 1 ]; then
-  seeded="$(psql "$DATABASE_ADMIN_URL" -tAc \
-    "SELECT count(*) FROM organizations WHERE id = '01JAAAAAAAAAAAAAAAAAAAAAA1'" 2>/dev/null || echo 0)"
+  # `|| echo 0` would be wrong here: it cannot tell "the query says no tenant"
+  # from "the query did not run", and the second answer must not lead to a seed.
+  # seed.ts inserts fixed ids, so seeding an already-seeded database aborts the
+  # whole startup on a duplicate key. A probe that fails is a reason to stop and
+  # say so, not to guess.
+  if ! seeded="$("$PSQL" "$DATABASE_ADMIN_URL" -tAc \
+    "SELECT count(*) FROM organizations WHERE id = '01JAAAAAAAAAAAAAAAAAAAAAA1'" 2>/dev/null)"; then
+    echo "Could not ask the database whether the demo tenant already exists." >&2
+    echo "Refusing to seed: if it does exist, seeding fails on duplicate ids." >&2
+    echo "Check the cluster is reachable, or skip the seed: tools/dev/local-up.sh --no-seed" >&2
+    exit 1
+  fi
+  seeded="$(printf '%s' "$seeded" | tr -d '[:space:]')"
   if [ "${seeded:-0}" -eq 0 ]; then
     say "Demo tenant"
     (cd "$REPO/server" && npm run db:seed)
