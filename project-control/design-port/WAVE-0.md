@@ -244,6 +244,27 @@ reused as-is — `salis-gate-keeper.md` was corrected from "twelve links" to thi
   a separate cleanup and it will keep reappearing in `git status` after any `npm run gates`.
 - **`Button`'s `destructive` variant has no call sites** while `DESTRUCTIVE_BUTTON` does the work.
   Two mechanisms for one treatment; both now correct, but one should probably go.
+- **`DemoBadge` fails colour contrast on every route of every demo build**, serious impact, found by
+  the axe inventory while sweeping Inspection. `e2e/a11y-inventory.spec.ts` reports it on
+  `/workshop-inspection` (as `.py-1`) and on `/job-cards` (as `.bg-tint-orange`) — axe names the same
+  element by whichever selector is unique on that page — and it is on all 441, because every shell
+  mounts the badge once.
+
+  **Not the failure its own comment anticipated,** which is why it survived. That comment reasons
+  about `text-salis-orange-ink on bg-tint-orange`, the brand pairing `e2e/a11y.spec.ts` already
+  documents as failing, and picks `text-heading` to avoid it. The actual failure is the *placement*:
+  `bg-tint-orange` is `rgba(249,115,22,.1)` — translucent — and the badge mounts inside the **navy**
+  sidebar and top bar, so the composited background is navy and `text-heading` (`#0B1F3B`) is navy
+  on navy. Measured on `/workshop-inspection`: colour `rgb(11,31,59)`, background
+  `rgba(249,115,22,0.1)`, parent background `rgb(11,31,59)`.
+
+  So swapping the text token does not fix it — the background is the problem, and it changes with
+  wherever the badge is mounted. The fix is to give the badge an **opaque** fill of its own so its
+  contrast is placement-independent, which is a shell change affecting every route and owes its own
+  four-quadrant sweep. Deliberately not done while porting a screen. **Pre-existing: it is not a
+  regression from any ported screen, and `/job-cards` — ported and accepted earlier — fails it
+  identically.** Note that `a11y-inventory.spec.ts` is not one of the 13 links in `npm run gates`,
+  which is how a serious-impact violation on 441 routes stayed quiet.
 
 ## Environment notes worth not rediscovering
 
