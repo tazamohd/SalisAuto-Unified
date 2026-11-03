@@ -1133,6 +1133,22 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 **T6 done 2026-11-03 (outcome needs_human): the decision pack for the sixteen net-new screens is `NET-NEW-SCREENS-DECISION.md`; the question is with the owner and class D is not to be started until it is answered.**
 
+**T5 done 2026-11-03 — class C settled by reading, see `PLAN.md` §2 *Class C — resolved*.** Of the
+fifteen: 4 are reskins (`Approvals → ApprovalInbox`, `FleetAccount → FleetContract`,
+`Receivables → Accounts-Receivable`, `TechBoard → Service-Bay-Dashboard`, all four now in both alias
+maps — inert in `build-registry.mjs` until ported); 5 are carve-outs of an existing modal or drawer
+into their own route, counted in class B (`BookAppointment`, `ClaimDetail`, `ClaimSubmit`,
+`NewCustomer`, `RecordPayment`); 3 are net-new, class D (`FleetPlan`, `NotificationSettings`,
+`ReportExport`); 3 need the owner (`CustomerPay`, `InspectionTemplates`, `SettingsRoles`). **The
+class A row `Inbox → ApprovalInbox` was wrong**: `Inbox` draws WhatsApp/app/call/email
+conversations and no approval at all; it is now the fourth owner question (reskin `Chat` with
+platform threads only, or hold for G-18). Re-reconciled: 5 ported + 35 A + 9 B + 4 C + 19 D = 72,
+owed 67 = ledger 67. **T6 should take the three new class D names.** Ported nothing; the coverage
+ledger did not move (`Approvals` now reports its design sources owed instead of "no registry
+entry").
+
+**Claimed 2026-11-03: T6 (decision pack for the sixteen net-new screens, documents only) is taken by a session on this branch.**
+
 **Claimed 2026-11-03: T10 (section 9 — `SettingsHome` → `Settings`, `SettingsTemplates` → `Templates`, `SettingsZatca` → `ZATCA-Settings`; plus the PLAN.md §4.5 section-18 correction) is taken by a session on this branch. `SettingsRoles` is left for T5.**
 
 **The plan for everything below is `PLAN.md`.** It was written 2026-11-03 from a review of this

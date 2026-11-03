@@ -39,22 +39,22 @@ lowered by `check-design-coverage -- --update`.
 
 ## 2. The 69 are not one kind of work
 
-This is the finding that shapes everything below. The gate reports 59 of the 69 as
+This is the finding that shapes everything below. *(Counts re-reconciled by T5 to 5 ported + 35 A + 9 B + 4 C + 19 D = 72.)* The gate reports 59 of the 69 as
 `no registry entry`, which reads as "this screen does not exist yet" and is **mostly not that at
 all** — it is the canvas and the registry disagreeing about names. Classifying them properly:
 
 | Class | Count | What a screen in it needs |
 |---|---|---|
-| **A — reskin-only** | ~34 | An app screen exists with its RBAC module, a `dataSource` and all four states already resolved. Needs: alias entry (where the names differ) → reskin both compositions → quadrant spec → `PORTED.json` → lower the ledger. **Nothing else.** |
-| **B — reskin + fill a gap** | 4 | As A, but the registry entry is missing a `dataSource`, a state, or its RBAC module, so that has to be earned in the same change. |
-| **C — identity undecided** | ~15 | A plausible app screen exists but which one is a judgement call, and two canvas boards sometimes compete for the same entry. Must be settled before any code. |
-| **D — net-new** | ~16 | No app screen exists under any plausible name. Per P5's standing finding, the `uxRatchet` keys at zero mean a net-new screen **cannot be scaffolded** — it must ship fully built and swept or not at all. These are the expensive ones and they need an owner decision about scope. |
+| **A — reskin-only** | 35 | An app screen exists with its RBAC module, a `dataSource` and all four states already resolved. Needs: alias entry (where the names differ) → reskin both compositions → quadrant spec → `PORTED.json` → lower the ledger. **Nothing else.** |
+| **B — reskin + fill a gap** | 9 | As A, but the registry entry is missing a `dataSource`, a state, or its RBAC module, so that has to be earned in the same change. |
+| **C — identity undecided** | 4 (owner) | A plausible app screen exists but which one is a judgement call, and two canvas boards sometimes compete for the same entry. Must be settled before any code. |
+| **D — net-new** | 19 | No app screen exists under any plausible name. Per P5's standing finding, the `uxRatchet` keys at zero mean a net-new screen **cannot be scaffolded** — it must ship fully built and swept or not at all. These are the expensive ones and they need an owner decision about scope. |
 
 **Class A is the bulk, and it is cheap.** That is the good news in this review: most of the
 remaining port is reskinning screens that already satisfy every non-design prerequisite the gate
 checks.
 
-### Class A (~34) — reskin-only
+### Class A (35 after T5) — reskin-only
 
 Listed as `canvas name → registry name`. Where the two differ, an alias entry is needed in **both**
 maps (§5, step 1).
@@ -69,10 +69,10 @@ CustomerBooking      → CustomerPortal.Booking PartsRequest        → PartsNet
 CustomerHome         → CustomerApp.Home      PayrollPrep          → Payroll-Management
 Customers            → Customers             ProfitLoss           → Profit-Analysis
 Delivery             → WorkshopDelivery      PurchaseOrder        → PurchaseOrder
-Estimate             → WorkshopEstimate      QualityCheck         → WorkshopQC
+Estimate             → WorkshopEstimate ✓    QualityCheck         → WorkshopQC
 Expenses             → Expenses              ReportsHome          → Reports
-Inbox                → ApprovalInbox         Reviews              → Customer-Reviews-Ratings
-Inspection           → WorkshopInspection    SettingsHome         → Settings
+Inbox                → (owner, see class C)  Reviews              → Customer-Reviews-Ratings
+Inspection           → WorkshopInspection ✓  SettingsHome         → Settings
 SettingsTemplates    → Templates             Staff                → Staff-Scheduling
 SettingsZatca        → ZATCA-Settings        Suppliers            → Suppliers
 TechMyJobs           → Technician-Portal-My-Jobs
@@ -86,7 +86,9 @@ overlap and **must be confirmed at port time** — step 1 of the recipe. Several
 `SettingsTemplates → Templates`, `VehicleProfile → VehicleDetail`, `CallScreen → CallCenter`,
 `PartsRequest → PartsNetwork.SendRequest`.
 
-### Class B (4) — a gap to earn as well
+**After T5:** `✓` marks a screen now ported (5 in all, with JobCards, JobCardDetail and CheckIn). `Inbox → ApprovalInbox` was wrong and is gone: `ApprovalInbox` is `Approvals`' screen, and `Inbox` is an owner question — see *Class C — resolved*. `Approvals`, `FleetAccount`, `Receivables` and `TechBoard` joined this class from C, making it 35.
+
+### Class B (9 after T5: these 4 + the 5 carve-outs under B′) — a gap to earn as well
 
 | Canvas → registry | What is missing |
 |---|---|
@@ -95,22 +97,97 @@ overlap and **must be confirmed at port time** — step 1 of the recipe. Several
 | `SignIn → Login` | no RBAC module; no `dataSource`; three states owed (a sign-in screen may legitimately be `N/A` for several — decide, don't force) |
 | `FleetPortal → PublicPortal.Fleet` | flagged `CONTENT_ONLY`; no RBAC module, no `dataSource`, three states owed. **Also contradicts WAVE-0** — P5 listed FleetPortal as net-new; it exists. Confirm it is the same screen the board draws before reskinning it. |
 
-### Class C (~15) — settle the identity first
+### Class C — resolved (T5, 2026-11-03): fifteen identities read, four left to the owner
 
-`Approvals`, `BookAppointment`, `ClaimDetail`, `ClaimSubmit`, `CustomerPay`, `FleetAccount`,
-`FleetPlan`, `InspectionTemplates`, `NewCustomer`, `NotificationSettings`, `RecordPayment`,
-`Receivables`, `ReportExport`, `SettingsRoles`, `TechBoard`.
+Each row was settled by reading the board's own `<title>`, breadcrumb, `<h1>`, primary action and
+`renderVals` fixtures (desktop board; the mobile board is the same screen) against the candidate
+screen's component, its `t('…')` strings and its registry entry. String similarity was not used to
+decide anything. Verdicts: **A** = reskin an existing registered screen (alias pair below, now in
+both maps); **B′** = the screen exists as an in-screen modal or drawer of another entry, so it
+needs its own route and registry entry carved from that component (class B, below); **D** = net-new;
+**owner** = cannot be settled by reading, the question is in the last column.
 
-**A worked example of why this is its own step:** I mapped `Inbox → ApprovalInbox` in class A, and
-`Approvals` also matches `ApprovalInbox` best. Two canvas boards cannot be one registry entry. One
-of those two mappings is wrong, and no amount of string similarity will say which — only reading
-both boards against the screen will.
+| Board | The board's own evidence | Candidate (component, route) | Verdict | Why |
+|---|---|---|---|---|
+| `Approvals` | "الموافقات · Approvals"; crumb Dashboard / Approvals; Approve, Reject with mandatory reason; fixtures: discount 8 % over the 5 % advisor limit, PO 12,600 over 10,000, stock adjustment, refund after close, credit-limit raise, leave | `ApprovalInbox`, `/approval-inbox` (`workshop/ApprovalInbox.tsx`: "Everything waiting on your signature", "Above my limit", reject reason) | **A** | Same job, same data: a mixed queue of items above someone's delegated limit, approved or rejected with a reason. |
+| `BookAppointment` | "حجز موعد · Book an appointment"; crumb Appointments / New booking; Confirm booking; fixtures: services (periodic, oil, brakes, A/C, tyres, inspection), a week of days, 30-min slots | `AppointmentForm` modal opened from `AppointmentCalendar` (`/appointment-calendar`) | **B′** | The staff booking form exists only as a modal of the calendar; the board is that form as a page and links back to `AppointmentsCalendar`. |
+| `ClaimDetail` | "Claim CLM-26-00214"; crumb Insurance claims / CLM-…; requested vs approved lines, payment split, timeline; Reject response, + Supplement | `ClaimDetail` drawer inside `InsuranceClaims` (`insurance/InsuranceClaims.tsx:279`, `/insurance-claims`) | **B′** | The detail is real (timeline, approve/reject/pay, supplements) but lives inside the `Claims` entry; two boards cannot share it, so it needs its own route. |
+| `ClaimSubmit` | "مطالبة جديدة · New insurance claim"; crumb Insurance claims / New claim; Save draft, Submit to insurer; fixtures: Najm report no., 8 mandatory photo angles, estimate lines | `SubmitClaim` modal inside `InsuranceClaims` (`InsuranceClaims.tsx:674`) | **B′** | Same shape as `ClaimDetail`. The Najm number is typed from the printed report (G-09); nothing calls Najm. |
+| `CustomerPay` | "Invoice & payment"; customer-app tab bar (Home, Bookings, Invoices, Account); methods mada, Apple Pay, STC Pay, pay at counter; Pay now; receipt + rating | `CustomerApp.Orders` (`/customer-app/orders`, has the G-16 "Pay online" 503) · `Customer-App-Payments` (`/customer-app-payments`, inside the staff `AppShell`) · `CustomerApp.Wallet` | **owner** | Is `CustomerPay` a reskin of `CustomerApp.Orders`' invoice card (the only customer-shell screen that already answers Pay online with `GovAccessNotConfigured`), of `Customer-App-Payments` (right purpose, wrong shell), or a new single-invoice route? Whichever it is, the online methods stay G-16-refused and only "pay at the counter" is real. |
+| `FleetAccount` | "شركة النخبة لتأجير السيارات · Fleet account"; crumb Customers / company; fleet vehicles, auto-approve limit, contract; Statement, Plan maintenance | `FleetContract`, `/fleet-contract?id=` (`registry/FleetContract.tsx`: one fleet's contract, assigned vehicles, active jobs, service history) | **A** | One fleet customer's page with its vehicles and contract. The auto-approve limit has no column anywhere in `schema.ts`; that is a port-time "data cannot hold" item, not an identity question. |
+| `FleetPlan` | "صيانة جماعية · Bulk maintenance"; crumb fleet / Bulk maintenance; due vehicles by odometer and date, a day with bay capacity, books N appointments | none — `Predictive-Maintenance` predicts one vehicle's next service, it books nothing | **D** | Nothing in the app books several vehicles of one fleet into one day against bay capacity. |
+| `InspectionTemplates` | "قوالب الفحص · Inspection templates"; sidebar inspections; templates (60-point, pre-trip, pre-purchase, insurance intake) with sections and typed items (mm measure, tri-state, text + photo); Save, New | `Vehicle-Checklist` (`/vehicle-checklist`) owns `checklist_templates` — flat points, no sections, no answer types, not read by `WorkshopInspection`, whose 22 points are the hard-coded `CATEGORIES` | **owner** | Is this the template half of `Vehicle-Checklist` (reskinned, flat points only), or net-new templates that would drive `WorkshopInspection`? The second changes what an inspection covers, which WAVE-0 (*The checklist is deliberately NOT the boards'*) already ruled a product decision. |
+| `NewCustomer` | "عميل جديد · New customer & vehicle"; crumb Customers / New customer; duplicate-mobile resolution, plate, VIN decode; Open profile, Check in now | `CustomerFormModal` opened from `Customers` (`registry/Registries.tsx:163`), composed with `VehicleFormModal` | **B′** | Customer creation is the `Customers` screen's modal; the board makes it a page that also adds the vehicle. |
+| `NotificationSettings` | "إعدادات التنبيهات · Notification settings"; crumb Approvals / Notifications; per-event × channel (app, mail), quiet hours; Save | none — `GET/PUT /notification-preferences` exists (`server/src/routes/push.ts:196`, push on/off per category) but no app screen reads it; `User-Settings` holds name, language, theme | **D** | No screen; the server stores push-only per category, so mail and quiet hours have no column either. |
+| `RecordPayment` | "تسجيل دفعة · Record payment"; crumb Invoices / INV-… / Payment; split across mada, Apple Pay via terminal, cash, transfer, customer credit; partial allowed | `RecordPaymentModal` (`finance/RecordPaymentModal.tsx`), opened from `InvoiceDetail` and the invoice row actions | **B′** | The desk-side payment record exists (`POST /invoices/:id/payments`) as a modal; the board is it as a page. Card methods here are recorded, not charged, so G-16 is not involved. |
+| `Receivables` | "الذمم المدينة · Receivables"; crumb Invoices / Receivables; aging buckets 0–30 / 31–60 / 61–90 / 90+, corporate accounts with credit terms; Hold credit, Statement | `Accounts-Receivable`, `/accounts-receivable` (`accounting/AccountsReceivable.tsx`: outstanding invoices from `invoices`) | **A** | Same screen. Its header already says the server has no aging split and the schema has no credit terms or hold — port-time gaps, not identity. |
+| `ReportExport` | "تصدير وجدولة · Export & schedule reports"; crumb Reports / Export; six fixed reports, xlsx/pdf/csv, once/daily/weekly/monthly, email recipients | none — `Data-Import-Export` is CSV of collections; `CustomReports` saves definitions (`saved_reports`) but schedules and mails nothing | **D** | No scheduled or mailed report exists anywhere in `server/src`. |
+| `SettingsRoles` | "المستخدمون والصلاحيات · Users & roles"; crumb Settings / Roles; "14 roles in the system, 7 used here"; per-role view/create/edit/approve matrix, discount limit; Save, New role | `Role-Management` (`/role-management`, role list + live staff counts) · `RolesPermissions` (`/roles-permissions`, the per-role matrix + approval limit; superadmin module, no `dataSource`, three states MISSING) | **owner** | The board is both screens in one and draws them editable, while `PERMS` is a compiled matrix with no per-tenant edit. Which entry carries the board (the other keeps the old design), and is per-tenant role editing in scope? |
+| `TechBoard` | "الفنيون والمنصات · Technicians & bays"; bays busy of 6 (car, technician, blocked-on-parts), technicians with time on current job, unassigned queue; Assign | `Service-Bay-Dashboard`, `/service-bay-dashboard` (`workshop-ops/ServiceBayDashboard.tsx`: "which car is in which bay, read from the live job cards", technician per bay, out of service) | **A** | The board's data is live job cards per bay, which is exactly this screen. `TechnicianSchedule` was the other candidate and is rejected: it groups *appointments*, which the board never draws. |
 
-### Class D (~16) — no app screen exists
+**The `Inbox` / `Approvals` collision, resolved by reading.** `Inbox.dc.html` is "المحادثات ·
+Inbox — WhatsApp, app, calls and email in one place": a conversation list, a thread, and customer
+context (pay link, inspection photos). It draws no approval at all. `Approvals.dc.html` is the
+approval queue and matches `ApprovalInbox` on every axis. So **`Approvals → ApprovalInbox` is
+right and the class A row `Inbox → ApprovalInbox` was wrong**; it is removed from class A. `Inbox`'s
+nearest screen is `Chat` (`/chat`, `support/Chat.tsx`), whose threads are staff-authored only, have
+no channel, and which a customer cannot post to — and two-way WhatsApp/SMS is **G-18**, outbound
+only. So `Inbox` joins the owner list: *reskin `Chat` to the Inbox board showing only the
+platform's own threads (no WhatsApp, email or missed-call rows), or hold `Inbox` as net-new until
+inbound messaging exists?*
+
+**The rest of class A, checked for the same shape.** With the four new pairs and class B added,
+no registry name is the target of two canvas boards any more; every target exists in
+`MASTER_REGISTRY.json`. The four flagged entries were read at title/crumb/action level only:
+`SettingsTemplates` is "Message templates · WhatsApp & SMS" (consistent with `Templates`),
+`VehicleProfile` is one vehicle's page (consistent with `VehicleDetail`), `CallScreen` is "Incoming
+call" (consistent with `CallCenter`, and gated on G-17), `PartsRequest` is a job card's parts request
+sent out for quotes (consistent with `PartsNetwork.SendRequest`). None is a collision; none was read
+against its component, so each still gets step 1 of the recipe at port time.
+
+**Alias pairs, now in both maps** (`check-design-coverage.mjs` `REGISTRY_ALIAS`, canvas → registry;
+`build-registry.mjs` `CANVAS_NAME`, registry → canvas, inert until the screen is in `PORTED.json`):
+`Approvals ↔ ApprovalInbox`, `FleetAccount ↔ FleetContract`, `Receivables ↔ Accounts-Receivable`,
+`TechBoard ↔ Service-Bay-Dashboard`. The five B′ carve-outs need no alias: register the new entry
+under the canvas name.
+
+**Re-reconciled to 72** (5 ported: JobCards, JobCardDetail, CheckIn, Inspection, Estimate):
+
+| Class | Count | Members that moved |
+|---|---|---|
+| ported | 5 | + Inspection, Estimate (were counted in class A) |
+| A | 35 | 34 − Inspection − Estimate − Inbox + Approvals, FleetAccount, Receivables, TechBoard |
+| B | 9 | the original 4 + B′ BookAppointment, ClaimDetail, ClaimSubmit, NewCustomer, RecordPayment |
+| C (owner) | 4 | CustomerPay, InspectionTemplates, SettingsRoles, Inbox |
+| D | 19 | the original 16 + FleetPlan, NotificationSettings, ReportExport |
+| **total** | **72** | 5 + 35 + 9 + 4 + 19; owed 67 = ledger 67 |
+
+### Class B′ — carved out of an existing screen (5, counted in class B)
+
+| Canvas board | Component today | Parent entry | RBAC module it would reuse |
+|---|---|---|---|
+| `BookAppointment` | `workshop/AppointmentForm.tsx` | `AppointmentCalendar` | `appointments` |
+| `ClaimDetail` | `ClaimDetail` in `insurance/InsuranceClaims.tsx` | `Insurance-Claims` | `insurance` |
+| `ClaimSubmit` | `SubmitClaim` in `insurance/InsuranceClaims.tsx` | `Insurance-Claims` | `insurance` |
+| `NewCustomer` | `registry/CustomerForm.tsx` (+ `VehicleFormModal`) | `Customers` | `customers` |
+| `RecordPayment` | `finance/RecordPaymentModal.tsx` | `InvoiceDetail` | `payments` |
+
+Precedent for a route per detail/create view is `JobCardDetail`, `InvoiceDetail`, `InvoiceCreate`,
+`CustomerDetail`. The alternative — folding the stem into its parent through `STEM_ALIAS` — would
+change the gate's `EXPECTED = 72` and is not taken without the owner. Each carve-out ships as a
+whole screen (route, barrel line, `routes/index.tsx` line, RBAC module, four states, sweeps) in one
+change, like any other screen; the modal stays where it is for its parent until then.
+
+**Found on the way, not fixed (out of scope):** `Appointments`' "New Appointment" button
+(`registry/Appointments.tsx:121`) has no `onClick`; only the calendar opens `AppointmentForm`.
+
+### Class D (19 after T5) — no app screen exists
 
 `Arrivals`, `ClaimSettlement`, `CustomerEstimate`, `CustomerJob`, `DailyClose`, `FleetInvoice`,
 `GoodsReceipt`, `PartDetail`, `PartsQuotes`, `QuoteNew`, `Quotes`, `RevenueReport`, `ShiftRoster`,
 `SupplierBills`, `VerifyCode`, `WorkshopSetup`.
+
+**Plus three from class C (T5):** `FleetPlan`, `NotificationSettings`, `ReportExport` — 19 in all.
 
 **P5 said six. It is about sixteen.** P5's list was `DailyClose`, `GoodsReceipt`, `FleetInvoice`,
 `FleetPortal`, `PartDetail`, `WorkshopSetup` — and it was wrong in both directions: `FleetPortal`

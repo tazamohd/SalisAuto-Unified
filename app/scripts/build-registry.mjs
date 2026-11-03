@@ -330,6 +330,12 @@ const CANVAS_NAME = new Map([
   ['WorkshopCheckIn', 'CheckIn'],
   ['WorkshopInspection', 'Inspection'],
   ['WorkshopEstimate', 'Estimate'],
+  // Settled by reading boards against screens, PLAN.md §2 class C resolved.
+  // Inert until the screen is in PORTED.json: `isPorted` is the only reader.
+  ['ApprovalInbox', 'Approvals'],
+  ['FleetContract', 'FleetAccount'],
+  ['Accounts-Receivable', 'Receivables'],
+  ['Service-Bay-Dashboard', 'TechBoard'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))

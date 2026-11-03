@@ -188,8 +188,9 @@ for (const [stem, screen] of STEM_ALIAS) {
  *  So this is its own map, and it is deliberately explicit rather than a
  *  `Workshop` prefix rule: `KioskCheckIn` is also a check-in screen and is not
  *  this one, and a rule that guessed would have quietly matched it. Each entry
- *  is added as the port reaches that screen, so a wrong guess cannot sit here
- *  unnoticed ahead of the work.
+ *  is added as the port reaches that screen, or once the boards have been read
+ *  against the screen (PLAN.md §2, class C resolved), so a wrong guess cannot
+ *  sit here unnoticed ahead of the work.
  *
  *  It maps names only. The screen still has to earn its row: designSource,
  *  designMobileSource, no PLACEHOLDER, an RBAC module, a dataSource, all four
@@ -198,6 +199,11 @@ const REGISTRY_ALIAS = new Map([
   ['CheckIn', 'WorkshopCheckIn'],
   ['Inspection', 'WorkshopInspection'],
   ['Estimate', 'WorkshopEstimate'],
+  // Settled by reading boards against screens, PLAN.md §2 class C resolved.
+  ['Approvals', 'ApprovalInbox'],
+  ['FleetAccount', 'FleetContract'],
+  ['Receivables', 'Accounts-Receivable'],
+  ['TechBoard', 'Service-Bay-Dashboard'],
 ])
 
 const entryFor = (screen) => {
