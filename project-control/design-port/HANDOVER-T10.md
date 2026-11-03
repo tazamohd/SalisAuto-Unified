@@ -22,12 +22,24 @@ assertion), which was rewritten for the new layout and rerun on its own: 4/4. Th
 **not** rerun after that edit. Quadrant spec 20/20 across the four projects; tablet gate
 `--grep "/templates\b"` 16/16.
 
+## Done locally, NOT pushed — SettingsZatca → ZATCA-Settings (`9375b75`)
+Second T10 session, 2026-11-03. Committed on top of `c3e2439` (QualityCheck). `git push` was
+refused by the permission layer and was not retried another way, so **`9375b75` exists only in
+that session's container**. The owner pushes it, or a fresh session redoes it from this note.
+Contents: contract `packages/contract/src/entities/zatca-admin.ts` (+ index line, + test); client
+`app/src/data/repository/apis-zatca.ts` (two GETs, not re-exported); `ZATCASettings.tsx` reskinned
+read-only, both compositions, header comment rewritten; `/zatca-settings` in `OWNS_MOBILE_CHROME`;
+alias pair in both maps; `build-registry.mjs` feature-map branch now takes `flowBoard` when
+ported (without it a feature-map screen can never leave the ledger); 39 Arabic strings; 9 orphaned
+overrides of the old copy removed (ar-coverage ratchet); `tests/compliance-tax-screens.test.tsx`
+updated; `e2e/quadrants/SettingsZatca.spec.ts`; G-06 row and WAVE-0 gap list; PORTED.json last;
+ledger 64 → 63. No server code changed, so Postgres was not started and the server suite not run.
+Verified on the final rebased tree: `gates`, `lint:css`, `lint:a11y`, `typecheck` all 0; `npm test`
+6008/6008; contract typecheck 0 and 40/40; server typecheck 0; `check-verified-claims` 0
+violations. Quadrant spec 20/20 and tablet `--grep "/zatca-settings\b"` 16/16 were run on the
+tree before the two rebases (screen unchanged by them).
+
 ## Not started
-- **SettingsZatca → ZATCA-Settings** (`app/src/screens/compliance/ZATCASettings.tsx`). Orchestrator
-  direction: read-only reskin presenting `GET /zatca/status` and `GET /zatca/submissions`; add the
-  smallest client (contract entity first, per AGENTS.md); omit "Renew now" and "Send sandbox test";
-  every label inside `check-verified-claims.mjs` and VERIFIED_CLAIMS.md §5; fix the stale header
-  comment. Aliases `SettingsZatca ↔ ZATCA-Settings` in both maps.
 - **SettingsHome → Settings** (`app/src/screens/admin/Settings.tsx`). Orchestrator direction:
   reskin what the form can honestly show as hub cards; omit integrations, subscription, audit log
   unless an existing collection serves them (`integration-center`, `subscriptionApi`,
