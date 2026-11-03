@@ -16055,7 +16055,8 @@
         "invoiceLines",
         "invoices",
         "jobs/:id/history",
-        "technicians"
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": false,

@@ -211,6 +211,7 @@ const REGISTRY_ALIAS = new Map([
   ['SupplierBills', 'Accounts-Payable'],
   ['SettingsTemplates', 'Templates'],
   ['Main', 'Dashboard'],
+  ['QualityCheck', 'WorkshopQC'],
 ])
 
 const entryFor = (screen) => {

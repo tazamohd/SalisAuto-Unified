@@ -42,6 +42,14 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // and is reused rather than retyped (P6).
   "Preview PDF": "معاينة PDF",
 
+  // The quality-check boards' progress bar label and their open-items chip,
+  // from `QualityCheck.dc.html`, which writes both in both scripts; and the
+  // hint under its notes box, which on this screen is also the reason a
+  // return to repair must give.
+  "QC progress": "تقدم فحص الجودة",
+  "Items remaining": "بنود متبقية",
+  "Required to return the car to repair.": "مطلوبة لإعادة السيارة إلى الإصلاح.",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in

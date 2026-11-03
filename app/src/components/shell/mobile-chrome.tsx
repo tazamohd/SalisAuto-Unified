@@ -74,6 +74,9 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * serves every staff role; the ones with no board of their own get the same
    * column from `RoleMobileFrame` in `Dashboard.tsx`. */
   '/dashboard',
+  /* QualityCheck.Mobile.dc.html — stage 5, same chrome shape and the same
+   * added nav opener: its phone board draws no overflow control either. */
+  '/workshop-qc',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

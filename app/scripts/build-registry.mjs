@@ -342,6 +342,7 @@ const CANVAS_NAME = new Map([
   ['Staff-Scheduling', 'ShiftRoster'],
   ['Accounts-Payable', 'SupplierBills'],
   ['Templates', 'SettingsTemplates'],
+  ['WorkshopQC', 'QualityCheck'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
