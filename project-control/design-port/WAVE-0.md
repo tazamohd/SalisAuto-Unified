@@ -1122,7 +1122,17 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 ## Next action
 
-**T4 (entry-bundle attribution) claimed 2026-11-03** - a session is attributing the 4.2 kB drift between 24db47c and the tip and costing the check-bundle gate options. Do not start it again.
+**T4 (entry-bundle attribution) — done 2026-11-03.** Entry was 290.4 kB at `24db47c`, 294.7 kB at tip `272d759`
+(+4.3 kB, not 4.2), now **292.8 kB of 300** (79.8 kB gzip) after making `PendingScreen` lazy in `routes/index.tsx`
+(-1.9 kB; the build's dynamic-import warning is gone). Attribution by module list of the entry chunk (sourcemap builds
+at both commits): the drift is the **mobile shell** — new `components/shell/mobile-chrome.tsx` (+5.2 kB source),
+`MobileShell.tsx` (+2.1 kB), `AppShell.tsx` (+1.6 kB), `icon-registry.ts` (+26 B) = +8.9 kB source ≈ +4.3 kB minified,
+from the JobCards/JobCardDetail/CheckIn/Inspection/Estimate ports. `PendingScreen` was NOT part of the drift (same size
+at both commits); it was only a separate 1.9 kB that the double import pinned in. The mobile chrome is first-paint
+code (`MobileNavProvider` wraps every shell), so it is not safely lazy. **`check-bundle` is already run by CI**
+(`.github/workflows/ci.yml`, "Bundle budgets") — it is only absent from local `npm run gates`. Gate placement is put to
+the owner in the T4 report (three costed options); not decided here. Remaining large entry modules if more room is
+needed: `data/generated/rbac.ts` 62 kB source, `SessionProvider.tsx` 41 kB, `generated/spec-screens.ts` 38 kB.
 
 **Claimed 2026-11-03: T3 (`Main` → `Dashboard`, close section 1) is taken by a session on this branch.**
 
@@ -1154,8 +1164,8 @@ entry").
 **The plan for everything below is `PLAN.md`.** It was written 2026-11-03 from a review of this
 branch, and it supersedes this section's sequencing: the 69 are not one kind of work (≈34 are
 reskin-only, 4 need a gap filled, 15 need an identity decision, ≈16 do not exist at all), the
-streams are the canvas's own 20 sections, and the sharpest risk is the entry bundle at 294.6 kB of
-300 kB with `check-bundle` outside the gate chain.
+streams are the canvas's own 20 sections, and the sharpest risk is the entry bundle at 292.8 kB of
+300 kB (after T4) with `check-bundle` outside the local gate chain (CI does run it).
 
 **JobCards, JobCardDetail, CheckIn, Inspection and Estimate are done** — five of the 72, ledger 67.
 `Inspection` carries three compositions; the other four carry two each.

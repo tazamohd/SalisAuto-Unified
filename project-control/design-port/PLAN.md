@@ -401,7 +401,7 @@ would have sent work the wrong way.
 
 | Risk | First action |
 |---|---|
-| **Entry bundle at 294.6 kB of 300 kB.** WAVE-0 last recorded 290.4 kB at `24db47c`; 4.2 kB has gone unattributed since, and **`check-bundle` is not one of the thirteen gate links** — it needs a build first, so the budget drifts silently between manual checks. 69 screens remain. | Attribute the 4.2 kB (build at `24db47c` and at `0d06fe2`, diff the entry's module list), recover what is recoverable, and decide whether `check-bundle` should join `gates` or a pre-push hook. Before the fan-out. |
+| **Entry bundle at 292.8 kB of 300 kB** (T4, 2026-11-03: 290.4 at `24db47c` → 294.7 at `272d759`, attributed to the mobile shell — `mobile-chrome.tsx`, `MobileShell.tsx`, `AppShell.tsx` — then 1.9 kB recovered by lazy `PendingScreen`). `check-bundle` is not a local gate link (needs a build, ~55 s vs gates ~4 s) but **CI already runs it**. 67 screens remain. | Gate placement is an owner decision (WAVE-0 *Next action*, T4 report). If room is needed: `data/generated/rbac.ts`, `SessionProvider.tsx`, `generated/spec-screens.ts` are the largest entry modules. |
 | **Sixteen net-new screens cannot be scaffolded** — the ux ratchets forbid it, so each is a full build. | Put the scope question to the owner before any of them is started (§4.4). |
 | **Fifteen unresolved identities, with at least one known collision** (`Inbox`/`Approvals` both → `ApprovalInbox`). | Settle all fifteen in one pass, reading board against screen (§4.3). |
 | **Class A's mappings are my judgement, not verified.** | Step 1 of the recipe confirms each at port time; treat the table in §2 as a lead, not a fact. |
