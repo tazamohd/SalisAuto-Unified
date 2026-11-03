@@ -334,7 +334,11 @@ gap at Repair, which is the canvas's choice and not an omission to fix.
   proposed.
 - **The second screen is ported** — `JobCardDetail`, both compositions.
 - **The third screen is ported, and the gate was fixed to see it** — `CheckIn`.
-  Three of 72 done, 5 of the pilot's 8 to go.
+- **The fourth screen is ported, and P3's `tablet:` variant is now proved** —
+  `Inspection`, all three compositions. It is the only screen in the port with
+  tablet boards, so it is the one that could prove the variant; it is measured
+  in the built CSS *and* on a rendered box. **Four of 72 done, 4 of the pilot's
+  8 to go.**
 
 ### Screens
 
@@ -738,6 +742,150 @@ Four keys, all lifted from the boards: `Vehicle & customer` → المركبة �
 Everything else was already covered and is reused rather than retyped (P6) — including
 `Vehicle Check-In`, whose stored Arabic (استلام المركبة) is already the desktop board's own h1.
 
+### Screens — Inspection
+
+**Inspection — DONE, all three compositions.** Stage 2, against `Inspection.dc.html`,
+`Inspection.Mobile.dc.html` and `Inspection.Tablet.dc.html`. Registered as
+**`WorkshopInspection`** at `/workshop-inspection`; `Inspection ↔ WorkshopInspection` added to
+both alias maps in the same change. Six boards — the **only** screen in the port with tablet
+ones.
+
+#### P3's `tablet:` variant is now proved, not assumed
+
+**It works, and it is measured in two places.** The variant had shipped compiling to nothing once
+(`screens: { tablet: { raw: … } }` is Tailwind 3; this is Tailwind 4) with every gate green over
+it, so "does the tablet treatment render" was treated as a claim to prove:
+
+1. **In the built CSS.** A probe class was built and grepped before any of the screen was written,
+   then the screen's own utilities were checked the same way after it. The shipped
+   `dist/assets/index-*.css` carries
+   `@media(pointer:coarse)and (min-width:861px){.tablet\:h-10{…}.tablet\:h-16{…}.tablet\:min-h-14{…}.tablet\:w-16{…}.tablet\:gap-2{…}.tablet\:rounded-xl{…}.tablet\:text-label{…}.tablet\:text-copy{…}}`
+   — real rules inside the right query. **A `grep` of `src/` would have proved nothing**, which is
+   the whole lesson of the first failure.
+2. **On a rendered box.** `e2e/quadrants/Inspection.spec.ts` emulates a touch device at the tablet
+   board's own 1180×820, asserts
+   `matchMedia('(pointer: coarse) and (min-width: 861px)').matches` is true **first** — without
+   that the height check would pass for the wrong reason, since a 44px target is correct on a
+   mouse — and then measures a row's choice button at ≥60px against the desktop's 44.
+
+**The tablet board is one composition, not a third layout, and `src/styles/index.css` already said
+so.** Its own comment reads "tablet-ness is target size rather than width: 56px back, 64px choice,
+photo and CTA". The board is 1180×820 *landscape* — a desktop layout — so the desktop tree carries
+the variant and the targets grow. What the tablet board draws and this does not: its own navy
+header (the shell owns the header above every desktop route) and its 260px
+one-section-at-a-time rail (the desktop grid already shows all six categories at once, so the rail
+would be a second way to reach the same rows).
+
+#### The row control: three buttons over five stored rungs
+
+The ladder is `ok | monitor | attention | urgent | unsafe`. All six boards draw **three** buttons —
+سليم · OK, متابعة · Monitor, يحتاج إصلاح · Needs repair. Shipped so the third button records the
+first repair rung and opens the escalation chips, which keeps `urgent` and `unsafe` recordable
+instead of dropping two rungs to match a button count.
+
+**The old local-only `N/A` mark is gone.** The boards draw no fourth button, and the pre-port
+screen's own comment conceded it "clears if the page reloads" — a state the server has no record of
+either way. Completion now means every point has a finding.
+
+#### The checklist is deliberately NOT the boards'
+
+The boards draw **four** categories over **fifteen** points; the screen keeps the app's **six** over
+**twenty-two**. Two reasons, and the first is data integrity rather than taste:
+
+- **A finding joins its checklist point by its `category` and `item` strings** — that is what
+  `findingByKey` matches on. Renaming a point orphans every finding already recorded against the
+  old name, and the screen would then present work a technician had already done as still owed.
+  The boards split the brake pads front/rear, which is exactly such a rename.
+- The boards drop the shock absorbers, the fluids and the body walk entirely. Adopting that narrows
+  what an inspection covers, which is a product decision and not a reskin — the same reasoning as
+  JobCards' priority column.
+
+Consequence worth recording: a finding whose `category`/`item` is not in `CATEGORIES` is invisible
+on this screen. That was already true before the port and is **owed**.
+
+#### What the boards draw that the data cannot hold
+
+| Board element | Why not |
+|---|---|
+| **The result panel's measurement list** — front pads 2 mm, rear pads 3 mm, tread 5.5 mm, battery 12.5 V · 82% | `inspectionFindingRow` carries **no reading and no unit**. Confirmed against the contract, not inferred: the row is category/item/severity/notes/`estimateLineId`/review-gate columns and nothing numeric. A figure on a workshop's own record of a customer's brakes is the one class of error no static gate catches. |
+| **The "OBD codes · None" line** | `ObdReadingRow` is `{deviceId, deviceCode, dtc, desc, severity, source, cleared, at, mock}` — **keyed by device, with no link to a job card or a vehicle**. So "no fault codes" would be an assertion about a customer's car made from nothing. |
+| **The card-level add-photo tiles** (desktop aside, phone action bar, 52px) | A photo is uploaded against a finding — `POST /inspection-findings/:id/media` — so neither tile has one in hand. The per-row control opens the panel that does, which is also what the tablet board's per-row photo target becomes. |
+| **The tablet board's "Saved automatically" / "Next section" footer** | The first is true and unremarkable (each verdict is a request); the second navigates a rail this composition does not have. |
+
+#### Two things the boards asked for that turned out to be real
+
+- **The plate**, in the desktop header beside the vehicle. Read off the `vehicles` row the card's
+  customer and vehicle resolve to — `make === job.veh && owner === job.cust`, the same lookup
+  `JobCardDetail` uses — and simply absent when it does not answer.
+- **The technician's name**, in the subtitle. `useEntity('technicians', job.assignedTechId)`. Absent
+  on a demo build, where no card is assigned, which is the honest reading rather than a gap.
+
+> **A quadrant assertion was wrong, not the screen, and the difference matters.** The spec first
+> forbade a Saudi-plate pattern anywhere in `main`, copying `JobCards.spec.ts`. It failed in all
+> four quadrants — because `VEHICLES[0]` genuinely carries `RUH 4821` for this card's customer and
+> vehicle, so the plate on screen is data that answered. JobCards' rule is right *there* (its
+> `RowOf<'jobs'>` has no plate at all and the list draws no vehicle record) and wrong here.
+> Forbidding it would have pinned the screen to showing less than it holds. The spec now pins the
+> plate to the header's own structure instead, and the anti-fabrication test checks for a
+> measurement, a voltage, a percentage and a currency — the things that really cannot exist.
+
+#### `categoryAr` / `itemAr` are left unwritten, on purpose
+
+`inspectionFindingCreateBody` accepts both, and the boards supply Arabic for fifteen of the
+twenty-two points — so writing them looks free. It is not: there is no client-side accessor that
+returns the Arabic reading regardless of session language. `translate()` returns the source
+unchanged in an English session and `tPair` falls back to `CHROME_PAIRS`, so the screen would stamp
+Arabic on a finding recorded in an Arabic session and leave it null for the same point recorded in
+English. **A bilingual checklist template belongs in the contract or the server, not resolved per
+session in a browser.** Owed.
+
+Related, and the reason no new pairs were added: the two-line item labels render through `tPair`, so
+an Arabic session gets both scripts and an English session gets one line for any point not in
+`CHROME_PAIRS`. Adding ~28 pairs would fix that and is **not free** — `CHROME_PAIRS` is eager, and
+the entry bundle has 5.4 kB of headroom (PLAN §8). That is a budget decision, not a typo.
+
+#### Added to the Arabic catalog (Inspection)
+
+**One key**, lifted from `Inspection.dc.html`, which writes it in both scripts:
+`Photos are shared with the customer in the estimate` → تُرسل الصور للعميل مع عرض السعر.
+
+Everything else the screen needs was **already covered and is reused rather than retyped** (P6) —
+the three verdicts, `Result`, `Evidence`, `Multi-point inspection`, `Build estimate`, `Technician`,
+`Repair`, `Severity`, `No photos yet`. `check-i18n` named exactly three gaps on the first run and
+two of them were closed by reaching for the dictionary's wording instead of the board's: the empty
+photo line became the existing `No photos yet`, and the thumbnail needed no alt string at all once
+it followed `InspectionEvidence`'s shape.
+
+**One existing supplement string was reworded**, which the orphan test caught immediately:
+`Mark each check below. A Pass or Fail is saved as soon as you choose it.` no longer describes a
+three-way control. The two verdict words came out of both scripts and the frame around them is
+unchanged — «ناجح» أو «فاشل» removed, النتيجة kept, which is the board's own word for Result. No new
+vocabulary.
+
+#### Two traps this screen hit that are not in the list above
+
+- **A media `url` is a server endpoint, not a file.** The evidence thumbnails first rendered
+  `<img src={row.url}>`, which is a broken image: the row's `url` is
+  `GET /inspection-media/:id/file` and needs the session's bearer token.
+  `useAuthenticatedMediaUrl` is what `InspectionEvidence` already uses, and the fix was to follow
+  it. Nothing static catches this — it typechecks, and in a demo build there is no media to notice.
+- **A count assembled from several spans is not findable as one string.**
+  `getByText('0/22 checks recorded')` passed before the port and cannot now, because the result
+  panel wraps the two numbers in `dir="ltr"` mono spans. The test reads the panel's `textContent`
+  instead, which keeps its intent and survives the next layout change.
+
+#### The phone board, again, draws no nav opener
+
+`/workshop-inspection` joins `OWNS_MOBILE_CHROME` with `MobileSubHeader` over one scroller over
+`MobileActionBar`. Like `CheckIn.Mobile` and unlike `JobCardDetail.Mobile`, **this board draws no
+overflow control at all**, so the menu button in its header is an addition the tablet gate requires
+rather than a reskin of something drawn. 16 tablet-gate tests pass for the route on every portrait
+and landscape viewport.
+
+The phone board's three counters sit in the stage strip, so the Result panel is not repeated there;
+the Evidence panel is, because the card's photos are worth the same line they get on the desktop
+board.
+
 ### Decisions taken
 
 - **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
@@ -791,20 +939,25 @@ run `npm run check-design-coverage -- --verbose` and watch its row clear · lowe
 the ledger with `--update`. `salis-design-review`, `salis-sweeps` and
 `salis-acceptance` are the tiers that then sign it off.
 
-## Verified state of the branch, with three screens in
+## Verified state of the branch, with four screens in
 
-From `app/`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden / 0 drift / 3 inline
-(baseline untouched), `check-ux-ratchet` OK, i18n **6,694 of 6,694**,
-`check-design-coverage` **3 of 72 ported against a ledger of 69** · `lint:css` clean ·
-`lint:a11y` clean · `typecheck` clean · **312 test files, 6005 tests passed**, 1 expected fail.
+Measured from `app/` at `f4a7db5`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden /
+0 drift / 3 inline (baseline untouched), `check-ux-ratchet` OK with `sourceFilesOver1000Loc` still
+**0**, i18n **6,696 of 6,696**, `check-design-coverage` **4 of 72 ported against a ledger of 68** ·
+`lint:css` clean · `lint:a11y` clean · `typecheck` clean · **312 test files, 6,006 tests passed,
+0 failed** · `check-bundle` OK, entry **294.6 kB of 300 kB — unchanged by this screen**.
+
+> **The suite no longer carries an expected failure.** Earlier revisions of this section recorded
+> "6005 passed, 1 expected fail"; the marker was the stale RBAC-actions constant PLAN §9.4 fixed,
+> and the count is now a clean 6,006 of 6,006. Do not reintroduce the phrase.
 
 Sweeps, run with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`:
 
-- `e2e/quadrants/` — **88 passed** across all four quadrants: JobCards 32, JobCardDetail 28,
-  CheckIn 28.
-- `e2e/tablet.spec.ts`, filtered to the three routes this wave changed — **66 passed**:
-  `/job-cards`, `/job-card-detail` and `/workshop-check-in` on every portrait and landscape tablet
-  viewport, plus the rotation and shell-width tests.
+- `e2e/quadrants/` — **128 passed** across all four quadrants: JobCards 32, JobCardDetail 28,
+  CheckIn 28, **Inspection 40**.
+- `e2e/tablet.spec.ts`, filtered to the four routes this wave changed — **82 passed**:
+  `/job-cards`, `/job-card-detail`, `/workshop-check-in` and `/workshop-inspection` on every
+  portrait and landscape tablet viewport, plus the rotation and shell-width tests.
 
 **On running the tablet gate.** The whole sweep is **7,090 tests** and does not finish in a
 reasonable time; two attempts here ran past twenty minutes without completing. Each route is its own
@@ -826,9 +979,23 @@ reskin-only, 4 need a gap filled, 15 need an identity decision, ≈16 do not exi
 streams are the canvas's own 20 sections, and the sharpest risk is the entry bundle at 294.6 kB of
 300 kB with `check-bundle` outside the gate chain.
 
-**JobCards, JobCardDetail and CheckIn are done, both compositions each** — three of the 72.
+**JobCards, JobCardDetail, CheckIn and Inspection are done** — four of the 72, ledger 68.
+`Inspection` carries three compositions; the other three carry two each.
 
-**Read `HANDOVER-Inspection.md` first.** It is the standalone handover for the next session and it
+**`Estimate` is next** — the canvas's `x = 7600` column and stage 3, class A, confirmed by route as
+`WorkshopEstimate`. Expect to add `Estimate ↔ WorkshopEstimate` to both alias maps before its row
+can clear. **Read `HANDOVER-Estimate.md`**, beside this file, which is the standalone handover for
+it.
+
+**P3's variant is settled and needs no further proof.** `Inspection` was the only screen in the port
+with tablet boards, so no later screen can exercise `tablet:` from its own design — if one wants
+bigger touch targets it is now adding them to a variant known to compile, not testing the variant.
+The two measurements are recorded under *Screens — Inspection* above.
+
+**The historical handover below is kept for the RLS and server-suite findings, which are still
+live.** Its "next screen" is done.
+
+**`HANDOVER-Inspection.md` — still worth reading for §1–3.** It is the standalone handover for the next session and it
 leads with the two things this section cannot tell you: the **two owner decisions** left open by
 `server/drizzle/0146` (a technician who declines a job can take it straight back, and `updated_by`
 not being scope-stamped), and the RLS finding behind it — including that MVP-10 §10.2's recommended
@@ -837,11 +1004,9 @@ server-suite traps that each read as a code regression: a superuser `DATABASE_UR
 RLS and surfaces as ~41 isolation failures, and the harness's fixed database name means two suite
 runs tear each other down.
 
-**`Inspection` is next**, the canvas's `x = 6080` column and stage 2. It is also the screen worth
-doing next on its own merits: it is the **only** screen in the port with tablet boards
-(`Inspection.Tablet{,.Dark}`), so it is what finally proves P3's `tablet:` variant now that the
-variant actually compiles. Expect to add `Inspection → WorkshopInspection` to both alias maps
-before its row can clear.
+~~**`Inspection` is next**~~ — **done**, see *Screens — Inspection* above. It was the only screen in
+the port with tablet boards, and P3's `tablet:` variant is now proved in the built CSS and on a
+rendered box rather than assumed.
 
 ### What the first two screens teach, for the next six
 
@@ -899,6 +1064,22 @@ before its row can clear.
   visible-damage panel. Photo annotations are a different thing and already exist.
 - **No store for**: bay, a promised delivery time, a check-in signature, or a draft check-in. Four
   separate small decisions, all of which several boards draw.
+- **A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
+  inspection board's pad thickness, tread depth and battery voltage. Three boards draw them and no
+  column holds one.
+- **A job-card or vehicle link on OBD readings.** `ObdReadingRow` is keyed by `deviceId`, so no
+  screen can say whether *this car* has fault codes. The inspection board's "OBD codes" line is
+  absent for that reason.
+- **A bilingual checklist template**, so `categoryAr`/`itemAr` can be written on a finding. The
+  fields exist and the boards supply the Arabic; what is missing is a source the *client* can read
+  regardless of session language — see *Screens — Inspection* for why doing it in the browser would
+  stamp Arabic on some findings and not others.
+- **Findings outside the checklist are invisible.** The inspection screen matches a finding to a
+  point by `category`+`item`, so a row recorded under any other name does not render anywhere. True
+  before the port; now written down.
+- **~28 `CHROME_PAIRS` entries** for the inspection checklist's categories and items, which would
+  give an English session the two-line labels the boards draw. Blocked on the entry bundle's 5.4 kB
+  of headroom, not on the words.
 
 ~~An offer-creating endpoint, before any bulk-assign bar.~~ **Not owed** — `POST /jobs/:id/assign`
 does this and always did. See the correction under *Decisions taken*.

@@ -23,14 +23,14 @@ Measured, not recalled — from `app/` at `0d06fe2`:
 | | |
 |---|---|
 | Screens on the canvas | **72** (derived by the gate; it fails loudly if this stops being 72) |
-| Ported and swept | **3** — JobCards, JobCardDetail, CheckIn |
-| Still owed | **69**, ledger `COVERAGE.json` at 69 |
+| Ported and swept | **4** — JobCards, JobCardDetail, CheckIn, Inspection |
+| Still owed | **68**, ledger `COVERAGE.json` at 68 |
 | Gates | `npm run gates` exit 0, thirteen links |
 | Tokens | 0 forbidden, 0 drift, 3 inline (baseline untouched) |
-| i18n | 6,694 of 6,694 unique literals covered |
-| Tests | 312 files, 6,005 passed, 1 expected fail |
-| Quadrant sweeps | 88 passed across the three ported screens |
-| Entry bundle | **294.6 kB of 300 kB — 5.4 kB of headroom** (see §8, this is the sharpest risk) |
+| i18n | 6,696 of 6,696 unique literals covered |
+| Tests | 312 files, **6,006 passed, 0 failed** — no expected failure remains |
+| Quadrant sweeps | 128 passed across the four ported screens (Inspection 40) |
+| Entry bundle | **294.6 kB of 300 kB — 5.4 kB of headroom** (see §8, this is the sharpest risk). Inspection moved it **not at all**. |
 
 No ratchet has been raised. `BASELINE.json` has not been edited. `COVERAGE.json` has only ever been
 lowered by `check-design-coverage -- --update`.
@@ -137,7 +137,7 @@ almost certainly what the lost plan's "21 streams" were.
 
 | # | Section | Screens | Class mix |
 |---|---|---|---|
-| 1 | Desktop — Workshop flow | 8 | **3 done**, 5×A |
+| 1 | Desktop — Workshop flow | 8 | **4 done**, 4×A |
 | 2 | Spare parts & inventory | 6 | 3×A, 3×D |
 | 3 | Finance | 5 | 2×A, 2×C, 1×D |
 | 4 | Customers & vehicles | 5 | 3×A, 1×B, 1×C |
@@ -175,11 +175,11 @@ and finishing it is the next work regardless of stream order.
 Cheapest and highest-confidence first, so the fan-out starts from a proven recipe rather than
 proving it mid-flight.
 
-1. **Finish the pilot — section 1's remaining five.** All class A, all confirmed by route, all with
-   states and `dataSource` already resolved. **`Inspection` first**, and not only because it is next
-   in the canvas: it is the only screen in the port with tablet boards
-   (`Inspection.Tablet{,.Dark}`, 6 boards against everyone else's 4), so it is what finally proves
-   P3's `tablet:` variant now that the variant compiles. Then `Estimate`, `QualityCheck`,
+1. **Finish the pilot — section 1's remaining four.** All class A, all confirmed by route, all with
+   states and `dataSource` already resolved. ~~`Inspection` first~~ — **done**, and it did what it
+   was taken first to do: P3's `tablet:` variant is proved in the built CSS and on a rendered box
+   (WAVE-0, *Screens — Inspection*). It was the only screen in the port with tablet boards, so no
+   later screen tests the variant from its own design. Next: **`Estimate`**, then `QualityCheck`,
    `Delivery`, `Main`.
 2. **Attribute and recover the bundle headroom** (§8). Do this before the fan-out, not after it
    fails.
@@ -226,7 +226,7 @@ proving it mid-flight.
 10. **Update `WAVE-0.md`.**
 
 **Cost, measured:** the screen commit alone ran 253 / 417 / 1,087 / 697 insertions for the four
-halves done so far — call it 700–1,100 lines for both compositions, plus ~200 for the spec. A full
+halves before Inspection, which came to ~1,050 across two files — call it 700–1,100 lines for both compositions, plus ~200 for the spec. A full
 verification pass is ~8 minutes (gates ~2, tests ~4.5) plus ~1.5 for a build and ~1.5 per quadrant
 run, and screens have needed two or three passes. Budget ~45 minutes of machine time per screen and
 expect the reading and the decisions to take longer than the typing.
@@ -239,6 +239,11 @@ expect the reading and the decisions to take longer than the typing.
   gate — `check-tokens` cannot see it because the name holds no hex. Verify an unfamiliar colour or
   variant by building and grepping `dist/assets/*.css`. Cost two rounds: P3's `tablet:` variant and
   `bg-salis-blue-bright` (the config nests it as `colors.salis.bright`).
+  **The `tablet:` variant itself is now settled** — proved in the shipped CSS and on a rendered box
+  while porting `Inspection` (WAVE-0, *Screens — Inspection*). `Inspection` was the only screen in
+  the port with tablet boards, so a later screen adding `tablet:` utilities is extending a variant
+  known to compile rather than testing it. The habit still applies to every *other* unfamiliar
+  utility name, which is the part that has bitten twice.
 - **An icon name the generated registry does not key renders nothing.** Lucide's names are not
   always the registry's — `Ellipsis` is keyed `MoreHorizontal`.
   `src/components/ui/icon-registry.test.ts` is the only thing that catches it.
@@ -525,6 +530,6 @@ WAVE-0 with the reason, and nothing on screen is data the app cannot produce.
 **For the port** — `COVERAGE.json`'s `screensIncomplete` reaches **0** against `screensTotal` 72,
 with `BASELINE.json` never edited and no ratchet raised.
 
-**The honest remaining distance**: 3 of 72 done. Of the 69 left, roughly 34 are cheap, 4 are nearly
-cheap, 15 need a decision, and 16 are a different project. The port is further along than "3 of 72"
-suggests for the first fifty-three, and further away than it suggests for the last sixteen.
+**The honest remaining distance**: 4 of 72 done. Of the 68 left, roughly 33 are cheap, 4 are nearly
+cheap, 15 need a decision, and 16 are a different project. The port is further along than "4 of 72"
+suggests for the first fifty-two, and further away than it suggests for the last sixteen.
