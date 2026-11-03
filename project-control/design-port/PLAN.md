@@ -1,0 +1,326 @@
+# Design port — the plan for the remaining 69 screens
+
+**Written 2026-11-03**, from a review of the branch at `0d06fe2`. This file is **committed on
+purpose**: the effort's first plan lived at `/root/.claude/plans/…` in a session container, was
+never committed, and went with the container. WAVE-0 records that loss and that the 21-stream
+breakdown died with it. This is the replacement, and it is rebuilt from what the first three ported
+screens actually taught rather than from memory of the old one.
+
+- **Ledger**: `WAVE-0.md` in this directory — what happened, screen by screen. Read it second.
+- **This file**: what is left, how it is grouped, in what order, and what will bite.
+- **Branch**: `claude/design-implementation-69zk0o`, PR #232.
+
+> **Read the ledger's own warning first.** Four of WAVE-0's claims have now proved wrong on
+> inspection (§7 below). Re-verify any claim here that would block or redirect work before building
+> on it. That includes this file.
+
+---
+
+## 1. Verified status
+
+Measured, not recalled — from `app/` at `0d06fe2`:
+
+| | |
+|---|---|
+| Screens on the canvas | **72** (derived by the gate; it fails loudly if this stops being 72) |
+| Ported and swept | **3** — JobCards, JobCardDetail, CheckIn |
+| Still owed | **69**, ledger `COVERAGE.json` at 69 |
+| Gates | `npm run gates` exit 0, thirteen links |
+| Tokens | 0 forbidden, 0 drift, 3 inline (baseline untouched) |
+| i18n | 6,694 of 6,694 unique literals covered |
+| Tests | 312 files, 6,005 passed, 1 expected fail |
+| Quadrant sweeps | 88 passed across the three ported screens |
+| Entry bundle | **294.6 kB of 300 kB — 5.4 kB of headroom** (see §8, this is the sharpest risk) |
+
+No ratchet has been raised. `BASELINE.json` has not been edited. `COVERAGE.json` has only ever been
+lowered by `check-design-coverage -- --update`.
+
+---
+
+## 2. The 69 are not one kind of work
+
+This is the finding that shapes everything below. The gate reports 59 of the 69 as
+`no registry entry`, which reads as "this screen does not exist yet" and is **mostly not that at
+all** — it is the canvas and the registry disagreeing about names. Classifying them properly:
+
+| Class | Count | What a screen in it needs |
+|---|---|---|
+| **A — reskin-only** | ~34 | An app screen exists with its RBAC module, a `dataSource` and all four states already resolved. Needs: alias entry (where the names differ) → reskin both compositions → quadrant spec → `PORTED.json` → lower the ledger. **Nothing else.** |
+| **B — reskin + fill a gap** | 4 | As A, but the registry entry is missing a `dataSource`, a state, or its RBAC module, so that has to be earned in the same change. |
+| **C — identity undecided** | ~15 | A plausible app screen exists but which one is a judgement call, and two canvas boards sometimes compete for the same entry. Must be settled before any code. |
+| **D — net-new** | ~16 | No app screen exists under any plausible name. Per P5's standing finding, the `uxRatchet` keys at zero mean a net-new screen **cannot be scaffolded** — it must ship fully built and swept or not at all. These are the expensive ones and they need an owner decision about scope. |
+
+**Class A is the bulk, and it is cheap.** That is the good news in this review: most of the
+remaining port is reskinning screens that already satisfy every non-design prerequisite the gate
+checks.
+
+### Class A (~34) — reskin-only
+
+Listed as `canvas name → registry name`. Where the two differ, an alias entry is needed in **both**
+maps (§5, step 1).
+
+```
+AppointmentsCalendar → AppointmentCalendar   Inventory            → Inventory
+BankRecon            → BankReconciliation    InvoiceDetail        → InvoiceDetail
+CallScreen           → CallCenter            Invoices             → Invoices
+Campaigns            → Campaigns             LeaveRequests        → Leave-Requests
+Claims               → Insurance-Claims      Main                 → Dashboard-Main
+CustomerBooking      → CustomerPortal.Booking PartsRequest        → PartsNetwork.SendRequest
+CustomerHome         → CustomerApp.Home      PayrollPrep          → Payroll-Management
+Customers            → Customers             ProfitLoss           → Profit-Analysis
+Delivery             → WorkshopDelivery      PurchaseOrder        → PurchaseOrder
+Estimate             → WorkshopEstimate      QualityCheck         → WorkshopQC
+Expenses             → Expenses              ReportsHome          → Reports
+Inbox                → ApprovalInbox         Reviews              → Customer-Reviews-Ratings
+Inspection           → WorkshopInspection    SettingsHome         → Settings
+SettingsTemplates    → Templates             Staff                → Staff-Scheduling
+SettingsZatca        → ZATCA-Settings        Suppliers            → Suppliers
+TechMyJobs           → Technician-Portal-My-Jobs
+TechnicianProfile    → Technician-Portal-Profile
+VehicleProfile       → VehicleDetail         Vehicles             → Vehicles
+```
+
+**Confidence**: the five pilot screens (`Main`, `Inspection`, `Estimate`, `QualityCheck`,
+`Delivery`) are confirmed by route and component. The rest are my judgement from name and route
+overlap and **must be confirmed at port time** — step 1 of the recipe. Several are shaky on purpose:
+`SettingsTemplates → Templates`, `VehicleProfile → VehicleDetail`, `CallScreen → CallCenter`,
+`PartsRequest → PartsNetwork.SendRequest`.
+
+### Class B (4) — a gap to earn as well
+
+| Canvas → registry | What is missing |
+|---|---|
+| `CustomerProfile → CustomerApp.Profile` | no `dataSource` |
+| `RepairGuide → AR-Repair-Guide` | no `dataSource`; loading, empty, error states owed |
+| `SignIn → Login` | no RBAC module; no `dataSource`; three states owed (a sign-in screen may legitimately be `N/A` for several — decide, don't force) |
+| `FleetPortal → PublicPortal.Fleet` | flagged `CONTENT_ONLY`; no RBAC module, no `dataSource`, three states owed. **Also contradicts WAVE-0** — P5 listed FleetPortal as net-new; it exists. Confirm it is the same screen the board draws before reskinning it. |
+
+### Class C (~15) — settle the identity first
+
+`Approvals`, `BookAppointment`, `ClaimDetail`, `ClaimSubmit`, `CustomerPay`, `FleetAccount`,
+`FleetPlan`, `InspectionTemplates`, `NewCustomer`, `NotificationSettings`, `RecordPayment`,
+`Receivables`, `ReportExport`, `SettingsRoles`, `TechBoard`.
+
+**A worked example of why this is its own step:** I mapped `Inbox → ApprovalInbox` in class A, and
+`Approvals` also matches `ApprovalInbox` best. Two canvas boards cannot be one registry entry. One
+of those two mappings is wrong, and no amount of string similarity will say which — only reading
+both boards against the screen will.
+
+### Class D (~16) — no app screen exists
+
+`Arrivals`, `ClaimSettlement`, `CustomerEstimate`, `CustomerJob`, `DailyClose`, `FleetInvoice`,
+`GoodsReceipt`, `PartDetail`, `PartsQuotes`, `QuoteNew`, `Quotes`, `RevenueReport`, `ShiftRoster`,
+`SupplierBills`, `VerifyCode`, `WorkshopSetup`.
+
+**P5 said six. It is about sixteen.** P5's list was `DailyClose`, `GoodsReceipt`, `FleetInvoice`,
+`FleetPortal`, `PartDetail`, `WorkshopSetup` — and it was wrong in both directions: `FleetPortal`
+exists (class B), and ten more screens have no entry than it recorded. Correcting this matters
+because P5's conclusion rides on it: a net-new PRODUCT screen counts against `placeholderRoutes`,
+and `uxRatchet` holds `screensWithoutRbacModule`, the three `…StateMissingOnDataBacked` keys,
+`successStateOwed`, `axeUnswept`, `tabletUnverified` and `arabicUnverifiedProduct` **all at zero**.
+So each of these sixteen needs a component, a domain-barrel line, a line in `routes/index.tsx`, a
+route source, an RBAC module, all four states, and axe/tablet/Arabic sweeps — a fully built and
+swept screen. There is no "scaffold now, build later" state this repo permits, by design.
+
+**This is the decision that should be taken before the fan-out, not during it:** sixteen built-from-
+nothing screens is a different project from fifty-three reskins. They may be out of scope for the
+port, or their own wave.
+
+---
+
+## 3. The streams are the canvas's own sections
+
+WAVE-0 says the 21-stream breakdown died with the plan. It did not need reconstructing from
+guesswork: the canvas carries **85 `title1` notes** that label vertical sections, and every board's
+`y` places it under one. Collapsing them gives **20 sections covering all 72 screens** — which is
+almost certainly what the lost plan's "21 streams" were.
+
+| # | Section | Screens | Class mix |
+|---|---|---|---|
+| 1 | Desktop — Workshop flow | 8 | **3 done**, 5×A |
+| 2 | Spare parts & inventory | 6 | 3×A, 3×D |
+| 3 | Finance | 5 | 2×A, 2×C, 1×D |
+| 4 | Customers & vehicles | 5 | 3×A, 1×B, 1×C |
+| 5 | Customer app *(single composition)* | 5 | 2×A, 1×C, 2×D |
+| 6 | Technicians & bays | 4 | 2×A, 1×C, 1×D |
+| 7 | Insurance repair claims | 4 | 1×A, 2×C, 1×D |
+| 8 | Fleet accounts | 4 | 1×B, 2×C, 1×D |
+| 9 | Settings & admin | 4 | 3×A, 1×C |
+| 10 | Appointments | 3 | 1×A, 1×C, 1×D |
+| 11 | Sign-in & onboarding | 3 | 1×B, 2×D |
+| 12 | Reports & analytics | 3 | 1×A, 1×C, 1×D |
+| 13 | **Mini ERP** | 3 | **3×A** |
+| 14 | **People & HR** | 3 | **3×A** |
+| 15 | Quotations | 2 | 2×D |
+| 16 | Inspections & repair guides | 2 | 1×B, 1×C |
+| 17 | **Reviews & campaigns** | 2 | **2×A** |
+| 18 | **Inbox & call centre** | 2 | **2×A** |
+| 19 | Purchasing & suppliers | 2 | 1×A, 1×D |
+| 20 | Approvals & notifications | 2 | 2×C |
+
+The mixes are computed, not eyeballed, and they reconcile: 34 A + 4 B + 15 C + 16 D + 3 done = 72,
+with no screen in two classes and none unclassified.
+
+**Section 5 is half-price.** The customer-app boards are `CustomerX{,.Dark}` with **no `.Mobile`** —
+they *are* the phone. The gate asks for `designMobileSource` only from a screen that has a mobile
+board (its own comment says so, and the code agrees), so those five are one composition each.
+
+**Section 1 is the exception to "sections are streams"** — it is the pilot, it is five-eighths done,
+and finishing it is the next work regardless of stream order.
+
+---
+
+## 4. Order of work
+
+Cheapest and highest-confidence first, so the fan-out starts from a proven recipe rather than
+proving it mid-flight.
+
+1. **Finish the pilot — section 1's remaining five.** All class A, all confirmed by route, all with
+   states and `dataSource` already resolved. **`Inspection` first**, and not only because it is next
+   in the canvas: it is the only screen in the port with tablet boards
+   (`Inspection.Tablet{,.Dark}`, 6 boards against everyone else's 4), so it is what finally proves
+   P3's `tablet:` variant now that the variant compiles. Then `Estimate`, `QualityCheck`,
+   `Delivery`, `Main`.
+2. **Attribute and recover the bundle headroom** (§8). Do this before the fan-out, not after it
+   fails.
+3. **Settle class C's fifteen identities** in one pass, as one decision set. Cheap to do together
+   (read board + candidate screen), expensive to get wrong one at a time.
+4. **Put class D's sixteen to the owner** as a scope question before building any of them.
+5. **Fan out the rest of class A by section**, taking the four sections that are *entirely* class A
+   first — **13 Mini ERP**, **14 People & HR**, **17 Reviews & campaigns**, **18 Inbox & call
+   centre** (11 screens, nothing entangled, no decisions pending) — then the A-heavy mixed ones:
+   9 Settings & admin, 4 Customers & vehicles, 2 Spare parts.
+6. **Class B's four**, each alongside the gap it has to earn.
+
+---
+
+## 5. The per-screen recipe, as actually performed three times
+
+1. **Settle the name.** Does a registry entry exist for this board? If the names differ, add the
+   pair to **both** maps — `REGISTRY_ALIAS` in `app/scripts/check-design-coverage.mjs` (board →
+   entry) and `CANVAS_NAME` in `app/scripts/build-registry.mjs` (entry → board). They point in
+   opposite directions because the two scripts ask opposite questions. Keep them explicit; a
+   `Workshop` prefix rule would silently have matched `KioskCheckIn`.
+2. **Read both boards in full** — the markup *and* the `renderVals` script at the bottom. The
+   fixtures carry evidence about semantics, not just filler: JobCards' dates run backwards against
+   progress, which is what settled them as check-in dates and not delivery promises.
+3. **Inventory what the data can fill**, in this order: the contract entity → the repository
+   collection → `screens/<domain>/api.ts` → a sibling screen. Three near-misses so far —
+   `jobCardRow` is far wider than `RowOf<'jobs'>`; `fetchWorkLines` already existed when the
+   collections map showed nothing; `history.job()` was found only by reading `JobDetail`. **A field
+   absent from `useCollection` is not a field absent from the app.**
+4. **Put the gaps to the owner before coding.** Every screen so far has had two to four of them.
+   Never invent, never stub: a control the board draws that nothing can serve is omitted and
+   recorded.
+5. **Reskin both compositions.** Desktop in a `max-w-[1240px]` column; the phone through
+   `OWNS_MOBILE_CHROME` + `MobileSubHeader`/`MobileTopHeader` + one scroller + `MobileActionBar`.
+6. **Add `app/e2e/quadrants/<CanvasName>.spec.ts`** — named for the canvas, because that is the name
+   the gate looks for.
+7. **Verify**: from `app/`,
+   `npm run gates && npm run lint:css && npm run lint:a11y && npm run typecheck && npm test`, then
+   `SALIS_BUILD_KIND=demo npm run build` and the quadrant run. Revert the four churning
+   `project-control`/`docs` files before committing.
+8. **Add the canvas name to `PORTED.json` last** — it claims both compositions at once.
+9. **`npm run check-design-coverage -- --verbose`** (watch the row clear), then `-- --update` to
+   lower the ledger.
+10. **Update `WAVE-0.md`.**
+
+**Cost, measured:** the screen commit alone ran 253 / 417 / 1,087 / 697 insertions for the four
+halves done so far — call it 700–1,100 lines for both compositions, plus ~200 for the spec. A full
+verification pass is ~8 minutes (gates ~2, tests ~4.5) plus ~1.5 for a build and ~1.5 per quadrant
+run, and screens have needed two or three passes. Budget ~45 minutes of machine time per screen and
+expect the reading and the decisions to take longer than the typing.
+
+---
+
+## 6. Traps that have each cost a round
+
+- **A Tailwind utility that matches no config key emits nothing, silently.** No warning, no failing
+  gate — `check-tokens` cannot see it because the name holds no hex. Verify an unfamiliar colour or
+  variant by building and grepping `dist/assets/*.css`. Cost two rounds: P3's `tablet:` variant and
+  `bg-salis-blue-bright` (the config nests it as `colors.salis.bright`).
+- **An icon name the generated registry does not key renders nothing.** Lucide's names are not
+  always the registry's — `Ellipsis` is keyed `MoreHorizontal`.
+  `src/components/ui/icon-registry.test.ts` is the only thing that catches it.
+- **`check-a11y` and `check-tokens` both read comments.** A quoted `aria-label` or a token's hex in
+  prose fails them. Name things in words.
+- **An uncovered `t()` key fails `check-i18n`.** Take new copy's Arabic from the artboard, which
+  writes both scripts — but where the dictionary already has the term, **the dictionary wins** (P6),
+  so one term does not read two ways across the app. Dynamic `t(variable)` calls are skipped by the
+  static check and verified at runtime by `audit-arabic`.
+- **`check-ux-ratchet` holds `sourceFilesOver1000Loc` at zero.** A screen with two full compositions
+  reaches it; split the panels into a sibling `*-parts.tsx` rather than raising anything.
+- **A quadrant spec must never match a label**, because every string is translated. `tablet.spec.ts`
+  *can* match `Open menu` because it seeds English. Both are true at once.
+- **`nav [aria-current="page"]` matches the sidebar's active link too.** The breadcrumb's trailing
+  crumb is a `span`, deliberately not a link.
+- **`EmptyState` takes `role="status"` only with `announce`**, and its comment explains why not to
+  pass it for a starting state. Don't locate empty states by that role.
+- **The e2e suite serves `dist/` through `vite preview`.** An e2e run against a stale build silently
+  verifies nothing — rebuild first. This cost twenty minutes of a tablet run that was testing a
+  build predating the screen it was meant to verify.
+- **The full `tablet.spec.ts` sweep is 7,090 tests and does not finish.** Each route is its own
+  test, so `--grep "<route>"` runs exactly what a change can affect.
+- **`npm run gates` rewrites four `project-control`/`docs` files** with churn that reproduces on a
+  clean checkout. Revert them. When `npm run registry` also writes a *real* change into
+  `MASTER_REGISTRY.json`, revert the file and re-apply those lines alone.
+- **Demo fixtures carry no `EntityMeta`.** `applyMeta` runs on create only, so seeded rows have no
+  `_createdAt` and no `_id` — which is why technicians cannot be assigned in a demo build and the
+  "Opened" date is correctly absent there. Real against the server; absent in demo. Don't read that
+  as a bug, and don't let a quadrant spec assume otherwise.
+
+---
+
+## 7. Corrections this review makes to WAVE-0
+
+Four claims in the ledger are wrong. Each was written in good faith from a partial read, and each
+would have sent work the wrong way.
+
+1. **"Nothing creates an assignment offer."** `POST /jobs/:id/assign` sets `assignedTechId` and
+   calls `offerAssignment()`, which inserts the offer. Already corrected in WAVE-0 and the owed item
+   removed.
+2. **P8's "the bright-blue Undo that was missing".** Never emitted —
+   `text-salis-blue-bright` compiles to nothing. Nine such call sites remain in `Sidebar`, `Toast`
+   and `MobileShell`.
+3. **P5's "six net-new screens… still do not exist at any route".** Under-counted and over-stated
+   at once.
+   - **Under-counted**: five of its six have no registry entry at all (`DailyClose`,
+     `GoodsReceipt`, `FleetInvoice`, `PartDetail`, `WorkshopSetup`) — and so do about **eleven
+     more** it does not mention (§2, class D).
+   - **Over-stated for `FleetPortal`**: a route *does* exist — `PublicPortal.Fleet` at
+     `/public-portal/fleet`, flagged `CONTENT_ONLY`. Whether that is the screen the board draws (a
+     fleet customer portal) or a public marketing page under a similar name is **not settled here**
+     and must be read before it is reskinned. Either way "does not exist at any route" is not what
+     the registry says.
+   - The class D count itself is derived from a name-and-route probe, so treat **~16 as the working
+     figure and confirm per screen** — the same caveat as class A's mappings.
+4. **"The 21-stream breakdown needs reconstructing."** It needed *deriving*: the canvas's own 85
+   section notes collapse to 20 sections over all 72 screens (§3).
+
+---
+
+## 8. Risks, with a first action each
+
+| Risk | First action |
+|---|---|
+| **Entry bundle at 294.6 kB of 300 kB.** WAVE-0 last recorded 290.4 kB at `24db47c`; 4.2 kB has gone unattributed since, and **`check-bundle` is not one of the thirteen gate links** — it needs a build first, so the budget drifts silently between manual checks. 69 screens remain. | Attribute the 4.2 kB (build at `24db47c` and at `0d06fe2`, diff the entry's module list), recover what is recoverable, and decide whether `check-bundle` should join `gates` or a pre-push hook. Before the fan-out. |
+| **Sixteen net-new screens cannot be scaffolded** — the ux ratchets forbid it, so each is a full build. | Put the scope question to the owner before any of them is started (§4.4). |
+| **Fifteen unresolved identities, with at least one known collision** (`Inbox`/`Approvals` both → `ApprovalInbox`). | Settle all fifteen in one pass, reading board against screen (§4.3). |
+| **Class A's mappings are my judgement, not verified.** | Step 1 of the recipe confirms each at port time; treat the table in §2 as a lead, not a fact. |
+| **The ledger has been wrong four times.** | Re-verify any blocking claim against the code. Including this file's. |
+| **`project-control` churn makes every commit a manual separation** when `registry` writes a real change. | Worth a small task of its own: make `build-registry.mjs` deterministic, which would remove a recurring manual step and a recurring chance to lose a real change. |
+
+---
+
+## 9. Done means
+
+**Per screen** — the gate's row clears (`✓ <CanvasName>` in `--verbose`), the ledger drops by one,
+the quadrant spec passes 4×N, gates/linters/typecheck/tests are green, every omission is recorded in
+WAVE-0 with the reason, and nothing on screen is data the app cannot produce.
+
+**For the port** — `COVERAGE.json`'s `screensIncomplete` reaches **0** against `screensTotal` 72,
+with `BASELINE.json` never edited and no ratchet raised.
+
+**The honest remaining distance**: 3 of 72 done. Of the 69 left, roughly 34 are cheap, 4 are nearly
+cheap, 15 need a decision, and 16 are a different project. The port is further along than "3 of 72"
+suggests for the first fifty-three, and further away than it suggests for the last sixteen.

@@ -6,14 +6,20 @@ should not need the conversation that produced it.
 - **Design canvas**: https://claude.ai/code/artifact/bfa35329-5e3f-4339-a267-fadac4cf0260
 - **Branch**: `claude/design-implementation-69zk0o`
 - **Already shipped**: PR #232 — the token set and 7 shared components.
+- **The plan for what is left**: **`PLAN.md`**, beside this file. This file is the ledger — what
+  happened. That one is the plan — what remains, how the 69 break down, in what order, and what
+  will bite. Read this first for context, then that one before picking up work.
 
-> **The plan file is gone.** Earlier revisions of this file pointed at
-> `/root/.claude/plans/pla-it-all-first-magical-parnas.md` and said to read it first. That path
-> lived in a session container that has since been reclaimed, and the file was never committed, so
-> it is unrecoverable. Everything the pre-wave needed was in *this* file, which is why it was
-> written to stand alone — but the **21-stream breakdown and the five-tier structure went with the
-> plan**. They need reconstructing before the fan-out, and the pilot is where the material to do
-> that comes from. Do not go looking for the plan; it is not on disk anywhere.
+> **The original plan file is gone, and the replacement is committed.** Earlier revisions of this
+> file pointed at `/root/.claude/plans/pla-it-all-first-magical-parnas.md`. That path lived in a
+> session container that has since been reclaimed and the file was never committed, so it is
+> unrecoverable — do not go looking for it.
+>
+> **Its two lost pieces have since been recovered rather than reconstructed**, in `PLAN.md`: the
+> **21-stream breakdown** turns out to be derivable, because the canvas's own 85 `title1` notes
+> collapse to **20 sections covering all 72 screens**; and the **five-tier structure** is superseded
+> by the four readiness classes that the first three ported screens exposed. Nothing is still owed
+> to the lost file.
 
 ## What this effort is
 
@@ -813,6 +819,12 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 `check-design-coverage -- --update`.
 
 ## Next action
+
+**The plan for everything below is `PLAN.md`.** It was written 2026-11-03 from a review of this
+branch, and it supersedes this section's sequencing: the 69 are not one kind of work (≈34 are
+reskin-only, 4 need a gap filled, 15 need an identity decision, ≈16 do not exist at all), the
+streams are the canvas's own 20 sections, and the sharpest risk is the entry bundle at 294.6 kB of
+300 kB with `check-bundle` outside the gate chain.
 
 **JobCards, JobCardDetail and CheckIn are done, both compositions each** — three of the 72.
 
