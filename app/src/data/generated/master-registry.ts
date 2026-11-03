@@ -4533,8 +4533,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/WorkshopQC.dc.html",
-    "designMobileSource": "project/WorkshopQC.Mobile.dc.html",
+    "designSource": "project/workshop-flow/QualityCheck.dc.html",
+    "designMobileSource": "project/workshop-flow/QualityCheck.Mobile.dc.html",
     "featureMapSource": null
   },
   {

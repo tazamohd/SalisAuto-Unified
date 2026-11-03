@@ -1079,6 +1079,78 @@ as an "alternate dashboard view", with no board, and it sums revenue from the pa
 `tablet.spec.ts --grep /dashboard` 64/64; every new utility grepped in the built CSS — which caught
 `bg-surface`, a name no config key matches, replaced by `bg-inset` / `bg-row-hover`.
 
+### Screens — QualityCheck
+
+Ported by T1 onto `WorkshopQC` at `/workshop-qc`, both compositions, against
+`project/workshop-flow/QualityCheck{,.Dark,.Mobile,.Mobile.Dark}.dc.html` — **not** the older
+`project/QualityCheck.dc.html`. The two dark boards differ from their light pair only in colour, so
+two compositions cover four boards. `QualityCheck ↔ WorkshopQC` is in both alias maps.
+
+#### What the boards draw that the data cannot hold
+
+- **The road-test tiles — distance (6.4 km) and odometer-after (48,216 km).** No column holds a
+  road-test distance, and the only odometer a job card carries is the check-in reading; a reading
+  after the drive would be a number made up. Omitted. The quadrant spec asserts no `km` figure
+  appears. **Owner question:** should a QC attempt record a road-test distance and an odometer
+  reading after the drive? That is a column on `quality_control` and a field on `qcResultBody`.
+- **The boards' seven points** (warning lights, service-reminder reset, old parts bagged …). The
+  server records a QC attempt against the garage's checklist by `key` and refuses any key not on it
+  (`server/src/routes/qc-results.ts`), so the screen keeps the garage's list — `workshop.qcChecklist`,
+  or the standard six. A garage that wants the boards' points sets them in that decision. Not a gap
+  in the data; a deliberate non-adoption, same reasoning as Inspection's checklist.
+- **Each row's second line in the other script.** The app speaks one language at a time; the label
+  is the garage's `labelAr` in Arabic where it gave one, else the dictionary's.
+- **The reviewer's job title** («مشرف الورشة»). The subtitle names the signed-in user and their
+  role, which is who `POST /jobs/:id/qc-result` records as `inspectedBy`.
+
+#### What the boards draw that turned out to be real
+
+- **The notes box** is the QC attempt's own `notes` (`qcResultBody.notes`): sent with a pass, and
+  required as the reason on a return — the server refuses a return without one. The old screen had
+  a separate "why does it go back" field; there is now one box, as the boards draw, with a hint line
+  saying a return needs it. The Return button stays disabled until it holds text.
+- **The verdict chip** (Ready for delivery / Items remaining), the count and the progress bar are
+  all derived from the ticks; the bar is a real `progressbar` with translated `aria-label`.
+- **The vehicle and plate in the header**, read off the `vehicles` row the way Inspection does;
+  absent when the lookup does not answer.
+
+#### Kept although the boards do not draw them
+
+The segregation-of-duties notice, the server-computed audit trail, the work summary and the
+assigned technician. They are real controls and real reads on the QC step; dropping them to match a
+board would lose the only client-side surface of the SOD rule. They sit under the aside on the
+desktop and under the notes on the phone. The `repair → qc` hand-over button also stays (the boards
+draw only the `qc` stage's two moves).
+
+A failed checklist read no longer falls back to the standard six on a live build — a garage with its
+own list would have been shown points the server then refuses. It shows `ErrorState` with a retry.
+
+#### Found on the way
+
+- **`text-title` compiles to nothing.** The font-size scale has `title-xl`, `title-md` and
+  `title-sm` but no bare `title`, and the built CSS has no `.text-title` rule. Three sites use it,
+  all in `inspection-parts.tsx`: two `h2`, which the base `h2` rule rescues, and one `span` in
+  the Result counters, which it does not. Not fixed here (outside T1); this screen uses
+  `text-title-md`. A fifth instance of the silent-utility trap.
+- `build-registry`'s state detector reads each screen file on its own, so moving every
+  `EmptyState` into a `*-parts.tsx` file reads as `emptyStateMissingOnDataBacked` rising to 1. The
+  work-summary panel, which owns the screen's reachable empty state, stays in `WorkshopQC.tsx`.
+
+#### Added to the Arabic catalog (QualityCheck)
+
+Two keys lifted from `QualityCheck.dc.html`, which writes them in both scripts — `QC progress` →
+تقدم فحص الجودة and `Items remaining` → بنود متبقية — and one hint, `Required to return the car to
+repair.` → مطلوبة لإعادة السيارة إلى الإصلاح. Everything else was reused (P6): the title is the
+existing `Quality Check` → فحص الجودة, which is also the stepper's word, rather than `Quality
+check` → ضبط الجودة, so the screen uses one term for itself.
+
+#### The phone board draws no nav opener either
+
+`/workshop-qc` joins `OWNS_MOBILE_CHROME` in the same commit that gives it `MobileSubHeader` over
+one scroller over `MobileActionBar` (Return as the secondary action, Approve as the primary). The
+menu button in the header is the tablet gate's requirement, not a reskin. 16 tablet-gate tests pass
+for the route.
+
 ### Decisions taken
 
 - **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
@@ -1187,7 +1259,7 @@ needed: `data/generated/rbac.ts` 62 kB source, `SessionProvider.tsx` 41 kB, `gen
 
 **T3 (`Main` → `Dashboard`) is done;** see *Screens — Main* above. Section 1 reads 8 of 8 once the sibling ports of `QualityCheck` and `Delivery` are also in (`Estimate` landed first; ledger 66 with both in).
 
-**Claimed 2026-11-03: T1 (port `QualityCheck` → `WorkshopQC`, `/workshop-qc`) is taken by a session on this branch.**
+**T1 done 2026-11-03: `QualityCheck` → `WorkshopQC` is ported, both compositions** — see *Screens — QualityCheck* above for the owner question (should a QC attempt record a road-test distance and an odometer-after?) and what was kept. The ledger dropped by one with it.
 > **T8 claimed (2026-11-03):** a session has taken `LeaveRequests` (`/leave-requests`), `Staff` (`/staff-scheduling`) and, last, `PayrollPrep` (`/payroll-management`) — section 14, People & HR. Do not start them.
 
 **Claimed 2026-11-03: T5 (settle class C's fifteen screen identities, decision table only) is taken by a session on this branch.**
