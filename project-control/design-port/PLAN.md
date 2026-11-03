@@ -154,7 +154,7 @@ almost certainly what the lost plan's "21 streams" were.
 | 15 | Quotations | 2 | 2×D |
 | 16 | Inspections & repair guides | 2 | 1×B, 1×C |
 | 17 | **Reviews & campaigns** | 2 | **2×A** |
-| 18 | **Inbox & call centre** | 2 | **2×A** |
+| 18 | Inbox & call centre | 2 | 2×A by reskin, **2× blocked by data** (G-17, G-18; see §4.5) |
 | 19 | Purchasing & suppliers | 2 | 1×A, 1×D |
 | 20 | Approvals & notifications | 2 | 2×C |
 
@@ -188,10 +188,22 @@ proving it mid-flight.
 3. **Settle class C's fifteen identities** in one pass, as one decision set. Cheap to do together
    (read board + candidate screen), expensive to get wrong one at a time.
 4. **Put class D's sixteen to the owner** as a scope question before building any of them.
-5. **Fan out the rest of class A by section**, taking the four sections that are *entirely* class A
-   first — **13 Mini ERP**, **14 People & HR**, **17 Reviews & campaigns**, **18 Inbox & call
-   centre** (11 screens, nothing entangled, no decisions pending) — then the A-heavy mixed ones:
-   9 Settings & admin, 4 Customers & vehicles, 2 Spare parts.
+5. **Fan out the rest of class A by section**, taking the three sections that are *entirely* class A
+   and unblocked first — **13 Mini ERP**, **14 People & HR**, **17 Reviews & campaigns** (8 screens,
+   nothing entangled, no decisions pending) — then **9 Settings & admin** (3×A; its fourth,
+   `SettingsRoles`, waits on the class C pass), which replaces section 18 in that first group, then
+   the A-heavy mixed ones: 4 Customers & vehicles, 2 Spare parts.
+
+   *Corrected 2026-11-03 (T10).* This item used to name **18 Inbox & call centre** as a fourth
+   all-A, no-decisions section. That was wrong. Its two screens are class A by **reskin** class
+   only; both are **blocked at the data**, and `docs/gov-access/REGISTER.md` says so:
+   **G-17** `CallScreen` — no dialer, no inbound routing and no call state anywhere in
+   `server/src`; `call_logs` is typed in after the fact, so *"the screen cannot be honestly built
+   beyond the hand-entered case"*. **G-18** `Inbox` — `server/src/integrations/messaging.ts` is
+   outbound only; *"outbound exists, inbound does not"*. Section 18 is therefore **2×A by reskin,
+   2×blocked by data**, and is not a fan-out section: both screens wait for the owner's answer on
+   the telephony port (`docs/gov-access/telephony.md`) and the inbound-messaging port
+   (`docs/gov-access/inbound-messaging.md`). Do not pick it up as a freebie.
 6. **Class B's four**, each alongside the gap it has to earn.
 
 ---

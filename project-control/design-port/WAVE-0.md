@@ -1133,6 +1133,8 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 **Claimed 2026-11-03: T6 (decision pack for the sixteen net-new screens, documents only) is taken by a session on this branch.**
 
+**Claimed 2026-11-03: T10 (section 9 — `SettingsHome` → `Settings`, `SettingsTemplates` → `Templates`, `SettingsZatca` → `ZATCA-Settings`; plus the PLAN.md §4.5 section-18 correction) is taken by a session on this branch. `SettingsRoles` is left for T5.**
+
 **The plan for everything below is `PLAN.md`.** It was written 2026-11-03 from a review of this
 branch, and it supersedes this section's sequencing: the 69 are not one kind of work (≈34 are
 reskin-only, 4 need a gap filled, 15 need an identity decision, ≈16 do not exist at all), the
@@ -1272,3 +1274,84 @@ quoted.
 The exit artefact is still the calibrated stream brief for the remaining streams, and it matters
 more than usual: the 21-stream breakdown died with the plan file and has to be rebuilt from what
 these 8 teach.
+
+---
+
+## Section 9, Settings & admin — T10 reading, before any reskin (2026-11-03)
+
+**State: read and inventoried; no screen reskinned yet.** This session's commit and push were
+refused by the environment's permission layer, so the claim above could not be published and
+the port was stopped before code, to avoid a duplicate nobody could see. Everything below is from
+reading the boards (markup and `renderVals`) against the code.
+
+**Where the three screens live.** `Settings` → `app/src/screens/admin/Settings.tsx` (408 lines,
+`lazyNamed` in `routes/index.tsx`); `Templates` → `app/src/screens/admin/Templates.tsx` (237,
+`admin` barrel); `ZATCA-Settings` → `app/src/screens/compliance/ZATCASettings.tsx` (189,
+`compliance` barrel; registry `designSource: null`). None is in either alias map yet; each needs
+`SettingsHome↔Settings`, `SettingsTemplates↔Templates`, `SettingsZatca↔ZATCA-Settings` in
+`REGISTRY_ALIAS` and `CANVAS_NAME`.
+
+### `SettingsTemplates → Templates` — mapping confirmed, with a narrower board
+The board is a WhatsApp/SMS message-template editor: template list, per-language text, required
+variables, a phone-bubble preview, "Submit for approval". `Templates` is the only screen in the
+app holding SMS/WhatsApp templates with placeholders (`documentTemplates`,
+`packages/contract/src/entities/document-template.ts`) and a preview, so the identity holds; the
+board is the message-kind subset of it (the screen also carries estimate/invoice/job-card
+documents, which the board does not draw and the reskin must keep). Board draws, data cannot hold:
+- **WhatsApp template approval** — "Submit for approval", `معتمد` / `بانتظار الاعتماد` chips, "sent
+  for WhatsApp approval, usually within an hour". Our status is `draft | active | archived`; no
+  provider-side template approval exists (`server/src/integrations/messaging.ts` is send-only).
+  Omit; a third-party port question, not invented.
+- **One template = an AR/EN pair.** Ours is one locale per row; the board's language tabs would
+  have to switch between two rows linked by nothing. Omit the pairing or ask the owner.
+- **"Required variables"** — the board treats every placeholder in the default text as
+  required. We have a per-kind *allowlist* (`TEMPLATE_PLACEHOLDERS`), not a required set. Omit.
+- **1,024-character counter** — a WhatsApp limit; ours is `TEMPLATE_BODY_MAX = 20_000`. Omit.
+- **Placeholder syntax** — board `{customer_name}`, ours `{{customer.name}}`; render ours.
+- **Preview fixtures** (`أحمد`, `كامري RUH 4821`) — use the contract's labelled
+  `TEMPLATE_SAMPLE_VALUES` instead.
+- **Opt-in line** ("sent only to opted-in customers") — true only if dispatch reads
+  `server/src/notify/customer-preferences.ts`; verify before showing.
+
+### `SettingsHome → Settings` — the board is a hub, the screen is a form
+The board draws a settings hub: six category cards with status lines, an integrations list with
+toggles, a subscription card, an audit-log list. `Settings.tsx` today is the general form
+(contact phone, odometer tolerance, notifications, workshop profile, business registration). A
+reskin is a hub *above* the existing form, not a restyle of it. Inventory:
+- Cards: Branches (`Branches` screen; bay count needs checking), Users & roles (links to
+  `SettingsRoles`, class C — link to the existing roles screen only once T5 settles it), ZATCA
+  (from `GET /zatca/status`, below), Price list & labour rates (no source located yet — omit until
+  found), Message templates (count from `documentTemplates`; "1 awaiting WhatsApp approval" has
+  no source), Tax & currency (`organizationApi.taxProfile()`).
+- Integrations: `packages/contract/src/entities/integration-center.ts` +
+  `server/src/routes/integration-center.ts` carry a real `not_connected | needs_credentials |
+  sandbox | live` status — show that, read-only. The board's toggles (and its TecDoc licence-key
+  flow) are not ours to fake; counts like "4,180 messages this month" need a source or go.
+- Subscription: `subscriptionApi` exists. The board itself prints `[السعر الشهري]` /
+  `[السعر السنوي]` placeholders, so no price is drawn to copy; the monthly/yearly −15% tabs and
+  "Upgrade" need an owner answer on pricing.
+- Audit log: `GET /audit-log` (`server/src/routes/audit-log.ts`) exists.
+
+### `SettingsZatca → ZATCA-Settings` — touches G-06; read-only only
+The board draws an onboarding stepper (CSR → compliance CSID → compliance checks 6/6 →
+production CSID with expiry → automatic submission), "Renew now", latest submissions with
+clearance/reporting status, "Send sandbox test", seller details, an ICV counter and a retry
+advisory. Findings:
+- **`ZATCASettings.tsx`'s header comment is stale against the server.** It says "there is no
+  ZATCA integration in this deployment"; `server/src/routes/zatca.ts` serves
+  `GET /zatca/status` (`admin:v`: `mode`, `configured`, `missing`, the EGS unit's `status`,
+  `environment`, compliance checks, CSID presence, certificate `expiresAt`, queue counts) and
+  `GET /zatca/submissions` (`invoices:v`, org-wide only). **No app client calls either.** A
+  read-only stepper and submissions list can be built from these after a contract entity for the
+  response is added (contract first, per AGENTS.md).
+- **Omit "Renew now" and "Send sandbox test".** Both drive `POST /zatca/onboarding/*`, which
+  talks to Fatoora and changes onboarding/submission state; T10 forbids changing submission
+  behaviour from this screen.
+- **Status wording.** Show the stored per-document status and the `mode`/`environment` exactly;
+  never a certification, approval or compliance claim (VERIFIED_CLAIMS.md §5). The board's
+  `مُعتمدة (Clearance)` must not be rendered next to "ZATCA" in a way
+  `check-verified-claims.mjs`'s `/معتمد[^\n]{0,20}ZATCA/` would ban if the string reached a
+  public dictionary; prefer the stored status name ("cleared", "reported").
+- **The retry advisory** ("simplified invoices must be reported within 24 hours") is a regulatory
+  statement; render only `deadlineAt` from the submission row, not the sentence.
+- **ICV counter** — not located in what was read; omit until a source is found.
