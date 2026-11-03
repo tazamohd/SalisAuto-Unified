@@ -23,14 +23,14 @@ Measured, not recalled — from `app/` at `0d06fe2`:
 | | |
 |---|---|
 | Screens on the canvas | **72** (derived by the gate; it fails loudly if this stops being 72) |
-| Ported and swept | **4** — JobCards, JobCardDetail, CheckIn, Inspection |
-| Still owed | **68**, ledger `COVERAGE.json` at 68 |
+| Ported and swept | **5** — JobCards, JobCardDetail, CheckIn, Inspection, Estimate |
+| Still owed | **67**, ledger `COVERAGE.json` at 67 |
 | Gates | `npm run gates` exit 0, thirteen links |
 | Tokens | 0 forbidden, 0 drift, 3 inline (baseline untouched) |
-| i18n | 6,696 of 6,696 unique literals covered |
+| i18n | 6,698 of 6,698 unique literals covered |
 | Tests | 312 files, **6,006 passed, 0 failed** — no expected failure remains |
-| Quadrant sweeps | 128 passed across the four ported screens (Inspection 40) |
-| Entry bundle | **294.6 kB of 300 kB — 5.4 kB of headroom** (see §8, this is the sharpest risk). Inspection moved it **not at all**. |
+| Quadrant sweeps | 156 passed across the five ported screens (Inspection 40, Estimate 28) |
+| Entry bundle | **294.7 kB of 300 kB — 5.3 kB of headroom** (see §8, this is the sharpest risk). Inspection moved it not at all; Estimate added 0.1 kB. |
 
 No ratchet has been raised. `BASELINE.json` has not been edited. `COVERAGE.json` has only ever been
 lowered by `check-design-coverage -- --update`.
@@ -137,7 +137,7 @@ almost certainly what the lost plan's "21 streams" were.
 
 | # | Section | Screens | Class mix |
 |---|---|---|---|
-| 1 | Desktop — Workshop flow | 8 | **4 done**, 4×A |
+| 1 | Desktop — Workshop flow | 8 | **5 done**, 3×A |
 | 2 | Spare parts & inventory | 6 | 3×A, 3×D |
 | 3 | Finance | 5 | 2×A, 2×C, 1×D |
 | 4 | Customers & vehicles | 5 | 3×A, 1×B, 1×C |
@@ -179,8 +179,10 @@ proving it mid-flight.
    states and `dataSource` already resolved. ~~`Inspection` first~~ — **done**, and it did what it
    was taken first to do: P3's `tablet:` variant is proved in the built CSS and on a rendered box
    (WAVE-0, *Screens — Inspection*). It was the only screen in the port with tablet boards, so no
-   later screen tests the variant from its own design. Next: **`Estimate`**, then `QualityCheck`,
-   `Delivery`, `Main`.
+   later screen tests the variant from its own design. ~~Then `Estimate`~~ — **also done**: the
+   money screen, and the one that needed the least new machinery, because every seam it wanted
+   already existed. **Three remain**: `QualityCheck` (T1, claimed), `Delivery` (T2, **free**) and
+   `Main` (T3, claimed). Briefs are in `BRIEFS-next-10.md`.
 2. **Attribute and recover the bundle headroom** (§8). Do this before the fan-out, not after it
    fails.
 3. **Settle class C's fifteen identities** in one pass, as one decision set. Cheap to do together
@@ -530,6 +532,6 @@ WAVE-0 with the reason, and nothing on screen is data the app cannot produce.
 **For the port** — `COVERAGE.json`'s `screensIncomplete` reaches **0** against `screensTotal` 72,
 with `BASELINE.json` never edited and no ratchet raised.
 
-**The honest remaining distance**: 4 of 72 done. Of the 68 left, roughly 33 are cheap, 4 are nearly
-cheap, 15 need a decision, and 16 are a different project. The port is further along than "4 of 72"
-suggests for the first fifty-two, and further away than it suggests for the last sixteen.
+**The honest remaining distance**: 5 of 72 done. Of the 67 left, roughly 32 are cheap, 4 are nearly
+cheap, 15 need a decision, and 16 are a different project. The port is further along than "5 of 72"
+suggests for the first fifty-one, and further away than it suggests for the last sixteen.

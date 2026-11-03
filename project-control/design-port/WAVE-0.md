@@ -358,8 +358,11 @@ gap at Repair, which is the canvas's choice and not an omission to fix.
 - **The fourth screen is ported, and P3's `tablet:` variant is now proved** —
   `Inspection`, all three compositions. It is the only screen in the port with
   tablet boards, so it is the one that could prove the variant; it is measured
-  in the built CSS *and* on a rendered box. **Four of 72 done, 4 of the pilot's
-  8 to go.**
+  in the built CSS *and* on a rendered box.
+- **The fifth screen is ported** — `Estimate`, both compositions. The money
+  screen, and the one that needed the least new machinery: every seam it wanted
+  already existed. **Five of 72 done, 3 of the pilot's 8 to go** —
+  `QualityCheck` (T1, claimed), `Delivery` (T2, free) and `Main` (T3, claimed).
 
 ### Screens
 
@@ -907,6 +910,124 @@ The phone board's three counters sit in the stage strip, so the Result panel is 
 the Evidence panel is, because the card's photos are worth the same line they get on the desktop
 board.
 
+### Screens — Estimate
+
+**Estimate — DONE, both compositions.** Stage 3, against `Estimate.dc.html` and
+`Estimate.Mobile.dc.html`. Registered as **`WorkshopEstimate`** at `/workshop-estimate`, module
+`estimates` rather than `jobcards`; `Estimate ↔ WorkshopEstimate` added to both alias maps in the
+same change. Four boards, so two compositions — `Inspection` was the only screen in the port with
+tablet ones.
+
+#### The rule that shaped this screen is that the browser decides no money
+
+Subtotal, VAT and total are the server's own figures off the `estimates` row —
+`subtotalHalalas`, `taxHalalas`, `totalHalalas`, whose contract comment says they are "summed from
+the lines by the server so a screen shows a split it never computed". A per-row amount in the
+tables is a display-only `qty × unit`, which is what every other line-item table in the app shows
+and is not a money decision.
+
+**The boards compute everything in the browser**, which is what made reading them carefully
+necessary rather than optional: `renderVals` sums the parts, sums the labour, multiplies the VAT at
+15 % and totals it. Three of those four figures are reachable from the row; the fourth is not, and
+that is the omission below.
+
+#### The third group turned out to be real, and better than expected
+
+`موصى به من الفحص · Recommended from inspection` is **this card's findings with no
+`estimateLineId`** — proposed, on nobody's estimate, which is exactly what the board's "customer
+optional" tag claims. It is the same concept as `JobCardDetail`'s "Suggestion only" callout.
+
+**And pricing one onto the estimate is a single atomic server action.**
+`POST /inspection-findings/:id/advisor-release` takes the advisor's wording, kind and price,
+appends the line to the estimate **and** sets the finding's `estimateLineId`, in one route. So the
+group's control opens **`FindingReviewModal`**, which already exists, is already tested, and already
+scopes its estimate picker to `finding.jobCardId` and to open statuses. No new write path, nothing
+non-atomic, and no client two-step that could leave a priced line unlinked or a finding pointing at
+nothing.
+
+**The group shows no amount, though, and the boards do.** A finding has no price until the advisor
+sets one, and setting it *is* the release — so a figure beside an unreleased finding would be
+invented. Nor can the boards' quantity and rate be shown even after release: the release records
+one price, not a quantity times a rate.
+
+> **Worth the habit it reinforces: read the sibling screens before declaring anything missing.**
+> The release route, `FindingReviewModal`, `fetchEstimateLines`, `replaceEstimateLines`,
+> `EstimateCustomerPanel`, `CreateEstimatePanel` and `/estimate-print` all already existed. The
+> screen that looked like it needed the most new machinery needed none.
+
+#### What the boards draw that the data cannot hold
+
+| Board element | Why not |
+|---|---|
+| **The per-line "Incl." checkbox** — the boards' whole interaction model | `estimateLine` carries **no included flag**, and `PATCH /estimates/:id` **replaces the whole set**. So unticking could only mean deleting the line, losing its description, quantity and price — which is not what a box you can tick again promises. The accepted-subset shape that does exist, `estimateApproveBody.acceptedLineIds`, belongs to the **customer's** approval, not the advisor's draft. And the totals are the server's, so an unticked line could not move them anyway. |
+| **"+ Add line"**, per group | No per-line create route. The two write paths that do exist both ship: a canned job's lines through the full-replace PATCH, and a finding priced and released by the server. |
+| **The summary's Parts and Labour subtotals** | The row carries `subtotal`, `tax`, `discount` and `total` and **no per-kind split**, so producing one means summing line amounts by `kind` in the browser — a frontend financial calculation, forbidden outright. **Same finding as the job-card board's parts/labour split**, now hit twice. |
+| **"Valid until 31 Oct 2026"** and its Hijri reading | `validUntil` is accepted on `estimateCreate` but is **not a field on `estimateRow`**, so it cannot be read back — and a validity date is exactly the figure not to guess on a priced document. |
+| **"Includes 6-month labour warranty"** | No warranty term is recorded against an estimate. A screen is not the place to promise one. |
+| **The three-channel radiogroup** (WhatsApp / SMS / Print) | Two are real and `EstimateCustomerPanel` already owns them, with the provider's own refusals surfaced in words. **Print is not a messaging channel** but the print view, so it ships as the boards' own separate preview control rather than a third radio that would send nothing. |
+
+#### A decision deferred to the repository rather than overturned
+
+With no estimate linked the summary reads **zero**. An earlier version of this screen showed a
+sentence instead, on the reasoning that a zero total is a claim about a document that does not
+exist. `tests/unit/derivations.test.ts` had already settled it the other way, in a docstring that
+argues the case: *"the honest, reachable behaviour here is the empty state and a zero total — not
+fabricated numbers."* Zero is the sum of no lines. **The recorded decision won and the change was
+reverted** — worth knowing because the test reads as a pin on the old screen's arithmetic and is
+actually a decision about honesty.
+
+The board's label for that row is **"Total"**, so that is what it says; it read "Grand Total"
+before.
+
+#### Kept though neither board draws them
+
+By the Priority precedent — dropping working features to match an artboard loses data to gain
+nothing: the **canned-job picker** (the one working path that adds priced lines to an estimate), the
+shop's own **Approve** with its role ceiling and its "where this will actually take you" notice, and
+**`CreateEstimatePanel`**.
+
+#### The phone board's primary is "Send", and the send did not move
+
+`/workshop-estimate` joins `OWNS_MOBILE_CHROME` with `MobileSubHeader` over one scroller over
+`MobileActionBar`, and the header's menu button is the same addition the check-in and inspection
+boards needed. The board's action-bar primary is **"Send via WhatsApp"**. The send stays in
+`EstimateCustomerPanel` in the scroller, because that is where the channel choice and the provider's
+refusals already live and a second send button would be two mechanisms for one act. The primary is
+the **shop's approval** — a real control with a role ceiling that neither board draws — and the
+board's own **PDF** control is the secondary beside it.
+
+#### Added to the Arabic catalog (Estimate)
+
+**One key**, lifted from `Estimate.dc.html`, which writes it in both scripts and keeps the format's
+name in Latin: `Preview PDF` → معاينة PDF.
+
+**Three other gaps closed by reaching for the dictionary instead**, which is the cheaper habit and
+the one P6 asks for:
+
+- the line-load failure reuses the existing `Couldn't load this` rather than a new sentence;
+- the hidden-contact line follows `JobCardDetail` exactly — the dash, with the reason in a `title`
+  attribute whose wording is already covered — rather than spelling out a sentence;
+- the new empty state ships its **covered title alone** (`No findings`), the precedent the
+  work-items empty state set, rather than a description translated by guess.
+
+The table captions keep `Parts line items` and `Labour line items`, which the dictionary already
+carries and which say what the table is; the orphan test caught it the moment the reskin dropped
+them for the bare group names.
+
+#### A gap in the i18n gate, found here
+
+**`check-i18n`'s text-prop scan only sees the FIRST scanned prop on a tag.** `scanTextProps`'
+regex is non-greedy over `(?:[^<>]|=>)*?` and `matchAll` resumes after the whole match, so on
+
+```
+<EmptyState icon="…" title="…" description="…" />
+```
+
+`title` is checked and `description` is **not** — even though `description` is in the gate's own
+prop list. An untranslated description therefore ships English into an Arabic session with every
+gate green. Found because a description written here passed while its sibling title failed.
+Narrowing it is its own small task; until then, treat a second text prop on a tag as unchecked.
+
 ### Decisions taken
 
 - **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
@@ -960,13 +1081,19 @@ run `npm run check-design-coverage -- --verbose` and watch its row clear · lowe
 the ledger with `--update`. `salis-design-review`, `salis-sweeps` and
 `salis-acceptance` are the tiers that then sign it off.
 
-## Verified state of the branch, with four screens in
+## Verified state of the branch, with five screens in
 
-Measured from `app/` at `f4a7db5`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden /
+Measured from `app/` at `58a83e6`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden /
 0 drift / 3 inline (baseline untouched), `check-ux-ratchet` OK with `sourceFilesOver1000Loc` still
-**0**, i18n **6,696 of 6,696**, `check-design-coverage` **4 of 72 ported against a ledger of 68** ·
+**0**, i18n **6,698 of 6,698**, `check-design-coverage` **5 of 72 ported against a ledger of 67** ·
 `lint:css` clean · `lint:a11y` clean · `typecheck` clean · **312 test files, 6,006 tests passed,
-0 failed** · `check-bundle` OK, entry **294.6 kB of 300 kB — unchanged by this screen**.
+0 failed** · `check-bundle` OK, entry **294.7 kB of 300 kB** (Estimate added 0.1 kB).
+
+> **This branch now has several sessions pushing to it.** `Estimate` was rebased twice before it
+> landed — once onto an icon-registry fix and two doc commits, once onto four task claims. Both
+> rebases were clean and the full pass was re-run on the new base rather than assumed, which is the
+> point: **verify after a rebase, because the base is not what you measured against.** Push with
+> `git push` and rebase on rejection; never force.
 
 > **The suite no longer carries an expected failure.** Earlier revisions of this section recorded
 > "6005 passed, 1 expected fail"; the marker was the stale RBAC-actions constant PLAN §9.4 fixed,
@@ -974,11 +1101,12 @@ Measured from `app/` at `f4a7db5`: `gates` exit 0 — thirteen links, `check-tok
 
 Sweeps, run with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`:
 
-- `e2e/quadrants/` — **128 passed** across all four quadrants: JobCards 32, JobCardDetail 28,
-  CheckIn 28, **Inspection 40**.
-- `e2e/tablet.spec.ts`, filtered to the four routes this wave changed — **82 passed**:
-  `/job-cards`, `/job-card-detail`, `/workshop-check-in` and `/workshop-inspection` on every
-  portrait and landscape tablet viewport, plus the rotation and shell-width tests.
+- `e2e/quadrants/` — **156 passed** across all four quadrants: JobCards 32, JobCardDetail 28,
+  CheckIn 28, Inspection 40, **Estimate 28**.
+- `e2e/tablet.spec.ts`, filtered to the five routes this wave changed — **98 passed**:
+  `/job-cards`, `/job-card-detail`, `/workshop-check-in`, `/workshop-inspection` and
+  `/workshop-estimate` on every portrait and landscape tablet viewport, plus the rotation and
+  shell-width tests.
 
 **On running the tablet gate.** The whole sweep is **7,090 tests** and does not finish in a
 reasonable time; two attempts here ran past twenty minutes without completing. Each route is its own
@@ -1011,8 +1139,12 @@ reskin-only, 4 need a gap filled, 15 need an identity decision, ≈16 do not exi
 streams are the canvas's own 20 sections, and the sharpest risk is the entry bundle at 294.6 kB of
 300 kB with `check-bundle` outside the gate chain.
 
-**JobCards, JobCardDetail, CheckIn and Inspection are done** — four of the 72, ledger 68.
-`Inspection` carries three compositions; the other three carry two each.
+**JobCards, JobCardDetail, CheckIn, Inspection and Estimate are done** — five of the 72, ledger 67.
+`Inspection` carries three compositions; the other four carry two each.
+
+**Of the pilot's eight, three remain**: `QualityCheck` (T1) and `Main` (T3) are claimed above;
+**`Delivery` (T2) is free** and is the obvious next pilot screen. `BRIEFS-next-10.md` carries its
+brief.
 
 **`Estimate` is next** — the canvas's `x = 7600` column and stage 3, class A, confirmed by route as
 `WorkshopEstimate`. Expect to add `Estimate ↔ WorkshopEstimate` to both alias maps before its row
@@ -1110,8 +1242,22 @@ rendered box rather than assumed.
   point by `category`+`item`, so a row recorded under any other name does not render anywhere. True
   before the port; now written down.
 - **~28 `CHROME_PAIRS` entries** for the inspection checklist's categories and items, which would
-  give an English session the two-line labels the boards draw. Blocked on the entry bundle's 5.4 kB
+  give an English session the two-line labels the boards draw. Blocked on the entry bundle's 5.3 kB
   of headroom, not on the words.
+- **A per-kind money split on `estimates`**, for the estimate board's Parts and Labour subtotals.
+  The row carries subtotal, tax, discount and total only, and summing by `kind` in the browser is
+  the frontend financial calculation Part 5b forbids. **Two boards now want this** — the job-card
+  board's totals panel and the estimate board's summary — so it is one server-side figure that
+  would close both.
+- **`validUntil` on `estimateRow`.** It is accepted on `estimateCreate` and cannot be read back, so
+  the estimate board's validity line cannot be shown at all. One field.
+- **An included flag on `estimateLine`**, for the estimate board's per-line "Incl." checkbox, which
+  is that board's whole interaction model. Needs the flag *and* a patch shape narrower than the
+  current full-replace, so a line can be excluded without being destroyed.
+- **No store for** a warranty term on an estimate, which its board states in words.
+- **`check-i18n`'s text-prop scan sees only the first scanned prop on a tag**, so a `description`
+  after a `title` is unchecked and can ship English into an Arabic session with every gate green.
+  A gate defect, not a screen one; found while porting Estimate.
 
 ~~An offer-creating endpoint, before any bulk-assign bar.~~ **Not owed** — `POST /jobs/:id/assign`
 does this and always did. See the correction under *Decisions taken*.
