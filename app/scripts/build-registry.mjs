@@ -346,6 +346,7 @@ const CANVAS_NAME = new Map([
   ['ZATCA-Settings', 'SettingsZatca'],
   ['Settings', 'SettingsHome'],
   ['Leave-Requests', 'LeaveRequests'],
+  ['Staff-Directory', 'Staff'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))

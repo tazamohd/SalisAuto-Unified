@@ -88,6 +88,11 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * overflow control, so the header's menu opener is the tablet gate's
    * addition, as on the check-in and inspection boards. */
   '/leave-requests',
+  /* Staff.Mobile.dc.html — the people landing: `MobileSubHeader` over one
+   * scroller, with the menu opener added for the tablet gate as above.
+   * `HR-Management` renders the same component, so it owns the chrome too. */
+  '/staff-directory',
+  '/hr-management',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

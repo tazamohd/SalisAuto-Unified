@@ -6832,8 +6832,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Staff.dc.html",
+    "designMobileSource": "project/workshop-flow/Staff.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/136-Staff-Directory.png"
   },
   {

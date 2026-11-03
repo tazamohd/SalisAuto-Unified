@@ -2534,9 +2534,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── screens/hr/StaffDirectory.tsx ─────────────────────────────────────────────
   "Loading employees...": "جارٍ تحميل الموظفين…",
-  "Active (this page)": "نشط (هذه الصفحة)",
-  "On leave (this page)": "في إجازة (هذه الصفحة)",
-  "Staff directory": "دليل الموظفين",
   "Employee number": "الرقم الوظيفي",
   "Name (Arabic)": "الاسم (بالعربية)",
   "Hire date": "تاريخ التعيين",

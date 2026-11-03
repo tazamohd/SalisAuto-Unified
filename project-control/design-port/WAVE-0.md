@@ -1178,6 +1178,25 @@ check` → ضبط الجودة, so the screen uses one term for itself.
 one scroller over `MobileActionBar` (Return as the secondary action, Approve as the primary). The
 menu button in the header is the tablet gate's requirement, not a reskin. 16 tablet-gate tests pass
 for the route.
+**Staff — DONE** (`Staff-Directory`, `/staff-directory`, also `/hr-management`; boards `Staff{,.Mobile}.dc.html`).
+**Mapping corrected from the brief:** `Staff` is **not** `Staff-Scheduling`. The board draws a directory — a
+person, a role, a nationality chip, a document line — and no roster, shift or schedule anywhere; the
+screen that serves a directory is `StaffDirectory`, which is registered under both `Staff-Directory`
+and `HR-Management`. The alias pair is `Staff`/`Staff-Directory`. `Staff-Scheduling` remains
+unported and has no board. Because one component serves both routes, `/hr-management` is in
+`OWNS_MOBILE_CHROME` too, or it would render two headers on a phone. The list no longer draws the
+salary column (the board does not); the detail sheet still does, with the locked placeholder for a
+redacted role. The header stat cards ("this page" counts) went with the redesign — they were
+page-of-25 counts under a name that read as totals.
+
+What the board draws and the data cannot hold (omitted, never stubbed), all of it **G-04 / GV-03**:
+- **Nationality chip, the Saudization panel, its Qiwa range, "GOSI: 19 registered".** `EmployeeRow` has
+  no nationality, and the rest is a statement from a labour system. Port `PLANNED` at
+  `server/src/gov/ports/labour-systems.ts`. Nothing rendered, approximated or stubbed.
+- **Per-person document line, the "documents expiring in 45 days" panel, "Create renewal tasks".** No
+  iqama or work-permit record exists (GV-03 would add the iqama).
+- **Branch** in "role · branch": employees carry a department, shown instead.
+- **The "suggestion only" hiring note**: it is computed from Saudization.
 
 ### Decisions taken
 
