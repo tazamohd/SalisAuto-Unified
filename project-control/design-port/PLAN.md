@@ -64,7 +64,7 @@ AppointmentsCalendar → AppointmentCalendar   Inventory            → Inventor
 BankRecon            → BankReconciliation    InvoiceDetail        → InvoiceDetail
 CallScreen           → CallCenter            Invoices             → Invoices
 Campaigns            → Campaigns             LeaveRequests        → Leave-Requests
-Claims               → Insurance-Claims      Main                 → Dashboard-Main
+Claims               → Insurance-Claims      Main                 → Dashboard      ✓ (T3)
 CustomerBooking      → CustomerPortal.Booking PartsRequest        → PartsNetwork.SendRequest
 CustomerHome         → CustomerApp.Home      PayrollPrep          → Payroll-Management
 Customers            → Customers             ProfitLoss           → Profit-Analysis
@@ -79,6 +79,12 @@ TechMyJobs           → Technician-Portal-My-Jobs
 TechnicianProfile    → Technician-Portal-Profile
 VehicleProfile       → VehicleDetail         Vehicles             → Vehicles
 ```
+
+**Correction (T3, 2026-11-03):** `Main` was listed here as `→ Dashboard-Main`. That was wrong:
+`Dashboard-Main` (`/dashboard-main`) has no `designSource` and no board resolves to it. The entry
+the boards resolve to is `Dashboard` (`/dashboard`, `project/Dashboard.dc.html`), via
+`CANVAS_NAME`'s `Dashboard → Main` for the desktop stem and its own stem for
+`Dashboard.Mobile.dc.html`. `Main → Dashboard` is now in `REGISTRY_ALIAS` and the screen is ported.
 
 **Confidence**: the five pilot screens (`Main`, `Inspection`, `Estimate`, `QualityCheck`,
 `Delivery`) are confirmed by route and component. The rest are my judgement from name and route

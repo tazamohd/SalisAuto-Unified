@@ -1028,6 +1028,57 @@ prop list. An untranslated description therefore ships English into an Arabic se
 gate green. Found because a description written here passed while its sibling title failed.
 Narrowing it is its own small task; until then, treat a second text prop on a tag as unchecked.
 
+### Screens — Main (the dashboard), the last of section 1
+
+**Ported 2026-11-03 (T3)**, both compositions: `Main.dc.html` → the desktop, `Dashboard.Mobile.dc.html`
+→ the phone. Registry entry `Dashboard`, route `/dashboard`. `Main → Dashboard` added to
+`REGISTRY_ALIAS`; the reverse was already in `CANVAS_NAME`. `PLAN.md` §2's `Main → Dashboard-Main`
+row was wrong and is corrected there.
+
+**Which dashboard.** `/dashboard` dispatches on role. The board is the owner's ("here is the
+workshop today"), so it replaces `OperationalDashboard` — the branch owner, superadmin and test
+reach — which is deleted. The ten other role dashboards keep their content and have no board.
+Because `/dashboard` is now in `OWNS_MOBILE_CHROME` for every role, those ten render on a phone
+inside `RoleMobileFrame` (`Dashboard.tsx`): the same navy header, one scroller and the workshop tab
+bar, with the Cards / Check-in tabs shown only to a role holding `jobcards:v` / `jobcards:c`.
+
+**Every count is a server aggregate**, never the 25-row page `useCollection('jobs')` returns:
+open / in repair / ready and the six pipeline steps from `GET /reports/workshop` `jobs.byStage`;
+awaiting approval from `GET /estimates?status=sent` `page.total`; today's revenue from
+`GET /invoices/summary` (`invoicedHalalas`, VAT-inclusive); bays from `GET /workshop/bays/board`.
+In a build with no API those read as a dash and one note says why (asserted in `Main.spec.ts`).
+The active job-card list and today's appointments are lists, read from `jobs` and
+`appointments?scheduledDate=<today>&sort=startMinute`.
+
+**What the boards draw that the data cannot hold — omitted, not stubbed. Owner questions:**
+1. **Daily revenue target** and its progress bar ("84% of 22,000 SAR") — nothing stores a target.
+   Should a garage set one (an org decision), or does the tile stay a plain figure?
+2. **"Oldest 3 h ago"** under awaiting approval — an estimate carries no sent-at time.
+3. **"4 customers notified"** under ready for delivery — no read joins a job card to the
+   notifications sent about it.
+4. **Plate** in the active list — a job row has none (same gap JobCards recorded).
+5. **The suggestion card** — "3 vehicles left with no next service booked" + a WhatsApp reminder.
+   No read serves that list; sending would go through the outbound `MessagingTransport`. Wanted?
+6. **The Hijri date** beside the Gregorian — the app prints Gregorian only (`dateLocale`,
+   docs/I18N_RTL.md). Is a Hijri line wanted on this one screen?
+7. **The branch name** in the phone header ("Olaya branch") — the session has a `branchId`, not a
+   name the header can read without another request; the header says "Dashboard" instead.
+
+**Additions the gates need, not drawn:** the phone header's search opens the shell's
+`GlobalSearchPalette` and its bell goes to `/notification-center` (both drawn as icons, both
+wired to what the desktop `Topbar` already does); the tab bar's "More" is the nav opener.
+Demo fixtures carry no `stage`, so every active row reads "Check-In" in a demo build — the rail's
+honest reading of a card with no stage, as `railLabelFor` documents.
+
+**`Dashboard-Main` (`/dashboard-main`) is a duplicate.** It is `DashboardMain.tsx`, self-described
+as an "alternate dashboard view", with no board, and it sums revenue from the page of jobs it holds
+(`parseSar(job.total)`) — the client-side total §A10 forbids. Recommendation: retire it (redirect to
+`/dashboard`). **Not deleted** — that is the owner's call.
+
+**Verified:** `Main.spec.ts` 24/24 across `light-en`, `dark-en`, `light-ar`, `dark-ar`;
+`tablet.spec.ts --grep /dashboard` 64/64; every new utility grepped in the built CSS — which caught
+`bg-surface`, a name no config key matches, replaced by `bg-inset` / `bg-row-hover`.
+
 ### Decisions taken
 
 - **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
@@ -1134,7 +1185,7 @@ code (`MobileNavProvider` wraps every shell), so it is not safely lazy. **`check
 the owner in the T4 report (three costed options); not decided here. Remaining large entry modules if more room is
 needed: `data/generated/rbac.ts` 62 kB source, `SessionProvider.tsx` 41 kB, `generated/spec-screens.ts` 38 kB.
 
-**Claimed 2026-11-03: T3 (`Main` → `Dashboard`, close section 1) is taken by a session on this branch.**
+**T3 (`Main` → `Dashboard`) is done;** see *Screens — Main* above. Section 1 reads 8 of 8 once the sibling ports of `QualityCheck` and `Delivery` are also in (`Estimate` landed first; ledger 66 with both in).
 
 **Claimed 2026-11-03: T1 (port `QualityCheck` → `WorkshopQC`, `/workshop-qc`) is taken by a session on this branch.**
 > **T8 claimed (2026-11-03):** a session has taken `LeaveRequests` (`/leave-requests`), `Staff` (`/staff-scheduling`) and, last, `PayrollPrep` (`/payroll-management`) — section 14, People & HR. Do not start them.
