@@ -135,7 +135,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           }}
           // Bright blue on navy, and the only coloured text on the card. 44px
           // tall: it is a real action, reachable with a thumb.
-          className="h-11 flex-shrink-0 cursor-pointer rounded-lg border-none bg-transparent px-3 font-action text-[13px] font-semibold text-salis-blue-bright focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue-bright"
+          className="h-11 flex-shrink-0 cursor-pointer rounded-lg border-none bg-transparent px-3 font-action text-[13px] font-semibold text-salis-bright focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright"
         >
           {t(toast.undoLabel ?? 'Undo')}
         </button>
@@ -144,7 +144,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         type="button"
         onClick={dismiss}
         aria-label={t('Dismiss')}
-        className="flex cursor-pointer rounded border-none bg-transparent p-0 text-on-navy-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue-bright focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
+        className="flex cursor-pointer rounded border-none bg-transparent p-0 text-on-navy-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
       >
         <Icon name="X" size={14} />
       </button>

@@ -46,7 +46,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         {/* The wordmark is type, not artwork: it has to sit inside a 264px
             column at 22px and stay crisp on a navy ground in both themes. */}
         <span dir="ltr" className="font-display text-[22px] font-bold tracking-[0.04em]">
-          SALIS <span className="text-salis-blue-bright">AUTO</span>
+          SALIS <span className="text-salis-bright">AUTO</span>
         </span>
         <span className="font-arabic text-[13px] text-on-navy-muted">سلس أوتو</span>
       </NavLink>
@@ -64,7 +64,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 className={cn(
                   'flex w-full cursor-pointer items-center gap-2 border-none bg-transparent',
                   'px-3 pb-1.5 text-start text-caption font-semibold text-on-navy-muted',
-                  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue-bright'
+                  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
                 )}
               >
                 <span>
@@ -89,7 +89,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                           cn(
                             'flex min-h-12 items-center gap-3 rounded px-3 py-1.5 no-underline',
                             'transition-colors duration-200 hover:no-underline',
-                            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue-bright',
+                            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright',
                             isActive
                               ? 'bg-salis-blue text-white'
                               : 'bg-transparent text-on-navy-dim hover:bg-navy-raised hover:text-white'
@@ -131,7 +131,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           className={cn(
             'flex min-h-12 items-center gap-3 rounded px-3 py-1.5 text-label text-on-navy-dim no-underline',
             'transition-colors duration-200 hover:bg-navy-raised hover:text-white hover:no-underline',
-            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue-bright'
+            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
           )}
         >
           <Icon name="LogOut" size={20} className="flex-shrink-0" />
@@ -153,7 +153,7 @@ function LanguageToggle() {
         'flex min-h-12 cursor-pointer items-center gap-3 rounded border-none bg-transparent px-3 py-1.5',
         'text-label text-on-navy-dim transition-colors duration-200',
         'hover:bg-navy-raised hover:text-white',
-        'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue-bright'
+        'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
       )}
     >
       <Icon name="Globe" size={20} className="flex-shrink-0" />

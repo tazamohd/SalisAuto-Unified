@@ -321,7 +321,7 @@ export function MobileSubHeader({
       <NavLink
         to={backTo}
         aria-label={t('Back')}
-        className="flex h-11 w-11 flex-shrink-0 items-center justify-center text-on-navy no-underline hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue-bright"
+        className="flex h-11 w-11 flex-shrink-0 items-center justify-center text-on-navy no-underline hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
       >
         {/* "Back" points the other way in Arabic. Swapped by name rather than
             rotated: there is no `rtl:` variant in tailwind.config.js, so a
