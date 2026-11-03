@@ -15874,8 +15874,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/WorkshopEstimate.dc.html",
-      "designMobileSource": "project/WorkshopEstimate.Mobile.dc.html",
+      "designSource": "project/workshop-flow/Estimate.dc.html",
+      "designMobileSource": "project/workshop-flow/Estimate.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Draft estimate for customer approval",
@@ -15893,7 +15893,10 @@
       "dataBacked": true,
       "dataSource": [
         "cannedJobs",
-        "estimates"
+        "customers",
+        "estimates",
+        "inspectionFindings",
+        "vehicles"
       ],
       "crud": {
         "create": true,

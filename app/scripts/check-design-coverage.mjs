@@ -197,6 +197,7 @@ for (const [stem, screen] of STEM_ALIAS) {
 const REGISTRY_ALIAS = new Map([
   ['CheckIn', 'WorkshopCheckIn'],
   ['Inspection', 'WorkshopInspection'],
+  ['Estimate', 'WorkshopEstimate'],
 ])
 
 const entryFor = (screen) => {
