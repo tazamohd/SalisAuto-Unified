@@ -28,6 +28,13 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Auto-filled from vehicle history": "عُبّئت تلقائياً من سجل المركبة",
   "Last recorded": "آخر قراءة مسجلة",
 
+  // The inspection board's note under its evidence panel, from
+  // `Inspection.dc.html`, which writes it in both scripts. Everything else
+  // that screen needs — the three verdicts, the result and evidence headings,
+  // the estimate call to action, the technician label — was already in the
+  // dictionaries and is reused rather than retyped (P6).
+  "Photos are shared with the customer in the estimate": "تُرسل الصور للعميل مع عرض السعر",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
@@ -2978,7 +2985,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.": "لا يوجد سجل عميل يطابق بطاقة العمل هذه، لذا لا يمكن عرض بيانات التواصل. لا يزال بإمكانك إتمام الاستلام.",
   "Vehicle not in the register": "المركبة غير موجودة في السجل",
   "No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead.": "لا يوجد سجل مركبة يطابق بطاقة العمل هذه، لذا لا يمكن عرض رقم اللوحة والحالة ورقم الهيكل. لا يزال بإمكانك إتمام الاستلام.",
-  "Mark each check below. A Pass or Fail is saved as soon as you choose it.": "حدّد نتيجة كل بند أدناه. تُحفظ نتيجة «ناجح» أو «فاشل» فور اختيارها.",
+  // Reworded with the inspection port: the row's control is the board's three
+  // readings now, not a pass/fail pair, so the two verdict words came out of
+  // the sentence and the frame around them is unchanged. "النتيجة" is the word
+  // the board's own result panel uses.
+  "Mark each check below. A verdict is saved as soon as you choose it.": "حدّد نتيجة كل بند أدناه. تُحفظ النتيجة فور اختيارها.",
   "No balances posted yet": "لم تُرحَّل أي أرصدة بعد",
   "No asset, liability or equity account carries a balance. The balance sheet fills in once journal entries post to them.": "لا يحمل أي حساب أصول أو التزامات أو حقوق ملكية رصيدًا. تكتمل الميزانية العمومية بعد ترحيل القيود اليومية إليها.",
   "No revenue or expenses posted yet": "لم تُرحَّل أي إيرادات أو مصروفات بعد",

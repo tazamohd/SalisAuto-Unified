@@ -54,6 +54,11 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * an addition the tablet gate requires rather than a reskin of something
    * drawn; see the comment at its call site. */
   '/workshop-check-in',
+  /* Inspection.Mobile.dc.html — the next stage screen, same chrome shape as
+   * the check-in board and the same addition: its phone board draws no
+   * overflow control either, so the nav opener in the header is there for the
+   * tablet gate rather than copied from the design. */
+  '/workshop-inspection',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {
