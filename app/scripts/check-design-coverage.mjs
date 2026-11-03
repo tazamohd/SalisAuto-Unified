@@ -210,6 +210,7 @@ const REGISTRY_ALIAS = new Map([
   ['ShiftRoster', 'Staff-Scheduling'],
   ['SupplierBills', 'Accounts-Payable'],
   ['SettingsTemplates', 'Templates'],
+  ['Main', 'Dashboard'],
 ])
 
 const entryFor = (screen) => {

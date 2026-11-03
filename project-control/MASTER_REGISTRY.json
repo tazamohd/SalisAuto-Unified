@@ -3690,8 +3690,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Dashboard.dc.html",
-      "designMobileSource": "project/Dashboard.Mobile.dc.html",
+      "designSource": "project/workshop-flow/Main.dc.html",
+      "designMobileSource": "project/workshop-flow/Dashboard.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Role-adaptive KPI home",
