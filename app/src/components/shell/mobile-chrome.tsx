@@ -59,6 +59,12 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * overflow control either, so the nav opener in the header is there for the
    * tablet gate rather than copied from the design. */
   '/workshop-inspection',
+  /* Estimate.Mobile.dc.html — stage 3, same chrome shape again. Its board
+   * draws "Send" as the action bar's primary; the send lives in the
+   * customer-approval panel that already owned the channel choice, so the
+   * primary here is the shop's approval and the nav opener in the header is
+   * the same addition the two boards before it needed. */
+  '/workshop-estimate',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

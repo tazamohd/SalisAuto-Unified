@@ -35,6 +35,13 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // dictionaries and is reused rather than retyped (P6).
   "Photos are shared with the customer in the estimate": "تُرسل الصور للعميل مع عرض السعر",
 
+  // The estimate board's print control, from `Estimate.dc.html`, which writes
+  // it in both scripts and keeps the format's name in Latin. Everything else
+  // that screen needs — the group headings and their tags, the summary rows,
+  // the send section, the approval controls — was already in the dictionaries
+  // and is reused rather than retyped (P6).
+  "Preview PDF": "معاينة PDF",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
