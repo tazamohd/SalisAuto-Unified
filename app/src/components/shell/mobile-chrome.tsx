@@ -68,6 +68,12 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   /* SettingsTemplates.Mobile.dc.html — sub-header, one scroller, action bar;
    * the nav opener is the same tablet-gate addition. */
   '/templates',
+  /* Dashboard.Mobile.dc.html — the phone half of the canvas's `Main`. A root
+   * screen, so the same chrome as the job cards: `MobileTopHeader` over one
+   * scroller over `MobileTabBar`, whose "More" is the nav opener. The route
+   * serves every staff role; the ones with no board of their own get the same
+   * column from `RoleMobileFrame` in `Dashboard.tsx`. */
+  '/dashboard',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {
