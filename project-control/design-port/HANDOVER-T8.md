@@ -29,3 +29,38 @@ modal), keep commissions below. Needs a decision on that layout before coding.
 2. Saudization / GOSI / Qiwa: read from a labour system (build G-04) or entered by hand (needs a
    nationality column and a counsel question)?
 3. PayrollPrep layout as above, and whether a WPS export is in scope before the port exists.
+
+## Changed files per screen (committed locally; push awaits the owner)
+### feat(ui): port LeaveRequests to the workshop-flow boards, both compositions
+- app/e2e/quadrants/LeaveRequests.spec.ts
+- app/scripts/build-registry.mjs
+- app/scripts/check-design-coverage.mjs
+- app/src/components/shell/mobile-chrome.tsx
+- app/src/data/ar-supplement.ts
+- app/src/data/generated/i18n-coverage.ts
+- app/src/data/generated/master-registry.ts
+- app/src/screens/hr/LeaveRequests.tsx
+- app/src/screens/hr/leave-detail.tsx
+- app/tests/hr-leave-requests.test.tsx
+- project-control/MASTER_REGISTRY.json
+- project-control/design-port/COVERAGE.json
+- project-control/design-port/PORTED.json
+- project-control/design-port/WAVE-0.md
+### feat(ui): port Staff to the workshop-flow boards, both compositions
+- app/e2e/quadrants/Staff.spec.ts
+- app/scripts/build-registry.mjs
+- app/scripts/check-design-coverage.mjs
+- app/src/components/shell/mobile-chrome.tsx
+- app/src/data/ar-supplement.ts
+- app/src/data/generated/i18n-coverage.ts
+- app/src/data/generated/master-registry.ts
+- app/src/screens/hr/StaffDirectory.tsx
+- app/src/screens/hr/staff-modals.tsx
+- app/tests/hr-staff-directory.test.tsx
+- docs/gov-access/REGISTER.md
+- project-control/MASTER_REGISTRY.json
+- project-control/design-port/COVERAGE.json
+- project-control/design-port/PORTED.json
+- project-control/design-port/WAVE-0.md
+
+Staff correction confirmed: T5 (1dd989c, PLAN.md §2) reached the same reading independently — Staff → Staff-Directory; ShiftRoster owns Staff-Scheduling.
