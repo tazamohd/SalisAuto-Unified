@@ -1438,6 +1438,7 @@ needed: `data/generated/rbac.ts` 62 kB source, `SessionProvider.tsx` 41 kB, `gen
 **T3 (`Main` → `Dashboard`) is done;** see *Screens — Main* above. Section 1 reads 8 of 8 once the sibling ports of `QualityCheck` and `Delivery` are also in (`Estimate` landed first; ledger 66 with both in).
 
 **T1 done 2026-11-03: `QualityCheck` → `WorkshopQC` is ported, both compositions** — see *Screens — QualityCheck* above for the owner question (should a QC attempt record a road-test distance and an odometer-after?) and what was kept. The ledger dropped by one with it.
+**Claimed 2026-11-03: T2 (port `Delivery` → `WorkshopDelivery`, `/workshop-delivery`) is taken by a session on this branch.**
 > **T8 claimed (2026-11-03):** a session has taken `LeaveRequests` (`/leave-requests`), `Staff` (`/staff-scheduling`) and, last, `PayrollPrep` (`/payroll-management`) — section 14, People & HR. Do not start them.
 > **T8 PayrollPrep claimed (2026-11-04):** a follow-on session has taken `PayrollPrep` (`/payroll-management`), as a reskin (runs list, create run, add line, post and commissions stay reachable). Do not start it.
 
