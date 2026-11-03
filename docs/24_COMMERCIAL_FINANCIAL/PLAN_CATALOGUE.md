@@ -103,14 +103,18 @@ Eight steps, applied in order. Each price below is traceable to them.
    cannot say that. So the metric is one subscription per tenant with the ceilings the pages
    already state, which also gives the volume-discount shape this category expects: Tekmetric's
    own incremental shop is +$70 against a $439 first shop.
-5. **Fence design.** 349 → 849 is 2.43×; 849 → 2,499 is 2.94×. The wider top step is deliberate:
-   Enterprise carries no branch ceiling, so its price has to cover a group, not a shop. Spacing of
-   this order on a log scale makes the middle tier read as the rational choice rather than a
-   compromise, which is where a good-better-best ladder is meant to put the median buyer.
+5. **Fence design.** 549 → 1,249 is 2.28×; 1,249 → 2,299 is 1.84×. Spacing of this order makes the
+   middle tier read as the rational choice rather than a compromise, which is where a
+   good-better-best ladder is meant to put the median buyer. A top step much below ~1.5× would
+   break that: Enterprise adds unlimited branches and eleven modules, and if it cost only a third
+   more than Professional then nobody who could afford Professional would stop there — the middle
+   tier would become a formality on the way up rather than a tier that holds the median buyer.
+   That was the decisive objection to a 1,746 Professional against a 2,299 Enterprise (1.32×),
+   considered and rejected in §10.
 6. **Price points in the local convention.** Saudi SaaS prices end in 9 (Wafeq 119/149/199/249,
    Qoyod 199, Daftra 95/155/225). Every figure here follows it.
-7. **Annual prepay at roughly two months free.** 299 / 699 / 2,099 monthly-equivalent, which is
-   14.3% / 17.7% / 16.0% off — the price points are held to the ending-9 convention rather than to
+7. **Annual prepay at roughly two months free.** 459 / 1,039 / 1,899 monthly-equivalent, which is
+   16.4% / 16.8% / 17.4% off — the price points are held to the ending-9 convention rather than to
    an exact percentage. Milder than the ~20% the Wafeq and Qoyod ladders use: it buys the
    working-capital and churn benefit without training the market to wait for a discount.
 8. **Unit-economics guardrails**, checked in §6: gross margin ≥ 75%, CAC payback < 12 months,
@@ -129,9 +133,9 @@ are prepaid; the stored `annual_price_halalas` is the full 12-month amount.
 |---|---|---|---|---|
 | code | `essential` | `professional` | `enterprise` | `custom` |
 | Arabic | الأساسية | الاحترافية | المؤسسات | المخصصة |
-| Monthly | **SAR 349** | **SAR 849** | **SAR 2,499** | quote |
-| Annual (per month) | SAR 299 | SAR 699 | SAR 2,099 | quote |
-| Annual (billed) | SAR 3,588 | SAR 8,388 | SAR 25,188 | quote |
+| Monthly | **SAR 549** | **SAR 1,249** | **SAR 2,299** | quote |
+| Annual (per month) | SAR 459 | SAR 1,039 | SAR 1,899 | quote |
+| Annual (billed) | SAR 5,508 | SAR 12,468 | SAR 22,788 | quote |
 | Included branches | 1 | 3 | unlimited | negotiated |
 | Included users | 5 | 20 | unlimited | negotiated |
 | `limit_basis` | `included` | `included` | `unlimited` | `negotiated` |
@@ -140,22 +144,28 @@ are prepaid; the stored `annual_price_halalas` is the full 12-month amount.
 
 ### Why each number
 
-**Essential, SAR 349.** Deliberately above the §1b accounting band (SAR 120–330) and well below the
-regional garage band (SAR 408–1,532). It is not competing with Qoyod on price — it is the lowest
-price at which a real workshop system can be sold without teaching the market that a workshop
-system is an accounting product. At SAR 349 the buyer pays about one accounting subscription plus
-SAR 100 and stops paying for paper job cards.
+**Essential, SAR 549.** Above the §1b accounting band (SAR 120–330) and below the regional garage
+band (SAR 408–1,532). It is not competing with Qoyod on price — it is close to the lowest price at
+which a real workshop system can be sold without teaching the market that a workshop system is an
+accounting product. The ceiling on this tier is set by what it actually contains: 11 of 36 modules.
+Priced at the regional garage cluster (SAR 613–851) it would cost the same as a competitor's
+*complete* product while carrying a third of ours, and a single-bay shop turning over SAR 25–40k a
+month would be paying 2.1–3.4% of revenue for the cut-down tier — at or past the top of the 1–3%
+norm. SAR 549 keeps that buyer reachable at 1.4% of SAR 40k revenue.
 
-**Professional, SAR 849.** The target tier, anchored directly on the regional cluster: GRX SAR 613,
+**Professional, SAR 1,249.** The target tier, priced above the regional cluster (GRX SAR 613,
 MySyara/EZ Garage SAR 765, AutoSuite Essential SAR 851, Tekmetric Start SAR 671–746, AutoLeap
-Essentials SAR 671. It sits at the top of that cluster because it carries more than any of them
-(inventory, procurement, accounting, HR, time clock, CRM, kiosk, two portals) and at the bottom of
-the reference value from §2 step 2 (SAR 735–1,095) — the customer is paying less than the bundle
-it replaces, which is the sentence the sales call needs. Three branches at SAR 849 is SAR 283 per
-branch against a regional per-garage price of SAR 613–765: the volume discount is the point, and
-it is why a two- or three-branch group never has to call anyone to buy.
+Essentials SAR 671) rather than inside it, because it carries more than any of them — inventory,
+procurement, accounting, HR, time clock, CRM, kiosk and two portals — and because it includes
+**three branches** where every one of those is priced per garage. That is the comparison the sales
+call rests on: three branches at SAR 1,249 is SAR 416 per branch against a regional per-garage
+price of SAR 613–765, so a two- or three-branch group pays less than it would for the same number
+of competitor subscriptions and never has to call anyone to buy. Against the reference value from
+§2 step 2 (SAR 735–1,095 for one accounting product plus one garage system plus spreadsheets), a
+single-branch buyer pays a premium of roughly SAR 150–500 — justified by the modules that bundle
+has no answer for at all, and the reason this tier is sold on scope rather than on price.
 
-**Enterprise, SAR 2,499.** Against AutoLeap Elite SAR 1,684, Tekmetric Scale SAR 1,534–1,646,
+**Enterprise, SAR 2,299.** Against AutoLeap Elite SAR 1,684, Tekmetric Scale SAR 1,534–1,646,
 a five-shop Tekmetric Scale (SAR 1,646 + 4 × SAR 263) ≈ SAR 2,696, and AutoSuite Advanced
 SAR 4,250. It carries **no branch or user ceiling**, because that is what both public pages
 already promise, so it is priced as a group subscription rather than a shop one: above every US
@@ -257,21 +267,24 @@ is the single place the three answers live.
 Rough, and stated as such — there is no cost model in this repository to check against.
 
 - **Gross margin.** Per-branch infrastructure cost (shared Postgres, container, storage, backups,
-  messaging) is on the order of SAR 40–90/month. At Essential's SAR 349 that is **74–89%**, inside
-  the 75–85% SaaS norm; it only improves up the ladder. Essential is the margin floor of the
-  catalogue, which is the right place to watch it.
-- **CAC payback.** At an assumed SAR 2,500 blended CAC, Essential (≈ SAR 290 monthly gross profit)
-  pays back in **under 9 months**; Professional in **under 4**. Both inside the 12-month guardrail.
-- **Share of customer revenue.** A small workshop turning over SAR 40,000/month pays **0.87%** on
-  Essential; a 10-bay shop at SAR 150,000/month pays **0.57%** on Professional; a five-branch group
-  at SAR 600,000/month pays **0.42%** on Enterprise. All well inside the 1–3% a business expects to
+  messaging) is on the order of SAR 40–90/month. At Essential's SAR 549 that is **84–93%**, at or
+  above the 75–85% SaaS norm; it only improves up the ladder. Essential is still the margin floor
+  of the catalogue, which is the right place to watch it.
+- **CAC payback.** At an assumed SAR 2,500 blended CAC, Essential (≈ SAR 484 monthly gross profit)
+  pays back in **about 5 months**; Professional in **about 2**. Both well inside the 12-month
+  guardrail.
+- **Share of customer revenue.** A small workshop turning over SAR 40,000/month pays **1.37%** on
+  Essential; a 10-bay shop at SAR 150,000/month pays **0.83%** on Professional; a five-branch group
+  at SAR 600,000/month pays **0.38%** on Enterprise. All inside the 1–3% a business expects to
   spend on its operating software, which is the headroom that makes a later price rise defensible.
+  The thinnest case is the smallest: a shop at SAR 25,000/month pays 2.2% on Essential, still
+  inside the band but with little room, which is the figure to watch if Essential ever rises.
 - **Where Enterprise stops being profitable.** At SAR 40–90 of infrastructure per branch per month,
-  a flat SAR 2,499 with no branch ceiling still holds a 75% gross margin at **roughly 7–15
+  a flat SAR 2,299 with no branch ceiling still holds a 75% gross margin at **roughly 6–14
   branches** and falls through it beyond that, before counting the support load a large network
   brings. Above that size the deal belongs in Custom. See §8.7.
-- **Annual discount cost.** Two months free is ~14% of annual contract value, bought against
-  12 months of prepaid cash and the churn a monthly plan carries.
+- **Annual discount cost.** Roughly two months free is ~16–17% of annual contract value, bought
+  against 12 months of prepaid cash and the churn a monthly plan carries.
 
 ---
 
@@ -323,7 +336,7 @@ neighbour's plan string and is updated with it.
    string is never rendered), but it should go when that catalogue is next pruned, so nobody
    reintroduces a fifth tier name from it.
 7. **Enterprise has no branch ceiling, and that is a commercial risk.** §6 puts the margin
-   crossover at roughly 7–15 branches. A thirty-branch network on Enterprise at SAR 2,499 is a
+   crossover at roughly 6–14 branches. A thirty-branch network on Enterprise at SAR 2,299 is a
    loss-making account that never has to speak to sales. Three ways out — a branch band inside
    Enterprise, a per-branch overage above an included count, or a sales rule that routes groups
    above *n* branches to Custom — and this document does not pick one, because the published pages
@@ -356,3 +369,50 @@ Gathered 2026-11-03. Third-party unless marked otherwise; see §8.2.
   <https://codroiditlabs.com/zoho-one-pricing-guide-2026/>
 - Internal: `SALISCO_WEBSITE_CONTENT_EN.md` §11, `server/drizzle/0088_saas_plans.sql`,
   `server/src/routes/subscription.ts`, `packages/contract/src/rbac.ts`
+
+---
+
+## 10. Ladders considered and not taken
+
+Recorded because the reasoning matters more than the numbers: the next person to revisit the price
+list should not have to rediscover why these were set aside.
+
+### 849 / 1,746 / 2,299 — proposed, rejected on the top step
+
+Two objections, in order of weight.
+
+**The 1.32× step from Professional to Enterprise.** SAR 553 between a tier with 3 branches and 23
+modules and a tier with unlimited branches and 34. At that spacing, nobody who can afford
+Professional stops there — not because Enterprise is good value, but because the gap is too small
+to be a decision. The middle tier stops holding the median buyer and becomes a formality on the
+way up, and the fourth-branch upsell that should be a conversation becomes a rounding error. A
+good-better-best ladder needs roughly 2–2.5× per step to make the middle tier the rational
+default; 1.32× does not.
+
+**Essential at SAR 849 prices 11 of 36 modules at a competitor's full-product price.** AutoSuite
+Essential is SAR 851 and Tekmetric Start is SAR 671–746, both complete systems. A single-bay shop
+turning over SAR 25–40k/month would pay 2.1–3.4% of revenue — at or past the top of the 1–3% norm
+— for the cut-down tier, against an incumbent reference point of a SAR 120–330 accounting
+subscription. That closes off the volume segment of this market. Abandoning the low end is a
+legitimate strategy, but it should be chosen deliberately rather than arrived at by pricing.
+
+The Enterprise figure from that proposal, **SAR 2,299**, was adopted: it still clears AutoLeap
+Elite (SAR 1,684) and Tekmetric Scale (SAR 1,534–1,646) and sits under a five-shop competitor
+bundle (≈ SAR 2,696). It pulls the unlimited-branch margin crossover in slightly, from roughly
+7–15 branches to 6–14 (§6, §8.7).
+
+### 349 / 849 / 2,499 — the first derivation
+
+The original ladder from §2. Essential at SAR 349 and Professional at SAR 849 placed the middle
+tier *inside* the regional per-garage cluster (SAR 613–851) rather than above it, which made the
+"cheaper than the bundle it replaces" argument easy but left the scope premium uncollected: at SAR
+849 a three-branch group paid SAR 283 per branch, roughly half a single competitor subscription.
+The ladder in §3 keeps the per-branch argument (SAR 416 against SAR 613–765) while charging for
+the modules none of those products has. Steps were 2.43× and 2.94×.
+
+### 849 / 1,749 / 2,999 — not taken
+
+Holds the proposed Professional and repairs the top step by raising Enterprise instead of lowering
+Professional (1.71×, crossover out to roughly 9–18 branches). Sound on spacing, but it carries the
+Essential objection above unchanged, and it prices Enterprise above a five-shop Tekmetric bundle,
+which is the comparison a multi-branch prospect is most likely to run.

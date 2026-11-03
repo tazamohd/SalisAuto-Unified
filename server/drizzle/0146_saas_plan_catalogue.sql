@@ -152,10 +152,13 @@ CREATE POLICY r_external ON "saas_plan_modules" AS RESTRICTIVE FOR ALL
 --> statement-breakpoint
 -- ── The four tiers ──────────────────────────────────────────────────────────
 -- SAR per organization per month, excluding 15% VAT, stored in halalas:
---   essential      349/mo,  3,588/yr   1 branch,   5 users
---   professional   849/mo,  8,388/yr   3 branches, 20 users
---   enterprise   2,499/mo, 25,188/yr   unlimited branches and users
+--   essential      549/mo,  5,508/yr   1 branch,   5 users
+--   professional 1,249/mo, 12,468/yr   3 branches, 20 users
+--   enterprise   2,299/mo, 22,788/yr   unlimited branches and users
 --   custom         quoted              negotiated
+-- The ladder steps 2.28x then 1.84x. The annual figure is roughly two months
+-- free (16-17%), held to the ending-9 convention Saudi SaaS prices use rather
+-- than to an exact percentage.
 -- The branch and user figures are not a new claim: `app/src/screens/public/
 -- Pricing.tsx` and `ComparePlans.tsx` already publish single-branch Essential,
 -- multi-branch Professional and "unlimited branches and users" on Enterprise.
@@ -172,15 +175,15 @@ VALUES
   ('01KBPLAN000000000000000001','essential','Essential','الأساسية',
    'For a small workshop coming off paper: customers, vehicles, bookings, job cards, estimates, invoices and payments.',
    'للورشة الصغيرة التي تنتقل من الورق: العملاء والمركبات والمواعيد وبطاقات العمل وعروض الأسعار والفواتير والمدفوعات.',
-   5, 1, 'included', 34900, 358800, false, 1, true),
+   5, 1, 'included', 54900, 550800, false, 1, true),
   ('01KBPLAN000000000000000002','professional','Professional','الاحترافية',
    'For a growing workshop or small group that needs stock, money and people under control across up to three branches: everything in Essential plus inventory, procurement, accounting, reports, approvals, HR, the time clock, CRM, the kiosk and the customer and technician portals.',
    'للورشة النامية أو المجموعة الصغيرة التي تحتاج إلى التحكم في المخزون والمال والموظفين في ثلاثة فروع كحد أقصى: كل ما في الأساسية بالإضافة إلى المخزون والمشتريات والمحاسبة والتقارير والموافقات والموارد البشرية وساعة الدوام وإدارة العلاقات والكشك وبوابتي العميل والفني.',
-   20, 3, 'included', 84900, 838800, false, 2, true),
+   20, 3, 'included', 124900, 1246800, false, 2, true),
   ('01KBPLAN000000000000000003','enterprise','Enterprise','المؤسسات',
    'For a network, fleet operator or multi-branch group, with no ceiling on branches or users: everything in Professional plus cross-branch operations, executive reporting, the call centre, the supplier and procurement portals, the compliance, quality and safety registers, performance reviews, the audit trail and AI assistance.',
    'للشبكات ومشغلي الأساطيل والمجموعات متعددة الفروع، بلا حد لعدد الفروع أو المستخدمين: كل ما في الاحترافية بالإضافة إلى العمليات بين الفروع وتقارير الإدارة ومركز الاتصال وبوابتي المورد والمشتريات وسجلات الالتزام والجودة والسلامة وتقييم الأداء وسجل التدقيق والمساعدة بالذكاء الاصطناعي.',
-   NULL, NULL, 'unlimited', 249900, 2518800, false, 3, true),
+   NULL, NULL, 'unlimited', 229900, 2278800, false, 3, true),
   ('01KBPLAN000000000000000004','custom','Custom','المخصصة',
    'Quoted, not listed: negotiated branches and users, the insurance vertical, tenant AI administration, bespoke integrations and an agreed support level. Contact sales.',
    'بالتسعير المتفق عليه لا بقائمة الأسعار: عدد الفروع والمستخدمين بالاتفاق، ومنتج التأمين، وإدارة الذكاء الاصطناعي للمنشأة، والتكامل المخصص، ومستوى دعم متفق عليه. تواصل مع فريق المبيعات.',

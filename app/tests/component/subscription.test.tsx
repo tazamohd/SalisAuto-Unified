@@ -68,8 +68,8 @@ describe('Subscription', () => {
             maxUsers: 20,
             maxBranches: 3,
             limitBasis: 'included',
-            monthlyPriceHalalas: 84900,
-            annualPriceHalalas: 838800,
+            monthlyPriceHalalas: 124900,
+            annualPriceHalalas: 1246800,
             isQuoteOnly: false,
             sortOrder: 2,
             isActive: true,
@@ -85,8 +85,8 @@ describe('Subscription', () => {
             maxUsers: null,
             maxBranches: null,
             limitBasis: 'unlimited',
-            monthlyPriceHalalas: 249900,
-            annualPriceHalalas: 2518800,
+            monthlyPriceHalalas: 229900,
+            annualPriceHalalas: 2278800,
             isQuoteOnly: false,
             sortOrder: 3,
             isActive: true,
@@ -120,10 +120,10 @@ describe('Subscription', () => {
     expect(await screen.findByText('Available Plans')).toBeInTheDocument()
 
     /* The listed price, and the annual figure divided back to a month: the
-     * column stores the full twelve months (838,800 halalas = SAR 8,388). */
-    expect(screen.getByText('SAR 849')).toBeInTheDocument()
-    expect(screen.getByText('SAR 699')).toBeInTheDocument()
-    expect(screen.getByText('SAR 2,499')).toBeInTheDocument()
+     * column stores the full twelve months (1,246,800 halalas = SAR 12,468). */
+    expect(screen.getByText('SAR 1,249')).toBeInTheDocument()
+    expect(screen.getByText('SAR 1,039')).toBeInTheDocument()
+    expect(screen.getByText('SAR 2,299')).toBeInTheDocument()
 
     /* The quoted tier shows no number at all, and is offered as a quote. */
     expect(screen.getByText('Price on request')).toBeInTheDocument()
