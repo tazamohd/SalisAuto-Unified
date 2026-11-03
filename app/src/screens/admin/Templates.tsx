@@ -1,14 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { EmptyState } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { ErrorState } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
+import { adminRemainderApi } from '@/data/repository'
+import { cn } from '@/lib/cn'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { MAX_PAGE_SIZE } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -34,7 +38,15 @@ import { TEMPLATE_KIND_OPTIONS, TemplateFormModal } from './TemplateFormModal'
  *  legally fixed blocks of the document (ZATCA fields included) are not the
  *  template's to move. SMS, WhatsApp and email templates are wording only and
  *  carry no layout. The text preview in the form still renders the draft with
- *  labelled sample values only. */
+ *  labelled sample values only.
+ *
+ *  **Design port (T10).** Reskinned to `project/workshop-flow/SettingsTemplates`
+ *  — a template list beside one selected template's text, placeholders and a
+ *  preview — on both compositions. The board is the message-kind subset of this
+ *  screen; document kinds stay. What the board draws that the data cannot hold
+ *  (WhatsApp-side approval, an Arabic/English pair per template, a required-
+ *  variable set, a 1,024-character limit) is omitted and recorded in
+ *  `project-control/design-port/WAVE-0.md`, section 9. */
 type Template = RowOf<'documentTemplates'>
 
 const KIND_LABEL: Record<string, string> = Object.fromEntries(TEMPLATE_KIND_OPTIONS.map((o) => [o.value, o.label]))
@@ -52,12 +64,14 @@ const STATUS_LABEL: Record<string, string> = { draft: 'Draft', active: 'Active',
 export function Templates() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
+  const openNav = useMobileNav()
   const { can } = useSession()
   const mayWrite = can('admin', 'c')
   const mayEdit = can('admin', 'e')
   const { data, isLoading, isError, error, refetch } = usePagedCollection('documentTemplates', { pageSize: MAX_PAGE_SIZE })
-  const rows = data?.rows ?? []
+  const rows = useMemo(() => data?.rows ?? [], [data])
   const [query, setQuery] = useState('')
+  const [picked, setPicked] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Template | null>(null)
   const [branding, setBranding] = useState<Template | null>(null)
@@ -68,44 +82,16 @@ export function Templates() {
     return rows.filter((r) => r.name.toLowerCase().includes(needle) || r.body.toLowerCase().includes(needle))
   }, [rows, query])
 
+  const keyOf = (r: Template, i: number) => rowId(r) ?? `${r.name}-${i}`
+  /* The board always has one template open. With nothing picked yet, the
+   * first row the search leaves is the open one. */
+  const selected = filtered.find((r, i) => keyOf(r, i) === picked) ?? filtered[0] ?? null
+
   const statusBadge = (r: Template) => {
     const [bg, fg] = STATUS_PALETTE[r.status] ?? STATUS_PALETTE.draft
     return <Badge background={bg} color={fg}>{t(STATUS_LABEL[r.status] ?? r.status)}</Badge>
   }
-
-  const columns: Column<Template>[] = [
-    { header: 'Name', cell: (r) => r.name },
-    { header: 'Kind', cell: (r) => t(KIND_LABEL[r.kind] ?? r.kind) },
-    { header: 'Language', cell: (r) => (r.locale === 'ar' ? t('Arabic') : t('English')) },
-    { header: 'Status', cell: statusBadge },
-    {
-      header: 'Placeholders',
-      cell: (r) => (
-        <span dir="ltr" translate="no" className="font-mono text-[11px] text-muted">
-          {r.placeholders.length > 0 ? r.placeholders.join(', ') : '—'}
-        </span>
-      ),
-    },
-    {
-      header: 'Actions',
-      cell: (r: Template) => (
-        <span className="flex flex-wrap gap-2">
-          {isPrintable(r) ? (
-            <Button size="sm" variant="subtle" onClick={() => setBranding(r)}>
-              <Icon name="Printer" size={13} />
-              {t('Branded document')}
-            </Button>
-          ) : null}
-          {mayEdit ? (
-            <Button size="sm" variant="subtle" onClick={() => setEditing(r)}>
-              <Icon name="Pencil" size={13} />
-              {t('Edit')}
-            </Button>
-          ) : null}
-        </span>
-      ),
-    },
-  ]
+  const kindLine = (r: Template) => `${t(KIND_LABEL[r.kind] ?? r.kind)} · ${r.locale === 'ar' ? t('Arabic') : t('English')}`
 
   const notice = (
     <Card className="flex items-start gap-3 p-4">
@@ -139,45 +125,71 @@ export function Templates() {
     />
   )
 
-  const body = isError ? (
+  const total = data ? (
+    <p className="m-0 text-[12.5px] text-muted">
+      {t('Templates on record:')} <span className="font-mono" dir="ltr">{data.page.total}</span>
+    </p>
+  ) : null
+
+  /* The board's list: one radio-like row per template, the open one ringed. */
+  const list = (
+    <Card className="flex flex-col gap-2 p-4">
+      <h2 className="m-0 text-[14px] font-bold text-heading">{t('Templates')}</h2>
+      {search}
+      {total}
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon="FileCode"
+          title={rows.length === 0 ? t('No templates yet') : t('No templates match the search')}
+          description={rows.length === 0 ? t('Create the first one to store your own wording.') : undefined}
+        />
+      ) : (
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {filtered.map((r, i) => {
+            const on = selected === r
+            return (
+              <li key={keyOf(r, i)}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setPicked(keyOf(r, i))}
+                  className={cn(
+                    'flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-start font-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
+                    on ? 'border-2 border-salis-blue bg-tint-blue' : 'border border-border bg-card'
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'h-5 w-5 flex-shrink-0 rounded-full bg-card',
+                      on ? 'border-[6px] border-salis-blue' : 'border-2 border-muted'
+                    )}
+                  />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[13.5px] font-semibold text-heading">{r.name}</span>
+                    <span className="text-[12px] text-muted">{kindLine(r)}</span>
+                  </span>
+                  {statusBadge(r)}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Card>
+  )
+
+  const editor = selected ? <TemplatePane template={selected} statusBadge={statusBadge(selected)} kindLine={kindLine(selected)} mayEdit={mayEdit} onEdit={() => setEditing(selected)} onBrand={() => setBranding(selected)} /> : null
+
+  const content: ReactNode = isError ? (
     <Card className="p-6">
       <ErrorState description={error?.message} onRetry={() => void refetch()} />
     </Card>
-  ) : (
-    <DataTable
-      caption="Templates"
-      columns={columns}
-      rows={filtered}
-      rowKey={(r, i) => rowId(r) ?? `${r.name}-${i}`}
-      loading={isLoading}
-      mobileCard={(r) => (
-        <>
-          <MobileCardHeader title={r.name} trailing={statusBadge(r)} />
-          <MobileCardRow label={t('Kind')} value={t(KIND_LABEL[r.kind] ?? r.kind)} />
-          <MobileCardRow label={t('Language')} value={(r.locale === 'ar' ? t('Arabic') : t('English'))} />
-          {isPrintable(r) ? (
-            <Button size="sm" variant="subtle" onClick={() => setBranding(r)}>
-              <Icon name="Printer" size={13} />
-              {t('Branded document')}
-            </Button>
-          ) : null}
-          {mayEdit ? (
-            <Button size="sm" variant="subtle" onClick={() => setEditing(r)}>
-              <Icon name="Pencil" size={13} />
-              {t('Edit')}
-            </Button>
-          ) : null}
-        </>
-      )}
-      empty={
-        <EmptyState
-          icon="FileCode"
-          title={(rows.length === 0 ? t('No templates yet') : t('No templates match the search'))}
-          description={rows.length === 0 ? t('Create the first one to store your own wording.') : undefined}
-        />
-      }
-    />
-  )
+  ) : isLoading ? (
+    <Card className="p-6">
+      <Loading label={t('Loading templates…')} />
+    </Card>
+  ) : null
 
   const modals = (
     <>
@@ -199,39 +211,177 @@ export function Templates() {
     </>
   )
 
-  const total = data ? (
-    <p className="m-0 text-[12.5px] text-muted">
-      {t('Templates on record:')} <span className="font-mono" dir="ltr">{data.page.total}</span>
-    </p>
-  ) : null
-
   if (isMobile) {
+    /* `/templates` is in `OWNS_MOBILE_CHROME`: this screen draws its own
+     * sub-header, one scroller and the action bar. */
+    const primary = selected && mayEdit ? (
+      <Button size="lg" onClick={() => setEditing(selected)}>
+        <Icon name="Pencil" size={18} />
+        {t('Edit')}
+      </Button>
+    ) : newButton
     return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="FileCode" title={t('Templates')} subtitle={t('Document and message wording')} />
-        {newButton}
-        {modals}
-        {notice}
-        {total}
-        {search}
-        {body}
-      </div>
+      <>
+        <MobileSubHeader
+          backTo="/settings"
+          title={t('Message templates')}
+          subtitle={t('Document and message wording')}
+          action={
+            openNav ? (
+              <button
+                type="button"
+                onClick={openNav}
+                /* The phone board draws no overflow control; the tablet gate
+                   requires a visible menu button, as on the workshop boards. */
+                aria-label={t('Open menu')}
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+              >
+                <Icon name="MoreHorizontal" size={20} />
+              </button>
+            ) : null
+          }
+        />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          {modals}
+          {notice}
+          {content ?? (
+            <>
+              {editor}
+              {list}
+            </>
+          )}
+        </div>
+        {primary ? <MobileActionBar primary={primary} secondary={selected && mayEdit ? newButton : undefined} /> : null}
+      </>
     )
   }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div className="mx-auto flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-[14px] text-muted">
+        <Link to="/settings" className="text-salis-blue hover:underline">
+          {t('Settings')}
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="text-heading">{t('Message templates')}</span>
+      </nav>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeader icon="FileCode" title={t('Templates')} subtitle={t('Document and message wording')} />
+        <PageHeader icon="FileCode" title={t('Message templates')} subtitle={t('Document and message wording')} />
         {newButton}
       </div>
       {modals}
       {notice}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="w-full max-w-sm">{search}</div>
-        {total}
-      </div>
-      {body}
+      {content ?? (
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+            {editor ?? (
+              <Card className="p-6">
+                <EmptyState icon="FileCode" title={t('No template selected')} />
+              </Card>
+            )}
+          </div>
+          <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">{list}</aside>
+        </div>
+      )}
     </div>
+  )
+}
+
+interface PaneProps {
+  template: Template
+  statusBadge: ReactNode
+  kindLine: string
+  mayEdit: boolean
+  onEdit: () => void
+  onBrand: () => void
+}
+
+/** The board's open template: its name and status, the stored text, the
+ *  placeholders it uses, and a preview rendered by the server with labelled
+ *  sample values (`POST /document-templates/preview`), never with invented
+ *  customer data. */
+function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBrand }: PaneProps) {
+  const { t } = usePreferences()
+  const dir = template.locale === 'ar' ? 'rtl' : 'ltr'
+  const preview = useQuery({
+    queryKey: ['document-template-preview', rowId(template), template.body, template.subject ?? null],
+    queryFn: () =>
+      adminRemainderApi!.previewTemplate({
+        kind: template.kind,
+        locale: template.locale as 'ar' | 'en',
+        body: template.body,
+        ...(template.kind === 'email' && template.subject ? { subject: template.subject } : {}),
+      }),
+    enabled: adminRemainderApi !== null,
+  })
+
+  return (
+    <>
+      <Card className="flex flex-col gap-3 p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h2 className="m-0 text-[18px] font-bold text-heading">{template.name}</h2>
+            <span className="text-[12.5px] text-muted">{kindLine}</span>
+          </div>
+          {statusBadge}
+          {isPrintable(template) ? (
+            <Button size="sm" variant="subtle" onClick={onBrand}>
+              <Icon name="Printer" size={13} />
+              {t('Branded document')}
+            </Button>
+          ) : null}
+          {mayEdit ? (
+            <Button size="sm" variant="subtle" onClick={onEdit}>
+              <Icon name="Pencil" size={13} />
+              {t('Edit')}
+            </Button>
+          ) : null}
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-2.5 p-5">
+        <h3 className="m-0 text-[14px] font-bold text-heading">{t('Message')}</h3>
+        {template.subject ? <p dir={dir} className="m-0 text-[13px] font-semibold text-heading">{template.subject}</p> : null}
+        <p dir={dir} className="m-0 whitespace-pre-wrap rounded-lg border border-border bg-page px-3 py-2.5 text-[14px] leading-relaxed text-body">
+          {template.body}
+        </p>
+        <span className="text-[12px] text-muted">
+          <span dir="ltr" className="font-mono">{template.body.length}</span> {t('characters')}
+        </span>
+      </Card>
+
+      <Card className="flex flex-col gap-2.5 p-5">
+        <h3 className="m-0 text-[14px] font-bold text-heading">{t('Placeholders')}</h3>
+        {template.placeholders.length === 0 ? (
+          <p className="m-0 text-[13px] text-muted">{t('This template uses no placeholders.')}</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {template.placeholders.map((name) => (
+              <li key={name} dir="ltr" translate="no" className="inline-flex h-6 items-center rounded-full bg-tint-blue px-2.5 font-mono text-[11px] font-semibold text-salis-blue">
+                {name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card className="flex flex-col gap-2.5 p-5">
+        <h3 className="m-0 text-[14px] font-bold text-heading">{t('Preview')}</h3>
+        {adminRemainderApi === null ? (
+          <p className="m-0 text-[13px] text-muted">{t('The preview is rendered by the API. This build has none, so none is shown.')}</p>
+        ) : preview.isLoading ? (
+          <Loading label={t('Rendering preview...')} />
+        ) : preview.isError ? (
+          <ErrorState description={preview.error instanceof Error ? preview.error.message : undefined} onRetry={() => void preview.refetch()} />
+        ) : preview.data ? (
+          <section aria-label={t('Template preview')} className="rounded-xl bg-tint-neutral p-3">
+            <p dir={dir} className="m-0 max-w-[420px] whitespace-pre-wrap rounded-lg bg-card px-3 py-2.5 text-[14px] leading-relaxed text-body">
+              {preview.data.body}
+            </p>
+          </section>
+        ) : null}
+        <p className="m-0 text-[12px] text-muted">{t('Shown with labelled sample values, not a real customer’s.')}</p>
+      </Card>
+    </>
   )
 }

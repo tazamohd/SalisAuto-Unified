@@ -4302,4 +4302,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "stage current": "الحالية",
   "stage not started": "لم تبدأ",
 
+  // ── Design port T10 · SettingsTemplates → Templates ──
+  "Message templates": "قوالب الرسائل",
+  "Loading templates…": "جارٍ تحميل القوالب…",
+  "No template selected": "لم يُختر قالب",
+  "This template uses no placeholders.": "لا يستخدم هذا القالب أي متغيرات.",
+  "The preview is rendered by the API. This build has none, so none is shown.": "تُعرض المعاينة من خلال الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا تظهر معاينة.",
+  "Shown with labelled sample values, not a real customer’s.": "تُعرض بقيم مثال موسومة، لا ببيانات عميل حقيقي.",
 }

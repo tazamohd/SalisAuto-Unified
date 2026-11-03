@@ -65,6 +65,9 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * primary here is the shop's approval and the nav opener in the header is
    * the same addition the two boards before it needed. */
   '/workshop-estimate',
+  /* SettingsTemplates.Mobile.dc.html — sub-header, one scroller, action bar;
+   * the nav opener is the same tablet-gate addition. */
+  '/templates',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

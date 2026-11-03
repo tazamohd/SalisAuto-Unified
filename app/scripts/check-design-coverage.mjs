@@ -209,6 +209,7 @@ const REGISTRY_ALIAS = new Map([
   ['RevenueReport', 'SalesReports'],
   ['ShiftRoster', 'Staff-Scheduling'],
   ['SupplierBills', 'Accounts-Payable'],
+  ['SettingsTemplates', 'Templates'],
 ])
 
 const entryFor = (screen) => {

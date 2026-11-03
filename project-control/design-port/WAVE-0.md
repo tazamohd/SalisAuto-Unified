@@ -1327,7 +1327,8 @@ reading the boards (markup and `renderVals`) against the code.
 `SettingsHome↔Settings`, `SettingsTemplates↔Templates`, `SettingsZatca↔ZATCA-Settings` in
 `REGISTRY_ALIAS` and `CANVAS_NAME`.
 
-### `SettingsTemplates → Templates` — mapping confirmed, with a narrower board
+### `SettingsTemplates → Templates` — mapping confirmed, with a narrower board — **PORTED**
+Ported both compositions (ledger 66). The gaps below are omitted from the screen, not stubbed.
 The board is a WhatsApp/SMS message-template editor: template list, per-language text, required
 variables, a phone-bubble preview, "Submit for approval". `Templates` is the only screen in the
 app holding SMS/WhatsApp templates with placeholders (`documentTemplates`,

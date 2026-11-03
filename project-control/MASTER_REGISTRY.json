@@ -13326,8 +13326,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Templates.dc.html",
-      "designMobileSource": "project/Templates.Mobile.dc.html",
+      "designSource": "project/workshop-flow/SettingsTemplates.dc.html",
+      "designMobileSource": "project/workshop-flow/SettingsTemplates.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Reusable message/document templates",
@@ -13344,6 +13344,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "document-templates/preview",
         "documentTemplates"
       ],
       "crud": {
