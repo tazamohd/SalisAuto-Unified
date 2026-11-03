@@ -6946,8 +6946,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/LeaveRequests.dc.html",
+    "designMobileSource": "project/workshop-flow/LeaveRequests.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/142-Leave-Requests.png"
   },
   {

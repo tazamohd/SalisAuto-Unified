@@ -4395,4 +4395,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No integration in this build has an adapter yet.": "لا يوجد بعد تكامل له محوّل في هذا الإصدار.",
   "Open audit log": "فتح سجل التدقيق",
   "Nothing recorded yet.": "لم يُسجَّل شيء بعد.",
+  // ── Design port · Leave requests (T8) ───────────────────────────────────────
+  // "Staff" is the trail's first crumb, the word `LeaveRequests.dc.html` and its
+  // sibling boards use for the people section. The two toasts were dynamic
+  // `t(title)` calls until the decision moved onto the card, and had no Arabic.
+  "Staff": "الموظفون",
+  "Leave approved": "تمت الموافقة على الإجازة",
+  "Leave rejected": "تم رفض الإجازة",
 }

@@ -83,6 +83,11 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   /* SettingsHome.Mobile.dc.html — sub-header with back, one scroller, no
    * action bar; the nav opener is the same tablet-gate addition. */
   '/settings',
+  /* LeaveRequests.Mobile.dc.html — a list screen reached from the staff
+   * directory, so `MobileSubHeader` over one scroller. The board draws no
+   * overflow control, so the header's menu opener is the tablet gate's
+   * addition, as on the check-in and inspection boards. */
+  '/leave-requests',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

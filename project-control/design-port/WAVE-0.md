@@ -1027,6 +1027,34 @@ regex is non-greedy over `(?:[^<>]|=>)*?` and `matchAll` resumes after the whole
 prop list. An untranslated description therefore ships English into an Arabic session with every
 gate green. Found because a description written here passed while its sibling title failed.
 Narrowing it is its own small task; until then, treat a second text prop on a tag as unchecked.
+### Screens — People & HR (T8: LeaveRequests, Staff, PayrollPrep)
+
+**LeaveRequests — DONE** (`Leave-Requests`, `/leave-requests`; boards `LeaveRequests{,.Mobile}.dc.html`,
+"Leave & timesheets"). Mapping confirmed by route and component. Both compositions ported
+(desktop breadcrumb + title + request section; phone `MobileSubHeader` over one scroller,
+`/leave-requests` in `OWNS_MOBILE_CHROME` in the same commit). Approve moved onto the card
+(one tap); Reject opens the sheet because the server needs a reason. Spec green 4x, tablet
+gate green for the route.
+
+Two build-script edits were needed and are shared: the alias pair
+(`LeaveRequests`/`Leave-Requests`) in both maps, and `build-registry.mjs`'s feature-map branch,
+which hardcoded `designSource: null` and so could never record a port for any feature-map screen
+(it now uses the same `isPorted`/`flowBoard` the design branch does).
+
+What the board draws and the data cannot hold (omitted, never stubbed):
+- **The week's timesheets panel and "Approve all".** `useCollection('timesheets')` is one page of
+  rows (25 by default) and the only aggregate, `/hr/reports/timesheet-summary`, is all-time with no
+  date range — a weekly per-technician total would be summed from a partial page or mislabelled.
+  Needs a dated server aggregate and a bulk approve: server work, not a reskin. **Owner decision.**
+- **The overtime column** (here and on PayrollPrep): no stored overtime figure and no rule for one.
+- **"Coverage Sunday 4 of 6 technicians"**: nothing joins a leave request to a roster.
+- **"Medical report attached"**: a leave request holds no attachment.
+- **The hourly "permission" type**: `leaveRequests.type` is annual / sick / unpaid / other, in days.
+
+Verification limit, stated plainly: the e2e build is the demo build, the HR fixtures are empty on
+purpose (a leave request names an employee), so the quadrant spec measures the chrome and the
+"no data source" state, not rows. Row rendering and the decision are pinned by
+`tests/hr-leave-requests.test.tsx`, which supplies rows (adapted: the decision is now on the card).
 
 ### Screens — Main (the dashboard), the last of section 1
 
