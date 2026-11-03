@@ -39,9 +39,22 @@ Verified on the final rebased tree: `gates`, `lint:css`, `lint:a11y`, `typecheck
 violations. Quadrant spec 20/20 and tablet `--grep "/zatca-settings\b"` 16/16 were run on the
 tree before the two rebases (screen unchanged by them).
 
+## Done locally, NOT pushed — SettingsHome → Settings (`349afd1`)
+Same session, on the orchestrator's instruction to continue while the push waits for the owner.
+Hub over the unchanged form: cards and aside in `app/src/screens/admin/settings-hub.tsx`;
+`Settings.tsx` frames the form with breadcrumb, header and hub on desktop, and a sub-header plus
+one scroller on the phone; the plan line moved from the profile card to the aside. `/settings` is
+in `OWNS_MOBILE_CHROME`, the alias pair is in both maps, plus 14 Arabic strings,
+`tests/component/settings.test.tsx` (one assertion adjusted, one hub test added) and
+`e2e/quadrants/SettingsHome.spec.ts`. Also the WAVE-0 gap list, the G-06 consumer note,
+PORTED.json last, and the ledger at 62. The generated read count (`STATUS.json`,
+`MASTER_SCOPE_REGISTRY.md`) moved 224 → 225.
+Verified: `gates`, `lint:css`, `lint:a11y` and `typecheck` all 0; `npm test` 6009/6009;
+`check-verified-claims` 0 violations; contract typecheck 0 and 40/40; quadrant spec 16/16 across
+the four projects; tablet `--grep "/settings\b"` 16/16. No server code changed, so the server suite was not run.
+
+**To publish:** push `9375b75`, `4d36232`, `349afd1` and this note's commit, in that order (one
+`git push`), then compare `git ls-remote` with `git rev-parse HEAD`.
+
 ## Not started
-- **SettingsHome → Settings** (`app/src/screens/admin/Settings.tsx`). Orchestrator direction:
-  reskin what the form can honestly show as hub cards; omit integrations, subscription, audit log
-  unless an existing collection serves them (`integration-center`, `subscriptionApi`,
-  `/audit-log` do exist — see WAVE-0), recording each. Aliases `SettingsHome ↔ Settings`.
 - Not run anywhere yet: Postgres / server suite (no server code changed so far).
