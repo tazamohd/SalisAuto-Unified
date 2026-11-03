@@ -1131,7 +1131,7 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 **Claimed 2026-11-03: T5 (settle class C's fifteen screen identities, decision table only) is taken by a session on this branch.**
 
-**Claimed 2026-11-03: T6 (decision pack for the sixteen net-new screens, documents only) is taken by a session on this branch.**
+**T6 done 2026-11-03 (outcome needs_human): the decision pack for the sixteen net-new screens is `NET-NEW-SCREENS-DECISION.md`; the question is with the owner and class D is not to be started until it is answered.**
 
 **Claimed 2026-11-03: T10 (section 9 — `SettingsHome` → `Settings`, `SettingsTemplates` → `Templates`, `SettingsZatca` → `ZATCA-Settings`; plus the PLAN.md §4.5 section-18 correction) is taken by a session on this branch. `SettingsRoles` is left for T5.**
 

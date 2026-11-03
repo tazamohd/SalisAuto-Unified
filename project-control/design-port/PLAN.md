@@ -187,7 +187,9 @@ proving it mid-flight.
    fails.
 3. **Settle class C's fifteen identities** in one pass, as one decision set. Cheap to do together
    (read board + candidate screen), expensive to get wrong one at a time.
-4. **Put class D's sixteen to the owner** as a scope question before building any of them.
+4. **Put class D's sixteen to the owner** as a scope question before building any of them. **Pack written 2026-11-03: `NET-NEW-SCREENS-DECISION.md`** — per-board data and dependency map,
+   cost (16 × 45 min = 12 h machine time, 14,400–20,800 lines), three options, and a recommendation.
+   **Awaiting the owner's answer; nothing in class D is to be started until it arrives.**
 5. **Fan out the rest of class A by section**, taking the three sections that are *entirely* class A
    and unblocked first — **13 Mini ERP**, **14 People & HR**, **17 Reviews & campaigns** (8 screens,
    nothing entangled, no decisions pending) — then **9 Settings & admin** (3×A; its fourth,
