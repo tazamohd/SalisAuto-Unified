@@ -77,6 +77,9 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   /* QualityCheck.Mobile.dc.html — stage 5, same chrome shape and the same
    * added nav opener: its phone board draws no overflow control either. */
   '/workshop-qc',
+  /* SettingsZatca.Mobile.dc.html — sub-header and one scroller; the board has
+   * no action bar, and the nav opener is the same tablet-gate addition. */
+  '/zatca-settings',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

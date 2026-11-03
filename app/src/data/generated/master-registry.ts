@@ -7668,8 +7668,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/SettingsZatca.dc.html",
+    "designMobileSource": "project/workshop-flow/SettingsZatca.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/183-ZATCA-Settings.png"
   },
   {

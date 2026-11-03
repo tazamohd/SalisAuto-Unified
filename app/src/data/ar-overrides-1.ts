@@ -1496,7 +1496,6 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Dynamic Pricing": "التسعير الديناميكي",
   "E-Invoicing Phase": "مرحلة الفوترة الإلكترونية",
   "E-invoicing compliance for the ZATCA mandate": "امتثال الفوترة الإلكترونية لمتطلبات ZATCA",
-  "E-invoicing configuration": "إعداد الفوترة الإلكترونية",
   "ETA": "الوقت المتوقع",
   "Each of these needs a plugin this build does not ship.": "يتطلب كل عنصر منها إضافة لا تتضمنها هذه النسخة.",
   "Each opens a report over live server data": "يفتح كلٌّ منها تقريرًا على بيانات الخادم الفعلية",

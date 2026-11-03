@@ -1492,7 +1492,21 @@ reskin is a hub *above* the existing form, not a restyle of it. Inventory:
   "Upgrade" need an owner answer on pricing.
 - Audit log: `GET /audit-log` (`server/src/routes/audit-log.ts`) exists.
 
-### `SettingsZatca → ZATCA-Settings` — touches G-06; read-only only
+### `SettingsZatca → ZATCA-Settings` — touches G-06; read-only only — **PORTED**
+Ported both compositions, read-only (ledger lowered by one). Contract entity `zatca-admin.ts` first, then the
+client `app/src/data/repository/apis-zatca.ts` (two GETs, not re-exported into the entry chunk),
+then the screen; the stale header comment is rewritten. No server code changed. Omitted and not
+stubbed: "Renew now", "Send sandbox test", the seller "Edit" button (a link to `/settings` for
+`admin:e` stands in, since the organization row is edited there), the ICV counter, the fifth
+"automatic submission" step (no stored field says submission is running; the queue counts are
+shown instead), the "Suggestion only" retry advisory and its 24-hour sentence (a pending row
+shows its attempts and its stored `deadlineAt` instead), the board's invoice numbers (the
+submissions response carries `documentId`, not the document code — shown as is; a code would
+need a server join), and any expiry warning threshold (only an expired certificate is flagged;
+otherwise the days left are stated). Finished rows read "Clearance done" / "Reporting done"
+(`اكتمل التخليص` / `اكتمل الإبلاغ`), never `معتمد`. An accountant (the screen's `accounting`
+gate) without `admin:v` sees a named refusal for the status; a branch-scoped role sees one for
+the queue.
 The board draws an onboarding stepper (CSR → compliance CSID → compliance checks 6/6 →
 production CSID with expiry → automatic submission), "Renew now", latest submissions with
 clearance/reporting status, "Send sandbox test", seller details, an ICV counter and a retry

@@ -343,6 +343,7 @@ const CANVAS_NAME = new Map([
   ['Accounts-Payable', 'SupplierBills'],
   ['Templates', 'SettingsTemplates'],
   ['WorkshopQC', 'QualityCheck'],
+  ['ZATCA-Settings', 'SettingsZatca'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
@@ -1855,8 +1856,10 @@ for (const s of SPEC_SCREENS) {
     domain: 'featuremap',
     owner: DOMAIN_AGENT.featuremap,
     source: ['feature-map'],
-    designSource: null,
-    designMobileSource: null,
+    /* A feature-map screen ported onto a workshop-flow board (PORTED.json,
+     * via CANVAS_NAME) points at that board, as the design loop above does. */
+    designSource: isPorted(s.name) ? flowBoard(s.name, '') : null,
+    designMobileSource: isPorted(s.name) ? flowBoard(s.name, '.Mobile') : null,
     featureMapSource: s.screenshot ? `project/${s.screenshot}` : null,
     mobileType: 'B-responsive',
     purpose: s.purpose,
