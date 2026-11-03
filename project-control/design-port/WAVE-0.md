@@ -828,6 +828,15 @@ streams are the canvas's own 20 sections, and the sharpest risk is the entry bun
 
 **JobCards, JobCardDetail and CheckIn are done, both compositions each** — three of the 72.
 
+**Read `HANDOVER-Inspection.md` first.** It is the standalone handover for the next session and it
+leads with the two things this section cannot tell you: the **two owner decisions** left open by
+`server/drizzle/0146` (a technician who declines a job can take it straight back, and `updated_by`
+not being scope-stamped), and the RLS finding behind it — including that MVP-10 §10.2's recommended
+per-command-policy fix is a **measured dead end**, so nobody rebuilds it. It also carries the two
+server-suite traps that each read as a code regression: a superuser `DATABASE_URL` silently bypasses
+RLS and surfaces as ~41 isolation failures, and the harness's fixed database name means two suite
+runs tear each other down.
+
 **`Inspection` is next**, the canvas's `x = 6080` column and stage 2. It is also the screen worth
 doing next on its own merits: it is the **only** screen in the port with tablet boards
 (`Inspection.Tablet{,.Dark}`), so it is what finally proves P3's `tablet:` variant now that the

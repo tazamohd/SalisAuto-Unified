@@ -441,6 +441,66 @@ do change:
 3. **The environment trap is now written down** so the next session does not spend a round chasing
    756 phantom errors.
 
+### 9.7 The second real defect, authorised separately and fixed — `drizzle/0146`
+
+Not part of the design port, but it was the highest-value item the audit surfaced and the owner
+authorised it by name ("Take 0146 and fix it"). MVP-10 §5.1 recorded a CRITICAL defect: a technician
+declining an assignment got a **403**, because the write that returns the job to the unassigned pool
+was refused by row-level security with `42501`. The regression test carried an `it.fails` marker.
+
+**The mechanism, measured rather than reasoned.** Migration `0116` had added `OR assigned_tech_id IS
+NULL` to the WITH CHECK leg of `job_cards.r_own` and left USING alone, writing down that this was
+enough. For a policy declared `FOR ALL`, PostgreSQL applies the **USING** expression to the new row
+of an UPDATE as well as the existing one, and reports the refusal as *"new row violates row-level
+security policy"* — so the error named the clause `0116` had just widened and the fix looked as
+though it had landed. Isolated in psql: real USING with `WITH CHECK (true)` errors; `USING (true)`
+with the real WITH CHECK updates one row. Each of the other four restrictive policies was dropped in
+turn and none of them was the refuser.
+
+**Both shapes MVP-10 recommended are dead.** The per-command split (a SELECT policy keeping the pool
+invisible plus an UPDATE policy admitting the NULL) was written out and measured: an UPDATE needs
+read access to the row it writes, so the SELECT policy is applied to the new row and refuses it. No
+arrangement of per-command policies lets a narrow-scope caller produce a row its own read policy
+hides. The `SECURITY DEFINER` alternative was not needed, and `0121`'s own note records this
+repository's preference against scope elevation on the request path.
+
+**What landed** is one clause in *both* halves of one `FOR ALL` policy —
+`OR (assigned_tech_id IS NULL AND updated_by = (SELECT app_user()))`. An unassigned card belongs,
+for reading and writing, to whoever last touched it; the release route already sets `updated_by` in
+the same UPDATE. Four properties were measured, not argued: the pool stays invisible, a released
+card is unreadable and unwritable by another own-scope technician, a card never held cannot be
+self-assigned, and a release that does not set `updated_by` is still refused. Files: the migration,
+its journal entry and snapshot, the `it.fails` marker removed from
+`server/tests/job-assignment-response.test.ts`, the route's header comment, the MVP-10 evidence
+record (which now corrects its own §10.2), and the `docs/gov-access/REGISTER.md` "none found" line
+AGENTS.md requires.
+
+**What the clause does open, recorded not fixed.** A released card is visible to the technician who
+released it — that is the whole mechanism — so `POST /jobs/:id/assign` reaches it and they can take
+it back: `jobcards` for `technician` is `ve`, which is what that route requires, and the per-garage
+role gate is inert unless configured. *Reject with a reason → assign to self → accept own offer* is
+reachable with no manager involved. That is the answer-authority question MVP-10 §5.4 already has
+open for `/assignment/answer`; 0146 gives it a second route and one owner decision closes both. It
+is written into the migration header, the route header and MVP-10 §5.4/§10.3, with the narrowest fix
+named, and deliberately not implemented — forbidding a self-assignment is the owner's call, and 0146
+was authorised as an RLS repair. A second limit is recorded the same way: `updated_by` is not
+scope-stamped, so the closure argument holds per scope rather than per user, and a future task
+wanting closure independent of scope history should give the release its own `released_by` column.
+
+**The safety case is asserted, not argued.** Five regressions in
+`server/tests/job-assignment-response.test.ts` — the released card still reachable by its releaser,
+404 for a second technician on both the read and the grab, 404 on a card never held, and the
+unclaimed release refused `42501` as direct SQL under an own-scope context, because no route can
+send that statement. 24/24 in that file. A migration comment that argues for a policy and is never
+executed is exactly how 0116 survived thirty migrations; that was worth not repeating.
+
+**A trap paid for twice.** The two-role requirement in §9.5 is not a formality. Run with the
+bootstrap superuser as `DATABASE_URL` and RLS is bypassed entirely: this session's first run of
+eight suites reported **41 failures**, all of them cross-tenant isolation assertions getting 200
+where they expect 404, and briefly looked like a regression from the migration. With `salis_app` as
+`DATABASE_URL` and `salis` only as `DATABASE_ADMIN_URL`, the same eight files are **99/99**. Any
+suite named `isolation`, `tenant` or `scope` that fails wholesale is this, not the code.
+
 ## 10. Working rules for a session on this effort
 
 **The 40% rule.** When a session's remaining context reaches **40%**, it stops taking new work and
