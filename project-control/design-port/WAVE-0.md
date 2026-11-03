@@ -1157,6 +1157,16 @@ owed 67 = ledger 67. **T6 should take the three new class D names.** Ported noth
 ledger did not move (`Approvals` now reports its design sources owed instead of "no registry
 entry").
 
+**T5 addendum: class D re-read for T6's nine flagged boards** (*Class D re-read* in `PLAN.md` §2). Seven are
+not net-new. A, with alias pairs now in both maps: `CustomerJob → CustomerApp.ServiceTracking`,
+`PartsQuotes → PartsNetwork.Quotations`, `RevenueReport → SalesReports`, `ShiftRoster → Staff-Scheduling`,
+`SupplierBills → Accounts-Payable`. B: `Arrivals → Reception-Queue` and `CustomerEstimate → EstimateApproval`
+(both routed but **missing from `MASTER_REGISTRY.json`**), `VerifyCode → OTPVerification`,
+`WorkshopSetup → Onboarding`. **A second class A row was wrong:** `Staff` is the employee directory, so it is
+now `Staff → Staff-Directory`, and `Staff-Scheduling` belongs to `ShiftRoster`. Final split: 5 ported + 40 A +
+13 B + 4 C + 10 D = 72. **`NET-NEW-SCREENS-DECISION.md` (T6) still lists sixteen and should be cut to these
+ten** by whoever acts on it. This session did not edit T6's file.
+
 **Claimed 2026-11-03: T6 (decision pack for the sixteen net-new screens, documents only) is taken by a session on this branch.**
 
 **Claimed 2026-11-03: T10 (section 9 — `SettingsHome` → `Settings`, `SettingsTemplates` → `Templates`, `SettingsZatca` → `ZATCA-Settings`; plus the PLAN.md §4.5 section-18 correction) is taken by a session on this branch. `SettingsRoles` is left for T5.**

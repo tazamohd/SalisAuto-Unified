@@ -204,6 +204,11 @@ const REGISTRY_ALIAS = new Map([
   ['FleetAccount', 'FleetContract'],
   ['Receivables', 'Accounts-Receivable'],
   ['TechBoard', 'Service-Bay-Dashboard'],
+  ['CustomerJob', 'CustomerApp.ServiceTracking'],
+  ['PartsQuotes', 'PartsNetwork.Quotations'],
+  ['RevenueReport', 'SalesReports'],
+  ['ShiftRoster', 'Staff-Scheduling'],
+  ['SupplierBills', 'Accounts-Payable'],
 ])
 
 const entryFor = (screen) => {

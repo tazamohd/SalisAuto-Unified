@@ -39,22 +39,22 @@ lowered by `check-design-coverage -- --update`.
 
 ## 2. The 69 are not one kind of work
 
-This is the finding that shapes everything below. *(Counts re-reconciled by T5 to 5 ported + 35 A + 9 B + 4 C + 19 D = 72.)* The gate reports 59 of the 69 as
+This is the finding that shapes everything below. *(Counts re-reconciled by T5 to 5 ported + 40 A + 13 B + 4 C + 10 D = 72, after the class D re-read.)* The gate reports 59 of the 69 as
 `no registry entry`, which reads as "this screen does not exist yet" and is **mostly not that at
 all** — it is the canvas and the registry disagreeing about names. Classifying them properly:
 
 | Class | Count | What a screen in it needs |
 |---|---|---|
-| **A — reskin-only** | 35 | An app screen exists with its RBAC module, a `dataSource` and all four states already resolved. Needs: alias entry (where the names differ) → reskin both compositions → quadrant spec → `PORTED.json` → lower the ledger. **Nothing else.** |
-| **B — reskin + fill a gap** | 9 | As A, but the registry entry is missing a `dataSource`, a state, or its RBAC module, so that has to be earned in the same change. |
+| **A — reskin-only** | 40 | An app screen exists with its RBAC module, a `dataSource` and all four states already resolved. Needs: alias entry (where the names differ) → reskin both compositions → quadrant spec → `PORTED.json` → lower the ledger. **Nothing else.** |
+| **B — reskin + fill a gap** | 13 | As A, but the registry entry is missing a `dataSource`, a state, or its RBAC module, so that has to be earned in the same change. |
 | **C — identity undecided** | 4 (owner) | A plausible app screen exists but which one is a judgement call, and two canvas boards sometimes compete for the same entry. Must be settled before any code. |
-| **D — net-new** | 19 | No app screen exists under any plausible name. Per P5's standing finding, the `uxRatchet` keys at zero mean a net-new screen **cannot be scaffolded** — it must ship fully built and swept or not at all. These are the expensive ones and they need an owner decision about scope. |
+| **D — net-new** | 10 | No app screen exists under any plausible name. Per P5's standing finding, the `uxRatchet` keys at zero mean a net-new screen **cannot be scaffolded** — it must ship fully built and swept or not at all. These are the expensive ones and they need an owner decision about scope. |
 
 **Class A is the bulk, and it is cheap.** That is the good news in this review: most of the
 remaining port is reskinning screens that already satisfy every non-design prerequisite the gate
 checks.
 
-### Class A (35 after T5) — reskin-only
+### Class A (40 after T5) — reskin-only
 
 Listed as `canvas name → registry name`. Where the two differ, an alias entry is needed in **both**
 maps (§5, step 1).
@@ -73,7 +73,7 @@ Estimate             → WorkshopEstimate ✓    QualityCheck         → Worksh
 Expenses             → Expenses              ReportsHome          → Reports
 Inbox                → (owner, see class C)  Reviews              → Customer-Reviews-Ratings
 Inspection           → WorkshopInspection ✓  SettingsHome         → Settings
-SettingsTemplates    → Templates             Staff                → Staff-Scheduling
+SettingsTemplates    → Templates             Staff                → Staff-Directory (T5)
 SettingsZatca        → ZATCA-Settings        Suppliers            → Suppliers
 TechMyJobs           → Technician-Portal-My-Jobs
 TechnicianProfile    → Technician-Portal-Profile
@@ -88,7 +88,7 @@ overlap and **must be confirmed at port time** — step 1 of the recipe. Several
 
 **After T5:** `✓` marks a screen now ported (5 in all, with JobCards, JobCardDetail and CheckIn). `Inbox → ApprovalInbox` was wrong and is gone: `ApprovalInbox` is `Approvals`' screen, and `Inbox` is an owner question — see *Class C — resolved*. `Approvals`, `FleetAccount`, `Receivables` and `TechBoard` joined this class from C, making it 35.
 
-### Class B (9 after T5: these 4 + the 5 carve-outs under B′) — a gap to earn as well
+### Class B (13 after T5: these 4 + the 5 carve-outs under B′ + 4 from the class D re-read) — a gap to earn as well
 
 | Canvas → registry | What is missing |
 |---|---|
@@ -162,6 +162,8 @@ under the canvas name.
 | D | 19 | the original 16 + FleetPlan, NotificationSettings, ReportExport |
 | **total** | **72** | 5 + 35 + 9 + 4 + 19; owed 67 = ledger 67 |
 
+*That table is the class C pass alone. After the class D re-read below, the split is 5 + 40 A + 13 B + 4 C + 10 D = 72.*
+
 ### Class B′ — carved out of an existing screen (5, counted in class B)
 
 | Canvas board | Component today | Parent entry | RBAC module it would reuse |
@@ -181,13 +183,13 @@ change, like any other screen; the modal stays where it is for its parent until 
 **Found on the way, not fixed (out of scope):** `Appointments`' "New Appointment" button
 (`registry/Appointments.tsx:121`) has no `onClick`; only the calendar opens `AppointmentForm`.
 
-### Class D (19 after T5) — no app screen exists
+### Class D (10 after T5) — no app screen exists
 
 `Arrivals`, `ClaimSettlement`, `CustomerEstimate`, `CustomerJob`, `DailyClose`, `FleetInvoice`,
 `GoodsReceipt`, `PartDetail`, `PartsQuotes`, `QuoteNew`, `Quotes`, `RevenueReport`, `ShiftRoster`,
 `SupplierBills`, `VerifyCode`, `WorkshopSetup`.
 
-**Plus three from class C (T5):** `FleetPlan`, `NotificationSettings`, `ReportExport` — 19 in all.
+**Plus three from class C (T5):** `FleetPlan`, `NotificationSettings`, `ReportExport`. **Minus nine** that the T5 re-read moved to A or B (*Class D re-read*, below): 10 in all.
 
 **P5 said six. It is about sixteen.** P5's list was `DailyClose`, `GoodsReceipt`, `FleetInvoice`,
 `FleetPortal`, `PartDetail`, `WorkshopSetup` — and it was wrong in both directions: `FleetPortal`
@@ -202,6 +204,36 @@ swept screen. There is no "scaffold now, build later" state this repo permits, b
 **This is the decision that should be taken before the fan-out, not during it:** sixteen built-from-
 nothing screens is a different project from fifty-three reskins. They may be out of scope for the
 port, or their own wave.
+
+### Class D re-read (T5, at the orchestrator's request): T6's nine flagged boards
+
+T6's pack (`NET-NEW-SCREENS-DECISION.md`) confirmed class D by name only and flagged nine boards
+that might already have a screen. Each was read to the same standard as class C. **Seven are not
+net-new.** That pack's class D list should be cut to the ten left below.
+
+| Board | The board's own evidence | Screen | Verdict | Why |
+|---|---|---|---|---|
+| `Arrivals` | "وصول اليوم · Today's arrivals"; crumb Appointments / Arrivals; per booking: arrived at, Open job; Accept / Suggest time | `Reception-Queue`, `/reception-queue` (`workshop-ops/ReceptionQueue.tsx`: "Bookings still expected today", Mark arrived, Open job card) | **B** | Same screen, but it is routed (`routes/index.tsx:620`) and has **no `MASTER_REGISTRY.json` entry**, so its gap is the entry itself. Find out why the registry build skips it before porting. "Accept / Suggest time" for online requests is a port-time data check. |
+| `CustomerEstimate` | "بند إضافي · Additional item · JC-…"; no shell; Approve +529.00 incl. VAT / Decline for now; Back to tracking | `EstimateApproval` (`public/EstimateApproval.tsx`, the token-link customer approval: Approve, Decline, OTP, typed signature) | **B** | The customer-facing approval exists as a public route with **no registry entry**. `CustomerApproval` (`/customer-approval`) is rejected: it runs in the staff `AppShell`. |
+| `CustomerJob` | "تتبع الخدمة · Service tracking · JC-…"; customer side; stage timeline checked in → inspection → estimate approved …; Review item | `CustomerApp.ServiceTracking`, `/customer-app/service-tracking` (customer shell, `jobs`) | **A** | Same screen, same shell family as `CustomerHome → CustomerApp.Home`. |
+| `PartsQuotes` | "عروض الموردين · Supplier quotes" for PR-26-00318; compare suppliers on price, origin, delivery, warranty; Create PO, Counter-offer | `PartsNetwork.Quotations`, `/parts-network/quotations` ("Compare quotes received from the network", Accept & Order) | **A** | Same job. It pairs with `PartsRequest → PartsNetwork.SendRequest`. Counter-offer is a port-time data check. |
+| `RevenueReport` | "تحليل الإيرادات · Revenue analysis", month to date, excl. VAT; revenue by service line with mix; Export Excel | `SalesReports`, `/sales-reports` ("Revenue reports"; "Revenue, VAT and receivable by invoice") | **A** | The only revenue report not already claimed (`ProfitLoss → Profit-Analysis`, `ReportsHome → Reports`). A per-service-line breakdown is a port-time data check; the screen sums by invoice and status. |
+| `ShiftRoster` | "جدول الورديات · Shift rota", week grid per technician; Copy last week, Publish rota, approve/decline swaps | `Staff-Scheduling`, `/staff-scheduling` (`hr/StaffScheduling.tsx`: "Shift and roster planning", Draft/Publish) | **A** | Same screen. **This exposed a second class A collision:** `Staff → Staff-Scheduling` was wrong. The `Staff` board is "الموظفون · People & HR", an employee directory with iqama and work-permit expiry and Saudization. It is now `Staff → Staff-Directory` (`hr/StaffDirectory.tsx`, "Employees, departments and status", Add employee). |
+| `SupplierBills` | "فواتير الموردين · Supplier bills & payments", 24,615.75 due; per bill PO · GRN, three-way match, due/overdue; Request credit note | `Accounts-Payable`, `/accounts-payable` (`supplierBills`, "Aging of open bills", Record payment) | **A** | Same screen. The three-way-match flag is a port-time data check. |
+| `VerifyCode` | "رمز التحقق", code sent to +966 55…; Verify, Send via WhatsApp, then a branch picker and Continue to dashboard | `OTPVerification`, `/otpverification` (`auth/VerificationScreens.tsx`, "Enter the 6-digit code sent to") | **B** | Same screen, with the same gaps as `SignIn → Login`: no `dataSource` and three states MISSING. The branch picker and the WhatsApp resend need checking against `auth/otp.ts`. |
+| `WorkshopSetup` | Steps: business details (VAT) → branch & bays → team → ready; Save & exit, Skip, Open dashboard | `Onboarding`, `/onboarding` (`auth/Onboarding.tsx`: Organization Details, VAT Number, Commercial Registration, Branch Setup, Service Bays) | **B** | Same wizard. No `dataSource`, three states MISSING. The CR number is typed, not verified (G-05 untouched). |
+
+Alias pairs added for the five new A rows: `CustomerJob ↔ CustomerApp.ServiceTracking`,
+`PartsQuotes ↔ PartsNetwork.Quotations`, `RevenueReport ↔ SalesReports`,
+`ShiftRoster ↔ Staff-Scheduling`, `SupplierBills ↔ Accounts-Payable`. As with the original B rows,
+none were added for the B rows; they are added when each is ported. `Staff → Staff-Directory` is
+corrected in the class A list (that row was never in the maps).
+
+**Counts after both passes:** 5 ported + **40 A** (35 + CustomerJob, PartsQuotes, RevenueReport,
+ShiftRoster, SupplierBills) + **13 B** (9 + Arrivals, CustomerEstimate, VerifyCode, WorkshopSetup)
++ **4 C** + **10 D** (`ClaimSettlement`, `DailyClose`, `FleetInvoice`, `GoodsReceipt`,
+`PartDetail`, `QuoteNew`, `Quotes`, `FleetPlan`, `NotificationSettings`, `ReportExport`) = 72.
+The seven original D boards T6 did not flag were not re-read; they stay D on name evidence.
 
 ---
 
