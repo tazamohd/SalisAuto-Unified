@@ -11,13 +11,24 @@
  *  `effective_at`), tenant-scoped by RLS (`drizzle/0001_rls.sql`), with zero
  *  routes reading or writing it before this.
  *
- *  **What this does and does not serve.** There is no plan catalogue
- *  anywhere in the schema — no price list, no per-plan seat or storage limit,
- *  no billing-amount column — so this does not invent one. `GET /subscription`
- *  returns exactly what is real: `organizations.plan`, the string the org is
- *  actually on, and this org's own `subscription_requests` rows. The old
- *  fabricated numbers are replaced with nothing, not with a differently
- *  shaped fabrication.
+ *  **What this serves.** It used to serve the org's plan string and nothing
+ *  else, because there was no plan catalogue in the schema to serve. There is
+ *  now: 0146 filled `saas_plans` with the four tiers derived in
+ *  `docs/24_COMMERCIAL_FINANCIAL/PLAN_CATALOGUE.md` and added
+ *  `saas_plan_modules` for what each one includes. So `GET /subscription`
+ *  returns three real things — `organizations.plan`, the active catalogue with
+ *  its prices, limits and modules, and this org's own `subscription_requests`
+ *  rows. Still nothing invented: a tier with no price returns null and says
+ *  through `isQuoteOnly`/`limitBasis` which kind of absence that is.
+ *
+ *  Inactive plans are left out of `plans` — the legacy `starter` code is kept
+ *  in the catalogue for the organizations still on it, not offered to anyone —
+ *  but `plan` is still whatever string the org actually carries, so an org on a
+ *  retired code reads its own plan correctly and simply finds no catalogue
+ *  entry matching it. The catalogue is read inside `withTenant()` like
+ *  everything else; `saas_plans`/`saas_plan_modules` carry 0088's own policy
+ *  set, under which every internal principal may read and only the platform
+ *  scope may write.
  *
  *  **Reviewing a request — approving or rejecting it — is deliberately not
  *  here.** `reviewed_by`/`reviewed_at` exist for that, but a plan decision is
@@ -33,13 +44,13 @@
  *  (`owner:vcedax`, `manager:ve`, `superadmin:vcedax`) — a manager may view
  *  but not file a request, per the matrix as written.
  */
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { subscriptionRequestCreate } from '@salis/contract'
+import { subscriptionRequestCreate, type SaasPlan } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { organizations, subscriptionRequests } from '../db/schema'
+import { organizations, saasPlanModules, saasPlans, subscriptionRequests } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -67,6 +78,48 @@ function presentRequest(row: SubscriptionRequestRow) {
   }
 }
 
+/** The active catalogue with each tier's modules attached.
+ *
+ *  Two queries rather than a join: the membership rows carry nothing but their
+ *  two keys, so a join would return every plan's columns once per module and the
+ *  grouping would happen here anyway. */
+async function catalogue(tx: Tx): Promise<SaasPlan[]> {
+  const rows = await tx
+    .select()
+    .from(saasPlans)
+    .where(and(eq(saasPlans.isActive, true), isNull(saasPlans.deletedAt)))
+    .orderBy(asc(saasPlans.sortOrder), asc(saasPlans.code))
+  if (rows.length === 0) return []
+
+  const memberships = await tx
+    .select({ planId: saasPlanModules.planId, module: saasPlanModules.module })
+    .from(saasPlanModules)
+  const byPlan = new Map<string, string[]>()
+  for (const row of memberships) {
+    const list = byPlan.get(row.planId)
+    if (list) list.push(row.module)
+    else byPlan.set(row.planId, [row.module])
+  }
+
+  return rows.map((row) => ({
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    nameAr: row.nameAr,
+    description: row.description,
+    descriptionAr: row.descriptionAr,
+    maxUsers: row.maxUsers,
+    maxBranches: row.maxBranches,
+    limitBasis: row.limitBasis as SaasPlan['limitBasis'],
+    monthlyPriceHalalas: row.monthlyPriceHalalas,
+    annualPriceHalalas: row.annualPriceHalalas,
+    isQuoteOnly: row.isQuoteOnly,
+    sortOrder: row.sortOrder,
+    isActive: row.isActive,
+    modules: (byPlan.get(row.id) ?? []).sort() as SaasPlan['modules'],
+  }))
+}
+
 async function currentPlan(tx: Tx, orgId: string): Promise<string> {
   const [org] = await tx
     .select({ plan: organizations.plan })
@@ -84,13 +137,14 @@ export function registerSubscriptionRoutes(app: FastifyInstance, deps: Subscript
 
     return withTenant(deps.db, principal, async (tx) => {
       const plan = await currentPlan(tx, principal.orgId)
+      const plans = await catalogue(tx)
       const requests = await tx
         .select()
         .from(subscriptionRequests)
         .where(eq(subscriptionRequests.orgId, principal.orgId))
         .orderBy(desc(subscriptionRequests.createdAt))
 
-      return { plan, requests: requests.map(presentRequest) }
+      return { plan, plans, requests: requests.map(presentRequest) }
     })
   })
 

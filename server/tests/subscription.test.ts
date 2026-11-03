@@ -80,7 +80,10 @@ describe('GET /subscription', () => {
     const res = await get('/subscription', stranger)
     expect(res.statusCode, res.body).toBe(200)
     const body = res.json() as { plan: string }
-    expect(body.plan).toBe('starter')
+    /* The neighbour organization is seeded on `essential` since 0146 filled the
+     * plan catalogue; it was on the legacy `starter` code before that. What this
+     * asserts is unchanged: a stranger's token reads the stranger's own plan. */
+    expect(body.plan).toBe('essential')
     expect(body.plan).not.toBe('enterprise')
   })
 

@@ -4782,11 +4782,26 @@ export const saasPlans = pgTable(
     nameAr: varchar('name_ar', { length: 120 }),
     description: text('description'),
     descriptionAr: text('description_ar'),
-    /** Seats included. NULL = not stated; 0088's CHECK refuses a zero. */
+    /** Seats and branches included. 0088's CHECK refuses a zero. NULL on its own
+     *  says nothing — read `limitBasis`, which says what the absence means. */
     maxUsers: integer('max_users'),
     maxBranches: integer('max_branches'),
+    /** What a NULL ceiling means on this row (0146): `included` (the two
+     *  integers above are the ceiling), `unlimited` (there is none — the
+     *  Enterprise tier both public pricing pages already publish),
+     *  `negotiated` (set in the contract) or `unstated`, which is 0088's
+     *  original meaning and the default. A CHECK ties it to the columns: the
+     *  ceilings are present exactly when the basis is `included`. */
+    limitBasis: varchar('limit_basis', { length: 16 }).notNull().default('unstated'),
     /** Minor units, like every other money column here. NULL = unpriced. */
     monthlyPriceHalalas: money('monthly_price_halalas'),
+    /** The full twelve-month amount when a year is prepaid (0146), minor units.
+     *  NULL = no annual price. A CHECK keeps it at or under twelve monthlies. */
+    annualPriceHalalas: money('annual_price_halalas'),
+    /** Quoted rather than listed (0146). 0088 defined a NULL price as *unknown*,
+     *  so this is what separates "we quote this tier" from "nobody has priced it
+     *  yet"; a CHECK refuses a quote-only plan that carries any price. */
+    isQuoteOnly: boolean('is_quote_only').notNull().default(false),
     sortOrder: integer('sort_order').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -4799,6 +4814,37 @@ export const saasPlans = pgTable(
     codeActive: uniqueIndex('saas_plans_code_key')
       .on(t.code)
       .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** Which modules a plan includes (0146) — one row per (plan, module).
+ *
+ *  Platform-owned like `saasPlans` itself: no tenant columns, readable by every
+ *  internal scope because the pricing screen has to show what each tier carries,
+ *  writable only under the platform scope. Composite primary key, the shape
+ *  `partBranchStock` and `documentSequences` use: there is nothing about a
+ *  membership row that an id and a version would add.
+ *
+ *  **Descriptive, not enforced.** Nothing reads these before serving a route —
+ *  access is decided by `requirePermission(...)` against the RBAC matrix alone.
+ *  Making the catalogue load-bearing is an open commercial decision, not a
+ *  pending task (`docs/24_COMMERCIAL_FINANCIAL/PLAN_CATALOGUE.md` §8.4).
+ *
+ *  `module` is a `moduleId` from `packages/contract/src/rbac.ts`. A CHECK refuses
+ *  `superadmin` and `impersonation` at any price: those are platform-operator
+ *  modules and belong to no tenant plan. The other 36 are not duplicated into a
+ *  CHECK, which would go stale the next time a module is added. */
+export const saasPlanModules = pgTable(
+  'saas_plan_modules',
+  {
+    planId: varchar('plan_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => saasPlans.id, { onDelete: 'cascade' }),
+    module: varchar('module', { length: 32 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ name: 'saas_plan_modules_pk', columns: [t.planId, t.module] }),
   }),
 )
 

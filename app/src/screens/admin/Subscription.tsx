@@ -9,14 +9,17 @@ import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { formatSar } from '@/components/ui/Money'
 import {
   RepositoryError,
   subscriptionApi,
+  type SaasPlanRow,
   type SubscriptionOverview,
   type SubscriptionRequestRow,
 } from '@/data/repository'
@@ -42,12 +45,27 @@ const STATUS_STYLE: Record<string, readonly [string, string]> = {
  *  real and RLS-scoped, but with zero routes reading or writing it.
  *
  *  `GET /subscription` / `POST /subscription/requests`
- *  (`server/src/routes/subscription.ts`) now serve it. There is still no
- *  plan catalogue anywhere in the schema — no price list, no per-plan seat
- *  or storage limit, no billing amount — so this shows only what is real:
- *  the org's current plan (`organizations.plan`) and its own filed requests
- *  to change it. `direction` is the requester's own call, not a computed
- *  one: no plan ranking exists to derive "upgrade" vs "downgrade" from.
+ *  (`server/src/routes/subscription.ts`) serve it, and since 0146 they also
+ *  serve the plan catalogue `saas_plans` shipped empty with (0088): the four
+ *  tiers derived in `docs/24_COMMERCIAL_FINANCIAL/PLAN_CATALOGUE.md`, with
+ *  their prices, their branch and user ceilings and the modules each one
+ *  includes. So this screen shows the org's current plan
+ *  (`organizations.plan`), what the catalogue offers, and the org's own filed
+ *  requests to change it.
+ *
+ *  Still nothing invented. A tier with no price renders "Price on request"
+ *  rather than a number, because `isQuoteOnly` says it is quoted; a tier with
+ *  no ceiling renders "Unlimited" only when `limitBasis` says so, and "By
+ *  agreement" or "Not stated" for the other two kinds of absence 0088's null
+ *  used to conflate. `direction` is still the requester's own call, not a
+ *  computed one: the catalogue has a `sortOrder`, but a tenant may move
+ *  between tiers for reasons that are not a rank.
+ *
+ *  The module list on each card is **what the tier includes commercially**, not
+ *  what this user may open: access is decided by `requirePermission(...)`
+ *  against the RBAC matrix and nothing reads a plan before serving a route
+ *  (PLAN_CATALOGUE.md §8.4). The card says so, so nobody reads a count of 23
+ *  as a promise about their own menu.
  *
  *  Filing a request is gated on `settings:c` — an owner or superadmin may
  *  file one, a manager may view but not (`owner:vcedax`, `manager:ve`,
@@ -58,7 +76,7 @@ const STATUS_STYLE: Record<string, readonly [string, string]> = {
  *  `SuperAdmin` screens this table's RLS policy already carves out for
  *  (`project-control/BLK013_SCOPE.md`), which have no screen yet either. */
 export function Subscription() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -158,6 +176,11 @@ export function Subscription() {
   }
 
   const { plan, requests } = overview.data
+  /* An API older than 0146 serves no catalogue at all, and a deployment whose
+   * catalogue is empty serves an empty one. Both render the rest of the screen
+   * rather than nothing: the plan a tenant is on and the requests it has filed
+   * do not depend on the price list. */
+  const plans = overview.data.plans ?? []
 
   const planCard = (
     <Card className="rounded-2xl p-6 shadow-sm">
@@ -170,6 +193,36 @@ export function Subscription() {
       <p className="font-mono text-lg font-semibold capitalize text-heading">{plan}</p>
     </Card>
   )
+
+  const plansCard = plans.length > 0 ? (
+    <Card className="rounded-2xl p-6 shadow-sm">
+      <div className="mb-1 flex items-center gap-2">
+        <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden>
+          <Icon name="Layers" size={16} />
+        </span>
+        <h2 className="text-sm font-semibold text-heading">{t('Available Plans')}</h2>
+      </div>
+      <p className="mb-4 text-[11px] text-muted">
+        {t('Prices exclude 15% VAT. Module access is set by your roles and permissions, not by this list.')}
+      </p>
+      <div className="grid gap-3 md:grid-cols-2">
+        {plans.map((row) => (
+          <PlanCard
+            key={row.id}
+            row={row}
+            current={row.code === plan}
+            canRequest={canRequest}
+            onChoose={() => {
+              setToPlan(row.code)
+              setDirection('upgrade')
+            }}
+            t={t}
+            language={language}
+          />
+        ))}
+      </div>
+    </Card>
+  ) : null
 
   const requestForm = canRequest ? (
     <Card className="rounded-2xl p-6 shadow-sm">
@@ -251,8 +304,103 @@ export function Subscription() {
     <div className={isMobile ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none' : 'flex max-w-[800px] animate-fade-up flex-col gap-6 motion-reduce:animate-none'}>
       {header}
       {planCard}
+      {plansCard}
       {requestForm}
       {historyCard}
+    </div>
+  )
+}
+
+/** What a missing ceiling means — `limitBasis` is the column that says, so the
+ *  screen never has to guess that a null means unlimited (it usually does not). */
+function ceiling(
+  value: number | null,
+  basis: SaasPlanRow['limitBasis'],
+  t: (s: string) => string,
+): string {
+  if (value != null) return String(value)
+  if (basis === 'unlimited') return t('Unlimited')
+  if (basis === 'negotiated') return t('By agreement')
+  return t('Not stated')
+}
+
+function PlanCard({
+  row,
+  current,
+  canRequest,
+  onChoose,
+  t,
+  language,
+}: {
+  row: SaasPlanRow
+  current: boolean
+  canRequest: boolean
+  onChoose: () => void
+  t: (s: string) => string
+  language: string
+}) {
+  const name = language === 'ar' && row.nameAr ? row.nameAr : row.name
+  const description = language === 'ar' && row.descriptionAr ? row.descriptionAr : row.description
+  /* The column holds the full twelve-month amount, so the per-month figure
+   * beside it is divided here rather than stored twice. */
+  const annualPerMonth = row.annualPriceHalalas != null ? row.annualPriceHalalas / 12 / 100 : null
+
+  return (
+    <div
+      className={cn(
+        'flex flex-col gap-3 rounded-xl border p-4',
+        current ? 'border-salis-blue bg-tint-blue' : 'border-border/60',
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-sm font-semibold text-heading">{name}</p>
+          <p className="font-mono text-[11px] text-muted" dir="ltr" translate="no">{row.code}</p>
+        </div>
+        {current ? (
+          <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Current plan')}</Badge>
+        ) : null}
+      </div>
+
+      {row.isQuoteOnly || row.monthlyPriceHalalas == null ? (
+        <p className="text-sm font-semibold text-heading">{t('Price on request')}</p>
+      ) : (
+        <div>
+          <p className="text-lg font-semibold text-heading">
+            <span dir="ltr" className="font-mono">{formatSar(row.monthlyPriceHalalas / 100, { decimals: 0 })}</span>{' '}
+            <span className="text-[11px] font-normal text-muted">{t('per month')}</span>
+          </p>
+          {annualPerMonth != null ? (
+            <p className="text-[11px] text-muted">
+              <span dir="ltr" className="font-mono">{formatSar(annualPerMonth, { decimals: 0 })}</span>{' '}
+              {t('per month, billed annually')}
+            </p>
+          ) : null}
+        </div>
+      )}
+
+      {description ? <p className="text-[12px] leading-relaxed text-body">{description}</p> : null}
+
+      <dl className="grid grid-cols-3 gap-2 text-[11px]">
+        <div>
+          <dt className="text-muted">{t('Branches')}</dt>
+          <dd className="font-semibold text-heading">{ceiling(row.maxBranches, row.limitBasis, t)}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">{t('Users')}</dt>
+          <dd className="font-semibold text-heading">{ceiling(row.maxUsers, row.limitBasis, t)}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">{t('Included modules')}</dt>
+          <dd className="font-semibold text-heading">{row.modules.length}</dd>
+        </div>
+      </dl>
+
+      {canRequest && !current ? (
+        <Button variant="outline" onClick={onChoose} className="justify-self-start">
+          {row.isQuoteOnly ? t('Request a quote') : t('Request this plan')}
+        </Button>
+      ) : null}
     </div>
   )
 }

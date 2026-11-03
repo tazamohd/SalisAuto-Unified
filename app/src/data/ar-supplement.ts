@@ -1,5 +1,29 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Plan catalogue on the Subscription screen (0146, 2026-11) ─────────────
+  // `saas_plans` shipped empty in 0088 and was filled by 0146 with the four
+  // tiers derived in docs/24_COMMERCIAL_FINANCIAL/PLAN_CATALOGUE.md. Each
+  // tier's own name and description are stored bilingually in the catalogue
+  // (`name_ar`, `description_ar`) and are not translated here; these are the
+  // screen's own labels around them. "Branches", "Users", "Unlimited" and
+  // "Current plan" are already covered by the generated and override
+  // dictionaries, so they are not repeated.
+  "Available Plans": "الخطط المتاحة",
+  "Prices exclude 15% VAT. Module access is set by your roles and permissions, not by this list.":
+    "الأسعار لا تشمل ضريبة القيمة المضافة 15%. والوصول إلى الوحدات تحدده أدوارك وصلاحياتك، لا هذه القائمة.",
+  "per month": "شهرياً",
+  "per month, billed annually": "شهرياً عند السداد سنوياً",
+  // A tier that is quoted rather than listed — the Custom tier. Not "free" and
+  // not "unknown": `isQuoteOnly` says the price comes from sales.
+  "Price on request": "السعر عند الطلب",
+  "Request this plan": "اطلب هذه الخطة",
+  "Request a quote": "اطلب عرض سعر",
+  "Included modules": "الوحدات المضمّنة",
+  // The remaining kind of absent ceiling that is not "unlimited": set in the
+  // contract. ("Not stated", 0088's original meaning for a null, is already in
+  // the override dictionary.)
+  "By agreement": "بالاتفاق",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in

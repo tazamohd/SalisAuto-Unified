@@ -13,7 +13,7 @@
  *
  *      tsx scripts/seed.ts
  */
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { monotonicFactory } from 'ulid'
 import { parseSarToHalalas, sarToHalalas, minuteOfDay } from '@salis/contract'
 import {
@@ -48,10 +48,13 @@ export const SEED = {
    *  tests can mint a token for the one user who maps to a technician row —
    *  the mapping the own-scope RLS policy resolves through (F-015). */
   techUserId: '01JAAAAAAAAAAAAAAAAAAAUSR2',
-  /** The two plan-catalogue rows (0088), one per plan code the organizations
-   *  below carry. Fixed so a test can assert the link without a lookup. */
-  starterPlanId: '01JAAAAAAAAAAAAAAAAAAPLN01',
-  enterprisePlanId: '01JAAAAAAAAAAAAAAAAAAPLN02',
+  /** The plan codes the two organizations below carry. The catalogue rows
+   *  themselves are no longer the seed's to invent: 0146 ships all four tiers
+   *  with their prices, limits and modules, so the seed looks their ids up by
+   *  code rather than inserting rows that would collide with the migration's
+   *  (and, on a database seeded before 0146, keep a different id). */
+  mainPlanCode: 'enterprise',
+  otherPlanCode: 'essential',
   /** The date the design's appointment board depicts. */
   appointmentDate: '2026-07-26',
   invoiceWithDetail: 'INV-2026-0142',
@@ -2222,20 +2225,25 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
  *  have a real neighbour to fail to reach — a test that crosses into an empty
  *  tenant proves nothing. */
 export async function seedAll(tx: Tx): Promise<void> {
-  /* The two plan codes the organizations below already carry (0088). Names
-   * only: a price and a seat limit are product facts nobody has stated, and a
-   * seed inventing them would put a number on a screen that no one chose. The
-   * columns stay NULL, which `saas_plans` defines as unknown. */
-  await tx.insert(s.saasPlans).values([
-    { id: SEED.starterPlanId, code: 'starter', name: 'Starter', nameAr: 'المبتدئة', sortOrder: 1 },
-    {
-      id: SEED.enterprisePlanId,
-      code: 'enterprise',
-      name: 'Enterprise',
-      nameAr: 'المؤسسات',
-      sortOrder: 2,
-    },
-  ])
+  /* The plan catalogue is 0146's, not the seed's: four priced tiers with their
+   * limits and module entitlements, derived in
+   * `docs/24_COMMERCIAL_FINANCIAL/PLAN_CATALOGUE.md`. The seed only has to know
+   * which tier each demo organization is on, so it reads the two ids back by
+   * code. A missing row means the migration did not run, which is worth failing
+   * loudly over rather than inserting a plan the catalogue does not define. */
+  const planIdByCode = new Map(
+    (
+      await tx
+        .select({ id: s.saasPlans.id, code: s.saasPlans.code })
+        .from(s.saasPlans)
+        .where(inArray(s.saasPlans.code, [SEED.mainPlanCode, SEED.otherPlanCode]))
+    ).map((row) => [row.code, row.id] as const),
+  )
+  const planId = (code: string): string => {
+    const id = planIdByCode.get(code)
+    if (!id) throw new Error(`saas_plans has no '${code}' row — run migrations before seeding.`)
+    return id
+  }
 
   await tx.insert(s.organizations).values([
     /* vatNumber: issuing an invoice reads this and refuses without one
@@ -2246,18 +2254,18 @@ export async function seedAll(tx: Tx): Promise<void> {
       id: SEED.orgId,
       name: 'SALIS AUTO Riyadh',
       slug: 'salis-riyadh',
-      plan: 'enterprise',
+      plan: SEED.mainPlanCode,
       /* 0088 backfills this by matching `plan` against the catalogue, but it
        * runs before any of these rows exist, so the seed sets it itself. */
-      saasPlanId: SEED.enterprisePlanId,
+      saasPlanId: planId(SEED.mainPlanCode),
       vatNumber: '300123456700003',
     },
     {
       id: SEED.otherOrgId,
       name: 'Neighbouring Garage',
       slug: 'neighbour',
-      plan: 'starter',
-      saasPlanId: SEED.starterPlanId,
+      plan: SEED.otherPlanCode,
+      saasPlanId: planId(SEED.otherPlanCode),
     },
   ])
 

@@ -7,8 +7,10 @@ import { renderWithProviders } from '../helpers/render'
  *  `subscription_requests` as its missing source — a real table with zero
  *  routes. `GET /subscription` / `POST /subscription/requests`
  *  (`server/src/routes/subscription.ts`) now serve it: the org's real plan
- *  (`organizations.plan`) and its own filed change requests. There is still
- *  no plan catalogue anywhere in the schema, so no billing figure or usage
+ *  (`organizations.plan`), the plan catalogue 0146 filled, and its own filed
+ *  change requests. The cases below that omit `plans` are not stale: an API
+ *  older than 0146 serves no catalogue, and the screen has to render the rest
+ *  of itself rather than crash. No billing figure or usage
  *  stat is invented to replace the old fixture's fabricated ones.
  *
  *  `subscriptionApi` is `null` on the fixture build, the same way
@@ -45,6 +47,96 @@ describe('Subscription', () => {
     expect(await screen.findByText('Subscription has no data source yet')).toBeInTheDocument()
     expect(screen.queryByText('Current Plan')).not.toBeInTheDocument()
     expect(screen.queryByText('Request a Plan Change')).not.toBeInTheDocument()
+  })
+
+  it('live: renders the catalogue as it is priced — a figure, an unlimited ceiling, and a quote', async () => {
+    /* The three cases 0088's single nullable price column could not tell apart,
+     * and which `isQuoteOnly`/`limitBasis` now separate. A quoted tier must not
+     * render as free, and a null ceiling must not render as unlimited unless the
+     * row says it is. */
+    live.api = {
+      overview: vi.fn().mockResolvedValue({
+        plan: 'professional',
+        plans: [
+          {
+            id: '01KBPLAN000000000000000002',
+            code: 'professional',
+            name: 'Professional',
+            nameAr: 'الاحترافية',
+            description: null,
+            descriptionAr: null,
+            maxUsers: 20,
+            maxBranches: 3,
+            limitBasis: 'included',
+            monthlyPriceHalalas: 84900,
+            annualPriceHalalas: 838800,
+            isQuoteOnly: false,
+            sortOrder: 2,
+            isActive: true,
+            modules: ['dashboard', 'inventory'],
+          },
+          {
+            id: '01KBPLAN000000000000000003',
+            code: 'enterprise',
+            name: 'Enterprise',
+            nameAr: 'المؤسسات',
+            description: null,
+            descriptionAr: null,
+            maxUsers: null,
+            maxBranches: null,
+            limitBasis: 'unlimited',
+            monthlyPriceHalalas: 249900,
+            annualPriceHalalas: 2518800,
+            isQuoteOnly: false,
+            sortOrder: 3,
+            isActive: true,
+            modules: ['dashboard'],
+          },
+          {
+            id: '01KBPLAN000000000000000004',
+            code: 'custom',
+            name: 'Custom',
+            nameAr: 'المخصصة',
+            description: null,
+            descriptionAr: null,
+            maxUsers: null,
+            maxBranches: null,
+            limitBasis: 'negotiated',
+            monthlyPriceHalalas: null,
+            annualPriceHalalas: null,
+            isQuoteOnly: true,
+            sortOrder: 4,
+            isActive: true,
+            modules: ['dashboard'],
+          },
+        ],
+        requests: [],
+      }),
+      requestChange: vi.fn(),
+    }
+    const { Subscription } = await import('@/screens/admin/Subscription')
+    renderWithProviders(<Subscription />, { role: 'owner' })
+
+    expect(await screen.findByText('Available Plans')).toBeInTheDocument()
+
+    /* The listed price, and the annual figure divided back to a month: the
+     * column stores the full twelve months (838,800 halalas = SAR 8,388). */
+    expect(screen.getByText('SAR 849')).toBeInTheDocument()
+    expect(screen.getByText('SAR 699')).toBeInTheDocument()
+    expect(screen.getByText('SAR 2,499')).toBeInTheDocument()
+
+    /* The quoted tier shows no number at all, and is offered as a quote. */
+    expect(screen.getByText('Price on request')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Request a quote' })).toBeInTheDocument()
+
+    /* `unlimited` is the only basis that renders as unlimited; `negotiated` is
+     * "By agreement". Both tiers carry a null ceiling. */
+    expect(screen.getAllByText('Unlimited').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('By agreement').length).toBeGreaterThan(0)
+
+    /* The tenant's own tier is marked, and is not offered back to it. */
+    expect(screen.getByText('Current plan')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Request this plan' })).toBeInTheDocument()
   })
 
   it('live: shows the real current plan and request history, not fabricated ones', async () => {

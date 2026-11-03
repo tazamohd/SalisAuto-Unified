@@ -536,13 +536,20 @@ export const dashboardWidgetsApi: DashboardWidgetsApi | null = API_URL ? createD
  *  — once nothing in this repository backed any of it — was converted to an
  *  honest gap state naming `subscription_requests` as its missing source.
  *
- *  There is no plan catalogue anywhere in the schema this reads from: no
- *  price list, no per-plan seat or storage limit, no billing-amount column.
- *  `plan` is the one real fact — `organizations.plan` — and `requests` is
- *  this org's own upgrade/downgrade filings against it, each with the
- *  `direction` the requester themselves characterized it as (there is no
- *  plan ranking to derive that from). No billing figure is invented to fill
- *  the gap the old fixture left. */
+ *  There is a plan catalogue now. `saas_plans` shipped empty (0088) and was
+ *  filled by 0146 with the four tiers derived in
+ *  `docs/24_COMMERCIAL_FINANCIAL/PLAN_CATALOGUE.md`, so this reads three real
+ *  things: `plan` (`organizations.plan`, the string the org is on), `plans`
+ *  (the active catalogue, with each tier's price, ceilings and modules) and
+ *  `requests` (this org's own filings against it, each with the `direction`
+ *  the requester themselves characterized it as — there is still no plan
+ *  ranking to derive that from).
+ *
+ *  Nothing here is invented to fill a gap. A tier with no price sends null,
+ *  and `isQuoteOnly` and `limitBasis` say which kind of absence it is: quoted
+ *  (Custom), unlimited (Enterprise, as both public pricing pages already
+ *  publish), negotiated, or simply never stated — which is what 0088 meant by
+ *  a null and what the legacy `starter` row still carries. */
 export interface SubscriptionRequestRow {
   id: string
   fromPlan: string
@@ -555,8 +562,32 @@ export interface SubscriptionRequestRow {
   createdAt: string
 }
 
+/** One tier of the catalogue. Money is halalas, as everywhere else; `annual`
+ *  is the full twelve-month amount, not a monthly equivalent. `modules` is
+ *  descriptive — access is decided by the RBAC matrix, never by this list. */
+export interface SaasPlanRow {
+  id: string
+  code: string
+  name: string
+  nameAr: string | null
+  description: string | null
+  descriptionAr: string | null
+  maxUsers: number | null
+  maxBranches: number | null
+  limitBasis: 'included' | 'unlimited' | 'negotiated' | 'unstated'
+  monthlyPriceHalalas: number | null
+  annualPriceHalalas: number | null
+  isQuoteOnly: boolean
+  sortOrder: number
+  isActive: boolean
+  modules: string[]
+}
+
 export interface SubscriptionOverview {
   plan: string
+  /** The active catalogue, by `sortOrder`. Retired tiers are not offered, so a
+   *  tenant on one finds no entry here matching its own `plan` string. */
+  plans: SaasPlanRow[]
   requests: SubscriptionRequestRow[]
 }
 

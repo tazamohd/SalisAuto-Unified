@@ -217,3 +217,82 @@ describe('invariants that are deliberately absent', () => {
     ).toBeNull()
   })
 })
+
+/** The plan catalogue (0088 built it, 0146 filled it).
+ *
+ *  These three columns exist to stop one specific class of wrong row: a price
+ *  list that contradicts itself. 0088 had a single nullable price column, so
+ *  "free", "quoted" and "nobody has said" were the same value; 0146 separates
+ *  them with `is_quote_only` and `limit_basis` and then makes the storage hold
+ *  the separation, rather than trusting whoever writes the next catalogue row.
+ *  No contract validates these — nothing in the API writes `saas_plans` at all
+ *  (the platform scope does, by hand or by migration), which is exactly why the
+ *  CHECK is the only thing standing behind them. */
+describe('plan-catalogue invariants live in the database, not only the migration', () => {
+  const plan = (code: string) => sql.raw(`'${code}'`)
+
+  it('refuses a quote-only plan that also carries a price', async () => {
+    expect(
+      await rejectedBy(
+        sql`update saas_plans set monthly_price_halalas = 100 where code = ${plan('custom')}`,
+      ),
+    ).toBe('saas_plans_quote_only_unpriced')
+  })
+
+  it('refuses an annual price dearer than twelve monthly payments', async () => {
+    expect(
+      await rejectedBy(sql`
+        update saas_plans
+           set annual_price_halalas = monthly_price_halalas * 12 + 1
+         where code = ${plan('essential')}`),
+    ).toBe('saas_plans_annual_not_dearer')
+  })
+
+  it('refuses a ceiling that disagrees with the basis stated beside it', async () => {
+    /* `included` is the basis that promises two integers, so dropping one of
+     * them has to fail — otherwise a screen reading this row would have to
+     * guess whether the absence meant unlimited. */
+    expect(
+      await rejectedBy(sql`update saas_plans set max_users = null where code = ${plan('essential')}`),
+    ).toBe('saas_plans_limit_basis_agrees')
+  })
+
+  it('refuses a basis that is not one of the four', async () => {
+    expect(
+      await rejectedBy(sql`
+        update saas_plans
+           set limit_basis = 'gold', max_users = null, max_branches = null
+         where code = ${plan('essential')}`),
+    ).toBe('saas_plans_limit_basis_check')
+  })
+
+  it('refuses selling a platform-operator module at any price', async () => {
+    /* `superadmin` and `impersonation` are the platform's own, and a plan that
+     * carried either would be selling cross-tenant administration. */
+    expect(
+      await rejectedBy(sql`
+        insert into saas_plan_modules (plan_id, module)
+        select id, 'superadmin' from saas_plans where code = ${plan('custom')}`),
+    ).toBe('saas_plan_modules_not_platform')
+    expect(
+      await rejectedBy(sql`
+        insert into saas_plan_modules (plan_id, module)
+        select id, 'impersonation' from saas_plans where code = ${plan('custom')}`),
+    ).toBe('saas_plan_modules_not_platform')
+  })
+
+  it('accepts the unlimited and negotiated tiers as 0146 ships them', async () => {
+    /* The two rows whose ceilings are null on purpose: the constraint must not
+     * have made 0146's own catalogue unwritable. */
+    expect(
+      await rejectedBy(sql`
+        update saas_plans set limit_basis = 'unlimited'
+         where code = ${plan('enterprise')} and max_users is null`),
+    ).toBeNull()
+    expect(
+      await rejectedBy(sql`
+        update saas_plans set limit_basis = 'negotiated'
+         where code = ${plan('custom')} and max_branches is null`),
+    ).toBeNull()
+  })
+})
