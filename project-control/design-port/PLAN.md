@@ -441,7 +441,22 @@ do change:
 3. **The environment trap is now written down** so the next session does not spend a round chasing
    756 phantom errors.
 
-## 10. Done means
+## 10. Working rules for a session on this effort
+
+**The 40% rule.** When a session's remaining context reaches **40%**, it stops taking new work and
+hands off: finish and commit whatever is in hand, update `WAVE-0.md` and this file, push, verify the
+push against `git ls-remote` rather than `git status`, write the next step down, and say plainly
+that a new session should pick it up. Do not run toward compaction.
+
+This exists because the effort has already lost work that way once — the original plan died
+uncommitted in a reclaimed container (§ the header of `WAVE-0.md`). A screen is roughly 45 minutes
+of machine time and two or three verification passes, so 40% is about the point where one more
+screen plus its ledger entry still fits comfortably.
+
+What "handing off" means in practice is already written down: §5 is the per-screen recipe, §4 is the
+order, and the next action is always the top of §4 that is not yet done.
+
+## 11. Done means
 
 **Per screen** — the gate's row clears (`✓ <CanvasName>` in `--verbose`), the ledger drops by one,
 the quadrant spec passes 4×N, gates/linters/typecheck/tests are green, every omission is recorded in
