@@ -194,7 +194,10 @@ for (const [stem, screen] of STEM_ALIAS) {
  *  It maps names only. The screen still has to earn its row: designSource,
  *  designMobileSource, no PLACEHOLDER, an RBAC module, a dataSource, all four
  *  states and all four quadrants are checked exactly as before. */
-const REGISTRY_ALIAS = new Map([['CheckIn', 'WorkshopCheckIn']])
+const REGISTRY_ALIAS = new Map([
+  ['CheckIn', 'WorkshopCheckIn'],
+  ['Inspection', 'WorkshopInspection'],
+])
 
 const entryFor = (screen) => {
   const names = [screen, ...(ALIASES_OF.get(screen) ?? [])]

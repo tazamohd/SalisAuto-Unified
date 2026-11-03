@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-11-03",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -15951,8 +15951,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/WorkshopInspection.dc.html",
-      "designMobileSource": "project/WorkshopInspection.Mobile.dc.html",
+      "designSource": "project/workshop-flow/Inspection.dc.html",
+      "designMobileSource": "project/workshop-flow/Inspection.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Multi-point inspection",
@@ -15970,7 +15970,9 @@
       "dataBacked": true,
       "dataSource": [
         "inspectionFindings",
-        "inspectionMedia"
+        "inspectionMedia",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": false,
