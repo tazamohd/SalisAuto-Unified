@@ -1003,6 +1003,8 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 **Claimed 2026-11-03: T5 (settle class C's fifteen screen identities, decision table only) is taken by a session on this branch.**
 
+**Claimed 2026-11-03: T6 (decision pack for the sixteen net-new screens, documents only) is taken by a session on this branch.**
+
 **The plan for everything below is `PLAN.md`.** It was written 2026-11-03 from a review of this
 branch, and it supersedes this section's sequencing: the 69 are not one kind of work (≈34 are
 reskin-only, 4 need a gap filled, 15 need an identity decision, ≈16 do not exist at all), the
