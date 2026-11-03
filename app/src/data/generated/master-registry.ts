@@ -3417,8 +3417,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Settings.dc.html",
-    "designMobileSource": "project/Settings.Mobile.dc.html",
+    "designSource": "project/workshop-flow/SettingsHome.dc.html",
+    "designMobileSource": "project/workshop-flow/SettingsHome.Mobile.dc.html",
     "featureMapSource": null
   },
   {

@@ -1473,7 +1473,29 @@ documents, which the board does not draw and the reskin must keep). Board draws,
 - **Opt-in line** ("sent only to opted-in customers") — true only if dispatch reads
   `server/src/notify/customer-preferences.ts`; verify before showing.
 
-### `SettingsHome → Settings` — the board is a hub, the screen is a form
+### `SettingsHome → Settings` — the board is a hub, the screen is a form — **PORTED**
+Ported both compositions as a hub over the unchanged form (ledger lowered by one). Cards live in
+`app/src/screens/admin/settings-hub.tsx`; every line on them is read, and where a role cannot
+read the source the card still links but states no figure. Served: **Branches & bays** (page
+totals of `branches` and `serviceBays`), **E-invoicing** (`GET /zatca/status` mode and whether a
+unit exists, `admin:v` only), **Message templates** (`documentTemplates` total), **Tax** (the VAT
+rate from `organizationApi.taxProfile()`, else the contract constant). Aside, read-only, each
+linking to its owning screen: **Integrations** (integration-center entries that have an adapter,
+with their real status badge), **Subscription** (`subscriptionApi` plan name — moved here from
+the workshop-profile card), **Audit log** (`GET /audit-log?limit=3`). Omitted, not stubbed:
+- **Users & roles card** — its target `SettingsRoles` is class C, unsettled by T5.
+- **Price list & labour rates card** — still no source located.
+- **Per-card status chips** (مكتمل / دعوات / تجديد قريب / محدّث / نشطة) — no field holds them.
+- **Currency and Hijri/Gregorian line** on the tax card — not a recorded setting.
+- **Pending-invitations count, "1 awaiting WhatsApp approval", certificate-days on the card.**
+- **Integration toggles**, the TecDoc licence-key flow and usage lines ("4,180 messages this
+  month", "T+1 settlement", "last import 7:00") — status only, from integration-center.
+- **Subscription price, monthly/yearly −15% tabs, seat count, renewal date, "Invoices",
+  "Upgrade"** — the board itself prints price placeholders; pricing is an owner question.
+- **Audit log wording** — rows show the stored actor, `action entity` verbatim and date, not the
+  board's prose sentences.
+- The sub-header's subtitle is the organization's name; the board's "3 branches" count sits on
+  the Branches card instead.
 The board draws a settings hub: six category cards with status lines, an integrations list with
 toggles, a subscription card, an audit-log list. `Settings.tsx` today is the general form
 (contact phone, odometer tolerance, notifications, workshop profile, business registration). A

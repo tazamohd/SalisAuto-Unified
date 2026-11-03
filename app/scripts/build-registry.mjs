@@ -344,6 +344,7 @@ const CANVAS_NAME = new Map([
   ['Templates', 'SettingsTemplates'],
   ['WorkshopQC', 'QualityCheck'],
   ['ZATCA-Settings', 'SettingsZatca'],
+  ['Settings', 'SettingsHome'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))

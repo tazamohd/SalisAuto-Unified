@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 64,
-    "crudRead": 224,
+    "crudRead": 225,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
@@ -12112,8 +12112,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/Settings.dc.html",
-      "designMobileSource": "project/Settings.Mobile.dc.html",
+      "designSource": "project/workshop-flow/SettingsHome.dc.html",
+      "designMobileSource": "project/workshop-flow/SettingsHome.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "General tenant settings",
@@ -12134,12 +12134,11 @@
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization",
-        "subscription"
+        "organization"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },

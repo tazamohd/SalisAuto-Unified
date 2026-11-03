@@ -4379,4 +4379,20 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Attempts": "المحاولات",
   "National address": "العنوان الوطني",
   "Edit in settings": "التعديل في الإعدادات",
+
+  // ── Design port T10 · SettingsHome → Settings ──
+  "Settings categories": "فئات الإعدادات",
+  "Branches & bays": "الفروع ومسارات الخدمة",
+  "Branches and service bays": "الفروع ومسارات الخدمة",
+  "Mode": "الوضع",
+  "EGS unit on record": "جهاز EGS مسجّل",
+  "No EGS unit onboarded": "لا يوجد جهاز EGS مربوط",
+  "Onboarding status and submissions": "حالة الربط والإرسالات",
+  "templates on record": "قالباً مسجلاً",
+  "Read from the API. This build has none, so nothing is shown.": "تُقرأ من الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا يظهر شيء.",
+  "Your role cannot read this here.": "لا يستطيع دورك قراءة هذا هنا.",
+  "All integrations": "كل التكاملات",
+  "No integration in this build has an adapter yet.": "لا يوجد بعد تكامل له محوّل في هذا الإصدار.",
+  "Open audit log": "فتح سجل التدقيق",
+  "Nothing recorded yet.": "لم يُسجَّل شيء بعد.",
 }

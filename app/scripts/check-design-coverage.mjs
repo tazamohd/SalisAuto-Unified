@@ -213,6 +213,7 @@ const REGISTRY_ALIAS = new Map([
   ['Main', 'Dashboard'],
   ['QualityCheck', 'WorkshopQC'],
   ['SettingsZatca', 'ZATCA-Settings'],
+  ['SettingsHome', 'Settings'],
 ])
 
 const entryFor = (screen) => {

@@ -80,6 +80,9 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   /* SettingsZatca.Mobile.dc.html — sub-header and one scroller; the board has
    * no action bar, and the nav opener is the same tablet-gate addition. */
   '/zatca-settings',
+  /* SettingsHome.Mobile.dc.html — sub-header with back, one scroller, no
+   * action bar; the nav opener is the same tablet-gate addition. */
+  '/settings',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {
