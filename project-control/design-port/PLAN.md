@@ -312,7 +312,136 @@ would have sent work the wrong way.
 
 ---
 
-## 9. Done means
+## 9. Audit: RBAC, registration, and the "no API" screens
+
+Added 2026-11-03 after a second review, asking three things directly: is RBAC implemented across all
+users and screens, is the registration section active, and what is wrong with the screens that show
+a `VITE_API_URL` message. **All three turned out to be already built.** The detail matters, because
+each one looks broken from the outside for a different and legitimate reason.
+
+### 9.1 RBAC is implemented and enforced, in three layers
+
+| Layer | State |
+|---|---|
+| **Registry** | 342 of 441 screens declare an RBAC `module`. The 99 `ungated` are **public (40), auth (30), reference (28)** and `ForcePasswordChange` — all surfaces where a module grant would be the wrong question. Exactly **one** app-surface screen is ungated, and deliberately: the server refuses every screen to a session on a reset password anyway. |
+| **App** | `navFor(role, …, grants, flags)` filters the sidebar — a group a role cannot see is *gone*, not disabled. `routes/RequireAccess.tsx` guards every gated route, with four distinct outcomes: still deciding (waits), session expired → `/session-expired`, never signed in → `/login`, signed in but wrong role → `/unauthorized`, and reset password → `/force-password-change`. It is applied in generic route loops, so coverage is not per-route hand-wiring. `can(module, action)` is then used inside **147 screens** for action-level gating, with `canScreen` and `featureOff` behind it. |
+| **Server** | **604 `requirePermission` calls across 570 handlers.** The ten route files without it use the right alternative guard instead — `requireStaticPermission` (access-policy, feature-flags, rbac-matrix), `requirePlatformOperator` (platform), `requireImpersonationOperator` (platform-impersonation) — or are `public-*`/`health`. Plus row-level security through `withTenant()` on every tenant table. |
+
+Only **two handlers in the whole server are genuinely unguarded, and both are correct**:
+`GET /feature-flags` returns the caller's own organization's flags through `withTenant` (reading your
+own flags needs no grant), and `POST /auth/impersonation/end` is authorised by the token's own
+impersonation claim — its comment says "No module grant is checked, and none would be right".
+
+`RequireAccess`'s own docstring is worth keeping in mind: *"This is convenience, not security. Every
+one of these decisions is made again on the server… A guard that only lives in the client is a guard
+an attacker skips by not using the client."*
+
+**One real defect was found here and fixed** — see §9.4.
+
+### 9.2 Registration is built end-to-end, in both modes
+
+There are two distinct things called registration, and both work:
+
+| Screen | Size | Wired to |
+|---|---|---|
+| `auth/Register.tsx` | 416 lines | `useSession().register()` → demo: `registerDemoAccount`; live: `POST /auth/register`. Validates, puts field-attributed server refusals *on* the field, carries organization name and kind, and redirects by role through `destinationFor`. |
+| `admin/BusinessRegistration.tsx` | 903 lines | `registrationApi` → `GET /registration/form`, `GET /registration`, `POST /registration`. Reached as a panel inside **Settings**. |
+| `admin/RegistrationVerification.tsx` | 376 lines | `platformRegistrationApi` → `GET /platform/registrations`, `/:id`, `POST /:id/verification/:state`, `POST /:id/registry-check`. Reached as a panel inside **Organizations**. |
+
+Server side: **seven endpoints** in `server/src/routes/registration.ts`. Nothing is missing and
+nothing needs activating in code. The two admin panels are inert only when there is no API URL,
+which is §9.3 and is by design.
+
+> I nearly reported those two admin screens as unreachable orphans — they have no registry entry of
+> their own. They are embedded panels, imported by `Settings.tsx` and `Organizations.tsx`. Checking
+> before claiming is the only reason that is not in this file as a finding.
+
+### 9.3 The `VITE_API_URL` screens are the demo build, and it is gated
+
+**62 API clients** are declared as `export const xApi: X | null = API_URL ? createX(API_URL) : null`.
+With no `VITE_API_URL` every one is `null`, the app renders from the design fixtures
+(`src/data/repository/active.ts`), and a **demo badge** marks it. Screens then say so in words —
+"This build has no API configured… Nothing is shown here rather than invented settings" — which is
+the same honesty rule the rest of the repo follows.
+
+This is not drift. `app/scripts/check-api-config.mjs` is a build gate that closes both accidents:
+
+- A build **must declare** `SALIS_BUILD_KIND` (`production` | `demo` | `test`). An undeclared build
+  fails everywhere, because an undeclared fixture build is exactly the accidental delivery the gate
+  exists for.
+- **`SALIS_BUILD_KIND=production` with no `VITE_API_URL` fails the build.**
+- It also checks the CSP: the shipped policy is `connect-src 'self'` plus `API_CSP_ORIGINS`
+  (`app/api-config.mjs`), and a build pointed at a cross-origin API the list does not name is
+  refused — the repository's documented "most likely first-deployment failure".
+
+**So making those screens live is a deployment, not a code change:** deploy the API, set
+`VITE_API_URL`, build with `SALIS_BUILD_KIND=production`, and name the API origin in
+`app/api-config.mjs` followed by `npm run gen:headers`. `.github/workflows/deploy-api-staging.yml`
+already does this shape for staging.
+
+### 9.4 The one real defect found, and fixed
+
+**The RBAC action letters had drifted between the code and its own test.** `Action` is six letters —
+`v` view, `c` create, `e` edit, **`d` delete**, `a` approve, **`x` export** — and that reading is
+settled in `src/data/types.ts`, in `docs/MASTER_RBAC_MATRIX.md` ("x is export, never delete") and in
+the server, whose generic export route gates on `'x'` and audits the act as `export`.
+
+`app/tests/unit/rbac.test.ts` still declared **five**, omitting `d`, and carried an `it.fails`
+marker describing the drift as unresolved. Two consequences:
+
+- The suite's single "expected failure" was a marker for a defect that had already been fixed
+  everywhere except in the test's own constant.
+- More seriously, the **deny-by-default test loops over that list** — so `delete` was the one action
+  never asserted to be refused to a role whose module does not name it. A real hole in a security
+  assertion, hidden by a stale constant.
+
+Fixed: `ACTIONS` now has all six, the shape test asserts six, the marker is an ordinary passing
+assertion that would catch a seventh letter, and the file runs **92/92 with no expected failures**.
+
+### 9.5 Verified state of the other packages
+
+Never run in this effort before today:
+
+- **`packages/contract`** — typecheck exit 0, **35 tests pass**.
+- **`server` typecheck** — exit 0, **zero errors**.
+- **`server` test suite** — 294 spec files; see the environment note below.
+
+> **Environment trap, worth an entry of its own.** `npm install` is needed in **all three** of
+> `app/`, `server/` and `packages/contract/`. With the contract's dependencies missing, the server
+> typecheck reports **756 errors** — 103 of them `TS2307: Cannot find module 'zod'`, the rest
+> `unknown`/implicit-`any` cascading from it. It looks exactly like a broken codebase and is
+> entirely the missing install. With the contract installed, the same command is clean.
+>
+> The server suite additionally needs PostgreSQL and two roles, the arrangement
+> `.github/workflows/ci.yml` uses. Without creating any `.env` (AGENTS.md forbids it), pass them as
+> environment variables:
+> ```
+> pg_ctlcluster 16 main start
+> psql -c "create role salis login superuser password 'salis'"   # as postgres
+> psql -c "create database salis_test owner salis"
+> cd server && DATABASE_ADMIN_URL=postgresql://salis:salis@localhost:5432/salis_test \
+>   DATABASE_URL=postgresql://salis_app:salis_app@localhost:5432/salis_test \
+>   JWT_SECRET=ci-test-secret npx tsx scripts/migrate.ts && … npm test
+> ```
+> `scripts/migrate.ts` creates `salis_app` from `DATABASE_URL`'s credentials on first run. The two
+> roles are not optional: the bootstrap superuser bypasses RLS even where the migrations force it,
+> which is what ~48 failing isolation assertions once reported. **The suite takes ~82 minutes** (294
+> files, each resetting the schema, run serially).
+
+### 9.6 What this means for the plan
+
+The three things asked about need no implementation work, so they do not become streams. What they
+do change:
+
+1. **A deployment task belongs on this plan** — deploy the API and build as `production` — because
+   until that happens, 62 API clients, the business-registration panels and anything else behind a
+   live seam cannot be *seen* working, only read. That is a different kind of risk from an unported
+   screen and it is not tracked anywhere today.
+2. **The RBAC fix is done** (§9.4) and the suite no longer carries an expected failure.
+3. **The environment trap is now written down** so the next session does not spend a round chasing
+   756 phantom errors.
+
+## 10. Done means
 
 **Per screen** — the gate's row clears (`✓ <CanvasName>` in `--verbose`), the ledger drops by one,
 the quadrant spec passes 4×N, gates/linters/typecheck/tests are green, every omission is recorded in
