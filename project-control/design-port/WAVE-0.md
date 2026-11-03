@@ -994,6 +994,8 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 ## Next action
 
+**T4 (entry-bundle attribution) claimed 2026-11-03** - a session is attributing the 4.2 kB drift between 24db47c and the tip and costing the check-bundle gate options. Do not start it again.
+
 **Claimed 2026-11-03: T3 (`Main` → `Dashboard`, close section 1) is taken by a session on this branch.**
 
 **Claimed 2026-11-03: T1 (port `QualityCheck` → `WorkshopQC`, `/workshop-qc`) is taken by a session on this branch.**
