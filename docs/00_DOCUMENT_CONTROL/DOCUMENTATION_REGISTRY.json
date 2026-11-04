@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-04",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1894,7 +1894,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 59936,
+      "bytes": 59957,
       "lines": 715,
       "type": "GENERATED",
       "archived": false,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/UAT/DEF-013-ARABIC-REVIEW.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 5365,
-      "lines": 47,
+      "bytes": 6627,
+      "lines": 52,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2268,8 +2268,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 6146,
-      "lines": 112,
+      "bytes": 8978,
+      "lines": 162,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -17998,8 +17998,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 195490,
-      "lines": 474,
+      "bytes": 197408,
+      "lines": 478,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

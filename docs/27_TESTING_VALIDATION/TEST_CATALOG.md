@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Sources as of:** 2026-11-04
 
-669 spec files containing 7195 test cases.
+669 spec files containing 7200 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 536 | 5466 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 536 | 5471 | Handler behaviour, repository seam, presentation |
 | E2E | 42 | 333 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 26 | 352 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 297 | 4079 |
-| app | 318 | 2705 |
+| server | 297 | 4081 |
+| app | 318 | 2708 |
 | browser | 54 | 411 |
 
 ## Suites
@@ -99,7 +99,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/workshop.spec.ts` | E2E | 14 | owner, technician |
 | `app/src/components/ui/icon-registry.test.ts` | UNIT_OR_API | 2 | — |
 | `app/src/data/ar-coverage.test.ts` | UNIT_OR_API | 4 | — |
-| `app/src/data/ar-def013.test.ts` | UNIT_OR_API | 1 | — |
+| `app/src/data/ar-def013.test.ts` | UNIT_OR_API | 4 | — |
 | `app/src/data/repository.test.ts` | UNIT_OR_API | 3 | — |
 | `app/src/data/repository/http.test.ts` | UNIT_OR_API | 3 | — |
 | `app/src/lib/punchAttendance.test.ts` | UNIT_OR_API | 11 | — |
@@ -550,7 +550,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/identity-verifier-port.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/impersonation.test.ts` | UNIT_OR_API | 42 | owner, superadmin, manager, test, qc, advisor, accountant |
 | `server/tests/inspection-finding-review.test.ts` | UNIT_OR_API | 15 | test, technician, advisor, manager, customer |
-| `server/tests/inspection-findings-summary.test.ts` | UNIT_OR_API | 2 | owner, customer |
+| `server/tests/inspection-findings-summary.test.ts` | UNIT_OR_API | 3 | owner, customer, advisor |
 | `server/tests/inspection-findings.test.ts` | UNIT_OR_API | 15 | technician, frontdesk, advisor, manager, customer |
 | `server/tests/insurance-case.test.ts` | UNIT_OR_API | 19 | accountant, technician, owner |
 | `server/tests/insurance-loans.test.ts` | UNIT_OR_API | 14 | accountant, technician, owner |
@@ -689,7 +689,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vat-return.test.ts` | UNIT_OR_API | 9 | accountant, owner |
 | `server/tests/vehicle-cost-report.test.ts` | UNIT_OR_API | 9 | owner |
 | `server/tests/vehicle-health.test.ts` | UNIT_OR_API | 9 | owner, manager, parts, hr, advisor |
-| `server/tests/vehicle-history-share.test.ts` | UNIT_OR_API | 3 | manager |
+| `server/tests/vehicle-history-share.test.ts` | UNIT_OR_API | 4 | manager, accountant |
 | `server/tests/vehicle-identity.test.ts` | UNIT_OR_API | 13 | advisor, customer, manager, owner |
 | `server/tests/vehicle-parties.test.ts` | UNIT_OR_API | 16 | owner, customer |
 | `server/tests/video-estimates.test.ts` | UNIT_OR_API | 6 | advisor, technician, hr, customer |
