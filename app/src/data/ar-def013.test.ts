@@ -46,6 +46,19 @@ describe('DEF-013 Arabic labels', () => {
     }
   })
 
+  it('labels a method the same way when READ BACK off a row', () => {
+    // The regression this catches: the input modals were routed through the
+    // helper but the read views — the receipts table in Accounting.tsx and
+    // BankReconciliation.tsx — still passed the row's raw method to t(), so a
+    // credit receipt displayed دائن once saved. A method only ever reaches
+    // those views as a plain string off the server.
+    const fromRow: string = 'Credit'
+    expect(served[paymentMethodLabel(fromRow, true)]).toBe('ائتمان')
+    // And an unrecognised method displays as itself rather than vanishing.
+    expect(paymentMethodLabel('Crypto', true)).toBe('Crypto')
+    expect(paymentMethodLabel('Crypto', false)).toBe('Crypto')
+  })
+
   it('serves the ledger sense of a bare Credit, not the facility sense', () => {
     // The split only holds while the bare key stays out of the overrides: an
     // override reintroducing ائتمان here would silently relabel the Debit /

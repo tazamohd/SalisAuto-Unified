@@ -35,7 +35,13 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      # persist-credentials: false — the default leaves the checkout token in
+      # .git/config, where every later step can reach it, and the steps after
+      # this one run third-party code: three `npm ci` installs and the test
+      # suites. Nothing here pushes, so the token is not needed past checkout.
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:

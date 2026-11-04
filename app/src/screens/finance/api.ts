@@ -131,8 +131,13 @@ const PAYMENT_METHOD_AR_KEY: Record<PaymentMethod, string> = {
  *  dictionary key; in English it is displayed verbatim. Hence the branch
  *  rather than one map: English gets the plain method name, Arabic gets the
  *  key that resolves to the right sense. */
-export function paymentMethodLabel(method: PaymentMethod, rtl: boolean): string {
-  return rtl ? PAYMENT_METHOD_AR_KEY[method] : method
+/*  Takes a plain string, not only a `PaymentMethod`, because the read views
+ *  (the receipts table, bank reconciliation) render whatever method the server
+ *  stored on a row, and a row written before a method was renamed — or by a
+ *  future version — must still display as itself rather than as nothing. */
+export function paymentMethodLabel(method: string, rtl: boolean): string {
+  if (!rtl) return method
+  return PAYMENT_METHOD_AR_KEY[method as PaymentMethod] ?? method
 }
 
 export interface PaymentInput {

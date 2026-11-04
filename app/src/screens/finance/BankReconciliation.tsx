@@ -21,7 +21,7 @@ import {
   ServerScopeNote,
 } from '@/screens/accounting/ReportControls'
 import { downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
-import { matchStatementLine, writeFailureMessage } from './api'
+import { matchStatementLine, paymentMethodLabel, writeFailureMessage } from './api'
 import { fromHalalas, toHalalas } from './money'
 
 /** Bank reconciliation.
@@ -62,7 +62,7 @@ function ReceiptStatus({ value }: { value: string }) {
 }
 
 export function BankReconciliation() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { data: receipts = [], isLoading, error, refetch } = useCollection('receipts')
   const statements = useCollection('bankStatements')
@@ -118,7 +118,7 @@ export function BankReconciliation() {
     { header: 'Date', cell: (r) => r.date },
     { header: 'Customer', cell: (r) => r.customer },
     { header: 'Invoice', cell: (r) => r.invoice, code: true },
-    { header: 'Method', cell: (r) => t(r.method) },
+    { header: 'Method', cell: (r) => t(paymentMethodLabel(r.method, rtl)) },
     {
       header: 'Amount',
       cell: (r) => <Money sar={fromHalalas(receiptHalalas(r as unknown as Record<string, unknown>))} className="font-semibold" />,

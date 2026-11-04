@@ -14,6 +14,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { RaiseReceiptModal } from '@/screens/finance/RaiseReceiptModal'
+import { paymentMethodLabel } from '@/screens/finance/api'
 import { AccountFormModal } from './AccountFormModal'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
 import { ExpenseFormModal } from './ExpenseFormModal'
@@ -417,7 +418,7 @@ export function Expenses() {
 type Receipt = RowOf<'receipts'>
 
 export function Receipts() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const { data: receipts = [], isLoading, isError, error, refetch } = useCollection('receipts')
@@ -431,7 +432,7 @@ export function Receipts() {
     { header: 'Date', cell: (r) => r.date },
     { header: 'Customer', cell: (r) => r.customer },
     { header: 'Invoice', cell: (r) => r.invoice, code: true },
-    { header: 'Payment Method', cell: (r) => t(r.method) },
+    { header: 'Payment Method', cell: (r) => t(paymentMethodLabel(r.method, rtl)) },
     { header: 'Amount', cell: (r) => <Money sar={parseSar(r.amount)} className="font-semibold" /> },
     { header: 'Status', cell: (r) => <LedgerStatus value={r.status} /> },
   ]
