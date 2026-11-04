@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 363 requirements
+**Status:** GENERATED · **Sources as of:** 2026-10-30 · 366 requirements
 
 ## What these requirements are, and what they are not
 
@@ -36,7 +36,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 
 | ID | Statement | Capability | Endpoints | Screens | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| FR-WORKSHOP-001 | The system provides workshop operations through 46 screens and 275 API endpoints, gated by the `jobcards`, `appointments`, `estimates` permission modules. | CAP-WORKSHOP | 275 | 46 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-WORKSHOP-001 | The system provides workshop operations through 44 screens and 281 API endpoints, gated by the `jobcards`, `appointments`, `estimates` permission modules. | CAP-WORKSHOP | 281 | 44 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERS-001 | The system provides customer management through 4 screens and 24 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 24 | 4 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-VEHICLES-001 | The system provides vehicle management through 18 screens and 135 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 135 | 18 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 11 screens and 66 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 66 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -49,10 +49,10 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 8 screens and 71 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 71 | 8 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PORTALS-001 | The system provides portals and channels through 40 screens and 17 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules. | CAP-PORTALS | 17 | 40 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-AI-001 | The system provides ai and automation through 22 screens and 42 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 42 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PLATFORM-001 | The system provides administration and platform through 54 screens and 244 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 244 | 54 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PLATFORM-001 | The system provides administration and platform through 54 screens and 246 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 246 | 54 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-IDENTITY-001 | The system provides identity and access through 30 screens and 23 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 23 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-WEBSITE-001 | The system provides public website and acquisition through 40 screens and 2 API endpoints, gated by the domain permission modules. | CAP-WEBSITE | 2 | 40 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-CUSTOMERAPP-001 | The system provides customer mobile application through 11 screens and 18 API endpoints, gated by the domain permission modules. | CAP-CUSTOMERAPP | 18 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-CUSTOMERAPP-001 | The system provides customer mobile application through 11 screens and 21 API endpoints, gated by the domain permission modules. | CAP-CUSTOMERAPP | 21 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-DESIGNSYSTEM-001 | The system provides design system and reference surfaces through 28 screens and 0 API endpoints, gated by the domain permission modules. | CAP-DESIGNSYSTEM | — | 28 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-RULE-APPROVALS-checkApprovalCeiling | A value above the role's ceiling must escalate rather than be approved. | — | — | — | `packages/contract/src/rules/approvals.ts` |
 | FR-RULE-APPROVALS-checkQcIndependence | A technician cannot pass QC on a repair they performed. | — | — | — | `packages/contract/src/rules/approvals.ts` |
@@ -80,7 +80,9 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-RULE-WORKSHOP-checkBayFree | `checkBayFree` is enforced for workshop. | — | — | — | `packages/contract/src/rules/workshop.ts` |
 | FR-RULE-WORKSHOP-checkCheckInPolicy | Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records ("whether the check-in offers add-on suggestions") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape. | — | — | — | `packages/contract/src/rules/workshop.ts` |
 | FR-RULE-WORKSHOP-checkEstimateFresh | An expired estimate cannot be approved. | — | — | — | `packages/contract/src/rules/workshop.ts` |
+| FR-RULE-WORKSHOP-checkGatePassRelease | Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one. | — | — | — | `packages/contract/src/rules/workshop.ts` |
 | FR-RULE-WORKSHOP-checkInvoiceable | A completed job card is required before invoicing. | — | — | — | `packages/contract/src/rules/workshop.ts` |
+| FR-RULE-WORKSHOP-checkStageGates | The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing. | — | — | — | `packages/contract/src/rules/workshop.ts` |
 | FR-RULE-WORKSHOP-checkStageTransition | A stage gate cannot be skipped. The table is consulted through the shared lifecycle framework (`rules/transitions.ts`), but the job keeps its own sentences and its `to` field: `POST /jobs/:id/transition` and the app's workshop screens pin these exact messages, and routing them through `checkTransition` would append " closed is final." to the closed case. | — | — | — | `packages/contract/src/rules/workshop.ts` |
 
 ## Non-functional requirements
@@ -98,8 +100,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | NFR-REL-001 | A replayed Idempotency-Key returns the stored response and creates no second business effect; the same key with a different body is refused. | server/src/http/idempotency.ts + idempotency_keys unique index | CODE_AND_SCHEMA |
 | NFR-REL-002 | Concurrent updates are resolved optimistically on a database-maintained version column; a stale write is refused, not silently applied. | bump_version trigger on every tenant table | DATABASE_CONSTRAINT |
 | NFR-A11Y-001 | Colour-contrast violations do not increase. The axe sweep is ratcheted per route and per viewport. | project-control/BASELINE.json axeColourContrastNodes + app/e2e/a11y.spec.ts | RATCHETED_BASELINE |
-| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 441 of 441, rtlHazards 0 | MEASURED_REGISTRY |
-| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 441 of 441 | MEASURED_REGISTRY |
+| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 439 of 439, rtlHazards 0 | MEASURED_REGISTRY |
+| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 439 of 439 | MEASURED_REGISTRY |
 | NFR-PERF-001 | Bundle size and golden-path timings stay within the recorded ratchet. | app/scripts/check-bundle.mjs, app/scripts/golden-paths.mjs | RATCHETED_BASELINE |
 | NFR-OPS-001 | The service exposes liveness and readiness probes that are reachable without a token. | GET /health, GET /ready (server/src/routes/health.ts) | CODE |
 
@@ -144,6 +146,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-DELIVERY-SIGNOFFS | `delivery_signoffs` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-GATE-PASSES | `gate_passes` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOB-HOLDS | `job_holds` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-JOB-LINE-PROGRESS | `job_line_progress` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-RECEPTION-QUEUE-ENTRIES | `reception_queue_entries` holds 26 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-WAITING-ROOM-DISPLAYS | `waiting_room_displays` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CANNED-JOBS | `canned_jobs` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
@@ -343,7 +346,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-RBAC-MATRIX | `rbac_matrix` holds 12 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-EMERGING-TECHNOLOGIES | `emerging_technologies` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-NEXT-GEN-TECHNOLOGIES | `next_gen_technologies` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-QUALITY-CONTROL | `quality_control` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-QUALITY-CONTROL | `quality_control` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-WORKFLOW-BUILDER | `workflow_builder` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-WORKFLOW-RUNS | `workflow_runs` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-WORKFLOW-RUN-STEPS | `workflow_run_steps` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

@@ -358,9 +358,38 @@ describe('the approval link base cannot be the development default in production
     expect(() => loadEnv(production)).toThrow(/APPROVAL_LINK_URL_BASE points at localhost/)
   })
 
+  describe('and neither can the vehicle-history share link base', () => {
+    const withApproval = { ...production, APPROVAL_LINK_URL_BASE: 'https://app.salisauto.app/estimate-approval' }
+
+    it('refuses the localhost default in production', () => {
+      expect(() => loadEnv(withApproval)).toThrow(/VEHICLE_HISTORY_URL_BASE points at localhost/)
+    })
+
+    it('refuses plain http in production', () => {
+      expect(() =>
+        loadEnv({ ...withApproval, VEHICLE_HISTORY_URL_BASE: 'http://app.salisauto.app/shared-vehicle-history' }),
+      ).toThrow(/VEHICLE_HISTORY_URL_BASE/)
+    })
+
+    it('accepts a public https URL in production', () => {
+      const publicBase = 'https://app.salisauto.app/shared-vehicle-history'
+      expect(loadEnv({ ...withApproval, VEHICLE_HISTORY_URL_BASE: publicBase }).VEHICLE_HISTORY_URL_BASE).toBe(publicBase)
+    })
+
+    it('leaves development on the localhost default', () => {
+      expect(loadEnv({ DATABASE_URL: 'postgresql://example.invalid/salis' }).VEHICLE_HISTORY_URL_BASE).toBe(
+        'http://localhost:5173/shared-vehicle-history',
+      )
+    })
+  })
+
   it('accepts a public https URL and leaves development on the default', () => {
     const publicBase = 'https://app.salisauto.app/estimate-approval'
-    expect(loadEnv({ ...production, APPROVAL_LINK_URL_BASE: publicBase }).APPROVAL_LINK_URL_BASE).toBe(publicBase)
+    const historyBase = 'https://app.salisauto.app/shared-vehicle-history'
+    expect(
+      loadEnv({ ...production, APPROVAL_LINK_URL_BASE: publicBase, VEHICLE_HISTORY_URL_BASE: historyBase })
+        .APPROVAL_LINK_URL_BASE,
+    ).toBe(publicBase)
     expect(loadEnv({ DATABASE_URL: 'postgresql://example.invalid/salis' }).APPROVAL_LINK_URL_BASE).toBe(
       'http://localhost:5173/estimate-approval',
     )

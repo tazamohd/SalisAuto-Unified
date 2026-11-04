@@ -117,10 +117,11 @@ export function useJobStage(): JobStageValue {
     status,
     error,
     refused,
-    // `jobcards:e` is what `POST /jobs/:id/transition` requires. Passing QC
-    // additionally requires `a`, which the QC screen checks for itself.
+    // `POST /jobs/:id/transition` takes `jobcards:e`, or `a` for the moves out
+    // of QC and to closed — the QC inspector holds `a` without `e`. Screens
+    // that edit the card check `e` themselves; the server re-checks each move.
     chosen: Boolean(requested),
-    mayAdvance: can('jobcards', 'e') && isLive && Boolean(requested),
+    mayAdvance: (can('jobcards', 'e') || can('jobcards', 'a')) && isLive && Boolean(requested),
     advance,
     dismissError: () => {
       setError(null)

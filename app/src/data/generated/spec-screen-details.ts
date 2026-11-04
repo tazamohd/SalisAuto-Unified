@@ -19,23 +19,11 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "group": "Team & HR",
     "screenshot": "spec-shots/101-Technician-Performance.png"
   },
-  "102": {
-    "purpose": "PWA interface for technicians on the move.",
-    "roles": "Technician",
-    "group": "Technician App",
-    "screenshot": "spec-shots/102-Technician-Mobile.png"
-  },
   "103": {
     "purpose": "Quick access dashboard for mobile technicians.",
     "roles": "Technician",
     "group": "Technician App",
     "screenshot": "spec-shots/103-Technician-App-Home.png"
-  },
-  "104": {
-    "purpose": "Job list optimized for mobile screens.",
-    "roles": "Technician",
-    "group": "Technician App",
-    "screenshot": "spec-shots/104-Technician-App-Jobs.png"
   },
   "105": {
     "purpose": "Mobile-based time recording.",

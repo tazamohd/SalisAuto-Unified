@@ -20,6 +20,7 @@ import { railIndexFor, railLabelFor, stageScreenFor, type JobRow } from './stage
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
+import { AssignTechnicianControl } from './AssignTechnician'
 /* ── end CC-03 ── */
 
 /** The job card as one record: who, what vehicle, which stage, what it costs.
@@ -333,6 +334,7 @@ function MobileLayout({
 
         {/* CC-03: the same offer the desktop panel shows, under the name. */}
         <AssignmentOfferPanel jobRef={job._id ?? job.id} />
+        <AssignTechnicianControl job={job} currentName={technician?.name} />
 
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
@@ -504,6 +506,8 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
       {/* CC-03: the offer behind the name above — accepted, rejected, or
           waiting on an answer the office owes the technician. */}
       <AssignmentOfferPanel jobRef={job._id ?? job.id} />
+
+      <AssignTechnicianControl job={job} currentName={technician?.name} />
 
       <div className="grid grid-cols-2 gap-2.5">
         {/* Check-In Time is the record's own creation stamp. The design's other

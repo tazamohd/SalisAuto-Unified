@@ -85,20 +85,25 @@ export async function request<TResult>(
      *  rather than the error envelope). Returning true hands that body back
      *  as the result instead of throwing. Stripped before `fetch`. */
     acceptBody?: (status: number, body: unknown) => boolean
+    /** For a public link read whose token in the URL is the whole credential:
+     *  send no bearer token and no cookies, even when a staff member is signed
+     *  in on the same browser. A forwarded link has no business carrying the
+     *  session of whoever happens to open it. Stripped before `fetch`. */
+    anonymous?: boolean
   } = {},
 ): Promise<TResult> {
-  const { acceptBody, ...fetchInit } = init
+  const { acceptBody, anonymous, ...fetchInit } = init
   const headers = new Headers(init.headers)
   headers.set('accept', 'application/json')
   if (init.body) headers.set('content-type', 'application/json')
-  const token = accessToken()
+  const token = anonymous ? null : accessToken()
   if (token) headers.set('authorization', `Bearer ${token}`)
   if (init.idempotencyKey) headers.set('idempotency-key', init.idempotencyKey)
   if (init.version !== undefined) headers.set('if-match-version', String(init.version))
 
   let response: Response
   try {
-    response = await fetch(url, { ...fetchInit, headers, credentials: 'include' })
+    response = await fetch(url, { ...fetchInit, headers, credentials: anonymous ? 'omit' : 'include' })
   } catch (cause) {
     throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
   }

@@ -470,6 +470,9 @@ jobs:
           RATE_LIMIT_MAX: '100000'
           AUTH_RATE_LIMIT_PER_MINUTE: '1000'
           LOGIN_RATE_LIMIT_PER_MINUTE: '1000'
+          # No messaging provider here: one-time codes go to api.log, where
+          # e2e/live/workshop-full-flow.spec.ts reads the customer's SMS code.
+          OTP_TRANSPORT: log
         run: nohup npx tsx src/index.ts > "$RUNNER_TEMP/api.log" 2>&1 &
 
       # wait-on is not an app dependency; a curl loop needs nothing installed.
@@ -495,6 +498,7 @@ jobs:
         working-directory: app
         env:
           PLAYWRIGHT_HTML_OPEN: never
+          LIVE_API_LOG: ${{ runner.temp }}/api.log
         run: npm run e2e:live -- --reporter=list,html
 
       - name: Upload the Playwright report

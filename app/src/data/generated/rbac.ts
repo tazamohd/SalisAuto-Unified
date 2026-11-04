@@ -1330,8 +1330,6 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Purchase-Agent-Suppliers": "procurement",
   "Client-Portal-Appointments": "portalcustomer",
   "Client-Portal-Vehicles": "portalcustomer",
-  "Technician-App-Jobs": "jobcards",
-  "Technician-Mobile": "jobcards",
   "Technician-Portal-Dashboard": "jobcards",
   "Technician-Portal-My-Jobs": "jobcards",
   "Workshop-Calendar": "jobcards",
