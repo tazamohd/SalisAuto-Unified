@@ -104,6 +104,9 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * draws no action bar (nothing on it is a single primary action) and no
    * overflow control; the menu opener is the tablet gate's requirement. */
   '/customer-reviews-ratings',
+  /* Campaigns.Mobile.dc.html — sub-header over one scroller; the board's one
+   * action sits inside the composer, so there is no action bar. */
+  '/campaigns',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

@@ -1386,6 +1386,20 @@ Ported onto the existing `CustomerReviews` (`/customer-reviews-ratings`, a featu
 - The "Needs reply" filter (and its count) — follows from the reply gap; filters are All and Low (≤3).
 - Vehicle name beside the job card id — the row holds `jobCardId` only.
 
+## Screens — Campaigns (T9)
+
+`/campaigns` only: the new `campaigns-board.tsx` renders when `Campaigns` has no `channel`; the email, SMS and WhatsApp wrappers keep their tables (they have boards of their own). Name matches the registry, so no alias pair. Phone: `MobileSubHeader` + one scroller in `OWNS_MOBILE_CHROME`; the board's one action lives inside the composer, so no action bar.
+
+**Consent.** The composer reads, per saved segment and per channel, the server's consented count (`GET /crm/customer-segments/:id` → `live.reachable`, the one rule in `server/src/crm/segments.ts`). Send is offered only with a segment whose count on the campaign's own channel is above zero; otherwise the button is `aria-disabled` and the reason is written beside it. A build with no API shows no count and no send. "Handled by the provider" is not offered from here. Nothing on the screen writes the consent log. Pinned in `tests/component/campaigns-board-consent.test.tsx`.
+
+**The board draws, and nothing can serve (omitted, not stubbed):**
+- Scheduling ("Sunday 9 am", "custom") — `POST /crm/campaigns/:id/send` only sends now.
+- Revenue, opt-in rate and opt-out tiles, and per-campaign revenue — no column holds revenue and no consent aggregate exists. Tiles are reach, open rate, click rate, conversions instead.
+- On/off switches on "automated campaigns" — a campaign row has no automation flag. The list shows status, reach, conversions and spend.
+- Multi-select audience pills ("service due", "Toyota owners"…) with a made-up overlap formula — an audience is one saved segment, whose count is the server's.
+- Template link (SettingsTemplates) and the SMS cost estimate — no template reference on a campaign; no price.
+- Anything about replies — G-18, no inbound path.
+
 ## Next action
 
 **T4 (entry-bundle attribution) — done 2026-11-03.** Entry was 290.4 kB at `24db47c`, 294.7 kB at tip `272d759`
