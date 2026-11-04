@@ -97,6 +97,9 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * and title over one scroller over an action bar; the board draws no
    * overflow control, so the header's menu button is the tablet gate's. */
   '/bank-reconciliation',
+  /* Expenses.Mobile.dc.html — same shape; its action bar carries "New
+   * expense" for a role that may create one. */
+  '/expenses',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

@@ -1135,8 +1135,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Expenses.dc.html",
-    "designMobileSource": "project/Expenses.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Expenses.dc.html",
+    "designMobileSource": "project/workshop-flow/Expenses.Mobile.dc.html",
     "featureMapSource": null
   },
   {

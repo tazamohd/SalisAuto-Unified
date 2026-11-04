@@ -4412,4 +4412,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Statement period": "فترة الكشف",
   "matched": "مطابقة",
 
+  // ── Mini ERP: Expenses boards (section 13) ──────────────────────────────────
+  "Record an expense with its vendor, category, date and amount.": "سجّل مصروفاً بمورده وتصنيفه وتاريخه ومبلغه.",
+
 }

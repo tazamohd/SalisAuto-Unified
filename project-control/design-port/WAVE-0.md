@@ -1231,6 +1231,57 @@ Pre-existing, not from this screen: `e2e/a11y.spec.ts` on `/bank-reconciliation`
 serious colour-contrast node, `.border-salis-orange` — the DemoBadge defect recorded in
 `ebfd1fd`. Measured identical with this change stashed.
 
+### Screens — Expenses (T7, section 13)
+
+`Expenses{,.Mobile}.dc.html` → `Expenses` at `/expenses` (the `Expenses` export of
+`screens/accounting/Accounting.tsx`). Same name in the registry, so no alias pair. Mapping
+confirmed by reading: the screen lists the `expenses` collection and opens the expense form.
+`/expenses` joined `OWNS_MOBILE_CHROME`; spec `e2e/quadrants/Expenses.spec.ts` green 24/24 as the
+accountant (the role holding `accounting:c`); tablet grep 16/16; `accounting.spec.ts`,
+`accounting-reconciliation.spec.ts` and `navigation.spec.ts` 112/112. Ledger 67 → 66.
+
+What the board draws that the data cannot hold — omitted, not stubbed:
+- **The inline form's cost centre, reclaimable-VAT switch, supplier VAT number and receipt photo.**
+  An expense row holds code, date, category, vendor, amount and status (`server/src/db/schema.ts`)
+  and nothing else; `routes/expenses.ts` says outright an expense carries one gross figure and no
+  VAT.
+- **The VAT amount under the switch.** The board derives it in the browser from the gross
+  (`amount / 1.15 × 0.15`). That is a money computation the client must not make.
+- **"Last month by category" and its 212,230.00 total.** No server source sums expenses by
+  category; adding the rows up in the browser is forbidden.
+- **The success line with a new expense code** (`EXP-26-0418`). The existing form toasts instead.
+- **The board's inline form itself.** "New expense" is a card that opens the existing
+  `ExpenseFormModal`, which records the columns an expense does hold.
+
+Found on the way, **not fixed** (pre-existing, outside this task): **the server has no create route
+for expenses.** `routes/expenses.ts` builds approve and pay only ("Creating expenses and rejecting
+them are not built here"), and the generic router keeps the collection read-only. So the existing
+form's `useCreate('expenses')` can only succeed on the fixtures; on a live build it has nowhere to
+write. The card is drawn for `accounting:c` exactly as the old header button was. Building the
+create route is its own task: a contract entity, a route and an RLS-checked write.
+
+### Screens — ProfitLoss (T7, section 13) — **stopped: the mapping needs a decision**
+
+`PLAN.md` maps `ProfitLoss` → `Profit-Analysis` (`/profit-analysis`) from name and route overlap.
+On reading, three registered screens each match part of the board, and none matches all of it:
+
+| Entry | Route | File | What it shares with the board |
+|---|---|---|---|
+| `Profit-Analysis` | `/profit-analysis` | `screens/bi/ProfitAnalysis.tsx` (`GET /bi/reports/profit`) | KPI row (net income, net margin, revenue), by month, by branch, by account |
+| `Loss-Account` | `/loss-account` | `screens/accounting/LossAccount.tsx` (`GET /accounting/reports/statements`) | the board's own title, "Profit and Loss Account", period lines account by account |
+| `Income-Statement` | `/income-statement` | `screens/accounting/IncomeStatement.tsx` (trial balance) | the board's centre section, "Income statement", revenue → net |
+
+The board draws a KPI row (revenue, **gross** margin, net profit, net margin), an income statement
+with a month switcher (labour revenue, parts revenue, COGS, gross profit, opex lines, net), a branch
+in the subtitle, Export, and a link to Expenses. **Not verified:** whether any of the three
+endpoints can serve gross profit, a COGS line or a labour/parts revenue split. Each screen's own
+docstring names only revenue, expense and net. Reskinning `Profit-Analysis` would also drop its by-branch and share-of-revenue
+views, which the board does not draw.
+
+Question for the owner: which entry is the ProfitLoss board? And do the other two keep their own
+screens, or fold in? Nothing was reskinned, `PORTED.json` does not list `ProfitLoss`, and the
+ledger is not lowered for it. Section 13 reads 2 of 3.
+
 ### Decisions taken
 
 - **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
