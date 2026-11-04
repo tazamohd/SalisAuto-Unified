@@ -71,3 +71,11 @@ shared files and rerun `npm run check-design-coverage -- --update` if COVERAGE.j
 2. Found, not fixed: the server has no create route for expenses, so the expense form only writes
    on fixtures (WAVE-0 *Screens — Expenses*).
 3. The server-suite failures (13, unexplained) await T2's clean-tree run.
+
+## Landed (2026-11-07)
+
+`81e558f` (ProfitLoss) could not be pushed on 2026-11-04: every fetch got HTTP 503 from the
+credential service. Once GitHub answered again it was rebased onto `cf16aac`, with both sides kept
+in every shared file, `ProfitLoss` appended to `PORTED.json`, and `i18n-coverage.ts` and
+`COVERAGE.json` regenerated (ledger 53). Verified on that base: gates 0, typecheck 0, app
+`npm test` 313 files 6012/6012, `ProfitLoss.spec.ts` 24/24, tablet grep 16/16. Then pushed.
