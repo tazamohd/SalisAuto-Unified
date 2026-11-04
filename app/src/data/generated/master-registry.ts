@@ -6927,8 +6927,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/PayrollPrep.dc.html",
+    "designMobileSource": "project/workshop-flow/PayrollPrep.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/141-Payroll-Management.png"
   },
   {

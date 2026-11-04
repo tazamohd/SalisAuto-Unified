@@ -88,6 +88,10 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * overflow control, so the header's menu opener is the tablet gate's
    * addition, as on the check-in and inspection boards. */
   '/leave-requests',
+  /* PayrollPrep.Mobile.dc.html — the runs list and the opened run in one
+   * scroller under `MobileSubHeader`; no overflow control is drawn, so the
+   * menu opener is the tablet gate's addition. */
+  '/payroll-management',
   /* Staff.Mobile.dc.html — the people landing: `MobileSubHeader` over one
    * scroller, with the menu opener added for the tablet gate as above.
    * `HR-Management` renders the same component, so it owns the chrome too. */

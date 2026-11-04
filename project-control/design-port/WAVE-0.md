@@ -1056,6 +1056,27 @@ purpose (a leave request names an employee), so the quadrant spec measures the c
 "no data source" state, not rows. Row rendering and the decision are pinned by
 `tests/hr-leave-requests.test.tsx`, which supplies rows (adapted: the decision is now on the card).
 
+**PayrollPrep — DONE** (`Payroll-Management`, `/payroll-management`; boards `PayrollPrep{,.Mobile}.dc.html`,
+"Payroll prep"). Mapping confirmed by route and component; alias pair `PayrollPrep`/`Payroll-Management` in
+both maps. Ported as a **reskin** (the orchestrator's layout decision, for the owner to confirm or reverse):
+the runs list stays; opening a run lays its lines table and a totals panel out **inline**, as the board
+draws one run, instead of the old modal; create run, add line, post ("Approve payroll" on the board is
+Post run) and the commission rules / statement all stay reachable. Phone: `MobileSubHeader` over one
+scroller, `/payroll-management` in `OWNS_MOBILE_CHROME` in the same commit. Money is the server's
+(`Pay`), never summed in the client. A draft run has no totals (frozen at post), so the panel says so
+rather than drawing zeros. Spec green 4x, tablet gate green for the route.
+
+What the board draws and the data cannot hold (omitted, never stubbed):
+- **WPS file export** — a labour-system output; G-04 gap, no port yet (`server/src/gov/ports/labour-systems.ts`, PLANNED).
+- **GOSI footnote** — needs each employee's scheme and a nationality column `employees` lacks; G-04 gap.
+- **Overtime column** and the **"timesheet not yet approved" blocker + Approve** — no stored overtime figure, and a payroll line does not link to a timesheet.
+- **Hijri period and payout date** — a run holds a Gregorian `YYYY-MM` only.
+- **"+ N other employees" roll-up** — every line is listed; the board's 6-row cut is fixture shape.
+
+Owner decisions open: the layout (inline, above) to confirm or reverse; WPS export in scope before the port exists.
+Verification limit: the e2e build is the demo build with no API, so the spec measures chrome and the
+"no data source" state; run, line, totals and post behaviour are pinned by `tests/hr-payroll-management.test.tsx`.
+
 ### Screens — Main (the dashboard), the last of section 1
 
 **Ported 2026-11-03 (T3)**, both compositions: `Main.dc.html` → the desktop, `Dashboard.Mobile.dc.html`

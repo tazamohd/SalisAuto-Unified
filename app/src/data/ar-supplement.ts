@@ -4414,4 +4414,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Mini ERP: Expenses boards (section 13) ──────────────────────────────────
   "Record an expense with its vendor, category, date and amount.": "سجّل مصروفاً بمورده وتصنيفه وتاريخه ومبلغه.",
 
+  // ── Design port · Payroll prep (T8) ────────────────────────────────────────
+  // "Payroll runs" heads the runs section; the totals note replaces the zeros a
+  // draft run would otherwise draw, since its totals are frozen only at post.
+  "Payroll runs": "مسيرات الرواتب",
+  "payroll runs": "مسيرات رواتب",
+  "Totals are frozen from the lines when the run is posted.": "تُثبَّت الإجماليات من البنود عند ترحيل المسير.",
 }
