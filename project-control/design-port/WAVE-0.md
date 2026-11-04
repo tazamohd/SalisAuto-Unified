@@ -1308,6 +1308,7 @@ needed: `data/generated/rbac.ts` 62 kB source, `SessionProvider.tsx` 41 kB, `gen
 
 **T1 done 2026-11-03: `QualityCheck` → `WorkshopQC` is ported, both compositions** — see *Screens — QualityCheck* above for the owner question (should a QC attempt record a road-test distance and an odometer-after?) and what was kept. The ledger dropped by one with it.
 > **T8 claimed (2026-11-03):** a session has taken `LeaveRequests` (`/leave-requests`), `Staff` (`/staff-scheduling`) and, last, `PayrollPrep` (`/payroll-management`) — section 14, People & HR. Do not start them.
+> **T8 PayrollPrep claimed (2026-11-04):** a follow-on session has taken `PayrollPrep` (`/payroll-management`), as a reskin (runs list, create run, add line, post and commissions stay reachable). Do not start it.
 
 **Claimed 2026-11-03: T5 (settle class C's fifteen screen identities, decision table only) is taken by a session on this branch.**
 
