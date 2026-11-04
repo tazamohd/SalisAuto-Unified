@@ -824,7 +824,7 @@ function renderPanel() {
           <span style="font-size:11px;font-weight:700;min-width:18px;text-align:end;color:${v ? vcol : '#282c36'}">${v || '—'}</span></div>` }).join('')
   }
 
-  if (panel === 'live') return `<div class="hint">State as of <b>${esc(LIVE.asOf || '')}</b> — written by the orchestrator when agents launch and land.
+  if (panel === 'live') return `<div class="hint">State as of <b>${esc(LIVE.asOf || '')}</b> — written by the orchestrator when agents launch and land, and by <b>node project-control/tracker/stamp-agents-live.mjs</b>, which stamps it from ruflo's agent registry.
       A published page cannot see the session; this stamp is the honesty line.${isStale
         ? ` Nothing has written it for <b>${ago(staleAge)}</b>, so anything left mid-run reads STALE rather than running: the record says it started and never says it finished, which is not the same as knowing it is still going.`
         : ''}</div>` +
