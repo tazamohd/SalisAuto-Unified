@@ -1,16 +1,21 @@
 # Handover — T2, port `Delivery` → `WorkshopDelivery` (`/workshop-delivery`)
 
-Written 2026-11-03 by the T2 session. **State: code done, verification in progress or done as
-recorded in the session report; NOT pushed.** `git push` was denied in this container by the
-permission classifier (the task arrived as a session message), and the orchestrator directed:
-do not retry, leave the work for the owner to approve.
+Written 2026-11-03 by the T2 session, updated 2026-11-04. **State: done and verified, committed
+locally, ready to push — the owner will push.** The push was approved in-session but every
+GitHub fetch/push from 17:39 UTC on 2026-11-04 returned 503 ("credential service temporarily
+unavailable"), across all containers; the owner accepted the local commits as the deliverable.
 
-## Commits
+## Commits (local branch `claude/design-implementation-69zk0o`, on top of `b0204b0`)
 
-- `587cf16` — local only, the §0 claim line in `WAVE-0.md`. Never reached the remote.
-- Everything else is uncommitted in the working tree.
+- `c6ab749` — chore(design-port): claim T2, Delivery to WorkshopDelivery
+- `9280da3` — Port Delivery to its workshop-flow boards, both compositions
+- the commit that adds this note (see `git log -1`)
 
-## Files changed (working tree)
+To publish: `git fetch origin claude/design-implementation-69zk0o`, rebase if it moved (keep both
+sides in the shared ledger files, rerun `check-design-coverage -- --update`), then
+`git push -u origin claude/design-implementation-69zk0o` and compare `git ls-remote` with HEAD.
+
+## Files changed
 
 | File | What |
 |---|---|
