@@ -20,7 +20,7 @@ import { queryKeys } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import {
   PAYMENT_METHODS,
-  PAYMENT_METHOD_LABEL,
+  paymentMethodLabel,
   newIdempotencyKey,
   recordPayment,
   writeFailureMessage,
@@ -88,7 +88,7 @@ export function RecordPaymentModal({
   open: boolean
   onClose: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const keyFor = useIdempotentAttempt()
@@ -318,7 +318,7 @@ export function RecordPaymentModal({
             kind="select"
             required
             placeholder={t('Select a method')}
-            options={PAYMENT_METHODS.map((method) => ({ value: method, label: PAYMENT_METHOD_LABEL[method] }))}
+            options={PAYMENT_METHODS.map((method) => ({ value: method, label: paymentMethodLabel(method, rtl) }))}
           />
           <Field name="reference" label="Reference" placeholder={t('TXN-884201')} />
           <Field name="paidOn" label="Received on" kind="date" />

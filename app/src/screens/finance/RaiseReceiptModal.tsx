@@ -20,7 +20,7 @@ import { isLive } from '@/data/repository'
 import { Loading } from '@/components/ui/States'
 import {
   PAYMENT_METHODS,
-  PAYMENT_METHOD_LABEL,
+  paymentMethodLabel,
   createReceipt,
   writeFailureMessage,
   type PaymentMethod,
@@ -41,7 +41,7 @@ import { fromHalalas, invoiceMoney } from './money'
  *
  *  `Receipts` drew a "New Receipt" button and wired it to nothing. */
 export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const { data: invoices = [], isLoading } = useCollection('invoices')
@@ -172,7 +172,7 @@ export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: (
                 label="Method"
                 kind="select"
                 required
-                options={PAYMENT_METHODS.map((method) => ({ value: method, label: PAYMENT_METHOD_LABEL[method] }))}
+                options={PAYMENT_METHODS.map((method) => ({ value: method, label: paymentMethodLabel(method, rtl) }))}
               />
             </>
           )}

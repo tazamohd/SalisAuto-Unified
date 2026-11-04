@@ -98,19 +98,22 @@ export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   'Credit',
 ]
 
-/** What a method is CALLED on screen, as distinct from the value stored and
- *  sent (`PaymentMethod`, a zod enum in packages/contract — renaming a member
- *  would change what the API receives).
+/** The Arabic DICTIONARY KEY for each method. This is not what English shows:
+ *  English shows the method itself, because `t()` returns its argument
+ *  unchanged outside Arabic, so the English label and the Arabic lookup key
+ *  are the same string for every method but one.
  *
- *  Only 'Credit' differs, and it has to. The bare word carried two senses at
- *  once: here it is the customer paying on account, but in the ledger,
- *  the trial balance and the general ledger it is the opposite of Debit, which
- *  in Arabic is دائن rather than ائتمان. One dictionary key cannot hold both,
- *  so the ledger keeps the bare key and the payment method is labelled for
- *  what it actually is. DEF-013 §2A, owner decision of 2026-11-02.
+ *  'Credit' is that one, and it needs the indirection. The bare word carries
+ *  two senses: here it is the customer paying on account (ائتمان), but in the
+ *  ledger, the trial balance and the general ledger it is the opposite of
+ *  Debit, which in Arabic is دائن. One dictionary key cannot hold both. The
+ *  ledger keeps the bare key — so a payment method looked up under 'Credit'
+ *  would read دائن, which is the DEF-013 §2A bug — and the facility sense
+ *  lives under its own key, which Arabic resolves and English never displays.
  *
- *  Field translates `option.label`, so the label is the Arabic lookup key. */
-export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+ *  Owner decisions: split the key (2026-11-02), and keep the English label
+ *  the plain word "Credit" (2026-11-04). */
+const PAYMENT_METHOD_AR_KEY: Record<PaymentMethod, string> = {
   Mada: 'Mada',
   Cash: 'Cash',
   Visa: 'Visa',
@@ -118,6 +121,18 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   'Bank transfer': 'Bank transfer',
   Cheque: 'Cheque',
   Credit: 'Credit (on account)',
+}
+
+/** What a method is CALLED on screen, as distinct from the value stored and
+ *  sent (`PaymentMethod`, a zod enum in packages/contract — renaming a member
+ *  would change what the API receives).
+ *
+ *  `Field` renders `t(option.label)`, so in Arabic the label has to BE the
+ *  dictionary key; in English it is displayed verbatim. Hence the branch
+ *  rather than one map: English gets the plain method name, Arabic gets the
+ *  key that resolves to the right sense. */
+export function paymentMethodLabel(method: PaymentMethod, rtl: boolean): string {
+  return rtl ? PAYMENT_METHOD_AR_KEY[method] : method
 }
 
 export interface PaymentInput {

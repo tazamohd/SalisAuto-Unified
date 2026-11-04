@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { AR } from './generated/ar'
 import { loadArOverrides } from './ar-overrides'
 import { AR_SUPPLEMENT } from './ar-supplement'
+import { PAYMENT_METHODS, paymentMethodLabel } from '@/screens/finance/api'
 
 const AR_OVERRIDES = await loadArOverrides()
 const served: Record<string, string> = { ...AR, ...AR_SUPPLEMENT, ...AR_OVERRIDES }
@@ -29,6 +30,20 @@ describe('DEF-013 Arabic labels', () => {
     ['Keys Returned', 'تمت إعادة المفاتيح'],
   ])('%s is %s', (key, arabic) => {
     expect(served[key]).toBe(arabic)
+  })
+
+  it('labels the payment method "Credit" in English and ائتمان in Arabic', () => {
+    // Owner decision of 2026-11-04: the English label is the plain word. The
+    // split survives it because the Arabic key is reached through the helper,
+    // never displayed — labelling the method 'Credit' in Arabic too would
+    // resolve to the ledger's دائن, which is the bug DEF-013 §2A fixed.
+    expect(paymentMethodLabel('Credit', false)).toBe('Credit')
+    expect(served[paymentMethodLabel('Credit', true)]).toBe('ائتمان')
+    // Every other method is the same string in both, so English is unaffected.
+    for (const method of PAYMENT_METHODS.filter((m) => m !== 'Credit')) {
+      expect(paymentMethodLabel(method, true)).toBe(method)
+      expect(paymentMethodLabel(method, false)).toBe(method)
+    }
   })
 
   it('serves the ledger sense of a bare Credit, not the facility sense', () => {
