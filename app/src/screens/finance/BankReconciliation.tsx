@@ -256,7 +256,7 @@ function BookSide({
   return (
     <Card className="flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="m-0 flex flex-col gap-0.5 font-display text-title text-heading">
+        <h2 className="m-0 flex flex-col gap-0.5 font-display text-title-md text-heading">
           {t('Recorded cash (book side)')}
           <span className="font-ui text-label font-normal text-muted">
             {t('Every receipt the system holds — amounts as the server reports them')}
@@ -268,7 +268,7 @@ function BookSide({
         {counts.map((count) => (
           <div key={count.label} className="flex flex-col rounded-lg bg-inset px-3 py-2">
             <div className="text-label text-muted">{t(count.label)}</div>
-            <div dir="ltr" className="font-mono text-title font-semibold text-heading">
+            <div dir="ltr" className="font-mono text-title-sm font-semibold text-heading">
               {count.value}
             </div>
           </div>

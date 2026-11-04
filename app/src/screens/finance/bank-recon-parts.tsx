@@ -92,7 +92,7 @@ export function UnmatchedPanel({
 
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <h2 className="m-0 flex flex-wrap items-baseline gap-2 font-display text-title text-heading">
+      <h2 className="m-0 flex flex-wrap items-baseline gap-2 font-display text-title-md text-heading">
         {t('Needs your decision')}
         <span className="font-ui text-label font-normal text-muted">{t('Unmatched lines')}</span>
       </h2>
@@ -242,7 +242,7 @@ export function AccountSummary({ lines }: { lines: readonly Statement[] }) {
         const percent = Math.round((group.matched / group.total) * 100)
         return (
           <Card key={group.account} className="flex flex-col gap-3 p-5">
-            <h2 className="m-0 flex flex-col gap-0.5 font-display text-title text-heading">
+            <h2 className="m-0 flex flex-col gap-0.5 font-display text-title-md text-heading">
               <span dir="auto">{group.account || t('Account')}</span>
               <span className="font-ui text-label font-normal text-muted">
                 {t('Statement period')}{' '}
@@ -284,7 +284,7 @@ export function NoFeedSummary() {
     <Card className="flex flex-col gap-1 p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="m-0 text-copy text-body">{t('Statement lines')}</p>
-        <p className="m-0 font-mono text-title text-heading">—</p>
+        <p className="m-0 font-mono text-title-sm text-heading">—</p>
       </div>
       <p className="m-0 text-label text-muted">{t('No bank feed connected')}</p>
     </Card>
@@ -298,7 +298,7 @@ export function NoSourcePanel() {
   const { t } = usePreferences()
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <h2 className="m-0 flex flex-wrap items-baseline gap-2 font-display text-title text-heading">
+      <h2 className="m-0 flex flex-wrap items-baseline gap-2 font-display text-title-md text-heading">
         {t('Needs your decision')}
         <span className="font-ui text-label font-normal text-muted">{t('Unmatched lines')}</span>
       </h2>

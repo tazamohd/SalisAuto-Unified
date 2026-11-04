@@ -376,7 +376,7 @@ export function Expenses() {
   const recent = (
     <Card className="flex min-w-0 flex-col gap-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="m-0 flex items-baseline gap-2 font-display text-title text-heading">
+        <h2 className="m-0 flex items-baseline gap-2 font-display text-title-md text-heading">
           {t('Recent')}
           <span dir="ltr" className="font-mono text-label font-normal text-muted">
             {filtered.length}
@@ -490,7 +490,7 @@ export function Expenses() {
       >
         {mayCreate ? (
           <Card className="flex flex-col gap-3 p-5">
-            <h2 className="m-0 font-display text-title text-heading">{t('New Expense')}</h2>
+            <h2 className="m-0 font-display text-title-md text-heading">{t('New Expense')}</h2>
             <p className="m-0 text-copy text-muted">
               {t('Record an expense with its vendor, category, date and amount.')}
             </p>
