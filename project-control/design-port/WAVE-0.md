@@ -1281,27 +1281,35 @@ form's `useCreate('expenses')` can only succeed on the fixtures; on a live build
 write. The card is drawn for `accounting:c` exactly as the old header button was. Building the
 create route is its own task: a contract entity, a route and an RLS-checked write.
 
-### Screens — ProfitLoss (T7, section 13) — **stopped: the mapping needs a decision**
+### Screens — ProfitLoss (T7, section 13)
 
-`PLAN.md` maps `ProfitLoss` → `Profit-Analysis` (`/profit-analysis`) from name and route overlap.
-On reading, three registered screens each match part of the board, and none matches all of it:
+`ProfitLoss{,.Mobile}.dc.html` → `Profit-Analysis` at `/profit-analysis`
+(`screens/bi/ProfitAnalysis.tsx`, `GET /bi/reports/profit`). **The owner settled the mapping on
+2026-11-04**, after this section had recorded three candidates (`Profit-Analysis`, `Loss-Account`,
+`Income-Statement`); the other two keep their own screens and are untouched. Alias pair in both
+maps; `/profit-analysis` joined `OWNS_MOBILE_CHROME`; spec `e2e/quadrants/ProfitLoss.spec.ts`
+green 24/24; tablet grep 16/16. Ledger lowered by one. Section 13 reads 3 of 3.
 
-| Entry | Route | File | What it shares with the board |
-|---|---|---|---|
-| `Profit-Analysis` | `/profit-analysis` | `screens/bi/ProfitAnalysis.tsx` (`GET /bi/reports/profit`) | KPI row (net income, net margin, revenue), by month, by branch, by account |
-| `Loss-Account` | `/loss-account` | `screens/accounting/LossAccount.tsx` (`GET /accounting/reports/statements`) | the board's own title, "Profit and Loss Account", period lines account by account |
-| `Income-Statement` | `/income-statement` | `screens/accounting/IncomeStatement.tsx` (trial balance) | the board's centre section, "Income statement", revenue → net |
+Drawn from the report, every figure the server's: the key-figures row (revenue, expense, net
+profit, net margin from `marginBps`), and the income statement — revenue accounts, the report's
+`revenueHalalas`, expense accounts in brackets, the report's `expenseHalalas`, then
+`netIncomeHalalas`. Nothing is summed in the browser. Kept below them, though the boards do not draw
+them: by month, by branch, share of revenue, revenue by service type. Export writes the accounts as
+the server returned them. The demo build has no BI API, so there the screen names the endpoint and
+shows no money; the live composition is covered by `tests/component/pack-aa-bi.test.tsx`.
 
-The board draws a KPI row (revenue, **gross** margin, net profit, net margin), an income statement
-with a month switcher (labour revenue, parts revenue, COGS, gross profit, opex lines, net), a branch
-in the subtitle, Export, and a link to Expenses. **Not verified:** whether any of the three
-endpoints can serve gross profit, a COGS line or a labour/parts revenue split. Each screen's own
-docstring names only revenue, expense and net. Reskinning `Profit-Analysis` would also drop its by-branch and share-of-revenue
-views, which the board does not draw.
+What the board draws that the data cannot hold — omitted, not stubbed:
+- **Gross margin, COGS and gross profit.** The report has revenue and expense classes only, with
+  no cost-of-sales subtotal. The expense total stands in the key-figures slot the board gives
+  gross margin.
+- **Labour revenue / parts revenue, and the parts margin.** The split exists only as whatever
+  revenue accounts the chart holds; the statement lists those accounts as they are.
+- **"+N% on last month".** That would be a ratio computed in the browser from two months'
+  figures.
+- **The month switcher.** The endpoint filters by year, so the existing year picker stays.
+- **The branch in the subtitle.** The report is organisation-wide, with a by-branch table below.
+- **The suggestion card**, which has no source.
 
-Question for the owner: which entry is the ProfitLoss board? And do the other two keep their own
-screens, or fold in? Nothing was reskinned, `PORTED.json` does not list `ProfitLoss`, and the
-ledger is not lowered for it. Section 13 reads 2 of 3.
 ### Screens — Delivery
 
 `Delivery{,.Mobile}.dc.html` → `WorkshopDelivery` at `/workshop-delivery`, both compositions (T2,
@@ -1350,6 +1358,17 @@ updated).
 Eight keys in `ar-supplement.ts`, Arabic from the board where it writes one: amount due incl.
 VAT, handover checklist, next service, "or by", and the next-service card's loading, error and
 empty copy.
+What the board draws that the data cannot hold — omitted, not stubbed:
+- **Gross margin, COGS and gross profit.** The report has revenue and expense classes only, with
+  no cost-of-sales subtotal. The expense total stands in the key-figures slot the board gives
+  gross margin.
+- **Labour revenue / parts revenue, and the parts margin.** The split exists only as whatever
+  revenue accounts the chart holds; the statement lists those accounts as they are.
+- **"+N% on last month".** That would be a ratio computed in the browser from two months'
+  figures.
+- **The month switcher.** The endpoint filters by year, so the existing year picker stays.
+- **The branch in the subtitle.** The report is organisation-wide, with a by-branch table below.
+- **The suggestion card**, which has no source.
 
 ### Decisions taken
 

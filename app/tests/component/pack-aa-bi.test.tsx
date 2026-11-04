@@ -239,7 +239,15 @@ describe('live BI screens', () => {
     renderWithProviders(<ProfitAnalysis />, { role: 'owner' })
     expect(await screen.findByText('40.0%')).toBeInTheDocument()
     expect(screen.getByText('35.0%')).toBeInTheDocument()
-    expect(screen.getByText('Cost of Services')).toBeInTheDocument()
+    // Once as an income-statement line and once in the share-of-revenue table.
+    expect(screen.getAllByText('Cost of Services').length).toBeGreaterThan(0)
+    // The board's two sections, filled from the report and not from a sum:
+    // the key-figures row and the income statement with the server's totals.
+    expect(screen.getByRole('region', { name: 'Key figures' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Income statement/ })).toBeInTheDocument()
+    expect(screen.getByText('Total revenue')).toBeInTheDocument()
+    // Once as a key figure, once as the statement's last line.
+    expect(screen.getAllByText('Net profit')).toHaveLength(2)
   })
 
   it('the KPI Dashboard shows a configured target, and names the decision for the rest', async () => {

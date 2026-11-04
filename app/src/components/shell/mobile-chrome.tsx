@@ -116,6 +116,9 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * invoice card, so the primary is the hand-off itself, and the nav opener
    * in the header is the same addition every stage board needed. */
   '/workshop-delivery',
+  /* ProfitLoss.Mobile.dc.html — Profit-Analysis; same shape, the action bar
+   * carrying the export and print the desktop header offers. */
+  '/profit-analysis',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

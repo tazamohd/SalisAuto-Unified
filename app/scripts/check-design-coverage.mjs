@@ -220,6 +220,7 @@ const REGISTRY_ALIAS = new Map([
   ['Reviews', 'Customer-Reviews-Ratings'],
   ['PayrollPrep', 'Payroll-Management'],
   ['Delivery', 'WorkshopDelivery'],
+  ['ProfitLoss', 'Profit-Analysis'],
 ])
 
 const entryFor = (screen) => {

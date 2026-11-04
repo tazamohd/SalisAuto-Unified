@@ -15,7 +15,7 @@ orchestrator then confirmed that everything stays in the working tree for the ow
 |---|---|---|
 | `BankRecon` | `BankReconciliation` `/bank-reconciliation` | **done**: ledger lowered by one after rebase onto siblings (68 → 67 before) |
 | `Expenses` | `Expenses` `/expenses` | **done**: ledger lowered by one after rebase (67 → 66 before) |
-| `ProfitLoss` | `Profit-Analysis` `/profit-analysis`? | **needs_human**: three candidate entries; see WAVE-0 *Screens — ProfitLoss* |
+| `ProfitLoss` | `Profit-Analysis` `/profit-analysis` | **done** (owner settled the mapping 2026-11-04): ledger 58 → 57 |
 
 Gap lists for each are in WAVE-0, under *Screens — BankRecon*, *Screens — Expenses* and
 *Screens — ProfitLoss*, just above *Decisions taken*.
@@ -25,6 +25,9 @@ Gap lists for each are in WAVE-0, under *Screens — BankRecon*, *Screens — Ex
 Modified:
 - `app/src/screens/finance/BankReconciliation.tsx`: BankRecon, both compositions
 - `app/src/screens/accounting/Accounting.tsx`: the `Expenses` export, both compositions
+- `app/src/screens/bi/ProfitAnalysis.tsx`: ProfitLoss, both compositions
+- `app/tests/component/pack-aa-bi.test.tsx`: Profit Analysis test follows the reskin
+- `app/e2e/quadrants/ProfitLoss.spec.ts` (new)
 - `app/src/components/shell/mobile-chrome.tsx`: `/bank-reconciliation` and `/expenses` added to `OWNS_MOBILE_CHROME`
 - `app/scripts/check-design-coverage.mjs`: `['BankRecon', 'BankReconciliation']` in `REGISTRY_ALIAS`
 - `app/scripts/build-registry.mjs`: `['BankReconciliation', 'BankRecon']` in `CANVAS_NAME`
@@ -64,8 +67,7 @@ shared files and rerun `npm run check-design-coverage -- --update` if COVERAGE.j
 
 ## Next
 
-1. Owner: approve commit and push in this session. Then rebase onto
-   `claude/design-implementation-69zk0o`, push, and check with `git ls-remote` against `git rev-parse HEAD`.
-2. Owner: settle ProfitLoss's entry (WAVE-0 *Screens — ProfitLoss*), then port it by the T1 recipe.
-3. Found, not fixed: the server has no create route for expenses, so the expense form only writes
+1. Nothing left in T7: all three screens are committed and pushed. Commit SHAs are in the session's final report.
+2. Found, not fixed: the server has no create route for expenses, so the expense form only writes
    on fixtures (WAVE-0 *Screens — Expenses*).
+3. The server-suite failures (13, unexplained) await T2's clean-tree run.

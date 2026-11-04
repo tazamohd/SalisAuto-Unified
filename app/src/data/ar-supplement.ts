@@ -4430,5 +4430,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The service reminders could not be loaded": "تعذّر تحميل تذكيرات الصيانة",
   "No service reminder for this vehicle": "لا يوجد تذكير صيانة لهذه المركبة",
   "A reminder is added from the vehicle’s service reminders.": "يُضاف التذكير من تذكيرات الصيانة الخاصة بالمركبة.",
+  // ── Mini ERP: ProfitLoss boards (section 13), on Profit-Analysis ───────────
+  // The boards' own Arabic: "قائمة الدخل", "صافي الربح", "إجمالي الإيرادات",
+  // "ملخص إداري وليس قوائم مالية مدققة".
+  "Income statement": "قائمة الدخل",
+  "Net profit": "صافي الربح",
+  "Total revenue": "إجمالي الإيرادات",
+  "Management view, not audited statements.": "ملخص إداري وليس قوائم مالية مدققة.",
 
 }
