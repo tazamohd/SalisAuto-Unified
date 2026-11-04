@@ -4,6 +4,80 @@ Task T6, 2026-11-03. Documents only: nothing was built, installed, built-for-rel
 is `needs_human` by design. This pack answers `PLAN.md` §4 item 4 ("§4.4"): **put class D to the owner
 before any of it is started.**
 
+## R. Revision, 2026-11-03 — the sixteen is now ten
+
+Source: **T5's re-read of the nine boards this pack flagged** (commit `1dd989c`; `PLAN.md` §2,
+*Class D re-read*, and `WAVE-0.md`). I verified the commit and its numbers in the repo before
+editing; the verdicts below are T5's, not mine.
+
+~~Sixteen net-new: Arrivals, ClaimSettlement, CustomerEstimate, CustomerJob, DailyClose, FleetInvoice,
+GoodsReceipt, PartDetail, PartsQuotes, QuoteNew, Quotes, RevenueReport, ShiftRoster, SupplierBills,
+VerifyCode, WorkshopSetup.~~ *(history; the sections after this one are the original analysis of those
+sixteen and are kept as written.)*
+
+**Moved out of class D by T5**
+- To **A (reskin)**: `CustomerJob` → `CustomerApp.ServiceTracking`, `PartsQuotes` → `PartsNetwork.Quotations`,
+  `RevenueReport` → `SalesReports`, `ShiftRoster` → `Staff-Scheduling`, `SupplierBills` → `Accounts-Payable`.
+- To **B (carve-out, a screen exists but a gap must be earned)**: `Arrivals` → `Reception-Queue`,
+  `CustomerEstimate` → `EstimateApproval`, `VerifyCode` → `OTPVerification`, `WorkshopSetup` → `Onboarding`.
+
+**Added to class D by T5 (from class C):** `FleetPlan`, `NotificationSettings`, `ReportExport`.
+
+**Arithmetic:** 16 − 9 moved + 3 added = **10**. T5's totals: 5 ported + 40 A + 13 B + 4 C + 10 D = **72**.
+T5 states that the seven original D boards I did not flag were not re-read and stay D on name evidence.
+
+### The ten
+
+| # | Board | What it is | Data today | Blocked on |
+|---|---|---|---|---|
+| 1 | `ClaimSettlement` | Match an insurer remittance to invoices, flag short payments | Insurance claims routes; no remittance table found | Data model |
+| 2 | `DailyClose` | Cashier end-of-day close, float, totals, Z-report | Nothing found | Data model |
+| 3 | `FleetInvoice` | Monthly fleet statement, client PO required | Fleet and invoice routes; no statement entity | Data model; ZATCA (G-06) only if it issues a new tax invoice |
+| 4 | `GoodsReceipt` | Receive against a PO, barcode, invoice photo, update stock | Purchase orders; no GRN entity | Data model |
+| 5 | `PartDetail` | One part: movements ledger, adjust, source, transfer | Part and branch-stock entities; no movements ledger | Data model |
+| 6 | `Quotes` | Quotations list, win rate, follow-up | Nothing for customer quotes | Data model, shared with #7 |
+| 7 | `QuoteNew` | Quick quote for a phone enquiry | Same as #6 | Data model, shared with #6 |
+| 8 | `FleetPlan` | Bulk maintenance: due vehicles, a day with bay capacity, book N appointments | None; per T5 nothing books several vehicles against bay capacity | Appointment-booking logic |
+| 9 | `NotificationSettings` | Per-event × channel (app, mail), quiet hours | `GET/PUT /notification-preferences` exists, push on/off per category (T5) | Mail and quiet-hours columns |
+| 10 | `ReportExport` | Six fixed reports, xlsx/pdf/csv, scheduled and mailed | `saved_reports` stores definitions only (T5) | Scheduler and outbound mail; none exists in `server/src` |
+
+Nothing in the ten is blocked on a government API. #6 and #7 are one build. #3 touches G-06 only in
+the issue-a-new-invoice reading, as in the original analysis. #9's mail channel and #10 rely on
+outbound email, which I did not check; I have not claimed it exists.
+
+### Cost, re-figured from `PLAN.md` §5 rates (700–1,100 lines + ~200 spec, ~45 min per screen)
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| Screen lines | 10 × 700 to 10 × 1,100 | **7,000 – 11,000** |
+| Spec lines | 10 × 200 | **2,000** |
+| Total lines | | **9,000 – 13,000** |
+| Machine time | 10 × 45 min = 450 min | **7.5 hours** |
+| Owed screens other than these ten | 67 − 10 = 57; 57 × 45 min = 2,565 min | 42.75 hours |
+| All 67 owed | 67 × 45 min | 50.25 hours (unchanged: the same 67 are owed; only the split moved) |
+
+Server and migration work for the data-model boards is **still not measured**. The nine moved boards
+are not free: the five A rows are reskins at the same ~45 min, and the four B rows each carry a gap.
+Their cost sits in the rest of the plan now, not here. Entry bundle headroom is 5.3 kB of 300 kB.
+
+### The three options, re-figured
+
+1. **In scope for this port.** Ten screens, ~7.5 h of machine time and 9,000–13,000 lines, with seven of
+   the ten needing migrations and routes first. The finish line stays 72 of 72.
+2. **Its own wave after the reskins.** Same cost; the ledger holds ten owed class-D boards until the wave
+   runs. Still the lowest-risk option, and now a smaller wave.
+3. **Out of scope.** The canvas then over-promises **ten** screens, not sixteen. `EXPECTED = 72` in
+   `check-design-coverage.mjs` and the ledger would change in one commit, the owner's call.
+
+**Recommendation stands: option 2.** The identity pass I recommended in front of it has been done by T5.
+Questions that still matter: customer quotations and cash-drawer close (#2, #6, #7) have no precedent in
+the app; `FleetInvoice` statement versus new tax invoice; `ReportExport` needs a decision on scheduled
+outbound email.
+
+---
+
+## Original analysis of the sixteen (superseded by §R where they differ)
+
 ## 0. The question for the owner
 
 > Sixteen design boards have no screen in the app. Each one, if built, must be a complete screen —
