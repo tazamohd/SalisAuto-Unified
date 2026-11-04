@@ -1374,6 +1374,18 @@ screen it was supposed to verify.
 No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered only by
 `check-design-coverage -- --update`.
 
+## Screens — Reviews (T9)
+
+Ported onto the existing `CustomerReviews` (`/customer-reviews-ratings`, a feature-map entry, so `Customer-Reviews-Ratings` ↔ `Reviews` went into both alias maps and `build-registry.mjs` now gives a ported feature-map entry its board). Phone composition: `MobileSubHeader` + one scroller, in `OWNS_MOBILE_CHROME`; the board draws no action bar, so none was added.
+
+**The board draws, and nothing can serve (omitted, not stubbed):**
+- Suggested reply with Send / Edit, and the "Replied" mark — no reply is stored (`repliesTracked: false`); a reply path would need a table, a route and an outbound channel (G-18 is the inbound side).
+- "Assign call" on the low-rating card and its "assigned to branch manager" status — no task links to a review. The card shows the newest low review among the loaded rows instead, with no promise of routing.
+- "72 % of customers rated" and "last 90 days" — no source. The overall figure is all-time, from the server summary.
+- The "Suggestion only" card ("waiting mentioned in 7 of 10") — an analysis nobody runs.
+- The "Needs reply" filter (and its count) — follows from the reply gap; filters are All and Low (≤3).
+- Vehicle name beside the job card id — the row holds `jobCardId` only.
+
 ## Next action
 
 **T4 (entry-bundle attribution) — done 2026-11-03.** Entry was 290.4 kB at `24db47c`, 294.7 kB at tip `272d759`

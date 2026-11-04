@@ -2204,12 +2204,12 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   // with the review totals computed by the server (§A10).
   "Customer Reviews & Ratings": "تقييمات ومراجعات العملاء",
   "Feedback collected after service completion": "الملاحظات التي تُجمع بعد إتمام الخدمة",
-  "Feedback after service": "الملاحظات بعد الخدمة",
-  "Five Star": "خمس نجوم",
   "With a Comment": "مع تعليق",
-  "Search reviews": "البحث في المراجعات",
   "Reviews appear here once customers rate a completed service.": "تظهر المراجعات هنا بعد أن يقيّم العملاء خدمة مكتملة.",
   "Unnamed customer": "عميل بدون اسم",
+  "Low · 3 or fewer": "منخفضة ≤3",
+  "Latest low rating": "أحدث تقييم منخفض",
+  "No reviews match this filter": "لا تقييمات تطابق هذه التصفية",
   "Review totals are computed by the server": "تُحسب إجماليات المراجعات على الخادم",
   // Productivity-Tracker wired onto the real timesheets table (BLK-013), with
   // recorded time totalled by the server (§A10).

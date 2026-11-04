@@ -217,6 +217,7 @@ const REGISTRY_ALIAS = new Map([
   ['LeaveRequests', 'Leave-Requests'],
   ['Staff', 'Staff-Directory'],
   ['BankRecon', 'BankReconciliation'],
+  ['Reviews', 'Customer-Reviews-Ratings'],
 ])
 
 const entryFor = (screen) => {

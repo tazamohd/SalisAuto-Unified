@@ -1417,7 +1417,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Task Title": "عنوان المهمة",
 
   // ── screens/crm/CustomerReviews.tsx ───────────────────────────────────────────
-  "Customer reviews": "تقييمات العملاء",
 
   // ── screens/feature/definitions.ts ────────────────────────────────────────────
   "Decoded": "تم فك الترميز",

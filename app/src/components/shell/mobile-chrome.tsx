@@ -100,6 +100,10 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   /* Expenses.Mobile.dc.html — same shape; its action bar carries "New
    * expense" for a role that may create one. */
   '/expenses',
+  /* Reviews.Mobile.dc.html — `MobileSubHeader` over one scroller. The board
+   * draws no action bar (nothing on it is a single primary action) and no
+   * overflow control; the menu opener is the tablet gate's requirement. */
+  '/customer-reviews-ratings',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

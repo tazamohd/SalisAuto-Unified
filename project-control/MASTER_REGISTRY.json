@@ -16712,8 +16712,8 @@
       "source": [
         "feature-map"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Reviews.dc.html",
+      "designMobileSource": "project/workshop-flow/Reviews.Mobile.dc.html",
       "featureMapSource": "project/spec-shots/007-Customer-Reviews-Ratings.png",
       "mobileType": "B-responsive",
       "purpose": "Monitoring online reviews and internal ratings.",

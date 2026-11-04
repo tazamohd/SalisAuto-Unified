@@ -4704,8 +4704,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Reviews.dc.html",
+    "designMobileSource": "project/workshop-flow/Reviews.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/007-Customer-Reviews-Ratings.png"
   },
   {

@@ -348,6 +348,7 @@ const CANVAS_NAME = new Map([
   ['Leave-Requests', 'LeaveRequests'],
   ['Staff-Directory', 'Staff'],
   ['BankReconciliation', 'BankRecon'],
+  ['Customer-Reviews-Ratings', 'Reviews'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
@@ -1864,6 +1865,9 @@ for (const s of SPEC_SCREENS) {
      * via CANVAS_NAME) points at that board, as the design loop above does. */
     /* A feature-map screen the port has claimed in PORTED.json points at its
      * workshop-flow board like a design screen does; otherwise it has none. */
+    /* A feature-map screen the port has since built against a workshop-flow
+     * board (Customer-Reviews-Ratings is Reviews) gets that board here too;
+     * for every other one `isPorted` is false and this stays null. */
     designSource: isPorted(s.name) ? flowBoard(s.name, '') : null,
     designMobileSource: isPorted(s.name) ? flowBoard(s.name, '.Mobile') : null,
     featureMapSource: s.screenshot ? `project/${s.screenshot}` : null,
