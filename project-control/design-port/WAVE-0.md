@@ -1198,6 +1198,39 @@ What the board draws and the data cannot hold (omitted, never stubbed), all of i
 - **Branch** in "role · branch": employees carry a department, shown instead.
 - **The "suggestion only" hiring note**: it is computed from Saudization.
 
+### Screens — BankRecon (T7, section 13)
+
+`BankRecon{,.Mobile}.dc.html` → `BankReconciliation` at `/bank-reconciliation`. Mapping confirmed
+by reading: the screen already served `bankStatements` lines and the one reconciling write
+(`POST /bank-statements/:id/match`), which is the board's "Needs your decision" list. Alias pair in
+both maps; `/bank-reconciliation` joined `OWNS_MOBILE_CHROME`; parts split into
+`bank-recon-parts.tsx`; spec `e2e/quadrants/BankRecon.spec.ts` green 24/24 across the four
+quadrants; `tablet.spec.ts --grep bank-reconciliation` 16/16. Ledger 68 → 67.
+
+What the board draws that the data cannot hold — omitted, not stubbed:
+- **The "unmatched difference" total.** A sum of the open lines' money; the server returns no such
+  figure, and adding halalas up in the browser to fill the box is what the money rule forbids.
+- **The per-line hint** ("matches yesterday's mada collection?") and the **suggestion card**. No
+  server source proposes a match; drawing one would be an invented assertion about money.
+- **Split, other income, create a fee expense, ignore.** The server holds one write — match a line
+  to a receipt or to none. That is the one decision offered (receipt picker + Reconcile).
+- **"Matched automatically".** The server records that a line is matched, not by whom or what, so
+  the count reads "Matched".
+- **"Imported 7:00 AM" and the masked account number.** A statement line carries an `account`
+  string and a date, no import stamp and no mask; the card shows the account string and the
+  min–max date of its lines, one card per account the lines name.
+- **"Ready to close the period".** No period-close exists; the card says every line is matched and
+  claims nothing further.
+
+Kept although the boards do not draw it: the book side (receipts, its three counts, the date
+filter, export and print) — the receipt picker draws from it, and two e2e specs pin it. On the
+phone, export and print sit in a `MobileActionBar` the board does not draw, so a phone loses
+nothing the old screen had.
+
+Pre-existing, not from this screen: `e2e/a11y.spec.ts` on `/bank-reconciliation` fails one
+serious colour-contrast node, `.border-salis-orange` — the DemoBadge defect recorded in
+`ebfd1fd`. Measured identical with this change stashed.
+
 ### Decisions taken
 
 - **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
@@ -1341,6 +1374,8 @@ ten** by whoever acts on it. This session did not edit T6's file.
 **Claimed 2026-11-03: T6 (decision pack for the sixteen net-new screens, documents only) is taken by a session on this branch.**
 
 **Claimed 2026-11-03: T10 (section 9 — `SettingsHome` → `Settings`, `SettingsTemplates` → `Templates`, `SettingsZatca` → `ZATCA-Settings`; plus the PLAN.md §4.5 section-18 correction) is taken by a session on this branch. `SettingsRoles` is left for T5.**
+
+**Claimed 2026-11-03: T7 (section 13, Mini ERP — `BankRecon` → `BankReconciliation`, `Expenses`, `ProfitLoss` → `Profit-Analysis`) is taken by a session on this branch.**
 
 **The plan for everything below is `PLAN.md`.** It was written 2026-11-03 from a review of this
 branch, and it supersedes this section's sequencing: the 69 are not one kind of work (≈34 are

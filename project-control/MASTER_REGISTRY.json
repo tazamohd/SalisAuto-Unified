@@ -1215,8 +1215,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/BankReconciliation.dc.html",
-      "designMobileSource": "project/BankReconciliation.Mobile.dc.html",
+      "designSource": "project/workshop-flow/BankRecon.dc.html",
+      "designMobileSource": "project/workshop-flow/BankRecon.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Bank feed reconciliation",

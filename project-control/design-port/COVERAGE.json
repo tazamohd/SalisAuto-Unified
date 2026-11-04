@@ -2,12 +2,11 @@
   "note": "Workshop-flow design port coverage, written by app/scripts/check-design-coverage.mjs --update. screensIncomplete may fall and never rise; the port is finished when it is 0. Kept here rather than in BASELINE.json, which AGENTS.md forbids editing.",
   "updatedAt": "2026-11-04",
   "screensTotal": 72,
-  "screensIncomplete": 60,
+  "screensIncomplete": 59,
   "incomplete": [
     "AppointmentsCalendar",
     "Approvals",
     "Arrivals",
-    "BankRecon",
     "BookAppointment",
     "CallScreen",
     "Campaigns",

@@ -498,10 +498,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Cash": "نقدًا",
   "Marked cleared": "مُعلَّمة كمسوّاة",
   "No bank feed connected": "لا يوجد ربط بنكي متصل",
-  "Not yet cleared": "لم تُسوَّ بعد",
   "Receipts in view": "سندات القبض المعروضة",
   "Reconciliation needs statement lines to match receipts against. The server has no bank-statement collection yet, so no automated match can run. Nothing here is matched or unmatched — it is unreconciled.": "تحتاج التسوية إلى بنود كشف حساب لمطابقة سندات القبض بها. لا يملك الخادم بعد مجموعة لكشوف الحساب البنكية، لذا لا يمكن إجراء مطابقة تلقائية. لا شيء هنا مطابق أو غير مطابق — إنه غير مُسوّى.",
-  "Recorded cash items": "البنود النقدية المسجلة",
   "Statement lines": "بنود كشف الحساب",
   "System status, not a bank match": "حالة النظام، وليست مطابقة بنكية",
   "Accounts": "الحسابات",
@@ -4399,4 +4397,19 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Staff": "الموظفون",
   "Leave approved": "تمت الموافقة على الإجازة",
   "Leave rejected": "تم رفض الإجازة",
+
+  // ── Mini ERP: BankRecon boards (section 13) ─────────────────────────────────
+  // From the boards' own Arabic where they write it ("بحاجة لقرارك",
+  // "42 / 45 مطابقة"); "Matched" itself keeps the dictionary's "متطابق".
+  "Needs your decision": "بحاجة لقرارك",
+  "Unmatched lines": "بنود غير مطابقة",
+  "No unmatched lines": "لا توجد بنود غير مطابقة",
+  "Every imported line is matched to the books.": "كل بنود الكشف المستوردة مطابقة مع الدفاتر.",
+  "Every line is matched": "اكتملت المطابقة",
+  "Matched with no receipt": "مطابَق دون سند قبض",
+  "Money in": "وارد",
+  "Money out": "صادر",
+  "Statement period": "فترة الكشف",
+  "matched": "مطابقة",
+
 }

@@ -93,6 +93,10 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
    * `HR-Management` renders the same component, so it owns the chrome too. */
   '/staff-directory',
   '/hr-management',
+  /* BankRecon.Mobile.dc.html — section 13, Mini ERP. Same shape: back chevron
+   * and title over one scroller over an action bar; the board draws no
+   * overflow control, so the header's menu button is the tablet gate's. */
+  '/bank-reconciliation',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

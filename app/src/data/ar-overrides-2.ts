@@ -810,7 +810,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "The orange line under each title is the domain’s Arabic name, as it appears in the product. Under that, the modules it carries.": "السطر البرتقالي تحت كل عنوان هو اسم المجال بالعربية كما يظهر في المنتج. وتحته الوحدات التي يحملها.",
   "The order can still be raised; approval escalates to a role with a higher ceiling, and the server re-checks the same limit.": "لا يزال بالإمكان رفع الأمر؛ يُصعَّد الاعتماد إلى دور بحد أعلى، ويعيد الخادم التحقق من الحد نفسه.",
   "The order number is assigned by the server when the order is saved.": "يُخصِّص الخادم رقم الأمر عند حفظه.",
-  "The other side of the match": "الجانب الآخر من المطابقة",
   "The page you're looking for doesn't exist or has been moved.": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
   "The paper estimate": "عرض السعر الورقي",
   "The payments listed do not add up to the paid figure on the invoice.": "لا تبلغ المدفوعات المدرجة في مجموعها المبلغ المدفوع في الفاتورة.",
