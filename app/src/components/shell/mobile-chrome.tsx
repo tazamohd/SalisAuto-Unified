@@ -111,6 +111,11 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   /* Campaigns.Mobile.dc.html — sub-header over one scroller; the board's one
    * action sits inside the composer, so there is no action bar. */
   '/campaigns',
+  /* Delivery.Mobile.dc.html — stage 6, same chrome shape. Its board draws
+   * "Pay & close" as the action bar's primary; payment is recorded in the
+   * invoice card, so the primary is the hand-off itself, and the nav opener
+   * in the header is the same addition every stage board needed. */
+  '/workshop-delivery',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

@@ -15795,8 +15795,8 @@
       "source": [
         "design"
       ],
-      "designSource": "project/WorkshopDelivery.dc.html",
-      "designMobileSource": "project/WorkshopDelivery.Mobile.dc.html",
+      "designSource": "project/workshop-flow/Delivery.dc.html",
+      "designMobileSource": "project/workshop-flow/Delivery.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
       "purpose": "Handover & final invoice",
@@ -15817,7 +15817,8 @@
         "estimates",
         "gatePasses",
         "invoiceLines",
-        "invoices"
+        "invoices",
+        "vehicles"
       ],
       "crud": {
         "create": false,

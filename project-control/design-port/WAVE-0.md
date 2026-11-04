@@ -1302,6 +1302,54 @@ views, which the board does not draw.
 Question for the owner: which entry is the ProfitLoss board? And do the other two keep their own
 screens, or fold in? Nothing was reskinned, `PORTED.json` does not list `ProfitLoss`, and the
 ledger is not lowered for it. Section 13 reads 2 of 3.
+### Screens — Delivery
+
+`Delivery{,.Mobile}.dc.html` → `WorkshopDelivery` at `/workshop-delivery`, both compositions (T2,
+2026-11-03). Alias pair added to both maps. The screen's panels moved to `delivery-parts.tsx`; the
+screen file holds the state, the save path and the two compositions. The money path is unchanged:
+`DeliveryBilling` still raises and issues through `POST /estimates/:id/invoice` and
+`POST /invoices/:id/issue` and records through `POST /invoices/:id/payments` (G-06, G-16 rows
+updated).
+
+#### What the boards draw that the data cannot hold
+
+- **Apple Pay** in the payment-method row. Not a `paymentMethod` value. The row renders the three
+  the board names that are (Mada, Cash, Bank transfer) and only when an issued invoice has a
+  balance and the role may record a payment; the choice pre-fills `RecordPaymentModal`'s method.
+  *Owner question: should Apple Pay at the terminal be recorded as Mada/Visa, or become a method?*
+- **Four of the six handover checks.** The board draws notified, work explained, old parts handed
+  over, belongings returned, final walk-around, keys handed over. `DeliverySignoffChecklist`
+  stores notified, keys, documents ready, invoice attached, cleaned, QC. The stored six stay, in
+  the board's layout: a ticked box that saves nothing is a false record on a hand-off document.
+  *Owner question: replace the stored set with the board's (a contract + migration change), or
+  keep it?*
+- **"WhatsApp reminder 2 weeks before"** toggle. No scheduler exists and a reminder is only sent
+  by its send route when someone acts, so a timed-message promise would be false. Omitted.
+- **"E-invoice with QR"** line. The invoice row exposes no clearance fact to the desk and G-06
+  forbids a new invoice field. Omitted.
+- **Signature pad in place.** The pad and its upload live on `/workshop-signature`; the card shows
+  the captured signature or links there.
+- **"Take payment & close"** as one control. Payment is recorded in the invoice card; the primary
+  is **Complete Delivery** (save checklist + reading on the signed sign-off, move the card on),
+  named for what it does. Not an online charge (G-16 has no provider).
+- **Hijri "Ramadan 1448" next-service date.** The date is shown through `formatDate`, which is
+  Hijri in Arabic only where the platform's locale makes it so.
+
+#### What turned out to be real
+
+- **Next service.** `GET /service-reminders?vehicleId=` already existed with no app reader. Added
+  `fetchServiceReminders` in `delivery-api.ts`; the card shows the first `due`, else `pending`,
+  reminder's km and date. Live API only, `vehicles:v` only, once the vehicle record resolves (the
+  `WorkshopEstimate` customer-name lookup, which adds `vehicles` to the screen's collections in
+  `MASTER_REGISTRY.json`). The fixture build has no such route, so the card is not rendered there.
+- **Kept, not on either board:** the odometer-out reading with its rollback override (CC-04) and
+  the QR gate pass (MM-09), in the aside under the signature.
+
+#### Added to the Arabic catalog (Delivery)
+
+Eight keys in `ar-supplement.ts`, Arabic from the board where it writes one: amount due incl.
+VAT, handover checklist, next service, "or by", and the next-service card's loading, error and
+empty copy.
 
 ### Decisions taken
 
@@ -1438,7 +1486,7 @@ needed: `data/generated/rbac.ts` 62 kB source, `SessionProvider.tsx` 41 kB, `gen
 **T3 (`Main` → `Dashboard`) is done;** see *Screens — Main* above. Section 1 reads 8 of 8 once the sibling ports of `QualityCheck` and `Delivery` are also in (`Estimate` landed first; ledger 66 with both in).
 
 **T1 done 2026-11-03: `QualityCheck` → `WorkshopQC` is ported, both compositions** — see *Screens — QualityCheck* above for the owner question (should a QC attempt record a road-test distance and an odometer-after?) and what was kept. The ledger dropped by one with it.
-**Claimed 2026-11-03: T2 (port `Delivery` → `WorkshopDelivery`, `/workshop-delivery`) is taken by a session on this branch.**
+**T2 done 2026-11-03: `Delivery` → `WorkshopDelivery` is ported, both compositions** — see *Screens — Delivery* above for the two owner questions (Apple Pay as a payment method; the stored handover checklist versus the board's six) and what was omitted. The ledger dropped by one with it.
 > **T8 claimed (2026-11-03):** a session has taken `LeaveRequests` (`/leave-requests`), `Staff` (`/staff-scheduling`) and, last, `PayrollPrep` (`/payroll-management`) — section 14, People & HR. Do not start them.
 > **T8 PayrollPrep claimed (2026-11-04):** a follow-on session has taken `PayrollPrep` (`/payroll-management`), as a reskin (runs list, create run, add line, post and commissions stay reachable). Do not start it.
 
@@ -1486,7 +1534,7 @@ streams are the canvas's own 20 sections, and the sharpest risk is the entry bun
 `Inspection` carries three compositions; the other four carry two each.
 
 **Of the pilot's eight, three remain**: `QualityCheck` (T1) and `Main` (T3) are claimed above;
-**`Delivery` (T2) is free** and is the obvious next pilot screen. `BRIEFS-next-10.md` carries its
+~~**`Delivery` (T2) is free**~~ — done, see *Screens — Delivery*. `BRIEFS-next-10.md` carries its
 brief.
 
 **`Estimate` is next** — the canvas's `x = 7600` column and stage 3, class A, confirmed by route as

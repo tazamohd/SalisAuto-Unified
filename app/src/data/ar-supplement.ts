@@ -4420,4 +4420,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Payroll runs": "مسيرات الرواتب",
   "payroll runs": "مسيرات رواتب",
   "Totals are frozen from the lines when the run is posted.": "تُثبَّت الإجماليات من البنود عند ترحيل المسير.",
+  // ── Workshop delivery (Delivery.dc.html) ────────────────────────────────────
+  // The board writes both scripts; these are its own Arabic.
+  "Amount due incl. VAT": "المبلغ المستحق شامل الضريبة",
+  "Handover checklist": "قائمة التسليم",
+  "Next service": "الصيانة القادمة",
+  "Or by": "أو بحلول",
+  "Loading service reminders...": "جارٍ تحميل تذكيرات الصيانة...",
+  "The service reminders could not be loaded": "تعذّر تحميل تذكيرات الصيانة",
+  "No service reminder for this vehicle": "لا يوجد تذكير صيانة لهذه المركبة",
+  "A reminder is added from the vehicle’s service reminders.": "يُضاف التذكير من تذكيرات الصيانة الخاصة بالمركبة.",
+
 }
