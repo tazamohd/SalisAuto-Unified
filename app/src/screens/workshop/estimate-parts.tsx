@@ -66,7 +66,7 @@ function GroupShell({
   return (
     <Card className="flex flex-col">
       <div className="flex items-center justify-between gap-4 px-6 pb-3 pt-5">
-        <h2 className="m-0 flex min-w-0 flex-col font-display text-title text-heading">
+        <h2 className="m-0 flex min-w-0 flex-col font-display text-title-md text-heading">
           {heading.primary}
           {heading.secondary ? (
             <span className="font-ui text-label font-medium text-muted">{heading.secondary}</span>
@@ -330,12 +330,12 @@ export function SummaryPanel({
 
   return (
     <Card className="flex flex-col gap-2.5 p-6">
-      <h2 className="m-0 mb-1.5 font-display text-title text-heading">{t('Summary')}</h2>
+      <h2 className="m-0 mb-1.5 font-display text-title-md text-heading">{t('Summary')}</h2>
       <SummaryRow label={t('Subtotal')} sar={subtotal} />
       <SummaryRow label={t('VAT (15%)')} sar={vat} />
       <div className="flex items-baseline justify-between border-t border-border pt-3">
         <span className="text-copy font-semibold text-heading">{t('Total')}</span>
-        <Money sar={total} className="text-title font-semibold text-heading" />
+        <Money sar={total} className="text-[24px] font-semibold leading-8 text-heading" />
       </div>
     </Card>
   )
@@ -369,7 +369,7 @@ export function SendPanel({
 
   return (
     <Card className="flex flex-col gap-3 p-6">
-      <h2 className="m-0 font-display text-title text-heading">{t('Send for approval')}</h2>
+      <h2 className="m-0 font-display text-title-md text-heading">{t('Send for approval')}</h2>
       {hideContact ? (
         <p className="m-0 text-label text-muted" title={t('Hidden for your role')}>
           {NOT_RECORDED}
