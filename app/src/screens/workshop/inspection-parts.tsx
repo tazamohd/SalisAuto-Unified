@@ -292,11 +292,11 @@ export function ResultPanel({ counts, checked, total }: Parts) {
 
   return (
     <Card className="flex flex-col gap-4 p-6">
-      <h2 className="m-0 font-display text-title text-heading">{t('Result')}</h2>
+      <h2 className="m-0 font-display text-title-md text-heading">{t('Result')}</h2>
       <div className="grid grid-cols-3 gap-2 text-center">
         {cells.map((cell) => (
           <div key={cell.verdict} className={cn('rounded-lg px-1 py-3', TINT[cell.verdict])}>
-            <span dir="ltr" className="block font-mono text-title font-semibold">
+            <span dir="ltr" className="block font-mono text-[24px] font-semibold leading-8">
               {cell.value}
             </span>
             <span className="text-label">{t(VERDICT_LABEL[cell.verdict])}</span>
@@ -330,7 +330,7 @@ export function EvidencePanel({ media }: Parts) {
 
   return (
     <Card className="flex flex-col gap-3 p-6">
-      <h2 className="m-0 font-display text-title text-heading">{t('Evidence')}</h2>
+      <h2 className="m-0 font-display text-title-md text-heading">{t('Evidence')}</h2>
       {photos.length === 0 ? (
         <p className="m-0 text-label text-muted">{t('No photos yet')}</p>
       ) : (

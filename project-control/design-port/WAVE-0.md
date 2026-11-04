@@ -1158,7 +1158,7 @@ own list would have been shown points the server then refuses. It shows `ErrorSt
 - **`text-title` compiles to nothing.** The font-size scale has `title-xl`, `title-md` and
   `title-sm` but no bare `title`, and the built CSS has no `.text-title` rule. Three sites use it,
   all in `inspection-parts.tsx`: two `h2`, which the base `h2` rule rescues, and one `span` in
-  the Result counters, which it does not. Not fixed here (outside T1); this screen uses
+  the Result counters, which it does not. **Fixed in a follow-up:** the headings now use `text-title-md` and the counter `text-[24px] leading-8`, the board's 24px, both checked in the built CSS. `estimate-parts.tsx` uses it four more times and is left to its owner. This screen uses
   `text-title-md`. A fifth instance of the silent-utility trap.
 - `build-registry`'s state detector reads each screen file on its own, so moving every
   `EmptyState` into a `*-parts.tsx` file reads as `emptyStateMissingOnDataBacked` rising to 1. The
