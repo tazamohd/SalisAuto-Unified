@@ -2,12 +2,15 @@
 <!--
   The SAHEL Command Deck, v5 — the radial constellation design, wired to truth.
 
-  Four datasets are injected by build-deck.mjs (tokens live only in the
+  Six datasets are injected by build-deck.mjs (tokens live only in the
   script below — naming them here verbatim would eat the replacement):
     tracker-data.json   — per-domain capability status, generated from the registry
     plan-structure.json — waves, golden paths, release categories, blockers
     AGENTS_LIVE.json    — which agents are running/done/queued, stamped asOf
     GOLDEN_PATHS.json   — the last golden-path run, or null if it never ran
+    design-port/COVERAGE.json — the design port's own ledger, or null on a
+                          branch that does not carry it
+    design-port/PORTED.json   — which screens the port claims, never a count
 
   Two deliberate departures from the uploaded design, same as every revision:
 
@@ -50,7 +53,7 @@
   .clock { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .sub { font-size: 9px; color: #444; letter-spacing: 1px; }
   .pct { font-size: 16px; font-weight: 700; color: #4A9EFF; text-align: end; }
-  .stats { padding: 5px 14px; border-bottom: 1px solid #151a24; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .stats { padding: 5px 14px; border-bottom: 1px solid #151a24; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
   .stat { background: #0c0f18; border-radius: 4px; padding: 3px 0; text-align: center; }
   .stat .l { font-size: 6.5px; color: #3a3e4a; letter-spacing: 1px; }
   .stat .v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -215,6 +218,12 @@ const LIVE = __LIVE__
 /* The golden-path run record, or null when scripts/golden-paths.mjs has never
  * been run. Null is not zero passing — see gpStatus below. */
 const GOLDEN = __GOLDEN__
+/* The design port's ledger, and the list of screens the port claims. Both are
+ * null on a branch that does not carry project-control/design-port/. Null is
+ * not "nothing is ported" — the panel reads ABSENT, the same distinction
+ * GOLDEN draws just above. */
+const PORT = __PORT__
+const PORTED = __PORTED__
 let PIPELINE = { requests: [] }
 try { const pp = document.getElementById('d-pipe'); if (pp) PIPELINE = JSON.parse(pp.textContent) } catch(e) {}
 /* __LOGIC_MARKER__ */
@@ -446,6 +455,23 @@ const GP_STYLE = {
   UNWRITTEN:  { mark: '·', col: '#667',    label: 'UNWRITTEN' },
   UNMEASURED: { mark: '?', col: '#556',    label: 'UNMEASURED' },
 }
+/* The design port, read and never judged. app/scripts/check-design-coverage.mjs
+ * writes COVERAGE.json from the registry, so a screen clears because the
+ * repository renders both its compositions. PORTED.json is a narrower claim —
+ * the commit that ports a screen adds it there — and its own note says listing
+ * a screen does not make the gate clear it, which is why every count below
+ * comes from COVERAGE.json alone and never from that list. */
+const portLedger = () => Boolean(PORT && typeof PORT.screensTotal === 'number')
+const portTotal = () => portLedger() ? PORT.screensTotal : 0
+const portOwed = () => portLedger() ? PORT.screensIncomplete : 0
+const portDone = () => portTotal() - portOwed()
+const portPct = () => portTotal() ? Math.round(portDone() / portTotal() * 100) : 0
+/* `—` where this branch carries no ledger: an absent ledger is not a port that
+ * has moved nothing. */
+const portStat = () => portLedger() ? portDone() + '/' + portTotal() : '—'
+const portStatCol = () => !portLedger() ? '#333' : portOwed() === 0 ? C.done : C.prog
+const PORT_CLAIMED = PORTED && Array.isArray(PORTED.screens) ? PORTED.screens : []
+
 const avgScore = () => { const cats = PLAN.releaseCategories
   const sum = cats.reduce((s, c) => s + (ov.score[c] || 0), 0); return sum / cats.length }
 
@@ -467,10 +493,11 @@ function render() {
       ${[['DONE', totals.done, C.done], ['TOTAL', totals.total, '#888'],
          ['BLOCK', totals.blocked, totals.blocked ? C.blocked : '#333'],
          ['GP', gpStat(), gpStatCol()],
+         ['PORT', portStat(), portStatCol()],
          ['SCORE', avg > 0 ? avg.toFixed(1) : '—', avg >= 9.5 ? C.done : avg > 0 ? C.prog : '#333']]
         .map(k => `<div class="stat"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]}">${k[1]}</div></div>`).join('')}
     </div>
-    <div class="tabs">${['track', 'deps', 'golden', 'waves', 'score', 'live', 'notes']
+    <div class="tabs">${['track', 'port', 'deps', 'golden', 'waves', 'score', 'live', 'notes']
       .map(t => `<button class="${panel === t ? 'on' : ''}" data-tab="${t}">${t}</button>`).join('')}</div>
     <div class="body" id="tabbody">${renderPanel()}</div>
   </div>
@@ -602,6 +629,41 @@ function renderPanel() {
     </div>` }).join('') +
     `<div class="hint" style="margin-top:8px">✓ is read from the registry — the repository renders it, nobody clicked it.
      Clicking a pending chip cycles in-progress ◷ → blocked ✕ → clear; the overlay never outranks the repo.</div>`
+
+  if (panel === 'port') {
+    if (!portLedger()) return `<div class="hint" style="color:${C.prog}">No
+      <b>project-control/design-port/COVERAGE.json</b> on this branch, so the design port reads ABSENT —
+      "this branch carries no ledger", not "nothing is ported". The ledger lives on the port branch;
+      rebuild the deck there to read it.</div>`
+    const owed = Array.isArray(PORT.incomplete) ? PORT.incomplete : []
+    const col = portOwed() === 0 ? C.done : C.prog
+    /* The two files can disagree: PORTED.json is hand-edited in the porting
+     * commit, COVERAGE.json is generated. Saying so beats quietly drawing the
+     * shorter list, because the disagreement is the interesting fact. */
+    const mismatch = PORT_CLAIMED.length !== portDone()
+    return `<div class="hint">Measured by <b>app/scripts/check-design-coverage.mjs</b> — a screen clears
+      when the registry says the repository renders both its compositions, never because somebody listed it.
+      <b style="color:${C.done}">${portDone()} ported</b> · <b style="color:${col}">${portOwed()} owed</b>
+      of ${portTotal()}. <b>screensIncomplete</b> may fall and never rise; the port is finished at 0.
+      Refresh with <b>npm run check-design-coverage -- --update</b>, then rebuild this deck.
+      Ledger stamped <b>${esc(PORT.updatedAt || '')}</b>.</div>
+      <div style="display:flex;align-items:center;gap:6px;padding:0 8px 6px">
+        <div class="meter" style="flex:1"><div style="width:${portPct()}%;background:${col}"></div></div>
+        <span class="dompct" style="color:${col}">${portPct()}%</span></div>
+      ${mismatch ? `<div class="hint" style="color:${C.blocked}">PORTED.json claims
+        ${PORT_CLAIMED.length} screen${PORT_CLAIMED.length === 1 ? '' : 's'} while the gate clears
+        ${portDone()}. The count above is the gate's; the list below is only what the port claims.</div>` : ''}
+      <div class="items">${PORT_CLAIMED.map(n => `<span class="chip" style="border-color:${C.done}44;color:${C.done}"
+        title="${esc(n)} — ported; the registry renders both compositions"><span class="m"
+        style="color:${C.done}">✓</span>${esc(n)}</span>`).join('')}</div>
+      <div class="items">${owed.map(n => `<span class="chip"
+        title="${esc(n)} — owed; the gate does not clear it yet"><span class="m"
+        style="color:${C.dim}">○</span>${esc(n)}</span>`).join('')}</div>
+      <div class="hint" style="margin-top:8px">Read-only: the port's truth is the gate's, and no click here
+      can move it. How the ${portOwed()} owed screens group, and in what order they are taken, is judgement
+      rather than measurement — it lives in <b>project-control/design-port/PLAN.md</b>, which says its own
+      class A mappings must be confirmed per screen at port time.</div>`
+  }
 
   if (panel === 'golden') {
     const measured = gpMeasured()
