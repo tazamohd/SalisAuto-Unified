@@ -1021,6 +1021,27 @@
       "when": 1793344800000,
       "tag": "0145_vehicle_history_shares_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1795618993142,
+      "tag": "0146_chart_of_accounts_writable",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1795622593142,
+      "tag": "0147_journal_entries_journal",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1795626193142,
+      "tag": "0148_fiscal_periods",
+      "breakpoints": true
     }
   ]
 }

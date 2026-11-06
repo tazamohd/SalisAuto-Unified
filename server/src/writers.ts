@@ -18,6 +18,9 @@ import {
   workflowUpdate,
   type WorkflowStatus,
 } from '@salis/contract'
+/* Phase 1 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md: the chart of accounts
+ * becomes writable. */
+import { accountCreate, accountUpdate } from '@salis/contract'
 import {
   appointmentCreate,
   appointmentUpdate,
@@ -158,6 +161,8 @@ import { resolvePayerForBilling } from './vehicle-parties'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from './db/schema'
+/* Phase 1: the retire guard reads the ledger lines against an account. */
+import { journalLines } from './db/schema'
 /* ── end pack S ── */
 /* ── BLK-013 pack T: time & attendance ── */
 import { timeClockCorrection, timeClockEntryCreate } from '@salis/contract'
@@ -218,6 +223,62 @@ function fillVehicleLabel(value: Record<string, unknown>, labelKey: 'vehicleLabe
     year: value.vehicleYear as number | undefined,
   })
   if (label) value[labelKey] = label
+}
+
+/** How far up a chart of accounts the cycle check will walk before it stops
+ *  and says so. A chart deeper than this is not a chart, and a chart that
+ *  already contains a cycle — written before `chartOfAccounts` had a writer —
+ *  must not turn the request that discovers it into a hung connection. */
+const MAX_ACCOUNT_DEPTH = 32
+
+/** Refuses a re-parent that would put `accountId` underneath itself.
+ *
+ *  Walks up from the proposed parent. If `accountId` is found on the way to the
+ *  root, the move would close a loop, and a loop in the chart makes the account
+ *  tree unprintable and every roll-up by parent non-terminating. */
+async function assertNotADescendant(
+  ctx: WriteContext,
+  accountId: string,
+  parentId: string,
+): Promise<void> {
+  let cursor: string | null = parentId
+  for (let step = 0; step < MAX_ACCOUNT_DEPTH && cursor; step += 1) {
+    if (cursor === accountId) {
+      throw ruleViolated(
+        'That would put the account underneath itself. Pick a parent outside its own branch of the chart.',
+        'parentId',
+      )
+    }
+    const [row] = await ctx.tx
+      .select({ parentId: chartOfAccounts.parentId })
+      .from(chartOfAccounts)
+      .where(and(eq(chartOfAccounts.id, cursor), isNull(chartOfAccounts.deletedAt)))
+      .limit(1)
+    cursor = row?.parentId ?? null
+  }
+  if (cursor) {
+    throw ruleViolated(
+      `This chart of accounts is nested more than ${MAX_ACCOUNT_DEPTH} levels deep, which it should not be. Flatten it before re-parenting.`,
+      'parentId',
+    )
+  }
+}
+
+/** Moves a parent account's `children_count` by `delta`, floored at zero.
+ *
+ *  Floored because the column is a cache of a fact the rows themselves hold,
+ *  and a chart written before this writer existed may carry a count that was
+ *  never maintained. A decrement that would go negative is a sign of that, not
+ *  of a bug here, and taking the count to -1 would make the "retire its
+ *  children first" refusal unreachable for every account below it. */
+async function bumpChildren(ctx: WriteContext, parentId: string, delta: number): Promise<void> {
+  await ctx.tx
+    .update(chartOfAccounts)
+    .set({
+      childrenCount: sql`greatest(0, ${chartOfAccounts.childrenCount} + ${delta})`,
+      updatedBy: ctx.principal.userId,
+    })
+    .where(and(eq(chartOfAccounts.id, parentId), isNull(chartOfAccounts.deletedAt)))
 }
 
 const RAW_WRITERS: Record<string, Writer> = {
@@ -1738,6 +1799,118 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
       }
       return value
+    },
+  },
+
+  /* ── Phase 1, docs/plans/FINANCE_ODOO_PARITY_PLAN.md: the chart of accounts ──
+   *
+   * Until now `accounting/coa` was read-only through the generic router, so an
+   * organization's chart was whatever the seed left it plus the five accounts
+   * `PROVISIONED_ACCOUNTS` creates on first use. An accountant could not open
+   * an account, which is the first thing an accountant does.
+   *
+   * What this writer refuses, and why each refusal is here rather than left to
+   * the database:
+   *
+   *  - `code` and `type` are not in `accountUpdate` at all, and `drizzle/0146`
+   *    adds a trigger that refuses to change either on any path. The contract
+   *    gives the route a clean 400; the trigger makes it true of a hand-run
+   *    UPDATE as well. Re-coding an account strands every `journal_lines.account_code`
+   *    already written against it; re-classing one moves its balance across
+   *    the trial balance without moving a posting.
+   *  - `balanceHalalas` is server-owned. A balance is the sum of what has been
+   *    posted, so `postJournalEntry` moves it and nothing else does. It is not
+   *    in either schema, so a client that sends one gets a 400 from `.strict()`.
+   *  - A parent must exist, be live, be in this chart, and not be the account
+   *    itself or one of its own descendants. The cycle walk is bounded by
+   *    `MAX_ACCOUNT_DEPTH` rather than by trust: a chart that already contains
+   *    a cycle (written before this writer existed) must not hang the request
+   *    that discovers it.
+   *
+   * `childrenCount` is maintained here, in the same transaction as the row it
+   * describes, because the presenter serves it and a stale count is a visibly
+   * wrong chart. It is kept by increment and decrement rather than recomputed,
+   * which is the cheaper write and the one that matches how the column is read
+   * — and `beforeDelete` decrements too, so retiring a child does not leave its
+   * parent claiming one.
+   */
+  chartOfAccounts: {
+    create: accountCreate,
+    update: accountUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      const nextParent = value.parentId === undefined
+        ? undefined
+        : (value.parentId as string | null)
+
+      if (nextParent !== undefined && nextParent !== null) {
+        const [parent] = await ctx.tx
+          .select({ id: chartOfAccounts.id, code: chartOfAccounts.code })
+          .from(chartOfAccounts)
+          .where(and(eq(chartOfAccounts.id, nextParent), isNull(chartOfAccounts.deletedAt)))
+          .limit(1)
+        if (!parent) throw badRequest('That parent account does not exist.', 'parentId')
+        const selfId = existing ? String(existing.id) : (ctx.newId ?? null)
+        if (selfId && parent.id === selfId) {
+          throw ruleViolated('An account cannot be its own parent.', 'parentId')
+        }
+        if (selfId) await assertNotADescendant(ctx, selfId, parent.id)
+      }
+
+      if (!existing) {
+        /* A new account opens at zero and with no children. Both are facts
+         * about history it does not have, not defaults a caller may override. */
+        value.balanceHalalas = 0
+        value.childrenCount = 0
+        if (value.parentId === undefined) value.parentId = null
+        /* An account belongs to the organization, not to a branch —
+         * `chart_of_accounts_org_level` in `drizzle/0034` makes that a CHECK.
+         * The generic create route stamps the caller's branch on every row, so
+         * the writer has to put it back to null here or a branch-scoped
+         * accountant could not open an account at all. Null is also what makes
+         * the account visible from every branch under `r_branch`, which is how
+         * `ensureProvisionedAccounts` already creates the five it owns. */
+        value.branchId = null
+        if (nextParent) await bumpChildren(ctx, nextParent, 1)
+        return value
+      }
+
+      /* A re-parent moves the count from the old parent to the new one. Both
+       * sides are adjusted, and only when the parent actually changed. */
+      const wasParent = (existing.parentId as string | null) ?? null
+      if (nextParent !== undefined && nextParent !== wasParent) {
+        if (wasParent) await bumpChildren(ctx, wasParent, -1)
+        if (nextParent) await bumpChildren(ctx, nextParent, 1)
+      }
+      return value
+    },
+    async beforeDelete(ctx, existing) {
+      /* Retiring an account is how a mis-coded or mis-classed one is corrected,
+       * so it must stay possible — but only for an account that is not carrying
+       * anything. Each of these three would otherwise leave the chart
+       * describing something other than the ledger. */
+      if (Number(existing.balanceHalalas ?? 0) !== 0) {
+        throw conflict(
+          `Account ${String(existing.code)} still carries a balance, so retiring it would remove it from the trial balance while its postings stay in the ledger. Clear the balance first.`,
+        )
+      }
+      if (Number(existing.childrenCount ?? 0) !== 0) {
+        throw conflict(
+          `Account ${String(existing.code)} has accounts under it. Retire or re-parent those first.`,
+        )
+      }
+      const [line] = await ctx.tx
+        .select({ id: journalLines.id })
+        .from(journalLines)
+        .where(eq(journalLines.accountId, String(existing.id)))
+        .limit(1)
+      if (line) {
+        throw conflict(
+          `Account ${String(existing.code)} has journal lines posted against it, so it is part of the ledger's history and cannot be removed.`,
+        )
+      }
+      const parent = (existing.parentId as string | null) ?? null
+      if (parent) await bumpChildren(ctx, parent, -1)
     },
   },
 }

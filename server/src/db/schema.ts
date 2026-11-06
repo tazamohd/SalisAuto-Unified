@@ -2757,9 +2757,20 @@ export const journalEntries = pgTable(
      *  the business event, and make a double-post detectable. */
     source: varchar('source', { length: 32 }),
     sourceId: varchar('source_id', { length: ULID_LENGTH }),
+    /** The book this entry belongs in — sales, purchase, bank, cash, misc
+     *  (`drizzle/0147`). Derived from `source` by `journalForSource` in the
+     *  contract and written by the posting gateway; never chosen by a user,
+     *  because for a given source the answer is never in doubt. It exists so a
+     *  report can group by book, which is the only thing Odoo's journal records
+     *  do that this product needs. A manual entry has no source and is
+     *  `misc`. */
+    journal: varchar('journal', { length: 16 }).notNull().default('misc'),
   },
   (t) => ({
     codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
+    /** The ledger grouped by book over a period, which is how every
+     *  journal-by-book read asks for it (`drizzle/0147`). */
+    byJournal: index('journal_entries_journal_idx').on(t.orgId, t.journal, t.entryDate),
     bySource: index('journal_entries_source_idx').on(t.orgId, t.source, t.sourceId),
     /* ── a6-defects/DEF-009 ── */
     /** One posting per business event (DEF-009, drizzle/0048). The database
@@ -2820,6 +2831,47 @@ export const journalLines = pgTable(
       columns: [t.orgId, t.accountId],
       foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
     }).onDelete('restrict'),
+  }),
+)
+
+/** One accounting month, and whether the ledger may still move inside it
+ *  (`drizzle/0148`).
+ *
+ *  A row exists only once someone has acted on that month: there is no
+ *  pre-seeded calendar, because a month nobody has closed is open, and storing
+ *  twelve rows a year to say so would mean every organization carries a table
+ *  of facts that are all the default. `GET /accounting/periods` therefore
+ *  presents a month with no row as `open`, and `readPeriodStatus` in
+ *  `accounting/periods.ts` is the one place that reads the absence that way.
+ *
+ *  `postJournalEntry` refuses an entry dated into a locked period. That is one
+ *  lock, not Odoo's two: a second "advisors may still post" date answers a
+ *  question the permission matrix already answers, and two dates that disagree
+ *  are a support call.
+ *
+ *  Organization-owned, so `branch_id` is null — a period is closed for the
+ *  books, and the books are not a branch's. */
+export const fiscalPeriods = pgTable(
+  'fiscal_periods',
+  {
+    ...tenant,
+    /** `YYYY-MM`. */
+    period: varchar('period', { length: 7 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    note: text('note'),
+    lockedAt: timestamp('locked_at', { withTimezone: true }),
+    lockedBy: varchar('locked_by', { length: ULID_LENGTH }),
+    /** Why the period was reopened, and by whom. Kept on the row rather than
+     *  only in `audit_log` because "this month was reopened on 3 March" is the
+     *  first thing an auditor asks about a figure that moved after a filing,
+     *  and it should be answerable without a log query. */
+    reopenedAt: timestamp('reopened_at', { withTimezone: true }),
+    reopenedBy: varchar('reopened_by', { length: ULID_LENGTH }),
+    reopenReason: text('reopen_reason'),
+  },
+  (t) => ({
+    periodPerOrg: uniqueIndex('fiscal_periods_org_period_idx').on(t.orgId, t.period),
+    byStatus: index('fiscal_periods_status_idx').on(t.orgId, t.status, t.period),
   }),
 )
 

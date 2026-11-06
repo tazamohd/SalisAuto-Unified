@@ -1,0 +1,128 @@
+/** The form's balance check, against the rule the server actually runs.
+ *
+ *  `app/src/screens/accounting/ledger-api.ts` carries a transcription of
+ *  `checkJournalBalanced` from `packages/contract/src/rules/money.ts`, because
+ *  the contract package is not one of the app's dependencies. A second
+ *  implementation of the rule that decides whether a posting is accepted is
+ *  only safe while something proves the two agree, and this is that something:
+ *  the contract module is imported directly — the same file the posting
+ *  gateway calls — and the two are driven over the same cases.
+ *
+ *  **If this file is deleted, `checkBalanced` must be deleted with it** and the
+ *  form left to the server's refusal.
+ */
+import { describe, expect, it } from 'vitest'
+import { checkBalanced, halalasOf, totalsOf, type DraftLine } from '@/screens/accounting/ledger-api'
+import { checkJournalBalanced } from '../../packages/contract/src/rules/money'
+
+/** Cases at the edges the rule actually turns on: too few lines, equal, off by
+ *  one halala, off by a lot, zero on both sides, and a many-line entry that
+ *  balances only in total. */
+const CASES: { name: string; lines: { debitHalalas: number; creditHalalas: number }[] }[] = [
+  { name: 'no lines', lines: [] },
+  { name: 'one line', lines: [{ debitHalalas: 100, creditHalalas: 0 }] },
+  {
+    name: 'two lines, equal',
+    lines: [
+      { debitHalalas: 100, creditHalalas: 0 },
+      { debitHalalas: 0, creditHalalas: 100 },
+    ],
+  },
+  {
+    name: 'off by one halala',
+    lines: [
+      { debitHalalas: 100, creditHalalas: 0 },
+      { debitHalalas: 0, creditHalalas: 99 },
+    ],
+  },
+  {
+    name: 'both sides zero',
+    lines: [
+      { debitHalalas: 0, creditHalalas: 0 },
+      { debitHalalas: 0, creditHalalas: 0 },
+    ],
+  },
+  {
+    name: 'four lines balancing only in total',
+    lines: [
+      { debitHalalas: 300_00, creditHalalas: 0 },
+      { debitHalalas: 45_00, creditHalalas: 0 },
+      { debitHalalas: 0, creditHalalas: 145_00 },
+      { debitHalalas: 0, creditHalalas: 200_00 },
+    ],
+  },
+]
+
+describe('the transcribed balance rule', () => {
+  for (const testCase of CASES) {
+    it(`agrees with the contract on ${testCase.name}`, () => {
+      expect(checkBalanced(testCase.lines)).toBe(
+        checkJournalBalanced(testCase.lines)?.message ?? null,
+      )
+    })
+  }
+})
+
+describe('parsing an amount as typed', () => {
+  it('reads a blank side as zero and accepts the format it displays back', () => {
+    expect(halalasOf('')).toBe(0)
+    expect(halalasOf('1500.50')).toBe(150_050)
+    expect(halalasOf('1,500.50')).toBe(150_050)
+    expect(halalasOf(' 12 ')).toBe(1200)
+  })
+
+  it('refuses anything that is not an amount, rather than reading it as zero', () => {
+    /* A line that silently posts nothing is the one mistake the user would not
+     * see, so each of these is a refusal and not a zero. */
+    expect(halalasOf('abc')).toBeNull()
+    expect(halalasOf('1.234')).toBeNull()
+    expect(halalasOf('-5')).toBeNull()
+    expect(halalasOf('1.2.3')).toBeNull()
+  })
+})
+
+describe('the running total under the form', () => {
+  const line = (over: Partial<DraftLine> = {}): DraftLine => ({
+    accountCode: '',
+    debit: '',
+    credit: '',
+    narration: '',
+    ...over,
+  })
+
+  it('ignores a blank row, so an empty third line does not unbalance two that agree', () => {
+    const totals = totalsOf([
+      line({ accountCode: '6000', debit: '100' }),
+      line({ accountCode: '2000', credit: '100' }),
+      line(),
+    ])
+    expect(totals).toMatchObject({
+      debitHalalas: 100_00,
+      creditHalalas: 100_00,
+      differenceHalalas: 0,
+      failure: null,
+    })
+  })
+
+  it('names the imbalance, and the malformed amount, rather than enabling the post', () => {
+    expect(
+      totalsOf([
+        line({ accountCode: '6000', debit: '100' }),
+        line({ accountCode: '2000', credit: '90' }),
+      ]).failure,
+    ).toBe('Journal entry debits must equal credits.')
+
+    expect(
+      totalsOf([
+        line({ accountCode: '6000', debit: 'abc' }),
+        line({ accountCode: '2000', credit: '90' }),
+      ]).failure,
+    ).toBe('An amount must be a number, with at most two decimal places.')
+  })
+
+  it('refuses a single line, which is what the server would say too', () => {
+    expect(totalsOf([line({ accountCode: '6000', debit: '100' })]).failure).toBe(
+      'A journal entry needs at least two lines.',
+    )
+  })
+})

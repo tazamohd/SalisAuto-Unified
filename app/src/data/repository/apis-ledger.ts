@@ -1,0 +1,151 @@
+/** The ledger's own actions — Phase 1 of
+ *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md, served by
+ *  `server/src/routes/ledger.ts`.
+ *
+ *  Three things live here that the generic collection transport cannot carry:
+ *
+ *   - posting a manual journal entry, which is a balanced set of lines rather
+ *     than a row of columns, and which the server posts as it writes (there is
+ *     no draft journal entry in this product);
+ *   - reversing one, which creates a second entry rather than editing the
+ *     first;
+ *   - the fiscal period lock, which is not a collection at all.
+ *
+ *  **Live only, and with no mock.** Each of these moves the general ledger or
+ *  decides whether it may move. A fixture that resolved them would be a
+ *  pretended posting — the fake completion this seam exists to refuse — and
+ *  the balances on every report would then disagree with the entries the
+ *  screen claimed to have written. `ledgerApi` is null without an API, and
+ *  `screens/accounting/ledger-api.ts` turns that into an honest refusal.
+ */
+import { request } from './http'
+import { API_URL } from './active'
+
+/** One side of one line. Exactly one of the two amounts is greater than zero;
+ *  the server refuses a line carrying both or neither, and the form's running
+ *  total refuses to submit before it gets there. */
+export interface JournalEntryLineInput {
+  accountCode: string
+  debitHalalas?: number
+  creditHalalas?: number
+  narration?: string
+}
+
+export interface JournalEntryInput {
+  entryDate: string
+  ref?: string
+  narration: string
+  lines: JournalEntryLineInput[]
+}
+
+export interface JournalEntryLineRow {
+  _id: string
+  accountCode: string
+  accountId: string
+  accountName: string | null
+  debitHalalas: number
+  creditHalalas: number
+  debit: string
+  credit: string
+  narration: string | null
+  sort: number
+}
+
+/** A posted entry, as the server reads it back out of the ledger. Never
+ *  assembled from the request: what the ledger holds is the answer. */
+export interface JournalEntryRow {
+  _id: string
+  code: string
+  entryDate: string
+  period: string
+  ref: string | null
+  narration: string | null
+  status: string
+  journal: string
+  source: string | null
+  sourceId: string | null
+  debitHalalas: number
+  creditHalalas: number
+  debit: string
+  credit: string
+  lines: JournalEntryLineRow[]
+}
+
+export interface JournalEntryLines {
+  code: string
+  entryDate: string
+  period: string
+  journal: string
+  rows: JournalEntryLineRow[]
+}
+
+export interface FiscalPeriodRow {
+  /** `YYYY-MM`. */
+  period: string
+  status: 'open' | 'locked'
+  note: string | null
+  lockedAt: string | null
+  lockedBy: string | null
+  reopenedAt: string | null
+  reopenReason: string | null
+}
+
+export interface LedgerApi {
+  /** Posts the entry. It is posted on creation — there is no second step. */
+  createEntry(input: JournalEntryInput): Promise<JournalEntryRow>
+  entryLines(id: string): Promise<JournalEntryLines>
+  /** Posts the mirror of `id` as a new entry. One reversal per entry; a second
+   *  attempt is a 409 from the database's own unique index. */
+  reverseEntry(
+    id: string,
+    input: { reason: string; entryDate?: string },
+  ): Promise<{ original: string; reversal: JournalEntryRow }>
+  periods(months?: number): Promise<{ rows: FiscalPeriodRow[] }>
+  lockPeriod(period: string, note?: string): Promise<FiscalPeriodRow>
+  unlockPeriod(period: string, reason: string): Promise<FiscalPeriodRow>
+}
+
+export function createLedgerApi(baseUrl: string): LedgerApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async createEntry(input) {
+      return request<JournalEntryRow>(`${root}/accounting/journal-entries`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async entryLines(id) {
+      return request<JournalEntryLines>(
+        `${root}/accounting/journal-entries/${encodeURIComponent(id)}/lines`,
+      )
+    },
+    async reverseEntry(id, input) {
+      return request<{ original: string; reversal: JournalEntryRow }>(
+        `${root}/accounting/journal-entries/${encodeURIComponent(id)}/reverse`,
+        { method: 'POST', body: JSON.stringify(input) },
+      )
+    },
+    async periods(months) {
+      /* The query is appended outside the template so the endpoint registry
+       * reads this method's path as `accounting/periods`. */
+      return request<{ rows: FiscalPeriodRow[] }>(
+        `${root}/accounting/periods?` + (months ? `months=${months}` : ''),
+      )
+    },
+    async lockPeriod(period, note) {
+      return request<FiscalPeriodRow>(
+        `${root}/accounting/periods/${encodeURIComponent(period)}/lock`,
+        { method: 'POST', body: JSON.stringify(note ? { note } : {}) },
+      )
+    },
+    async unlockPeriod(period, reason) {
+      return request<FiscalPeriodRow>(
+        `${root}/accounting/periods/${encodeURIComponent(period)}/unlock`,
+        { method: 'POST', body: JSON.stringify({ reason }) },
+      )
+    },
+  }
+}
+
+/** Null on the fixtures, and deliberately with no mock (see the header). */
+export const ledgerApi: LedgerApi | null = API_URL ? createLedgerApi(API_URL) : null

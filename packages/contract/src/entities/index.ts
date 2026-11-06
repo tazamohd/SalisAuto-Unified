@@ -43,6 +43,9 @@ export * from './dashboard-widget'
 export * from './subscription'
 export * from './org-decisions'
 export * from './budget'
+/* Phase 1 of the finance plan (docs/plans/FINANCE_ODOO_PARITY_PLAN.md): the
+ * chart of accounts, manual journal entries and the fiscal period lock. */
+export * from './ledger'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'

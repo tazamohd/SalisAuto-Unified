@@ -171,6 +171,9 @@ export * from './repository/apis-document-verification'
 export * from './repository/apis-document-expiry'
 export * from './repository/apis-fuel'
 export * from './repository/apis-blk013'
+/* Phase 1 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md: manual journal entries,
+ * reversals and the fiscal period lock. */
+export * from './repository/apis-ledger'
 export * from './repository/apis-time-clock'
 /* ── V5-01: business registration and verification states ──
  *

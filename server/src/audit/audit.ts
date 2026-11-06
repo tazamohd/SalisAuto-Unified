@@ -50,6 +50,21 @@ export type AuditAction =
   /** One bulk import (BLK-013 wave 2, pack AH): the batch as one row, beside
    *  the per-record `create` rows it made (each with `source: 'import'`). */
   | 'import'
+  /** A posted journal entry mirrored by a new reversing entry (Phase 1 of
+   *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md). Recorded against the ORIGINAL
+   *  entry, naming the reversal's code and the reason, because "was this
+   *  entry undone, and why" is a question asked of the original. The
+   *  reversing entry gets its own `create` row. Not `cancel`: nothing about
+   *  the original changed — a posted entry is immutable (`drizzle/0106`) — and
+   *  an audit trail that said otherwise would be describing a write the
+   *  database refuses. */
+  | 'reverse'
+  /** An accounting period closed, and reopened (`drizzle/0148`). Two actions
+   *  rather than one `transition`, because the question an auditor asks is
+   *  "when was this month reopened, and by whom", and that has to be
+   *  answerable by filtering the log on one action. */
+  | 'lock'
+  | 'unlock'
 
 export interface AuditInput {
   actor: Principal

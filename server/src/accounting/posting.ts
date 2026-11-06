@@ -17,10 +17,12 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { checkJournalBalanced } from '@salis/contract/rules'
+import { journalForSource } from '@salis/contract'
 import { nextDocumentCode } from '../db/document-sequences'
 import { chartOfAccounts, journalEntries, journalLines } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
+import { assertPeriodOpen } from './periods'
 
 /** The accounts the posting rules are written against, by the code the seeded
  *  chart of accounts uses. Codes rather than names: a name is presentation and
@@ -72,9 +74,16 @@ export interface PostingInput {
   ref: string | null
   narration: string
   /** What produced it (`invoice`, `payment`, `goods_receipt`) and that
-   *  document's id, so a posting is traceable back to its event. */
-  source: string
-  sourceId: string
+   *  document's id, so a posting is traceable back to its event.
+   *
+   *  Null on both for a **manual** journal entry, which is the one kind of
+   *  entry no document produced — that is what makes it manual, and it is why
+   *  `journal_entries_source_uniq` (partial on `source is not null`) does not
+   *  constrain it. Nullable here rather than cast away at the one call site
+   *  that needs it: the columns have always been nullable, and a `string` that
+   *  callers have to lie about is worse than a `null` the type admits. */
+  source: string | null
+  sourceId: string | null
   lines: readonly PostingLine[]
 }
 
@@ -84,6 +93,14 @@ export interface PostingInput {
  *  or name an account this organization does not have — both are programming
  *  errors rather than user errors, and both are worth failing the whole
  *  transaction for: a half-posted ledger is worse than an unposted one.
+ *
+ *  It also throws `rule_violated` when `entryDate` falls in a locked fiscal
+ *  period (`drizzle/0148`). That one *is* a user error, and it is checked here
+ *  rather than in each route for the reason this function exists at all: this
+ *  is the only writer to the ledger, so it is the only place the lock has to
+ *  hold. The visible effect is that locking January stops an invoice, a
+ *  payment, a supplier bill or an expense dated in January from posting —
+ *  which is the whole purpose of closing a month.
  */
 export async function postJournalEntry(
   tx: Tx,
@@ -106,6 +123,10 @@ export async function postJournalEntry(
    * totals; both are exactly what a posting must satisfy. */
   const failure = checkJournalBalanced(lines)
   if (failure) throw ruleViolated(failure.message)
+
+  /* Is the month this entry is dated into still open? Before the account rows
+   * are locked, so a refused posting takes no locks at all. */
+  await assertPeriodOpen(tx, input.entryDate)
 
   const codes = [...new Set(lines.map((line) => line.accountCode))]
   const accounts = await tx
@@ -154,6 +175,10 @@ export async function postJournalEntry(
     status: 'draft',
     source: input.source,
     sourceId: input.sourceId,
+    /* The book, derived from the source by the contract's single map — never
+     * chosen by a caller, so two routes posting the same kind of event cannot
+     * file it under two different books. */
+    journal: journalForSource(input.source),
     createdBy: principal.userId,
     updatedBy: principal.userId,
   })
@@ -366,6 +391,16 @@ export async function postOnce(
   principal: Principal,
   input: PostingInput,
 ): Promise<string | null> {
+  /* `postOnce` is the replay-protected entry point, and replay protection is
+   * exactly what a sourceless entry cannot have: there is no business event to
+   * match a second attempt against. A manual entry therefore goes through
+   * `postJournalEntry` directly (see `routes/ledger.ts`), and a caller that
+   * reaches here without a source has mixed the two up. */
+  if (input.source === null || input.sourceId === null) {
+    throw ruleViolated(
+      'A posting with no source document cannot be replay-protected. Post it through postJournalEntry.',
+    )
+  }
   if (await alreadyPosted(tx, input.source, input.sourceId)) return null
   const moves = input.lines.some(
     (line) => (line.debitHalalas ?? 0) !== 0 || (line.creditHalalas ?? 0) !== 0,

@@ -16,6 +16,7 @@ import { useCollection, type RowOf } from '@/data/useCollection'
 import { RaiseReceiptModal } from '@/screens/finance/RaiseReceiptModal'
 import { AccountFormModal } from './AccountFormModal'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
+import { PeriodLock } from './PeriodLock'
 import { ExpenseFormModal } from './ExpenseFormModal'
 import { DepartmentFormModal } from './DepartmentFormModal'
 
@@ -240,7 +241,14 @@ export function JournalEntries() {
             ) : null
           }
         />
-        <JournalEntryFormModal open={creatingEntry} onClose={() => setCreatingEntry(false)} />
+        <JournalEntryFormModal
+          open={creatingEntry}
+          onClose={() => setCreatingEntry(false)}
+          /* A posted entry changes this list and the ledger totals above it, so
+           * the list is refetched rather than left showing the state before
+           * the posting. */
+          onPosted={() => void refetch()}
+        />
         <Input
           type="search"
           value={query}
@@ -250,6 +258,7 @@ export function JournalEntries() {
           inputSize="sm"
         />
         {balanceNotice}
+        <PeriodLock />
         <DataTable
           caption="Journal entries"
           columns={columns}
@@ -294,9 +303,18 @@ export function JournalEntries() {
           ) : null
         }
       />
-      <JournalEntryFormModal open={creatingEntry} onClose={() => setCreatingEntry(false)} />
+      <JournalEntryFormModal
+          open={creatingEntry}
+          onClose={() => setCreatingEntry(false)}
+          /* A posted entry changes this list and the ledger totals above it, so
+           * the list is refetched rather than left showing the state before
+           * the posting. */
+          onPosted={() => void refetch()}
+        />
 
       {balanceNotice}
+
+      <PeriodLock />
 
       <DataTable
         caption="Journal entries"

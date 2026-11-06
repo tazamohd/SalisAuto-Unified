@@ -1,0 +1,130 @@
+# Finance & Accounting — Odoo parity, SALIS touch
+
+Plan only. No code in this document's change. Status of every claim below was read
+from the working tree on 2026-11-01 (migrations through `0145`).
+
+## 1. The two halves of the goal
+
+**Inherit the functionality.** An accountant who closes a month in Odoo must be able
+to close a month here: post a manual entry, lock a period, age the receivables, see a
+partner ledger, reconcile a bank line, file VAT with input tax in it.
+
+**Do not inherit the interface.** Odoo Accounting is roughly forty menu items, a
+journal picker on every form, and a reconciliation widget that assumes a desktop and a
+trained bookkeeper. SALIS gets **five screens and one report drawer**, mobile-first,
+bilingual, blue/orange. The rule for every decision below: *the accountant's intent is
+the screen; the ledger mechanics are the server's problem.*
+
+## 2. What already exists (do not rebuild)
+
+| Capability | Where |
+|---|---|
+| Double-entry posting gateway, balance rule, one-post-per-event | `server/src/accounting/posting.ts` |
+| Chart of accounts + balances, journal entries + lines | `chart_of_accounts`, `journal_entries`, `journal_lines` |
+| Invoices, issue, hash chain, ZATCA Phase 2, credit & debit notes | `routes/invoices.ts`, `routes/debit-notes.ts`, `src/zatca/` |
+| Payments, gateway payments, card refunds, receipts | `routes/payments.ts` |
+| Supplier bills + payments + post + void, payables summary | `routes/payables.ts` |
+| Expenses approve/pay, budgets with transitions | `routes/expenses.ts`, `routes/budgets.ts` |
+| Trial balance, balance sheet, P&L, direct cash flow, net income by year, account activity | `routes/finance-reports.ts`, `routes/finance-statements.ts` |
+| Output-VAT return, fiscal-year basis (`finance.fiscalYearStartMonth`, D-001) | `routes/finance-reports.ts`, `routes/finance-statements.ts` |
+| Payroll run posting, commission statements | `routes/payroll.ts`, `routes/commissions.ts` |
+| Bank statement lines + 1:1 match to a receipt | `bank_statements`, `routes/bank.ts` |
+| ~35 accounting screens, already gated, already bilingual | `app/src/screens/accounting/` |
+
+The frontend is further ahead than the server. Most of those screens are honest
+`ReportGap` states naming the endpoint they want (`app/src/screens/accounting/reporting.ts`
+`AGGREGATE_GAP`). **This plan is mostly server work that lights up screens that already exist.**
+
+## 3. Odoo feature map — take / shrink / drop
+
+| Odoo | Decision | SALIS form |
+|---|---|---|
+| Chart of accounts | **Take** | Make `accounting/coa` writable; guard code/type/parent, refuse delete once posted to |
+| Journals (sales, purchase, bank, cash, misc) | **Shrink** | `journal_entries.journal` becomes an enum column set by the posting gateway. Never a user-facing picker. |
+| Manual journal entries, draft → posted, reverse | **Take** | One modal, already drawn (`JournalEntryFormModal.tsx`). Post and reverse; no edit after post. |
+| Lock dates, fiscal year close, retained earnings | **Take** | `fiscal_periods` with a lock date; one year-end close entry; retained-earnings account provisioned |
+| Payment terms, due dates, follow-up levels | **Shrink** | Three stock terms (on receipt / 15 / 30 days) on the invoice, one due date, one reminder ladder. No per-partner follow-up editor. |
+| AR / AP aging, partner ledger, customer statement | **Take** | Server-computed buckets (0/30/60/90+) and one partner ledger endpoint serving both sides |
+| Payment registration, partial & multi-invoice allocation, outstanding payments | **Take** | A payment may settle several invoices; unallocated balance is visible and allocatable |
+| Internal transfers between cash/bank | **Take** (small) | One posting type, one form |
+| Bank statement import + reconciliation workbench | **Shrink** | CSV import behind a port, then a one-screen match queue: suggestion, accept, or pick. No reconciliation-model rule builder. |
+| Taxes: VAT, input tax, tax report | **Take** | Close `inputVatModelled: false` — input VAT already posts from supplier bills (account `1400`) |
+| Tax grids, multiple tax groups | **Drop** | One VAT rate from one source of truth; ZATCA governs the document |
+| Analytic accounting, analytic plans & distributions | **Shrink** | A single optional cost-centre (`departments`) reference on a journal line. No distribution percentages. |
+| Fixed assets + depreciation schedules | **Take** (phase 4) | Asset register, straight-line only, monthly depreciation posting |
+| Deferred revenue / expense | **Drop** | Not a workshop problem; revisit if a fleet contract demands it |
+| Recurring entries | **Drop for now** | `maintenance_schedules` proves the pattern exists; no accounting need yet |
+| Multi-currency | **Drop** | SAR only. `money()` is integer halalas throughout; introducing currency touches every money column. State this as a product limit, not an oversight. |
+| Budgets | **Have it** | `routes/budgets.ts` already does Odoo's budget + variance |
+| Accounting Overview dashboard (per journal) | **Shrink** | One "Close the month" screen, below |
+| Audit trail / inalterability | **Have it** | Hash chain on invoices, `writeAudit` on every route, posting is one gateway |
+
+## 4. The five screens
+
+Everything else in `app/src/screens/accounting/` becomes a view inside one of these,
+or a row in the report drawer. No screen gets a second navigation level.
+
+1. **Money In** — invoices, their payments, aging buckets, the reminder ladder. One list, one filter row, one detail drawer.
+2. **Money Out** — supplier bills, expenses, payroll and commission runs, AP aging. Same shape as Money In, mirrored.
+3. **Bank** — statement lines in a match queue plus internal transfers. A line is matched in one tap when the server suggests, two when it does not.
+4. **Ledger** — chart of accounts, journal entries, manual entry, reverse. The only screen that speaks debit/credit.
+5. **Close the month** — the one screen with no Odoo equivalent and the reason to build this: *period → what is unposted, what is unreconciled, what is unpaid, VAT due → lock*. A checklist, not a dashboard.
+
+**Report drawer** (not a screen): trial balance, balance sheet, P&L, cash flow, partner ledger, aging, VAT return, budget variance. Each is a server aggregate rendered in the same table component with the same period picker (`PeriodControls.tsx`) and the same CSV export (`reporting.ts` `toCsv`).
+
+Interaction budget, enforced in review: **a number is never typed twice**, **a screen asks at most four questions**, **every money figure on screen came from the server** (§A10, already the house rule).
+
+## 5. Phases
+
+Contract entity → migration → route → screen, in that order, per `AGENTS.md`.
+Migration numbers reserved: **0146–0162**. Each phase ends with the full gate run and is independently shippable.
+
+### Phase 1 — The ledger becomes writable (0146–0148) — **DONE, 2026-11-06**
+- `accounting/coa` writable, with `code` and `type` frozen by `drizzle/0146` on every path and a retire guard for an account carrying a balance, children or ledger lines.
+- `POST /accounting/journal-entries` and `POST /accounting/journal-entries/:id/reverse`, both through `postJournalEntry` — still the only writer to `journal_lines`.
+- `journal_entries.journal` column, backfilled from `source` by the contract's one map.
+- `fiscal_periods` + `assertPeriodOpen` inside the posting gateway, so a locked month stops an invoice and a payment as well as an accrual.
+- Lights up: `JournalEntryFormModal` (rewritten — it previously pointed at a collection that is not writable and could never save), `AccountFormModal` (rewritten — it previously sent five account classes the server has never had), and a new `PeriodLock` panel.
+
+**Three decisions taken during the build, each of which removes a screen:**
+
+1. **A manual entry is posted on creation. There is no draft journal entry.** Keeping one means a second write path into `journal_lines`, which is the one thing the posting gateway exists to prevent and the one thing `drizzle/0106` makes the database refuse once an entry is posted. A manual entry is one form submitted in one go. Reversible later if a real need appears; nothing in the schema forbids drafts.
+2. **No new permissions.** The RBAC matrix is generated from the design bundle and asserted identical by `rbac-parity.test.ts`, so a new module id is a cross-repository change. Posting is `accounting:c`, reversing and locking are `accounting:a` — which already gives segregation of duties between data entry and ledger authority without inventing a cell.
+3. **One lock date, not Odoo's two.** A second "advisors may still post" date answers a question the permission matrix answers already, and two dates that disagree are a support call.
+
+Open question this phase could not answer, for the tax adviser: **may a filed period be reopened at all, and how long may one stay open?** The build neither assumes nor enforces an answer — reopening is an authorised action that records who did it and why.
+
+### Phase 2 — Receivables and payables as an accountant sees them (0149–0151)
+- Payment terms + `invoices.due_date`; `GET /accounting/reports/aging` (both sides, server buckets); `GET /accounting/reports/partner-ledger`.
+- Payment allocation across invoices; unallocated balance; internal transfers.
+- Reminder ladder on overdue invoices, reusing the notification stack.
+- Lights up: `AccountsReceivable`, `AccountsPayable`, `PartnersCurrentAccount`, Money In / Money Out.
+
+### Phase 3 — Bank and tax finish (0152–0154)
+- CSV statement import behind `server/src/gov/ports/` style port (no bank API guessed, no endpoint invented); match queue with server-side suggestions; match to a payment or a journal entry, not only a receipt.
+- Input VAT into the return; `inputVatModelled` becomes true; VAT return gains its net payable.
+- Lights up: `BankReconciliation`, `BankAccountManagement`, `TaxManagement`.
+
+### Phase 4 — Close and assets (0155–0158)
+- Year-end close entry, retained-earnings account, `RetainedEarnings` and `LossAccount` screens become real (currently blocked by their own documented absence).
+- Asset register, straight-line depreciation posting. `AssetsManagement` stops being a view of asset *accounts*.
+- **Close the month** screen.
+
+### Phase 5 — Consolidate the surface (0159–0162 if needed)
+- Fold the ~35 screens into the five; retire the ones that only existed to name a gap; `npm run registry`.
+- Cost-centre reference on journal lines; `CostCenters` becomes real rather than a department directory.
+
+## 6. Things to settle before Phase 1 starts
+
+1. **SAR only — confirmed?** Multi-currency is the one decision that is expensive to reverse later.
+2. **Who may post?** New permissions are needed (`accounting.journal.post`, `accounting.period.lock`, `accounting.coa.write`). Segregation of duties: may the person who posts also lock?
+3. **Lock semantics.** Odoo has two lock dates (all users / advisors). One is simpler; is one enough for an auditor?
+4. **Reminder ladder.** How many steps, on what days, over which channel — this one touches customers, so it needs the owner's answer, not a default.
+5. **Bank feeds.** CSV import only in Phase 3. A live bank API is a third-party dependency and gets a port, a doc of open questions, and an explicit `GovAccessNotConfigured`-style refusal — never a guessed endpoint.
+
+## 7. Boundaries honoured
+
+- ZATCA XML, hash chain and QR are **not touched** by any phase (G-06 in `docs/gov-access/REGISTER.md`).
+- Bank and payment-provider access stays behind a port with an explicit unconfigured error (G-16 precedent).
+- Every new tenant table gets RLS in the style of `0085`/`0086`, every route gets `requirePermission`, every read goes through `withTenant()`.
+- Every new money figure on a screen is a server aggregate. No client-side summing.

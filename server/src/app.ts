@@ -37,6 +37,9 @@ import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
 import { registerBudgetRoutes } from './routes/budgets'
+/* Phase 1 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md: manual journal entries
+ * and the fiscal period lock. */
+import { registerLedgerRoutes } from './routes/ledger'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
 import { registerOrganizationRoutes } from './routes/organization'
@@ -1044,6 +1047,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerFinanceStatementRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
+      registerLedgerRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })
       registerCrmReportRoutes(api, { db: deps.db })

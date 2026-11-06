@@ -1120,12 +1120,20 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   /* ------------------------------------------------------------ accounting */
+  /* Writable since Phase 1 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md. An
+   * accountant opens and retires accounts through the generic router; what may
+   * move and what may not is the `chartOfAccounts` writer's business, and the
+   * two columns a posting has already read — `code` and `type` — are frozen by
+   * `drizzle/0146` on every path, not only this one. `balance_halalas` is not
+   * in either zod schema: a balance is moved by `postJournalEntry` and by
+   * nothing else. */
   define({
     key: 'chartOfAccounts',
     path: 'accounting/coa',
     table: s.chartOfAccounts,
     module: 'accounting',
     entity: 'account',
+    writable: true,
     search: ['code', 'name'],
     sortable: ['code', 'name', 'balanceHalalas'],
     filterable: ['type', 'parentId'],
@@ -1149,7 +1157,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'journal_entry',
     search: ['code', 'ref', 'narration'],
     sortable: ['code', 'entryDate', 'debitHalalas', 'status'],
-    filterable: ['status'],
+    /* `journal` is filterable because the book is the one axis a ledger is
+     * read along that the entry's own columns did not previously carry
+     * (`drizzle/0147`). Still read-only through this router: an entry is
+     * written by the posting gateway or by `POST /accounting/journal-entries`,
+     * and a generic PATCH would be a second writer to a posted ledger that
+     * `drizzle/0106` refuses anyway. */
+    filterable: ['status', 'journal', 'source'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
     present: (row) => ({
@@ -1161,6 +1175,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       debit: sarString(row.debitHalalas),
       credit: sarString(row.creditHalalas),
       status: row.status,
+      journal: row.journal,
+      source: row.source ?? '',
     }),
   }),
 

@@ -1322,8 +1322,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Section tabs": "علامات تبويب الأقسام",
 
   // ── screens/accounting/AccountFormModal.tsx ───────────────────────────────────
-  "Parent Code": "الرمز الرئيسي",
-  "Parent account code": "رمز الحساب الرئيسي",
 
   // ── screens/accounting/DepartmentFormModal.tsx ────────────────────────────────
   "Department Name": "اسم القسم",
@@ -1342,8 +1340,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "General ledger entries": "قيود دفتر الأستاذ العام",
 
   // ── screens/accounting/JournalEntryFormModal.tsx ──────────────────────────────
-  "Debit Account Code": "رمز الحساب المدين",
-  "Credit Account Code": "رمز الحساب الدائن",
 
   // ── screens/accounting/RetainedEarnings.tsx ───────────────────────────────────
   "Loading net income by year...": "جارٍ تحميل صافي الدخل حسب السنة...",
@@ -4245,5 +4241,70 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
     "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
 
-}
+  // ── Phase 1 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md: the ledger becomes ──
+  // writable (2026-11). JournalEntryFormModal, AccountFormModal, PeriodLock.
+  //
+  // Two vocabulary decisions, because getting them wrong would make the screens
+  // read as something else to an Arabic-speaking accountant:
+  //   · "post" (an entry) is ترحيل, the bookkeeping verb, not حفظ (save) — the
+  //     whole point of the form is that saving and posting are one act.
+  //   · "retire" (an account) is إيقاف rather than حذف (delete): the account
+  //     leaves the chart and its history stays in the ledger, which is exactly
+  //     what the server enforces.
+  "Post Journal Entry": "ترحيل قيد يومية",
+  "A journal entry is posted as it is saved. Correct a posted entry by reversing it, never by editing it.":
+    "يُرحَّل قيد اليومية بمجرد حفظه. ولتصحيح قيد مُرحَّل اعكسه، ولا تعدّله أبداً.",
+  "Entry date": "تاريخ القيد",
+  "Bank advice number": "رقم إشعار البنك",
+  "What this entry is for": "الغرض من هذا القيد",
+  "Account code": "رمز الحساب",
+  "Accrued rent for June": "إيجار شهر يونيو المستحق",
+  "Line note": "ملاحظة السطر",
+  "Remove this line": "حذف هذا السطر",
+  "Post Entry": "ترحيل القيد",
+  "Posting…": "جارٍ الترحيل…",
+  "Journal entry posted": "تم ترحيل قيد اليومية",
+  "The entry could not be posted.": "تعذّر ترحيل القيد.",
+  "Posting to the ledger needs the live API. Nothing can be posted from this build.":
+    "يتطلّب الترحيل إلى الدفتر واجهة برمجة حيّة. لا يمكن ترحيل أي شيء من هذه النسخة.",
 
+  // The running total's three verdicts. They reach `t()` through a variable,
+  // so the static gate cannot see them and only this entry keeps the form's
+  // own refusal from appearing in English on an Arabic page. The first two are
+  // transcribed from the contract rule the server refuses with, so the wording
+  // the user reads is the wording the server would have sent.
+  "A journal entry needs at least two lines.": "يحتاج قيد اليومية إلى سطرين على الأقل.",
+  "Journal entry debits must equal credits.": "يجب أن يتساوى مدين قيد اليومية مع دائنه.",
+  "An amount must be a number, with at most two decimal places.":
+    "يجب أن يكون المبلغ رقماً بخانتين عشريتين على الأكثر.",
+
+  // The chart of accounts: what may change on an account, and what may not.
+  "Account Class": "تصنيف الحساب",
+  "No parent — a top-level account": "بلا حساب أب — حساب رئيسي",
+  "Neither can be changed: journal lines already posted against this account reference its code, and its class decides which side of the trial balance its balance sits on. Retire it and open a new account instead.":
+    "لا يمكن تغيير أيٍّ منهما: سطور اليومية المُرحَّلة على هذا الحساب تشير إلى رمزه، وتصنيفه يحدّد جانب ميزان المراجعة الذي يقع فيه رصيده. أوقف الحساب وافتح حساباً جديداً بدلاً من ذلك.",
+  "Retire this account?": "إيقاف هذا الحساب؟",
+  "A retired account leaves the chart. The server refuses this for an account that carries a balance, has accounts under it, or has journal lines posted against it.":
+    "يخرج الحساب المُوقف من شجرة الحسابات. ويرفض الخادم ذلك لأي حساب له رصيد، أو تحته حسابات فرعية، أو رُحِّلت عليه سطور يومية.",
+  "Account retired": "تم إيقاف الحساب",
+  "The account was not retired": "لم يُوقف الحساب",
+
+  // Closing a month. The notice states the reach of the lock, because the
+  // surprising part is that it stops an invoice too, not only a journal entry.
+  "Closing a month": "إقفال الشهر",
+  "A closed month refuses every posting dated into it — an invoice and a payment as much as a journal entry.":
+    "الشهر المُقفل يرفض كل ترحيل بتاريخ يقع داخله — فاتورةً ودفعةً كما يرفض قيد اليومية.",
+  "Close this month": "إقفال هذا الشهر",
+  "Reopen this month": "إعادة فتح هذا الشهر",
+  "Reopen the month": "إعادة فتح الشهر",
+  "Why is this month being reopened?": "ما سبب إعادة فتح هذا الشهر؟",
+  "Supplier bill arrived late": "وصلت فاتورة المورّد متأخرة",
+  "Reopened:": "أُعيد فتحه:",
+  "Reading the accounting periods…": "جارٍ قراءة الفترات المحاسبية…",
+  "The accounting periods could not be read.": "تعذّرت قراءة الفترات المحاسبية.",
+  "The period could not be changed.": "تعذّر تغيير الفترة.",
+  "The server returned no accounting periods.": "لم يُرجع الخادم أي فترات محاسبية.",
+  "Closing and reopening an accounting period needs the live API.":
+    "يتطلّب إقفال الفترة المحاسبية وإعادة فتحها واجهة برمجة حيّة.",
+
+}
