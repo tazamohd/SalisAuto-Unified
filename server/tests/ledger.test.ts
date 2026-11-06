@@ -400,10 +400,20 @@ describe('the chart of accounts, now writable', () => {
     expect(res.body).toMatchObject({ code: '6300', name: 'Workshop Consumables', type: 'Expense' })
   })
 
-  it('refuses a non-numeric code, an unknown class, and a client-supplied balance', async () => {
+  it('accepts a sub-ledger code, refuses prose, an unknown class, and a client-supplied balance', async () => {
     const token = await h.token('accountant')
+    /* A dotted or suffixed sub-ledger code under a parent is how real charts
+     * are kept, and this repository's own fixtures already use lettered codes.
+     * An earlier draft of `accountCode` allowed digits only and would have
+     * refused both — and the matching database CHECK would have failed the
+     * migration on any chart already holding one. */
     expect((await call('POST', '/accounting/coa', token, {
-      code: 'CASH', name: 'Cash', type: 'Assets',
+      code: '6300.01', name: 'Consumables — oils', type: 'Expense',
+    })).status).toBe(201)
+    /* Prose is still refused: a chart whose keys are sentences cannot be
+     * sorted into a trial balance. */
+    expect((await call('POST', '/accounting/coa', token, {
+      code: 'Cash on hand', name: 'Cash', type: 'Assets',
     })).status).toBe(400)
     expect((await call('POST', '/accounting/coa', token, {
       code: '6301', name: 'Odd', type: 'Asset',
@@ -439,6 +449,11 @@ describe('the chart of accounts, now writable', () => {
   })
 
   it('refuses the code and class change at the database level too', async () => {
+    /* The trigger is the backstop for both. Note what is deliberately NOT
+     * tested here: a format rule on `code`. `drizzle/0146` carries no such
+     * constraint, and says why — it would have rejected codes already in this
+     * repository and failed the migration on live charts using sub-ledger
+     * codes. */
     /* The trigger, not the schema. Written as the owner against the row
      * directly, which is the path the zod schema cannot guard. */
     const id = await asOrg(async (tx) => {

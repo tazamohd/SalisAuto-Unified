@@ -113,7 +113,7 @@ async function entryAt(status: 'posted' | 'draft', branch: string | null = null)
   await withAuthPlane(harness.handle.db, async (tx) => {
     await tx.execute(sql`
       insert into chart_of_accounts (id, org_id, code, name, type)
-      values (${account}, ${org()}, ${'IMM-' + account.slice(-8)}, 'Immutability fixture', 'asset')`)
+      values (${account}, ${org()}, ${'IMM-' + account.slice(-8)}, 'Immutability fixture', 'Assets')`)
     /* Draft header, then lines, then the status — the same order
      * `postJournalEntry` uses, and for the same reason: lines cannot be
      * inserted into an entry that is already posted. A fixture that wrote
@@ -142,7 +142,7 @@ async function insertAccount(): Promise<string> {
   await withAuthPlane(harness.handle.db, async (tx) => {
     await tx.execute(sql`
       insert into chart_of_accounts (id, org_id, code, name, type)
-      values (${account}, ${org()}, ${'IMM-' + account.slice(-8)}, 'Immutability fixture', 'asset')`)
+      values (${account}, ${org()}, ${'IMM-' + account.slice(-8)}, 'Immutability fixture', 'Assets')`)
   })
   return account
 }

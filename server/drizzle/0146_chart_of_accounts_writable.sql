@@ -32,21 +32,49 @@
 -- A soft delete is an UPDATE and must still pass, so the trigger compares the
 -- two columns rather than refusing updates outright.
 
--- The class vocabulary, pinned. `accountType` in packages/contract says the
--- same five words; this is the copy the database holds, so a write that never
--- passed through the contract still cannot invent a sixth class that every
--- report would then silently place on the debit side.
+-- The class vocabulary, pinned — and pinned `NOT VALID`.
+--
+-- `accountType` in packages/contract says the same five words; this is the copy
+-- the database holds, so a write that never passed through the contract still
+-- cannot invent a sixth class that every report would then silently place on
+-- the debit side. This one earns a constraint where a format rule would not: a
+-- wrong class does not fail anything, it moves the account's balance to the
+-- other side of the trial balance, which still balances.
+--
+-- `NOT VALID` because this migration runs against charts this code did not
+-- create. A plain ADD CONSTRAINT scans the existing rows and aborts the whole
+-- migration if any one of them disagrees — so a single tenant carrying an
+-- oddly-cased class would block the deployment for everyone, and the operator
+-- would get a bare 23514 naming a table rather than anything actionable.
+-- NOT VALID checks every INSERT and UPDATE from here on and leaves the rows
+-- already there alone. A grandfathered row is not hidden by this: it shows up
+-- as an account the trial balance places oddly, which is the symptom it already
+-- had. Validating it later is one `ALTER TABLE … VALIDATE CONSTRAINT` once the
+-- data has been looked at.
 DO $$ BEGIN
   ALTER TABLE "chart_of_accounts" ADD CONSTRAINT "chart_of_accounts_type_check"
-    CHECK ("type" IN ('Assets','Liabilities','Equity','Revenue','Expense'));
+    CHECK ("type" IN ('Assets','Liabilities','Equity','Revenue','Expense')) NOT VALID;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
--- Account codes are digits, as `accountCode` in the contract requires. A chart
--- whose keys are prose cannot be sorted into a trial balance.
-DO $$ BEGIN
-  ALTER TABLE "chart_of_accounts" ADD CONSTRAINT "chart_of_accounts_code_check"
-    CHECK ("code" ~ '^[0-9]{3,8}$');
-EXCEPTION WHEN duplicate_object THEN null; END $$;
+-- There is deliberately NO constraint on the shape of `code`.
+--
+-- An earlier draft of this migration required `^[0-9]{3,8}$`, on the reasoning
+-- that a bookkeeper works in numeric codes. That is a convention of the form,
+-- not an invariant of the ledger, and asserting it here was wrong twice over:
+--
+--   · it rejected codes this repository's own fixtures already use
+--     (`IMM-0A1B2C3D`, `T9-00000001`), which is how it was caught; and
+--   · more seriously, ADD CONSTRAINT validates existing rows, so any live chart
+--     using a sub-ledger code such as `1100-A` or `4000.01` — a convention real
+--     charts genuinely use — would have failed this migration and blocked the
+--     deployment.
+--
+-- What the ledger actually requires of a code is that it be unique within the
+-- organization (`coa_org_code_idx`, since 0034) and that it never change once
+-- written (the freeze trigger below, because `journal_lines.account_code`
+-- denormalises it). Both of those are here. The format is left to
+-- `accountCode` in packages/contract, which governs accounts opened through the
+-- form: tighten what is new, grandfather what is already there.
 --> statement-breakpoint
 -- `SET search_path = pg_catalog`, as `drizzle/0106`'s ledger triggers do: a
 -- trigger that enforces a ledger invariant must not resolve its own names

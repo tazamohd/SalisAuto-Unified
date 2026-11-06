@@ -47,13 +47,26 @@ import { halalas, isoDate } from '../primitives'
 export const accountType = z.enum(['Assets', 'Liabilities', 'Equity', 'Revenue', 'Expense'])
 export type AccountType = z.infer<typeof accountType>
 
-/** Account codes are what a bookkeeper works in, so they are digits, not
- *  prose: `1000`, `1100`, `6100`. Up to eight allows a sub-ledger under a
- *  four-digit parent without inviting a free-text label into the key. */
+/** Account codes are what a bookkeeper works in: `1100`, `1100.01`, `4000-A`.
+ *
+ *  Digits, letters, dots and hyphens, up to the column's 24 characters. An
+ *  earlier draft required digits only; this repository's own charts already
+ *  hold codes like `IMM-0A1B2C3D`, and real charts use dotted or suffixed
+ *  sub-ledger codes under a parent, so digits-only would have refused data the
+ *  product already contains. What is refused is prose — a space or any other
+ *  punctuation — because a chart whose keys are sentences cannot be sorted into
+ *  a trial balance.
+ *
+ *  This governs accounts opened through the form. The database deliberately
+ *  carries no format constraint (see `drizzle/0146`): tighten what is new,
+ *  grandfather what is already there. */
 export const accountCode = z
   .string()
   .trim()
-  .regex(/^\d{3,8}$/, 'An account code is 3 to 8 digits, for example 1100.')
+  .regex(
+    /^[0-9A-Za-z][0-9A-Za-z.-]{1,23}$/,
+    'An account code is 2 to 24 characters: digits, letters, dots and hyphens, for example 1100 or 1100.01.',
+  )
 
 export const accountCreate = z
   .object({

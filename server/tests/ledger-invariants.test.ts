@@ -210,7 +210,7 @@ async function ensureParents(tx: Tx, lines: LineSpec[]): Promise<void> {
   await tx.execute(sql`
     insert into chart_of_accounts (id, org_id, code, name, type)
     values (${FIXTURE_ACCOUNT}, ${org()}, ${'T9-' + FIXTURE_ACCOUNT.slice(-8)},
-            'Ledger invariants fixture', 'asset')
+            'Ledger invariants fixture', 'Assets')
     on conflict (id) do nothing`)
   for (const entry of new Set(lines.map((line) => line.entry))) {
     await tx.execute(sql`
@@ -446,7 +446,7 @@ describe('journal entries: the lines balance', () => {
         await tx.execute(sql`
           insert into chart_of_accounts (id, org_id, code, name, type)
           values (${account}, ${SEED.otherOrgId}, ${'T9-' + account.slice(-8)},
-                  'Ledger invariants fixture', 'asset')`)
+                  'Ledger invariants fixture', 'Assets')`)
         await tx.execute(sql`
           insert into journal_entries (id, org_id, code, entry_date, debit_halalas, credit_halalas, status)
           values (${entry}, ${SEED.otherOrgId}, ${'JE-T9-' + entry.slice(-12)}, '2026-07-01', 0, 0, 'draft')`)
