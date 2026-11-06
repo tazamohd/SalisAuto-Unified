@@ -1469,6 +1469,17 @@ Ported onto the existing `CustomerReviews` (`/customer-reviews-ratings`, a featu
 - Template link (SettingsTemplates) and the SMS cost estimate — no template reference on a campaign; no price.
 - Anything about replies — G-18, no inbound path.
 
+**Design review and sweeps, 2026-11-04 (Reviews and Campaigns).** Omissions the first lists missed:
+- Campaigns: the board's blue "done" confirmation banner ("scheduled for N customers") — the send reports through the existing toast instead.
+- Campaigns: the WhatsApp / SMS channel tabs — the channel is inferred from the chosen campaign (email campaigns are not sendable from here).
+- Campaigns: the PDPL notice line naming the law — the reason line states the behaviour ("only customers who agreed…") without citing it; what the notice must say is counsel's.
+- Both, phone: an "Open menu" button in the sub-header that the boards do not draw — added because the tablet gate requires one on every app-shell route.
+
+Sweep findings that are **not** these screens' defects:
+- axe `color-contrast` at 1280 on both routes (`.bg-tint-orange` on `/campaigns`, `.border-salis-orange` on `/customer-reviews-ratings`) is the shell's `DemoBadge`, the defect recorded under *DemoBadge fails colour contrast* above and in `ebfd1fd`; axe names the same element by whichever selector is unique on the page. Phone width passes. Not fixed here — it belongs to the shell, on all 441 routes.
+- `audit-arabic` reports 110 English strings on both routes, identical to `/job-cards` (an earlier port). They are the sidebar's deliberate Arabic-over-English pairs (`tPair` in `app/src/components/shell/Sidebar.tsx`, "Every item carries both readings of its label"): the audit counts the secondary English line as untranslated. Affects every route, no screen content is in the list, and the untranslated `t()` key count is 0. Not fixed — either the audit should ignore the sidebar's secondary line or the pairing should change, and that is a shell decision.
+- Design review: a blocked Send on Campaigns looked live (fixed: it now takes the board's grey while blocked and not sending); remaining cosmetic differences (desktop column ratio, KPI sizing, headings not written as Arabic/English pairs, no loading state on the Reviews summary or the Campaigns KPIs) are open.
+
 ## Next action
 
 **T4 (entry-bundle attribution) — done 2026-11-03.** Entry was 290.4 kB at `24db47c`, 294.7 kB at tip `272d759`

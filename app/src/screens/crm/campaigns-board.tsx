@@ -179,6 +179,13 @@ function Composer({ campaigns, mayDispatch, sending, onSend }: Omit<CampaignsBoa
       <Button
         size="lg"
         aria-disabled={blocked}
+        /* `Button` keeps its fill under `aria-disabled` on purpose, so the
+         * loading look stays orange. A send that is *not allowed* must not
+         * look live, so it takes the board's grey (fill, hairline, muted
+         * text) — but not while it is sending, where orange is wanted. */
+        className={cn(
+          blocked && !sending && 'cursor-not-allowed !border-border !bg-tint-neutral !text-muted hover:!bg-tint-neutral',
+        )}
         onClick={() => {
           if (blocked || !campaign) return
           onSend(campaign, { segmentId, message: message.trim() || undefined })

@@ -74,6 +74,8 @@ describe('Campaigns board — consent', () => {
     const onSend = await open()
     const send = await screen.findByRole('button', { name: /send now/i })
     await waitFor(() => expect(send).toHaveAttribute('aria-disabled', 'true'))
+    // Blocked must also *look* blocked: the grey state, not the live orange one.
+    expect(send.className).toContain('cursor-not-allowed')
     expect(screen.getByRole('status')).toHaveTextContent(/nothing will be sent/i)
     await userEvent.click(send)
     expect(onSend).not.toHaveBeenCalled()
@@ -84,6 +86,7 @@ describe('Campaigns board — consent', () => {
     const onSend = await open()
     const send = await screen.findByRole('button', { name: /send now/i })
     await waitFor(() => expect(send).toHaveAttribute('aria-disabled', 'false'))
+    expect(send.className).not.toContain('cursor-not-allowed')
     expect(screen.getByText('12')).toBeInTheDocument()
     await userEvent.click(send)
     expect(onSend).toHaveBeenCalledWith(expect.objectContaining({ name: CAMPAIGN.name }), {
