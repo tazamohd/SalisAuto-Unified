@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { PARTS_STAGES, WORKSHOP_STAGES } from './WorkflowStepper'
 
 /** The mobile stage indicator (MASTER §5, §10): a row of segments under the
  *  navy app bar — done blue, current orange, the rest chip — standing in for
@@ -10,17 +11,24 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  fact, "step n of 6"; the steps themselves are reached through the screens.
  *  `current` is 1-based, matching the "n of 6" the app bar title prints. A
  *  value outside 1..total renders every segment as not-yet-done and reports
- *  no current value, instead of pretending the job is at step one. */
+ *  no current value, instead of pretending the job is at step one.
+ *
+ *  The stage names themselves are kept for assistive technology as a
+ *  visually hidden list, so a phone user still hears "Quality Check" and not
+ *  only "4 of 6"; `labels` defaults to the job or parts flow by `total`. */
 export function StageProgressBar({
   current,
   total = 6,
+  labels,
   className,
 }: {
   current: number
   total?: number
+  labels?: readonly string[]
   className?: string
 }) {
   const { t, rtl } = usePreferences()
+  const names = labels ?? (total === PARTS_STAGES.length ? PARTS_STAGES : WORKSHOP_STAGES)
   const inRange = Number.isInteger(current) && current >= 1 && current <= total
   // The numerals stay Western Arabic in both languages, as every count in the
   // product does; only the connective is translated.
@@ -53,6 +61,13 @@ export function StageProgressBar({
           />
         )
       })}
+      <ol className="sr-only">
+        {names.slice(0, total).map((name, index) => (
+          <li key={name} aria-current={inRange && index + 1 === current ? 'step' : undefined}>
+            {t(name)}
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

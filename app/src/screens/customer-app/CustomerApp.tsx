@@ -125,7 +125,7 @@ export function CustomerAppHome() {
       {activeJob ? (
         <Card dense className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <Bilingual en="Current service" as="h2" className="block" />
+            <Bilingual en="Active Service" as="h2" className="block" />
             <MonoId id={activeJob.id} />
           </div>
           <StageProgressBar current={railIndexFor(activeJob.stage) + 1} className="px-0" />
@@ -337,6 +337,7 @@ export function CustomerAppServiceTracking() {
   return (
     <>
       <Card dense className="flex flex-col gap-2">
+        <Bilingual en="Active Service" as="h2" className="block" />
         <div className="flex items-center justify-between gap-2">
           <p className="m-0 min-w-0 truncate text-sm font-semibold text-heading">{t(active.veh)}</p>
           <MonoId id={active.id} />
