@@ -34,3 +34,6 @@ export * from './technician-kpis'
 /* ── BLK-013 pack W: labour economics (v5.0 WS1) ── */
 export * from './labour'
 /* ── end pack W ── */
+/* ── Finance parity phase 2: payment allocation ── */
+export * from './receivables'
+/* ── end phase 2 ── */

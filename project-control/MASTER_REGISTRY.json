@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-01",
+  "generatedAt": "2026-11-06",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 63,
-    "crudRead": 224,
+    "crudRead": 225,
     "crudUpdate": 62,
     "crudDelete": 39,
     "unregisteredDesigns": 0,
@@ -26832,7 +26832,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },

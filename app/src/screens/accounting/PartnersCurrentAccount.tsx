@@ -9,6 +9,7 @@ import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice 
 import { ReportGap, ServerTotalsNote } from './ReportControls'
 import { HalalasCell } from './StatementViews'
 import { useAccountActivity } from './useFinanceStatements'
+import { PartnerLedgerPanel } from './PartnerLedgerPanel'
 
 /** Partners' Current Account (BLK-013 wave 2, pack AA).
  *
@@ -21,7 +22,18 @@ import { useAccountActivity } from './useFinanceStatements'
  *  balance, every posted line in the period with a running balance, closing
  *  balance — from `GET /accounting/reports/account-activity?type=Equity`. A
  *  credit is capital put in, a debit a withdrawal. No per-partner split is
- *  shown, because none is recorded. */
+ *  shown, because none is recorded.
+ *
+ *  **Phase 2 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md adds the other
+ *  reading of "partner".** In the plan a partner ledger is a *trading*
+ *  partner's statement — a customer's or a supplier's — and that is what the
+ *  new `PartnerLedgerPanel` below shows, from
+ *  `GET /accounting/reports/partner-ledger`. The two live on one screen rather
+ *  than two because they answer the same question of two different kinds of
+ *  partner, and because the equity statement above is still the only thing
+ *  this product can say about the *owners*. Nothing above was removed: the
+ *  equity statement and its "no per-partner accounts" notice are exactly as
+ *  they were. */
 export function PartnersCurrentAccount() {
   const { t } = usePreferences()
   const { choice, setChoice, query } = usePeriodChoice()
@@ -143,6 +155,7 @@ export function PartnersCurrentAccount() {
           ) : null}
         </>
       ) : null}
+      <PartnerLedgerPanel />
     </div>
   )
 }

@@ -11,9 +11,26 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { useInvoicesSummary } from './useFinanceReports'
+import { AgingPanel, PaymentsOnAccountPanel } from './ReceivablesPanels'
+import { PAYMENT_TERM_LABEL, type PaymentTermKey } from './receivables-api'
 
 /** Accounts Receivable — outstanding customer invoices, read live from
  *  `invoices`. This used to be six hand-written rows.
+ *
+ *  **Phase 2 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md adds the two things
+ *  this screen could not say.** `AgingPanel` prints the five server-computed
+ *  buckets from `GET /accounting/reports/aging` — the same five
+ *  `AccountsPayable` has shown since pack S, from the same SQL — which is the
+ *  current/overdue split the note below says the server could not give. And
+ *  `PaymentsOnAccountPanel` is money received whose destination is not yet
+ *  decided: one payment settling several invoices, with the unallocated
+ *  balance visible and allocatable later. Both are server aggregates; the
+ *  client sums nothing (§A10).
+ *
+ *  The original note still stands for what it was about: the KPI row below
+ *  comes from `GET /invoices/summary`, which has no current/overdue split and
+ *  does not pretend to. The split is in the aging panel, where the server
+ *  computes it.
  *
  *  The API names its fields differently from the design-bundle fixture
  *  (`customerName`/`dueDate`/`code` vs. `cust`/`due`/`id`), so each row reads
@@ -35,6 +52,19 @@ type InvoiceRow = RowOf<'invoices'> & {
   dueDate?: string
   code?: string
   status?: string
+  /** One of the three stock terms, or null when the due date was entered
+   *  directly (`drizzle/0149`). Absent on a fixture row. */
+  paymentTerm?: string | null
+}
+
+/** The term beside the due date, or the honest answer when there is none: this
+ *  invoice's due date was typed, not derived. Not a guess at a term — a null
+ *  term is a fact about the row, and `PAYMENT_TERM_LABEL` is transcribed from
+ *  the contract and held to it by `app/tests/receivables-parity.test.ts`. */
+function paymentTermLabel(row: InvoiceRow): string {
+  const term = row.paymentTerm
+  if (!term || !(term in PAYMENT_TERM_LABEL)) return 'Entered directly'
+  return PAYMENT_TERM_LABEL[term as PaymentTermKey]
 }
 
 function customerNameOf(row: InvoiceRow): string {
@@ -73,6 +103,7 @@ export function AccountsReceivable() {
             invoice: invoiceCodeOf(r),
             amountHalalas: invoiceMoney(r).balanceHalalas,
             dueDate: dueDateOf(r),
+            paymentTerm: paymentTermLabel(r),
             daysOverdue: overdue,
             status: overdue > 0 ? t('Overdue') : t('Current'),
           }
@@ -95,6 +126,7 @@ export function AccountsReceivable() {
     { header: 'Invoice', cell: (r) => r.invoice, code: true },
     { header: 'Amount', cell: (r) => <span dir="ltr" className="font-mono font-medium text-heading">{formatSar(fromHalalas(r.amountHalalas))}</span>, className: 'text-end' },
     { header: 'Due Date', cell: (r) => <span dir="ltr" className="text-muted">{t(r.dueDate)}</span> },
+    { header: 'Terms', cell: (r) => <span className="text-muted">{t(r.paymentTerm)}</span> },
     { header: 'Days Overdue', cell: (r) => <span className="font-mono text-heading">{r.daysOverdue || '—'}</span>, className: 'text-end' },
     { header: 'Status', cell: (r) => (
       <Badge background={r.daysOverdue > 0 ? 'var(--tint-orange)' : 'var(--tint-blue)'}
@@ -114,6 +146,8 @@ export function AccountsReceivable() {
           <KpiCard key={k.label} {...k} mono />
         ))}
       </div>
+
+      <AgingPanel side="receivable" />
 
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-base font-bold text-heading">{t('Outstanding Invoices')}</h2>
@@ -149,6 +183,8 @@ export function AccountsReceivable() {
         )}
         empty={<EmptyState icon="FileText" title={t('No outstanding invoices')} />}
       />
+
+      <PaymentsOnAccountPanel />
     </div>
   )
 }

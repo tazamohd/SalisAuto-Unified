@@ -4306,5 +4306,107 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The server returned no accounting periods.": "لم يُرجع الخادم أي فترات محاسبية.",
   "Closing and reopening an accounting period needs the live API.":
     "يتطلّب إقفال الفترة المحاسبية وإعادة فتحها واجهة برمجة حيّة.",
+  // ── Finance parity phase 2 (2026-11): payment terms, aging, the partner
+  // ledger, payment allocation and internal transfers ─────────────────────
+  // `ReceivablesPanels.tsx` and `PartnerLedgerPanel.tsx`. Two wordings carry
+  // weight and the Arabic keeps it: that every figure is the SERVER's (not a
+  // page of rows added up), and that allocating already-received money does
+  // not recognise the cash a second time.
+
+  // The aging panel.
+  "Aging of open invoices": "أعمار الفواتير القائمة",
+  "Open documents": "المستندات المفتوحة",
+  "This panel reads a server figure": "تقرأ هذه اللوحة رقماً يحسبه الخادم",
+  "Every figure here is computed by the server over every open document, net of credit already applied — not by adding up the rows on this page.":
+    "كل رقم هنا يحسبه الخادم على كل مستند مفتوح، صافياً من الإشعارات الدائنة المطبَّقة — لا بجمع السطور الظاهرة في هذه الصفحة.",
+  "The aging report could not be read.": "تعذّرت قراءة تقرير الأعمار.",
+
+  // Money received before its destination is decided.
+  "Payments on account": "دفعات على الحساب",
+  "Money received before it is decided which invoices it settles. One payment may settle several; whatever is left stays here and can be allocated later.":
+    "مبالغ مُستلمة قبل تحديد الفواتير التي تسدّدها. الدفعة الواحدة قد تسدّد عدة فواتير، وما يتبقّى منها يبقى هنا ويمكن تخصيصه لاحقاً.",
+  "Record a payment received from a customer": "تسجيل دفعة مُستلمة من عميل",
+  "Record a payment on account": "تسجيل دفعة على الحساب",
+  "Record the payment": "تسجيل الدفعة",
+  "The money is recorded now and held as a customer advance until it is allocated. Allocating it later settles invoices without recognising the cash twice.":
+    "يُسجَّل المبلغ الآن ويُحتفظ به كدفعة مقدَّمة من العميل حتى يُخصَّص. وتخصيصه لاحقاً يسدّد الفواتير دون إثبات النقد مرتين.",
+  "Not a recorded customer": "ليس عميلاً مسجَّلاً",
+  "Who paid": "مَن دفع",
+  "Not yet allocated": "غير مخصَّص بعد",
+  "Payments waiting": "دفعات في الانتظار",
+  "No payment is waiting to be allocated": "لا توجد دفعة في انتظار التخصيص",
+  "The payments on account could not be read.": "تعذّرت قراءة الدفعات على الحساب.",
+  "The payment was recorded": "تم تسجيل الدفعة",
+  "The payment was not recorded": "لم تُسجَّل الدفعة",
+
+  // Allocation.
+  "Allocate": "تخصيص",
+  "Allocate this payment": "تخصيص هذه الدفعة",
+  "Allocate this payment to invoices": "تخصيص هذه الدفعة على الفواتير",
+  "Allocating now": "المخصَّص الآن",
+  "Amount to allocate to this invoice": "المبلغ المخصَّص لهذه الفاتورة",
+  "This allocation would be refused": "سيُرفض هذا التخصيص",
+  "This customer has no outstanding invoice to allocate to.":
+    "لا توجد لهذا العميل فاتورة قائمة يُخصَّص عليها.",
+  "Nothing allocated": "لم يُخصَّص شيء",
+  "Partly allocated": "مخصَّص جزئياً",
+  "Fully allocated": "مخصَّص بالكامل",
+  "The payment was allocated": "تم تخصيص الدفعة",
+  "The payment was not allocated": "لم تُخصَّص الدفعة",
+
+  // Internal transfers between the workshop's own cash and bank accounts.
+  "Internal transfers": "التحويلات الداخلية",
+  "Money moving between the workshop’s own cash and bank accounts. One journal entry per transfer.":
+    "مبالغ تنتقل بين صندوق الورشة وحساباتها البنكية. قيد يومية واحد لكل تحويل.",
+  "Move money": "تحويل مبلغ",
+  "Move money between cash and bank": "تحويل مبلغ بين الصندوق والبنك",
+  "Post the transfer": "ترحيل التحويل",
+  "Moved": "المُحوَّل",
+  "No transfer has been recorded": "لم يُسجَّل أي تحويل",
+  "The transfers could not be read.": "تعذّرت قراءة التحويلات.",
+  "The transfer was posted": "تم ترحيل التحويل",
+  "The transfer was not posted": "لم يُرحَّل التحويل",
+  "This chart has one cash account": "شجرة الحسابات بها حساب نقدي واحد",
+  "A transfer moves money between two cash or bank accounts. Open a second one in the chart of accounts — a code from 1000 to 1099, class Assets — and it will appear here.":
+    "ينقل التحويل مبلغاً بين حسابَي صندوق أو بنك. افتح حساباً ثانياً في شجرة الحسابات — برمز من 1000 إلى 1099، من فئة الأصول — وسيظهر هنا.",
+  "Two different accounts": "حسابان مختلفان",
+  "Money cannot move to where it already is. Choose a different account on one side.":
+    "لا يمكن نقل المبلغ إلى حيث هو أصلاً. اختر حساباً مختلفاً في أحد الطرفين.",
+
+  // The partner statement.
+  "Partner statement": "كشف حساب الطرف",
+  "Everything that has passed between the workshop and one customer or supplier, with the balance after each line. The balance is computed by the server over the whole period.":
+    "كل ما جرى بين الورشة وعميل أو مورّد واحد، مع الرصيد بعد كل سطر. ويحسب الخادم الرصيد على كامل الفترة.",
+  "This statement is a server figure": "هذا الكشف رقم يحسبه الخادم",
+  "The running balance is computed by the server over the whole period, not by adding up the rows on this page. This build has no API configured, so no figure is shown.":
+    "يحسب الخادم الرصيد الجاري على كامل الفترة، لا بجمع السطور الظاهرة في هذه الصفحة. ولا توجد في هذه النسخة واجهة برمجة مُهيّأة، فلا يُعرض أي رقم.",
+  "Choose one": "اختر واحداً",
+  "Choose a customer or a supplier to read their statement.":
+    "اختر عميلاً أو مورّداً لقراءة كشف حسابه.",
+  "Reading the statement…": "جارٍ قراءة الكشف…",
+  "The statement could not be read.": "تعذّرت قراءة الكشف.",
+  "Statement period start": "بداية فترة الكشف",
+  "Statement period end": "نهاية فترة الكشف",
+  "Opening balance": "الرصيد الافتتاحي",
+  "Charged in period": "المُحمَّل في الفترة",
+  "Settled in period": "المُسدَّد في الفترة",
+  "Closing balance": "الرصيد الختامي",
+  "A positive balance is what this customer still owes the workshop.":
+    "الرصيد الموجب هو ما لا يزال هذا العميل مديناً به للورشة.",
+  "A positive balance is what the workshop still owes this supplier.":
+    "الرصيد الموجب هو ما لا تزال الورشة مدينة به لهذا المورّد.",
+  "Nothing passed between you in this period": "لم يجرِ بينكما شيء في هذه الفترة",
+  "Payment received": "دفعة مُستلمة",
+  "Payment made": "دفعة مدفوعة",
+  "Partner statement with a running balance": "كشف حساب طرف مع رصيد جار",
+  "Payments received and not yet allocated": "دفعات مُستلمة ولم تُخصَّص بعد",
+  "Internal transfers between cash and bank": "تحويلات داخلية بين الصندوق والبنك",
+  // Payment terms on the invoice (migration 0149). "Entered directly" is the
+  // honest label for every invoice raised before the terms existed: its due
+  // date was typed, and no term is claimed for it.
+  "Due on receipt": "السداد عند الاستلام",
+  "15 days": "15 يوماً",
+  "30 days": "30 يوماً",
+  "Entered directly": "مُدخل مباشرةً",
 
 }

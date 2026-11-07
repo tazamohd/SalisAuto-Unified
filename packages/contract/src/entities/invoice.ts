@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { halalas, isoDate, isoDateTime, lineQuantity, nonEmpty, ulid, vatNumber } from '../primitives'
 import { appRow } from './common'
+import { paymentTerm } from './receivables'
 
 export const invoiceStatus = z.enum([
   'draft',
@@ -134,24 +135,58 @@ export const invoiceLineCreate = z.object({
 
 export type InvoiceLineCreate = z.infer<typeof invoiceLineCreate>
 
-export const invoiceCreate = z.object({
-  customerId: ulid.optional(),
-  customerName: nonEmpty.max(160),
-  jobCardId: ulid.optional(),
-  vehicleId: ulid.optional(),
-  dueDate: isoDate,
-  lines: z.array(invoiceLineCreate).min(1).max(500),
-  discountHalalas: halalas.default(0),
-  buyerVatNumber: vatNumber.optional(),
-  buyerAddress: buyerAddress.optional(),
-  notes: z.string().max(2000).optional(),
-})
+export const invoiceCreate = z
+  .object({
+    customerId: ulid.optional(),
+    customerName: nonEmpty.max(160),
+    jobCardId: ulid.optional(),
+    vehicleId: ulid.optional(),
+    /** Optional **only** when `paymentTerm` is sent, in which case the server
+     *  derives it (`dueDateFor`) and ignores anything sent here. Required
+     *  otherwise, exactly as it always was: the column is `NOT NULL`. */
+    dueDate: isoDate.optional(),
+    /** One of the three stock terms (`entities/receivables.ts`). When present
+     *  the server stamps it on the row and derives `dueDate` from the date the
+     *  invoice is raised. Absent means the due date was entered directly —
+     *  which is what every invoice raised before Phase 2 did, and why the
+     *  column is nullable rather than defaulted. */
+    paymentTerm: paymentTerm.optional(),
+    lines: z.array(invoiceLineCreate).min(1).max(500),
+    discountHalalas: halalas.default(0),
+    buyerVatNumber: vatNumber.optional(),
+    buyerAddress: buyerAddress.optional(),
+    notes: z.string().max(2000).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.dueDate && !value.paymentTerm) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'An invoice needs a due date, or a payment term to derive one from.',
+        path: ['dueDate'],
+      })
+    }
+  })
 
 /** An issued invoice is immutable — the server refuses a patch to one with 409
  *  rather than accepting the fields it happens to allow. */
-export const invoiceUpdate = invoiceCreate.partial().extend({
-  status: z.enum(['draft', 'cancelled']).optional(),
-})
+export const invoiceUpdate = z
+  .object({
+    customerId: ulid.optional(),
+    customerName: nonEmpty.max(160).optional(),
+    jobCardId: ulid.optional(),
+    vehicleId: ulid.optional(),
+    dueDate: isoDate.optional(),
+    /** Re-terming a draft re-derives its due date. There is no way to clear a
+     *  term back to null: null means "this invoice never had one", which is a
+     *  fact about its past, not a setting. */
+    paymentTerm: paymentTerm.optional(),
+    lines: z.array(invoiceLineCreate).min(1).max(500).optional(),
+    discountHalalas: halalas.optional(),
+    buyerVatNumber: vatNumber.optional(),
+    buyerAddress: buyerAddress.optional(),
+    notes: z.string().max(2000).optional(),
+    status: z.enum(['draft', 'cancelled']).optional(),
+  })
 
 export type InvoiceCreate = z.infer<typeof invoiceCreate>
 export type InvoiceUpdate = z.infer<typeof invoiceUpdate>
@@ -163,6 +198,9 @@ export const invoiceRow = appRow({
   amount: z.string(),
   /** `"Jul 28, 2026"`. */
   due: z.string(),
+  /** Which of the three stock terms derived `due`, or null when the date was
+   *  entered directly — see `entities/receivables.ts` and `drizzle/0149`. */
+  paymentTerm: paymentTerm.nullable().optional(),
   status: invoiceStatus,
   subtotalHalalas: z.number().int().min(0),
   taxHalalas: z.number().int().min(0),

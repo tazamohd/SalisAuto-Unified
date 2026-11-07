@@ -753,6 +753,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       cust: row.customerName,
       amount: sarString(row.totalHalalas),
       due: dateUS(row.dueDate),
+      /* Which of the three stock terms produced `due` (`drizzle/0149`), or
+       * null when the date was entered directly — which is every invoice
+       * raised before finance parity Phase 2. The Accounts Receivable screen
+       * shows the difference rather than implying a term nobody chose. */
+      paymentTerm: row.paymentTerm ?? null,
       status: row.status,
       subtotalHalalas: count(row.subtotalHalalas),
       taxHalalas: count(row.taxHalalas),

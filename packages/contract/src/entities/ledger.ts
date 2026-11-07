@@ -131,6 +131,13 @@ const JOURNAL_BY_SOURCE: Readonly<Record<string, JournalKind>> = {
   card_refund: 'bank',
   supplier_bill: 'purchase',
   supplier_bill_payment: 'bank',
+  /* Phase 2: money received from a customer before it is applied to invoices
+   * (`routes/receivables.ts`) is a bank/cash receipt; an internal transfer
+   * moves between two of the organization's own liquid accounts. An
+   * allocation posts under `payment`, because it goes through the same
+   * `settleInvoice` a counter payment does. */
+  customer_payment: 'bank',
+  internal_transfer: 'bank',
   supplier_bill_void: 'purchase',
   goods_receipt: 'purchase',
   expense: 'purchase',

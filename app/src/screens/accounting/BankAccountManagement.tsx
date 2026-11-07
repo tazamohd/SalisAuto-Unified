@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { InternalTransferPanel } from './ReceivablesPanels'
 
 /** Bank Accounts (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
  *  on the belief that no collection served it.
@@ -135,6 +136,7 @@ export function BankAccountManagement() {
         <MobilePageHeader icon="Landmark" title={t('Bank Accounts')} subtitle={t('Accounting')} />
         {kpiRow}
         {table}
+        <InternalTransferPanel />
       </div>
     )
   }
@@ -144,6 +146,12 @@ export function BankAccountManagement() {
       <PageHeader icon="Landmark" title={t('Bank Accounts')} subtitle={t('Accounting')} />
       {kpiRow}
       {table}
+      {/* Phase 2 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md. The plan puts
+          internal transfers on the Bank screen, beside the statement lines,
+          and this is the Bank screen that exists today — `BankReconciliation`
+          is the match queue and belongs to Phase 3. One posting type, one
+          form. */}
+      <InternalTransferPanel />
     </div>
   )
 }

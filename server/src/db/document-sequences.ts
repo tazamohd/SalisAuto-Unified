@@ -138,6 +138,11 @@ export type SequencePrefix =
    * revenue goal per period; the counter's row lock serialises concurrent
    * creates so the second does not collide on sales_targets_org_code_idx. */
   | 'TGT'
+  /* ── Finance parity phase 2 ── Internal transfers, XFER-YYYY-NNNN, yearly
+   * like INV and BILL. Allocated when the transfer posts, so a refused
+   * transfer consumes no number. */
+  | 'XFER'
+  /* ── end phase 2 ── */
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

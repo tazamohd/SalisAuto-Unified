@@ -53,16 +53,15 @@ import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {
-  AP_AGING_BUCKETS,
   IDEMPOTENCY_HEADER,
   IF_MATCH_VERSION_HEADER,
   formatSar,
   idempotencyKey as idempotencyKeySchema,
   supplierBillPaymentCreate,
   supplierBillVoid,
-  type ApAgingBucket,
 } from '@salis/contract'
 import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
+import { agingBuckets } from '../accounting/aging'
 import { ACCOUNT, postJournalEntry, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
@@ -744,25 +743,13 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
             from supplier_bills
            where ${open}`,
       )
-      /* The same boundaries as `apAgingBucket` in the contract: days past due
-       * = asOf − due_date; ≤ 0 current, then 1–30, 31–60, 61–90, over 90. */
-      const grouped = await rows<{ bucket: ApAgingBucket; n: number; balance: string | number }>(
-        tx,
-        sql`select
-              case
-                when (${asOf}::date - due_date) <= 0  then 'current'
-                when (${asOf}::date - due_date) <= 30 then 'd1_30'
-                when (${asOf}::date - due_date) <= 60 then 'd31_60'
-                when (${asOf}::date - due_date) <= 90 then 'd61_90'
-                else 'd90_plus'
-              end                                                   as bucket,
-              count(*)::int                                         as n,
-              coalesce(sum(gross_halalas - paid_halalas), 0)::bigint as balance
-            from supplier_bills
-           where ${open}
-           group by 1`,
-      )
-      const byBucket = new Map(grouped.map((row) => [row.bucket, row]))
+      /* The buckets come from `accounting/aging.ts`, which holds the one copy
+       * of the CASE this endpoint used to hold inline. Same boundaries, same
+       * strings, same order — the extraction was for Phase 2's receivables
+       * report, which needs the identical computation on the other side, and
+       * `supplier-bills.test.ts` still drives this response and the contract's
+       * `apAgingBucket` over the same fixtures. */
+      const buckets = await agingBuckets(tx, asOf, 'payable')
       const role = principal.role
       return {
         asOf,
@@ -770,11 +757,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
         outstandingHalalas: Number(totals?.outstanding ?? 0),
         overdueHalalas: Number(totals?.overdue ?? 0),
         dueNext7DaysHalalas: Number(totals?.due_soon ?? 0),
-        buckets: AP_AGING_BUCKETS.map((bucket) => ({
-          bucket,
-          count: Number(byBucket.get(bucket)?.n ?? 0),
-          balanceHalalas: Number(byBucket.get(bucket)?.balance ?? 0),
-        })),
+        buckets,
         authority: {
           ceilingHalalas: ceilingHalalas(role),
           canCreate: granted(MODULE, 'c', role),

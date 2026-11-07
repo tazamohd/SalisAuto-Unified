@@ -22,6 +22,7 @@ import {
   ZATCA_CREDIT_NOTE_TYPE_CODE,
   creditNoteCreate,
   creditNoteRefundCreate,
+  dueDateFor,
   idempotencyKey as idempotencyKeySchema,
   invoiceCreate,
   invoiceUpdate,
@@ -283,7 +284,19 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             customerName: billingCustomerName,
             jobCardId: input.jobCardId ?? null,
             vehicleId: input.vehicleId ?? null,
-            dueDate: input.dueDate,
+            /* Phase 2: a payment term derives the due date, and the term is
+             * recorded beside it so a screen can say *why* the date is what it
+             * is. The term wins over any `dueDate` in the same body — the
+             * contract admits both only so an existing caller that sends only
+             * a date keeps working. The anchor is the workshop's own calendar
+             * date (`riyadhToday`), because an invoice has no "invoice date"
+             * column: it has `created_at` and, later, `issued_at`, and a draft
+             * raised on Monday and issued on Friday would get two different
+             * due dates depending on which one the derivation named. The day
+             * the invoice is raised is the day the term starts running, which
+             * is how a paper invoice book works. */
+            dueDate: input.paymentTerm ? dueDateFor(riyadhToday(), input.paymentTerm) : input.dueDate!,
+            paymentTerm: input.paymentTerm ?? null,
             status: 'draft',
             subtotalHalalas: totals.subtotalHalalas,
             taxHalalas: totals.taxHalalas,
@@ -360,7 +373,17 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
       const patch: Record<string, unknown> = { updatedBy: principal.userId }
       if (parsed.data.customerName) patch.customerName = parsed.data.customerName
-      if (parsed.data.dueDate) patch.dueDate = parsed.data.dueDate
+      /* Re-terming a draft re-derives its due date, in the order the create
+       * path uses: the term wins. A patch that sends only a date leaves the
+       * term as it was — correcting a derived date by hand is a legitimate
+       * thing to do, and the row then says both what the term was and what the
+       * date actually is. */
+      if (parsed.data.paymentTerm) {
+        patch.paymentTerm = parsed.data.paymentTerm
+        patch.dueDate = dueDateFor(riyadhToday(), parsed.data.paymentTerm)
+      } else if (parsed.data.dueDate) {
+        patch.dueDate = parsed.data.dueDate
+      }
       if (parsed.data.notes !== undefined) patch.notes = parsed.data.notes
       if (parsed.data.status) patch.status = parsed.data.status
       /* The buyer's registration and address decide the ZATCA profile
@@ -1761,6 +1784,23 @@ export async function loadInvoice(
   return row
 }
 
+/** Today in Riyadh, `YYYY-MM-DD` — the day a payment term starts running.
+ *
+ *  The workshop's own calendar, which observes no daylight saving. UTC would
+ *  put every invoice raised between midnight and 03:00 local on the previous
+ *  day, and a 30-day term would then fall due a day early. The same choice,
+ *  for the same reason, as `riyadhToday` in `routes/payables.ts` — duplicated
+ *  rather than imported because `routes/payables.ts` exports it for its own
+ *  unit test and this module has no business depending on a sibling route. */
+function riyadhToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Riyadh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+}
+
 type PaymentRecord = typeof payments.$inferSelect
 type ReceiptRecord = typeof receipts.$inferSelect
 
@@ -1786,7 +1826,21 @@ export async function settleInvoice(
     paidOn?: string
     reference?: string
     note?: string
-    via: 'payment' | 'receipt'
+    via: 'payment' | 'receipt' | 'allocation'
+    /** The account the money comes FROM, debited against the receivable.
+     *  Defaults to cash, which is every caller that existed before Phase 2:
+     *  the counter took money and cash went up.
+     *
+     *  An **allocation** passes `2400 Customer Advances` instead. The cash
+     *  was already recognised when the payment was recorded against no
+     *  invoice (Dr 1000 / Cr 2400); applying it to an invoice moves the
+     *  liability to the receivable (Dr 2400 / Cr 1100) and must not recognise
+     *  the same riyal of cash twice. One parameter rather than a second
+     *  settle function, because everything else about an allocation — the
+     *  row lock, the balance check, the lifecycle move, the paid total, the
+     *  receipt, the audit row — is identical, and a second copy of it would
+     *  be a second writer of `invoices.paid_halalas`. */
+    fromAccountCode?: string
   },
 ): Promise<{ payment: PaymentRecord; invoice: InvoiceRow | undefined; receipt: ReceiptRecord }> {
   /* Locking the invoice row is what makes two simultaneous payments safe: the
@@ -1885,11 +1939,13 @@ export async function settleInvoice(
     narration:
       input.via === 'receipt'
         ? `Receipt ${receipt.code} against ${invoice.code}`
-        : `Payment received against ${invoice.code}`,
+        : input.via === 'allocation'
+          ? `Payment on account allocated to ${invoice.code}`
+          : `Payment received against ${invoice.code}`,
     source: 'payment',
     sourceId: paymentId,
     lines: [
-      { accountCode: ACCOUNT.cash, debitHalalas: amount },
+      { accountCode: input.fromAccountCode ?? ACCOUNT.cash, debitHalalas: amount },
       { accountCode: ACCOUNT.accountsReceivable, creditHalalas: amount },
     ],
   })

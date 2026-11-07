@@ -182,3 +182,6 @@ export * from './customer-segment'
 /* -- 2030-XBS: stock per branch and the cross-branch view -- */
 export * from './branch-stock'
 /* -- end 2030-XBS -- */
+/* ── Finance parity phase 2: payment terms, aging, partner ledger, allocation ── */
+export * from './receivables'
+/* ── end phase 2 ── */

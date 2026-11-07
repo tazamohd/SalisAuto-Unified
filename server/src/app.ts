@@ -122,6 +122,7 @@ import { registerImpersonationRoutes } from './routes/platform-impersonation'
 /* ── end pack Q ── */
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
+import { registerReceivablesRoutes } from './routes/receivables'
 /* ── end pack S ── */
 /* ── BLK-013 pack T: time & attendance ── */
 import { registerTimeClockRoutes } from './routes/time-clock'
@@ -1152,6 +1153,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack S: accounts payable & refunds ── */
       registerPayablesRoutes(api, { db: deps.db })
       /* ── end pack S ── */
+      /* ── Finance parity phase 2: aging, partner ledger, allocation, transfers ── */
+      registerReceivablesRoutes(api, { db: deps.db })
+      /* ── end phase 2 ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
       // ── BLK-013 wave 2 · pack AH1 ──
       registerCustomerAppRoutes(api, {

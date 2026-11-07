@@ -1838,6 +1838,14 @@ export const invoices = pgTable(
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     dueDate: date('due_date').notNull(),
+    /** Which of the three stock terms produced `dueDate` (`drizzle/0149`):
+     *  `on_receipt`, `net_15` or `net_30`.
+     *
+     *  NULL means the due date was entered directly, which is true of every
+     *  invoice raised before Phase 2 — see the migration for why those rows
+     *  are not back-stamped with a term they never had, and why no CHECK ties
+     *  this column to `dueDate`. */
+    paymentTerm: varchar('payment_term', { length: 16 }),
     status: varchar('status', { length: 20 }).notNull().default('draft'),
     subtotalHalalas: money('subtotal_halalas').notNull().default(0),
     taxHalalas: money('tax_halalas').notNull().default(0),
@@ -1907,6 +1915,11 @@ export const invoices = pgTable(
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
     /* V5-SEG: a segment's "invoiced for…" criterion walks a customer's invoices. */
     byCustomer: index('invoices_customer_idx').on(t.orgId, t.customerId).where(sql`${t.deletedAt} is null`),
+    /* Which invoices run on a stock term, and which were dated by hand
+     * (`drizzle/0149`). Partial: a NULL term is the historical majority. */
+    byPaymentTerm: index('invoices_payment_term_idx')
+      .on(t.orgId, t.paymentTerm)
+      .where(sql`${t.paymentTerm} is not null`),
     /* ADR-009 (`drizzle/0137`): legal composite FK target for `invoice_lines`
      *  and `payments`. */
     orgScopedId: uniqueIndex('invoices_org_id_key').on(t.orgId, t.id),
@@ -1991,9 +2004,34 @@ export const payments = pgTable(
     reference: varchar('reference', { length: 64 }),
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
+    /** Who paid, on a payment that names no invoice yet (`drizzle/0150`). An
+     *  allocated payment reads the customer from its invoice, as it always
+     *  has; an unallocated one has no invoice to read, so it carries the
+     *  customer itself. Null for every payment written before Phase 2, and for
+     *  a walk-in payer who is not a customer record. */
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    /** How much of this payment is applied to invoices (`drizzle/0150`).
+     *  Meaningful only on an unallocated payment (`invoice_id IS NULL`), which
+     *  `payments_allocated_check` enforces: a payment written against one
+     *  invoice is wholly that invoice's and holds 0 here. The unallocated
+     *  balance is `amount_halalas - allocated_halalas` — one subtraction, in
+     *  `unallocatedHalalas` in the contract, never a sum over a page of
+     *  allocation rows. */
+    allocatedHalalas: money('allocated_halalas').notNull().default(0),
   },
   (t) => ({
     byInvoice: index('payments_invoice_idx').on(t.orgId, t.invoiceId),
+    /* The "money received, not yet applied" queue (`drizzle/0150`). */
+    unallocated: index('payments_unallocated_idx')
+      .on(t.orgId, t.branchId, t.paidOn)
+      .where(sql`${t.invoiceId} is null and ${t.deletedAt} is null`),
+    byCustomer: index('payments_customer_idx')
+      .on(t.orgId, t.customerId)
+      .where(sql`${t.customerId} is not null and ${t.deletedAt} is null`),
+    /* The composite FK target `payment_allocations` references (`drizzle/0150`).
+     * `id` is already the primary key; this adds nothing but a referenceable
+     * (org_id, id) pair, in the form `0137` settled. */
+    orgScopedId: uniqueIndex('payments_org_id_key').on(t.orgId, t.id),
     /* ADR-009 Tier 1 (`drizzle/0137`): a payment against no invoice cannot be
      *  reconciled. Nullable (an unallocated payment), so MATCH SIMPLE skips
      *  the check only where `invoice_id` itself is null. */
@@ -2002,6 +2040,77 @@ export const payments = pgTable(
       columns: [t.orgId, t.invoiceId],
       foreignColumns: [invoices.orgId, invoices.id],
     }).onDelete('restrict'),
+  }),
+)
+
+/** One slice of a received payment applied to one invoice (`drizzle/0150`,
+ *  Phase 2 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md).
+ *
+ *  `paymentId` is the money that arrived — a `payments` row with
+ *  `invoice_id IS NULL`, carrying its own customer and its allocated total.
+ *  `settlementPaymentId` is the `payments` row `settleInvoice` wrote against
+ *  the invoice when this slice was applied, which is how the invoice's paid
+ *  total, its status, its receipt and its posting all come from the one writer
+ *  they have always come from. The unique index on (org, payment, invoice)
+ *  makes a double allocation a 409 rather than a silently doubled paid total. */
+export const paymentAllocations = pgTable(
+  'payment_allocations',
+  {
+    ...tenant,
+    paymentId: varchar('payment_id', { length: ULID_LENGTH }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    settlementPaymentId: varchar('settlement_payment_id', { length: ULID_LENGTH }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    allocatedOn: date('allocated_on').notNull(),
+  },
+  (t) => ({
+    perPaymentInvoice: uniqueIndex('payment_allocations_payment_invoice_idx')
+      .on(t.orgId, t.paymentId, t.invoiceId)
+      .where(sql`${t.deletedAt} is null`),
+    byInvoice: index('payment_allocations_invoice_idx').on(t.orgId, t.invoiceId),
+    bySettlement: uniqueIndex('payment_allocations_settlement_idx').on(t.orgId, t.settlementPaymentId),
+    /* ADR-009 Tier 1, the composite form 0137 settled. */
+    payment: foreignKey({
+      name: 'payment_allocations_payment_fk',
+      columns: [t.orgId, t.paymentId],
+      foreignColumns: [payments.orgId, payments.id],
+    }).onDelete('restrict'),
+    invoice: foreignKey({
+      name: 'payment_allocations_invoice_fk',
+      columns: [t.orgId, t.invoiceId],
+      foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** A movement between two of the organization's own liquid accounts — cash to
+ *  bank, or bank to cash (`drizzle/0151`).
+ *
+ *  One posting (Dr the receiving account, Cr the sending one), one row, and
+ *  `journalEntryId` linking them. Both codes are in the liquid-funds block
+ *  (1000–1099), pinned by `internal_transfers_liquid_check` and checked
+ *  against the live chart by the route: a transfer naming a revenue account
+ *  would balance and be wrong, which is the one shape of accounting error that
+ *  hides itself. */
+export const internalTransfers = pgTable(
+  'internal_transfers',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    transferDate: date('transfer_date').notNull(),
+    fromAccountCode: varchar('from_account_code', { length: 10 }).notNull(),
+    toAccountCode: varchar('to_account_code', { length: 10 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    reference: varchar('reference', { length: 64 }),
+    note: text('note'),
+    journalEntryId: varchar('journal_entry_id', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('internal_transfers_org_code_idx').on(t.orgId, t.code),
+    entryPerOrg: uniqueIndex('internal_transfers_entry_idx').on(t.orgId, t.journalEntryId),
+    byDate: index('internal_transfers_date_idx')
+      .on(t.orgId, t.branchId, t.transferDate)
+      .where(sql`${t.deletedAt} is null`),
   }),
 )
 
@@ -5550,6 +5659,10 @@ export const TENANT_TABLES = [
   'repair_case_decisions',
   /* ── OC-04: per-tenant feature flags ── */
   'tenant_feature_flags',
+  /* ── Finance parity phase 2: payment allocation and internal transfers ── */
+  'payment_allocations',
+  'internal_transfers',
+  /* ── end phase 2 ── */
 ] as const
 
 /** Tables whose rows narrow further under the `own` / `assigned` / `self`
