@@ -45,6 +45,12 @@ describe('ValidationSummary', () => {
     expect(screen.getByLabelText('Plate')).toHaveFocus()
   })
 
+  it('counts a refusal it has no field to link to', () => {
+    renderWithProviders(<ValidationSummary issues={ISSUES.slice(0, 1)} count={3} />)
+    expect(screen.getByRole('alert')).toHaveTextContent('There are 3 things to fix')
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
   it('says the count the way Arabic does', () => {
     const { unmount } = renderWithProviders(<ValidationSummary issues={ISSUES} />, { language: 'ar' })
     expect(screen.getByRole('alert')).toHaveTextContent('يوجد خطآن')

@@ -32,8 +32,14 @@ const SKELETON_LINES: readonly (readonly [string, string])[] = [
 
 /** Pulse per the board: 1.6 s ease-in-out between full and half opacity,
  *  switched off for `prefers-reduced-motion`. Opacity of a decorative block
- *  only, so a throttled tab never hides real content. */
-const PULSE = 'animate-[pulse_1.6s_ease-in-out_infinite] motion-reduce:animate-none'
+ *  only, so a throttled tab never hides real content.
+ *
+ *  The stock `animate-pulse` with the board's timing set by longhand, rather
+ *  than one arbitrary `animate-[…]` value: screens and their tests find a
+ *  table's skeleton rows by `.animate-pulse`, and Tailwind emits the
+ *  longhands after the shorthand, so they win. */
+const PULSE =
+  'animate-pulse [animation-duration:1.6s] [animation-timing-function:ease-in-out] motion-reduce:animate-none'
 
 /** True once `delayMs` has passed. Zero or less is visible from the start. */
 function useDelayed(delayMs: number): boolean {

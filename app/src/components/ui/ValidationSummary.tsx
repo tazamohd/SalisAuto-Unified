@@ -60,11 +60,15 @@ function useCountHeading(count: number): { before: string; number: string | null
  *  fragment jump only scrolls in most browsers. */
 export function ValidationSummary({
   issues,
+  count,
   title,
   focusOnMount = true,
   className,
 }: {
   issues: readonly ValidationIssue[]
+  /** How many things are wrong, when that is more than there are links —
+   *  some refusals have no field to point at. Defaults to `issues.length`. */
+  count?: number
   /** Replaces the count heading, e.g. a server's form-level refusal. English
    *  source string. */
   title?: string
@@ -73,7 +77,7 @@ export function ValidationSummary({
 }) {
   const { t } = usePreferences()
   const ref = useRef<HTMLDivElement>(null)
-  const heading = useCountHeading(issues.length)
+  const heading = useCountHeading(count ?? issues.length)
 
   useEffect(() => {
     if (focusOnMount) ref.current?.focus()

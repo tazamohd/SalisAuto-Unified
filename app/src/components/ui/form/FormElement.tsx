@@ -40,8 +40,8 @@ export function Form<TValues extends Record<string, unknown>>({
 }
 
 /** The design's error summary (`ValidationSummary`), above the fields it
- *  refers to, with one link per refused field, named by its label. Renders nothing until a submit
- *  has actually been refused.
+ *  refers to: the count of refused fields, and one link per field named by
+ *  its label. Renders nothing until a submit has actually been refused.
  *
  *  It does not take focus: `useZodForm` already moves focus to the first
  *  refused field on the same submit, and that is the behaviour the form tests
@@ -58,12 +58,15 @@ export function FormErrorSummary() {
     <ValidationSummary
       focusOnMount={false}
       title={form.formError ?? undefined}
-      issues={names.map((name) => {
-        // «Label: message» as one string, so the link names the field it goes
-        // to and does not repeat the inline message word for word.
+      count={names.length}
+      issues={names.flatMap((name) => {
+        // Each link names the field it goes to. The reason is already on the
+        // field's own line, wired through `aria-describedby`; repeating it in
+        // the link would say every message twice. A field the summary cannot
+        // name (a control not rendered through `<Field>`) is still counted,
+        // and its message stays on the control.
         const label = form.labelFor(name)
-        const message = t(form.errors[name])
-        return { fieldId: fieldId(form.id, name), message: label ? `${t(label)}: ${message}` : message }
+        return label ? [{ fieldId: fieldId(form.id, name), message: t(label) }] : []
       })}
     />
   )

@@ -76,14 +76,12 @@ describe('validation', () => {
 
     expect(onSubmit).not.toHaveBeenCalled()
     // The summary counts the refusals and links each one to its control,
-    // named by the field's label (the "Screen states" board, §4).
+    // named by the field's label (the "Screen states" board, §4). The reason
+    // is said once, on the field's own line.
     const summary = await screen.findByRole('alert')
     expect(summary).toHaveTextContent('There are 2 things to fix')
     const links = within(summary).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual([
-      'Customer Name: Enter the customer name',
-      'Email: Enter a valid email address',
-    ])
+    expect(links.map((link) => link.textContent)).toEqual(['Customer Name', 'Email'])
     expect(links[0]).toHaveAttribute('href', `#${screen.getByLabelText(/Customer Name/).id}`)
     expect(screen.getByText('Enter the customer name')).toBeInTheDocument()
     expect(screen.getByText('Enter a valid email address')).toBeInTheDocument()
