@@ -9,7 +9,6 @@ Computed from the registry. Every line is a query, not an opinion.
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
 | BLK-006 | HIGH | 1 built screens owe their designed mobile layout | 18 | W3 |
-| BLK-010 | MEDIUM | 4 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -71,10 +70,7 @@ _None — the registry covers every design file._
 
 ## Screen files no route reaches
 
-- `app/src/screens/finance/DailyClose.tsx`
-- `app/src/screens/finance/QuoteNew.tsx`
-- `app/src/screens/finance/Quotes.tsx`
-- `app/src/screens/finance/ReportExport.tsx`
+_None._
 
 ## Retained as reference, deliberately not routed
 

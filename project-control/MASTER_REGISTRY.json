@@ -36,16 +36,11 @@
     "crudUpdate": 66,
     "crudDelete": 43,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 4,
+    "orphanScreenFiles": 0,
     "productionReady": 25
   },
   "unregisteredDesigns": [],
-  "orphanScreenFiles": [
-    "src/screens/finance/DailyClose.tsx",
-    "src/screens/finance/QuoteNew.tsx",
-    "src/screens/finance/Quotes.tsx",
-    "src/screens/finance/ReportExport.tsx"
-  ],
+  "orphanScreenFiles": [],
   "entries": [
     {
       "screenId": "D-AccountLocked",

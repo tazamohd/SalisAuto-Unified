@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-11-07",
-  "open": 2,
+  "open": 1,
   "blockers": [
     {
       "id": "BLK-006",
@@ -9,14 +9,6 @@
       "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
       "owner": "18",
       "wave": "W3"
-    },
-    {
-      "id": "BLK-010",
-      "severity": "MEDIUM",
-      "title": "4 screen files are unreachable from any route",
-      "detail": "src/screens/finance/DailyClose.tsx, src/screens/finance/QuoteNew.tsx, src/screens/finance/Quotes.tsx, src/screens/finance/ReportExport.tsx",
-      "owner": "02",
-      "wave": "W0"
     }
   ]
 }

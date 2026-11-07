@@ -373,9 +373,9 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     const api = fakeApi()
     const user = userEvent.setup()
     renderWithProviders(<PurchaseOrder api={api} />, { role: 'procurement' })
-    await waitFor(() => expect(screen.getByLabelText(/Supplier/)).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toBeInTheDocument())
 
-    await user.selectOptions(screen.getByLabelText(/Supplier/), 'sup-ulid-1')
+    await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
     await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
@@ -391,7 +391,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     await waitFor(() => expect(screen.getByText(part.name)).toBeInTheDocument())
 
     await user.click(screen.getAllByRole('button', { name: /^Order$/ })[0]!)
-    await user.selectOptions(screen.getByLabelText(/Supplier/), 'sup-ulid-1')
+    await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
     await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
@@ -424,7 +424,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
 
   it('with no transport, saving is disabled and says why; receiving names its missing state', async () => {
     renderWithProviders(<PurchaseOrder api={null} />, { role: 'procurement' })
-    await waitFor(() => expect(screen.getByLabelText(/Supplier/)).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toBeInTheDocument())
     expect(screen.getByRole('button', { name: /Raise Order/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Save Draft/ })).toBeDisabled()
     expect(screen.getByText(/no API to carry the order/)).toBeInTheDocument()

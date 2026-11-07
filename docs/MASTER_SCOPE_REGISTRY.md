@@ -41,7 +41,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crud update | 66 |
 | crud delete | 43 |
 | unregistered designs | 0 |
-| orphan screen files | 4 |
+| orphan screen files | 0 |
 | production ready | 25 |
 
 ## By surface
