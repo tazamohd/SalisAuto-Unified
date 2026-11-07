@@ -105,6 +105,11 @@ export interface PostingInput {
   invoiceDateDue?: string | null
   /** The entry this one reverses. Set on the reversal only, never on the original. */
   reversedEntryId?: string | null
+  /** What the payment-state twin starts with, when it is not the sum of this
+   *  entry's own receivable / payable lines — a vendor bill whose net was
+   *  partly accrued by goods receipts posts only the remainder to payables
+   *  but is owed in full. Defaults to that sum. */
+  residualHalalas?: number
 }
 
 /** Posts one balanced journal entry and moves the account balances with it.
@@ -322,7 +327,7 @@ export async function postJournalEntry(
     )
   }
   if (isInvoiceMoveType(moveType)) {
-    const residual = computeResidual(
+    const residual = input.residualHalalas ?? computeResidual(
       written.map(({ line, account }) => ({
         accountId: account.id,
         debitHalalas: line.debitHalalas,

@@ -452,6 +452,11 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
         partnerId: after.supplierId,
         invoiceDate: after.billDate,
         invoiceDateDue: after.dueDate,
+        /* The whole bill is what the supplier is owed, even when receipts
+         * already accrued part of it on an earlier entry (`cleared`): this
+         * entry's payable line carries only the rest, but the payment route
+         * settles the full total. */
+        residualHalalas: after.netHalalas + after.vatHalalas,
         lines: [
           /* The account the person chose on the bill — data, not a literal. */
           { accountCode: after.expenseAccountCode, debitHalalas: expensed, name: `Bill ${after.code}` },
@@ -690,7 +695,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           date_maturity: string | null
         }>(
           tx,
-          sql`select l.account_id, l.debit_halalas, l.credit_halalas, l.partner_id, l.date_maturity
+          sql`select l.account_id, l.debit_halalas, l.credit_halalas, l.partner_id, l.date_maturity::text as date_maturity
                 from journal_lines l
                 join journal_entries e on e.id = l.journal_entry_id
                where e.source = 'supplier_bill'
@@ -719,7 +724,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
             creditHalalas: Number(line.debit_halalas),
             partnerId: line.partner_id,
             name: `Void ${after.code}`,
-            dateMaturity: line.date_maturity ? (line.date_maturity as string | Date).toString().slice(0, 10) : null,
+            dateMaturity: line.date_maturity,
           })),
         })
       }
