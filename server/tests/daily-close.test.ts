@@ -203,6 +203,14 @@ describe('isolation', () => {
     expect(res.json().close).toBeNull()
   })
 
+  it('refuses a branch that is not one of the organization\'s, as not found', async () => {
+    const owner = await harness.token('owner')
+    const read = await get(`/daily-close?date=${DAY}&branchId=${SEED.otherBranchId}`, owner)
+    expect(read.statusCode).toBe(404)
+    const write = await post(owner, { action: 'open', businessDate: '2026-03-11', branchId: '01JAAAAAAAAAAAAAAAAAAANOPE' })
+    expect(write.statusCode).toBe(404)
+  })
+
   it("never shows one tenant another tenant's close", async () => {
     const res = await get(`/daily-close?date=${DAY}`, await harness.token('manager', {
       orgId: SEED.otherOrgId,

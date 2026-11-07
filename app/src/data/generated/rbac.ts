@@ -1380,7 +1380,6 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Part-Detail": "inventory",
   "Parts-Quotes": "network",
   "Goods-Receipt": "procurement",
-  // ── Workshop Flow · settings & HR ──
   "Notification-Settings": "settings",
   "System-Status": "settings",
   "Reception-Queue": "appointments",

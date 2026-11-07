@@ -113,8 +113,8 @@ export function GoodsReceipt({
   const header = (
     <PartsStageHeader
       stage="Receive & issue"
-      title="Receive & issue"
-      titleEn="Receive & issue"
+      title="Goods receipt"
+      titleEn="Goods receipt"
       back={{ to: '/purchase-order', label: 'Back to purchase orders' }}
       hrefs={hrefs}
       identity={
@@ -372,7 +372,7 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       onClick={() => void submit()}
     >
       <Icon name="PackageCheck" size={16} />
-      <Bilingual en="Record receipt" inline />
+      <Bilingual en="Confirm receipt and update stock" inline />
     </Button>
   )
 
@@ -380,7 +380,11 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
     <Card padded className="flex flex-col gap-4">
       <CardHeader
         icon="PackageCheck"
-        title={<Bilingual en="Receive against the order" inline />}
+        title={
+          <span>
+            <span dir="ltr" className="font-mono">1</span> · <Bilingual en="Confirm receipt" inline />
+          </span>
+        }
         action={
           lines.length ? (
             <span className="text-[13px] text-muted">
@@ -434,6 +438,11 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       ) : (
         <div className="flex flex-wrap items-center justify-end gap-3">
           <span className="text-[13px] text-muted">
+            {t('Receiving now')}:{' '}
+            <span dir="ltr" className="font-mono font-semibold text-heading">
+              {lines.reduce((sum, line) => sum + (Number(valueOf(line)) || 0), 0)} / {lines.reduce((sum, line) => sum + line.qty, 0)}
+            </span>
+            {' · '}
             {t('Taking a line past its ordered quantity asks for over-receipt approval first.')}
           </span>
           {primary}
@@ -457,18 +466,44 @@ function QtyInput({
   invalid: boolean
 }) {
   const { t } = usePreferences()
+  const current = /^\d+$/.test(value.trim()) ? Number(value.trim()) : 0
+  const step = (by: number) => onChange(line, String(Math.max(0, current + by)))
+  const stepClass =
+    'inline-flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-card font-mono text-lg text-body ' +
+    'hover:bg-row-hover disabled:cursor-not-allowed disabled:text-muted ' +
+    'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
   return (
-    <Input
-      id={qtyFieldId(line)}
-      inputMode="numeric"
-      dir="ltr"
-      className="w-24 font-mono"
-      aria-label={`${t('Receiving now')}: ${line.description}`}
-      value={value}
-      invalid={invalid}
-      disabled={disabled}
-      onChange={(event) => onChange(line, event.target.value)}
-    />
+    <span className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        className={stepClass}
+        disabled={disabled || current === 0}
+        aria-label={`${t('One fewer')}: ${line.description}`}
+        onClick={() => step(-1)}
+      >
+        −
+      </button>
+      <Input
+        id={qtyFieldId(line)}
+        inputMode="numeric"
+        dir="ltr"
+        className="w-20 text-center font-mono"
+        aria-label={`${t('Receiving now')}: ${line.description}`}
+        value={value}
+        invalid={invalid}
+        disabled={disabled}
+        onChange={(event) => onChange(line, event.target.value)}
+      />
+      <button
+        type="button"
+        className={stepClass}
+        disabled={disabled}
+        aria-label={`${t('One more')}: ${line.description}`}
+        onClick={() => step(1)}
+      >
+        +
+      </button>
+    </span>
   )
 }
 
@@ -553,7 +588,11 @@ function IssuePanel({
 
   return (
     <Card padded className="flex flex-col gap-4">
-      <CardHeader icon="Wrench" title={<Bilingual en="Issue to waiting job cards" inline />} />
+      <CardHeader icon="Wrench" title={
+          <span>
+            <span dir="ltr" className="font-mono">2</span> · <Bilingual en="Issue to job" inline />
+          </span>
+        } />
       <p className="m-0 text-sm text-muted">
         {t('Approved technician part requests for the parts on this order. Issuing books a stock-out movement against the job.')}
       </p>

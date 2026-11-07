@@ -164,7 +164,7 @@ describe('GoodsReceipt', () => {
     expect(screen.getByRole('navigation', { name: /Parts stages/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Step 4 of 4: Receive & issue/ })).toHaveAttribute('aria-current', 'step')
 
-    await user.click(screen.getByRole('button', { name: /Record receipt/ }))
+    await user.click(screen.getByRole('button', { name: /Confirm receipt and update stock/ }))
     await waitFor(() => expect(api.receivePurchaseOrder).toHaveBeenCalledTimes(1))
     const [id, lines, over, key] = (api.receivePurchaseOrder as ReturnType<typeof vi.fn>).mock.calls[0]!
     expect(id).toBe('PO-2026-0090')
@@ -181,7 +181,7 @@ describe('GoodsReceipt', () => {
     const input = await screen.findByRole('textbox', { name: /Receiving now/ })
     await user.clear(input)
     await user.type(input, '8')
-    await user.click(screen.getByRole('button', { name: /Record receipt/ }))
+    await user.click(screen.getByRole('button', { name: /Confirm receipt and update stock/ }))
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/Over-receipt needs approval/)).toBeInTheDocument()
@@ -200,7 +200,7 @@ describe('GoodsReceipt', () => {
     const input = await screen.findByRole('textbox', { name: /Receiving now/ })
     expect(input).toBeDisabled()
     expect(screen.getByText('Your role can view this order but not receive against it.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Record receipt/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Confirm receipt and update stock/ })).toBeDisabled()
   })
 
   it('issues an approved part request waiting on one of the order SKUs', async () => {
@@ -221,7 +221,7 @@ describe('GoodsReceipt', () => {
   it('shows the empty state for an order with no lines', async () => {
     mountReceipt({ api: fakeProcurement([]), loadOrder: async () => poRow(), partRequests: fakeRequests([]) })
     expect(await screen.findByText('This order has no lines')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Record receipt/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Confirm receipt and update stock/ })).toBeDisabled()
   })
 
   it('shows a load error with Retry when the order cannot be read', async () => {
@@ -237,7 +237,7 @@ describe('GoodsReceipt', () => {
   it('says receiving needs the live server on a fixture build', async () => {
     mountReceipt({ api: null, partRequests: null })
     expect(await screen.findByText('Receiving needs the live server')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Record receipt/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Confirm receipt and update stock/ })).not.toBeInTheDocument()
   })
 })
 

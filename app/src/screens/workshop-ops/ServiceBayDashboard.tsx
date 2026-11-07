@@ -88,7 +88,7 @@ function BayCard({
         <div className="flex flex-col gap-1 text-xs">
           <p className="m-0 text-sm font-semibold text-heading">{bay.job.vehicle}</p>
           <p className="m-0 text-muted">
-            <MonoId id={bay.job.code} /> · {t(railLabelFor(bay.job.stage ?? undefined))}
+            <MonoId id={bay.job.code ?? '—'} /> · {t(railLabelFor(bay.job.stage ?? undefined))}
           </p>
           <p className="m-0 text-muted">
             {t('Technician')}: {bay.technician?.name ?? t('Unassigned')}

@@ -32,9 +32,9 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { orgTimeZone } from '../db/org-timezone'
-import { dailyCloses, payments } from '../db/schema'
+import { branches, dailyCloses, payments } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, ruleViolated } from '../http/errors'
+import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
@@ -68,6 +68,19 @@ function branchOf(principal: Principal, requested: unknown): string {
   }
   if (principal.branchId) return principal.branchId
   throw badRequest('Choose the branch whose day you are closing.', 'branchId')
+}
+
+/** A named branch must be one of this organization's (under the caller's
+ *  RLS): `daily_closes.branch_id` has no foreign key, so without this a typo
+ *  from an org-wide role would open a till for a branch that does not exist.
+ *  Not found, never forbidden — the same answer for another tenant's branch. */
+async function assertBranch(tx: Tx, branchId: string): Promise<void> {
+  const [row] = await tx
+    .select({ id: branches.id })
+    .from(branches)
+    .where(and(eq(branches.id, branchId), isNull(branches.deletedAt)))
+    .limit(1)
+  if (!row) throw notFound('Branch')
 }
 
 async function expectedFor(tx: Tx, branchId: string, businessDate: string): Promise<DailyCloseExpected> {
@@ -176,6 +189,7 @@ export function registerDailyCloseRoutes(app: FastifyInstance, deps: RouteDeps):
     const asked = dateOf(request)
 
     return withTenant(deps.db, principal, async (tx) => {
+      await assertBranch(tx, branchId)
       const businessDate = asked ?? todayIn(await orgTimeZone(tx, principal.orgId))
       const [expected, row] = await Promise.all([
         expectedFor(tx, branchId, businessDate),
@@ -202,6 +216,7 @@ export function registerDailyCloseRoutes(app: FastifyInstance, deps: RouteDeps):
 
     const result = await withTenant(deps.db, principal, (tx) =>
       once(tx, request, { principal, endpoint: ENDPOINT, status: 200, key }, async (): Promise<DailyCloseView> => {
+        await assertBranch(tx, branchId)
         const today = todayIn(await orgTimeZone(tx, principal.orgId))
         if (body.businessDate > today) {
           throw ruleViolated('A day that has not happened yet cannot be opened or closed.', 'businessDate')
