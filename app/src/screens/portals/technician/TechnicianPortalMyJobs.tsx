@@ -1,11 +1,14 @@
 import { useNavigate } from 'react-router'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
+import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { Card } from '@/components/ui/Card'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { KpiCard, TONES } from '@/components/ui/KpiCard'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { useCollection } from '@/data/useCollection'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
@@ -42,6 +45,7 @@ const progressOf = (job: Job) => Math.round(((railIndexFor(job.stage) + 1) / WOR
  *  carried over — the time clock is its own screen. */
 export function TechnicianPortalMyJobs() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { data, isLoading, isError, error, refetch } = useCollection('jobs')
   const jobs = (data ?? []) as readonly JobRow[]
@@ -50,43 +54,50 @@ export function TechnicianPortalMyJobs() {
 
   const open = (job: Job) => navigate(`/technician-portal/job-detail?id=${encodeURIComponent(job.id)}`)
 
+  const status = (j: Job) => <StatusChip tone={toneOf(j.st)}>{t((j.st ?? '').replace(/_/g, ' '))}</StatusChip>
+
+  // Headers are English sources: the table translates them and adds the
+  // English sub-line under the Arabic (master §5).
   const columns: Column<Job>[] = [
-    { header: t('Job Card'), cell: (j) => j.id, code: true },
-    { header: t('Vehicle'), cell: (j) => j.veh },
-    { header: t('Customer'), cell: (j) => j.cust },
+    { header: 'Job Card', kind: 'id', cell: (j) => j.id },
+    { header: 'Vehicle', cell: (j) => <span className="font-semibold text-heading">{j.veh}</span> },
+    { header: 'Customer', cell: (j) => j.cust },
     {
-      header: t('Service'),
+      header: 'Service',
       cell: (j) => <ServiceBadge value={j.svc} label={t((j.svc ?? '').replace(/_/g, ' '))} />,
     },
-    { header: t('Priority'), cell: (j) => <PriorityBadge value={j.pr} label={t(j.pr)} /> },
-    {
-      header: t('Status'),
-      cell: (j) => <StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />,
-    },
-    { header: t('Progress'), cell: (j) => `${progressOf(j)}%` },
+    { header: 'Priority', cell: (j) => <PriorityBadge value={j.pr} label={t(j.pr)} /> },
+    { header: 'Status', cell: status },
+    { header: 'Progress', cell: (j) => <Progress pct={progressOf(j)} /> },
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Clipboard" title={t('My Jobs')} subtitle={t('Assigned work orders and status')} />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="My Jobs" titleEn="My jobs" subtitle="Assigned work orders and status" compact={isMobile} />
 
       {!isError && !isLoading && jobs.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4">
-          <KpiCard label={t('Active Jobs')} value={String(active.length)} icon="Wrench" bg={TONES.blue.bg} fg={TONES.blue.fg} />
-          <KpiCard label={t('Assigned Jobs')} value={String(jobs.length)} icon="Clipboard" bg={TONES.blue.bg} fg={TONES.blue.fg} />
-        </div>
+        <KpiGrid label="Key figures" className="grid-cols-2 sm:grid-cols-2 xl:grid-cols-2">
+          <KpiCard label={t('Active Jobs')} labelEn="Active Jobs" value={String(active.length)} icon="Wrench" />
+          <KpiCard label={t('Assigned Jobs')} labelEn="Assigned Jobs" value={String(jobs.length)} icon="Clipboard" />
+        </KpiGrid>
       )}
 
       {isError ? (
-        <ErrorState title={t("Couldn't load this")} description={error?.message} onRetry={() => void refetch()} />
+        <Card>
+          <ErrorState title={t("Couldn't load this")} description={error?.message} onRetry={() => void refetch()} />
+        </Card>
       ) : isLoading ? (
-        <Loading label={t('Loading job cards...')} inline />
+        <Card>
+          <Loading label={t('Loading job cards...')} />
+        </Card>
       ) : jobs.length === 0 ? (
-        <EmptyState
-          icon="Clipboard"
-          title={t('No jobs assigned')}
-          description={t('Work assigned to you shows up here as soon as an advisor hands it to your bay.')}
-        />
+        <Card>
+          <EmptyState
+            icon="Clipboard"
+            title={t('No jobs assigned')}
+            description={t('Work assigned to you shows up here as soon as an advisor hands it to your bay.')}
+          />
+        </Card>
       ) : (
         <DataTable
           caption="Technician assigned work orders"
@@ -99,16 +110,30 @@ export function TechnicianPortalMyJobs() {
               <MobileCardHeader
                 title={j.id}
                 code
-                trailing={<StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />}
+                trailing={status(j)}
               />
               <MobileCardRow label={t('Vehicle')}>{j.veh}</MobileCardRow>
               <MobileCardRow label={t('Customer')}>{j.cust}</MobileCardRow>
               <MobileCardRow label={t('Priority')}><PriorityBadge value={j.pr} label={t(j.pr)} /></MobileCardRow>
-              <MobileCardRow label={t('Progress')} value={`${progressOf(j)}%`} />
+              <MobileCardRow label={t('Progress')}>
+                <Progress pct={progressOf(j)} />
+              </MobileCardRow>
             </>
           )}
         />
       )}
     </div>
+  )
+}
+
+/** Position on the six-stage rail as a short bar and its figure. */
+function Progress({ pct }: { pct: number }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span aria-hidden="true" className="block h-1.5 w-16 overflow-hidden rounded-full bg-chip">
+        <span className="block h-full rounded-full bg-salis-blue" style={{ width: `${pct}%` }} />
+      </span>
+      <span dir="ltr" className="font-mono text-xs font-semibold text-heading">{`${pct}%`}</span>
+    </span>
   )
 }
