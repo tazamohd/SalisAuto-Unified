@@ -13,7 +13,7 @@
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 310,
+    "dataBacked": 311,
     "e2eCovered": 439,
     "contentAsserted": 439,
     "renderedWithoutAssertion": 0,
@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 68,
-    "crudRead": 223,
+    "crudRead": 222,
     "crudUpdate": 66,
     "crudDelete": 43,
     "unregisteredDesigns": 0,
@@ -1742,7 +1742,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
         "departments",
         "expenses",
         "journalEntries",
@@ -1750,7 +1749,7 @@
       ],
       "crud": {
         "create": true,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": true
       },
@@ -3808,11 +3807,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "departments"
       ],
       "crud": {
         "create": true,
@@ -4325,11 +4320,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "expenses"
       ],
       "crud": {
         "create": true,
@@ -5996,11 +5987,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "journalEntries"
       ],
       "crud": {
         "create": true,
@@ -8611,13 +8598,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/me"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -8641,13 +8630,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PromptLibrary",
@@ -11458,10 +11445,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
         "receipts"
       ],
       "crud": {

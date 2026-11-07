@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 262,
-    "tenantScoped": 251,
-    "branchScoped": 245,
-    "softDelete": 245,
-    "versioned": 247,
-    "audited": 243,
+    "entities": 263,
+    "tenantScoped": 252,
+    "branchScoped": 246,
+    "softDelete": 246,
+    "versioned": 248,
+    "audited": 244,
     "withMoneyColumns": 74,
-    "rlsEnabled": 255,
-    "columns": 4797
+    "rlsEnabled": 256,
+    "columns": 4820
   },
   "entities": [
     {
@@ -358,6 +358,7 @@
         "REL-PUBLIC-LEADS-ORG-ID",
         "REL-CUSTOMER-FEEDBACK-ORG-ID",
         "REL-CHART-OF-ACCOUNTS-ORG-ID",
+        "REL-ACCOUNT-GROUPS-ORG-ID",
         "REL-JOURNAL-ENTRIES-ORG-ID",
         "REL-BUDGETS-ORG-ID",
         "REL-SALES-TARGETS-ORG-ID",
@@ -1483,6 +1484,7 @@
         "REL-PUBLIC-LEADS-BRANCH-ID",
         "REL-CUSTOMER-FEEDBACK-BRANCH-ID",
         "REL-CHART-OF-ACCOUNTS-BRANCH-ID",
+        "REL-ACCOUNT-GROUPS-BRANCH-ID",
         "REL-JOURNAL-ENTRIES-BRANCH-ID",
         "REL-JOURNAL-LINES-BRANCH-ID",
         "REL-BUDGETS-BRANCH-ID",
@@ -27508,6 +27510,126 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "accountType",
+          "column": "account_type",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reconcile",
+          "column": "reconcile",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "currency",
+          "column": "currency",
+          "type": "varchar",
+          "via": null,
+          "length": "3",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deprecated",
+          "column": "deprecated",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "note",
+          "column": "note",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odooExternalId",
+          "column": "odoo_external_id",
+          "type": "varchar",
+          "via": null,
+          "length": "128",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "groupId",
+          "column": "group_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -27517,6 +27639,14 @@
           "columns": [
             "orgId",
             "code"
+          ]
+        },
+        {
+          "name": "coa_org_group_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "groupId"
           ]
         },
         {
@@ -27569,6 +27699,290 @@
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-SEED-COHERENCE-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-ACCOUNT-GROUPS",
+      "property": "accountGroups",
+      "table": "account_groups",
+      "description": "Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "codePrefixStart",
+          "column": "code_prefix_start",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "codePrefixEnd",
+          "column": "code_prefix_end",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "parentId",
+          "column": "parent_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odooExternalId",
+          "column": "odoo_external_id",
+          "type": "varchar",
+          "via": null,
+          "length": "128",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "account_groups_org_range_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "codePrefixStart",
+            "codePrefixEnd"
+          ]
+        },
+        {
+          "name": "account_groups_org_parent_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "parentId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "accountGroups",
+      "relationshipsOut": [
+        "REL-ACCOUNT-GROUPS-ORG-ID",
+        "REL-ACCOUNT-GROUPS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-JOURNAL-ENTRIES",
@@ -28275,7 +28689,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
     },
     {
       "id": "ENT-BUDGETS",

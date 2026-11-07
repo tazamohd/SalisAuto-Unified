@@ -24,7 +24,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 11 | 66 | 6 | 11 of 11 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 15 | 38 | 4 | 15 of 15 |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 10 | 60 | 4 | 9 of 10 |
-| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 35 | 169 | 22 | 34 of 35 |
+| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 35 | 183 | 23 | 34 of 35 |
 | HR and payroll | [CAP-HR](HR.md) | 22 | 130 | 12 | 20 of 22 |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 111 | 9 | 25 of 30 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 17 | 5 | 0 | 17 of 17 |
@@ -32,7 +32,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 40 | 17 | 0 | 38 of 40 |
 | AI and automation | [CAP-AI](AI.md) | 22 | 42 | 5 | 13 of 22 |
 | Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 54 | 247 | 13 | 47 of 54 |
-| Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 23 | 0 | 2 of 30 |
+| Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 23 | 0 | 3 of 30 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 40 | 2 | 0 | 1 of 40 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 21 | 0 | 10 of 11 |
 | Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 28 | 0 | 0 | 0 of 28 |

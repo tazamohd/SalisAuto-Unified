@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 739,
-    "declared": 322,
-    "inferred": 417,
-    "orphanReferenceColumns": 108
+    "relationships": 741,
+    "declared": 323,
+    "inferred": 418,
+    "orphanReferenceColumns": 112
   },
   "orphanReferences": [
     {
@@ -93,6 +93,22 @@
     {
       "table": "chart_of_accounts",
       "column": "parent_id"
+    },
+    {
+      "table": "chart_of_accounts",
+      "column": "odoo_external_id"
+    },
+    {
+      "table": "chart_of_accounts",
+      "column": "group_id"
+    },
+    {
+      "table": "account_groups",
+      "column": "parent_id"
+    },
+    {
+      "table": "account_groups",
+      "column": "odoo_external_id"
     },
     {
       "table": "journal_entries",
@@ -3901,6 +3917,36 @@
     {
       "id": "REL-CHART-OF-ACCOUNTS-BRANCH-ID",
       "from": "chart_of_accounts",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-GROUPS-ORG-ID",
+      "from": "account_groups",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-GROUPS-BRANCH-ID",
+      "from": "account_groups",
       "fromColumn": "branch_id",
       "to": "branches",
       "toColumn": "id",

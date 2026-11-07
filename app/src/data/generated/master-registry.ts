@@ -2299,10 +2299,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/ProfileCompletion.dc.html",
     "designMobileSource": "project/ProfileCompletion.Mobile.dc.html",

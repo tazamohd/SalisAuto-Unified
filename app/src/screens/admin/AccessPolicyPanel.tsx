@@ -49,6 +49,15 @@ import {
  *  own message rather than hiding controls on a rule the client would be
  *  guessing at — the pattern `screens/admin/api.ts` documents for
  *  `POST /admin/staff`.
+ *
+ *  **Only role-based access is active** (2026-11-07). The server reports which
+ *  models a tenant may choose (`activeAccessModels`); the panel renders the
+ *  others as disabled cards that say so, and while no active model would
+ *  honour a per-user grant it hides the grant editor — a form that saved rows
+ *  the server ignores would be the fake completion this repository's gates
+ *  exist to catch. Existing grants stay listed and can still be withdrawn,
+ *  because a stored record an administrator cannot see is worse than one they
+ *  can see is inert.
  */
 
 const MODEL_COPY: Record<AccessModel, { title: string; blurb: string }> = {
@@ -112,6 +121,7 @@ export function AccessPolicyPanel() {
 
   const [policy, setPolicy] = useState<AccessPolicy | null>(null)
   const [configured, setConfigured] = useState(false)
+  const [activeModels, setActiveModels] = useState<AccessModel[]>([])
   const [grants, setGrants] = useState<UserAccessGrant[]>([])
   const [staff, setStaff] = useState<StaffUser[]>([])
   const [loading, setLoading] = useState(isLive && mayRead)
@@ -131,6 +141,7 @@ export function AccessPolicyPanel() {
       .then(([policyResult, grantRows, staffRows]) => {
         setPolicy(policyResult.policy)
         setConfigured(policyResult.configured)
+        setActiveModels(policyResult.activeAccessModels)
         setGrants(grantRows)
         setStaff(staffRows)
       })
@@ -150,12 +161,18 @@ export function AccessPolicyPanel() {
    * the server's to refuse, and it does. */
   if (!mayRead) return null
 
+  const isActive = (model: AccessModel) => activeModels.includes(model)
+  /* Whether any model a tenant may choose reads per-user grants. While none
+   * does, the grant editor is hidden rather than offered. */
+  const grantsInForce = activeModels.some((model) => model !== 'role')
+
   async function change(patch: Partial<AccessPolicy>) {
     setBusy(true)
     try {
       const result = await setAccessPolicy(patch)
       setPolicy(result.policy)
       setConfigured(result.configured)
+      setActiveModels(result.activeAccessModels)
       toast.show({ title: t('Access policy updated') })
     } catch (cause) {
       toast.show({
@@ -281,9 +298,14 @@ export function AccessPolicyPanel() {
                 <OptionCard
                   key={model}
                   selected={policy.accessModel === model}
-                  disabled={busy}
+                  disabled={busy || !isActive(model)}
+                  inactiveLabel={isActive(model) ? null : t('Not active')}
                   title={t(MODEL_COPY[model].title)}
-                  blurb={t(MODEL_COPY[model].blurb)}
+                  blurb={
+                    isActive(model)
+                      ? t(MODEL_COPY[model].blurb)
+                      : t('Not available in this release. Only role-based access is active.')
+                  }
                   onSelect={() => void change({ accessModel: model })}
                 />
               ))}
@@ -314,9 +336,11 @@ export function AccessPolicyPanel() {
                 {t('Per-user grants')}
               </h3>
               <p className="text-[12px] text-muted">
-                {policy.accessModel === 'role'
-                  ? t('Stored, and ignored while the model is Role only.')
-                  : t('In force. A grant decides this person’s access on that module.')}
+                {!grantsInForce
+                  ? t('Stored only. Grants are not read while only role-based access is active.')
+                  : policy.accessModel === 'role'
+                    ? t('Stored, and ignored while the model is Role only.')
+                    : t('In force. A grant decides this person’s access on that module.')}
               </p>
             </div>
 
@@ -360,6 +384,12 @@ export function AccessPolicyPanel() {
               </ul>
             )}
 
+            {!grantsInForce ? (
+              <p className="flex items-start gap-2 rounded-lg border border-border bg-inset px-3 py-2 text-[12px] leading-[1.6] text-muted">
+                <Icon name="Info" size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" aria-hidden />
+                {t('New grants cannot be added while only role-based access is active. Existing grants stay listed and can be withdrawn.')}
+              </p>
+            ) : (
             <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
               <p className="font-action text-[11px] font-bold uppercase tracking-[.05em] text-muted">
                 {t('Add or change a grant')}
@@ -431,6 +461,7 @@ export function AccessPolicyPanel() {
                 </Button>
               </div>
             </div>
+            )}
           </div>
         </>
       ) : null}
@@ -441,32 +472,45 @@ export function AccessPolicyPanel() {
 function OptionCard({
   selected,
   disabled,
+  inactiveLabel = null,
   title,
   blurb,
   onSelect,
 }: {
   selected: boolean
   disabled: boolean
+  /** Set for an option this release does not offer: rendered as a badge on
+   *  the card, and the card stays disabled whatever `busy` says. */
+  inactiveLabel?: string | null
   title: string
   blurb: string
   onSelect: () => void
 }) {
+  const inactive = inactiveLabel !== null
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
+      aria-disabled={inactive || undefined}
       disabled={disabled}
       onClick={onSelect}
       className={
         selected
           ? 'flex cursor-pointer flex-col gap-1 rounded-lg border border-salis-blue bg-salis-blue/5 p-3 text-start'
-          : 'flex cursor-pointer flex-col gap-1 rounded-lg border border-border bg-card p-3 text-start hover:border-salis-blue/40'
+          : inactive
+            ? 'flex cursor-not-allowed flex-col gap-1 rounded-lg border border-dashed border-border bg-inset p-3 text-start opacity-80'
+            : 'flex cursor-pointer flex-col gap-1 rounded-lg border border-border bg-card p-3 text-start hover:border-salis-blue/40'
       }
     >
-      <span className="flex items-center gap-1.5 font-action text-[13px] font-semibold text-heading">
+      <span className="flex flex-wrap items-center gap-1.5 font-action text-[13px] font-semibold text-heading">
         {selected && <Icon name="Check" size={13} className="text-salis-blue" />}
         {title}
+        {inactive && (
+          <Badge background="var(--tint-neutral)" color="var(--text-muted)">
+            {inactiveLabel}
+          </Badge>
+        )}
       </span>
       <span className="text-[12px] leading-[1.5] text-muted">{blurb}</span>
     </button>

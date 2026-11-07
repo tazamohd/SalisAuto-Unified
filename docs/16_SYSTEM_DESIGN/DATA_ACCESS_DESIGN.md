@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 129 collections once. `server/src/routes/collections.ts` generates 695 endpoints from those descriptions — list, export, detail, and for the 64 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 130 collections once. `server/src/routes/collections.ts` generates 708 endpoints from those descriptions — list, export, detail, and for the 66 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 245 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 246 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -102,7 +102,8 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | segments | `/crm/segments` | crm | read-only | 2 | 3 | 0 |
 | crmTasks | `/crm/tasks` | crm | yes | 2 | 5 | 3 |
 | feedback | `/customer-feedback` | crm | yes | 2 | 2 | 3 |
-| chartOfAccounts | `/accounting/coa` | accounting | read-only | 2 | 3 | 2 |
+| chartOfAccounts | `/accounting/coa` | accounting | yes | 3 | 3 | 5 |
+| accountGroups | `/accounting/account-groups` | accounting | yes | 3 | 2 | 1 |
 | journalEntries | `/accounting/journal-entries` | accounting | read-only | 3 | 4 | 1 |
 | expenses | `/accounting/expenses` | accounting | read-only | 3 | 4 | 2 |
 | bankStatements | `/bank-statements` | accounting | read-only | 2 | 3 | 2 |

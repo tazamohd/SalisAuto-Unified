@@ -46,7 +46,7 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/approvals` | approvals:v | explicit | — | 3 |
+| GET | `/api/v1/approvals` | approvals:v | explicit | — | 2 |
 | GET | `/api/v1/approvals/lines` | approvals:v | generated | — | 2 |
 | GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | 2 |
 | GET | `/api/v1/approvals/lines/:id/history` | approvals:v | explicit | — | 1 |

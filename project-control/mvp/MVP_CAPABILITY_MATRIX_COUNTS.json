@@ -1,8 +1,8 @@
 {
   "total": 439,
   "counts": {
-    "DONE": 157,
-    "NEEDS OWNERSHIP FIX": 218,
+    "DONE": 156,
+    "NEEDS OWNERSHIP FIX": 219,
     "MVP GAP": 5,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
@@ -21,7 +21,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 34,
       "dataBacked": 34,
-      "endpoints": 169
+      "endpoints": 183
     },
     {
       "capability": "CAP-ACCOUNTING",
@@ -164,7 +164,7 @@
       "slice": "AUTH",
       "scope": "MVP_REQUIRED",
       "screens": 30,
-      "dataBacked": 2,
+      "dataBacked": 3,
       "endpoints": 23
     },
     {
@@ -303,8 +303,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1442,
-      "attributed": 1442,
+      "total": 1456,
+      "attributed": 1456,
       "ok": true
     },
     "surfaces": [

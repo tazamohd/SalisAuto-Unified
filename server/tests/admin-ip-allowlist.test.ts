@@ -516,9 +516,14 @@ describe('GET /security/summary', () => {
 
 describe('who counts as an administrator (the effective matrix, not the shipped one)', () => {
   /** Hands `accountant` the `admin` module for one user, the way
-   *  `PUT /admin/user-access-grants` does, and switches the tenant to a model
-   *  that honours grants. This is the customized administrator the static
-   *  table does not know about. */
+   *  `PUT /admin/user-access-grants` does, and sets the tenant's row to a model
+   *  that would honour grants. Since 2026-11-07 only role-based access is
+   *  active (`ACTIVE_ACCESS_MODELS` in the contract), so the policy loader
+   *  reads that row as `role` and the grant stays a record: this is the
+   *  customized administrator the static table does not know about *and* the
+   *  effective matrix no longer produces. The check still reads the effective
+   *  matrix — the day a grant-bearing model is switched on, it holds such an
+   *  administrator to the list with no change here. */
   async function grantAdminTo(email: string): Promise<void> {
     await withAuthPlane(handle.db, async (tx) => {
       await tx.update(orgAccessPolicy).set({ accessModel: 'role_user' })
@@ -536,7 +541,7 @@ describe('who counts as an administrator (the effective matrix, not the shipped 
     clearAccessCachesForTests()
   }
 
-  it('refuses an accountant the tenant has granted admin, outside the list', async () => {
+  it('does not hold an accountant to the list on the strength of an inert grant', async () => {
     await enableWith([`${INSIDE}/32`], await signIn(OWNER))
 
     /* Before the grant: an ordinary accountant, untouched by the list. */
@@ -544,16 +549,13 @@ describe('who counts as an administrator (the effective matrix, not the shipped 
 
     await grantAdminTo(ACCOUNTANT)
 
-    /* After it: the same account administers the organization for real, so
-     * the list holds it to the office like any other administrator. Reading
-     * the shipped table instead would have waved through exactly the
-     * customized administrator most worth holding. */
-    const refused = await login(ACCOUNTANT, { ip: OUTSIDE })
-    expect(refused.statusCode, refused.body).toBe(401)
+    /* After it: the row says `role_user` and the grant says `admin`, but only
+     * the role model is active, so the accountant administers nothing and the
+     * list has no reason to hold them. Refusing them here would be enforcing
+     * an authority they do not have. */
+    expect((await login(ACCOUNTANT, { ip: OUTSIDE })).statusCode).toBe(200)
     expect((await login(ACCOUNTANT, { ip: INSIDE })).statusCode).toBe(200)
-
-    const latest = (await refusalRows())[0]?.after as { role?: string }
-    expect(latest.role).toBe('accountant')
+    expect((await refusalRows()).some((r) => (r.after as { role?: string }).role === 'accountant')).toBe(false)
   })
 
   it('still leaves an ungranted non-administrative role alone', async () => {

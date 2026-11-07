@@ -43,6 +43,8 @@ export * from './dashboard-widget'
 export * from './subscription'
 export * from './org-decisions'
 export * from './budget'
+/* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
+export * from './account'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'
