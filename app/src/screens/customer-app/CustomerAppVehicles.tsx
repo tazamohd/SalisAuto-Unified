@@ -41,7 +41,7 @@ type Vehicle = RowOf<'vehicles'> & {
 function AggregateNote() {
   const { t } = usePreferences()
   return (
-    <p className="flex items-start gap-1.5 text-[11px] text-muted">
+    <p className="flex items-start gap-1.5 text-xs text-muted">
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       {t('Server aggregate:')}{' '}
       <span dir="ltr" translate="no" className="font-mono text-body">GET /vehicles/summary</span>
@@ -83,10 +83,10 @@ export function CustomerAppVehicles() {
         <MobilePageHeader icon="Car" title={t('My Vehicles')} subtitle={t('Vehicle management')} />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
-            <Card key={k.label} className="rounded-xl p-3 shadow-sm">
+            <Card key={k.label} className="rounded-xl p-3">
               <div className="flex items-center gap-2">
                 <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
-                <span className="text-[11px] font-medium text-muted">{k.label}</span>
+                <span className="text-xs font-medium text-muted">{k.label}</span>
               </div>
               <p className="mt-1.5 font-display text-xl font-black text-heading">{k.value}</p>
             </Card>
@@ -146,7 +146,7 @@ export function CustomerAppVehicles() {
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {rows.map((v, index) => (
-            <Card key={v._id ?? `${v.plate}-${index}`} className="flex flex-col gap-4 rounded-2xl p-5 shadow-sm">
+            <Card key={v._id ?? `${v.plate}-${index}`} className="flex flex-col gap-4 rounded-xl p-5">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <span className="flex rounded-xl bg-tint-blue p-2.5 text-salis-blue" aria-hidden><Icon name="Car" size={22} /></span>

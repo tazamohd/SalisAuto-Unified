@@ -179,3 +179,5 @@ export * from './customer-segment'
 /* -- 2030-XBS: stock per branch and the cross-branch view -- */
 export * from './branch-stock'
 /* -- end 2030-XBS -- */
+// ── Workshop Flow · settings & HR ──
+export * from './system-status'

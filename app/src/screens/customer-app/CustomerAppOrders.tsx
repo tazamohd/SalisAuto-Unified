@@ -102,7 +102,7 @@ export function CustomerAppOrders() {
 
       <Section title="Service jobs" total={jobs.data?.page.total} />
       {jobRows.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('No service jobs yet')}</p>
+        <p className="m-0 text-xs text-muted">{t('No service jobs yet')}</p>
       ) : (
         jobRows.map((job, index) => (
           <AppListRow
@@ -111,14 +111,14 @@ export function CustomerAppOrders() {
             title={t(job.veh)}
             subtitle={<span dir="ltr">{job.id}</span>}
             onClick={() => navigate('/customer-app/service-tracking')}
-            trailing={<span className="text-[11px] text-muted">{t(job.stage ?? job.st)}</span>}
+            trailing={<span className="text-xs text-muted">{t(job.stage ?? job.st)}</span>}
           />
         ))
       )}
 
       <Section title="Estimates" total={estimates.data?.page.total} />
       {estimateRows.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('No estimates yet')}</p>
+        <p className="m-0 text-xs text-muted">{t('No estimates yet')}</p>
       ) : (
         estimateRows.map((estimate, index) => (
           <AppListRow
@@ -139,7 +139,7 @@ export function CustomerAppOrders() {
 
       <Section title="Invoices" total={invoices.data?.page.total} />
       {invoiceRows.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('No invoices yet')}</p>
+        <p className="m-0 text-xs text-muted">{t('No invoices yet')}</p>
       ) : (
         invoiceRows.map((invoice, index) => {
           const money = invoiceMoney(invoice)

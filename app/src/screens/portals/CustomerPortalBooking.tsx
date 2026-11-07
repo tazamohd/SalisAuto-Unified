@@ -13,6 +13,8 @@ import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { isLive, RepositoryError } from '@/data/repository'
 import { Textarea } from '@/components/ui/Textarea'
 import { cn } from '@/lib/cn'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
 import { minuteOf, todayIso, type AppointmentRow, type VehicleRow } from './portal-data'
 
 /** Book an appointment — `CustomerPortal.Booking.dc.html`: pick a vehicle, a
@@ -149,9 +151,7 @@ export function CustomerPortalBooking() {
         >
           <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={20} />
         </Link>
-        <h1 className="flex-1 font-display text-[17px] font-extrabold text-heading">
-          {t('Book Appointment')}
-        </h1>
+        <Bilingual en="Book Appointment" as="h1" className="flex-1 font-display text-lg" />
       </div>
 
       {/* Step indicator. */}
@@ -164,9 +164,9 @@ export function CustomerPortalBooking() {
             >
               <span
                 className={cn(
-                  'flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold',
+                  'flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold',
                   index === currentStep
-                    ? 'bg-salis-gradient text-white'
+                    ? 'bg-salis-orange text-on-orange'
                     : step.done
                       ? 'bg-salis-blue text-white'
                       : 'border-[1.5px] border-border bg-inset text-muted'
@@ -176,9 +176,9 @@ export function CustomerPortalBooking() {
               </span>
               <span
                 className={cn(
-                  'text-[9px] font-semibold',
+                  'text-xs font-semibold',
                   index === currentStep
-                    ? 'text-salis-blue'
+                    ? 'text-orange-ink'
                     : step.done
                       ? 'text-heading'
                       : 'text-muted'
@@ -244,7 +244,7 @@ export function CustomerPortalBooking() {
                       form.markTouched('vehicle')
                     }}
                     className={cn(
-                      'flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-none p-2.5 text-start font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                      'flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-none p-2.5 text-start font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                       picked
                         ? 'bg-salis-blue/[.08] text-salis-blue'
                         : 'bg-inset text-body hover:bg-salis-blue/[.04]'
@@ -260,7 +260,7 @@ export function CustomerPortalBooking() {
                       <span className="block truncate text-[13px] font-semibold">
                         {t(vehicle.make)}
                       </span>
-                      <span className="block font-mono text-[10px] opacity-70" dir="ltr">
+                      <span className="block font-mono text-xs opacity-70" dir="ltr">
                         {vehicle.plate}
                       </span>
                     </span>
@@ -308,7 +308,7 @@ export function CustomerPortalBooking() {
                     className={cn(
                       'flex cursor-pointer items-center gap-1.5 rounded-lg border-none px-3.5 py-2 font-action text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                       picked
-                        ? 'bg-salis-gradient text-white'
+                        ? 'bg-salis-blue text-white'
                         : 'bg-inset text-body hover:bg-salis-blue/[.06]'
                     )}
                   >
@@ -345,13 +345,13 @@ export function CustomerPortalBooking() {
                     form.setValue('time', '')
                   }}
                   className={cn(
-                    'flex min-w-[48px] flex-shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-[10px] border-none px-3 py-2 font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                    'flex min-w-[48px] flex-shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl border-none px-3 py-2 font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                     picked
-                      ? 'bg-salis-gradient text-white'
+                      ? 'bg-salis-blue text-white'
                       : 'bg-inset text-body hover:bg-salis-blue/[.06]'
                   )}
                 >
-                  <span className="text-[10px] opacity-70">{day.weekday}</span>
+                  <span className="text-xs opacity-70">{day.weekday}</span>
                   <span className="text-base font-bold" dir="ltr">
                     {day.dayOfMonth}
                   </span>
@@ -380,7 +380,7 @@ export function CustomerPortalBooking() {
                     busy
                       ? 'cursor-default bg-inset text-muted opacity-50'
                       : picked
-                        ? 'cursor-pointer bg-salis-gradient text-white'
+                        ? 'cursor-pointer bg-salis-blue text-white'
                         : 'cursor-pointer bg-inset text-body hover:bg-salis-blue/[.06]'
                   )}
                 >
@@ -396,7 +396,7 @@ export function CustomerPortalBooking() {
         <Card className="flex flex-col gap-1.5 p-4">
           <label
             htmlFor={`${form.id}-notes`}
-            className="font-action text-[11px] font-medium text-heading"
+            className="font-action text-xs font-medium text-heading"
           >
             {t('Notes')}
           </label>
@@ -412,10 +412,22 @@ export function CustomerPortalBooking() {
           <FieldMessage form={form} name="notes" />
         </Card>
 
-        <Button type="submit" size="lg" className="w-full" disabled={!isLive || form.pending}>
-          <Icon name="CalendarCheck" size={18} />
-          {t(form.pending ? 'Saving...' : 'Confirm Booking')}
-        </Button>
+        {/* The screen's one orange primary, 52px in the fixed bottom bar
+          * (MASTER §10). The spacer keeps the last card clear of it. */}
+        <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} className="md:hidden" />
+        <BottomActionBar>
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            className="flex-1"
+            loading={form.pending}
+            disabled={!isLive || form.pending}
+          >
+            <Icon name="CalendarCheck" size={18} />
+            {t(form.pending ? 'Saving...' : 'Confirm Booking')}
+          </Button>
+        </BottomActionBar>
       </Form>
     </div>
   )
@@ -456,7 +468,7 @@ function BookingConfirmed({ row, onAgain }: { row: AppointmentRow; onAgain: () =
             </Button>
             <Link
               to="/customer-portal"
-              className="inline-flex h-9 items-center gap-2 rounded bg-salis-gradient px-3.5 font-action text-[13px] font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:no-underline"
+              className="inline-flex h-9 items-center gap-2 rounded bg-salis-blue px-3.5 font-action text-[13px] font-semibold text-white no-underline hover:no-underline"
             >
               {t('Back to Home')}
             </Link>
@@ -497,7 +509,7 @@ function FieldMessage({
   const error = form.errors[name]
   if (!error || (!form.touched[name] && !form.submitted)) return null
   return (
-    <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-salis-orange-ink">
+    <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-orange-ink">
       <Icon name="AlertTriangle" size={12} />
       {t(error)}
     </p>

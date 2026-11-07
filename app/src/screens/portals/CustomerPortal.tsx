@@ -1,5 +1,8 @@
 import { Link } from 'react-router'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
+import { MonoId } from '@/components/ui/MonoId'
+import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
@@ -72,13 +75,13 @@ export function CustomerPortal() {
   return (
     <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-4">
       <div>
-        <h1 className="font-display text-[15px] font-bold text-heading">
+        <h1 className="font-display text-base font-bold text-heading">
           {t('Hi')}, {userName}
         </h1>
-        <p className="mt-0.5 text-[11px] text-muted">{t('Your service journey')}</p>
+        <p className="mt-0.5 text-xs text-muted">{t('Your service journey')}</p>
       </div>
 
-      {/* Active service — the gradient hero with the six-step rail. */}
+      {/* Active service — the stage bar. */}
       {jobs.isLoading ? (
         <Loading label="Loading your service..." />
       ) : jobs.isError ? (
@@ -112,13 +115,13 @@ export function CustomerPortal() {
 
       {/* Pending estimate, when there is one. */}
       {pending ? (
-        <Card className="flex items-center gap-3 border-salis-orange/20 p-3.5">
-          <span className="flex flex-shrink-0 rounded-[10px] bg-tint-orange p-2.5 text-salis-orange-ink">
+        <Card tint="orange" dense className="flex items-center gap-3">
+          <span className="flex flex-shrink-0 rounded-lg bg-card p-2.5 text-orange-ink">
             <Icon name="Receipt" size={18} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-heading">{t('Pending Estimate')}</p>
-            <p className="mt-0.5 truncate text-[11px] text-muted">
+            <p className="mt-0.5 truncate text-xs text-muted">
               {pending.veh} · <span dir="ltr">{pending.id}</span>
             </p>
           </div>
@@ -127,7 +130,7 @@ export function CustomerPortal() {
               sar={pending.totalHalalas !== undefined ? pending.totalHalalas / 100 : parseSar(pending.amount)}
               className="text-sm font-extrabold text-heading"
             />
-            <span className="text-[10px] text-muted">
+            <span className="text-xs text-muted">
               {t('Your advisor will confirm approval with you.')}
             </span>
           </div>
@@ -171,16 +174,16 @@ export function CustomerPortal() {
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-semibold text-heading">{vehicle.make}</p>
-                  <p className="font-mono text-[10px] text-muted" dir="ltr">
+                  <p className="font-mono text-xs text-muted" dir="ltr">
                     {vehicle.plate}
                   </p>
                 </div>
               </div>
-              <div className="flex justify-between gap-2 text-[11px]">
+              <div className="flex justify-between gap-2 text-xs">
                 <span className="text-muted">{t('Last Service')}</span>
                 <span className="text-body">{vehicle.last ? t(vehicle.last) : '—'}</span>
               </div>
-              <div className="flex justify-between gap-2 text-[11px]">
+              <div className="flex justify-between gap-2 text-xs">
                 <span className="text-muted">{t('Mileage')}</span>
                 <span className="text-body" dir="ltr">
                   {vehicle.mileage}
@@ -232,10 +235,10 @@ export function CustomerPortal() {
                 <span className="block truncate text-[13px] font-semibold text-heading">
                   {t(slot.svc)}
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] text-muted">{slot.veh}</span>
+                <span className="mt-0.5 block truncate text-xs text-muted">{slot.veh}</span>
               </span>
               <span className="flex flex-col items-end gap-1">
-                <span className="font-mono text-[11px] font-semibold text-heading" dir="ltr">
+                <span className="font-mono text-xs font-semibold text-heading" dir="ltr">
                   {slot.scheduledDate ? `${slot.scheduledDate} · ${t(slot.time)}` : slot.time}
                 </span>
                 <StatusBadge value={slot.status} label={t(slot.status.replace(/_/g, ' '))} />
@@ -282,18 +285,18 @@ export function CustomerPortal() {
                   <Icon name="Receipt" size={14} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-mono text-[12px] font-semibold text-heading" dir="ltr">
+                  <span className="block truncate font-mono text-xs font-semibold text-heading" dir="ltr">
                     {invoice.id}
                   </span>
-                  <span className="mt-0.5 block text-[11px] text-muted">
+                  <span className="mt-0.5 block text-xs text-muted">
                     {t('Due')} <span dir="ltr">{t(invoice.due)}</span>
                   </span>
                 </span>
                 <span className="flex flex-col items-end gap-1">
                   <Money sar={total} className="text-[13px] font-bold text-heading" />
                   {balance !== undefined && balance > 0 ? (
-                    <span className="text-[10px] font-semibold text-salis-orange-ink">
-                      {t('Balance')} <Money sar={balance} bare className="text-[10px]" />
+                    <span className="text-xs font-semibold text-orange-ink">
+                      {t('Balance')} <Money sar={balance} bare className="text-xs" />
                     </span>
                   ) : (
                     <StatusBadge value={invoice.status} label={t(invoice.status)} />
@@ -308,74 +311,42 @@ export function CustomerPortal() {
   )
 }
 
-/** The gradient hero with the six-step rail, filled to the record's stage. */
+/** The active service: vehicle, job ID and the six-segment stage bar, filled
+ *  to the record's stage (MASTER §5, §10). */
 function ActiveServiceCard({ job }: { job: JobRow }) {
   const { t } = usePreferences()
   const reached = railIndexFor(job.stage)
   const steps = ['Check-In', 'Inspection', 'Estimate', 'Repair', 'QC', 'Pickup'] as const
 
   return (
-    <section
-      aria-label={t('Active Service')}
-      className="flex flex-col gap-3.5 rounded-2xl bg-salis-gradient p-[18px] text-white shadow-[0_8px_24px_rgba(10,94,215,.3)]"
-    >
+    <Card dense role="region" aria-label={t('Active Service')} className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <Icon name="Car" size={18} />
-        <span className="text-sm font-bold">{t('Active Service')}</span>
-        <span className="flex-1" />
-        <span className="font-mono text-[11px] opacity-80" dir="ltr">
-          {job.id}
-        </span>
+        <Icon name="Car" size={18} className="text-blue-ink" />
+        <Bilingual en="Active Service" as="h2" className="block flex-1" />
+        <MonoId id={job.id} />
       </div>
       <div>
-        <p className="text-base font-extrabold">{job.veh}</p>
-        <p className="mt-0.5 text-xs capitalize opacity-80">{t(job.svc.replace(/_/g, ' '))}</p>
+        <p className="m-0 text-base font-bold text-heading">{job.veh}</p>
+        <p className="m-0 mt-0.5 text-xs capitalize text-muted">{t(job.svc.replace(/_/g, ' '))}</p>
       </div>
-      <ol className="m-0 flex list-none items-center p-0" aria-label={t('Stage')}>
-        {steps.map((label, index) => {
-          const done = index < reached
-          const currentStep = index === reached
-          return (
-            <li key={label} className="contents">
-              {index > 0 ? (
-                <span
-                  aria-hidden
-                  className={done || currentStep ? 'h-0.5 flex-1 bg-white/40' : 'h-0.5 flex-1 bg-white/15'}
-                />
-              ) : null}
-              <span
-                className="flex flex-col items-center gap-0.5"
-                aria-current={currentStep ? 'step' : undefined}
-              >
-                <span
-                  className={
-                    currentStep
-                      ? 'flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white text-[10px] font-extrabold text-salis-blue shadow'
-                      : done
-                        ? 'flex h-5 w-5 items-center justify-center rounded-full bg-white/30'
-                        : 'flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-[9px] opacity-60'
-                  }
-                >
-                  {done ? <Icon name="Check" size={10} strokeWidth={3} aria-label={t('Completed')} /> : index + 1}
-                </span>
-                <span className={currentStep ? 'text-[8px] font-bold' : 'text-[8px] opacity-70'}>
-                  {t(label)}
-                </span>
-              </span>
-            </li>
-          )
-        })}
-      </ol>
+      <StageProgressBar current={reached + 1} total={steps.length} className="px-0" />
+      <p className="m-0 text-xs text-muted">
+        <span className="font-semibold text-orange-ink">{t(steps[Math.min(reached, steps.length - 1)])}</span>
+        {' · '}
+        <span dir="ltr" className="font-mono">
+          {reached + 1} {t('of')} {steps.length}
+        </span>
+      </p>
       {reached >= 1 ? (
         <Link
           to={`/customer-portal/health-check-report?id=${encodeURIComponent(job.id)}`}
-          className="flex items-center gap-1.5 self-start rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white no-underline hover:bg-white/25 hover:no-underline"
+          className="flex min-h-[44px] items-center gap-1.5 self-start rounded-lg border border-border bg-card px-3 text-xs font-semibold text-link no-underline hover:bg-row-hover hover:no-underline"
         >
-          <Icon name="ClipboardCheck" size={13} />
+          <Icon name="ClipboardCheck" size={14} />
           {t('View Vehicle Health Check')}
         </Link>
       ) : null}
-    </section>
+    </Card>
   )
 }
 
@@ -385,16 +356,16 @@ function QuickAction({ to, icon, label }: { to: string; icon: string; label: str
 
   const body = (
     <>
-      <span className="flex rounded-[10px] bg-tint-blue p-2 text-salis-blue">
+      <span className="flex rounded-lg bg-blue-tint p-2 text-blue-ink">
         <Icon name={icon} size={16} />
       </span>
-      <span className="text-center font-action text-[10px] font-semibold text-body">
+      <span className="text-center font-action text-xs font-semibold text-body">
         {t(label)}
       </span>
     </>
   )
   const frame =
-    'flex flex-col items-center gap-1.5 rounded-xl border border-border bg-card px-1 py-3.5 no-underline transition-colors hover:border-salis-blue hover:no-underline'
+    'flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-1 py-3 no-underline transition-colors hover:border-salis-blue hover:no-underline'
 
   /* In-page anchors use a plain <a>: react-router treats `#…` as a route. */
   return inPage ? (

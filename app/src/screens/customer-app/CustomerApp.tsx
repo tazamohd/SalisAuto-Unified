@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import {
-  AppHeroCard,
   AppListRow,
+  AppActionBar,
   AppSection,
 } from '@/components/shell/CustomerAppShell'
 import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
-import { Badge } from '@/components/ui/Badge'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { Card } from '@/components/ui/Card'
+import { MonoId } from '@/components/ui/MonoId'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { StageProgressBar } from '@/components/ui/StageProgressBar'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
@@ -47,7 +52,7 @@ import { isDone, isInProgress } from '@/screens/portals/portal-data'
  *  action on an otherwise data-backed screen, so it must not reclassify it. */
 function AppNote({ children }: { children: ReactNode }) {
   return (
-    <p className="m-0 rounded-[14px] border border-border bg-inset px-3.5 py-3 text-[12.5px] leading-relaxed text-muted">
+    <p className="m-0 rounded-xl border border-border bg-inset px-3.5 py-3 text-xs leading-relaxed text-muted">
       {children}
     </p>
   )
@@ -55,62 +60,100 @@ function AppNote({ children }: { children: ReactNode }) {
 
 // ── Home ────────────────────────────────────────────────────────────────────
 export function CustomerAppHome() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { userName } = useSession()
   const navigate = useNavigate()
-  const { data: vehicles = [], isLoading, isError, error, refetch } = useCollection('vehicles')
+  const vehicles = useCollection('vehicles')
+  const jobs = useCollection('jobs')
+  const appointments = useCollection('appointments')
 
-  if (isLoading) return <Loading label="Loading..." />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  if (vehicles.isLoading || jobs.isLoading || appointments.isLoading) return <Loading label="Loading..." />
+  const failed = vehicles.isError ? vehicles : jobs.isError ? jobs : appointments.isError ? appointments : null
+  if (failed) {
+    return (
+      <ErrorState
+        description={failed.error?.message}
+        onRetry={() => {
+          void vehicles.refetch()
+          void jobs.refetch()
+          void appointments.refetch()
+        }}
+      />
+    )
+  }
 
-  const inService = vehicles.find((v) => v.status === 'service')
+  const vehicleRows = vehicles.data ?? []
+  const jobRows = (jobs.data ?? []) as readonly JobRow[]
+  const inService = vehicleRows.find((v) => v.status === 'service')
+  const vehicle = inService ?? vehicleRows[0]
+  /* Row scope is the server's: the jobs a customer session gets back are
+   * already theirs. */
+  const activeJob = jobRows.find(isInProgress) ?? jobRows.find((row) => !isDone(row))
+  const next = (appointments.data ?? []).find((a) => a.status === 'confirmed') ?? (appointments.data ?? [])[0]
 
   return (
     <>
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-3">
         <Avatar name={userName} size={40} />
         <div className="min-w-0">
-          <p className="text-xs text-muted">{t('Welcome back,')}</p>
-          <p className="truncate text-sm font-bold text-heading">{userName}</p>
+          <Bilingual en="Welcome back" className="block" size="sm" />
+          <p className="m-0 truncate text-sm font-bold text-heading">{userName}</p>
         </div>
       </div>
 
-      {inService ? (
-        <AppHeroCard icon="Wrench" label={t('Active Service')} value={t(inService.make)}>
-          <p className="mt-1 text-xs opacity-90" dir="ltr">
-            {inService.plate}
-          </p>
+      {vehicle ? (
+        <Card dense className="flex items-center gap-3">
+          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
+            <Icon name="Car" size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="m-0 truncate text-sm font-semibold text-heading">{t(vehicle.make)}</p>
+            <p className="m-0 mt-1">
+              <PlateTag plate={vehicle.plate} />
+            </p>
+          </div>
+          {vehicle.status === 'service' ? <StatusChip tone="progress">{t('In Service')}</StatusChip> : null}
+        </Card>
+      ) : (
+        <EmptyState
+          icon="Car"
+          title={t('No vehicles yet')}
+          description={t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
+        />
+      )}
+
+      {activeJob ? (
+        <Card dense className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Bilingual en="Current service" as="h2" className="block" />
+            <MonoId id={activeJob.id} />
+          </div>
+          <StageProgressBar current={railIndexFor(activeJob.stage) + 1} className="px-0" />
           <button
             type="button"
             onClick={() => navigate('/customer-app/service-tracking')}
-            className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-none bg-white/20 py-2 font-action text-xs font-semibold text-white focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+            className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-link focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
           >
-            {t('Track Service')}
-            <Icon name="ArrowRight" size={13} />
+            <Bilingual en="Track service" inline />
+            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={16} />
           </button>
-        </AppHeroCard>
+        </Card>
       ) : null}
 
-      <div className="grid grid-cols-4 gap-2">
-        {[
-          { icon: 'CalendarPlus', label: 'Book', to: '/customer-app/appointments' },
-          { icon: 'ShoppingBag', label: 'Shop', to: '/customer-app/marketplace' },
-          { icon: 'Wallet', label: 'Wallet', to: '/customer-app/wallet' },
-          { icon: 'Shield', label: 'Insure', to: '/customer-app/insurance' },
-        ].map((action) => (
-          <button
-            key={action.label}
-            type="button"
-            onClick={() => navigate(action.to)}
-            className="flex cursor-pointer flex-col items-center gap-1.5 rounded-[14px] border border-border bg-card p-3 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-          >
-            <span className="flex rounded-[10px] bg-salis-blue/[.08] p-2 text-salis-blue">
-              <Icon name={action.icon} size={16} />
-            </span>
-            <span className="text-[10px] font-semibold text-body">{t(action.label)}</span>
-          </button>
-        ))}
-      </div>
+      <Card dense className="flex flex-col gap-1">
+        <Bilingual en="Next appointment" as="h2" className="block" />
+        {next ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="m-0 truncate text-sm text-body">{t(next.svc)}</p>
+              <p className="m-0 truncate text-xs text-muted">{`${t(next.time)} · ${t(next.veh)}`}</p>
+            </div>
+            <StatusChip tone={toneOf(next.status)}>{t(next.status[0].toUpperCase() + next.status.slice(1))}</StatusChip>
+          </div>
+        ) : (
+          <p className="m-0 text-sm text-muted">{t('No upcoming appointment')}</p>
+        )}
+      </Card>
 
       <AppSection
         title={t('My Vehicles')}
@@ -118,28 +161,29 @@ export function CustomerAppHome() {
           <button
             type="button"
             onClick={() => navigate('/customer-app/garage')}
-            className="cursor-pointer border-none bg-transparent font-action text-xs font-semibold text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+            className="min-h-[44px] cursor-pointer border-none bg-transparent px-2 font-action text-xs font-semibold text-link focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
           >
             {t('View All')}
           </button>
         }
       />
-      {vehicles.slice(0, 3).map((vehicle) => (
+      {vehicleRows.slice(0, 3).map((v) => (
         <AppListRow
-          key={vehicle.plate}
+          key={v.plate}
           icon="Car"
-          title={t(vehicle.make)}
-          subtitle={vehicle.plate}
+          title={t(v.make)}
+          subtitle={<PlateTag plate={v.plate} className="border-none px-0" />}
           onClick={() => navigate('/customer-app/garage')}
-          trailing={
-            vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
-                {t('In Service')}
-              </Badge>
-            ) : null
-          }
+          trailing={v.status === 'service' ? <StatusChip tone="progress">{t('In Service')}</StatusChip> : null}
         />
       ))}
+
+      <AppActionBar>
+        <Button variant="primary" size="lg" className="flex-1" onClick={() => navigate('/customer-portal/booking')}>
+          <Icon name="CalendarPlus" size={18} />
+          <Bilingual en="Book service" ar="حجز موعد" inline />
+        </Button>
+      </AppActionBar>
     </>
   )
 }
@@ -154,35 +198,37 @@ export function CustomerAppGarage() {
 
   return (
     <>
-      <AppSection title={t('My Garage')} />
+      <Bilingual en="My Garage" as="h2" className="block" />
+      {vehicles.length === 0 ? (
+        <EmptyState
+          icon="Car"
+          title={t('No vehicles yet')}
+          description={t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
+        />
+      ) : null}
       {vehicles.map((vehicle) => (
-        <div
-          key={vehicle.plate}
-          className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5"
-        >
+        <Card key={vehicle.plate} dense className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[10px] bg-salis-blue/[.08] text-salis-blue">
-              <Icon name="Car" size={18} />
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
+              <Icon name="Car" size={20} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-heading">{t(vehicle.make)}</p>
-              <p className="font-mono text-[11px] text-muted" dir="ltr">
-                {vehicle.plate}
+              <p className="m-0 truncate text-sm font-semibold text-heading">{t(vehicle.make)}</p>
+              <p className="m-0 mt-1">
+                <PlateTag plate={vehicle.plate} />
               </p>
             </div>
-            {vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
-                {t('In Service')}
-              </Badge>
-            ) : null}
+            {vehicle.status === 'service' ? <StatusChip tone="progress">{t('In Service')}</StatusChip> : null}
           </div>
-          <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted">
-            <span dir="ltr">{vehicle.mileage}</span>
+          <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted">
+            <span dir="ltr" className="font-mono">
+              {vehicle.mileage}
+            </span>
             <span>
               {t('Last Service')}: {t(vehicle.last)}
             </span>
           </div>
-        </div>
+        </Card>
       ))}
       {/* No "Add Vehicle" button. `vehicles` grants `customer` `v` and nothing
         * else — view, no create — so a customer cannot register a vehicle, and
@@ -209,6 +255,13 @@ export function CustomerAppAppointments() {
   return (
     <>
       <AppSection title={t('My Bookings')} />
+      {appointments.length === 0 ? (
+        <EmptyState
+          icon="Calendar"
+          title={t('No upcoming appointment')}
+          description={t('Book a service and it appears here.')}
+        />
+      ) : null}
       {appointments.slice(0, 4).map((appointment, index) => (
         <AppListRow
           key={`${appointment.plate}-${index}`}
@@ -216,33 +269,23 @@ export function CustomerAppAppointments() {
           title={t(appointment.svc)}
           subtitle={`${t(appointment.time)} · ${t(appointment.veh)}`}
           trailing={
-            <Badge
-              background={
-                appointment.status === 'confirmed' ? 'var(--tint-blue)' : 'var(--tint-bright)'
-              }
-              color={appointment.status === 'confirmed' ? 'var(--salis-blue)' : 'var(--salis-blue-bright)'}
-            >
+            <StatusChip tone={toneOf(appointment.status)}>
               {t(appointment.status[0].toUpperCase() + appointment.status.slice(1))}
-            </Badge>
+            </StatusChip>
           }
         />
       ))}
-      {/* Goes to the form that actually books. This button used to navigate to
-        * `/customer-app/appointments` — the route it is already on — so it was a
-        * no-op: the customer-app surface offered a "Book Service" button and no
-        * way to book. `portals/CustomerPortalBooking.tsx` is the one screen that
-        * writes an appointment (real `vehicles` and `services`, taken slots
-        * derived from real `appointments` on the chosen day, a real
-        * `POST /appointments`), so this points there rather than growing a second
-        * appointment-writer with its own idea of which bays are free. */}
-      <Button
-        size="lg"
-        className="w-full"
-        onClick={() => navigate('/customer-portal/booking')}
-      >
-        <Icon name="CalendarPlus" size={16} />
-        {t('Book Service')}
-      </Button>
+      {/* Goes to the form that actually books: `portals/CustomerPortalBooking.tsx`
+        * is the one screen that writes an appointment (real `vehicles` and
+        * `services`, taken slots derived from real `appointments`, a real
+        * `POST /appointments`), so this points there rather than growing a
+        * second appointment-writer with its own idea of which bays are free. */}
+      <AppActionBar>
+        <Button variant="primary" size="lg" className="flex-1" onClick={() => navigate('/customer-portal/booking')}>
+          <Icon name="CalendarPlus" size={18} />
+          {t('Book Service')}
+        </Button>
+      </AppActionBar>
     </>
   )
 }
@@ -292,25 +335,24 @@ export function CustomerAppServiceTracking() {
 
   return (
     <>
-      <AppHeroCard icon="Radio" label={t('Active Service')} value={t(active.veh)}>
-        <p className="mt-1 text-xs opacity-90" dir="ltr">
-          {active.id}
-        </p>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/25">
-          <div
-            className="h-full rounded-full bg-white"
-            style={{ width: `${(done / steps.length) * 100}%` }}
-          />
+      <Card dense className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="m-0 min-w-0 truncate text-sm font-semibold text-heading">{t(active.veh)}</p>
+          <MonoId id={active.id} />
         </div>
-        <p className="mt-1.5 text-[11px] opacity-90">
-          {done} / {steps.length} {t('stages complete')}
+        <StageProgressBar current={Math.min(railIndexFor(active.stage) + 1, steps.length)} className="px-0" />
+        <p className="m-0 text-xs text-muted">
+          <span dir="ltr" className="font-mono">
+            {done} / {steps.length}
+          </span>{' '}
+          {t('stages complete')}
         </p>
-      </AppHeroCard>
+      </Card>
 
       <AppSection title={t('Progress')} />
-      <div className="rounded-[14px] border border-border bg-card p-4">
+      <Card dense>
         <Timeline steps={steps} />
-      </div>
+      </Card>
     </>
   )
 }
@@ -356,21 +398,18 @@ export function CustomerAppLoans() {
         contracts.map((contract) => (
           <div
             key={contract._id ?? contract.contractNumber}
-            className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5"
+            className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[13px] font-semibold text-heading" dir="ltr">
                 {contract.contractNumber}
               </span>
-              <Badge
-                background={contract.status === 'active' ? 'var(--tint-blue)' : 'var(--tint-bright)'}
-                color={contract.status === 'active' ? 'var(--salis-blue)' : 'var(--salis-blue-bright)'}
-              >
+              <StatusChip tone={toneOf(contract.status)}>
                 {t(contract.status[0].toUpperCase() + contract.status.slice(1))}
-              </Badge>
+              </StatusChip>
             </div>
             <p className="text-[13px] text-body">{t('Monthly instalment')}</p>
-            <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted">
+            <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted">
               <span>{contract.start}</span>
               <Money sar={fromHalalas(contract.monthlyInstalmentHalalas)} className="font-semibold text-heading" />
             </div>
@@ -411,8 +450,7 @@ export function CustomerAppProfile() {
       <AppListRow icon="Banknote" title={t('Loans')} onClick={() => navigate('/customer-app/loans')} />
       <AppListRow
         icon="LogOut"
-        iconTint="rgba(249,115,22,.08)"
-        iconColor="var(--salis-orange)"
+        tone="orange"
         title={t('Logout')}
         onClick={() => {
           signOut()

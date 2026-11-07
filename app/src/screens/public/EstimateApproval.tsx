@@ -57,9 +57,9 @@ const DECLINE_REASON_CODES = [
 type DeclineReasonCode = (typeof DECLINE_REASON_CODES)[number]['code']
 
 const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = {
-  critical: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange)', label: 'Critical' },
-  due: { bg: 'rgba(11,179,255,.13)', fg: 'var(--salis-blue-bright)', label: 'Due now' },
-  advisory: { bg: 'rgba(100,116,139,.13)', fg: 'var(--text-muted)', label: 'Advisory' },
+  critical: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)', label: 'Critical' },
+  due: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', label: 'Due now' },
+  advisory: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)', label: 'Advisory' },
 }
 
 /** `unavailable` is the honest §40 state when SMS isn't configured. */
@@ -260,7 +260,7 @@ export function EstimateApproval() {
                   ? `${t('Approve')} · ${formatSar(totals.totalHalalas)}`
                   : `${t('Approve')} ${formatSar(totals.totalHalalas)} of ${formatSar(estimate.estimate.totalHalalas)}`}
           </Button>
-          <p className="min-h-[15px] text-center text-[11px] text-muted">
+          <p className="min-h-[15px] text-center text-xs text-muted">
             {!signatureReady
               ? t('Sign above to enable approval')
               : challengeId === null
@@ -287,7 +287,7 @@ export function EstimateApproval() {
             <Button
               variant="outline"
               size="md"
-              className="border-salis-orange/40 text-salis-orange hover:bg-salis-orange/[.07]"
+              className="border-salis-orange/40 text-orange-ink hover:bg-salis-orange/[.07]"
               disabled={!signatureReady || !challengeId || outcome.kind === 'submitting'}
               onClick={() => {
                 setDeclineOpen(true)
@@ -306,7 +306,7 @@ export function EstimateApproval() {
             * the page. */}
           {declineOpen ? (
             <Card className="flex flex-col gap-2.5 border-salis-orange/30 p-3">
-              <span className="font-action text-[11px] font-medium text-heading">
+              <span className="font-action text-xs font-medium text-heading">
                 {t('Why are you declining?')}
               </span>
               <ChipGroup label={t('Why are you declining?')}>
@@ -329,7 +329,7 @@ export function EstimateApproval() {
               <Button
                 size="md"
                 variant="outline"
-                className="w-full border-salis-orange/40 text-salis-orange hover:bg-salis-orange/[.07]"
+                className="w-full border-salis-orange/40 text-orange-ink hover:bg-salis-orange/[.07]"
                 disabled={
                   declineCode === null ||
                   declineReason.trim().length === 0 ||
@@ -340,7 +340,7 @@ export function EstimateApproval() {
                 <Icon name={outcome.kind === 'submitting' ? 'Loader' : 'X'} size={13} />
                 {t('Send my decline')}
               </Button>
-              <p className="min-h-[15px] text-[11px] text-muted">
+              <p className="min-h-[15px] text-xs text-muted">
                 {declineCode === null
                   ? t('Pick a reason to continue')
                   : declineReason.trim().length === 0
@@ -351,7 +351,7 @@ export function EstimateApproval() {
           ) : null}
           {changesOpen ? (
             <Card className="flex flex-col gap-2.5 border-salis-blue/30 p-3">
-              <span className="font-action text-[11px] font-medium text-heading">
+              <span className="font-action text-xs font-medium text-heading">
                 {t('What would you like changed?')}
               </span>
               <Input
@@ -377,7 +377,7 @@ export function EstimateApproval() {
           {outcome.kind === 'failed' ? (
             <div
               role="alert"
-              className="rounded-lg border border-salis-orange/30 bg-salis-orange/[.07] p-2.5 text-[11.5px] text-salis-orange"
+              className="rounded-lg border border-salis-orange/30 bg-salis-orange/[.07] p-2.5 text-xs text-orange-ink"
             >
               {outcome.message}
             </div>
@@ -449,7 +449,7 @@ function SignedView({ estimate, result }: { estimate: PublicEstimate; result: Pu
         ? t('Your vehicle is scheduled for collection. Nothing has been charged.')
         : t('The advisor will be in touch with a revised estimate.')
   const icon = action === 'approve' ? 'CheckCircle2' : action === 'reject' ? 'XCircle' : 'MessageSquare'
-  const tone = action === 'approve' ? 'text-salis-blue' : action === 'reject' ? 'text-salis-orange' : 'text-muted'
+  const tone = action === 'approve' ? 'text-salis-blue' : action === 'reject' ? 'text-orange-ink' : 'text-muted'
 
   return (
     <div className="mx-auto max-w-[680px] animate-fade-up p-6 motion-reduce:animate-none">
@@ -475,7 +475,7 @@ function SignedView({ estimate, result }: { estimate: PublicEstimate; result: Pu
 function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="rounded-lg bg-inset p-3">
-      <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
       <p className="mt-0.5 text-[13px] font-semibold text-heading">{value}</p>
     </div>
   )
@@ -484,42 +484,42 @@ function Stat({ label, value }: { label: string; value: ReactNode }) {
 function Header({ estimate }: { estimate: PublicEstimate }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+    <div className="flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4">
       <div className="min-w-[180px] flex-1">
-        <p className="font-action text-[10.5px] font-semibold uppercase tracking-wide text-muted">{t('Estimate')}</p>
+        <p className="font-action text-xs font-semibold uppercase tracking-wide text-muted">{t('Estimate')}</p>
         <p className="mt-1 font-display text-[18px] font-extrabold text-heading" dir="ltr">
           {estimate.estimate.code}
         </p>
-        <p className="mt-0.5 text-[12px] text-muted">
+        <p className="mt-0.5 text-xs text-muted">
           {estimate.estimate.validUntil ? (
             <>
               {t('Valid until')} <span dir="ltr">{new Date(estimate.estimate.validUntil).toLocaleDateString()}</span>
               {' · '}
-              <span className="font-semibold text-salis-orange">
+              <span className="font-semibold text-orange-ink">
                 {estimate.hoursLeft > 0 ? t(`${estimate.hoursLeft} hours left`) : t('Expired')}
               </span>
             </>
           ) : (
-            <span className="font-semibold text-salis-orange">{t('No expiry set')}</span>
+            <span className="font-semibold text-orange-ink">{t('No expiry set')}</span>
           )}
         </p>
-        <p className="mt-1 text-[10.5px] text-muted">
+        <p className="mt-1 text-xs text-muted">
           {t('Version')} {estimate.estimate.version}
           {' · '}
           {t('Link expires')} <span dir="ltr">{new Date(estimate.expiresAt).toLocaleDateString()}</span>
         </p>
       </div>
       <div className="min-w-[150px]">
-        <p className="font-action text-[10.5px] font-semibold uppercase tracking-wide text-muted">{t('Vehicle')}</p>
+        <p className="font-action text-xs font-semibold uppercase tracking-wide text-muted">{t('Vehicle')}</p>
         <p className="mt-1 text-[14px] font-bold text-heading">{estimate.vehicle.label}</p>
-        <p className="mt-0.5 font-mono text-[12px] text-muted" dir="ltr">
+        <p className="mt-0.5 font-mono text-xs text-muted" dir="ltr">
           {estimate.vehicle.plate ?? '—'}
         </p>
       </div>
       <div className="min-w-[150px]">
-        <p className="font-action text-[10.5px] font-semibold uppercase tracking-wide text-muted">{t('Advisor')}</p>
+        <p className="font-action text-xs font-semibold uppercase tracking-wide text-muted">{t('Advisor')}</p>
         <p className="mt-1 text-[14px] font-bold text-heading">{estimate.advisor.name}</p>
-        <p className="mt-0.5 font-mono text-[12px] text-muted" dir="ltr">
+        <p className="mt-0.5 font-mono text-xs text-muted" dir="ltr">
           {estimate.customer.phone ?? '—'}
         </p>
       </div>
@@ -546,7 +546,7 @@ function LinesCard({
       <div className="flex items-center justify-between gap-3 border-b border-border p-3.5">
         <div>
           <p className="font-display text-[15px] font-bold text-heading">{t('What we found')}</p>
-          <p className="mt-0.5 text-[12px] text-muted">{t('Untick anything you would rather defer to a later visit.')}</p>
+          <p className="mt-0.5 text-xs text-muted">{t('Untick anything you would rather defer to a later visit.')}</p>
         </div>
         <div className="flex gap-1.5">
           <Button variant="outline" size="sm" onClick={onSelectAll}>
@@ -556,7 +556,7 @@ function LinesCard({
             variant="outline"
             size="sm"
             onClick={onSelectCritical}
-            className="text-salis-orange hover:border-salis-orange"
+            className="text-orange-ink hover:border-salis-orange"
           >
             {t('Critical only')}
           </Button>
@@ -584,7 +584,7 @@ function LinesCard({
                   'mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md transition-all ' +
                   (excluded
                     ? 'border-[1.5px] border-border-strong bg-inset text-transparent'
-                    : 'border-none bg-salis-gradient text-white')
+                    : 'border-none bg-salis-blue text-white')
                 }
               >
                 {!excluded ? <Icon name="Check" size={12} strokeWidth={3} /> : null}
@@ -598,16 +598,16 @@ function LinesCard({
                     {t(tint.label)}
                   </Badge>
                   {line.kind === 'labour' ? (
-                    <span className="rounded-full bg-muted/[.14] px-1.5 py-0.5 font-action text-[10px] font-semibold text-muted">
+                    <span className="rounded-full bg-muted/[.14] px-1.5 py-0.5 font-action text-xs font-semibold text-muted">
                       {t('Labour')}
                     </span>
                   ) : null}
                 </div>
-                {line.note ? <p className="mt-1 text-[12px] text-muted">{line.note}</p> : null}
+                {line.note ? <p className="mt-1 text-xs text-muted">{line.note}</p> : null}
               </div>
               <div className="flex-shrink-0 text-end">
                 <Money sar={line.lineTotalHalalas / 100} className="text-[13px] font-bold text-heading" />
-                <p className="mt-0.5 text-[11px] text-muted">
+                <p className="mt-0.5 text-xs text-muted">
                   {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
                 </p>
               </div>
@@ -640,7 +640,7 @@ function SignatureCard({
   return (
     <Card className="p-4">
       <p className="mb-1 font-display text-[14px] font-bold text-heading">{t('Your signature')}</p>
-      <p className="mb-3 text-[12px] leading-relaxed text-muted">
+      <p className="mb-3 text-xs leading-relaxed text-muted">
         {t(
           'Signing confirms you authorise the ticked work at the price shown. A signed PDF is emailed to you and attached to the job card.',
         )}
@@ -662,7 +662,7 @@ function SignatureCard({
               inputSize="md"
               aria-label={t('Full name')}
             />
-            <label className="flex items-start gap-2 text-[12px] text-body">
+            <label className="flex items-start gap-2 text-xs text-body">
               <input
                 type="checkbox"
                 checked={typedConsent}
@@ -705,9 +705,9 @@ function SummaryCard({
     <Card className="p-4">
       <p className="mb-3 font-display text-[14px] font-bold text-heading">{t('Summary')}</p>
       {quoteFailed ? (
-        <p className="mb-2 text-[12px] text-salis-orange-ink">{t('The total for this selection could not be calculated. Try again.')}</p>
+        <p className="mb-2 text-xs text-orange-ink">{t('The total for this selection could not be calculated. Try again.')}</p>
       ) : null}
-      <dl className="m-0 flex list-none flex-col gap-2 p-0 text-[12.5px]">
+      <dl className="m-0 flex list-none flex-col gap-2 p-0 text-xs">
         <Row label={t('Subtotal')} value={money(totals?.subtotalHalalas)} />
         <Row label={`${t('VAT')} 15%`} value={money(totals?.taxHalalas)} />
         {!allSelected ? (
@@ -720,7 +720,7 @@ function SummaryCard({
         <Row label={t('Total due')} value={money(totals?.totalHalalas)} bold />
       </dl>
       {!allSelected ? (
-        <div className="mt-3 flex items-start gap-2 rounded-lg bg-salis-blue/[.06] p-2.5 text-[11.5px] leading-relaxed text-body">
+        <div className="mt-3 flex items-start gap-2 rounded-lg bg-salis-blue/[.06] p-2.5 text-xs leading-relaxed text-body">
           <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
           <p>{t('Deferred items stay on your vehicle record. We will remind you about them at the next service.')}</p>
         </div>
@@ -746,7 +746,7 @@ function Row({
       <dd
         className={
           'font-mono ' +
-          (bold ? 'text-[14px] font-bold text-salis-blue' : negative ? 'text-salis-orange' : 'text-heading')
+          (bold ? 'text-[14px] font-bold text-salis-blue' : negative ? 'text-orange-ink' : 'text-heading')
         }
       >
         {value}
@@ -803,7 +803,7 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
   return (
     <Card className="p-4">
       <p className="mb-1 font-display text-[13px] font-bold text-heading">{t("Confirm it's you")}</p>
-      <p className="mb-3 text-[11.5px] leading-relaxed text-muted">
+      <p className="mb-3 text-xs leading-relaxed text-muted">
         {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'verified' || otp.kind === 'rejected'
           ? t('Enter the 6-digit code we sent you.')
           : t('We will send a one-time code to the phone on file.')}
@@ -817,7 +817,7 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
       ) : null}
 
       {otp.kind === 'sent' ? (
-        <p className="mb-2 text-[11.5px] text-muted">
+        <p className="mb-2 text-xs text-muted">
           {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
         </p>
       ) : null}
@@ -843,12 +843,12 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
             <Icon name="Check" size={13} />
             {otp.kind === 'verifying' ? t('Verifying...') : t('Verify and sign')}
           </Button>
-          {otp.kind === 'rejected' ? <p className="mt-2 text-[11.5px] text-salis-orange">{otp.reason}</p> : null}
+          {otp.kind === 'rejected' ? <p className="mt-2 text-xs text-orange-ink">{otp.reason}</p> : null}
         </>
       ) : null}
 
       {otp.kind === 'verified' ? (
-        <div className="flex items-center gap-2 rounded-lg bg-salis-blue/[.08] p-2.5 text-[12px] font-semibold text-salis-blue">
+        <div className="flex items-center gap-2 rounded-lg bg-salis-blue/[.08] p-2.5 text-xs font-semibold text-salis-blue">
           <Icon name="CheckCircle" size={14} />
           {t('Verified')}
         </div>
@@ -859,16 +859,16 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
           role="note"
           className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5"
         >
-          <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+          <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-orange-ink" />
           <div>
-            <p className="text-[12px] font-bold text-salis-orange">{t('SMS not connected')}</p>
-            <p className="mt-0.5 text-[11.5px] text-body">{otp.message}</p>
+            <p className="text-xs font-bold text-orange-ink">{t('SMS not connected')}</p>
+            <p className="mt-0.5 text-xs text-body">{otp.message}</p>
           </div>
         </div>
       ) : null}
 
       {otp.kind === 'error' ? (
-        <p role="alert" className="mt-2 text-[11.5px] text-salis-orange">
+        <p role="alert" className="mt-2 text-xs text-orange-ink">
           {otp.message}
         </p>
       ) : null}

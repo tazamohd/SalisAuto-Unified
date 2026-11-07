@@ -202,6 +202,8 @@ import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-
 import { registerPdplRoutes } from './routes/pdpl'
 /* ── end OC-03 ── */
 import { registerBackupDrillRoutes } from './routes/backup-drills'
+// ── Workshop Flow · settings & HR ──
+import { registerSystemStatusRoutes } from './routes/system-status'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
 import { registerLoyaltyRoutes } from './routes/loyalty'
@@ -1162,6 +1164,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
       registerBackupDrillRoutes(api, { db: deps.db })
+      // ── Workshop Flow · settings & HR ──
+      registerSystemStatusRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
       /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */

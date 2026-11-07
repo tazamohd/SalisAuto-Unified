@@ -1321,6 +1321,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "OEMIntegrations": "settings",
   "SystemIntegrations": "settings",
   "Insurance-Claims": "insurance",
+  "Claim-Settlement": "insurance",
   "Payroll-Management": "hr",
   "Timesheet-Management": "hr",
   "Timeclock-Payroll": "hr",
@@ -1366,6 +1367,9 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Blocked-Work": "jobcards",
   "GatePass": "jobcards",
   "Floor-Board": "jobcards",
+  // ── Workshop Flow · settings & HR ──
+  "Notification-Settings": "settings",
+  "System-Status": "settings",
   "Reception-Queue": "appointments",
   "Computer-Vision-QC": "jobcards",
   "Vehicle-Checklist": "jobcards",

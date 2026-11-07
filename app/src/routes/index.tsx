@@ -379,7 +379,11 @@ export const SCREEN_ENTRIES = composeScreens({
     'Refund-Management',
     /* ── end pack S ── */
   ]),
-  insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
+  insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
+    'Insurance-Claims',
+    // ── Workshop Flow · fleet & insurance ──
+    'Claim-Settlement',
+  ]),
   // ── MM-01: the driver master record ──
   drivers: lazyBarrel(() => import('@/screens/domains/drivers'), [
     'Drivers-List',
@@ -414,6 +418,8 @@ export const SCREEN_ENTRIES = composeScreens({
   ]),
   'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), ['CallCenter', 'CallCenter.Logs']),
   admin: lazyBarrel(() => import('@/screens/domains/admin'), [
+    // ── Workshop Flow · settings & HR ──
+    'System-Status',
     'AdvancedSettings',
     'AutomationRules',
     'Backup',
@@ -568,6 +574,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'User-Profile',
     'Financial-Settings',
     'Role-Management',
+    // ── Workshop Flow · settings & HR ──
+    'Notification-Settings',
   ]),
   marketing: lazyBarrel(() => import('@/screens/domains/marketing'), [
     'Marketing-Hub',
@@ -629,6 +637,19 @@ const FLOOR_ROUTES = [
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */
   { name: 'GatePass', path: '/gate-pass' },
+] as const
+
+// ── Workshop Flow · fleet & insurance ──
+/** Staff screens with no design or feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
+const FLEET_INSURANCE_ROUTES = [{ name: 'Claim-Settlement', path: '/claims/settlements' }] as const
+
+// ── Workshop Flow · settings & HR ──
+/** Staff screens with no design or feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
+const SETTINGS_HR_ROUTES = [
+  { name: 'Notification-Settings', path: '/notification-settings' },
+  { name: 'System-Status', path: '/system-status' },
 ] as const
 
 /** The one assistant surface, and the retired routes that redirect to it. */
@@ -749,6 +770,30 @@ export function AppRoutes() {
               key={name}
               path={path}
               element={<RequireAccess screen={name}>{Floor ? <Floor /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · settings & HR ── */}
+        {SETTINGS_HR_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · fleet & insurance ── */}
+        {FLEET_INSURANCE_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
             />
           )
         })}
