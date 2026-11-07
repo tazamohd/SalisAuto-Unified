@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,11 +9,11 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1439,
+    "endpoints": 1440,
     "generated": 695,
-    "explicit": 744,
+    "explicit": 745,
     "unauthenticated": 35,
-    "withPermissionGuard": 1344,
+    "withPermissionGuard": 1345,
     "withOtherNamedGuard": 21,
     "idempotent": 16,
     "withTests": 1272
@@ -30789,6 +30789,7 @@
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
@@ -31287,6 +31288,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
@@ -32270,6 +32272,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -32326,6 +32329,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
@@ -32391,6 +32395,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -33007,6 +33012,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -33062,6 +33068,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -33118,6 +33125,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
@@ -50892,6 +50900,40 @@
       "tests": [
         "TS-SERVER-TESTS-SUPPORT-QUEUE-SUMMARY-TEST-TS"
       ]
+    },
+    {
+      "id": "API-GET-SYSTEM-STATUS",
+      "method": "GET",
+      "path": "/api/v1/system/status",
+      "source": "server/src/routes/system-status.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "system-status.SystemStatus"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": []
     },
     {
       "id": "API-GET-TECHNICIAN-PROFILE-ME",

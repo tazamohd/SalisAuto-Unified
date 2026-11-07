@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 669,
-    "cases": 7195,
+    "suites": 679,
+    "cases": 7282,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
-      "FINANCIAL_INTEGRITY": 352,
+      "FINANCIAL_INTEGRITY": 359,
       "SECURITY": 327,
-      "UNIT_OR_API": 5466,
+      "UNIT_OR_API": 5546,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3609,6 +3609,57 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
+      "file": "app/tests/component/app-shell.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AppShell — desktop",
+        "AppShell — mobile"
+      ],
+      "cases": [
+        "draws the three design groups with each link in both languages",
+        "leads with the Arabic name in an Arabic session",
+        "marks the current route with aria-current and the blue fill",
+        "leaves out links the role cannot open",
+        "has one orange primary in the header, and it opens check-in",
+        "opens the global search palette from the header search field",
+        "swaps the sidebar for the app bar and the four-tab bar",
+        "opens the nav drawer from «المزيد»",
+        "titles a nav screen in the app bar and gives a deeper one a back button",
+        "publishes the tab bar height so the Toast stacks above it",
+        "lets a screen action bar take the bottom edge, then hands it back",
+        "returns to the sidebar when the viewport widens"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/job-cards/JC-1042",
+          "norm": "job-cards/*"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-REMINDERS-TEST-TSX",
       "file": "app/tests/component/appointment-reminders.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3681,14 +3732,16 @@
         "palette-driven badges"
       ],
       "cases": [
-        "applies the background and foreground it is handed",
-        "uses the heavier weight only for the strong variant",
-        "colours a service, status and priority pill from the design tables",
+        "renders the tone the colours it is handed belong to, not the colours",
+        "maps each hue family onto its tone",
+        "reads a strong (solid) pill as done, or attention when it was orange",
+        "lets an explicit tone win over the colour props",
+        "tones a service, status and priority pill",
         "humanises a snake_case value and accepts an explicit label",
-        "falls back to the neutral tint for a status the palette has never seen",
+        "tones a status the palette has never seen from STATUS_TONE, else neutral",
         "keeps every palette entry inside the brand hues"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },
@@ -3729,6 +3782,25 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BUTTON-TEST-TSX",
+      "file": "app/tests/component/Button.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Button"
+      ],
+      "cases": [
+        "renders the primary as a flat orange fill with on-orange text",
+        "keeps outline and subtle as the secondary treatment",
+        "paints disabled as a colour change rather than a fade",
+        "marks a busy button, keeps its name and swallows the click",
+        "calls onClick when not busy"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-CALL-CENTER-LOGS-TEST-TSX",
@@ -4757,7 +4829,9 @@
       "describes": [
         "DataTable — desktop",
         "DataTable — keyboard reachable rows",
-        "DataTable — mobile card layout"
+        "DataTable — mobile card layout",
+        "DataTable — sortable headers",
+        "DataTable — selection and the bulk bar"
       ],
       "cases": [
         "renders one row per record under translated headers",
@@ -4774,11 +4848,30 @@
         "makes each card tappable when rows open something",
         "shows the same empty and loading states as the table",
         "switches layouts live when the viewport crosses the breakpoint",
-        "renders every row of the card list, not a truncated one"
+        "renders every row of the card list, not a truncated one",
+        "puts a real button inside <th aria-sort> and cycles ascending → descending",
+        "reports the sort and leaves the order alone when the server sorts",
+        "renders ids, plates and halala totals by column kind, LTR",
+        "stacks the English under an Arabic header without changing its name",
+        "shows the navy bar with the count once a row is ticked, and Clear empties it",
+        "offers Clear filters on the designed empty row"
       ],
-      "caseCount": 15,
-      "touches": [],
-      "touchesRoles": []
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": null,
+          "path": "/jobs/${b.id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/jobs/JC-26-04181",
+          "norm": "jobs/JC-26-04181"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
@@ -5045,7 +5138,8 @@
         "validation",
         "server rejections",
         "dirty tracking",
-        "field kinds"
+        "field kinds",
+        "field states"
       ],
       "cases": [
         "holds an error back until the field has been left, or a submit refused",
@@ -5064,9 +5158,12 @@
         "pins Latin runs LTR so Arabic cannot reorder a phone number or a date",
         "echoes what a typed amount will actually be stored as",
         "offers a placeholder option so a select cannot look pre-answered",
-        "accumulates a multiselect as chips with checkbox semantics"
+        "accumulates a multiselect as chips with checkbox semantics",
+        "says why a value is trusted, wired to the control it describes",
+        "draws an auto-filled value on blue tint so it reads as \"check this\"",
+        "marks an optional field in both languages, keeping the visible label"
       ],
-      "caseCount": 17,
+      "caseCount": 20,
       "touches": [],
       "touchesRoles": []
     },
@@ -5311,9 +5408,10 @@
         "fills a phone screen rather than floating in the middle of it",
         "resolves true when the user confirms",
         "resolves false on cancel, and on Escape",
-        "gives a destructive confirmation orange, never red"
+        "gives a destructive confirmation orange, never red",
+        "puts the consequential action first and the safe one after it, with the record ID in mono"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": []
     },
@@ -5404,6 +5502,25 @@
         "owner",
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OFFLINEBANNER-TEST-TSX",
+      "file": "app/tests/component/OfflineBanner.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OfflineBanner"
+      ],
+      "cases": [
+        "says nothing while online, from a region that is already mounted",
+        "appears on the offline event and goes on the online one",
+        "starts offline when the page opened offline",
+        "names the queued changes only when it is told the count",
+        "speaks Arabic"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ORGANIZATIONS-TEST-TSX",
@@ -6191,6 +6308,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
+      "file": "app/tests/component/StageProgressBar.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "StageProgressBar"
+      ],
+      "cases": [
+        "is a progressbar that says where the job is, in words",
+        "translates the label in Arabic",
+        "colours done blue, current orange and the rest chip",
+        "draws four segments for the parts flow",
+        "claims no position it was not given"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-STATES-TEST-TSX",
       "file": "app/tests/component/States.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6199,6 +6335,7 @@
         "Loading",
         "EmptyState",
         "ErrorState",
+        "ErrorState refs",
         "PermissionDenied",
         "ReadOnlyNotice"
       ],
@@ -6207,19 +6344,46 @@
         "takes the caller’s label, in Arabic too",
         "has an inline form for a toolbar, with the same announcement",
         "respects reduced motion in both forms",
+        "holds the skeleton back for 300 ms, with the caption already mounted",
         "keeps skeletons out of the accessibility tree",
         "says what is missing and what to do about it",
+        "renders its one primary action as the orange primary button",
         "falls back to honest generic copy, never to invented rows",
         "is an alert with a retry that actually retries",
         "reassures that nothing was lost, and takes a second way out",
+        "prints the support reference in mono, left to right, only when given one",
+        "mints references in the board’s ERR-XXXXXX form, and not the same one twice",
+        "is the same component under the board’s name",
         "explains the refusal without implying the check happened here",
         "can point the user at whoever can grant it",
         "says the record can be read but not changed",
         "takes screen-specific wording"
       ],
-      "caseCount": 13,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-STATUSCHIP-TEST-TSX",
+      "file": "app/tests/component/StatusChip.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "StatusChip",
+        "STATUS_TONE"
+      ],
+      "cases": [
+        "paints each tone with its token pair, one line, as a pill",
+        "defaults to neutral and hides a decorative icon from assistive tech",
+        "tones every job and invoice status the screens render",
+        "matches the design table for the meanings it names",
+        "reads an unknown or missing status as neutral"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-SUBSCRIPTION-TEST-TSX",
@@ -6636,6 +6800,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TOAST-TEST-TSX",
+      "file": "app/tests/component/Toast.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Toast"
+      ],
+      "cases": [
+        "goes away by itself after five seconds",
+        "pauses while the pointer is over it, and resumes with the time that was left",
+        "pauses while focus is inside it",
+        "runs its action and closes",
+        "is a navy card with no shadow, lifted above a bottom action bar"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TOOLS-TEST-TSX",
       "file": "app/tests/component/tools.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6744,6 +6927,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TRISTATECONTROL-TEST-TSX",
+      "file": "app/tests/component/TriStateControl.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TriStateControl"
+      ],
+      "cases": [
+        "is one named radio group of three, none checked to start",
+        "moves and selects with the arrow keys, wrapping at both ends (LTR)",
+        "follows the screen in RTL: ArrowLeft is the next option",
+        "labels each option in both languages and never by colour alone",
+        "offers 64px targets in the tablet size"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
       "file": "app/tests/component/ux-states-live.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6826,6 +7028,25 @@
         "parts",
         "procurement"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VALIDATIONSUMMARY-TEST-TSX",
+      "file": "app/tests/component/ValidationSummary.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ValidationSummary"
+      ],
+      "cases": [
+        "takes focus when it appears, so the user lands on what to fix",
+        "leaves focus alone when its host already moves it",
+        "counts the refusals and links each to its field",
+        "counts a refusal it has no field to link to",
+        "says the count the way Arabic does"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-VEHICLE-CHECKLIST-TEST-TSX",
@@ -7072,15 +7293,60 @@
         "WorkflowStepper"
       ],
       "cases": [
-        "renders the six stages in order, as an ordered list",
+        "renders the six stages in order, each a link to its own screen",
+        "announces each step in the board’s bilingual form, with its state",
         "marks the current stage for assistive tech, and only that one",
-        "numbers the stages still to come and ticks the ones already done",
+        "ticks the stages behind, numbers the current one and those to come",
         "walks the whole rail as the job progresses",
+        "leads with Arabic and follows with English in an Arabic session",
         "marks nothing current for a stage outside the rail",
-        "accepts a different set of stages for a different flow"
+        "draws the four-step parts flow, and takes caller destinations over the defaults",
+        "accepts a different set of stages, linking only where a destination is given",
+        "builds the announcement from its parts"
       ],
-      "caseCount": 6,
-      "touches": [],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        },
+        {
+          "method": null,
+          "path": "/goods-receipt",
+          "norm": "goods-receipt"
+        },
+        {
+          "method": null,
+          "path": "/leads",
+          "norm": "leads"
+        }
+      ],
       "touchesRoles": []
     },
     {
@@ -10803,6 +11069,52 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
+      "file": "app/tests/unit/design-nav.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "design nav"
+      ],
+      "cases": [
+        "draws the canvas: three groups, six · seven · seven links",
+        "points every link at a registered screen on its own route",
+        "names every link in both languages with a registered icon",
+        "lists each stand-in route against the item that uses it",
+        "drops links a role cannot open and the groups they empty, as navFor does",
+        "drops links whose feature the tenant switched off",
+        "resolves a nested path to the nav item that owns it"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/job-cards/JC-1042",
+          "norm": "job-cards/*"
+        },
+        {
+          "method": null,
+          "path": "/job-cardsx",
+          "norm": "job-cardsx"
+        },
+        {
+          "method": null,
+          "path": "/nowhere",
+          "norm": "nowhere"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-ESTIMATE-OTP-API-TEST-TS",
       "file": "app/tests/unit/estimate-otp-api.test.ts",
       "kind": "UNIT_OR_API",
@@ -10821,6 +11133,23 @@
         "still rejects a 401 that carries the error envelope (no session)"
       ],
       "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-FORMAT-DUAL-DATE-TEST-TS",
+      "file": "app/tests/unit/format-dual-date.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "formatDualDate"
+      ],
+      "cases": [
+        "pairs the Umm al-Qura day with the Gregorian one (MASTER §9)",
+        "reads the day in Riyadh time, so a late UTC evening is already tomorrow",
+        "returns null for a value that is not a date"
+      ],
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },
@@ -11117,7 +11446,8 @@
       "describes": [
         "formatSar",
         "parseSar",
-        "<Money>"
+        "<Money>",
+        "formatHalalas (master §9: integer halalas → \"1,546.75 SAR\")"
       ],
       "cases": [
         "writes the handoff convention: SAR, comma thousands, two decimals",
@@ -11138,9 +11468,16 @@
         "reads an accounting-style negative in brackets as negative (F-007)",
         "pins the amount LTR so bidi cannot move the currency to the wrong end",
         "stays LTR and monospaced on an English page too",
-        "renders bare when the column header carries the currency"
+        "renders bare when the column header carries the currency",
+        "formats integer halalas with comma thousands, two decimals and a trailing SAR",
+        "keeps the sign on a credit, and drops it from a zero",
+        "is exact past the float range, on bigint",
+        "refuses a value that is not a halala amount rather than rounding it",
+        "drops the currency on request",
+        "renders through <Money halalas> mono and LTR on an Arabic page",
+        "shows VAT on its own line from the server-computed amount"
       ],
-      "caseCount": 19,
+      "caseCount": 26,
       "touches": [],
       "touchesRoles": []
     },
@@ -22922,9 +23259,10 @@
       ],
       "cases": [
         "counts a vehicle once however many findings it has, and never counts another tenant",
+        "counts by severity and review state as exact aggregates, not a subtraction",
         "fails closed for a customer token that claims no customer record"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": "GET",
@@ -22934,7 +23272,8 @@
       ],
       "touchesRoles": [
         "owner",
-        "customer"
+        "customer",
+        "advisor"
       ]
     },
     {
@@ -34823,9 +35162,10 @@
       "cases": [
         "opens through its link without a login, and stops once revoked",
         "points links at the public page by default, not the staff timeline behind sign-in",
+        "shows only invoices the garage issued, never a draft",
         "refuses a token it does not know, and keeps the staff routes behind a session"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": "POST",
@@ -34853,13 +35193,24 @@
           "norm": "vehicle-history"
         },
         {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${issuedId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
           "method": "GET",
           "path": "/vehicles/01JVHS0000000000000000000A/history-shares",
           "norm": "vehicles/*/history-shares"
         }
       ],
       "touchesRoles": [
-        "manager"
+        "manager",
+        "accountant"
       ]
     },
     {

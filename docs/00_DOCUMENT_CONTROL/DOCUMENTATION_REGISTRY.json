@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1377,8 +1377,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/settings.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5165,
-      "lines": 58,
+      "bytes": 5271,
+      "lines": 59,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1718,8 +1718,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 31718,
-      "lines": 527,
+      "bytes": 31789,
+      "lines": 528,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1894,8 +1894,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 59936,
-      "lines": 715,
+      "bytes": 60694,
+      "lines": 725,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -17998,8 +17998,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 195490,
-      "lines": 474,
+      "bytes": 196255,
+      "lines": 476,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

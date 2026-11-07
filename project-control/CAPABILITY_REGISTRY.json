@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 439,
     "screensTotal": 439,
-    "endpointsMapped": 1439,
-    "endpointsTotal": 1439
+    "endpointsMapped": 1440,
+    "endpointsTotal": 1440
   },
   "capabilities": [
     {
@@ -2090,7 +2090,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 246,
+      "endpointCount": 247,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2325,6 +2325,7 @@
         "API-GET-SECURITY-SUMMARY",
         "API-GET-SUBSCRIPTION",
         "API-POST-SUBSCRIPTION-REQUESTS",
+        "API-GET-SYSTEM-STATUS",
         "API-PUT-TIME-CLOCK-POLICY",
         "API-POST-WEBHOOKS-MESSAGING-UNIFONIC",
         "API-POST-WEBHOOKS-PAYMENTS-MOYASAR",
