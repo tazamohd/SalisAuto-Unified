@@ -188,7 +188,7 @@ export function CustomReports() {
         <MobilePageHeader icon="Table" title={t('Custom Reports')} />
         <Section title={t('Report definition')} subtitle={t('Pick a source, the columns, and a range')}>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-muted">{t('Data source')}</span>
+            <span className="text-xs font-medium text-muted">{t('Data source')}</span>
             <Select value={sourceKey} onChange={(event) => chooseSource(event.target.value as CollectionKey)}>
               {SOURCES.map((s) => <option key={s.key} value={s.key}>{t(s.label)}</option>)}
             </Select>
@@ -233,7 +233,7 @@ export function CustomReports() {
       <Section title={t('Report definition')} subtitle={t('Pick a source, the columns, and a range')}>
         <div className="flex flex-wrap items-end gap-4">
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-muted">{t('Data source')}</span>
+            <span className="text-xs font-medium text-muted">{t('Data source')}</span>
             <Select
               value={sourceKey}
               onChange={(event) => chooseSource(event.target.value as CollectionKey)}
@@ -249,7 +249,7 @@ export function CustomReports() {
             </Select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+            <span className="text-xs font-medium text-muted">{t('Search')}</span>
             <Input
               type="search"
               value={query}
@@ -263,7 +263,7 @@ export function CustomReports() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-medium text-muted">{t('Columns')}</span>
+          <span className="text-xs font-medium text-muted">{t('Columns')}</span>
           <div className="flex flex-wrap gap-2">
             {source.fields.map((field) => {
               const on = selected[field.key]
@@ -287,7 +287,7 @@ export function CustomReports() {
             })}
           </div>
           {activeFields.length === 0 ? (
-            <p className="text-[11px] text-salis-orange-ink">{t('Choose at least one column to preview.')}</p>
+            <p className="text-xs text-salis-orange-ink">{t('Choose at least one column to preview.')}</p>
           ) : null}
         </div>
       </Section>
@@ -330,7 +330,7 @@ export function CustomReports() {
           />
         )}
         {!isLive ? (
-          <p className="flex items-start gap-1.5 text-[11px] text-muted">
+          <p className="flex items-start gap-1.5 text-xs text-muted">
             <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
             {t(
               'Saving a report definition to reuse later needs a savedReports collection on the server, which does not exist yet — build and export a report per session for now.',
@@ -389,7 +389,7 @@ function SavedReportsPanel({
     <Section title={t('Saved reports')} subtitle={t('Persist this definition and reuse it later')}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Report name')}</span>
+          <span className="text-xs font-medium text-muted">{t('Report name')}</span>
           <Input
             type="text"
             value={name}
@@ -421,7 +421,7 @@ function SavedReportsPanel({
               >
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-heading">{row.name}</p>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-xs text-muted">
                     <span dir="ltr" className="font-mono">
                       {row.source || '—'}
                     </span>

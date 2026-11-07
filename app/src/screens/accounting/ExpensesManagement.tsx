@@ -56,7 +56,7 @@ function ExpenseStatus({ value }: { value: string }) {
 function BudgetGap() {
   const { t } = usePreferences()
   return (
-    <p className="flex items-start gap-1.5 text-[11px] text-muted">
+    <p className="flex items-start gap-1.5 text-xs text-muted">
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       <span>
         {t('Not recorded in this dataset')}: {t('Budget')}, {t('Remaining')}, {t('Progress')}.{' '}

@@ -95,7 +95,7 @@ export function InvoicePrint() {
             <p className="text-xs font-semibold text-heading">
               {t('ZATCA E-Invoice QR Code')}
             </p>
-            <p className="mt-0.5 text-[10px] text-muted">
+            <p className="mt-0.5 text-xs text-muted">
               {t('Scan the QR to verify this invoice with the tax authority.')}
             </p>
             {invoice.qrCode && (
@@ -158,7 +158,7 @@ export function InvoicePrint() {
                     <td className="px-3 py-2.5 text-heading">
                       {rtl && line.ar ? line.ar : line.desc}
                       {line.kind === 'labour' && (
-                        <span className="ms-1.5 text-[10px] text-muted">({t('Labour')})</span>
+                        <span className="ms-1.5 text-xs text-muted">({t('Labour')})</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
@@ -270,7 +270,7 @@ function Th({
 }) {
   return (
     <th
-      className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted ${
+      className={`px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted ${
         align === 'end' ? 'text-end' : 'text-start'
       } ${className}`}
     >

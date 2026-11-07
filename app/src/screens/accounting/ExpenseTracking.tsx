@@ -112,7 +112,7 @@ export function ExpenseTracking() {
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+          <span className="text-xs font-medium text-muted">{t('Search')}</span>
           <Input
             type="search"
             value={query}

@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { BackLink } from '@/components/ui/BackLink'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { Comments, type Comment } from '@/components/ui/Comments'
 import { Icon } from '@/components/ui/Icon'
-import { Money, SummaryRow } from '@/components/ui/Money'
+import { Money, SummaryRow, VatLine } from '@/components/ui/Money'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { DatePill } from '@/components/ui/DatePill'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { InvoiceStatusBadge } from './Invoices'
 import { InvoiceRowActions } from './InvoiceActions'
+import { InvoiceQr } from './InvoiceQr'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, paymentHalalas, roundHalfUp } from './money'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -92,6 +93,9 @@ export function InvoiceDetail() {
   }
 
   const payable = invoice as unknown as PayableInvoice
+  /* ZATCA: the issue date is printed in both calendars (MASTER §9); it is
+   * stored Gregorian and only the display converts. */
+  const issuedAt = (invoice as { issuedAt?: string | null }).issuedAt ?? null
   const money = invoiceMoney(invoice)
   const qrCode = (invoice as { qrCode?: string | null }).qrCode ?? null
 
@@ -105,49 +109,27 @@ export function InvoiceDetail() {
     money.fromServer && lines.length > 0 && lineSumHalalas !== money.subtotalHalalas
   const paidDisagrees = money.fromServer && paidFromPayments !== money.paidHalalas
 
-  const demoAttachments: AttachmentFile[] = [
-    { id: 'att-1', name: 'signed_invoice.pdf', size: '1.8 MB', type: 'PDF' },
-    { id: 'att-2', name: 'payment_receipt.pdf', size: '0.5 MB', type: 'PDF' },
-  ]
-
-  const demoComments: Comment[] = [
-    {
-      id: 'cmt-1',
-      author: invoice.cust,
-      text: t('Payment sent via bank transfer.'),
-      time: '2:30 PM',
-    },
-    {
-      id: 'cmt-2',
-      author: t('Accountant'),
-      role: t('Finance'),
-      text: t('Payment confirmed and recorded.'),
-      time: '3:15 PM',
-    },
-  ]
-
   return (
     <div className="flex max-w-[1100px] flex-col gap-6">
       <BackLink to="/invoices" label="Invoices" />
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className={isMobile ? 'font-display text-xl font-black text-heading' : 'font-display text-[26px] font-black text-heading'} dir="ltr">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <Bilingual
+            en="Tax invoice"
+            ar="فاتورة ضريبية"
+            inline
+            className="text-sm font-semibold text-muted"
+          />
+          <h1
+            className={isMobile ? 'm-0 font-mono text-2xl font-bold leading-8 text-heading' : 'm-0 font-mono text-[34px] font-bold leading-[40px] text-heading'}
+            dir="ltr"
+          >
             {invoice.id}
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            {invoice.cust}
-            {(invoice as { issuedAt?: string | null }).issuedAt ? (
-              <>
-                {' · '}
-                {t('Issued')}{' '}
-                <span dir="ltr" className="font-mono">
-                  {String((invoice as { issuedAt?: string | null }).issuedAt).slice(0, 10)}
-                </span>
-              </>
-            ) : null}
-          </p>
+          <p className="m-0 text-[15px] leading-6 text-muted">{invoice.cust}</p>
         </div>
+        {issuedAt ? <DatePill date={issuedAt} /> : null}
         <div className="flex flex-wrap items-center gap-2.5">
           <InvoiceStatusBadge status={invoice.status} />
           <InvoiceRowActions invoice={payable} onRecordPayment={setPaying} labelled />
@@ -288,7 +270,7 @@ export function InvoiceDetail() {
           )
         )}
         {!serverId && lines.length > 0 ? (
-          <p className="border-t border-border px-[18px] py-2.5 text-[11px] text-muted">
+          <p className="border-t border-border px-[18px] py-2.5 text-xs text-muted">
             {t(
               'The design fixtures carry one unattributed set of line items. Set VITE_API_URL to see this invoice’s own lines.'
             )}
@@ -334,7 +316,7 @@ export function InvoiceDetail() {
                     <p className="text-[13px] font-semibold text-heading">
                       {rtl && payment.ar_method ? payment.ar_method : payment.method}
                     </p>
-                    <p className="mt-0.5 font-mono text-[11px] text-muted" dir="ltr">
+                    <p className="mt-0.5 font-mono text-xs text-muted" dir="ltr">
                       {payment.ref || '—'} · {t(payment.date)}
                     </p>
                   </div>
@@ -356,10 +338,10 @@ export function InvoiceDetail() {
                 {money.discountHalalas > 0 ? (
                   <SummaryRow label={t('Discount')} halalas={-money.discountHalalas} />
                 ) : null}
-                <SummaryRow label={`${t('VAT')} 15%`} halalas={money.taxHalalas} />
+                <VatLine vatHalalas={money.taxHalalas} className="text-[13px]" />
               </>
             ) : (
-              <p className="text-[11px] text-muted">
+              <p className="text-xs text-muted">
                 {t('The subtotal and VAT split is computed by the API. Set VITE_API_URL to see it.')}
               </p>
             )}
@@ -381,35 +363,35 @@ export function InvoiceDetail() {
               />
             </div>
             {paidDisagrees ? (
-              <p className="text-[11px] text-salis-orange-ink">
+              <p className="text-xs text-salis-orange-ink">
                 {t('The payments listed do not add up to the paid figure on the invoice.')}
               </p>
             ) : null}
           </Card>
 
           <Card className="flex items-start gap-3 p-4">
-            <span className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded border border-dashed border-border-strong bg-inset text-muted">
-              <Icon name="QrCode" size={28} />
-            </span>
+            {qrCode ? (
+              <InvoiceQr payload={qrCode} size={96} />
+            ) : (
+              <span className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded border border-dashed border-border-strong bg-inset text-muted">
+                <Icon name="QrCode" size={28} />
+              </span>
+            )}
             <div className="min-w-0">
-              <p className="text-[11px] leading-[1.5] text-body">
+              <p className="text-xs leading-[1.5] text-body">
                 {t('ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority.')}
               </p>
               {qrCode ? (
-                <p className="mt-1.5 truncate font-mono text-[10px] text-muted" dir="ltr" title={qrCode}>
+                <p className="mt-1.5 truncate font-mono text-xs text-muted" dir="ltr" title={qrCode}>
                   {qrCode}
                 </p>
               ) : (
-                <p className="mt-1.5 text-[11px] text-muted">
+                <p className="mt-1.5 text-xs text-muted">
                   {t('The QR payload is assigned when the invoice is issued.')}
                 </p>
               )}
             </div>
           </Card>
-
-          <Comments items={demoComments} title={t('Invoice Notes')} />
-
-          <Attachments files={demoAttachments} title={t('Attachments')} />
         </div>
       </div>
 
@@ -424,7 +406,7 @@ function Notice({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="status"
-      className="flex flex-wrap items-center gap-1.5 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body"
+      className="flex flex-wrap items-center gap-1.5 rounded-lg border border-orange-tint-border bg-orange-tint px-3 py-2 text-[13px] text-orange-ink"
     >
       <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
       {children}
@@ -445,7 +427,7 @@ function Th({
     <th
       scope="col"
       className={cn(
-        'px-2.5 py-2.5 text-[10.5px] font-bold uppercase tracking-[.05em] text-muted',
+        'px-2.5 py-2.5 text-xs font-semibold text-muted',
         align === 'end' ? 'text-end' : 'text-start',
         className
       )}
@@ -470,11 +452,11 @@ function MetaCard({
 }) {
   return (
     <Card className="p-4">
-      <p className="font-action text-[11px] font-medium text-muted">{label}</p>
+      <p className="font-action text-xs font-medium text-muted">{label}</p>
       <p className="mt-1 text-sm font-semibold text-heading">
         {money === undefined ? value : <Money sar={money} className="font-semibold" />}
       </p>
-      <p className="mt-0.5 text-[11px] text-muted">{sub}</p>
+      <p className="mt-0.5 text-xs text-muted">{sub}</p>
     </Card>
   )
 }

@@ -210,7 +210,7 @@ export function BankReconciliation() {
               {t('Import statement')}
             </Button>
           </div>
-          <p className="flex items-start gap-1.5 text-[11px] text-muted">
+          <p className="flex items-start gap-1.5 text-xs text-muted">
             <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
             {t('Missing server collection: bankStatements (imported statement lines and a matching endpoint).')}
           </p>
@@ -340,12 +340,12 @@ function StatementSection({
         const lineId = String(l._id ?? '')
         if (l.matched) {
           return (
-            <span className="text-[11px] text-muted" dir="ltr">
+            <span className="text-xs text-muted" dir="ltr">
               {l.matchedReceiptId ? `→ ${l.matchedReceiptId}` : t('cleared')}
             </span>
           )
         }
-        if (!mayReconcile) return <span className="text-[11px] text-muted">{t('Unreconciled')}</span>
+        if (!mayReconcile) return <span className="text-xs text-muted">{t('Unreconciled')}</span>
         const busy = match.isPending && match.variables?.lineId === lineId
         return (
           <div className="flex flex-wrap items-center gap-2">

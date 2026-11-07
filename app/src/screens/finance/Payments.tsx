@@ -263,7 +263,7 @@ function StatCard({
       >
         {value}
       </p>
-      {note ? <p className="mt-1 text-[11px] text-muted">{note}</p> : null}
+      {note ? <p className="mt-1 text-xs text-muted">{note}</p> : null}
     </Card>
   )
 }
