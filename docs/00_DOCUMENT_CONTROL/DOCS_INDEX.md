@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-11-07 · 2059 documents, 265 in the numbered architecture
+**Sources as of:** 2026-11-07 · 2063 documents, 265 in the numbered architecture
 
 ## Start here
 
@@ -68,7 +68,7 @@ An executive or an agent should be able to understand the state of this project 
 
 ## Documents outside the numbered architecture
 
-1794 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
+1798 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
 
 | Folder | Documents |
 | --- | --- |
@@ -91,12 +91,12 @@ An executive or an agent should be able to understand the state of this project 
 | `docs/legal/` | 7 |
 | `docs/departments/` | 6 |
 | `docs/developer/` | 6 |
+| `docs/finance/` | 5 |
 | `docs/customer/` | 4 |
 | `docs/testing/` | 4 |
 | `docs/orchestration/` | 3 |
 | `docs/brand-kit/` | 2 |
 | `docs/architecture/` | 1 |
-| `docs/finance/` | 1 |
 | `docs/messaging/` | 1 |
 | `docs/research/` | 1 |
 

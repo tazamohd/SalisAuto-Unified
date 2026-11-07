@@ -29,13 +29,13 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Product screens still to connect | 0 of 439 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
 | End-to-end covered | 439 of 439 | `STATUS.json` |
-| Golden paths passing | 21 of 23 | `GOLDEN_PATHS.json` |
+| Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 439 of 439 | `STATUS.json` |
 | Tablet verified | 439 of 439 | `STATUS.json` |
 | API endpoints | 1442 | the route files |
 | Test cases | 7374 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 2 | `BLOCKERS.json` |
+| Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 14 of 14 (measured 2026-10-13) | `RELEASE_GATES.json` |
 
@@ -48,13 +48,6 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
 | BLK-006 | HIGH | 1 built screens owe their designed mobile layout | A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables. | 18 |
-| BLK-013 | BLOCKER | 2 golden paths fail | A journey walked the path and the product could not complete it. "No critical golden-path failure" is a release blocker. | 23 |
-
-## BLK-013 — per-screen inventory
-
-**0 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
-
-_Inventory not attached to the blocker object; the count is 0. Re-run `npm run registry` in `app/`._
 
 ## Open risks
 

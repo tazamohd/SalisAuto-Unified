@@ -31,7 +31,7 @@
 | Arabic verified | 439 | 439 |
 | RTL hazards | 0 | — |
 | Tablet verified | 439 | 439 |
-| Golden paths passing | 21 of 23 | — |
+| Golden paths passing | 23 of 23 | — |
 
 ## The gap this table is really showing
 

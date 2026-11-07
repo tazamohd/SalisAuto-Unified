@@ -10,13 +10,13 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-Every one of the 1794 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1798 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 249 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 255 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -24,7 +24,7 @@ Every one of the 1794 documents outside the numbered architecture, with its disp
 | `UPDATE` | 6 | Right destination, stale content. Rewrite against the implementation, then move. |
 | `ARCHIVE` | 1248 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
 | `DELETE_DUPLICATE` | 0 | Byte-equal or near-equal copy of a surviving document. |
-| _unclassified_ | 2 | Must be zero. |
+| _unclassified_ | 0 | Must be zero. |
 
 Already executed and still in the tree as a pointer: 1. Already moved to `99_ARCHIVE/`: see [ARCHIVE_LOG.md](../99_ARCHIVE/ARCHIVE_LOG.md).
 
@@ -1476,7 +1476,16 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
-| [`finance/report-scheduling.md`](../finance/report-scheduling.md) | Report scheduling — open questions | **UNCLASSIFIED** | — | — |
+| [`finance/BACKLOG.md`](../finance/BACKLOG.md) | SALIS AUTO — Finance & Accounting backlog (Odoo-style) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/DECISIONS.md`](../finance/DECISIONS.md) | Finance build — decisions | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/report-scheduling.md`](../finance/report-scheduling.md) | Report scheduling — open questions | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+
+### `docs/finance/packages/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`finance/packages/F1-01.md`](../finance/packages/F1-01.md) | F1-01 · Chart of accounts model and groups (A1, A2, A3) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-02.md`](../finance/packages/F1-02.md) | F1-02 · Saudi garage template + seed at sign-up (A4, A5) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 
 ### `docs/gov-access/`
 
@@ -1728,7 +1737,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
-| [`messaging/inbox-open-questions.md`](../messaging/inbox-open-questions.md) | Inbox — open questions (WhatsApp, SMS, templates) | **UNCLASSIFIED** | — | — |
+| [`messaging/inbox-open-questions.md`](../messaging/inbox-open-questions.md) | Inbox — open questions (WhatsApp, SMS, templates) | `KEEP` | `22_PORTALS_CHANNELS` | Open questions for the call-center inbox (WhatsApp, SMS and e-mail providers, retention, consent) written where the Workshop Flow inbox stops short of a live channel; AGENTS.md keeps such questions in docs rather than code comments. Indexed from the portals and channels section. |
 
 ### `docs/orchestration/`
 
