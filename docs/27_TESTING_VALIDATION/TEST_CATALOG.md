@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-672 spec files containing 7222 test cases.
+672 spec files containing 7226 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 539 | 5493 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 539 | 5497 | Handler behaviour, repository seam, presentation |
 | E2E | 42 | 333 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 26 | 352 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 300 | 4106 |
+| server | 300 | 4110 |
 | app | 318 | 2705 |
 | browser | 54 | 411 |
 
@@ -596,9 +596,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/obd-otp.test.ts` | UNIT_OR_API | 10 | manager, parts |
 | `server/tests/odometer-rollback.test.ts` | UNIT_OR_API | 16 | owner, advisor, frontdesk, manager, customer |
 | `server/tests/odometer.test.ts` | UNIT_OR_API | 7 | owner, advisor |
-| `server/tests/odoo-center.test.ts` | UNIT_OR_API | 6 | owner |
-| `server/tests/odoo-client.test.ts` | UNIT_OR_API | 11 | — |
-| `server/tests/odoo-mapping.test.ts` | UNIT_OR_API | 8 | — |
+| `server/tests/odoo-center.test.ts` | UNIT_OR_API | 7 | owner |
+| `server/tests/odoo-client.test.ts` | UNIT_OR_API | 13 | — |
+| `server/tests/odoo-mapping.test.ts` | UNIT_OR_API | 9 | — |
 | `server/tests/oem-subscriptions.test.ts` | UNIT_OR_API | 7 | owner, manager, advisor |
 | `server/tests/org-decisions.test.ts` | UNIT_OR_API | 7 | accountant, owner, technician, customer |
 | `server/tests/org-settings.test.ts` | UNIT_OR_API | 26 | customer, supplier, owner, advisor, technician, accountant, manager |

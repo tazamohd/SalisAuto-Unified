@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 672,
-    "cases": 7222,
+    "cases": 7226,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 352,
       "SECURITY": 327,
-      "UNIT_OR_API": 5493,
+      "UNIT_OR_API": 5497,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -26380,10 +26380,11 @@
         "seals the credential set: stored ciphertext, named fields, no echo",
         "health check really connects and logs in, and the row goes live",
         "sync exports issued invoices as drafts into Odoo, idempotently",
+        "a backlog larger than one batch drains across runs instead of pinning to the first page",
         "a wrong credential fails the check and takes the status with it",
         "an unreachable server is a failed check with the reason, nothing invented"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": "GET",
@@ -26423,6 +26424,7 @@
       "describes": [
         "the base URL",
         "the three documented calls",
+        "the server-side-request-forgery guard",
         "every way the conversation goes wrong"
       ],
       "cases": [
@@ -26432,13 +26434,15 @@
         "reads the server version without a credential",
         "authenticates and returns the uid Odoo resolved",
         "execute_kw reaches the model method under the authenticated uid",
+        "refuses a loopback/private base URL unless the deployment explicitly allows it",
+        "refuses plain http without the exception: a tenant URL the server calls is https only",
         "a wrong login is OdooAuthenticationFailed, not a result",
         "an Odoo fault is OdooRpcFailure carrying Odoo’s own reason",
         "a URL that answers something other than JSON-RPC is named as such",
         "an unreachable server is ProviderFailure, nothing invented",
         "never puts the API key in an error message"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -26472,10 +26476,11 @@
         "carries name, ref and only the contact fields that exist",
         "is an out_invoice with the ref, the date and the lines in sort order",
         "sets no tax on any line — the tenant’s own Odoo chart decides VAT",
+        "exports a document-level discount as its own negative line, so the amounts carry it",
         "carries SALIS’s own net, VAT and gross, in both languages, and says the draft must be reviewed",
         "nets a document-level discount out of the subtotal it reports"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": []
     },

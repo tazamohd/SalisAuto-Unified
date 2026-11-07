@@ -71,6 +71,9 @@ export const RULES = [
   // ── integrations/ — per-provider guidance for third parties that are not authorities
   { match: 'integrations/', action: 'KEEP', target: '17_API_INTEGRATION', why: 'Operator guidance and open questions for third-party (non-authority) connectors — Odoo ERP first — written beside the code that implements them (server/src/integrations/). Living operational record; the authority boundary stays in gov-access/.' },
 
+  // ── finance/ — the Odoo-style finance build's backlog, decisions and package plans
+  { match: 'finance/', action: 'KEEP', target: '24_COMMERCIAL_FINANCIAL', why: 'Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section.' },
+
   // ── system/
   { match: 'system/adr/', action: 'KEEP', target: '31_ARCHITECTURE_DECISIONS', why: 'ADRs are immutable by convention; indexed, never rewritten.' },
   { match: 'system/runbooks/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Accurate procedures; indexed from RUNBOOK_INDEX.md.' },

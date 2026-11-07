@@ -20,16 +20,11 @@ test.use({
   },
 })
 
-async function send(page: Page, method: 'POST' | 'PUT' | 'DELETE', token: string, path: string, data?: unknown) {
-  /* No content-type on a bodyless call (DELETE): Fastify refuses an empty
-   * body it was told is JSON. */
+async function send(page: Page, method: 'POST' | 'PUT', token: string, path: string, data: unknown) {
   const res = await page.request.fetch(`${LIVE_API}${path}`, {
     method,
-    headers: {
-      authorization: `Bearer ${token}`,
-      ...(data === undefined ? {} : { 'content-type': 'application/json' }),
-    },
-    ...(data === undefined ? {} : { data }),
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    data,
   })
   expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300)
   return res.json()
@@ -86,22 +81,29 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
    * (owner, through qc); a second actor who never touched `repair` signs the
    * quality handover (manager, who holds the `jobcards:a` that step
    * requires). */
-  /* The phase-2/5 stage gates (D-215 customer approval before repair, D-219
-   * QC recorded before delivery) read as ON when unset, and this fixture has
-   * no estimate to sign and no QC attempt to record — the walk exists only to
-   * finish a job the customer can review. Switch the two gates off for the
-   * walk and restore the default (the deleted key reads as on) right after,
-   * the same preset the server suites use for stage-walking fixtures. */
-  await send(page, 'PUT', owner, '/org-decisions/workshop.gateCustomerApproval', { value: false })
-  await send(page, 'PUT', owner, '/org-decisions/workshop.gateQcRecorded', { value: false })
+  /* The workshop flow's stage gates (D-214..D-219) are on unless a garage
+   * switches them off, and two of them stand across this walk: `estimate →
+   * repair` wants an estimate the shop approved and the customer signed, and
+   * `qc → delivery` wants a recorded QC pass. This spec's subject is Reviews &
+   * Chat, not the gates — it only needs a finished job to review — so it
+   * switches those two off for the walk and puts them back, the way the
+   * server suites whose subject is elsewhere do (`presetOrgDecisions`). The
+   * gates themselves are proven in `server/tests/stage-gates.test.ts` and
+   * walked end to end in `server/tests/workshop-full-flow.test.ts`. */
+  const gates = ['workshop.gateCustomerApproval', 'workshop.gateQcRecorded'] as const
+  for (const key of gates) {
+    await send(page, 'PUT', owner, `/org-decisions/${key}`, { value: false })
+  }
   try {
     for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
       await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
     }
     await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
   } finally {
-    await send(page, 'DELETE', owner, '/org-decisions/workshop.gateCustomerApproval')
-    await send(page, 'DELETE', owner, '/org-decisions/workshop.gateQcRecorded')
+    /* Back on, so a later spec in this run meets the garage's real rules. */
+    for (const key of gates) {
+      await send(page, 'PUT', owner, `/org-decisions/${key}`, { value: true })
+    }
   }
 
   await signInLive(page, CUSTOMER)

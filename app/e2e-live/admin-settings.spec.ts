@@ -84,16 +84,17 @@ test('the owner records the organization’s VAT and CR numbers in Settings', as
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Organization profile' })).toBeVisible()
 
-  /* /settings stacks this card above Business registration, whose Legal
-   * identity group repeats both labels — so the fills are scoped to the card
-   * that carries the Organization profile heading, or strict mode resolves
-   * each label twice. The innermost div holding the heading is the card. */
-  const profileCard = page
-    .locator('div', { has: page.getByRole('heading', { name: 'Organization profile' }) })
+  /* Scoped to the Organization profile card: Settings also renders Business
+   * Registration, whose "Legal identity" section carries its own VAT and CR
+   * fields for a registration record. Two inputs on one page answer to each
+   * name, so an unscoped getByLabel is ambiguous and Playwright refuses it. */
+  const profile = page
+    .locator('div')
+    .filter({ has: page.getByRole('heading', { name: 'Organization profile' }) })
     .last()
-  await profileCard.getByLabel('VAT registration number').fill('310122393500003')
-  await profileCard.getByLabel('Commercial registration number').fill('1010203040')
-  await profileCard.getByRole('button', { name: 'Save profile' }).click()
+  await profile.getByLabel('VAT registration number').fill('310122393500003')
+  await profile.getByLabel('Commercial registration number').fill('1010203040')
+  await profile.getByRole('button', { name: 'Save profile' }).click()
   await expect(page.getByText('Organization profile saved')).toBeVisible()
 
   const token = await apiToken(page, 'owner@salisauto.sa')
