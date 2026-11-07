@@ -22,7 +22,6 @@ import {
   type SegmentPreview,
   type SegmentView,
 } from '@/data/repository'
-import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 
@@ -56,7 +55,6 @@ const messageOf = (cause: unknown): string => (cause instanceof RepositoryError 
 export function CustomerSegmentsLive() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
-  const isMobile = useIsMobile()
   const toast = useToast()
   const { confirm } = useModal()
   const qc = useQueryClient()

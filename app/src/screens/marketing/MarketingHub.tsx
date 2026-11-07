@@ -61,10 +61,10 @@ export function MarketingHub() {
   const conversionRate = totalReach ? `${((totalConversions / totalReach) * 100).toFixed(1)}%` : '0%'
 
   const kpis = [
-    { label: t('Active Campaigns'), value: String(activeCount), icon: 'Megaphone', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Total Reach'), value: totalReach.toLocaleString('en-US'), icon: 'Eye', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('Conversion Rate'), value: conversionRate, icon: 'TrendingUp', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Total Budget'), value: formatSar(totalBudget), icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Active Campaigns'), labelEn: 'Active Campaigns', value: String(activeCount), icon: 'Megaphone', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Total Reach'), labelEn: 'Total Reach', value: totalReach.toLocaleString('en-US'), icon: 'Eye', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Conversion Rate'), labelEn: 'Conversion Rate', value: conversionRate, icon: 'TrendingUp', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Total Budget'), labelEn: 'Total Budget', value: formatSar(totalBudget), icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
 
   const columns: Column<Campaign>[] = [
