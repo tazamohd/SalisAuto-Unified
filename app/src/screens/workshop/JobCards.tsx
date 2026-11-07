@@ -170,7 +170,7 @@ export function JobCards() {
   }
 
   function exportRows(list: readonly Job[]) {
-    const header = ['Job Card', 'Opened', 'Customer', 'Vehicle', 'Service', 'Priority', 'Status', 'Technician']
+    const header = ['Job Card', 'Opened on', 'Customer', 'Vehicle', 'Service', 'Priority', 'Status', 'Technician']
     const lines = list.map((job) =>
       [
         job.id,
@@ -201,7 +201,7 @@ export function JobCards() {
       sortValue: (job) => job.id,
     },
     {
-      header: 'Opened',
+      header: 'Opened on',
       cell: (job) => <span className="whitespace-nowrap text-muted">{opened(job)}</span>,
       sortKey: 'opened',
       sortValue: (job) => job._createdAt ?? '',
@@ -288,7 +288,7 @@ export function JobCards() {
         ))}
       </Select>
       <Select
-        aria-label={t('Opened')}
+        aria-label={t('Opened on')}
         value={period}
         onChange={(event) => {
           setPeriod(event.target.value as Period)
@@ -319,7 +319,7 @@ export function JobCards() {
     </Button>
   ) : undefined
 
-  const subtitle = `${openCount} ${t('open')}`
+  const subtitle = `${openCount} ${t('open cards')}`
 
   return (
     <>

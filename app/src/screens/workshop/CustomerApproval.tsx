@@ -233,7 +233,7 @@ export function CustomerApproval() {
       )
     }
     return (
-      <div className="mx-auto flex max-w-[1180px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-4">
         <Header />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_minmax(290px,330px)]">
@@ -339,7 +339,7 @@ export function CustomerApproval() {
   const lineRows = lines.data?.rows ?? []
 
   return (
-    <div className="mx-auto flex max-w-[1180px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+    <div className="mx-auto flex max-w-[1240px] flex-col gap-4">
       {/* A page-level heading was missing entirely — "SALIS AUTO" in `Header`
        * below is the brand mark, not a description of the page, and nothing
        * else named what this screen is. This is the public, customer-facing

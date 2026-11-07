@@ -530,3 +530,7 @@ checked, none found — Workshop Flow stages. Check-in, inspection, estimate, qu
 - **Report export** (`finance/ReportExport.tsx`) writes CSV in the browser from lists the API already serves. A VAT-return export to ZATCA was not built and nothing files a return.
 
 Searched `server/src/gov/`, `server/src/zatca/`, `server/src/integrations/` and `docs/gov-access/` for anything the cash-up, quotes or export would need: nothing else found.
+
+## Workshop Flow · spine (wave 2)
+
+checked, none found — Workshop Flow spine. Dashboard, job cards, job card detail, arrivals (reception queue), approvals, technician board/schedule/assignment, technician portal and technician profile were restyled over the reads they already made; no government or regulated endpoint is called from any of them, and none of them would reuse a `server/src/gov/` port.

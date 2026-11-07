@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { segmentCriteria } from '@contract'
-import { ListPageHeader } from '@/components/shell/ListPage'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -162,15 +161,14 @@ export function CustomerSegmentsLive() {
     { header: 'Actions', cell: actions },
   ]
 
-  const header = isMobile ? (
-    <PageHeader title="Customer Segments" titleEn="Customer Segments" subtitle="CRM" />
-  ) : (
-    <ListPageHeader
-      title={t('Customer Segments')}
-      subtitle={t('CRM')}
-      actions={
+  const header = (
+    <PageHeader
+      title="Customer Segments"
+      titleEn="Customer Segments"
+      subtitle="CRM"
+      primaryAction={
         can('crm', 'c') ? (
-          <Button size="md" onClick={() => setEditing('new')}>
+          <Button variant="primary" onClick={() => setEditing('new')}>
             <Icon name="Plus" size={16} />
             {t('New Segment')}
           </Button>
@@ -193,12 +191,6 @@ export function CustomerSegmentsLive() {
   return (
     <>
       {header}
-      {isMobile && can('crm', 'c') ? (
-        <Button size="md" onClick={() => setEditing('new')}>
-          <Icon name="Plus" size={16} />
-          {t('New Segment')}
-        </Button>
-      ) : null}
       <Card className="flex items-start gap-3 p-4">
         <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
           <Icon name="ShieldCheck" size={16} />
@@ -418,7 +410,7 @@ function SegmentEditor({
           <Button variant="subtle" size="lg" onClick={onClose} disabled={busy !== null}>
             {t('Cancel')}
           </Button>
-          <Button size="lg" onClick={() => void save()} disabled={busy !== null}>
+          <Button variant="primary" size="lg" onClick={() => void save()} disabled={busy !== null}>
             {busy === 'save' ? t('Saving...') : editing ? t('Save Changes') : t('Create segment')}
           </Button>
         </>

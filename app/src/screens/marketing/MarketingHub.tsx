@@ -1,3 +1,6 @@
+import { useNavigate } from 'react-router'
+import { Button } from '@/components/ui/Button'
+import { useSession } from '@/providers/SessionProvider'
 import { Card } from '@/components/ui/Card'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Icon } from '@/components/ui/Icon'
@@ -46,6 +49,8 @@ function statusStyle(status: string) {
 
 export function MarketingHub() {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const { data: campaigns = [], isLoading, isError, error, refetch } = useCollection('campaigns')
 
@@ -130,19 +135,22 @@ export function MarketingHub() {
     />
   )
 
+  /* The hub's one orange action: «إنشاء حملة», on the campaigns screen where
+   * the form lives. Shown only to a role that may create one. */
+  const createAction = can('crm', 'c') ? (
+    <Button variant="primary" onClick={() => navigate('/campaigns')}>
+      <Icon name="Plus" size={16} />
+      {t('Create Campaign')}
+    </Button>
+  ) : null
+
   if (isMobile) {
     return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <PageHeader title="Marketing Hub" titleEn="Marketing Hub" subtitle="Campaign overview" />
+      <div className="flex flex-col gap-4">
+        <PageHeader title="Marketing Hub" titleEn="Marketing Hub" subtitle="Campaign overview" primaryAction={createAction} />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
-            <Card key={k.label} className="rounded-lg p-3">
-              <div className="flex items-center gap-2">
-                <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
-                <span className="text-[11px] font-medium text-muted">{k.label}</span>
-              </div>
-              <p className="mt-1.5 font-display text-xl font-black text-heading">{k.value}</p>
-            </Card>
+            <KpiCard key={k.label} {...k} />
           ))}
         </div>
         {table}
@@ -151,8 +159,8 @@ export function MarketingHub() {
   }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader title="Marketing Hub" titleEn="Marketing Hub" subtitle="Campaign overview and performance" />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Marketing Hub" titleEn="Marketing Hub" subtitle="Campaign overview and performance" primaryAction={createAction} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
