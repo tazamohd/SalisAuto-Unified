@@ -1,6 +1,6 @@
 # MVP Capability Matrix
 
-Generated: 2026-10-30 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-11-07 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
@@ -43,7 +43,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 | Capability | Slice | Scope | Scope class | Screens | Data-backed | Endpoints |
 |---|---|---|---|---:|---:|---:|
-| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 34 | 169 |
+| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 34 | 183 |
 | CAP-ACCOUNTING | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 | CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 42 |
 | CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 439 of 439 attributed. Endpoints: 1439 of 1439. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 439 of 439 attributed. Endpoints: 1453 of 1453. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|
