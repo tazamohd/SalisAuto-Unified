@@ -20,6 +20,7 @@ import { ulid } from 'ulid'
 import { ACCOUNT, postJournalEntry, type PostingLine } from '../src/accounting/posting'
 import { withAuthPlane } from '../src/auth/context'
 import { ApiError } from '../src/http/errors'
+import { COA_WRITERS } from '../src/coa-writers'
 import { SEED, startHarness, type Harness } from './harness'
 
 let h: Harness
@@ -248,5 +249,28 @@ describe('the ledger and the chart', () => {
     ])
     expect(refusal?.code).toBe('rule_violated')
     expect(refusal?.message).toMatch(/Suspense Heading/)
+  })
+
+  it('refuses the ledger-usage check to a principal who sees only one branch’s lines', async () => {
+    let refusal: unknown = null
+    await h.handle.db
+      .transaction(async (tx) => {
+        await tx.execute(
+          sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'branch', true), set_config('app.branch_id', ${SEED.mainBranchId}, true)`,
+        )
+        await COA_WRITERS.chartOfAccounts!.beforeDelete!(
+          {
+            tx: tx as never,
+            principal: { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'manager', scope: 'branch' } as never,
+          },
+          { id: 'any-account' },
+        )
+      })
+      .catch((error: unknown) => {
+        refusal = error
+      })
+    expect(refusal).toBeInstanceOf(ApiError)
+    expect((refusal as ApiError).code).toBe('forbidden')
+    expect((refusal as ApiError).messages?.ar).toBeTruthy()
   })
 })

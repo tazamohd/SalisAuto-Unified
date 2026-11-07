@@ -27,13 +27,38 @@ import {
 } from '@salis/contract'
 import { accountGroups, chartOfAccounts, journalLines } from './db/schema'
 import type { Tx } from './db/tenant'
-import { badRequest, conflict } from './http/errors'
-import type { Writer } from './writers'
+import { ApiError, badRequest, conflict } from './http/errors'
+import type { WriteContext, Writer } from './writers'
 
 const bilingual = (en: string, ar: string) => conflict(en, { en, ar })
 
-async function accountHasLines(tx: Tx, accountId: string): Promise<boolean> {
-  const [line] = await tx
+/** The scopes `journal_lines`' `r_branch` narrows (`drizzle/0015`). Under
+ *  one of these a principal sees only its own branch's lines, so "this
+ *  account has no lines" could be true for them and false for the books. */
+const NARROW_LEDGER_SCOPES: ReadonlySet<string> = new Set(['branch', 'own', 'self', 'assigned', 'external'])
+
+/** Whether the ledger has used this account, decided in a way that cannot be
+ *  wrong for the caller or raced by a posting.
+ *
+ *  - The chart is org-level but the lines are branch-scoped, so a caller who
+ *    sees only one branch's lines is refused outright rather than answered
+ *    from part of the ledger.
+ *  - The account row is locked first (`FOR UPDATE`, the lock
+ *    `postJournalEntry` takes on every account it posts to), so a first
+ *    posting either committed before this check — and its lines are seen —
+ *    or waits until this transaction has made its change. */
+async function accountHasLines(ctx: WriteContext, accountId: string): Promise<boolean> {
+  if (NARROW_LEDGER_SCOPES.has(ctx.principal.scope)) {
+    const en = 'Only a role that sees the whole organization’s ledger can delete an account or change its code or class.'
+    const ar = 'لا يمكن حذف حساب أو تغيير رمزه أو فئته إلا لدور يطّلع على دفتر الأستاذ للمنشأة كلها.'
+    throw new ApiError('forbidden', en, { messages: { en, ar } })
+  }
+  await ctx.tx
+    .select({ id: chartOfAccounts.id })
+    .from(chartOfAccounts)
+    .where(eq(chartOfAccounts.id, accountId))
+    .for('update')
+  const [line] = await ctx.tx
     .select({ id: journalLines.id })
     .from(journalLines)
     .where(eq(journalLines.accountId, accountId))
@@ -98,7 +123,7 @@ export const COA_WRITERS: Record<string, Writer> = {
       const classChanges =
         typeof value.accountType === 'string' &&
         accountClassOf(value.accountType as AccountType) !== existing.type
-      if ((codeChanges || classChanges) && (await accountHasLines(ctx.tx, String(existing.id)))) {
+      if ((codeChanges || classChanges) && (await accountHasLines(ctx, String(existing.id)))) {
         throw codeChanges
           ? bilingual(
               'This account has journal lines; its code cannot change.',
@@ -112,7 +137,7 @@ export const COA_WRITERS: Record<string, Writer> = {
       return value
     },
     async beforeDelete(ctx, existing) {
-      if (await accountHasLines(ctx.tx, String(existing.id))) {
+      if (await accountHasLines(ctx, String(existing.id))) {
         throw bilingual(
           'This account has journal lines and cannot be deleted. Archive it instead.',
           'لهذا الحساب قيود في دفتر اليومية ولا يمكن حذفه. يمكنك أرشفته بدلاً من ذلك.',

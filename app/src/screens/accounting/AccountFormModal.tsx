@@ -24,7 +24,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
 import {
   RepositoryError,
-  useCollection,
+  useWholeCollection,
   useCreate,
   useDelete,
   useUpdate,
@@ -88,7 +88,7 @@ export function AccountFormModal({
   const create = useCreate('chartOfAccounts')
   const update = useUpdate('chartOfAccounts')
   const remove = useDelete('chartOfAccounts')
-  const { data: groups = [] } = useCollection('accountGroups')
+  const { data: groups = [] } = useWholeCollection('accountGroups')
   const editing = Boolean(existingRecord)
 
   const typeOptions = ACCOUNT_TYPES.map((type) => ({ value: type.value, label: rtl ? type.ar : type.en }))

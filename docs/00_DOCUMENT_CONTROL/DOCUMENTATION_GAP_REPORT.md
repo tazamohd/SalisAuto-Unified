@@ -29,9 +29,9 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 439 of 439 |
 | Screens wired to the live API | 310 of 439 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 439 |
-| Test suites catalogued | 671 containing 7213 cases |
+| Test suites catalogued | 671 containing 7215 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 8 of 9 |
+| Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 2 |
 
 ## What is not verified
@@ -140,7 +140,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `MASTER_REGISTRY.json` at 2026-11-07; 8 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-11-07; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
@@ -151,7 +151,6 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/GOLDEN_PATHS.json` | 2026-10-07 | 30 |
 | `project-control/RELEASE_GATES.json` | 2026-10-13 | 24 |
 | `project-control/BLOCKERS.json` | 2026-10-23 | 15 |
-| `project-control/STATUS.json` | 2026-10-30 | 8 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 

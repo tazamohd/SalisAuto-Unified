@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 25975,
-      "lines": 251,
+      "bytes": 25915,
+      "lines": 250,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1894,7 +1894,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 60136,
+      "bytes": 60145,
       "lines": 717,
       "type": "GENERATED",
       "archived": false,

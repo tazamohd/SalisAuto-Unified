@@ -21,7 +21,7 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import {
   RepositoryError,
-  useCollection,
+  useWholeCollection,
   useCreate,
   useDelete,
   useUpdate,
@@ -67,7 +67,7 @@ export function AccountGroupFormModal({
   const create = useCreate('accountGroups')
   const update = useUpdate('accountGroups')
   const remove = useDelete('accountGroups')
-  const { data: groups = [] } = useCollection('accountGroups')
+  const { data: groups = [] } = useWholeCollection('accountGroups')
   const editing = Boolean(existingRecord)
 
   const parentOptions = [

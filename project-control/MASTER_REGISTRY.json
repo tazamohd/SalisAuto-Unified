@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 64,
-    "crudRead": 222,
+    "crudRead": 221,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
@@ -1732,12 +1732,14 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accountGroups",
-        "chartOfAccounts"
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": true
       },

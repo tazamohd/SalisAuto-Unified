@@ -66,7 +66,7 @@ describe('AccountTree', () => {
 
   it('hides filtered-out accounts, and groups left empty, without changing the roll-up', () => {
     const { container } = renderWithProviders(
-      <AccountTree groups={groups} accounts={accounts} keep={(a) => a.code !== '1100' && a.code !== '1150'} />,
+      <AccountTree groups={groups} accounts={accounts} keep={(a) => a.code !== '1100' && a.code !== '1150'} filtering />,
     )
     expect(order(container)).toEqual(['G-ASSETS', '1000', '2000'])
     const assets = container.querySelector<HTMLElement>('li[data-group="G-ASSETS"]')!
@@ -78,5 +78,19 @@ describe('AccountTree', () => {
     expect(screen.getByText('الذمم المدينة')).toBeInTheDocument()
     expect(screen.getAllByText('مستحق القبض')).toHaveLength(2)
     expect(screen.getByText('البنك والنقد')).toBeInTheDocument()
+  })
+
+  it('keeps an empty group on screen, unless a search is narrowing the rows', () => {
+    const withEmpty: AccountGroupRow[] = [
+      ...groups,
+      { _id: 'G-EMPTY', codePrefixStart: '9', codePrefixEnd: '9', name: 'Suspense', nameAr: '', parentId: null },
+    ]
+    const { container, unmount } = renderWithProviders(<AccountTree groups={withEmpty} accounts={accounts} />)
+    expect(order(container)).toContain('G-EMPTY')
+    unmount()
+    const filtered = renderWithProviders(
+      <AccountTree groups={withEmpty} accounts={accounts} keep={(a) => a.code === '2000'} filtering />,
+    )
+    expect(order(filtered.container)).toEqual(['2000'])
   })
 })
