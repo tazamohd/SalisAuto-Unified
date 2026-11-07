@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
-PostgreSQL, accessed through Drizzle ORM. 261 tables, 4776 columns, 146 migrations.
+PostgreSQL, accessed through Drizzle ORM. 261 tables, 4776 columns, 147 migrations.
 
 ## Migrations
 
@@ -162,6 +162,7 @@ PostgreSQL, accessed through Drizzle ORM. 261 tables, 4776 columns, 146 migratio
 | `server/drizzle/0143_job_line_progress.sql` | — |
 | `server/drizzle/0144_qc_checklist_result.sql` | — |
 | `server/drizzle/0145_vehicle_history_shares_initplan.sql` | — |
+| `server/drizzle/0146_job_cards_release_clause.sql` | — |
 
 ## Structural guarantees
 
@@ -169,7 +170,7 @@ PostgreSQL, accessed through Drizzle ORM. 261 tables, 4776 columns, 146 migratio
 | --- | --- | --- |
 | Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 286 tables |
 | Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 286 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 33 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 34 tables |
 | Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 286 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |

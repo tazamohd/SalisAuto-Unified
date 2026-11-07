@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-07
 
 ## Position
 
@@ -938,6 +938,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `job_line_progress` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `job_line_progress` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_external` | `vehicle_history_shares` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (SELECT app_user()) IN ('public-history','public-history-lookup')` |
+| `r_own` | `job_cards` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR assigned_tech_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user())) OR (assigned_tech_id IS NULL AND updated_by = (SELECT app_user()))` |
 
 ## Triggers
 

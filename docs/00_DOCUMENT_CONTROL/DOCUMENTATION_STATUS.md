@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2062 |
+| Documents in `docs/` | 2064 |
 | In the numbered architecture | 265 |
-| In the pre-existing folders (classified, not yet migrated) | 1797 |
+| In the pre-existing folders (classified, not yet migrated) | 1799 |
 | Machine-generated from source | 143 |
-| Authored | 650 |
-| Substantive (> 1.2 kB) | 1930 |
+| Authored | 652 |
+| Substantive (> 1.2 kB) | 1932 |
 | Thin — placeholder or stub | 132 |
 | Required documents present | 37 of 37 |
 
@@ -32,9 +32,9 @@
 | API reference | the route files | 1439 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 570 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 123 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 101 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 903 policies |
-| Test catalogue | the spec files | 672 suites |
+| State machines | `packages/contract/src/entities/*.ts` | 103 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 904 policies |
+| Test catalogue | the spec files | 693 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 439 screens |
 | Capability map, requirements, traceability | all of the above | 366 requirements |
 

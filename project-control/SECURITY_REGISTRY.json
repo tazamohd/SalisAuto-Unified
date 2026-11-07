@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8711,6 +8711,15 @@
         "predicate": "(SELECT app_scope()) <> 'external' OR (SELECT app_user()) IN ('public-history','public-history-lookup')",
         "purpose": null,
         "file": "server/drizzle/0145_vehicle_history_shares_initplan.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "job_cards",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR assigned_tech_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user())) OR (assigned_tech_id IS NULL AND updated_by = (SELECT app_user()))",
+        "purpose": null,
+        "file": "server/drizzle/0146_job_cards_release_clause.sql"
       }
     ],
     "triggers": [
@@ -10693,7 +10702,8 @@
       "server/drizzle/0142_ownership_reference_integrity.sql",
       "server/drizzle/0143_job_line_progress.sql",
       "server/drizzle/0144_qc_checklist_result.sql",
-      "server/drizzle/0145_vehicle_history_shares_initplan.sql"
+      "server/drizzle/0145_vehicle_history_shares_initplan.sql",
+      "server/drizzle/0146_job_cards_release_clause.sql"
     ]
   },
   "authenticationSurface": [

@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { MobileHeader } from './MobileShell'
+import { MobileNavProvider, ownsMobileChrome } from './mobile-chrome'
 
 /** The one shell for every operational screen.
  *
@@ -20,6 +21,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isMobile = useIsMobile()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const { pathname } = useLocation()
+
+  /** A ported workshop-flow screen draws its own navy header, tab bar and
+   *  action bar, which have to sit outside the scrolling body. See
+   *  `mobile-chrome.tsx` for why this is keyed to the route rather than set by
+   *  the screen, and why it leaves the tablet gate's contract intact. */
+  const screenOwnsChrome = isMobile && ownsMobileChrome(pathname)
 
   // A drawer left open across a navigation would cover the screen you just
   // asked for.
@@ -112,31 +119,57 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* The mobile designs use their own 56px header composition, not a
-            narrowed Topbar — no search box, user chip instead. */}
-        {isMobile ? <MobileHeader onOpenNav={() => setDrawerOpen(true)} /> : <Topbar />}
+            narrowed Topbar — no search box, user chip instead. A ported
+            workshop-flow screen supplies its own navy header instead of this
+            one, so neither bar is rendered for it. */}
+        {screenOwnsChrome ? null : isMobile ? (
+          <MobileHeader onOpenNav={() => setDrawerOpen(true)} />
+        ) : (
+          <Topbar />
+        )}
         {/* Focusable so the skip link's target takes focus in every browser,
          * and in the tab order (0, not -1) because it is the page's scroll
          * container: on a screen with nothing focusable inside it — a read-only
          * report, a mobile layout of cards — `-1` left the keyboard no way to
-         * scroll it at all, which axe reports as scrollable-region-focusable. */}
+         * scroll it at all, which axe reports as scrollable-region-focusable.
+         *
+         * A screen that owns its chrome is the exception: it scrolls its own
+         * body, so `main` must not be a scroller too — nesting them leaves the
+         * page scrollable behind a fixed header and loses the bottom bar. It
+         * drops the tab stop with the scrolling, since there is nothing here
+         * to scroll, and the screen's own body carries both. */}
         <main
           id="main-content"
-          tabIndex={0}
-          className="relative flex-1 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue"
+          tabIndex={screenOwnsChrome ? undefined : 0}
+          className={cn(
+            'relative flex-1',
+            screenOwnsChrome
+              ? 'flex min-h-0 flex-col overflow-hidden'
+              : 'overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue'
+          )}
         >
-          <PageBackdrop />
-          <div
-            className={cn(
-              'relative z-[1] flex animate-fade-up motion-reduce:animate-none flex-col',
-              /* The last row of a scrolled page would otherwise end underneath
-                 the home indicator, and in landscape underneath the notch. */
-              isMobile
-                ? 'gap-5 pt-4 pb-[calc(1rem+var(--safe-bottom))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]'
-                : 'gap-8 p-6'
-            )}
-          >
-            {children}
-          </div>
+          {screenOwnsChrome ? (
+            // No backdrop and no padding: the artboard's navy header runs to
+            // the edges, and the orbs would sit behind an opaque bar.
+            <MobileNavProvider openNav={() => setDrawerOpen(true)}>{children}</MobileNavProvider>
+          ) : (
+            <>
+              <PageBackdrop />
+              <div
+                className={cn(
+                  'relative z-[1] flex animate-fade-up motion-reduce:animate-none flex-col',
+                  /* The last row of a scrolled page would otherwise end
+                     underneath the home indicator, and in landscape underneath
+                     the notch. */
+                  isMobile
+                    ? 'gap-5 pt-4 pb-[calc(1rem+var(--safe-bottom))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]'
+                    : 'gap-8 p-6'
+                )}
+              >
+                {children}
+              </div>
+            </>
+          )}
         </main>
       </div>
     </div>

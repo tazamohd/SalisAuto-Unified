@@ -104,7 +104,7 @@ describe('Assign technician on the job card', () => {
 
   it('is hidden for a role without edit on job cards (QC), and never asks the server for advice', async () => {
     show('qc')
-    await screen.findByText('Next step')
+    await screen.findByRole('navigation', { name: 'Breadcrumb' })
     expect(screen.queryByRole('heading', { name: 'Assign technician' })).not.toBeInTheDocument()
     expect(h.fetchExpectedDuration).not.toHaveBeenCalled()
   })
@@ -115,7 +115,7 @@ describe('Assign technician on the job card', () => {
     h.fetchExpectedDuration.mockResolvedValue(advice({ mayAssign: false, allowedRoles: ['manager'] }))
     show('technician')
     await waitFor(() => expect(h.fetchExpectedDuration).toHaveBeenCalled())
-    await screen.findByText('Next step')
+    await screen.findByRole('navigation', { name: 'Breadcrumb' })
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: 'Assign technician' })).not.toBeInTheDocument()
     )

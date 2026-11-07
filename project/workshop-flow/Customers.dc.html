@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Customers — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(.96)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#F8FAFD}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="customers" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6878"><a href="Main.dc.html" style="text-decoration: none">لوحة التحكم</a><span aria-hidden="true">/</span><span style="color: #16202E; font-weight: 600">العملاء · Customers</span></nav>
+      <div style="flex: 1"></div>
+      <a href="VehicleProfile.dc.html" style="font-size: 14px; font-weight: 600">المركبات · Vehicles</a>
+    </header>
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #0B1F3B">العملاء والمركبات</h1>
+          <span style="font-size: 15px; color: #5B6878">Customers &amp; vehicles · فرع الرياض — العليا</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">استيراد Excel · Import</button><a href="NewCustomer.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid #F97316; background: #F97316; color: #1E0D00; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">+ عميل جديد · New customer</a></div>
+      </div>
+      <section aria-label="المؤشرات · Key figures" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 14px; font-weight: 600">إجمالي العملاء <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Customers</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #0B1F3B; text-align: right">2,418</span><span style="font-size: 12px; color: #5B6878">+64 هذا الشهر · this month</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 14px; font-weight: 600">نشطون 90 يوماً <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Active 90 days</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #0A5ED7; text-align: right">1,136</span><span style="font-size: 12px; color: #5B6878">47% من الإجمالي</span></div>
+        <button type="button" onClick="{{ showDue }}" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #FFF0E4; border: 1px solid #F7C9A4; border-radius: 12px; color: #A84A0C; font: inherit; text-align: right"><span style="font-size: 14px; font-weight: 600">صيانة مستحقة <span style="font-weight: 400; font-size: 12px">· Service due</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; text-align: right">214</span><span style="font-size: 12px">أرسل تذكيراً جماعياً · Send reminders</span></button>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 14px; font-weight: 600">عملاء الشركات <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Corporate</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #0B1F3B; text-align: right">37</span><span style="font-size: 12px; color: #5B6878">412 مركبة · vehicles</span></div>
+      </section>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <label style="flex: 1 1 320px; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px; box-sizing: border-box; border: 1px solid #DCE3EC; border-radius: 8px; background: #FFFFFF; color: #5B6878">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">بحث · Search</span>
+          <input value="{{ q }}" onInput="{{ onQ }}" placeholder="الاسم أو الجوال أو اللوحة · Name, mobile or plate" style="flex: 1; min-width: 0; height: 44px; border: 0; outline: none; background: transparent; font: inherit; font-size: 15px; color: #16202E">
+        </label>
+        <span style="font-size: 13px; color: #5B6878">{{ count }}</span>
+        </div>
+        <div role="group" aria-label="تصفية · Filter" style="display: flex; gap: 8px; overflow-x: auto">
+          <sc-for list="{{ filters }}" as="t" hint-placeholder-count="5"><button type="button" aria-pressed="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+        </div>
+      </div>
+      <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; overflow-x: auto">
+        <table style="width: 100%; min-width: 920px; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="background: #F3F6FA; text-align: right">
+            <th style="padding: 12px 24px; font-weight: 600">العميل<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Customer</span></th>
+            <th style="padding: 12px; font-weight: 600">المركبات<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Vehicles</span></th>
+            <th style="padding: 12px; font-weight: 600">آخر زيارة<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Last visit</span></th>
+            <th style="padding: 12px; font-weight: 600">الرصيد<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Balance SAR</span></th>
+            <th style="padding: 12px; font-weight: 600">الوسوم<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Tags</span></th>
+            <th style="padding: 12px 24px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">إجراء · Action</span></th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+              <tr>
+                <td style="padding: 10px 24px; border-top: 1px solid #DCE3EC"><span style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="{{ r.avatar }}">{{ r.initials }}</span><span style="display: flex; flex-direction: column"><a href="{{ r.href }}" style="font-weight: 600; color: #16202E; text-decoration: none">{{ r.name }}</a><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6878; text-align: right">{{ r.phone }}</span></span></span></td>
+                <td style="padding: 10px 12px; border-top: 1px solid #DCE3EC">{{ r.veh }}</td>
+                <td style="padding: 10px 12px; border-top: 1px solid #DCE3EC; color: #5B6878">{{ r.last }}</td>
+                <td dir="ltr" style="padding: 10px 12px; border-top: 1px solid #DCE3EC; text-align: right"><span style="{{ r.balStyle }}">{{ r.bal }}</span></td>
+                <td style="padding: 10px 12px; border-top: 1px solid #DCE3EC"><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ r.tags }}" as="t" hint-placeholder-count="1"><span style="{{ t.style }}">{{ t.label }}</span></sc-for></span></td>
+                <td style="padding: 8px 24px; border-top: 1px solid #DCE3EC"><span style="display: flex; gap: 6px; justify-content: flex-end"><a href="{{ r.tel }}" aria-label="اتصال · Call" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #DCE3EC; color: #16202E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></a><a href="{{ r.href }}" style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #DCE3EC; color: #16202E; font-size: 13px; font-weight: 600; text-decoration: none">فتح · Open</a></span></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 32px; text-align: center; color: #5B6878">لا نتائج. جرّب رقم الجوال أو اللوحة · No matches — try a mobile number or plate. <a href="NewCustomer.dc.html" style="font-weight: 600">إضافة عميل</a></p></sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { q: '', f: 'all' }; }
+  renderVals() {
+    const chip = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const K = { corp: chip + 'background: #E8EEF6; color: #16202E', shop: chip + 'background: #E3EEFD; color: #0A4FB8', due: chip + 'background: #FFF0E4; color: #A84A0C', vip: chip + 'background: #0A5ED7; color: #FFFFFF' };
+    const L = { corp: 'شركة · Corporate', shop: 'في الورشة · In shop', due: 'صيانة مستحقة · Due', vip: 'مميز · VIP' };
+    const D = [
+      ['ahmed', 'أحمد الراشد', '+966 55 482 1190', 'ind', 'كامري · RUH 4821 +1', '2', 'اليوم', '1,546.75', ['shop', 'vip'], 'CustomerProfile'],
+      ['nokhba', 'شركة النخبة لتأجير السيارات', '+966 11 460 2200', 'corp', '14 مركبة', '14', 'أمس', '18,420.00', ['corp'], 'FleetAccount'],
+      ['mohammed', 'محمد حسن', '+966 56 903 4410', 'ind', 'لكزس ES · RUH 2207', '1', 'اليوم', '0.00', ['shop'], '#'],
+      ['east', 'أسطول الشرق للخدمات اللوجستية', '+966 13 820 7710', 'corp', '22 مركبة', '22', '9 جمادى الأولى', '9,600.00', ['corp', 'due'], '#'],
+      ['layla', 'ليلى السليمان', '+966 50 335 9012', 'ind', 'يوكن · RUH 9035', '1', 'موعد 3:00 م', '0.00', [], '#'],
+      ['ofoq', 'مؤسسة الأفق للنقل', '+966 11 287 4410', 'corp', '6 مركبات', '6', '2 جمادى الأولى', '8,750.00', ['corp'], '#'],
+      ['fahd', 'فهد القحطاني', '+966 55 640 2281', 'ind', 'سبورتاج · DMM 1420', '1', 'موعد 3:45 م', '0.00', [], '#'],
+      ['sara', 'سارة المطيري', '+966 53 118 6620', 'ind', 'إكسبلورر · RUH 7314', '1', 'اليوم', '0.00', ['due'], '#'],
+      ['nasser', 'ناصر الدوسري', '+966 54 877 1306', 'ind', 'باترول · RUH 6612', '1', '18 ربيع الآخر', '0.00', ['due'], '#'],
+      ['saqr', 'مؤسسة الصقر للمقاولات', '+966 11 902 3318', 'corp', '4 مركبات', '4', '24 ربيع الأول', '3,350.00', ['corp'], '#']
+    ];
+    const q = this.state.q.trim().toLowerCase().replace(/\s/g, ''), f = this.state.f;
+    const match = (r) => !q || (r[1] + r[2] + r[4]).toLowerCase().replace(/\s/g, '').includes(q);
+    const pass = (r) => f === 'all' || (f === 'ind' && r[3] === 'ind') || (f === 'corp' && r[3] === 'corp') || (f === 'due' && r[8].includes('due')) || (f === 'bal' && r[7] !== '0.00');
+    const rows = D.filter(r => match(r) && pass(r)).map(([k, name, phone, type, veh, n, last, bal, tags, href]) => ({ name, phone, veh, n, last, bal, href: href === '#' ? '#' : href + '.dc.html', mhref: href === '#' ? '#' : href + '.Mobile.dc.html',
+      initials: name.replace(/^(شركة|مؤسسة) /, '').split(' ').slice(0, 2).map(w => w[0]).join(''),
+      avatar: 'width: 40px; height: 40px; border-radius: ' + (type === 'corp' ? '10px' : '999px') + '; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; ' + (type === 'corp' ? 'background: #0B1F3B; color: #FFFFFF' : 'background: #E8EEF6; color: #16202E'),
+      balStyle: "font-family: 'JetBrains Mono', monospace; font-weight: 600; color: " + (bal === '0.00' ? '#5B6878' : '#A84A0C'),
+      tags: tags.map(t => ({ label: L[t], style: K[t] })), tel: 'tel:' + phone.replace(/\s/g, '') }));
+    const F = [['all', 'الكل · All', '2,418'], ['ind', 'أفراد · Individuals', '2,381'], ['corp', 'شركات · Corporate', '37'], ['due', 'صيانة مستحقة · Due', '214'], ['bal', 'عليهم رصيد · Balance', '52']];
+    const filters = F.map(([k, label, c]) => ({ label: label + ' (' + c + ')', sel: k === f ? 'true' : 'false', pick: () => this.setState({ f: k }),
+      style: 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (k === f ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') }));
+    return { showDue: () => this.setState({ f: 'due' }), rows, filters, q: this.state.q, onQ: (e) => this.setState({ q: e.target.value }), empty: rows.length === 0, count: rows.length + ' من 10 معروضة · shown' };
+  }
+}
+</script>
+</body>
+</html>

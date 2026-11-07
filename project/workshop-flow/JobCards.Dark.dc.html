@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Job cards (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#08121F;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+input::placeholder{color:#97A6B8}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(1.12)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#13243A}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="jobs" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #0F1C2E; border-bottom: 1px solid #22344B">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #97A6B8">
+        <a href="Main.Dark.dc.html" style="text-decoration: none">لوحة التحكم</a><span aria-hidden="true">/</span><span style="color: #E6EDF6; font-weight: 600">بطاقات العمل · Job cards</span>
+      </nav>
+      <div style="flex: 1"></div>
+      <button type="button" aria-label="الإشعارات · Notifications" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      </button>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #E6EDF6">بطاقات العمل</h1>
+          <span style="font-size: 15px; color: #97A6B8">Job cards · 27 open, 142 this month</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M5 21h14"></path></svg>
+            تصدير · Export
+          </button>
+          <a href="CheckIn.Dark.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 8px; background: #F97316; color: #1E0D00; font-weight: 600; font-size: 14px; text-decoration: none">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"></path></svg>
+            بطاقة عمل جديدة · New job card
+          </a>
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="تصفية حسب الحالة · Filter by status" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+          <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">
+            <span>{{ t.label }}</span>
+            <span dir="ltr" style="{{ t.countStyle }}">{{ t.n }}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <section style="background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px; display: flex; flex-direction: column">
+        <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+          <div role="region" aria-label="إجراءات جماعية · Bulk actions" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 24px; background: #0B1F3B; color: #FFFFFF; border-radius: 12px 12px 0 0">
+            <span style="font-size: 14px; font-weight: 600"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ selCount }}</span> محددة · selected</span>
+            <div style="flex: 1"></div>
+            <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #10284A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">إسناد فني · Assign technician</button>
+            <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #10284A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">إرسال تحديث للعملاء · Send update</button>
+            <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #10284A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">طباعة · Print</button>
+            <button type="button" onClick="{{ clearSel }}" style="height: 44px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: #AFC0D6; font: inherit; font-size: 14px">إلغاء · Clear</button>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px 24px; border-bottom: 1px solid #22344B">
+          <label style="flex: 1 1 320px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #08121F; color: #97A6B8; cursor: text">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3"></path></svg>
+            <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">بحث في البطاقات · Search job cards</span>
+            <input type="search" value="{{ q }}" onInput="{{ onQuery }}" placeholder="رقم البطاقة، اللوحة، العميل · Job #, plate, customer" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: #E6EDF6; outline: none">
+          </label>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px">الفني · Technician
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px">هذا الأسبوع · This week
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+        </div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 14px">
+            <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">بطاقات العمل · Job cards</caption>
+            <thead>
+              <tr style="background: #08121F; text-align: right">
+                <th style="padding: 4px 8px 4px 0; width: 52px; border-bottom: 1px solid #22344B; padding-inline-start: 16px">
+                  <label style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px"><input type="checkbox" checked="{{ allSel }}" onChange="{{ toggleAll }}" aria-label="تحديد الكل · Select all" style="width: 18px; height: 18px; margin: 0; accent-color: #8CC2FF"></label>
+                </th>
+                <sc-for list="{{ cols }}" as="c" hint-placeholder-count="7">
+                  <th aria-sort="{{ c.sort }}" style="{{ c.thStyle }}">
+                    <sc-if value="{{ c.sortable }}" hint-placeholder-val="{{ true }}">
+                      <button type="button" onClick="{{ c.pick }}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; margin: 0 -6px; border: 0; border-radius: 6px; background: transparent; color: #E6EDF6; font: inherit; font-weight: 600; text-align: inherit">
+                        <span style="display: flex; flex-direction: column; line-height: 1.3">{{ c.ar }}<span style="font-size: 12px; font-weight: 400; color: #97A6B8">{{ c.en }}</span></span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ c.iconStyle }}"><path d="{{ c.icon }}"></path></svg>
+                      </button>
+                    </sc-if>
+                    <sc-if value="{{ c.plain }}" hint-placeholder-val="{{ false }}">
+                      <span style="display: flex; flex-direction: column; line-height: 1.3; font-weight: 600">{{ c.ar }}<span style="font-size: 12px; font-weight: 400; color: #97A6B8">{{ c.en }}</span></span>
+                    </sc-if>
+                  </th>
+                </sc-for>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="8">
+                <tr style="{{ j.rowStyle }}">
+                  <td style="padding: 4px 0; padding-inline-start: 16px; border-bottom: 1px solid #22344B">
+                    <label style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px"><input type="checkbox" checked="{{ j.sel }}" onChange="{{ j.toggle }}" aria-label="{{ j.selLabel }}" style="width: 18px; height: 18px; margin: 0; accent-color: #8CC2FF"></label>
+                  </td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B"><a href="JobCardDetail.Dark.dc.html" dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; text-decoration: none">{{ j.id }}</a><span style="display: block; font-size: 12px; color: #97A6B8">{{ j.date }}</span></td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B"><span style="display: block; font-weight: 600">{{ j.cust }}</span><span dir="ltr" style="display: block; font-size: 12px; color: #97A6B8; text-align: right">{{ j.phone }}</span></td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B"><span style="display: block">{{ j.veh }}</span><span dir="ltr" style="display: inline-block; margin-top: 4px; padding: 2px 8px; border: 1px solid #22344B; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600">{{ j.plate }}</span></td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B">{{ j.svc }}</td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B"><span style="{{ j.chip }}">{{ j.st }}</span></td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B; color: #97A6B8">{{ j.tech }}</td>
+                  <td dir="ltr" style="padding: 12px 24px; border-bottom: 1px solid #22344B; font-family: 'JetBrains Mono', monospace; font-weight: 600; text-align: left">{{ j.total }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 24px; text-align: center">
+            <span style="width: 56px; height: 56px; border-radius: 999px; background: #172A42; color: #97A6B8; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3"></path></svg></span>
+            <span style="font-size: 16px; font-weight: 600">لا توجد بطاقات مطابقة</span>
+            <span style="font-size: 14px; color: #97A6B8">No job cards match. Check the plate or job number, or clear the filters.</span>
+            <button type="button" onClick="{{ resetAll }}" style="margin-top: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0F1C2E; color: #8CC2FF; font: inherit; font-size: 14px; font-weight: 600">مسح الفلاتر · Clear filters</button>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; border-top: 1px solid #22344B">
+          <span style="font-size: 14px; color: #97A6B8">عرض <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ shown }}</span> من 27 · Showing {{ shown }} of 27</span>
+          <div style="display: flex; gap: 8px">
+            <button type="button" disabled="" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #08121F; color: #97A6B8; font: inherit; font-size: 14px; cursor: not-allowed">السابق · Previous</button>
+            <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0F1C2E; color: #8CC2FF; font: inherit; font-size: 14px; font-weight: 600">التالي · Next</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'all', q: '', sortKey: 'id', dir: 'desc', sel: {} }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; ';
+    const C = {
+      neutral: chipBase + 'background: #172A42; color: #E6EDF6',
+      progress: chipBase + 'background: #0E2D57; color: #8CC2FF',
+      done: chipBase + 'background: #0A5ED7; color: #FFFFFF',
+      attn: chipBase + 'background: #3A1F0B; color: #FFB27A'
+    };
+    const tabDefs = [
+      ['all', 'الكل · All', 27], ['in', 'تم الاستلام · Checked in', 5], ['wait', 'بانتظار العميل · Awaiting customer', 4],
+      ['repair', 'قيد الإصلاح · In repair', 9], ['qc', 'فحص الجودة · Quality check', 4], ['ready', 'جاهزة · Ready', 6]
+    ];
+    const { tab, q, sortKey, dir, sel } = this.state;
+    const tabs = tabDefs.map(([k, label, n]) => {
+      const on = k === tab;
+      return {
+        label, n: String(n), sel: on ? 'true' : 'false', pick: () => this.setState({ tab: k }),
+        style: 'display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B'),
+        countStyle: 'font-family: \'JetBrains Mono\', monospace; font-size: 12px; padding: 0 8px; border-radius: 999px; ' + (on ? 'background: #0BB3FF; color: #0B1F3B' : (k === 'wait' ? 'background: #3A1F0B; color: #FFB27A' : 'background: #172A42; color: #E6EDF6'))
+      };
+    });
+    const all = [
+      { k: 'repair', id: 'JC-26-04181', date: '13 جمادى الأولى · 24 Oct', cust: 'أحمد الراشد', phone: '+966 55 482 1190', veh: 'تويوتا كامري 2022', plate: 'RUH 4821', svc: 'صيانة دورية + فرامل', st: 'قيد الإصلاح · In repair', chip: C.progress, tech: 'سعيد الزهراني', total: '1,546.75 SAR', amt: 1546.75 },
+      { k: 'wait', id: 'JC-26-04182', date: '13 جمادى الأولى · 24 Oct', cust: 'فاطمة الزهراني', phone: '+966 50 771 0342', veh: 'نيسان باترول 2021', plate: 'JED 5512', svc: 'إصلاح الفرامل', st: 'بانتظار العميل · Awaiting customer', chip: C.attn, tech: 'ماجد العتيبي', total: '2,310.00 SAR', amt: 2310 },
+      { k: 'ready', id: 'JC-26-04183', date: '12 جمادى الأولى · 23 Oct', cust: 'عمر الغامدي', phone: '+966 54 220 9871', veh: 'هيونداي سوناتا 2023', plate: 'DMM 8830', svc: 'تشخيص كهربائي', st: 'جاهزة · Ready', chip: C.done, tech: 'يوسف الغامدي', total: '480.00 SAR', amt: 480 },
+      { k: 'qc', id: 'JC-26-04184', date: '12 جمادى الأولى · 23 Oct', cust: 'محمد حسن', phone: '+966 56 903 4410', veh: 'لكزس ES 350 2020', plate: 'RUH 2207', svc: 'فحص شامل', st: 'فحص الجودة · Quality check', chip: C.progress, tech: 'سعيد الزهراني', total: '895.00 SAR', amt: 895 },
+      { k: 'in', id: 'JC-26-04185', date: '13 جمادى الأولى · 24 Oct', cust: 'سارة المطيري', phone: '+966 53 118 6620', veh: 'فورد إكسبلورر 2022', plate: 'RUH 7314', svc: 'تبديل إطارات', st: 'تم الاستلام · Checked in', chip: C.neutral, tech: 'غير مُسند · Unassigned', total: '—', amt: 0 },
+      { k: 'wait', id: 'JC-26-04186', date: '13 جمادى الأولى · 24 Oct', cust: 'فهد القحطاني', phone: '+966 55 640 2281', veh: 'كيا سبورتاج 2021', plate: 'DMM 1420', svc: 'تكييف', st: 'بانتظار العميل · Awaiting customer', chip: C.attn, tech: 'يوسف الغامدي', total: '1,120.00 SAR', amt: 1120 },
+      { k: 'repair', id: 'JC-26-04187', date: '11 جمادى الأولى · 22 Oct', cust: 'ليلى السليمان', phone: '+966 50 335 9012', veh: 'جي إم سي يوكن 2023', plate: 'RUH 9035', svc: 'ناقل الحركة', st: 'بانتظار القطع · Awaiting parts', chip: C.attn, tech: 'ماجد العتيبي', total: '6,840.00 SAR', amt: 6840 },
+      { k: 'ready', id: 'JC-26-04188', date: '12 جمادى الأولى · 23 Oct', cust: 'ناصر الدوسري', phone: '+966 54 877 1306', veh: 'نيسان باترول 2020', plate: 'RUH 6612', svc: 'تغيير زيت', st: 'جاهزة · Ready', chip: C.done, tech: 'سعيد الزهراني', total: '345.00 SAR', amt: 345 }
+    ];
+    const needle = q.trim().toLowerCase();
+    let rows = all.filter(j => (tab === 'all' || j.k === tab) && (!needle || [j.id, j.cust, j.plate, j.veh, j.phone].some(v => v.toLowerCase().includes(needle))));
+    const cmp = { id: (a, b) => a.id.localeCompare(b.id), cust: (a, b) => a.cust.localeCompare(b.cust, 'ar'), total: (a, b) => a.amt - b.amt }[sortKey];
+    rows = rows.slice().sort((a, b) => (dir === 'asc' ? 1 : -1) * cmp(a, b));
+    const jobs = rows.map(j => {
+      const on = !!sel[j.id];
+      return { ...j, sel: on, selLabel: 'تحديد ' + j.id + ' · Select ' + j.id,
+        toggle: () => this.setState(s => ({ sel: { ...s.sel, [j.id]: !on } })),
+        rowStyle: on ? 'background: #0E2D57' : '' };
+    });
+    const colDefs = [
+      ['id', 'رقم البطاقة', 'Job #', true], ['cust', 'العميل', 'Customer', true], ['veh', 'المركبة واللوحة', 'Vehicle · Plate', false],
+      ['svc', 'الخدمة', 'Service', false], ['st', 'الحالة', 'Status', false], ['tech', 'الفني', 'Technician', false], ['total', 'الإجمالي', 'Total', true]
+    ];
+    const cols = colDefs.map(([k, ar, en, sortable]) => {
+      const active = sortable && k === sortKey;
+      return { ar, en, sortable, plain: !sortable,
+        sort: active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none',
+        icon: active ? (dir === 'asc' ? 'M12 19V5 M5 12l7-7 7 7' : 'M12 5v14 M19 12l-7 7-7-7') : 'M8 9l4-4 4 4 M16 15l-4 4-4-4',
+        iconStyle: active ? 'color: #8CC2FF' : 'color: #97A6B8',
+        pick: () => this.setState(s => ({ sortKey: k, dir: s.sortKey === k && s.dir === 'desc' ? 'asc' : 'desc' })),
+        thStyle: 'padding: 6px 12px; font-weight: 600; border-bottom: 1px solid #22344B; vertical-align: middle; ' + (k === 'total' ? 'text-align: left; padding-inline-end: 24px' : '') };
+    });
+    const selIds = Object.keys(sel).filter(id => sel[id]);
+    const allSel = jobs.length > 0 && jobs.every(j => j.sel);
+    return {
+      tabs, cols, jobs, q, allSel,
+      onQuery: (e) => this.setState({ q: e.target.value }),
+      toggleAll: () => this.setState(s => { const n = { ...s.sel }; jobs.forEach(j => { n[j.id] = !allSel; }); return { sel: n }; }),
+      clearSel: () => this.setState({ sel: {} }),
+      resetAll: () => this.setState({ q: '', tab: 'all' }),
+      hasSel: selIds.length > 0, selCount: String(selIds.length),
+      empty: jobs.length === 0, shown: jobs.length ? '1–' + jobs.length : '0'
+    };
+  }
+}
+</script>
+</body>
+</html>

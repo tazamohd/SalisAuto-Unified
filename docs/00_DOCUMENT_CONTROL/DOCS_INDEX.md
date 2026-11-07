@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-11-07 · 2062 documents, 265 in the numbered architecture
+**Sources as of:** 2026-11-07 · 2064 documents, 265 in the numbered architecture
 
 ## Start here
 
@@ -68,7 +68,7 @@ An executive or an agent should be able to understand the state of this project 
 
 ## Documents outside the numbered architecture
 
-1797 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
+1799 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
 
 | Folder | Documents |
 | --- | --- |
@@ -78,8 +78,8 @@ An executive or an agent should be able to understand the state of this project 
 | `docs/mermaid/` | 46 |
 | `docs/(root)/` | 45 |
 | `docs/system/` | 37 |
+| `docs/gov-access/` | 34 |
 | `docs/enablement/` | 33 |
-| `docs/gov-access/` | 32 |
 | `docs/knowledge-base/` | 32 |
 | `docs/ADR/` | 23 |
 | `docs/requirements/` | 19 |
@@ -111,8 +111,8 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | `project-control/API_REGISTRY.json` | 1439 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 570 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 123 rules, each naming its function | `packages/contract/src/rules/*.ts` |
-| `project-control/STATE_MACHINE_REGISTRY.json` | 101 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 672 suites, 7226 cases | the spec files |
+| `project-control/STATE_MACHINE_REGISTRY.json` | 103 lifecycles | `packages/contract/src/entities/*.ts` |
+| `project-control/TEST_REGISTRY.json` | 693 suites, 7395 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 439 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

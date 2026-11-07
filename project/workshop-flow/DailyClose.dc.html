@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Daily close — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+textarea::placeholder{color:#5B6878}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(.96)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#F8FAFD}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="invoices" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6878">
+        <a href="Invoices.dc.html" style="text-decoration: none">الفواتير</a><span aria-hidden="true">/</span><span style="color: #16202E; font-weight: 600">إقفال اليوم · Daily close</span>
+      </nav>
+      <div style="flex: 1"></div>
+      <span style="font-size: 14px; color: #5B6878">الصندوق: الاستقبال · Front desk · خالد العمري</span>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #0B1F3B">إقفال اليومية</h1>
+          <span style="font-size: 15px; color: #5B6878">Daily close · السبت 13 جمادى الأولى 1448هـ · Sat 24 Oct 2026 · الوردية 8:00 ص – الآن</span>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end">
+          <span style="font-size: 13px; color: #5B6878">إجمالي المُحصّل · Collected today</span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 600; color: #0B1F3B">16,903.25 <span style="font-size: 14px; color: #5B6878">SAR</span></span>
+        </div>
+      </div>
+
+      <sc-if value="{{ closed }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 12px; background: #0B1F3B; color: #FFFFFF">
+          <span style="width: 32px; height: 32px; border-radius: 999px; background: #0A5ED7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">أُقفلت اليومية — تقرير الإقفال <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">Z-26-0297</span></span><span style="font-size: 12px; color: #AFC0D6">Day closed · report sent to the branch manager</span></span>
+        </div>
+      </sc-if>
+
+      <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+        <div style="{{ cashBox }}">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; font-weight: 700">نقداً · Cash</span><span style="{{ cashChip }}">{{ cashSt }}</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>رصيد افتتاحي · Opening float</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">500.00</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>مبيعات نقدية · Cash sales</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">3,042.59</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 600"><span>المتوقع بالدرج · Expected</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">3,542.59</span></div>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">المعدود فعلياً · Counted
+            <input value="{{ counted }}" onInput="{{ onCount }}" dir="ltr" inputmode="decimal" aria-describedby="var-line" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 2px solid #0A5ED7; border-radius: 8px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #16202E; text-align: right">
+          </label>
+          <span id="var-line" style="{{ varStyle }}">الفرق · Variance <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ variance }}</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; font-weight: 700">مدى · mada</span><span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; font-size: 12px; font-weight: 600">مطابق · Matched</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>بالنظام · System</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">12,001.31</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>دفعة الجهاز · Terminal batch</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">12,001.31</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>عدد العمليات · Transactions</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">14</span></div>
+          <span style="font-size: 12px; color: #5B6878">يشمل Apple Pay عبر الجهاز · Includes Apple Pay</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; font-weight: 700">تحويلات · Transfers</span><span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFF0E4; color: #A84A0C; font-size: 12px; font-weight: 600">2 بانتظار البنك · pending</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>المسجّل · Recorded</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">1,859.35</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>مؤكد من البنك · Bank-confirmed</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">1,014.35</span></div>
+          <span style="font-size: 12px; color: #5B6878">تُطابق تلقائياً عند استيراد كشف البنك · Auto-matched on statement import</span>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; padding: 20px 24px 12px; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 20px; line-height: 28px; font-weight: 700; color: #0B1F3B">سندات اليوم <span style="font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: #5B6878">· Today’s receipts</span></h2>
+          <div style="overflow-x: auto">
+            <table style="width: 100%; min-width: 600px; border-collapse: collapse; font-size: 14px">
+              <thead><tr style="background: #F3F6FA; text-align: right">
+                <th style="padding: 10px 24px; font-weight: 600">السند · Receipt</th><th style="padding: 10px 12px; font-weight: 600">الوقت · Time</th><th style="padding: 10px 12px; font-weight: 600">الفاتورة · Invoice</th><th style="padding: 10px 12px; font-weight: 600">الطريقة · Method</th><th style="padding: 10px 24px; font-weight: 600; text-align: left">المبلغ · Amount</th>
+              </tr></thead>
+              <tbody>
+                <sc-for list="{{ rcts }}" as="r" hint-placeholder-count="6">
+                  <tr>
+                    <td dir="ltr" style="padding: 10px 24px; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; font-weight: 600; text-align: right">{{ r.id }}</td>
+                    <td dir="ltr" style="padding: 10px 12px; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; color: #5B6878; text-align: right">{{ r.t }}</td>
+                    <td style="padding: 10px 12px; border-top: 1px solid #DCE3EC"><a href="InvoiceDetail.dc.html" dir="ltr" style="font-family: 'JetBrains Mono', monospace; text-decoration: none">{{ r.inv }}</a></td>
+                    <td style="padding: 10px 12px; border-top: 1px solid #DCE3EC"><span style="{{ r.chip }}">{{ r.m }}</span></td>
+                    <td dir="ltr" style="padding: 10px 24px; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; font-weight: 600; text-align: left">{{ r.amt }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <span style="display: block; padding: 12px 24px 16px; font-size: 13px; color: #5B6878">عرض 6 من 27 سنداً · Showing 6 of 27 receipts</span>
+        </section>
+
+        <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #0B1F3B">قبل الإقفال · Before closing</h2>
+            <sc-if value="{{ hasVar }}" hint-placeholder-val="{{ true }}">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">سبب الفرق (مطلوب) · Variance reason (required)
+                <textarea rows="3" onInput="{{ onNote }}" aria-invalid="{{ noteInvalid }}" placeholder="مثال: صرف 20 ريال لمواد تنظيف بدون سند" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #F97316; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 400; color: #16202E; resize: vertical">{{ note }}</textarea>
+              </label>
+            </sc-if>
+            <sc-if value="{{ noVar }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 14px; color: #0A4FB8; font-weight: 600">✓ الدرج مطابق · Drawer balances</span>
+            </sc-if>
+            <sc-if value="{{ canClose }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ close }}" style="min-height: 52px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-size: 15px; font-weight: 600">إقفال اليومية · Close the day</button>
+            </sc-if>
+            <sc-if value="{{ blocked }}" hint-placeholder-val="{{ true }}">
+              <button type="button" disabled="" aria-describedby="close-why" style="min-height: 52px; border-radius: 8px; border: 1px dashed #DCE3EC; background: #F3F6FA; color: #5B6878; font: inherit; font-size: 15px; font-weight: 600; cursor: not-allowed">إقفال اليومية · Close the day</button>
+              <span id="close-why" style="font-size: 12px; color: #5B6878">اكتب سبب فرق النقد أولاً · Explain the cash variance first</span>
+            </sc-if>
+            <span style="font-size: 12px; color: #5B6878">التحويلات المعلقة لا تمنع الإقفال · Pending transfers don’t block closing</span>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { counted: '3,522.59', note: '', closed: false }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const EXP = 3542.59;
+    const c = parseFloat(String(this.state.counted).replace(/,/g, '')) || 0;
+    const v = Math.round((c - EXP) * 100) / 100, hasVar = v !== 0;
+    const chipBase = 'display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; ';
+    const M = { mada: ['مدى · mada', chipBase + 'background: #E3EEFD; color: #0A4FB8'], cash: ['نقداً · Cash', chipBase + 'background: #E8EEF6; color: #16202E'], bank: ['تحويل · Transfer', chipBase + 'background: #E8EEF6; color: #16202E'] };
+    const rcts = [
+      ['RCT-26-01544', '3:52 PM', 'INV-26-02219', 'mada', 1000], ['RCT-26-01543', '3:52 PM', 'INV-26-02219', 'cash', 546.75], ['RCT-26-01542', '1:10 PM', 'INV-26-02218', 'mada', 480],
+      ['RCT-26-01541', '12:35 PM', 'INV-26-02217', 'bank', 6000], ['RCT-26-01540', '11:20 AM', 'INV-26-02216', 'cash', 345], ['RCT-26-01539', '10:05 AM', 'INV-26-02210', 'mada', 1265.5]
+    ].map(([id, t, inv, m, a]) => ({ id, t, inv, m: M[m][0], chip: M[m][1], amt: fmt(a) }));
+    const noteOk = this.state.note.trim().length > 3;
+    const closed = this.state.closed;
+    return { rcts, counted: this.state.counted, onCount: (e) => this.setState({ counted: e.target.value }),
+      variance: (v > 0 ? '+' : '') + fmt(v), hasVar: hasVar && !closed, noVar: !hasVar && !closed,
+      note: this.state.note, onNote: (e) => this.setState({ note: e.target.value }), noteInvalid: noteOk ? 'false' : 'true',
+      canClose: !closed && (!hasVar || noteOk), blocked: !closed && hasVar && !noteOk, closed, close: () => this.setState({ closed: true }),
+      cashSt: hasVar ? 'فرق · Variance' : 'مطابق · Balanced',
+      cashChip: chipBase + (hasVar ? 'background: #FFF0E4; color: #A84A0C' : 'background: #0A5ED7; color: #FFFFFF'),
+      cashBox: 'display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; background: #FFFFFF; border-radius: 12px; ' + (hasVar ? 'border: 2px solid #F97316' : 'border: 1px solid #DCE3EC'),
+      varStyle: 'font-size: 14px; font-weight: 600; color: ' + (hasVar ? '#A84A0C' : '#0A4FB8') };
+  }
+}
+</script>
+</body>
+</html>
