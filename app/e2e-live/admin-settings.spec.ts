@@ -84,9 +84,16 @@ test('the owner records the organization’s VAT and CR numbers in Settings', as
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Organization profile' })).toBeVisible()
 
-  await page.getByLabel('VAT registration number').fill('310122393500003')
-  await page.getByLabel('Commercial registration number').fill('1010203040')
-  await page.getByRole('button', { name: 'Save profile' }).click()
+  /* /settings stacks this card above Business registration, whose Legal
+   * identity group repeats both labels — so the fills are scoped to the card
+   * that carries the Organization profile heading, or strict mode resolves
+   * each label twice. The innermost div holding the heading is the card. */
+  const profileCard = page
+    .locator('div', { has: page.getByRole('heading', { name: 'Organization profile' }) })
+    .last()
+  await profileCard.getByLabel('VAT registration number').fill('310122393500003')
+  await profileCard.getByLabel('Commercial registration number').fill('1010203040')
+  await profileCard.getByRole('button', { name: 'Save profile' }).click()
   await expect(page.getByText('Organization profile saved')).toBeVisible()
 
   const token = await apiToken(page, 'owner@salisauto.sa')

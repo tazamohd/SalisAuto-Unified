@@ -20,11 +20,16 @@ test.use({
   },
 })
 
-async function send(page: Page, method: 'POST' | 'PUT', token: string, path: string, data: unknown) {
+async function send(page: Page, method: 'POST' | 'PUT' | 'DELETE', token: string, path: string, data?: unknown) {
+  /* No content-type on a bodyless call (DELETE): Fastify refuses an empty
+   * body it was told is JSON. */
   const res = await page.request.fetch(`${LIVE_API}${path}`, {
     method,
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    data,
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...(data === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    ...(data === undefined ? {} : { data }),
   })
   expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300)
   return res.json()
@@ -81,10 +86,23 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
    * (owner, through qc); a second actor who never touched `repair` signs the
    * quality handover (manager, who holds the `jobcards:a` that step
    * requires). */
-  for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
-    await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
+  /* The phase-2/5 stage gates (D-215 customer approval before repair, D-219
+   * QC recorded before delivery) read as ON when unset, and this fixture has
+   * no estimate to sign and no QC attempt to record — the walk exists only to
+   * finish a job the customer can review. Switch the two gates off for the
+   * walk and restore the default (the deleted key reads as on) right after,
+   * the same preset the server suites use for stage-walking fixtures. */
+  await send(page, 'PUT', owner, '/org-decisions/workshop.gateCustomerApproval', { value: false })
+  await send(page, 'PUT', owner, '/org-decisions/workshop.gateQcRecorded', { value: false })
+  try {
+    for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
+      await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
+    }
+    await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
+  } finally {
+    await send(page, 'DELETE', owner, '/org-decisions/workshop.gateCustomerApproval')
+    await send(page, 'DELETE', owner, '/org-decisions/workshop.gateQcRecorded')
   }
-  await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')

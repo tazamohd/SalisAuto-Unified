@@ -924,7 +924,12 @@ jobs:
   # environment does, and the drill does not read it.
   restore-drill:
     name: Backup and restore drill
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which neither pre-installs
+    # PostgreSQL 16 at $PG_BIN nor carries postgresql-client-16 in its
+    # archives, so the fallback apt install below cannot succeed there.
+    # 24.04 still ships the 16 client. Re-pin (or install from PGDG) when
+    # the drill moves to a newer PostgreSQL.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
