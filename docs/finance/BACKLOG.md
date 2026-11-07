@@ -11,8 +11,8 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 - [x] A3 Writable CoA registry entry; refusals (delete with lines, post to group/deprecated); CoA tree screen with roll-up balances
 
 ### F1-02 · Saudi garage template + seed at sign-up
-- [ ] A4 `server/src/accounting/templates/sa-garage.ts` bilingual chart, journals, taxes, terms, defaults
-- [ ] A5 Seed inside registration transaction; idempotent backfill script
+- [x] A4 `server/src/accounting/templates/sa-garage.ts` bilingual chart, journals, taxes, terms, defaults
+- [x] A5 Seed inside registration transaction; idempotent backfill script
 
 ### F1-03 · Default accounts, journals, sequences
 - [ ] A6 `company_accounting_settings` default accounts

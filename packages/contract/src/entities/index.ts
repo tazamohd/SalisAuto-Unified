@@ -45,6 +45,7 @@ export * from './org-decisions'
 export * from './budget'
 /* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
 export * from './account'
+export * from './finance-template'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'

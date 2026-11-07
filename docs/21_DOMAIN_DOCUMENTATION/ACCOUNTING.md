@@ -55,7 +55,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/accounting/account-groups` | accounting:v | generated | — | 1 |
+| GET | `/api/v1/accounting/account-groups` | accounting:v | generated | — | 2 |
 | POST | `/api/v1/accounting/account-groups` | accounting:c | generated | — | 1 |
 | DELETE | `/api/v1/accounting/account-groups/:id` | accounting:d | generated | — | 1 |
 | GET | `/api/v1/accounting/account-groups/:id` | accounting:v | generated | — | 1 |
@@ -64,7 +64,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:d | generated | — | **0** |
 | POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:e | generated | — | **0** |
 | GET | `/api/v1/accounting/account-groups/export` | accounting:x | generated | — | 1 |
-| GET | `/api/v1/accounting/coa` | accounting:v | generated | — | 5 |
+| GET | `/api/v1/accounting/coa` | accounting:v | generated | — | 6 |
 | POST | `/api/v1/accounting/coa` | accounting:c | generated | — | 3 |
 | DELETE | `/api/v1/accounting/coa/:id` | accounting:d | generated | — | 3 |
 | GET | `/api/v1/accounting/coa/:id` | accounting:v | generated | — | 3 |

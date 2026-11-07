@@ -1,0 +1,117 @@
+/** The shapes of a finance template — the data a new organization's books are
+ *  opened from (finance F1-02, DECISIONS D2).
+ *
+ *  A template is *data*, not tables: `server/src/accounting/templates/sa-garage.ts`
+ *  holds the Saudi garage one and `seedFinanceSetup` writes its groups and
+ *  accounts. Its journals, taxes, payment terms and default-account mapping are
+ *  typed here too so the packages that give them tables (F1-03 journals and
+ *  settings, F1-05 taxes, F1-06 payment terms) only wire them.
+ *
+ *  Words are Odoo's: `account.group`, `account.account`, `account.journal`,
+ *  `account.tax`, `account.payment.term`. Every named thing carries an English
+ *  `name` and an Arabic `nameAr`.
+ */
+import { z } from 'zod'
+import { ACCOUNT_CLASSES, ACCOUNT_TYPE_VALUES } from './account'
+
+const code = z.string().trim().min(1).max(24)
+const label = z.string().trim().min(1).max(200)
+
+/** A prefix-range group. `key` names the group inside the template so a child
+ *  can point at its parent (`parentKey`) before either has a database id. */
+export const financeTemplateGroup = z.object({
+  key: code,
+  codePrefixStart: code,
+  codePrefixEnd: code,
+  name: label,
+  nameAr: label,
+  /** The five-class view every account in this group must share. */
+  accountClass: z.enum(ACCOUNT_CLASSES),
+  parentKey: code.nullable(),
+})
+export type FinanceTemplateGroup = z.infer<typeof financeTemplateGroup>
+
+export const financeTemplateAccount = z.object({
+  code,
+  name: label,
+  nameAr: label,
+  accountType: z.enum(ACCOUNT_TYPE_VALUES),
+  reconcile: z.boolean(),
+})
+export type FinanceTemplateAccount = z.infer<typeof financeTemplateAccount>
+
+/** Odoo's journal types that a garage opens with. */
+export const JOURNAL_TYPES = ['sale', 'purchase', 'bank', 'cash', 'general'] as const
+export type JournalType = (typeof JOURNAL_TYPES)[number]
+
+export const financeTemplateJournal = z.object({
+  code: z.string().trim().min(1).max(8),
+  name: label,
+  nameAr: label,
+  type: z.enum(JOURNAL_TYPES),
+  /** The account the journal posts to by default (Odoo's `default_account_id`);
+   *  null for a general journal, which has none. */
+  defaultAccountCode: code.nullable(),
+  /** One journal per branch (the cash box); the rest are one per organization. */
+  perBranch: z.boolean(),
+})
+export type FinanceTemplateJournal = z.infer<typeof financeTemplateJournal>
+
+/** What a tax applies to, as Odoo's `type_tax_use`. */
+export const TAX_USES = ['sale', 'purchase'] as const
+/** How the tax is treated in the return. */
+export const TAX_TREATMENTS = ['standard', 'zero_rated', 'exempt', 'out_of_scope'] as const
+export type TaxTreatment = (typeof TAX_TREATMENTS)[number]
+
+export const financeTemplateTax = z.object({
+  code,
+  name: label,
+  nameAr: label,
+  use: z.enum(TAX_USES),
+  treatment: z.enum(TAX_TREATMENTS),
+  /** The rate in basis points (1500 = 15%): an integer, never a float. */
+  rateBasisPoints: z.number().int().min(0).max(10_000),
+  /** The account the tax posts to; null for a tax that never posts. */
+  accountCode: code.nullable(),
+})
+export type FinanceTemplateTax = z.infer<typeof financeTemplateTax>
+
+export const financeTemplatePaymentTerm = z.object({
+  code,
+  name: label,
+  nameAr: label,
+  /** Days after the invoice date the balance is due. */
+  netDays: z.number().int().min(0).max(3650),
+  /** Due at the end of the invoice month (Odoo's "end of month"), after `netDays`. */
+  endOfMonth: z.boolean(),
+})
+export type FinanceTemplatePaymentTerm = z.infer<typeof financeTemplatePaymentTerm>
+
+/** The roles an organization's default accounts play — what Odoo keeps as
+ *  company-level defaults (receivable and payable properties, the income and
+ *  expense category accounts, the transfer, cash-difference and exchange
+ *  accounts). */
+export const DEFAULT_ACCOUNT_KEYS = [
+  'receivable_individual',
+  'receivable_corporate',
+  'payable',
+  'income_labour',
+  'income_parts',
+  'expense',
+  'discount_allowed',
+  'outstanding_receipts',
+  'outstanding_payments',
+  'cash_difference',
+  'exchange_difference',
+  'suspense',
+] as const
+export type DefaultAccountKey = (typeof DEFAULT_ACCOUNT_KEYS)[number]
+
+export type FinanceTemplateDefaultAccounts = Readonly<Record<DefaultAccountKey, string>>
+
+/** What `seedFinanceSetup` reports. */
+export const financeSeedResult = z.object({
+  groupsCreated: z.number().int().min(0),
+  accountsCreated: z.number().int().min(0),
+})
+export type FinanceSeedResult = z.infer<typeof financeSeedResult>

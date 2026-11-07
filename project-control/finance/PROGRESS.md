@@ -3,8 +3,8 @@
 | Package | Tasks | Status | Evidence | Date |
 |---|---|---|---|---|
 | F1-01 | A1, A2, A3 | **accepted** | docs/finance/packages/F1-01.md (verification table) | 2026-11-07 |
-| F1-02 | A4, A5 | in build | docs/finance/packages/F1-02.md | 2026-11-07 |
-| F1-03 | A6, A7, A8 | queued | | |
+| F1-02 | A4, A5 | **accepted** | docs/finance/packages/F1-02.md (verification table) | 2026-11-07 |
+| F1-03 | A6, A7, A8 | in build | docs/finance/packages/F1-03.md | 2026-11-07 |
 | F1-04 | A9, A10 | queued | | |
 | F1-05 | B1–B5 | queued | | |
 | F1-06 | D2, C1, C2, C3 | queued | | |

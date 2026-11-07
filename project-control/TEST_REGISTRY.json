@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 671,
-    "cases": 7213,
+    "suites": 674,
+    "cases": 7232,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
-      "FINANCIAL_INTEGRITY": 352,
+      "FINANCIAL_INTEGRITY": 371,
       "SECURITY": 327,
       "UNIT_OR_API": 5484,
       "CONTRACT": 389,
@@ -14370,6 +14370,22 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-BACKFILL-FINANCE-SETUP-TEST-TS",
+      "file": "server/tests/backfill-finance-setup.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "backfillFinanceSetup"
+      ],
+      "cases": [
+        "seeds an organization that has no accounts, then changes nothing on a second run",
+        "keeps an account the organization already has, and prints one line per organization"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-BACKUP-DRILLS-TEST-TS",
       "file": "server/tests/backup-drills.test.ts",
       "kind": "UNIT_OR_API",
@@ -21835,6 +21851,34 @@
         "customer",
         "manager"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FINANCE-TEMPLATE-TEST-TS",
+      "file": "server/tests/finance-template.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the template data matches its contract types",
+        "accounts and groups",
+        "codes the code base already posts to",
+        "journals, taxes, terms and default accounts name template codes"
+      ],
+      "cases": [
+        "parses every group, account, journal, tax and payment term",
+        "has unique account codes and unique group ranges",
+        "lists parents before children and every parent exists",
+        "gives every account an Arabic name",
+        "places every account in exactly one narrowest group of its own class",
+        "nests a child group inside the range of its parent, in the same class",
+        "keeps the receivable, revenue and cash accounts of ACCOUNT in their classes",
+        "maps every default-account role to a template account, and names every role",
+        "gives each journal a unique code and a default account that exists",
+        "posts taxes to template accounts, with the 15% VAT rate in basis points",
+        "offers immediate, 15, 30, 60, 90 days and end of month"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-FK-TENANT-REFERENCES-TEST-TS",
@@ -33529,6 +33573,74 @@
         "customer",
         "manager",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
+      "file": "server/tests/signup-finance-e2e.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "a fresh tenant, from sign-up to a paid invoice"
+      ],
+      "cases": [
+        "registers an organization whose books are already open",
+        "records how many accounts the sign-up created in the organization audit entry",
+        "lists the template chart and its groups to the new owner",
+        "creates a customer, a vehicle, a job card and an issued, paid invoice",
+        "posts balanced entries, and only to template accounts",
+        "seeds nothing a second time"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/register",
+          "norm": "auth/register"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/account-groups",
+          "norm": "accounting/account-groups"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

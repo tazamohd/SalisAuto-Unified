@@ -1894,8 +1894,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 60136,
-      "lines": 717,
+      "bytes": 60371,
+      "lines": 720,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -18031,8 +18031,8 @@
     {
       "path": "finance/packages/F1-02.md",
       "section": "finance",
-      "bytes": 2265,
-      "lines": 32,
+      "bytes": 6888,
+      "lines": 65,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18053,8 +18053,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 195490,
-      "lines": 474,
+      "bytes": 196500,
+      "lines": 476,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
