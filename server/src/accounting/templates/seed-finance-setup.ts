@@ -10,19 +10,173 @@
  *  soft-deleted or archived one included — someone retired it on purpose, and
  *  the `(org_id, code)` unique index would refuse a second row anyway). An
  *  organization's own 1100 is therefore never renamed or duplicated.
+ *
+ *  Finance F1-03 adds the journals and the default-account settings row:
+ *  a journal is skipped when its code is taken (and a branch's cash journal
+ *  when that branch already has one), and an existing settings row only has
+ *  its NULL roles filled — a role an accountant mapped elsewhere keeps their
+ *  choice. A role whose template account is missing or archived stays NULL.
+ *
+ *  Concurrent seeds of one organization — two first postings racing through
+ *  `resolveAccounts` — are serialised by a transaction-scoped advisory lock on
+ *  the organization, so the second sees the first's rows and inserts nothing.
  */
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { accountClassOf, narrowestCoveringGroup, type FinanceSeedResult } from '@salis/contract'
-import { accountGroups, chartOfAccounts } from '../../db/schema'
+import {
+  ACCOUNT_ROLE_VALUES,
+  accountClassOf,
+  accountRoleSettingKey,
+  narrowestCoveringGroup,
+  type FinanceSeedResult,
+} from '@salis/contract'
+import { accountGroups, accountJournals, branches, chartOfAccounts, companyAccountingSettings } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
-import { SA_GARAGE_ACCOUNTS, SA_GARAGE_GROUPS } from './sa-garage'
+import { SA_GARAGE_ACCOUNTS, SA_GARAGE_GROUPS, SA_GARAGE_JOURNALS, SA_GARAGE_ROLE_ACCOUNTS } from './sa-garage'
+
+/** Serialises every seed of one organization inside the caller's transaction. */
+async function lockOrgSetup(tx: Tx, orgId: string): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${'finance-setup:' + orgId}, 0))`)
+}
+
+/** Live, non-archived accounts of the organization by code. */
+async function postableAccountIds(tx: Tx, orgId: string): Promise<Map<string, string>> {
+  const rows = await tx
+    .select({ id: chartOfAccounts.id, code: chartOfAccounts.code })
+    .from(chartOfAccounts)
+    .where(
+      and(eq(chartOfAccounts.orgId, orgId), isNull(chartOfAccounts.deletedAt), eq(chartOfAccounts.deprecated, false)),
+    )
+  return new Map(rows.map((r) => [r.code, r.id]))
+}
+
+/** The template's journals (Odoo `account.journal`): the cash journal once per
+ *  live branch, the main branch first (`CSH1`, then `CSH2` …, the next code
+ *  not yet taken), the rest once per organization. A template journal that
+ *  already exists with no default account gets the template's, once that
+ *  account exists. Returns the number of journals created. */
+export async function seedTemplateJournals(tx: Tx, input: { orgId: string; userId: string | null }): Promise<number> {
+  const { orgId, userId } = input
+  await lockOrgSetup(tx, orgId)
+  const accountIds = await postableAccountIds(tx, orgId)
+  const existing = await tx
+    .select({
+      id: accountJournals.id,
+      code: accountJournals.code,
+      type: accountJournals.type,
+      branchId: accountJournals.branchId,
+      defaultAccountId: accountJournals.defaultAccountId,
+    })
+    .from(accountJournals)
+    .where(and(eq(accountJournals.orgId, orgId), isNull(accountJournals.deletedAt)))
+  const takenCodes = new Set(existing.map((j) => j.code))
+  /* A branch-narrowed caller (a branch manager's first posting seeding on
+   * demand) can neither see nor write another branch's cash journal — RLS's
+   * `r_branch` WITH CHECK refuses the insert — so it opens only its own
+   * branch's; the backfill and sign-up (org-wide scopes) open every branch's. */
+  const [context] = (await tx.execute(
+    sql`select app_scope() as scope, app_branch() as branch`,
+  )) as unknown as { scope: string | null; branch: string | null }[]
+  const narrowed = ['branch', 'own', 'self', 'assigned', 'external'].includes(context?.scope ?? '')
+  const branchRows = (
+    await tx
+      .select({ id: branches.id })
+      .from(branches)
+      .where(and(eq(branches.orgId, orgId), isNull(branches.deletedAt)))
+      .orderBy(desc(branches.isMain), asc(branches.createdAt), asc(branches.id))
+  ).filter((b) => !narrowed || b.id === context?.branch)
+
+  const fresh: (typeof accountJournals.$inferInsert)[] = []
+  for (const j of SA_GARAGE_JOURNALS) {
+    const defaultAccountId = j.defaultAccountCode ? (accountIds.get(j.defaultAccountCode) ?? null) : null
+    const base = { orgId, name: j.name, nameAr: j.nameAr, type: j.type, defaultAccountId, createdBy: userId, updatedBy: userId }
+    if (!j.perBranch) {
+      if (!takenCodes.has(j.code)) {
+        takenCodes.add(j.code)
+        fresh.push({ id: ulid(), ...base, code: j.code, branchId: null })
+      }
+      continue
+    }
+    const stem = j.code.replace(/\d+$/, '')
+    let n = 1
+    for (const branch of branchRows) {
+      if (existing.some((e) => e.type === j.type && e.branchId === branch.id)) continue
+      while (takenCodes.has(`${stem}${n}`)) n += 1
+      const code = `${stem}${n}`
+      takenCodes.add(code)
+      fresh.push({ id: ulid(), ...base, code, branchId: branch.id })
+    }
+  }
+  /* DO NOTHING on a taken code: a branch-scoped caller cannot see another
+   * branch's cash journal, so its `takenCodes` may miss one; the unique index
+   * still sees it, and that branch simply gets no journal from this run. */
+  const created =
+    fresh.length > 0
+      ? await tx.insert(accountJournals).values(fresh).onConflictDoNothing().returning({ id: accountJournals.id })
+      : []
+
+  /* Fill-only: a template journal still waiting for its default account. */
+  for (const j of SA_GARAGE_JOURNALS) {
+    if (!j.defaultAccountCode) continue
+    const accountId = accountIds.get(j.defaultAccountCode)
+    if (!accountId) continue
+    for (const e of existing) {
+      const matches = j.perBranch ? e.type === j.type && e.branchId !== null : e.code === j.code
+      if (!matches || e.defaultAccountId) continue
+      await tx
+        .update(accountJournals)
+        .set({ defaultAccountId: accountId, updatedBy: userId })
+        .where(eq(accountJournals.id, e.id))
+    }
+  }
+  return created.length
+}
+
+/** The organization's default-account row, created from the template or, if
+ *  it exists, with only its NULL roles filled. Returns the roles mapped. */
+export async function seedAccountingSettings(tx: Tx, input: { orgId: string; userId: string | null }): Promise<number> {
+  const { orgId, userId } = input
+  await lockOrgSetup(tx, orgId)
+  const accountIds = await postableAccountIds(tx, orgId)
+  const [current] = await tx
+    .select()
+    .from(companyAccountingSettings)
+    .where(eq(companyAccountingSettings.orgId, orgId))
+    .limit(1)
+  const fill: Partial<typeof companyAccountingSettings.$inferInsert> = {}
+  let mapped = 0
+  for (const role of ACCOUNT_ROLE_VALUES) {
+    const key = accountRoleSettingKey(role)
+    if (current && current[key]) continue
+    const accountId = accountIds.get(SA_GARAGE_ROLE_ACCOUNTS[role])
+    if (!accountId) continue
+    fill[key] = accountId
+    mapped += 1
+  }
+  if (!current) {
+    await tx.insert(companyAccountingSettings).values({
+      id: ulid(),
+      orgId,
+      branchId: null,
+      ...fill,
+      createdBy: userId,
+      updatedBy: userId,
+    })
+  } else if (mapped > 0) {
+    await tx
+      .update(companyAccountingSettings)
+      .set({ ...fill, updatedBy: userId })
+      .where(eq(companyAccountingSettings.id, current.id))
+  }
+  return mapped
+}
 
 export async function seedFinanceSetup(
   tx: Tx,
   input: { orgId: string; userId: string | null },
 ): Promise<FinanceSeedResult> {
   const { orgId, userId } = input
+  await lockOrgSetup(tx, orgId)
 
   const existingGroups = await tx
     .select({
@@ -99,5 +253,7 @@ export async function seedFinanceSetup(
       })),
     )
   }
-  return { groupsCreated: newGroups.length, accountsCreated: missing.length }
+  const journalsCreated = await seedTemplateJournals(tx, { orgId, userId })
+  const rolesMapped = await seedAccountingSettings(tx, { orgId, userId })
+  return { groupsCreated: newGroups.length, accountsCreated: missing.length, journalsCreated, rolesMapped }
 }

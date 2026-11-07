@@ -364,8 +364,13 @@ export function JournalEntries() {
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
+  /* Finance F1-03: the journal is the prefix of the entry's own number; an
+   * entry posted before journals existed has none. */
+  const journalOf = (e: JournalEntry) => (e.journalId && e.journal ? e.journal : t('Legacy JE'))
+
   const columns: Column<JournalEntry>[] = [
     { header: 'Entry #', cell: (e) => e.id, code: true },
+    { header: 'Journal', cell: (e) => journalOf(e) },
     { header: 'Date', cell: (e) => e.date },
     { header: 'Reference', cell: (e) => e.ref, code: true },
     { header: 'Narration', cell: (e) => t(e.narration) },
@@ -433,6 +438,7 @@ export function JournalEntries() {
             <>
               <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
               <MobileCardRow>{t(e.narration)}</MobileCardRow>
+              <MobileCardRow label={t('Journal')}>{journalOf(e)}</MobileCardRow>
               <MobileCardRow label={t('Reference')}>
                 <span className="font-mono" dir="ltr">
                   {e.ref}
@@ -481,6 +487,7 @@ export function JournalEntries() {
           <>
             <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
             <MobileCardRow>{t(e.narration)}</MobileCardRow>
+            <MobileCardRow label={t('Journal')}>{journalOf(e)}</MobileCardRow>
             <MobileCardRow label={t('Reference')}>
               <span className="font-mono" dir="ltr">
                 {e.ref}

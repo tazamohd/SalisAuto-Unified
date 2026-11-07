@@ -10,7 +10,7 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 81 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 81 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@
 | POST | `/api/v1/commissions/rules` | hr:c | token | — | — | — | `server/src/routes/commissions.ts` |
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | token | — | — | — | `server/src/routes/commissions.ts` |
 | GET | `/api/v1/commissions/statement` | hr:v | token | — | — | — | `server/src/routes/commissions.ts` |
-| GET | `/api/v1/employees` | hr:v | token | `employees` | — | 19 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/employees` | hr:v | token | `employees` | — | 20 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/employees` | hr:c | token | `employees` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/employees/:id` | hr:d | token | `employees` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/employees/:id` | hr:v | token | `employees` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -40,7 +40,7 @@
 | POST | `/api/v1/leave-requests/bulk-update` | hr:e | token | `leaveRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/leave-requests/export` | hr:x | token | `leaveRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/lines` | hr:v | token | `payrollLines` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/payroll/lines` | hr:c | token | `payrollLines` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/payroll/lines` | hr:c | token | `payrollLines` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:d | token | `payrollLines` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/lines/:id` | hr:v | token | `payrollLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:e | token | `payrollLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -49,12 +49,12 @@
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:e | token | `payrollLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/lines/export` | hr:x | token | `payrollLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/runs` | hr:v | token | `payrollRuns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/payroll/runs` | hr:c | token | `payrollRuns` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/payroll/runs` | hr:c | token | `payrollRuns` | — | 17 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:d | token | `payrollRuns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/runs/:id` | hr:v | token | `payrollRuns` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:e | token | `payrollRuns` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/payroll/runs/:id/post` | hr:e | token | — | — | 6 | `server/src/routes/payroll.ts` |
+| POST | `/api/v1/payroll/runs/:id/post` | hr:e | token | — | — | 7 | `server/src/routes/payroll.ts` |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:d | token | `payrollRuns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:e | token | `payrollRuns` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/runs/export` | hr:x | token | `payrollRuns` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

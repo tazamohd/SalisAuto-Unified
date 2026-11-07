@@ -324,7 +324,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Earn rate": "معدل الكسب",
   "Earned": "مكتسبة",
   "In-app": "داخل التطبيق",
-  "Journal": "القيد اليومي",
+  "Journal": "دفتر اليومية",
   "Loyalty members": "أعضاء الولاء",
   "mock transport": "ناقل تجريبي",
   "owed": "مستحق",
@@ -3492,4 +3492,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Optional. Three letters, e.g. SAR. Leave empty to use the company currency.": "اختياري. ثلاثة أحرف، مثل SAR. اتركه فارغًا لاستخدام عملة الشركة.",
   "Accounts whose code starts within this range belong to the group.": "تنتمي إلى المجموعة الحسابات التي يبدأ رمزها ضمن هذا النطاق.",
   "Leave empty for a single prefix.": "اتركه فارغًا لبادئة واحدة.",
+  /* finance F1-03: an entry posted before journals existed. */
+  "Legacy JE": "قيد قديم",
 }

@@ -6,12 +6,14 @@
  *  groups and accounts; the journals, taxes, terms and default accounts are
  *  exposed now, typed in the contract, so F1-03 / F1-05 / F1-06 only wire them.
  *
- *  Every code the posting rules already use (`ACCOUNT`, `PROVISIONED_ACCOUNTS`
- *  in `posting.ts`, `CUSTOMER_REFUNDS_ACCOUNT` in `credit-effects.ts`) is here
- *  with the same class and meaning, so the first invoice or payment on a fresh
- *  organization finds its accounts.
+ *  Every account a posting role resolves to (`SA_GARAGE_ROLE_ACCOUNTS`, read
+ *  into `company_accounting_settings` by `seedFinanceSetup`, finance F1-03) is
+ *  here, so the first invoice or payment on a fresh organization finds its
+ *  accounts. This file is the one place in `server/src/accounting/` that may
+ *  name an account code (`tests/no-hardcoded-account-codes.test.ts`).
  */
 import type {
+  AccountRole,
   DefaultAccountKey,
   FinanceTemplateAccount,
   FinanceTemplateDefaultAccounts,
@@ -152,3 +154,34 @@ export const SA_GARAGE_DEFAULT_ACCOUNTS: FinanceTemplateDefaultAccounts = {
   exchange_difference: '6700',
   suspense: '1990',
 } satisfies Record<DefaultAccountKey, string>
+
+/** Every posting role's account in this template — what `seedFinanceSetup`
+ *  writes into `company_accounting_settings` (finance F1-03). The first twelve
+ *  are `SA_GARAGE_DEFAULT_ACCOUNTS` under their role names. */
+export const SA_GARAGE_ROLE_ACCOUNTS: Readonly<Record<AccountRole, string>> = {
+  receivableIndividual: SA_GARAGE_DEFAULT_ACCOUNTS.receivable_individual,
+  receivableCorporate: SA_GARAGE_DEFAULT_ACCOUNTS.receivable_corporate,
+  payable: SA_GARAGE_DEFAULT_ACCOUNTS.payable,
+  incomeLabour: SA_GARAGE_DEFAULT_ACCOUNTS.income_labour,
+  incomeParts: SA_GARAGE_DEFAULT_ACCOUNTS.income_parts,
+  expense: SA_GARAGE_DEFAULT_ACCOUNTS.expense,
+  discountAllowed: SA_GARAGE_DEFAULT_ACCOUNTS.discount_allowed,
+  suspense: SA_GARAGE_DEFAULT_ACCOUNTS.suspense,
+  outstandingReceipts: SA_GARAGE_DEFAULT_ACCOUNTS.outstanding_receipts,
+  outstandingPayments: SA_GARAGE_DEFAULT_ACCOUNTS.outstanding_payments,
+  cashDifference: SA_GARAGE_DEFAULT_ACCOUNTS.cash_difference,
+  exchangeDifference: SA_GARAGE_DEFAULT_ACCOUNTS.exchange_difference,
+  outputVat: '2100',
+  inputVat: '1400',
+  customerRefunds: '2300',
+  goodsReceivedNotBilled: '2400',
+  inventory: '1200',
+  insuranceClaimsReceivable: '1150',
+  insuranceSettlementsHeld: '2150',
+  salariesPayable: '2200',
+  payrollDeductions: '2210',
+  salariesExpense: '6100',
+  cash: '1000',
+  bank: '1010',
+  madaClearing: '1020',
+}

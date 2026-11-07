@@ -44,7 +44,13 @@
  *    the document row (invoice / estimate FOR UPDATE)
  *      → one sequence row (INV | RCP | EST | … | INV-CHAIN)
  *      → chart_of_accounts rows (postJournalEntry)
- *      → the JE sequence row.
+ *      → the journal's sequence row.
+ *  Since finance F1-03 a journal entry is numbered from `journal_sequences`
+ *  (`accounting/journal-sequences.ts`, `INV/2026/00001`), which takes the
+ *  place of the JE row below in every chain this note lists; the `JE` prefix
+ *  numbers no new entry. The on-demand template seed `resolveAccounts` may
+ *  run first inside postJournalEntry (an advisory lock on the organization,
+ *  then inserts) — before the chart rows are locked, so the order holds.
  *  No transaction takes a document-type sequence row after the JE row. Checked
  *  against every postJournalEntry caller (invoice issue, payment, procurement
  *  receiving, credit-note issue and refund). A deadlock would surface as
@@ -98,6 +104,8 @@ export type SequencePrefix =
   | 'RCP'
   | 'CN'
   | 'DN'
+  /* Legacy: entries posted before finance F1-03. New postings are numbered
+   * per journal (`accounting/journal-sequences.ts`). */
   | 'JE'
   | 'EST'
   | 'REQ'

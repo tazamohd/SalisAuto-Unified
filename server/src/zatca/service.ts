@@ -31,7 +31,7 @@ import { randomUUID } from 'node:crypto'
 import { and, asc, eq, lte, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyBaseLogger } from 'fastify'
-import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
+import { alreadyPosted, postJournalEntry } from '../accounting/posting'
 import { applyCreditNoteEffects, applyDebitReversalEffects } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
@@ -67,15 +67,16 @@ export type ZatcaDocumentType = 'invoice' | 'credit_note' | 'debit_note'
 export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNoteRow): Promise<void> {
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
   await postJournalEntry(tx, principal, {
+    journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
     ref: note.code,
     narration: `Debit note ${note.code} against ${note.invoiceCode}`,
     source: 'debit_note',
     sourceId: note.id,
     lines: [
-      { accountCode: ACCOUNT.accountsReceivable, debitHalalas: note.totalHalalas },
-      { accountCode: ACCOUNT.revenue, creditHalalas: note.subtotalHalalas - note.discountHalalas },
-      { accountCode: ACCOUNT.vatPayable, creditHalalas: note.taxHalalas },
+      { role: 'receivableIndividual', debitHalalas: note.totalHalalas },
+      { role: 'incomeLabour', creditHalalas: note.subtotalHalalas - note.discountHalalas },
+      { role: 'outputVat', creditHalalas: note.taxHalalas },
     ],
   })
 }
@@ -526,15 +527,16 @@ export class ZatcaService {
          * revenue) and dated at its tax point, as a B2C invoice's is. */
         const issuedOn = invoice.issuedAt ? new Date(invoice.issuedAt) : settledAt
         await postJournalEntry(tx, { ...principal, branchId: invoice.branchId }, {
+          journal: 'INV',
           entryDate: issuedOn.toISOString().slice(0, 10),
           ref: invoice.code,
           narration: `Invoice ${invoice.code} cleared by ZATCA, issued to ${invoice.customerName}`,
           source: 'invoice',
           sourceId: invoice.id,
           lines: [
-            { accountCode: ACCOUNT.accountsReceivable, debitHalalas: invoice.totalHalalas },
-            { accountCode: ACCOUNT.revenue, creditHalalas: invoice.subtotalHalalas - invoice.discountHalalas },
-            { accountCode: ACCOUNT.vatPayable, creditHalalas: invoice.taxHalalas },
+            { role: 'receivableIndividual', debitHalalas: invoice.totalHalalas },
+            { role: 'incomeLabour', creditHalalas: invoice.subtotalHalalas - invoice.discountHalalas },
+            { role: 'outputVat', creditHalalas: invoice.taxHalalas },
           ],
         })
       }

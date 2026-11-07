@@ -33,3 +33,14 @@ export interface AccountGroupRow extends EntityMeta {
   parentId: string | null
   odooExternalId?: string
 }
+
+/** A journal entry, as `GET /accounting/journal-entries` presents it: the
+ *  design fixture's shape plus the journal it was posted in (finance F1-03).
+ *  `journal` is the journal's code (`INV`); an entry posted before journals
+ *  existed has no `journalId` and is shown as a legacy entry. Optional because
+ *  the fixture build's rows predate journals. */
+export type JournalEntryRow = WithMeta<(typeof T.JOURNAL_ENTRIES)[number]> & {
+  journal?: string
+  journalAr?: string
+  journalId?: string | null
+}

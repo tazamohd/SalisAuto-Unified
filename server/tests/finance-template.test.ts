@@ -13,12 +13,11 @@ import {
   narrowestCoveringGroup,
 } from '@salis/contract'
 import * as T from '../../app/src/data/generated/tables'
-import { CUSTOMER_REFUNDS_ACCOUNT } from '../src/accounting/credit-effects'
-import { ACCOUNT, PROVISIONED_ACCOUNTS } from '../src/accounting/posting'
 import {
   SA_GARAGE_ACCOUNTS,
   SA_GARAGE_DEFAULT_ACCOUNTS,
   SA_GARAGE_GROUPS,
+  SA_GARAGE_ROLE_ACCOUNTS,
   SA_GARAGE_JOURNALS,
   SA_GARAGE_PAYMENT_TERMS,
   SA_GARAGE_TAXES,
@@ -81,10 +80,11 @@ describe('accounts and groups', () => {
 })
 
 describe('codes the code base already posts to', () => {
+  /* Finance F1-03: postings name roles; every role's template account must
+   * exist, and the fixture chart's codes too (an organization that started on
+   * it keeps them). */
   const required: [string, string, string][] = [
-    ...Object.entries(ACCOUNT).map(([name, code]): [string, string, string] => [`ACCOUNT.${name}`, code, '']),
-    ...PROVISIONED_ACCOUNTS.map((p): [string, string, string] => [`PROVISIONED ${p.code}`, p.code, p.type]),
-    ['CUSTOMER_REFUNDS_ACCOUNT', CUSTOMER_REFUNDS_ACCOUNT.code, CUSTOMER_REFUNDS_ACCOUNT.type],
+    ...Object.entries(SA_GARAGE_ROLE_ACCOUNTS).map(([role, code]): [string, string, string] => [`role ${role}`, code, '']),
     ...T.ACCOUNTS_COA.map((a): [string, string, string] => [`ACCOUNTS_COA ${a.code}`, a.code, a.type]),
   ]
 
@@ -94,11 +94,19 @@ describe('codes the code base already posts to', () => {
     if (expectedClass) expect(accountClassOf(found!.accountType)).toBe(expectedClass)
   })
 
-  it('keeps the receivable, revenue and cash accounts of ACCOUNT in their classes', () => {
-    expect(accountClassOf(byCode.get(ACCOUNT.accountsReceivable)!.accountType)).toBe('Assets')
-    expect(accountClassOf(byCode.get(ACCOUNT.revenue)!.accountType)).toBe('Revenue')
-    expect(accountClassOf(byCode.get(ACCOUNT.vatPayable)!.accountType)).toBe('Liabilities')
-    expect(accountClassOf(byCode.get(ACCOUNT.operatingExpenses)!.accountType)).toBe('Expense')
+  it('keeps every role in the class its postings assume', () => {
+    const classOf = (role: keyof typeof SA_GARAGE_ROLE_ACCOUNTS) =>
+      accountClassOf(byCode.get(SA_GARAGE_ROLE_ACCOUNTS[role])!.accountType)
+    for (const role of ['receivableIndividual', 'receivableCorporate', 'cash', 'bank', 'madaClearing', 'inventory', 'inputVat', 'insuranceClaimsReceivable'] as const) {
+      expect(classOf(role), role).toBe('Assets')
+    }
+    for (const role of ['payable', 'outputVat', 'customerRefunds', 'goodsReceivedNotBilled', 'insuranceSettlementsHeld', 'salariesPayable', 'payrollDeductions'] as const) {
+      expect(classOf(role), role).toBe('Liabilities')
+    }
+    expect(classOf('incomeLabour')).toBe('Revenue')
+    expect(classOf('incomeParts')).toBe('Revenue')
+    expect(classOf('expense')).toBe('Expense')
+    expect(classOf('salariesExpense')).toBe('Expense')
   })
 })
 

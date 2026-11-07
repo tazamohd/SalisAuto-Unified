@@ -27,7 +27,7 @@
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ACCOUNT, payrollEntryDate, postOnce } from '../accounting/posting'
+import { payrollEntryDate, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { payrollLines, payrollRuns } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
@@ -134,15 +134,16 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): vo
        * `postOnce` also refuses a second entry for the same run (belt to the
        * 409 above) and posts nothing for a run with no lines. */
       await postOnce(tx, principal, {
+        journal: 'MISC',
         entryDate: payrollEntryDate(after.period),
         ref: `PAYROLL-${after.period}`,
         narration: `Payroll ${after.period} posted`,
         source: 'payroll_run',
         sourceId: after.id,
         lines: [
-          { accountCode: ACCOUNT.salariesExpense, debitHalalas: grossHalalas + allowancesHalalas },
-          { accountCode: ACCOUNT.salariesPayable, creditHalalas: netHalalas },
-          { accountCode: ACCOUNT.payrollDeductionsPayable, creditHalalas: deductionsHalalas },
+          { role: 'salariesExpense', debitHalalas: grossHalalas + allowancesHalalas },
+          { role: 'salariesPayable', creditHalalas: netHalalas },
+          { role: 'payrollDeductions', creditHalalas: deductionsHalalas },
         ],
       })
 

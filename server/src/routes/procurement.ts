@@ -56,7 +56,7 @@ import {
   purchaseOrderTotals,
   requisitionEstimatedTotalHalalas,
 } from '@salis/contract/rules'
-import { ACCOUNT, postJournalEntry } from '../accounting/posting'
+import { postJournalEntry } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import {
   inventoryMovements,
@@ -856,15 +856,16 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       const receiptValue = stockedValueHalalas + unstockedValueHalalas
       if (receiptValue > 0) {
         await postJournalEntry(tx, principal, {
+          journal: 'BILL',
           entryDate: new Date().toISOString().slice(0, 10),
           ref: order.code,
           narration: `Goods received against ${order.code}`,
           source: 'goods_receipt',
           sourceId: receiptId,
           lines: [
-            { accountCode: ACCOUNT.inventory, debitHalalas: stockedValueHalalas },
-            { accountCode: ACCOUNT.operatingExpenses, debitHalalas: unstockedValueHalalas },
-            { accountCode: ACCOUNT.accountsPayable, creditHalalas: receiptValue },
+            { role: 'inventory', debitHalalas: stockedValueHalalas },
+            { role: 'expense', debitHalalas: unstockedValueHalalas },
+            { role: 'payable', creditHalalas: receiptValue },
           ],
         })
       }

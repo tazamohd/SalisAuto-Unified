@@ -14,7 +14,7 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | token | — | yes | 3 | `server/src/routes/payables.ts` |
+| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | token | — | yes | 4 | `server/src/routes/payables.ts` |
 | POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | token | — | yes | 3 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | token | — | yes | 4 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | token | — | yes | 3 | `server/src/routes/debit-notes.ts` |
@@ -23,7 +23,7 @@
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | token | — | — | 4 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | token | — | — | 2 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | token | — | — | 5 | `server/src/routes/invoices.ts` |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 25 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 26 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/payments` | payments:v | token | `payments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id` | payments:v | token | `payments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id/history` | payments:v | token | — | — | 1 | `server/src/routes/history.ts` |

@@ -41,8 +41,9 @@ import {
   quantityToMilli,
 } from '@salis/contract/rules'
 import { z } from 'zod'
-import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
-import { CUSTOMER_REFUNDS_ACCOUNT, applyCreditNoteEffects, ensureCustomerRefundsAccount } from '../accounting/credit-effects'
+import { alreadyPosted, postJournalEntry } from '../accounting/posting'
+import { customerPaymentJournal } from '../accounting/accounts'
+import { applyCreditNoteEffects } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import {
   creditNoteLines,
@@ -814,15 +815,16 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       if (after.status === 'unpaid' && !(await alreadyPosted(tx, 'invoice', after.id))) {
         const netHalalas = before.subtotalHalalas - before.discountHalalas
         await postJournalEntry(tx, principal, {
+          journal: 'INV',
           entryDate: new Date().toISOString().slice(0, 10),
           ref: before.code,
           narration: `Invoice ${before.code} issued to ${before.customerName}`,
           source: 'invoice',
           sourceId: after.id,
           lines: [
-            { accountCode: ACCOUNT.accountsReceivable, debitHalalas: before.totalHalalas },
-            { accountCode: ACCOUNT.revenue, creditHalalas: netHalalas },
-            { accountCode: ACCOUNT.vatPayable, creditHalalas: before.taxHalalas },
+            { role: 'receivableIndividual', debitHalalas: before.totalHalalas },
+            { role: 'incomeLabour', creditHalalas: netHalalas },
+            { role: 'outputVat', creditHalalas: before.taxHalalas },
           ],
         })
       }
@@ -1880,8 +1882,14 @@ export async function settleInvoice(
    * 400 by `idempotencyKeyOf` before the transaction opens, and a replay
    * returns the stored response from `once()` without reaching here. The guard
    * does belong on invoice issue, where the source id is the invoice's own and
-   * a second issue attempt really can arrive. */
+   * a second issue attempt really can arrive.
+   *
+   * Finance F1-03: in the journal of the tender — the branch's cash journal,
+   * MADA for cards, BNK1 for a transfer or cheque — and to that journal's
+   * account role (`customerPaymentJournal`). */
+  const paymentJournal = customerPaymentJournal(input.method)
   await postJournalEntry(tx, principal, {
+    journal: paymentJournal.journal,
     entryDate: paidOn,
     ref: invoice.code,
     narration:
@@ -1891,8 +1899,8 @@ export async function settleInvoice(
     source: 'payment',
     sourceId: paymentId,
     lines: [
-      { accountCode: ACCOUNT.cash, debitHalalas: amount },
-      { accountCode: ACCOUNT.accountsReceivable, creditHalalas: amount },
+      { role: paymentJournal.role, debitHalalas: amount },
+      { role: 'receivableIndividual', creditHalalas: amount },
     ],
   })
 
@@ -2014,18 +2022,18 @@ export async function recordCreditNoteRefund(
     .returning()
   if (!after) throw conflict('This credit note changed since you loaded it.')
 
-  /* Provisioned at issue whenever a note is refundable; ensured again
-   * here so a refund never depends on that history. */
-  await ensureCustomerRefundsAccount(tx, principal)
+  /* Money leaves through the tender's journal, as a payment arrives. */
+  const refundJournal = customerPaymentJournal(input.method)
   await postJournalEntry(tx, principal, {
+    journal: refundJournal.journal,
     entryDate: paidOn,
     ref: cn.code,
     narration: `Refund against credit note ${cn.code} (${invoice.code})`,
     source: 'credit_note_refund',
     sourceId: refund.id,
     lines: [
-      { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, debitHalalas: amount },
-      { accountCode: ACCOUNT.cash, creditHalalas: amount },
+      { role: 'customerRefunds', debitHalalas: amount },
+      { role: refundJournal.role, creditHalalas: amount },
     ],
   })
 

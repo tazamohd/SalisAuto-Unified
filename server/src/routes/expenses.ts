@@ -43,7 +43,7 @@
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ACCOUNT, postOnce } from '../accounting/posting'
+import { postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { expenses } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
@@ -147,15 +147,18 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
       if (!after) throw conflict('This expense changed since you loaded it.')
 
       /* Settle the bill: Dr 2000 / Cr 1000, for the amount on the row. */
+      /* An expense records no tender, so its payment is a miscellaneous
+       * operation against the cash role, as it always posted (finance F1-03). */
       await postOnce(tx, principal, {
+        journal: 'MISC',
         entryDate: new Date().toISOString().slice(0, 10),
         ref: after.code,
         narration: `Expense ${after.code} paid`,
         source: 'expense_payment',
         sourceId: after.id,
         lines: [
-          { accountCode: ACCOUNT.accountsPayable, debitHalalas: after.amountHalalas },
-          { accountCode: ACCOUNT.cash, creditHalalas: after.amountHalalas },
+          { role: 'payable', debitHalalas: after.amountHalalas },
+          { role: 'cash', creditHalalas: after.amountHalalas },
         ],
       })
 
@@ -185,14 +188,15 @@ async function postExpenseApproval(
   expense: ExpenseRow,
 ): Promise<void> {
   await postOnce(tx, principal, {
+    journal: 'MISC',
     entryDate: expense.expenseDate,
     ref: expense.code,
     narration: `Expense ${expense.code}: ${expense.category ?? 'uncategorised'} (${expense.vendor ?? 'no vendor'})`,
     source: 'expense_approval',
     sourceId: expense.id,
     lines: [
-      { accountCode: ACCOUNT.operatingExpenses, debitHalalas: expense.amountHalalas },
-      { accountCode: ACCOUNT.accountsPayable, creditHalalas: expense.amountHalalas },
+      { role: 'expense', debitHalalas: expense.amountHalalas },
+      { role: 'payable', creditHalalas: expense.amountHalalas },
     ],
   })
 }

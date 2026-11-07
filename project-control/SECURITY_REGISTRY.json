@@ -10,6 +10,7 @@
   "rowLevelSecurity": {
     "rlsTables": [
       "account_groups",
+      "account_journals",
       "admin_ip_allowlist",
       "ai_agents",
       "ai_messages",
@@ -55,6 +56,7 @@
       "client_review_chat",
       "commission_lines",
       "commission_rules",
+      "company_accounting_settings",
       "compliance_management",
       "compliance_obligations",
       "consent_records",
@@ -151,6 +153,7 @@
       "job_timer_settings",
       "journal_entries",
       "journal_lines",
+      "journal_sequences",
       "kb_procedures",
       "kpi_snapshots",
       "leads",
@@ -299,6 +302,7 @@
     ],
     "forcedTables": [
       "account_groups",
+      "account_journals",
       "admin_ip_allowlist",
       "ai_agents",
       "ai_messages",
@@ -344,6 +348,7 @@
       "client_review_chat",
       "commission_lines",
       "commission_rules",
+      "company_accounting_settings",
       "compliance_management",
       "compliance_obligations",
       "consent_records",
@@ -440,6 +445,7 @@
       "job_timer_settings",
       "journal_entries",
       "journal_lines",
+      "journal_sequences",
       "kb_procedures",
       "kpi_snapshots",
       "leads",
@@ -8749,6 +8755,105 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0146_coa_odoo_fields.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "account_journals",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "account_journals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "account_journals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "account_journals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "company_accounting_settings",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "company_accounting_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "company_accounting_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "company_accounting_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "journal_sequences",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "journal_sequences",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "journal_sequences",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
       }
     ],
     "triggers": [
@@ -10582,6 +10687,24 @@
         "table": "account_groups",
         "function": "bump_version",
         "file": "server/drizzle/0146_coa_odoo_fields.sql"
+      },
+      {
+        "name": "account_journals_bump_version",
+        "table": "account_journals",
+        "function": "bump_version",
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "company_accounting_settings_bump_version",
+        "table": "company_accounting_settings",
+        "function": "bump_version",
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "journal_sequences_monotonic",
+        "table": "journal_sequences",
+        "function": "journal_sequences_monotonic",
+        "file": "server/drizzle/0147_journals_settings_sequences.sql"
       }
     ],
     "contextFunctions": [
@@ -10591,9 +10714,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 251,
-      "rlsEnabled": 287,
-      "forced": 287,
+      "tenantScopedTables": 254,
+      "rlsEnabled": 290,
+      "forced": 290,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -10744,7 +10867,8 @@
       "server/drizzle/0143_job_line_progress.sql",
       "server/drizzle/0144_qc_checklist_result.sql",
       "server/drizzle/0145_vehicle_history_shares_initplan.sql",
-      "server/drizzle/0146_coa_odoo_fields.sql"
+      "server/drizzle/0146_coa_odoo_fields.sql",
+      "server/drizzle/0147_journals_settings_sequences.sql"
     ]
   },
   "authenticationSurface": [

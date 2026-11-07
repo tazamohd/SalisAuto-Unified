@@ -113,5 +113,10 @@ export type FinanceTemplateDefaultAccounts = Readonly<Record<DefaultAccountKey, 
 export const financeSeedResult = z.object({
   groupsCreated: z.number().int().min(0),
   accountsCreated: z.number().int().min(0),
+  /** Journals created (finance F1-03). */
+  journalsCreated: z.number().int().min(0),
+  /** Default-account roles written into the settings row: all the template
+   *  maps for a new row, only the NULL ones for an existing row. */
+  rolesMapped: z.number().int().min(0),
 })
 export type FinanceSeedResult = z.infer<typeof financeSeedResult>

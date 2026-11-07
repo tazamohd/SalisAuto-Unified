@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 262,
-    "tenantScoped": 251,
-    "branchScoped": 245,
-    "softDelete": 245,
-    "versioned": 247,
-    "audited": 243,
+    "entities": 265,
+    "tenantScoped": 254,
+    "branchScoped": 247,
+    "softDelete": 247,
+    "versioned": 249,
+    "audited": 245,
     "withMoneyColumns": 73,
-    "rlsEnabled": 255,
-    "columns": 4799
+    "rlsEnabled": 258,
+    "columns": 4859
   },
   "entities": [
     {
@@ -358,7 +358,6 @@
         "REL-CUSTOMER-FEEDBACK-ORG-ID",
         "REL-CHART-OF-ACCOUNTS-ORG-ID",
         "REL-ACCOUNT-GROUPS-ORG-ID",
-        "REL-JOURNAL-ENTRIES-ORG-ID",
         "REL-BUDGETS-ORG-ID",
         "REL-SALES-TARGETS-ORG-ID",
         "REL-EXPENSES-ORG-ID",
@@ -1483,6 +1482,8 @@
         "REL-CUSTOMER-FEEDBACK-BRANCH-ID",
         "REL-CHART-OF-ACCOUNTS-BRANCH-ID",
         "REL-ACCOUNT-GROUPS-BRANCH-ID",
+        "REL-ACCOUNT-JOURNALS-BRANCH-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-BRANCH-ID",
         "REL-JOURNAL-ENTRIES-BRANCH-ID",
         "REL-JOURNAL-LINES-BRANCH-ID",
         "REL-BUDGETS-BRANCH-ID",
@@ -17780,6 +17781,7 @@
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
@@ -27299,6 +27301,37 @@
         "REL-CHART-OF-ACCOUNTS-BRANCH-ID"
       ],
       "relationshipsIn": [
+        "REL-ACCOUNT-JOURNALS-ORG-ID",
+        "REL-ACCOUNT-JOURNALS-DEFAULT-ACCOUNT-ID",
+        "REL-ACCOUNT-JOURNALS-SUSPENSE-ACCOUNT-ID",
+        "REL-ACCOUNT-JOURNALS-PROFIT-ACCOUNT-ID",
+        "REL-ACCOUNT-JOURNALS-LOSS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-ORG-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-RECEIVABLE-INDIVIDUAL-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-RECEIVABLE-CORPORATE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-PAYABLE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INCOME-LABOUR-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INCOME-PARTS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-EXPENSE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-DISCOUNT-ALLOWED-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-SUSPENSE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-OUTSTANDING-RECEIPTS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-OUTSTANDING-PAYMENTS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-CASH-DIFFERENCE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-EXCHANGE-DIFFERENCE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-OUTPUT-VAT-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INPUT-VAT-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-REFUNDS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-GOODS-RECEIVED-NOT-BILLED-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INVENTORY-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-CLAIMS-RECEIVABLE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-SETTLEMENTS-HELD-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-SALARIES-PAYABLE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-PAYROLL-DEDUCTIONS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-SALARIES-EXPENSE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-CASH-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-BANK-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-MADA-CLEARING-ACCOUNT-ID",
         "REL-JOURNAL-LINES-ACCOUNT-ID",
         "REL-BUDGETS-ACCOUNT-ID"
       ],
@@ -27597,6 +27630,1811 @@
       "tests": []
     },
     {
+      "id": "ENT-ACCOUNT-JOURNALS",
+      "property": "accountJournals",
+      "table": "account_journals",
+      "description": "Odoo's `account.journal`. Every posting is made in one, and its entries are numbered from the journal's own gapless sequence per year (`journalSequences`). A cash journal is a branch's cash box and may carry `branchId`; every other type is the organization's (`account_journals_branch_only_cash` CHECK, SQL only). The account columns are same-org references to the chart.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "8",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "type",
+          "column": "type",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "defaultAccountId",
+          "column": "default_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "suspenseAccountId",
+          "column": "suspense_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "profitAccountId",
+          "column": "profit_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lossAccountId",
+          "column": "loss_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odooExternalId",
+          "column": "odoo_external_id",
+          "type": "varchar",
+          "via": null,
+          "length": "128",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "account_journals_org_code_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "code"
+          ]
+        },
+        {
+          "name": "account_journals_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
+          "name": "account_journals_org_type_branch_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "type",
+            "branchId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "account_journals_default_account_fk",
+          "columns": [
+            "orgId",
+            "defaultAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "default_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_journals_suspense_account_fk",
+          "columns": [
+            "orgId",
+            "suspenseAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "suspense_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_journals_profit_account_fk",
+          "columns": [
+            "orgId",
+            "profitAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "profit_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_journals_loss_account_fk",
+          "columns": [
+            "orgId",
+            "lossAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "loss_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "accountJournals",
+      "relationshipsOut": [
+        "REL-ACCOUNT-JOURNALS-ORG-ID",
+        "REL-ACCOUNT-JOURNALS-BRANCH-ID",
+        "REL-ACCOUNT-JOURNALS-DEFAULT-ACCOUNT-ID",
+        "REL-ACCOUNT-JOURNALS-SUSPENSE-ACCOUNT-ID",
+        "REL-ACCOUNT-JOURNALS-PROFIT-ACCOUNT-ID",
+        "REL-ACCOUNT-JOURNALS-LOSS-ACCOUNT-ID"
+      ],
+      "relationshipsIn": [
+        "REL-JOURNAL-SEQUENCES-ORG-ID",
+        "REL-JOURNAL-SEQUENCES-JOURNAL-ID",
+        "REL-JOURNAL-ENTRIES-ORG-ID",
+        "REL-JOURNAL-ENTRIES-JOURNAL-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-COMPANY-ACCOUNTING-SETTINGS",
+      "property": "companyAccountingSettings",
+      "table": "company_accounting_settings",
+      "description": "The organization's default accounts, by the role the posting rules give them (`ACCOUNT_ROLES` in the contract; `resolveAccounts` reads it). One row per organization, org-level (`company_accounting_settings_org_level` CHECK). A NULL role is unmapped and a posting that needs it is refused — never posted to a literal code. `fiscalLockDate` is read from F2-07.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "receivableIndividualAccountId",
+          "column": "receivable_individual_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "receivableCorporateAccountId",
+          "column": "receivable_corporate_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "payableAccountId",
+          "column": "payable_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "incomeLabourAccountId",
+          "column": "income_labour_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "incomePartsAccountId",
+          "column": "income_parts_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "expenseAccountId",
+          "column": "expense_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "discountAllowedAccountId",
+          "column": "discount_allowed_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "suspenseAccountId",
+          "column": "suspense_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "outstandingReceiptsAccountId",
+          "column": "outstanding_receipts_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "outstandingPaymentsAccountId",
+          "column": "outstanding_payments_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "cashDifferenceAccountId",
+          "column": "cash_difference_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "exchangeDifferenceAccountId",
+          "column": "exchange_difference_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "outputVatAccountId",
+          "column": "output_vat_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "inputVatAccountId",
+          "column": "input_vat_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerRefundsAccountId",
+          "column": "customer_refunds_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "goodsReceivedNotBilledAccountId",
+          "column": "goods_received_not_billed_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "inventoryAccountId",
+          "column": "inventory_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "insuranceClaimsReceivableAccountId",
+          "column": "insurance_claims_receivable_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "insuranceSettlementsHeldAccountId",
+          "column": "insurance_settlements_held_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "salariesPayableAccountId",
+          "column": "salaries_payable_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "payrollDeductionsAccountId",
+          "column": "payroll_deductions_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "salariesExpenseAccountId",
+          "column": "salaries_expense_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "cashAccountId",
+          "column": "cash_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "bankAccountId",
+          "column": "bank_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "madaClearingAccountId",
+          "column": "mada_clearing_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "fiscalLockDate",
+          "column": "fiscal_lock_date",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "company_accounting_settings_org_idx",
+          "unique": true,
+          "columns": [
+            "orgId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "cas_receivable_individual_account_fk",
+          "columns": [
+            "orgId",
+            "receivableIndividualAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "receivable_individual_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_receivable_corporate_account_fk",
+          "columns": [
+            "orgId",
+            "receivableCorporateAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "receivable_corporate_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_payable_account_fk",
+          "columns": [
+            "orgId",
+            "payableAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "payable_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_income_labour_account_fk",
+          "columns": [
+            "orgId",
+            "incomeLabourAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "income_labour_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_income_parts_account_fk",
+          "columns": [
+            "orgId",
+            "incomePartsAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "income_parts_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_expense_account_fk",
+          "columns": [
+            "orgId",
+            "expenseAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "expense_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_discount_allowed_account_fk",
+          "columns": [
+            "orgId",
+            "discountAllowedAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "discount_allowed_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_suspense_account_fk",
+          "columns": [
+            "orgId",
+            "suspenseAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "suspense_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_outstanding_receipts_account_fk",
+          "columns": [
+            "orgId",
+            "outstandingReceiptsAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "outstanding_receipts_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_outstanding_payments_account_fk",
+          "columns": [
+            "orgId",
+            "outstandingPaymentsAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "outstanding_payments_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_cash_difference_account_fk",
+          "columns": [
+            "orgId",
+            "cashDifferenceAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "cash_difference_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_exchange_difference_account_fk",
+          "columns": [
+            "orgId",
+            "exchangeDifferenceAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "exchange_difference_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_output_vat_account_fk",
+          "columns": [
+            "orgId",
+            "outputVatAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "output_vat_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_input_vat_account_fk",
+          "columns": [
+            "orgId",
+            "inputVatAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "input_vat_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_customer_refunds_account_fk",
+          "columns": [
+            "orgId",
+            "customerRefundsAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_refunds_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_goods_received_not_billed_account_fk",
+          "columns": [
+            "orgId",
+            "goodsReceivedNotBilledAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "goods_received_not_billed_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_inventory_account_fk",
+          "columns": [
+            "orgId",
+            "inventoryAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "inventory_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_insurance_claims_receivable_account_fk",
+          "columns": [
+            "orgId",
+            "insuranceClaimsReceivableAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "insurance_claims_receivable_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_insurance_settlements_held_account_fk",
+          "columns": [
+            "orgId",
+            "insuranceSettlementsHeldAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "insurance_settlements_held_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_salaries_payable_account_fk",
+          "columns": [
+            "orgId",
+            "salariesPayableAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "salaries_payable_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_payroll_deductions_account_fk",
+          "columns": [
+            "orgId",
+            "payrollDeductionsAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "payroll_deductions_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_salaries_expense_account_fk",
+          "columns": [
+            "orgId",
+            "salariesExpenseAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "salaries_expense_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_cash_account_fk",
+          "columns": [
+            "orgId",
+            "cashAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "cash_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_bank_account_fk",
+          "columns": [
+            "orgId",
+            "bankAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "bank_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "cas_mada_clearing_account_fk",
+          "columns": [
+            "orgId",
+            "madaClearingAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "mada_clearing_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-COMPANY-ACCOUNTING-SETTINGS-ORG-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-BRANCH-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-RECEIVABLE-INDIVIDUAL-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-RECEIVABLE-CORPORATE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-PAYABLE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INCOME-LABOUR-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INCOME-PARTS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-EXPENSE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-DISCOUNT-ALLOWED-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-SUSPENSE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-OUTSTANDING-RECEIPTS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-OUTSTANDING-PAYMENTS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-CASH-DIFFERENCE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-EXCHANGE-DIFFERENCE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-OUTPUT-VAT-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INPUT-VAT-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-REFUNDS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-GOODS-RECEIVED-NOT-BILLED-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INVENTORY-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-CLAIMS-RECEIVABLE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-SETTLEMENTS-HELD-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-SALARIES-PAYABLE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-PAYROLL-DEDUCTIONS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-SALARIES-EXPENSE-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-CASH-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-BANK-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-MADA-CLEARING-ACCOUNT-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-JOURNAL-SEQUENCES",
+      "property": "journalSequences",
+      "table": "journal_sequences",
+      "description": "The next number of a journal's entries in one year. Advanced only by `nextJournalSequenceCode` inside the posting's transaction, so a rolled-back posting returns its number. RLS is org-only, like `documentSequences`.",
+      "columns": [
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "journalId",
+          "column": "journal_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "year",
+          "column": "year",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nextNumber",
+          "column": "next_number",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [],
+      "primaryKey": [],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "journal_sequences_journal_fk",
+          "columns": [
+            "orgId",
+            "journalId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountJournals",
+              "column": "orgId"
+            },
+            {
+              "table": "accountJournals",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "journal_id"
+          ],
+          "referencesTable": "account_journals",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": false,
+      "softDelete": false,
+      "versioned": false,
+      "audited": false,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [
+        "id",
+        "branch_id",
+        "created_at",
+        "created_by",
+        "updated_by",
+        "deleted_at",
+        "version"
+      ],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-JOURNAL-SEQUENCES-ORG-ID",
+        "REL-JOURNAL-SEQUENCES-JOURNAL-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-JOURNAL-ENTRIES",
       "property": "journalEntries",
       "table": "journal_entries",
@@ -27874,6 +29712,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "journalId",
+          "column": "journal_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -27883,6 +29736,15 @@
           "columns": [
             "orgId",
             "code"
+          ]
+        },
+        {
+          "name": "journal_entries_org_journal_date_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "journalId",
+            "entryDate"
           ]
         },
         {
@@ -27923,7 +29785,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "journal_entries_journal_fk",
+          "columns": [
+            "orgId",
+            "journalId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountJournals",
+              "column": "orgId"
+            },
+            {
+              "table": "accountJournals",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "journal_id"
+          ],
+          "referencesTable": "account_journals",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -27939,7 +29826,8 @@
       "collection": "journalEntries",
       "relationshipsOut": [
         "REL-JOURNAL-ENTRIES-ORG-ID",
-        "REL-JOURNAL-ENTRIES-BRANCH-ID"
+        "REL-JOURNAL-ENTRIES-BRANCH-ID",
+        "REL-JOURNAL-ENTRIES-JOURNAL-ID"
       ],
       "relationshipsIn": [
         "REL-JOURNAL-LINES-ORG-ID",

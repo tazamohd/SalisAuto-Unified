@@ -15,9 +15,9 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 - [x] A5 Seed inside registration transaction; idempotent backfill script
 
 ### F1-03 · Default accounts, journals, sequences
-- [ ] A6 `company_accounting_settings` default accounts
-- [ ] A7 `account_journals` (sale, purchase, bank, cash, general)
-- [ ] A8 Gapless per-journal-per-year sequences; posting callers resolve accounts; no literals
+- [x] A6 `company_accounting_settings` default accounts
+- [x] A7 `account_journals` (sale, purchase, bank, cash, general)
+- [x] A8 Gapless per-journal-per-year sequences; posting callers resolve accounts; no literals
 
 ### F1-04 · Moves and items
 - [ ] A9 Odoo columns on `journal_entries`

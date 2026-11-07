@@ -1,4 +1,5 @@
-/** Gives every live organization the Saudi garage chart of accounts (F1-02).
+/** Gives every live organization the Saudi garage chart of accounts (F1-02),
+ *  its journals and its default-account settings (F1-03).
  *
  *      npm run db:backfill-finance
  *
@@ -7,7 +8,9 @@
  * runs `seedFinanceSetup`, which only inserts what is missing — keyed by
  * `(org_id, code)` for accounts and by prefix range for groups — so an
  * organization's own 1100 keeps its name and is never duplicated, and a second
- * run prints zeros.
+ * run prints zeros. Journals are skipped by code (a branch's cash journal when
+ * the branch has one) and an existing settings row only has its NULL roles
+ * filled.
  *
  * Listing the organizations is the one cross-tenant read, on the admin
  * connection under the platform scope (as `expiry-sweep.ts` and `seed.ts` do).
@@ -28,12 +31,16 @@ export interface BackfillLine {
   name: string
   groupsCreated: number
   accountsCreated: number
+  journalsCreated: number
+  rolesMapped: number
 }
 
 export interface BackfillSummary {
   lines: BackfillLine[]
   groupsCreated: number
   accountsCreated: number
+  journalsCreated: number
+  rolesMapped: number
   failed: number
 }
 
@@ -54,7 +61,14 @@ export async function backfillFinanceSetup(
     `)) as unknown as { org_id: string; name: string; owner_id: string | null }[]
   })
 
-  const summary: BackfillSummary = { lines: [], groupsCreated: 0, accountsCreated: 0, failed: 0 }
+  const summary: BackfillSummary = {
+    lines: [],
+    groupsCreated: 0,
+    accountsCreated: 0,
+    journalsCreated: 0,
+    rolesMapped: 0,
+    failed: 0,
+  }
   for (const org of orgs) {
     try {
       const result = await db.transaction(async (tx) => {
@@ -71,14 +85,18 @@ export async function backfillFinanceSetup(
       summary.lines.push({ orgId: org.org_id, name: org.name, ...result })
       summary.groupsCreated += result.groupsCreated
       summary.accountsCreated += result.accountsCreated
-      log(`org ${org.org_id} ${org.name}: +${result.groupsCreated} groups +${result.accountsCreated} accounts`)
+      summary.journalsCreated += result.journalsCreated
+      summary.rolesMapped += result.rolesMapped
+      log(
+        `org ${org.org_id} ${org.name}: +${result.groupsCreated} groups +${result.accountsCreated} accounts +${result.journalsCreated} journals +${result.rolesMapped} default accounts`,
+      )
     } catch (err) {
       summary.failed += 1
       log(`org ${org.org_id} ${org.name}: FAILED ${err instanceof Error ? err.message : String(err)}`)
     }
   }
   log(
-    `total: ${orgs.length} organization(s), +${summary.groupsCreated} groups +${summary.accountsCreated} accounts, ${summary.failed} failed`,
+    `total: ${orgs.length} organization(s), +${summary.groupsCreated} groups +${summary.accountsCreated} accounts +${summary.journalsCreated} journals +${summary.rolesMapped} default accounts, ${summary.failed} failed`,
   )
   return summary
 }

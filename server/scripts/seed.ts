@@ -28,6 +28,7 @@ import * as T from '../../app/src/data/generated/tables'
 import { createDb } from '../src/db/client'
 import * as s from '../src/db/schema'
 import { seedAccountType } from './seed-chart'
+import { seedTemplateJournals } from '../src/accounting/templates/seed-finance-setup'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import { parseDisplayDate, parseKilometres } from '../src/present'
 import type { Tx } from '../src/db/tenant'
@@ -104,6 +105,10 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
    *  branches back the read-only directory a transfer destination is picked
    *  from (F-017). */
   branches: 2,
+  /** Finance F1-03: no design fixture for journals. The seed opens the
+   *  template's journals — INV, BILL, BNK1, MADA, MISC and one cash journal
+   *  per branch (CSH1 Riyadh Main, CSH2 Jeddah). */
+  accountJournals: 7,
   /** Bank statement lines the design's reconciliation screen had nothing to
    *  match against — the bank side is new (F-028). */
   bankStatements: 5,
@@ -2313,6 +2318,17 @@ export async function seedAll(tx: Tx): Promise<void> {
   ])
 
   await seed(tx, SEED.orgId, SEED.mainBranchId)
+
+  /* Finance F1-03: the template's journals for each demo organization (the
+   * cash journal once per branch). Only the journals: the demo keeps its
+   * fixture chart (seed-fidelity compares it row by row), and its
+   * default-account settings row is left to `resolveAccounts`, which seeds the
+   * template's accounts and settings on the organization's first posting — a
+   * settings row written now could map only the fixture's few codes, and the
+   * first payroll or insurance posting would then be refused for an unmapped
+   * role. */
+  await seedTemplateJournals(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
+  await seedTemplateJournals(tx, { orgId: SEED.otherOrgId, userId: null })
 
   /* Link the portal logins to the customer they are. This runs after `seed()`
    * because the `customers` rows do not exist until it has, and a portal login

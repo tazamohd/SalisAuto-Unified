@@ -76,6 +76,9 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   chartOfAccounts: T.ACCOUNTS_COA,
   /** Finance F1-01: no design fixture; groups are created by the accountant. */
   accountGroups: [],
+  /** Finance F1-03: no design fixture; the seed opens the template journals
+   *  (SEED_COHERENCE_EXTRAS). */
+  accountJournals: [],
   journalEntries: T.JOURNAL_ENTRIES,
   expenses: T.EXPENSES_DATA,
   /** No design fixture for either — both report-source tables are new (F-028).

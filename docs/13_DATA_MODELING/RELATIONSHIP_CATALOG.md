@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 739 relationships in the model, **322 are backed by a database foreign key** and **417 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 775 relationships in the model, **356 are backed by a database foreign key** and **419 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -251,8 +251,44 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-CHART-OF-ACCOUNTS-BRANCH-ID | `chart_of_accounts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-ACCOUNT-GROUPS-ORG-ID | `account_groups` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ACCOUNT-GROUPS-BRANCH-ID | `account_groups` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-JOURNAL-ENTRIES-ORG-ID | `journal_entries` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ACCOUNT-JOURNALS-ORG-ID | `account_journals` | `org_id` | `chart_of_accounts` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ACCOUNT-JOURNALS-BRANCH-ID | `account_journals` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-ACCOUNT-JOURNALS-DEFAULT-ACCOUNT-ID | `account_journals` | `default_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-ACCOUNT-JOURNALS-SUSPENSE-ACCOUNT-ID | `account_journals` | `suspense_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-ACCOUNT-JOURNALS-PROFIT-ACCOUNT-ID | `account_journals` | `profit_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-ACCOUNT-JOURNALS-LOSS-ACCOUNT-ID | `account_journals` | `loss_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-ORG-ID | `company_accounting_settings` | `org_id` | `chart_of_accounts` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-COMPANY-ACCOUNTING-SETTINGS-BRANCH-ID | `company_accounting_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-RECEIVABLE-INDIVIDUAL-ACCOUNT-ID | `company_accounting_settings` | `receivable_individual_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-RECEIVABLE-CORPORATE-ACCOUNT-ID | `company_accounting_settings` | `receivable_corporate_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-PAYABLE-ACCOUNT-ID | `company_accounting_settings` | `payable_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-INCOME-LABOUR-ACCOUNT-ID | `company_accounting_settings` | `income_labour_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-INCOME-PARTS-ACCOUNT-ID | `company_accounting_settings` | `income_parts_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-EXPENSE-ACCOUNT-ID | `company_accounting_settings` | `expense_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-DISCOUNT-ALLOWED-ACCOUNT-ID | `company_accounting_settings` | `discount_allowed_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-SUSPENSE-ACCOUNT-ID | `company_accounting_settings` | `suspense_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-OUTSTANDING-RECEIPTS-ACCOUNT-ID | `company_accounting_settings` | `outstanding_receipts_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-OUTSTANDING-PAYMENTS-ACCOUNT-ID | `company_accounting_settings` | `outstanding_payments_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-CASH-DIFFERENCE-ACCOUNT-ID | `company_accounting_settings` | `cash_difference_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-EXCHANGE-DIFFERENCE-ACCOUNT-ID | `company_accounting_settings` | `exchange_difference_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-OUTPUT-VAT-ACCOUNT-ID | `company_accounting_settings` | `output_vat_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-INPUT-VAT-ACCOUNT-ID | `company_accounting_settings` | `input_vat_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-REFUNDS-ACCOUNT-ID | `company_accounting_settings` | `customer_refunds_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-GOODS-RECEIVED-NOT-BILLED-ACCOUNT-ID | `company_accounting_settings` | `goods_received_not_billed_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-INVENTORY-ACCOUNT-ID | `company_accounting_settings` | `inventory_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-CLAIMS-RECEIVABLE-ACCOUNT-ID | `company_accounting_settings` | `insurance_claims_receivable_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-SETTLEMENTS-HELD-ACCOUNT-ID | `company_accounting_settings` | `insurance_settlements_held_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-SALARIES-PAYABLE-ACCOUNT-ID | `company_accounting_settings` | `salaries_payable_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-PAYROLL-DEDUCTIONS-ACCOUNT-ID | `company_accounting_settings` | `payroll_deductions_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-SALARIES-EXPENSE-ACCOUNT-ID | `company_accounting_settings` | `salaries_expense_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-CASH-ACCOUNT-ID | `company_accounting_settings` | `cash_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-BANK-ACCOUNT-ID | `company_accounting_settings` | `bank_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-MADA-CLEARING-ACCOUNT-ID | `company_accounting_settings` | `mada_clearing_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-JOURNAL-SEQUENCES-ORG-ID | `journal_sequences` | `org_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-JOURNAL-SEQUENCES-JOURNAL-ID | `journal_sequences` | `journal_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-JOURNAL-ENTRIES-ORG-ID | `journal_entries` | `org_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-ENTRIES-BRANCH-ID | `journal_entries` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOURNAL-ENTRIES-JOURNAL-ID | `journal_entries` | `journal_id` | `account_journals` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-JOURNAL-LINES-ORG-ID | `journal_lines` | `org_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-LINES-BRANCH-ID | `journal_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-LINES-JOURNAL-ENTRY-ID | `journal_lines` | `journal_entry_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -790,6 +826,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `chart_of_accounts` | `group_id` |
 | `account_groups` | `parent_id` |
 | `account_groups` | `odoo_external_id` |
+| `account_journals` | `odoo_external_id` |
 | `journal_entries` | `source_id` |
 | `insurance_claims` | `incident_id` |
 | `parts_network_requests` | `member_id` |

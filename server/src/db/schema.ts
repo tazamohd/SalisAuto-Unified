@@ -2774,6 +2774,250 @@ export const accountGroups = pgTable(
   }),
 )
 
+/* ── finance F1-03: journals, default accounts, sequences (`drizzle/0147`) ── */
+
+/** Odoo's `account.journal`. Every posting is made in one, and its entries are
+ *  numbered from the journal's own gapless sequence per year
+ *  (`journalSequences`). A cash journal is a branch's cash box and may carry
+ *  `branchId`; every other type is the organization's
+ *  (`account_journals_branch_only_cash` CHECK, SQL only). The account columns
+ *  are same-org references to the chart. */
+export const accountJournals = pgTable(
+  'account_journals',
+  {
+    ...tenant,
+    code: varchar('code', { length: 8 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    /** `sale` · `purchase` · `bank` · `cash` · `general` (CHECKed). */
+    type: varchar('type', { length: 16 }).notNull(),
+    defaultAccountId: varchar('default_account_id', { length: ULID_LENGTH }),
+    suspenseAccountId: varchar('suspense_account_id', { length: ULID_LENGTH }),
+    profitAccountId: varchar('profit_account_id', { length: ULID_LENGTH }),
+    lossAccountId: varchar('loss_account_id', { length: ULID_LENGTH }),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('account_journals_org_code_idx')
+      .on(t.orgId, t.code)
+      .where(sql`${t.deletedAt} is null`),
+    orgScopedId: uniqueIndex('account_journals_org_id_key').on(t.orgId, t.id),
+    byType: index('account_journals_org_type_branch_idx').on(t.orgId, t.type, t.branchId),
+    defaultAccount: foreignKey({
+      name: 'account_journals_default_account_fk',
+      columns: [t.orgId, t.defaultAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    suspenseAccount: foreignKey({
+      name: 'account_journals_suspense_account_fk',
+      columns: [t.orgId, t.suspenseAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    profitAccount: foreignKey({
+      name: 'account_journals_profit_account_fk',
+      columns: [t.orgId, t.profitAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    lossAccount: foreignKey({
+      name: 'account_journals_loss_account_fk',
+      columns: [t.orgId, t.lossAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The organization's default accounts, by the role the posting rules give
+ *  them (`ACCOUNT_ROLES` in the contract; `resolveAccounts` reads it). One row
+ *  per organization, org-level (`company_accounting_settings_org_level`
+ *  CHECK). A NULL role is unmapped and a posting that needs it is refused —
+ *  never posted to a literal code. `fiscalLockDate` is read from F2-07. */
+export const companyAccountingSettings = pgTable(
+  'company_accounting_settings',
+  {
+    ...tenant,
+    receivableIndividualAccountId: varchar('receivable_individual_account_id', { length: ULID_LENGTH }),
+    receivableCorporateAccountId: varchar('receivable_corporate_account_id', { length: ULID_LENGTH }),
+    payableAccountId: varchar('payable_account_id', { length: ULID_LENGTH }),
+    incomeLabourAccountId: varchar('income_labour_account_id', { length: ULID_LENGTH }),
+    incomePartsAccountId: varchar('income_parts_account_id', { length: ULID_LENGTH }),
+    expenseAccountId: varchar('expense_account_id', { length: ULID_LENGTH }),
+    discountAllowedAccountId: varchar('discount_allowed_account_id', { length: ULID_LENGTH }),
+    suspenseAccountId: varchar('suspense_account_id', { length: ULID_LENGTH }),
+    outstandingReceiptsAccountId: varchar('outstanding_receipts_account_id', { length: ULID_LENGTH }),
+    outstandingPaymentsAccountId: varchar('outstanding_payments_account_id', { length: ULID_LENGTH }),
+    cashDifferenceAccountId: varchar('cash_difference_account_id', { length: ULID_LENGTH }),
+    exchangeDifferenceAccountId: varchar('exchange_difference_account_id', { length: ULID_LENGTH }),
+    outputVatAccountId: varchar('output_vat_account_id', { length: ULID_LENGTH }),
+    inputVatAccountId: varchar('input_vat_account_id', { length: ULID_LENGTH }),
+    customerRefundsAccountId: varchar('customer_refunds_account_id', { length: ULID_LENGTH }),
+    goodsReceivedNotBilledAccountId: varchar('goods_received_not_billed_account_id', { length: ULID_LENGTH }),
+    inventoryAccountId: varchar('inventory_account_id', { length: ULID_LENGTH }),
+    insuranceClaimsReceivableAccountId: varchar('insurance_claims_receivable_account_id', { length: ULID_LENGTH }),
+    insuranceSettlementsHeldAccountId: varchar('insurance_settlements_held_account_id', { length: ULID_LENGTH }),
+    salariesPayableAccountId: varchar('salaries_payable_account_id', { length: ULID_LENGTH }),
+    payrollDeductionsAccountId: varchar('payroll_deductions_account_id', { length: ULID_LENGTH }),
+    salariesExpenseAccountId: varchar('salaries_expense_account_id', { length: ULID_LENGTH }),
+    cashAccountId: varchar('cash_account_id', { length: ULID_LENGTH }),
+    bankAccountId: varchar('bank_account_id', { length: ULID_LENGTH }),
+    madaClearingAccountId: varchar('mada_clearing_account_id', { length: ULID_LENGTH }),
+    fiscalLockDate: date('fiscal_lock_date'),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('company_accounting_settings_org_idx').on(t.orgId),
+    receivableIndividualAccount: foreignKey({
+      name: 'cas_receivable_individual_account_fk',
+      columns: [t.orgId, t.receivableIndividualAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    receivableCorporateAccount: foreignKey({
+      name: 'cas_receivable_corporate_account_fk',
+      columns: [t.orgId, t.receivableCorporateAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    payableAccount: foreignKey({
+      name: 'cas_payable_account_fk',
+      columns: [t.orgId, t.payableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    incomeLabourAccount: foreignKey({
+      name: 'cas_income_labour_account_fk',
+      columns: [t.orgId, t.incomeLabourAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    incomePartsAccount: foreignKey({
+      name: 'cas_income_parts_account_fk',
+      columns: [t.orgId, t.incomePartsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    expenseAccount: foreignKey({
+      name: 'cas_expense_account_fk',
+      columns: [t.orgId, t.expenseAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    discountAllowedAccount: foreignKey({
+      name: 'cas_discount_allowed_account_fk',
+      columns: [t.orgId, t.discountAllowedAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    suspenseAccount: foreignKey({
+      name: 'cas_suspense_account_fk',
+      columns: [t.orgId, t.suspenseAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    outstandingReceiptsAccount: foreignKey({
+      name: 'cas_outstanding_receipts_account_fk',
+      columns: [t.orgId, t.outstandingReceiptsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    outstandingPaymentsAccount: foreignKey({
+      name: 'cas_outstanding_payments_account_fk',
+      columns: [t.orgId, t.outstandingPaymentsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    cashDifferenceAccount: foreignKey({
+      name: 'cas_cash_difference_account_fk',
+      columns: [t.orgId, t.cashDifferenceAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    exchangeDifferenceAccount: foreignKey({
+      name: 'cas_exchange_difference_account_fk',
+      columns: [t.orgId, t.exchangeDifferenceAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    outputVatAccount: foreignKey({
+      name: 'cas_output_vat_account_fk',
+      columns: [t.orgId, t.outputVatAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    inputVatAccount: foreignKey({
+      name: 'cas_input_vat_account_fk',
+      columns: [t.orgId, t.inputVatAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    customerRefundsAccount: foreignKey({
+      name: 'cas_customer_refunds_account_fk',
+      columns: [t.orgId, t.customerRefundsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    goodsReceivedNotBilledAccount: foreignKey({
+      name: 'cas_goods_received_not_billed_account_fk',
+      columns: [t.orgId, t.goodsReceivedNotBilledAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    inventoryAccount: foreignKey({
+      name: 'cas_inventory_account_fk',
+      columns: [t.orgId, t.inventoryAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    insuranceClaimsReceivableAccount: foreignKey({
+      name: 'cas_insurance_claims_receivable_account_fk',
+      columns: [t.orgId, t.insuranceClaimsReceivableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    insuranceSettlementsHeldAccount: foreignKey({
+      name: 'cas_insurance_settlements_held_account_fk',
+      columns: [t.orgId, t.insuranceSettlementsHeldAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    salariesPayableAccount: foreignKey({
+      name: 'cas_salaries_payable_account_fk',
+      columns: [t.orgId, t.salariesPayableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    payrollDeductionsAccount: foreignKey({
+      name: 'cas_payroll_deductions_account_fk',
+      columns: [t.orgId, t.payrollDeductionsAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    salariesExpenseAccount: foreignKey({
+      name: 'cas_salaries_expense_account_fk',
+      columns: [t.orgId, t.salariesExpenseAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    cashAccount: foreignKey({
+      name: 'cas_cash_account_fk',
+      columns: [t.orgId, t.cashAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    bankAccount: foreignKey({
+      name: 'cas_bank_account_fk',
+      columns: [t.orgId, t.bankAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    madaClearingAccount: foreignKey({
+      name: 'cas_mada_clearing_account_fk',
+      columns: [t.orgId, t.madaClearingAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The next number of a journal's entries in one year. Advanced only by
+ *  `nextJournalSequenceCode` inside the posting's transaction, so a rolled-back
+ *  posting returns its number. RLS is org-only, like `documentSequences`. */
+export const journalSequences = pgTable(
+  'journal_sequences',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    journalId: varchar('journal_id', { length: ULID_LENGTH }).notNull(),
+    year: integer('year').notNull(),
+    nextNumber: integer('next_number').notNull().default(1),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ name: 'journal_sequences_pk', columns: [t.orgId, t.journalId, t.year] }),
+    journal: foreignKey({
+      name: 'journal_sequences_journal_fk',
+      columns: [t.orgId, t.journalId],
+      foreignColumns: [accountJournals.orgId, accountJournals.id],
+    }).onDelete('restrict'),
+  }),
+)
+/* ── end F1-03 ── */
+
 /** The general-ledger entry header.
  *
  *  A posted entry is append-only in the database (OC-01, `drizzle/0106`):
@@ -2798,9 +3042,19 @@ export const journalEntries = pgTable(
      *  the business event, and make a double-post detectable. */
     source: varchar('source', { length: 32 }),
     sourceId: varchar('source_id', { length: ULID_LENGTH }),
+    /** The journal the entry was posted in (finance F1-03, `drizzle/0147`).
+     *  NULL for entries posted before journals existed: they keep their
+     *  `JE-YYYY-NNNN` code and are shown as "Legacy JE". */
+    journalId: varchar('journal_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
+    byJournal: index('journal_entries_org_journal_date_idx').on(t.orgId, t.journalId, t.entryDate),
+    journal: foreignKey({
+      name: 'journal_entries_journal_fk',
+      columns: [t.orgId, t.journalId],
+      foreignColumns: [accountJournals.orgId, accountJournals.id],
+    }).onDelete('restrict'),
     bySource: index('journal_entries_source_idx').on(t.orgId, t.source, t.sourceId),
     /* ── a6-defects/DEF-009 ── */
     /** One posting per business event (DEF-009, drizzle/0048). The database

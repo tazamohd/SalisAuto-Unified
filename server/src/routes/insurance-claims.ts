@@ -47,7 +47,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { insuranceClaimApproveBody, insuranceClaimCreate } from '@salis/contract'
-import { ACCOUNT, postOnce } from '../accounting/posting'
+import { postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
 import { insuranceClaims, insuranceCaseEvents, insuranceIncidents, insurancePolicies } from '../db/schema'
@@ -332,14 +332,15 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
        * 409s above are the replay guard; `postOnce` is the belt. */
       const settled = before.amountApprovedHalalas ?? 0
       await postOnce(tx, principal, {
+        journal: 'MISC',
         entryDate: todayUtc(),
         ref: after.claimNumber,
         narration: `Insurance claim ${after.claimNumber} settled by the insurer`,
         source: 'insurance_claim_settlement',
         sourceId: after.id,
         lines: [
-          { accountCode: ACCOUNT.cash, debitHalalas: settled },
-          { accountCode: ACCOUNT.insuranceClaimsReceivable, creditHalalas: settled },
+          { role: 'cash', debitHalalas: settled },
+          { role: 'insuranceClaimsReceivable', creditHalalas: settled },
         ],
       })
 
@@ -410,14 +411,15 @@ async function postClaimApproval(
 ): Promise<void> {
   const amount = claim.amountApprovedHalalas ?? 0
   await postOnce(tx, principal, {
+    journal: 'INV',
     entryDate: todayUtc(),
     ref: claim.claimNumber,
     narration: `Insurance claim ${claim.claimNumber} approved against ${claim.policyNumber}${narrationSuffix}`,
     source: 'insurance_claim_approval',
     sourceId: claim.id,
     lines: [
-      { accountCode: ACCOUNT.insuranceClaimsReceivable, debitHalalas: amount },
-      { accountCode: ACCOUNT.insuranceSettlementsHeld, creditHalalas: amount },
+      { role: 'insuranceClaimsReceivable', debitHalalas: amount },
+      { role: 'insuranceSettlementsHeld', creditHalalas: amount },
     ],
   })
 }

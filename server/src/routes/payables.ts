@@ -63,7 +63,8 @@ import {
   type ApAgingBucket,
 } from '@salis/contract'
 import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
-import { ACCOUNT, postJournalEntry, postOnce } from '../accounting/posting'
+import { supplierPaymentJournal } from '../accounting/accounts'
+import { postJournalEntry, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
 import { auditLog, purchaseOrders, supplierBillPayments, supplierBills } from '../db/schema'
@@ -439,15 +440,17 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
        * nothing for it: its 2000 credit already exists. */
       const expensed = after.netHalalas - cleared
       await postOnce(tx, principal, {
+        journal: 'BILL',
         entryDate: after.billDate,
         ref: after.code,
         narration: `Supplier bill ${after.code} (${after.supplierName} ${after.supplierBillNumber})${poCode ? ` against ${poCode}` : ''}`,
         source: 'supplier_bill',
         sourceId: after.id,
         lines: [
+          /* The account the person chose on the bill — data, not a literal. */
           { accountCode: after.expenseAccountCode, debitHalalas: expensed },
-          { accountCode: ACCOUNT.inputVat, debitHalalas: after.vatHalalas },
-          { accountCode: ACCOUNT.accountsPayable, creditHalalas: after.vatHalalas + expensed },
+          { role: 'inputVat', debitHalalas: after.vatHalalas },
+          { role: 'payable', creditHalalas: after.vatHalalas + expensed },
         ],
       })
 
@@ -565,16 +568,19 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
 
           /* Settles the payable. No `alreadyPosted` guard: the payment id was
            * minted above and cannot already be posted; a retried request is
-           * stopped by the required Idempotency-Key before it gets here. */
+           * stopped by the required Idempotency-Key before it gets here.
+           * From the cash journal for cash, the bank journal otherwise. */
+          const paymentJournal = supplierPaymentJournal(input.method)
           await postJournalEntry(tx, principal, {
+            journal: paymentJournal.journal,
             entryDate: paidOn,
             ref: bill.code,
             narration: `Payment to ${bill.supplierName} against ${bill.code}`,
             source: 'supplier_bill_payment',
             sourceId: payment.id,
             lines: [
-              { accountCode: ACCOUNT.accountsPayable, debitHalalas: amount },
-              { accountCode: ACCOUNT.cash, creditHalalas: amount },
+              { role: 'payable', debitHalalas: amount },
+              { role: paymentJournal.role, creditHalalas: amount },
             ],
           })
 
@@ -657,9 +663,9 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
          * are available to the next bill), the input VAT leaves 1400. A bill
          * whose posting moved nothing has nothing to mirror, and postOnce
          * posts nothing. */
-        const posted = await rows<{ account_code: string; debit_halalas: string | number; credit_halalas: string | number }>(
+        const posted = await rows<{ account_id: string; debit_halalas: string | number; credit_halalas: string | number }>(
           tx,
-          sql`select l.account_code, l.debit_halalas, l.credit_halalas
+          sql`select l.account_id, l.debit_halalas, l.credit_halalas
                 from journal_lines l
                 join journal_entries e on e.id = l.journal_entry_id
                where e.source = 'supplier_bill'
@@ -669,13 +675,14 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
                order by l.sort`,
         )
         await postOnce(tx, principal, {
+          journal: 'BILL',
           entryDate: utcToday(),
           ref: after.code,
           narration: `Supplier bill ${after.code} voided: ${input.reason}`,
           source: 'supplier_bill_void',
           sourceId: after.id,
           lines: posted.map((line) => ({
-            accountCode: line.account_code,
+            accountId: line.account_id,
             debitHalalas: Number(line.credit_halalas),
             creditHalalas: Number(line.debit_halalas),
           })),

@@ -561,7 +561,9 @@ describe('POST /accounting/supplier-bills/:id/payments', () => {
     expect(noKey.statusCode, noKey.body).toBe(400)
     expect(noKey.json()).toMatchObject({ error: { field: 'Idempotency-Key' } })
 
-    const before = await balances(['2000', '1000'])
+    /* Finance F1-03: a transfer leaves the bank (BNK1, template 1010), not
+     * the cash box. */
+    const before = await balances(['2000', '1010'])
     const key = freshKey('bill-pay')
     const body = { method: 'Bank transfer', amountHalalas: 40_000, reference: 'TRF-1' }
     const first = await pay(bill._id, body, key)
@@ -572,10 +574,10 @@ describe('POST /accounting/supplier-bills/:id/payments', () => {
 
     const [entry] = await entriesFor('supplier_bill_payment', firstBody.payment._id)
     expect(entry!.lines.get('2000')).toEqual({ debit: 40_000, credit: 0 })
-    expect(entry!.lines.get('1000')).toEqual({ debit: 0, credit: 40_000 })
-    const after = await balances(['2000', '1000'])
+    expect(entry!.lines.get('1010')).toEqual({ debit: 0, credit: 40_000 })
+    const after = await balances(['2000', '1010'])
     expect(before['2000']! - after['2000']!).toBe(40_000)
-    expect(before['1000']! - after['1000']!).toBe(40_000)
+    expect(before['1010']! - after['1010']!).toBe(40_000)
 
     const replay = await pay(bill._id, body, key)
     expect(replay.statusCode, replay.body).toBe(201)

@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1453,
-    "generated": 708,
-    "explicit": 745,
+    "endpoints": 1462,
+    "generated": 714,
+    "explicit": 748,
     "unauthenticated": 35,
-    "withPermissionGuard": 1358,
+    "withPermissionGuard": 1367,
     "withOtherNamedGuard": 21,
     "idempotent": 16,
-    "withTests": 1282
+    "withTests": 1287
   },
   "collections": [
     {
@@ -1542,6 +1542,37 @@
       "contracts": []
     },
     {
+      "key": "accountJournals",
+      "path": "accounting/journals",
+      "table": "accountJournals",
+      "module": "accounting",
+      "entity": "account_journal",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "type"
+      ],
+      "filterable": [
+        "type",
+        "active",
+        "branchId"
+      ],
+      "codeColumn": "code",
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "writable": true,
+      "bespoke": false,
+      "deletable": false,
+      "contracts": []
+    },
+    {
       "key": "journalEntries",
       "path": "accounting/journal-entries",
       "table": "journalEntries",
@@ -1569,7 +1600,9 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "journal.LEGACY_JOURNAL_LABEL"
+      ]
     },
     {
       "key": "expenses",
@@ -4968,7 +5001,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS"
+        "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
     {
@@ -5031,7 +5065,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
-        "TS-SERVER-TESTS-IMPERSONATION-TEST-TS"
+        "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
     {
@@ -5084,7 +5119,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
+      "contracts": [
+        "journal.LEGACY_JOURNAL_LABEL"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — journal_entry.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
@@ -5116,7 +5153,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
     {
@@ -5126,7 +5164,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
+      "contracts": [
+        "journal.LEGACY_JOURNAL_LABEL"
+      ],
       "purpose": "Read one row by ULID or business code — journal_entry.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
@@ -5186,7 +5226,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "journal.LEGACY_JOURNAL_LABEL"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
@@ -5199,7 +5241,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
+      "contracts": [
+        "journal.LEGACY_JOURNAL_LABEL"
+      ],
       "purpose": "Export the filtered collection as a file — journal_entry.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
@@ -5233,6 +5277,281 @@
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
+    },
+    {
+      "id": "API-ACCOUNTJOURNALS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/accounting/journals",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — account_journal.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_journal",
+      "table": "accountJournals",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "type"
+      ],
+      "filterable": [
+        "type",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTJOURNALS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/accounting/journals",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Create one row — account_journal.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_journal",
+      "table": "accountJournals",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "type"
+      ],
+      "filterable": [
+        "type",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTJOURNALS-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/journals/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — account_journal.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_journal",
+      "table": "accountJournals",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "type"
+      ],
+      "filterable": [
+        "type",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTJOURNALS-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/accounting/journals/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Update one row (optimistic concurrency on version) — account_journal.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_journal",
+      "table": "accountJournals",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "type"
+      ],
+      "filterable": [
+        "type",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ACCOUNTING-JOURNALS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/accounting/journals/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTJOURNALS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/accounting/journals/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Apply one patch to many rows — account_journal.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_journal",
+      "table": "accountJournals",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "type"
+      ],
+      "filterable": [
+        "type",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTJOURNALS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/accounting/journals/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — account_journal.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_journal",
+      "table": "accountJournals",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "type"
+      ],
+      "filterable": [
+        "type",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
     },
     {
       "id": "API-GET-ACCOUNTING-PAYABLES-SUMMARY",
@@ -5438,6 +5757,77 @@
       ]
     },
     {
+      "id": "API-GET-ACCOUNTING-SETTINGS",
+      "method": "GET",
+      "path": "/api/v1/accounting/settings",
+      "source": "server/src/routes/accounting-settings.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "accounting",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "journal.ACCOUNT_ROLES",
+        "journal.accountRoleSettingKey"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-ACCOUNTING-SETTINGS",
+      "method": "PATCH",
+      "path": "/api/v1/accounting/settings",
+      "source": "server/src/routes/accounting-settings.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "accounting",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "journal.ACCOUNT_ROLES",
+        "journal.accountRoleSettingKey",
+        "journal.companyAccountingSettingsUpdate"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-SUPPLIERBILLS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/accounting/supplier-bills",
@@ -5511,6 +5901,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
@@ -5689,6 +6080,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
@@ -5729,6 +6121,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
@@ -13923,6 +14316,7 @@
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -18840,6 +19234,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -22753,6 +23148,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
@@ -28152,7 +28548,8 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
     {
@@ -28244,7 +28641,8 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
     {
@@ -28412,6 +28810,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
@@ -29050,6 +29449,7 @@
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
@@ -31429,6 +31829,7 @@
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-PDPL-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
@@ -31726,6 +32127,7 @@
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -31798,6 +32200,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -31929,6 +32332,7 @@
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-PDPL-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
@@ -32067,6 +32471,7 @@
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
@@ -39678,6 +40083,7 @@
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
@@ -40041,6 +40447,7 @@
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
@@ -40248,6 +40655,7 @@
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
@@ -42623,6 +43031,7 @@
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
@@ -42754,6 +43163,7 @@
       ],
       "capability": "CAP-PROCUREMENT",
       "tests": [
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
@@ -42821,6 +43231,7 @@
       ],
       "capability": "CAP-PROCUREMENT",
       "tests": [
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
@@ -42861,6 +43272,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
@@ -43577,6 +43989,7 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",

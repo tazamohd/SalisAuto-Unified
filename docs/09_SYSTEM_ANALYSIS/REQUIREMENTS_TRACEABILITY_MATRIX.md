@@ -30,10 +30,10 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 44 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 44 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 18 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 70 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 23 | 183 | 5 | 35 | 0 | 41 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 40 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 19 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 71 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 24 | 192 | 5 | 35 | 0 | 43 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 41 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 32 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 16 |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (171 of 1453)
+### Endpoints with no linked test (175 of 1462)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -80,6 +80,10 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/accounting/account-groups/:id/history` | accounting:v |
 | POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:d |
 | POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:e |
+| GET | `/api/v1/accounting/journals/:id` | accounting:v |
+| GET | `/api/v1/accounting/journals/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/journals/bulk-update` | accounting:e |
+| GET | `/api/v1/accounting/journals/export` | accounting:x |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v |
@@ -132,12 +136,8 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/job-timer/reasons` | timeclock:v |
 | GET | `/api/v1/job-timer/settings` | timeclock:v |
 | GET | `/api/v1/loaner-agreements` | vehicles:v |
-| GET | `/api/v1/loaner-agreements/:id` | vehicles:v |
-| GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v |
-| GET | `/api/v1/loaner-agreements/export` | vehicles:x |
-| DELETE | `/api/v1/loaner-vehicles/:id` | vehicles:d |
 
-_…and 111 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 115 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (8 of 30)
 

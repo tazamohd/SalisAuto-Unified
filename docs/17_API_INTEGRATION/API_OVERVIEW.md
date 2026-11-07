@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-07
 
-1453 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1462 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**708 of them are generated.** `server/src/registry.ts` describes each of the 130 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 130 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**714 of them are generated.** `server/src/registry.ts` describes each of the 131 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 131 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**745 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**748 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -78,7 +78,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 81 | 52 | 29 | 81 |
+| accounting | 90 | 58 | 32 | 90 |
 | admin | 84 | 24 | 60 | 84 |
 | ai | 26 | 12 | 14 | 26 |
 | aiadmin | 16 | 6 | 10 | 16 |

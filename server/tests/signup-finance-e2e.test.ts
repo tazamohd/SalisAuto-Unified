@@ -189,6 +189,6 @@ describe('a fresh tenant, from sign-up to a paid invoice', () => {
 
   it('seeds nothing a second time', async () => {
     const again = await withAuthPlane(handle.db, (tx) => seedFinanceSetup(tx, { orgId, userId }))
-    expect(again).toEqual({ groupsCreated: 0, accountsCreated: 0 })
+    expect(again).toEqual({ groupsCreated: 0, accountsCreated: 0, journalsCreated: 0, rolesMapped: 0 })
   })
 })

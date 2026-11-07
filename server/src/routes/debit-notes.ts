@@ -46,8 +46,8 @@ import {
   quantityToMilli,
 } from '@salis/contract/rules'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import { applyDebitReversalEffects, CUSTOMER_REFUNDS_ACCOUNT, ensureCustomerRefundsAccount } from '../accounting/credit-effects'
-import { ACCOUNT, postJournalEntry } from '../accounting/posting'
+import { applyDebitReversalEffects } from '../accounting/credit-effects'
+import { postJournalEntry } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { creditNoteLines, creditNoteRefunds, creditNotes, debitNoteLines, debitNotePayments, debitNotes, organizations } from '../db/schema'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../db/document-sequences'
@@ -543,16 +543,18 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
         if (!after) throw conflict('This debit note changed since you loaded it.')
 
         /* Collecting turns the receivable into cash; revenue was recognised
-         * when the note was posted. */
+         * when the note was posted. Numbered in the INV journal with the
+         * note itself, to the cash role it always posted to (finance F1-03). */
         await postJournalEntry(tx, { ...principal, branchId: dn.branchId }, {
+          journal: 'INV',
           entryDate: paidOn,
           ref: dn.code,
           narration: `Payment received against debit note ${dn.code}`,
           source: 'debit_note_payment',
           sourceId: payment.id,
           lines: [
-            { accountCode: ACCOUNT.cash, debitHalalas: amount },
-            { accountCode: ACCOUNT.accountsReceivable, creditHalalas: amount },
+            { role: 'cash', debitHalalas: amount },
+            { role: 'receivableIndividual', creditHalalas: amount },
           ],
         })
         await writeAudit(tx, {
@@ -991,16 +993,16 @@ export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<Invoi
             .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
             .returning()
           if (!after) throw conflict('This credit note changed since you loaded it.')
-          await ensureCustomerRefundsAccount(tx, principal)
           await postJournalEntry(tx, { ...principal, branchId: cn.branchId }, {
+            journal: 'INV',
             entryDate: paidOn,
             ref: cn.code,
             narration: `Refund against credit note ${cn.code} (${dn.code})`,
             source: 'credit_note_refund',
             sourceId: refund.id,
             lines: [
-              { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, debitHalalas: amount },
-              { accountCode: ACCOUNT.cash, creditHalalas: amount },
+              { role: 'customerRefunds', debitHalalas: amount },
+              { role: 'cash', creditHalalas: amount },
             ],
           })
           await writeAudit(tx, {

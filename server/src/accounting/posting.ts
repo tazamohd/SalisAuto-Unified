@@ -14,41 +14,15 @@
  *  account balances move, and one place to read when a figure on a report
  *  looks wrong.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { checkJournalBalanced } from '@salis/contract/rules'
-import { codeInGroupRange, type AccountType } from '@salis/contract'
-import { nextDocumentCode } from '../db/document-sequences'
+import { codeInGroupRange, type AccountRole } from '@salis/contract'
 import { accountGroups, chartOfAccounts, journalEntries, journalLines } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
-
-/** The accounts the posting rules are written against, by the code the seeded
- *  chart of accounts uses. Codes rather than names: a name is presentation and
- *  may be translated, a code is the identifier a bookkeeper works in. */
-export const ACCOUNT = {
-  cash: '1000',
-  accountsReceivable: '1100',
-  inventory: '1200',
-  accountsPayable: '2000',
-  vatPayable: '2100',
-  revenue: '4000',
-  operatingExpenses: '6000',
-  /* The five below are not in the seeded chart. They are provisioned on first
-   * use from `PROVISIONED_ACCOUNTS` (see `ensureProvisionedAccounts`), so an
-   * organization that has never run payroll or settled a claim does not carry
-   * empty accounts for them — and an organization created before these
-   * postings existed gains them the first time it needs them. */
-  insuranceClaimsReceivable: '1150',
-  insuranceSettlementsHeld: '2150',
-  salariesPayable: '2200',
-  payrollDeductionsPayable: '2210',
-  salariesExpense: '6100',
-  /* ── BLK-013 pack S: accounts payable & refunds ──
-   * Input VAT on posted supplier bills. Provisioned, like the five above. */
-  inputVat: '1400',
-  /* ── end pack S ── */
-} as const
+import { accountForRole, journalFor, resolveAccounts } from './accounts'
+import { nextJournalSequenceCode, sequenceYearOf } from './journal-sequences'
 
 /** Which side increases an account, by its class.
  *
@@ -60,14 +34,30 @@ export const ACCOUNT = {
  *  why it is stated once here rather than inline at each call site. */
 const DEBIT_POSITIVE = new Set(['Assets', 'Expense'])
 
-export interface PostingLine {
-  accountCode: string
+interface PostingAmounts {
   debitHalalas?: number
   creditHalalas?: number
   narration?: string | null
 }
 
+/** Which account a line posts to (finance F1-03):
+ *
+ *   - `{ role }` — the organization's default account for that role
+ *     (`company_accounting_settings`). Every posting rule uses this.
+ *   - `{ accountId }` — an account already known by id, e.g. a reversal that
+ *     mirrors the lines of an earlier entry.
+ *   - `{ accountCode }` — a code that comes from *data*, never a literal: the
+ *     expense account a person chose on a supplier bill, and the Odoo import
+ *     path (F1-08). `tests/no-hardcoded-account-codes.test.ts` keeps literals
+ *     out of every posting caller. */
+export type PostingLine = PostingAmounts &
+  ({ role: AccountRole } | { accountId: string } | { accountCode: string })
+
 export interface PostingInput {
+  /** The journal it is posted in, by code: `INV`, `BILL`, `BNK1`, `MADA`,
+   *  `MISC`, or `CSH1` for the posting branch's cash journal (`journalFor`).
+   *  Its entries are numbered `INV/2026/00001` from that journal's sequence. */
+  journal: string
   entryDate: string
   /** The business document this entry came from, e.g. `INV-2026-0142`. */
   ref: string | null
@@ -108,29 +98,64 @@ export async function postJournalEntry(
   const failure = checkJournalBalanced(lines)
   if (failure) throw ruleViolated(failure.message)
 
-  const codes = [...new Set(lines.map((line) => line.accountCode))]
+  const resolved = await resolveAccounts(tx, principal)
+  const journal = journalFor(resolved, input.journal, principal.branchId)
+
+  /* Each line's account, by id where the role or the caller already knows it,
+   * by code otherwise. A role with no account refuses the whole posting. */
+  type Target = { by: 'id'; id: string } | { by: 'code'; code: string }
+  const target: Target[] = lines.map((line): Target =>
+    'role' in line
+      ? { by: 'id', id: accountForRole(resolved, line.role).id }
+      : 'accountId' in line
+        ? { by: 'id', id: line.accountId }
+        : { by: 'code', code: line.accountCode },
+  )
+  const ids = [...new Set(target.flatMap((t) => (t.by === 'id' ? [t.id] : [])))]
+  const codes = [...new Set(target.flatMap((t) => (t.by === 'code' ? [t.code] : [])))]
+  const accountColumns = {
+    id: chartOfAccounts.id,
+    code: chartOfAccounts.code,
+    type: chartOfAccounts.type,
+    balanceHalalas: chartOfAccounts.balanceHalalas,
+    deprecated: chartOfAccounts.deprecated,
+  }
+  /* One statement, ids and codes together, so the row locks are taken in one
+   * pass (lock order: chart rows before the journal sequence row). */
   const accounts = await tx
-    .select({
-      id: chartOfAccounts.id,
-      code: chartOfAccounts.code,
-      type: chartOfAccounts.type,
-      balanceHalalas: chartOfAccounts.balanceHalalas,
-      deprecated: chartOfAccounts.deprecated,
-    })
+    .select(accountColumns)
     .from(chartOfAccounts)
-    .where(and(inArray(chartOfAccounts.code, codes), isNull(chartOfAccounts.deletedAt)))
+    .where(
+      and(
+        eq(chartOfAccounts.orgId, principal.orgId),
+        isNull(chartOfAccounts.deletedAt),
+        or(
+          ids.length ? inArray(chartOfAccounts.id, ids) : undefined,
+          codes.length ? inArray(chartOfAccounts.code, codes) : undefined,
+        ),
+      ),
+    )
     .for('update')
+  const byId = new Map(accounts.map((account) => [account.id, account]))
   const byCode = new Map(accounts.map((account) => [account.code, account]))
 
   /* An archived account (Odoo's "deprecated") keeps its history and takes no
    * new postings (finance F1-01). */
-  const archived = accounts.filter((account) => account.deprecated).map((account) => account.code)
+  const archived = accounts
+    .filter((account) => account.deprecated && (ids.includes(account.id) || codes.includes(account.code)))
+    .map((account) => account.code)
   if (archived.length) {
     throw ruleViolated(
       `Account ${archived.join(', ')} is archived and cannot be posted to. Restore it or post to another account.`,
     )
   }
 
+  const missingIds = ids.filter((id) => !byId.has(id))
+  if (missingIds.length) {
+    throw ruleViolated(
+      `The chart of accounts has no live account ${missingIds.join(', ')}. Check Accounting → Configuration → Default accounts.`,
+    )
+  }
   const missing = codes.filter((code) => !byCode.has(code))
   if (missing.length) {
     /* A code no account holds but an account group's range covers is an
@@ -157,6 +182,12 @@ export async function postJournalEntry(
       `The chart of accounts has no account ${missing.join(', ')}. The ledger cannot be posted to until it does.`,
     )
   }
+  const accountOf = (index: number) => {
+    const t = target[index]
+    const account = !t ? undefined : t.by === 'id' ? byId.get(t.id) : byCode.get(t.code)
+    if (!account) throw ruleViolated('A posting line names no account.')
+    return account
+  }
 
   const totalDebit = lines.reduce((sum, line) => sum + line.debitHalalas, 0)
   const totalCredit = lines.reduce((sum, line) => sum + line.creditHalalas, 0)
@@ -176,7 +207,8 @@ export async function postJournalEntry(
     id: entryId,
     orgId: principal.orgId,
     branchId: principal.branchId,
-    code: await nextJournalCode(tx),
+    journalId: journal.id,
+    code: await nextJournalSequenceCode(tx, journal, sequenceYearOf(input.entryDate)),
     entryDate: input.entryDate,
     ref: input.ref,
     narration: input.narration,
@@ -191,8 +223,7 @@ export async function postJournalEntry(
 
   await tx.insert(journalLines).values(
     lines.map((line, index) => {
-      const account = byCode.get(line.accountCode)
-      if (!account) throw ruleViolated(`Unknown account ${line.accountCode}.`)
+      const account = accountOf(index)
       return {
         id: ulid(),
         orgId: principal.orgId,
@@ -220,27 +251,25 @@ export async function postJournalEntry(
 
   /* Balances move per account, not per line: two lines against one account in
    * the same entry net off, which is what a bookkeeper would expect. */
-  const deltaByCode = new Map<string, number>()
-  for (const line of lines) {
-    const account = byCode.get(line.accountCode)
-    if (!account) continue
+  const deltaById = new Map<string, number>()
+  lines.forEach((line, index) => {
+    const account = accountOf(index)
     const natural = DEBIT_POSITIVE.has(account.type)
       ? line.debitHalalas - line.creditHalalas
       : line.creditHalalas - line.debitHalalas
-    deltaByCode.set(line.accountCode, (deltaByCode.get(line.accountCode) ?? 0) + natural)
-  }
+    deltaById.set(account.id, (deltaById.get(account.id) ?? 0) + natural)
+  })
 
-  for (const [code, delta] of deltaByCode) {
+  for (const [accountId, delta] of deltaById) {
     if (delta === 0) continue
-    const account = byCode.get(code)
-    if (!account) continue
+    if (!byId.has(accountId)) continue
     await tx
       .update(chartOfAccounts)
       .set({
         balanceHalalas: sql`${chartOfAccounts.balanceHalalas} + ${delta}`,
         updatedBy: principal.userId,
       })
-      .where(eq(chartOfAccounts.id, account.id))
+      .where(eq(chartOfAccounts.id, accountId))
   }
 
   return entryId
@@ -271,111 +300,6 @@ export async function alreadyPosted(
   return !!row
 }
 
-export interface ProvisionedAccount {
-  code: string
-  name: string
-  /** Exactly the class strings the seeded chart uses. `DEBIT_POSITIVE` above
-   *  and the trial balance's CASE in `routes/finance-reports.ts` match on these
-   *  literals, so `'Asset'` or `'Liability'` would post without error and then
-   *  sit on the wrong side of every report. */
-  type: 'Assets' | 'Liabilities' | 'Expense'
-  /** Odoo's account type (`drizzle/0146`). The trigger derives `type` from
-   *  it, so the two above must agree: `accountClassOf(accountType) === type`. */
-  accountType: AccountType
-  /** Odoo's "allow reconciliation" — on for the receivables. */
-  reconcile?: boolean
-}
-
-/** Accounts the code, not the seed, owns: created in an organization the first
- *  time a posting needs one.
- *
- *  Why not add them to `scripts/seed.ts`:
- *
- *   - The seed never runs in production. An account that exists only because
- *     the seed wrote it exists in the demo organization and nowhere else, and
- *     the first real payroll run would fail with "no account 2200".
- *   - `seed-fidelity.test.ts` and `repository-swap.test.ts` compare the
- *     `chartOfAccounts` collection row-by-row, by index, against the fixture
- *     it was generated from, sorted by code. Any new code sorts between two
- *     fixture rows and shifts every comparison after it.
- *
- *  So the catalogue lives next to the rules that use it. A provisioned account
- *  opens at a zero balance — it has no history, and only postings move it — and
- *  at `branch_id NULL`: an account is the organization's, not a branch's, and a
- *  NULL-branch row is visible to every branch under `r_branch`, which is what
- *  lets a branch-scoped poster in any branch find it again.
- *
- *  Only these codes are ever auto-created. A missing *core* account (1000,
- *  1100, 2000, 6000, …) still fails the posting loudly in `postJournalEntry`:
- *  a chart that has lost its cash account is a data problem to be looked at,
- *  not something to paper over with an empty replacement. */
-export const PROVISIONED_ACCOUNTS: readonly ProvisionedAccount[] = [
-  { code: '1150', name: 'Insurance Claims Receivable', type: 'Assets', accountType: 'asset_receivable', reconcile: true },
-  { code: '2150', name: 'Insurance Settlements Held', type: 'Liabilities', accountType: 'liability_current' },
-  { code: '2200', name: 'Salaries Payable', type: 'Liabilities', accountType: 'liability_current' },
-  { code: '2210', name: 'Payroll Deductions Payable', type: 'Liabilities', accountType: 'liability_current' },
-  { code: '6100', name: 'Salaries & Wages', type: 'Expense', accountType: 'expense' },
-  /* ── BLK-013 pack S: accounts payable & refunds ──
-   * The VAT a supplier charged on a posted bill: an asset (reclaimable from
-   * the authority) until the VAT return nets it against output VAT. Not in
-   * the seed for the reasons above; created on a bill's first posting. */
-  { code: '1400', name: 'Input VAT Recoverable', type: 'Assets', accountType: 'asset_current' },
-  /* ── end pack S ── */
-]
-
-/** Creates whichever of `codes` are catalogue accounts and do not yet exist.
- *
- *  `INSERT … ON CONFLICT (org_id, code) DO NOTHING` against `coa_org_code_idx`,
- *  inside the caller's transaction and under its RLS context (`org_id` is the
- *  principal's, `branch_id` is NULL, so both `p_tenant` and the `r_branch`
- *  WITH CHECK pass without any scope being raised). Three cases worth naming:
- *
- *   (i)   Two first postings race. The second insert waits on the first's
- *         uncommitted row, then does nothing; `postJournalEntry`'s
- *         `SELECT … FOR UPDATE` runs as a new READ COMMITTED statement and
- *         sees the committed account.
- *   (ii)  A soft-deleted account holds the code. The insert conflicts and
- *         inserts nothing, and `postJournalEntry` refuses with "no account" —
- *         correct: someone retired that account on purpose, and resurrecting
- *         it silently would undo their decision.
- *   (iii) An account with the code exists under a branch the poster cannot
- *         see (the branch-scoped seed chart, DEF-005). Same outcome as (ii):
- *         nothing is inserted and the posting fails loudly. That is today's
- *         behaviour for every seeded account, and the DEF-005 fix removes it.
- *
- *  No audit row: the `created_by`/`updated_by` stamps say who caused it, and
- *  the journal entry that needed the account is the trail. (It also keeps the
- *  audit history of the documents that trigger postings exactly as it was —
- *  `insurance-loans.test.ts` pins a claim's audit actions list exactly.) */
-export async function ensureProvisionedAccounts(
-  tx: Tx,
-  principal: Principal,
-  codes: readonly string[],
-): Promise<void> {
-  const wanted = PROVISIONED_ACCOUNTS.filter((account) => codes.includes(account.code))
-  if (wanted.length === 0) return
-  await tx
-    .insert(chartOfAccounts)
-    .values(
-      wanted.map((account) => ({
-        id: ulid(),
-        orgId: principal.orgId,
-        branchId: null,
-        code: account.code,
-        name: account.name,
-        type: account.type,
-        accountType: account.accountType,
-        reconcile: account.reconcile ?? false,
-        balanceHalalas: 0,
-        childrenCount: 0,
-        parentId: null,
-        createdBy: principal.userId,
-        updatedBy: principal.userId,
-      })),
-    )
-    .onConflictDoNothing({ target: [chartOfAccounts.orgId, chartOfAccounts.code] })
-}
-
 /** Posts `input` unless this (source, sourceId) is already in the ledger.
  *
  *  The entry point for every posting route added after invoices, payments and
@@ -397,8 +321,8 @@ export async function ensureProvisionedAccounts(
  *      would drop every zero line and `checkJournalBalanced` would refuse "at
  *      least two lines", turning a legitimate event into a 422.
  *
- *  Otherwise it provisions any catalogue account the lines name and posts
- *  through `postJournalEntry`, which is still the only writer. */
+ *  Otherwise it posts through `postJournalEntry`, which is still the only
+ *  writer. */
 export async function postOnce(
   tx: Tx,
   principal: Principal,
@@ -409,11 +333,6 @@ export async function postOnce(
     (line) => (line.debitHalalas ?? 0) !== 0 || (line.creditHalalas ?? 0) !== 0,
   )
   if (!moves) return null
-  await ensureProvisionedAccounts(
-    tx,
-    principal,
-    input.lines.map((line) => line.accountCode),
-  )
   return postJournalEntry(tx, principal, input)
 }
 
@@ -434,14 +353,4 @@ export function payrollEntryDate(period: string, today: Date = new Date()): stri
   const month = Number(match[2])
   /* Day 0 of the next month is the last day of this one. */
   return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
-}
-
-/** The next `JE-YYYY-NNNN` in the organization. From the org-wide
- *  `document_sequences` counter, not `count(*)`: under RLS a branch-scoped
- *  poster counted only its branch's entries and collided on
- *  `journal_org_code_idx`, which aborted the invoice issue or payment the
- *  entry was posted inside. The year is today's UTC year, as it always was —
- *  not `entryDate`'s — so a backdated entry is numbered in the current year. */
-async function nextJournalCode(tx: Tx): Promise<string> {
-  return nextDocumentCode(tx, 'JE', { yearly: true })
 }

@@ -18,10 +18,22 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { ACCOUNT, postJournalEntry, type PostingLine } from '../src/accounting/posting'
+import { postJournalEntry, type PostingLine } from '../src/accounting/posting'
 import { withAuthPlane } from '../src/auth/context'
 import { ApiError } from '../src/http/errors'
 import { SEED, startHarness, type Harness } from './harness'
+
+/* The demo chart's codes the default-account roles resolve to (finance
+ * F1-03 removed the `ACCOUNT` constant; postings name roles now). */
+const ACCOUNT = {
+  cash: '1000',
+  accountsReceivable: '1100',
+  inventory: '1200',
+  accountsPayable: '2000',
+  vatPayable: '2100',
+  revenue: '4000',
+  operatingExpenses: '6000',
+} as const
 
 let h: Harness
 
@@ -56,7 +68,7 @@ async function post(lines: PostingLine[]): Promise<ApiError | null> {
       await postJournalEntry(
         tx as never,
         { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner', scope: 'all' } as never,
-        { entryDate: '2026-01-15', ref: null, narration: 'coa test', source: 'test', sourceId: ulid(), lines },
+        { journal: 'MISC', entryDate: '2026-01-15', ref: null, narration: 'coa test', source: 'test', sourceId: ulid(), lines },
       )
     })
     return null

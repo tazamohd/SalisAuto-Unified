@@ -20,53 +20,20 @@
  *
  *  Idempotent: the journal entry is keyed on the note (`alreadyPosted`), and a
  *  second call is a no-op. The caller must hold the invoice row FOR UPDATE
- *  (lock order: invoice → credit_note → chart_of_accounts → JE sequence;
- *  `db/document-sequences.ts`). */
+ *  (lock order: invoice → credit_note → chart_of_accounts → the INV journal
+ *  sequence; `db/document-sequences.ts`). Posted in the INV journal, the
+ *  invoice's own (Odoo posts a credit note in its invoice's sales journal). */
 import { applyCreditToInvoice } from '@salis/contract/rules'
 import { eq } from 'drizzle-orm'
-import { ulid } from 'ulid'
 import { writeAudit, type AuditInput } from '../audit/audit'
 import { reverseForCreditNote } from '../commissions'
-import { chartOfAccounts, creditNotes, debitNotes, invoices } from '../db/schema'
+import { creditNotes, debitNotes, invoices } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers'
-import { ACCOUNT, alreadyPosted, postJournalEntry } from './posting'
+import { alreadyPosted, postJournalEntry } from './posting'
 
 type InvoiceRow = typeof invoices.$inferSelect
 type CreditNoteRow = typeof creditNotes.$inferSelect
-
-/** Customer Refunds Payable. 2300, not 2200: 2200 is Salaries Payable. */
-export const CUSTOMER_REFUNDS_ACCOUNT = {
-  code: '2300',
-  name: 'Customer Refunds Payable',
-  type: 'Liabilities',
-  accountType: 'liability_current',
-} as const
-
-/** Makes sure the organization has account 2300. The chart of accounts exists
- *  only because the seed writes it — after migrations run — so it is created
- *  on first need, org-level, in the caller's transaction. A concurrent first
- *  use or a pre-existing row is a no-op; a soft-deleted 2300 conflicts too,
- *  and `postJournalEntry` then refuses — fail closed, which is right for an
- *  account someone deliberately retired. */
-export async function ensureCustomerRefundsAccount(tx: Tx, principal: Principal): Promise<void> {
-  await tx
-    .insert(chartOfAccounts)
-    .values({
-      id: ulid(),
-      orgId: principal.orgId,
-      branchId: null,
-      code: CUSTOMER_REFUNDS_ACCOUNT.code,
-      name: CUSTOMER_REFUNDS_ACCOUNT.name,
-      type: CUSTOMER_REFUNDS_ACCOUNT.type,
-      accountType: CUSTOMER_REFUNDS_ACCOUNT.accountType,
-      balanceHalalas: 0,
-      childrenCount: 0,
-      createdBy: principal.userId,
-      updatedBy: principal.userId,
-    })
-    .onConflictDoNothing({ target: [chartOfAccounts.orgId, chartOfAccounts.code] })
-}
 
 export interface CreditEffects {
   invoice: InvoiceRow
@@ -127,19 +94,19 @@ export async function applyCreditNoteEffects(
    * receivables for the part that reduced what the customer owed and Cr
    * Customer Refunds Payable for the part already paid, now owed back. A zero
    * line is dropped by postJournalEntry. Dated at the note's tax point. */
-  if (settle.refundableHalalas > 0) await ensureCustomerRefundsAccount(tx, principal)
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
   await postJournalEntry(tx, principal, {
+    journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
     ref: note.code,
     narration: `Credit note ${note.code} against ${invoice.code}`,
     source: 'credit_note',
     sourceId: note.id,
     lines: [
-      { accountCode: ACCOUNT.revenue, debitHalalas: note.totalHalalas - note.taxHalalas },
-      { accountCode: ACCOUNT.vatPayable, debitHalalas: note.taxHalalas },
-      { accountCode: ACCOUNT.accountsReceivable, creditHalalas: settle.appliedHalalas },
-      { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, creditHalalas: settle.refundableHalalas },
+      { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas },
+      { role: 'outputVat', debitHalalas: note.taxHalalas },
+      { role: 'receivableIndividual', creditHalalas: settle.appliedHalalas },
+      { role: 'customerRefunds', creditHalalas: settle.refundableHalalas },
     ],
   })
 
@@ -222,19 +189,19 @@ export async function applyDebitReversalEffects(
     .returning()
   if (!noteAfter || !debitAfter) throw new Error('reversal effects: the note or its debit note vanished under lock')
 
-  if (refundable > 0) await ensureCustomerRefundsAccount(tx, principal)
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
   await postJournalEntry(tx, principal, {
+    journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
     ref: note.code,
     narration: `Credit note ${note.code} reversing debit note ${debitNote.code}`,
     source: 'credit_note',
     sourceId: note.id,
     lines: [
-      { accountCode: ACCOUNT.revenue, debitHalalas: note.totalHalalas - note.taxHalalas },
-      { accountCode: ACCOUNT.vatPayable, debitHalalas: note.taxHalalas },
-      { accountCode: ACCOUNT.accountsReceivable, creditHalalas: applied },
-      { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, creditHalalas: refundable },
+      { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas },
+      { role: 'outputVat', debitHalalas: note.taxHalalas },
+      { role: 'receivableIndividual', creditHalalas: applied },
+      { role: 'customerRefunds', creditHalalas: refundable },
     ],
   })
 

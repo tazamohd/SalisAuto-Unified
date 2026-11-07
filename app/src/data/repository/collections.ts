@@ -10,7 +10,7 @@ import type {
 } from '../compliance-types'
 import type { Collection } from './types'
 import type { RepairCaseRow } from './rows-repair-cases'
-import type { AccountGroupRow, AccountRow } from './rows-accounts'
+import type { AccountGroupRow, AccountRow, JournalEntryRow } from './rows-accounts'
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
@@ -181,7 +181,7 @@ export interface Repository {
   feedback: Collection<FeedbackRow>
   chartOfAccounts: Collection<AccountRow>
   accountGroups: Collection<AccountGroupRow>
-  journalEntries: Collection<WithMeta<(typeof T.JOURNAL_ENTRIES)[number]>>
+  journalEntries: Collection<JournalEntryRow>
   expenses: Collection<WithMeta<(typeof T.EXPENSES_DATA)[number]>>
   bankStatements: Collection<BankStatementRow>
   savedReports: Collection<SavedReportRow>

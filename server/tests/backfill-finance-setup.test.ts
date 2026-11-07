@@ -4,7 +4,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { SA_GARAGE_ACCOUNTS, SA_GARAGE_GROUPS } from '../src/accounting/templates/sa-garage'
+import { ACCOUNT_ROLE_VALUES } from '@salis/contract'
+import { SA_GARAGE_ACCOUNTS, SA_GARAGE_GROUPS, SA_GARAGE_JOURNALS } from '../src/accounting/templates/sa-garage'
 import { backfillFinanceSetup } from '../scripts/backfill-finance-setup'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
@@ -54,6 +55,8 @@ describe('backfillFinanceSetup', () => {
     const second = await backfillFinanceSetup(admin.db)
     expect(second.groupsCreated).toBe(0)
     expect(second.accountsCreated).toBe(0)
+    expect(second.journalsCreated).toBe(0)
+    expect(second.rolesMapped).toBe(0)
     expect(second.failed).toBe(0)
     expect(await counts(orgId)).toEqual({ accounts: SA_GARAGE_ACCOUNTS.length, groups: SA_GARAGE_GROUPS.length })
   })
@@ -69,8 +72,15 @@ describe('backfillFinanceSetup', () => {
     const summary = await backfillFinanceSetup(admin.db, (l) => lines.push(l))
     const line = summary.lines.find((l) => l.orgId === orgId)
     expect(line?.accountsCreated).toBe(SA_GARAGE_ACCOUNTS.length - 1)
-    expect(lines).toContain(`org ${orgId} Own Chart Garage: +${SA_GARAGE_GROUPS.length} groups +${SA_GARAGE_ACCOUNTS.length - 1} accounts`)
-    expect(lines.at(-1)).toMatch(/^total: \d+ organization\(s\), \+\d+ groups \+\d+ accounts, 0 failed$/)
+    /* No branch, so no cash journal: the five org-level journals (F1-03), and
+     * every role the template maps. */
+    const orgJournals = SA_GARAGE_JOURNALS.filter((j) => !j.perBranch).length
+    expect(lines).toContain(
+      `org ${orgId} Own Chart Garage: +${SA_GARAGE_GROUPS.length} groups +${SA_GARAGE_ACCOUNTS.length - 1} accounts +${orgJournals} journals +${ACCOUNT_ROLE_VALUES.length} default accounts`,
+    )
+    expect(lines.at(-1)).toMatch(
+      /^total: \d+ organization\(s\), \+\d+ groups \+\d+ accounts \+\d+ journals \+\d+ default accounts, 0 failed$/,
+    )
 
     const rows = await admin.db.transaction(async (tx) => {
       await tx.execute(sql`select set_config('app.org_id', ${orgId}, true), set_config('app.scope', 'all', true)`)

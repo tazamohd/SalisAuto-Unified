@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 675,
-    "cases": 7235,
+    "suites": 679,
+    "cases": 7264,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 371,
       "SECURITY": 327,
-      "UNIT_OR_API": 5487,
+      "UNIT_OR_API": 5516,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -10806,6 +10806,7 @@
         "adds an empty line without moving the total",
         "refuses to send an invoice with nothing on it",
         "sums debits and credits from the entries and reports the batch balanced",
+        "shows the journal of each entry, and a fixture entry (posted before journals) as legacy",
         "reports the report and the ledger the same revenue figure",
         "derives receivable from the invoices that are not paid",
         "F-008 fixed: the seeded balance sheet balances, and shows no warning",
@@ -10813,7 +10814,7 @@
         "weights the pipeline by probability, so the forecast sits below the gross",
         "averages the deal size over the opportunities it actually has"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -12161,6 +12162,68 @@
         "customer",
         "qc",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+      "file": "server/tests/accounting-settings.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET / PATCH /accounting/settings",
+        "isolation",
+        "the journal writer"
+      ],
+      "cases": [
+        "shows every role, the template defaults opened on first read",
+        "remaps a role, and unmaps one with null",
+        "refuses an account of another organization, an unknown key, and an unknown id (400)",
+        "is refused to a technician (403), and PATCH to a role without accounting:e",
+        "keeps each organization to its own journals and settings",
+        "shows a branch-scoped user the organization’s journals and its own cash journal only",
+        "creates a cash journal for a branch, and refuses a branch on any other type",
+        "refuses another organization’s account as a journal default (400)",
+        "keeps a journal’s code once it has numbered an entry (409, both languages), and lets it change before",
+        "does not delete a journal"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/journals/${journal._id}",
+          "norm": "accounting/journals/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/accounting/journals/${inv._id}",
+          "norm": "accounting/journals/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "technician",
+        "manager"
       ]
     },
     {
@@ -18070,10 +18133,10 @@
       "cases": [
         "checkout is an honest 503, and the read-back lists nothing",
         "lists an opened checkout as initiated, with its redirect, in halalas",
-        "after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr cash / Cr receivables",
+        "after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr card clearing / Cr receivables",
         "403s a role without payments:v; 404s another tenant and an unknown invoice",
         "is empty before any refund",
-        "lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr cash",
+        "lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr card clearing",
         "403s a role without payments:v; 404s another tenant and an unknown checkout"
       ],
       "caseCount": 7,
@@ -20240,7 +20303,7 @@
         "numbers the flat series (EST, REQ, PO) above the seeded codes",
         "gives two branches of one org distinct, consecutive invoice codes (no 409)",
         "keeps every code distinct under parallel creates from two branches",
-        "numbers the parallel postings with distinct, consecutive JE codes",
+        "numbers the parallel postings with distinct, consecutive INV journal codes",
         "forms one linear, verifiable chain across both branches",
         "lets only one of two simultaneous issues of the same invoice through",
         "does not advance the chain when the issue is refused",
@@ -21892,7 +21955,7 @@
         "gives every account an Arabic name",
         "places every account in exactly one narrowest group of its own class",
         "nests a child group inside the range of its parent, in the same class",
-        "keeps the receivable, revenue and cash accounts of ACCOUNT in their classes",
+        "keeps every role in the class its postings assume",
         "maps every default-account role to a template account, and names every role",
         "gives each journal a unique code and a default account that exists",
         "posts taxes to template accounts, with the 15% VAT rate in basis points",
@@ -24467,6 +24530,27 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOURNAL-SEQUENCES-TEST-TS",
+      "file": "server/tests/journal-sequences.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "journal sequences"
+      ],
+      "cases": [
+        "numbers two concurrent postings on INV consecutively, with no gap",
+        "gives a rolled-back posting’s number back",
+        "starts another organization at 00001",
+        "starts a new year at 00001 and carries the old one on",
+        "writes the journal on the entry and keeps one counter row per journal and year"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "test"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-JOURNAL-SOURCE-UNIQUE-TEST-TS",
       "file": "server/tests/journal-source-unique.test.ts",
       "kind": "UNIT_OR_API",
@@ -26194,6 +26278,21 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-NO-HARDCODED-ACCOUNT-CODES-TEST-TS",
+      "file": "server/tests/no-hardcoded-account-codes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "no hard-coded account codes in posting code"
+      ],
+      "cases": [
+        "covers the accounting module and every posting caller"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
       "file": "server/tests/notifications.test.ts",
       "kind": "UNIT_OR_API",
@@ -27403,7 +27502,7 @@
         "replays the stored response and posts exactly one entry",
         "refuses a missing key, an unknown method and a missing invoice",
         "refuses a receipt against a draft invoice",
-        "settles the balance by invoice code, clears the receipt and posts Dr cash / Cr receivables once",
+        "settles the balance by invoice code, clears the receipt and posts Dr card clearing / Cr receivables once",
         "lets only one of two concurrent receipts with different keys take the balance",
         "is 404 on another tenant's invoice and 403 without the payments grant"
       ],
@@ -27458,13 +27557,13 @@
         "stays unconfigured when moyasar is selected with a credential missing, naming only what is missing",
         "refuses a card refund with 503 and writes nothing, while counter refunds stay available",
         "opens a hosted page through the Moyasar API with halalas and our ids in metadata",
-        "captures once on a signed webhook, posts Dr cash / Cr receivables, and ignores redelivery",
+        "captures once on a signed webhook, posts Dr card clearing / Cr receivables, and ignores redelivery",
         "re-reads the gateway: a webhook claiming \"paid\" for an unpaid checkout captures nothing",
         "rejects a webhook with a missing or wrong signature, before touching anything",
         "captures exactly once when confirms race each other",
         "charges the browser token, returns the 3-D Secure URL, and never sends a card number",
         "records a declined card as failed and an amount mismatch as unapplied, posting neither",
-        "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr cash",
+        "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr card clearing",
         "leaves a refused refund retryable under the same key, and never pays it twice",
         "keeps a refund the gateway paid but the books could not record out of the retryable state",
         "requires an Idempotency-Key, and refuses a payment from another invoice",
@@ -28369,6 +28468,180 @@
         "parts",
         "customer",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+      "file": "server/tests/posting-roles.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "invoice issue resolves its accounts from the settings",
+        "every automatic posting carries a journal and its sequence number",
+        "purchases"
+      ],
+      "cases": [
+        "posts Dr the receivable and Cr the income account the settings name, in INV",
+        "moves the next invoice when labour income is remapped through PATCH /accounting/settings",
+        "refuses a posting whose role is unmapped, naming the role, and posts nothing",
+        "invoice payments: cash in the branch cash journal, cards in MADA, a transfer in BNK1",
+        "a credit note reverses in INV",
+        "a debit note posts in INV",
+        "a supplier bill posts in BILL and its bank payment in BNK1",
+        "a goods receipt posts in BILL",
+        "a payroll run posts in MISC",
+        "an insurance claim: the approval in INV, the settlement in MISC",
+        "an expense: approval and payment in MISC",
+        "shows the journal on the journal-entries list, and legacy entries as such"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${draft._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${issued._id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${issued._id}/debit-notes",
+          "norm": "invoices/*/debit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${note.id}/issue",
+          "norm": "debit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "GET",
+          "path": "/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs/${runId}/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": "GET",
+          "path": "/insurance-policies",
+          "norm": "insurance-policies"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance-claims",
+          "norm": "insurance-claims"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance-claims/${claimId}/approve",
+          "norm": "insurance-claims/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance-claims/${claimId}/pay",
+          "norm": "insurance-claims/*/pay"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/EXP-0044/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${expense!.id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "procurement",
+        "hr"
       ]
     },
     {

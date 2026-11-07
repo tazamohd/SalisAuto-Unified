@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-07
 
 ## Purpose and scope
 
@@ -69,7 +69,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/commissions/rules` | hr:c | explicit | — | **0** |
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | **0** |
 | GET | `/api/v1/commissions/statement` | hr:v | explicit | — | **0** |
-| GET | `/api/v1/employees` | hr:v | generated | — | 19 |
+| GET | `/api/v1/employees` | hr:v | generated | — | 20 |
 | POST | `/api/v1/employees` | hr:c | generated | — | 5 |
 | DELETE | `/api/v1/employees/:id` | hr:d | generated | — | 2 |
 | GET | `/api/v1/employees/:id` | hr:v | generated | — | 2 |
@@ -101,7 +101,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/leave-requests/bulk-update` | hr:e | generated | — | 2 |
 | GET | `/api/v1/leave-requests/export` | hr:x | generated | — | 2 |
 | GET | `/api/v1/payroll/lines` | hr:v | generated | — | 3 |
-| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 6 |
+| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 7 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:d | generated | — | 3 |
 | GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | 2 |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | 2 |
@@ -110,12 +110,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:e | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/export` | hr:x | generated | — | 2 |
 | GET | `/api/v1/payroll/runs` | hr:v | generated | — | 3 |
-| POST | `/api/v1/payroll/runs` | hr:c | generated | — | 16 |
+| POST | `/api/v1/payroll/runs` | hr:c | generated | — | 17 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:d | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id` | hr:v | generated | — | 4 |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:e | generated | — | 4 |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 6 |
+| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 7 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:d | generated | — | 3 |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:e | generated | — | 2 |
 | GET | `/api/v1/payroll/runs/export` | hr:x | generated | — | 4 |

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4799 in total.
+Every column of every table, 4859 in total.
 
 ## `organizations`
 
@@ -2213,6 +2213,96 @@ Odoo's `account.group` (finance F1-01, `drizzle/0146`): a named range of account
 | `account_groups_org_range_idx` | yes | orgId, codePrefixStart, codePrefixEnd |
 | `account_groups_org_parent_idx` | no | orgId, parentId |
 
+## `account_journals`
+
+Odoo's `account.journal`. Every posting is made in one, and its entries are numbered from the journal's own gapless sequence per year (`journalSequences`). A cash journal is a branch's cash box and may carry `branchId`; every other type is the organization's (`account_journals_branch_only_cash` CHECK, SQL only). The account columns are same-org references to the chart.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(8) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `type` | varchar(16) | NOT NULL | — | — | — |
+| `default_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `suspense_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `profit_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `loss_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_journals_org_code_idx` | yes | orgId, code |
+| `account_journals_org_id_key` | yes | orgId, id |
+| `account_journals_org_type_branch_idx` | no | orgId, type, branchId |
+
+## `company_accounting_settings`
+
+The organization's default accounts, by the role the posting rules give them (`ACCOUNT_ROLES` in the contract; `resolveAccounts` reads it). One row per organization, org-level (`company_accounting_settings_org_level` CHECK). A NULL role is unmapped and a posting that needs it is refused — never posted to a literal code. `fiscalLockDate` is read from F2-07.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `receivable_individual_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `receivable_corporate_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `payable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_labour_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_parts_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `expense_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `discount_allowed_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `suspense_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `outstanding_receipts_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `outstanding_payments_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `cash_difference_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `exchange_difference_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `output_vat_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `input_vat_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_refunds_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `goods_received_not_billed_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `inventory_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `insurance_claims_receivable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `insurance_settlements_held_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `salaries_payable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `payroll_deductions_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `salaries_expense_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `cash_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `bank_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `mada_clearing_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `fiscal_lock_date` | date | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `company_accounting_settings_org_idx` | yes | orgId |
+
+## `journal_sequences`
+
+The next number of a journal's entries in one year. Advanced only by `nextJournalSequenceCode` inside the posting's transaction, so a rolled-back posting returns its number. RLS is org-only, like `documentSequences`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `journal_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `year` | integer | NOT NULL | — | — | — |
+| `next_number` | integer | NOT NULL | — | 1 | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
 ## `journal_entries`
 
 The general-ledger entry header. A posted entry is append-only in the database (OC-01, `drizzle/0106`): triggers refuse UPDATE, DELETE and TRUNCATE once `status` is `'posted'`, on this table and on `journal_lines`. A correction is a new, reversing entry — which is already the only correction `accounting/credit-effects.ts` makes. A draft entry is ordinary editable data; `journal_lines_balanced` (`drizzle/0031`) is the rule that governs it.
@@ -2237,10 +2327,12 @@ The general-ledger entry header. A posted entry is append-only in the database (
 | `status` | varchar(16) | NOT NULL | — | 'draft' | — |
 | `source` | varchar(32) | nullable | — | — | — |
 | `source_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `journal_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `journal_org_code_idx` | yes | orgId, code |
+| `journal_entries_org_journal_date_idx` | no | orgId, journalId, entryDate |
 | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 | `journal_entries_org_id_key` | yes | orgId, id |

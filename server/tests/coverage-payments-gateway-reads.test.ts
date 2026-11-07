@@ -192,8 +192,10 @@ describe('GET /invoices/:id/gateway-payments — against the Moyasar mock', () =
     })
   })
 
-  it('after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr cash / Cr receivables', async () => {
-    const before = { cash: await balance('1000'), ar: await balance('1100') }
+  /* Finance F1-03: a card capture posts in the MADA journal, to the mada and
+   * cards clearing account (template 1020), not the cash box. */
+  it('after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr card clearing / Cr receivables', async () => {
+    const before = { cash: await balance('1020'), ar: await balance('1100') }
     moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
     const confirmed = expectStatus(
       await online('accountant').post('/api/v1/gateway-payments/:id/confirm', { id: gatewayPaymentId }, {}),
@@ -220,7 +222,7 @@ describe('GET /invoices/:id/gateway-payments — against the Moyasar mock', () =
       sql`select id from journal_entries where source = 'payment' and source_id = ${row!.paymentId}`,
     )
     expect(entries).toHaveLength(1)
-    expect(await balance('1000')).toBe(before.cash + 115_000)
+    expect(await balance('1020')).toBe(before.cash + 115_000)
     expect(await balance('1100')).toBe(before.ar - 115_000)
   })
 
@@ -241,7 +243,7 @@ describe('GET /gateway-payments/:id/refunds', () => {
     expect(listed.rows).toEqual([])
   })
 
-  it('lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr cash', async () => {
+  it('lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr card clearing', async () => {
     const draft = expectStatus(
       await online('accountant').post('/api/v1/invoices/:id/credit-notes', { id: invoice._id }, {
         reasonCode: 'cancellation',
@@ -251,7 +253,7 @@ describe('GET /gateway-payments/:id/refunds', () => {
     ) as { _id: string }
     expectStatus(await online('accountant').post('/api/v1/credit-notes/:id/issue', { id: draft._id }, {}), 200)
 
-    const before = { cash: await balance('1000'), payable: await balance('2300') }
+    const before = { cash: await balance('1020'), payable: await balance('2300') }
     const refunded = expectStatus(
       await online('accountant').post(
         '/api/v1/credit-notes/:id/card-refund',
@@ -278,7 +280,7 @@ describe('GET /gateway-payments/:id/refunds', () => {
       mock: false,
     })
 
-    expect(await balance('1000')).toBe(before.cash - 23_050)
+    expect(await balance('1020')).toBe(before.cash - 23_050)
     expect(await balance('2300')).toBe(before.payable - 23_050)
 
     /* The checkout read-back reflects the partial refund too. */

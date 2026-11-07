@@ -19,6 +19,8 @@ import { parseWorkflowSteps } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
+/* finance F1-03 */
+import { LEGACY_JOURNAL_LABEL } from '@salis/contract'
 import * as s from './db/schema'
 import { zatcaShareable as zatcaQrVisible } from './zatca/share'
 import {
@@ -1183,6 +1185,40 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   define({
+    /* Odoo's `account.journal` (finance F1-03, `drizzle/0147`). Org-level but
+     * for cash journals, which may belong to a branch; `r_branch` shows a
+     * branch the organization's journals and its own cash journal. Retired
+     * with `active`, never deleted: entries and their numbers name it. */
+    key: 'accountJournals',
+    path: 'accounting/journals',
+    table: s.accountJournals,
+    module: 'accounting',
+    entity: 'account_journal',
+    search: ['code', 'name', 'nameAr'],
+    sortable: ['code', 'name', 'type'],
+    filterable: ['type', 'active', 'branchId'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    deletable: false,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      nameAr: row.nameAr ?? '',
+      type: row.type,
+      defaultAccountId: row.defaultAccountId,
+      suspenseAccountId: row.suspenseAccountId,
+      profitAccountId: row.profitAccountId,
+      lossAccountId: row.lossAccountId,
+      branchId: row.branchId,
+      cashBranchId: row.type === 'cash' ? row.branchId : null,
+      active: row.active,
+      odooExternalId: row.odooExternalId ?? '',
+    }),
+  }),
+
+  define({
     key: 'journalEntries',
     path: 'accounting/journal-entries',
     table: s.journalEntries,
@@ -1202,6 +1238,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       debit: sarString(row.debitHalalas),
       credit: sarString(row.creditHalalas),
       status: row.status,
+      /* Finance F1-03: the journal's code, which is the prefix of the
+       * entry's own number (`INV/2026/00001`; a journal's code cannot change
+       * once it has numbered an entry). An entry posted before journals has
+       * no journal and is shown as a legacy entry. */
+      journal: row.journalId ? row.code.split('/')[0] : LEGACY_JOURNAL_LABEL.en,
+      journalAr: row.journalId ? row.code.split('/')[0] : LEGACY_JOURNAL_LABEL.ar,
+      journalId: row.journalId,
     }),
   }),
 
