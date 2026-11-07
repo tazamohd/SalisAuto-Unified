@@ -9,6 +9,7 @@ import {
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { BrandWordmark } from './BrandLogo'
 
 /** What a screen tells the mobile chrome about itself. */
 export interface MobileAppBarState {
@@ -54,7 +55,7 @@ export function useMobileAppBar({ title, caption }: MobileAppBarState): void {
 
 const NAVY_BUTTON = cn(
   'inline-flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-white/5 text-white',
-  'transition-colors duration-200 hover:bg-white/10 motion-reduce:transition-none',
+  'transition-colors duration-200 hover:bg-sidebar-hover motion-reduce:transition-none',
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
 )
 
@@ -103,9 +104,7 @@ export function MobileAppBar({
              second one here would give every mobile page two. */
           <span className="truncate font-display text-base font-bold leading-6">{title}</span>
         ) : (
-          <span dir="ltr" lang="en" className="self-start font-display text-lg font-bold leading-6 tracking-[0.04em]">
-            SALIS <span className="text-salis-bright">AUTO</span>
-          </span>
+          <BrandWordmark size="md" />
         )}
         {caption ? <span className="truncate text-xs leading-4 text-white/70">{caption}</span> : null}
       </div>

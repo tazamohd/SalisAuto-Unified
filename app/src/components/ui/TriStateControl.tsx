@@ -1,15 +1,14 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { Bilingual } from './Bilingual'
+import { Bilingual, type BilingualText } from './Bilingual'
 
 /** One inspection item's result (master §5, "Inspection result control"). */
 export type InspectionResult = 'ok' | 'monitor' | 'repair'
 
 interface Option {
   value: InspectionResult
-  en: string
-  ar: string
+  label: BilingualText
   /** SVG path data, drawn as a 24-unit stroke icon. */
   icon: string
   selected: string
@@ -22,24 +21,21 @@ interface Option {
 const OPTIONS: readonly Option[] = [
   {
     value: 'ok',
-    en: 'OK',
-    ar: 'سليم',
+    label: { en: 'OK', ar: 'سليم' },
     icon: 'M20 6L9 17l-5-5',
     selected: 'border-salis-blue bg-salis-blue text-white',
     sub: 'text-white',
   },
   {
     value: 'monitor',
-    en: 'Monitor',
-    ar: 'مراقبة',
+    label: { en: 'Monitor', ar: 'مراقبة' },
     icon: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
     selected: 'border-border-strong bg-chip text-heading',
     sub: 'text-heading',
   },
   {
     value: 'repair',
-    en: 'Needs repair',
-    ar: 'يحتاج إصلاح',
+    label: { en: 'Needs repair', ar: 'يحتاج إصلاح' },
     icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
     selected: 'border-salis-orange bg-salis-orange text-on-orange',
     sub: 'text-on-orange',
@@ -144,7 +140,7 @@ export function TriStateControl({
             >
               <path d={option.icon} />
             </svg>
-            <Bilingual en={option.en} ar={option.ar} inline subClassName={checked ? option.sub : undefined} />
+            <Bilingual en={option.label.en} ar={option.label.ar} inline subClassName={checked ? option.sub : undefined} />
           </button>
         )
       })}

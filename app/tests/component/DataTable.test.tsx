@@ -79,7 +79,7 @@ describe('DataTable — desktop', () => {
   it('shows placeholders while loading, and no data rows', () => {
     const { container } = renderWithProviders(table(JOBS, { loading: true }))
     expect(screen.queryByText('Ahmed Al-Rashid')).not.toBeInTheDocument()
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
+    expect(container.querySelectorAll('[class*="pulse"]').length).toBeGreaterThan(0)
     // The header stays put so the column widths do not jump when data lands.
     expect(screen.getByRole('columnheader', { name: 'Job ID' })).toBeInTheDocument()
   })
@@ -194,7 +194,7 @@ describe('DataTable — mobile card layout', () => {
 
     const { container } = renderWithProviders(table(JOBS, { loading: true }))
     expect(screen.queryByText('Ahmed Al-Rashid')).not.toBeInTheDocument()
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
+    expect(container.querySelectorAll('[class*="pulse"]').length).toBeGreaterThan(0)
   })
 
   it('switches layouts live when the viewport crosses the breakpoint', () => {

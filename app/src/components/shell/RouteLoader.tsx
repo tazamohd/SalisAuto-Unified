@@ -56,7 +56,7 @@ export function RouteLoader() {
         dir={loading.lang === 'ar' ? 'rtl' : 'ltr'}
         style={{
           fontSize: 13,
-          color: 'var(--text-muted, #526176)',
+          color: 'var(--text-muted, #5B6878)',
         }}
       >
         {loading.text}

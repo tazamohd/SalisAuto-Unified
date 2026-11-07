@@ -33,9 +33,15 @@ export function BottomActionBar({
   const isMobile = useIsMobile()
   const setActionBars = useMobileChrome()?.setActionBars
   useEffect(() => {
-    if (!setActionBars || !isMobile) return
-    setActionBars((n) => n + 1)
-    return () => setActionBars((n) => n - 1)
+    if (!isMobile) return
+    if (setActionBars) {
+      // Inside `AppShell`, which then pads the page and sets `--bottom-bar-h`
+      // for whichever bottom bar is showing.
+      setActionBars((n) => n + 1)
+      return () => setActionBars((n) => n - 1)
+    }
+    // Outside it (a portal screen) nothing else owns the variable.
+    return publishBottomBarHeight(ACTION_BAR_HEIGHT)
   }, [setActionBars, isMobile])
 
   return (
@@ -69,6 +75,19 @@ export function BottomActionBar({
   )
 }
 
-/** Room the bar takes at the bottom of the page: 52px control, 12px above and
- *  below, the line, and the home-indicator inset. */
-export const ACTION_BAR_CLEARANCE = 'calc(4.75rem + 1px + var(--safe-bottom))'
+/** The bar's own height: 52px control, 12px above and below, and the line —
+ *  without the home-indicator inset. */
+export const ACTION_BAR_HEIGHT = 'calc(4.75rem + 1px)'
+
+/** Room the bar takes at the bottom of the page, inset included. */
+export const ACTION_BAR_CLEARANCE = `calc(${ACTION_BAR_HEIGHT} + var(--safe-bottom))`
+
+/** Publish the height of the fixed bar on the bottom edge as
+ *  `--bottom-bar-h` on the root element, so fixed layers above it — the
+ *  Toast — lift clear of it. The value excludes the safe-area inset, which
+ *  those layers add themselves. Returns the cleanup that removes it. */
+export function publishBottomBarHeight(height: string): () => void {
+  const root = document.documentElement
+  root.style.setProperty('--bottom-bar-h', height)
+  return () => root.style.removeProperty('--bottom-bar-h')
+}

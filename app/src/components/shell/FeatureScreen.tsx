@@ -140,6 +140,8 @@ export function StatCard({ label, value, caption, highlight, tone, icon }: Stat)
 
   return (
     <Card
+      role="group"
+      aria-label={t(label)}
       tint={attention ? 'orange' : highlight ? 'blue' : undefined}
       className="relative overflow-hidden p-5"
     >

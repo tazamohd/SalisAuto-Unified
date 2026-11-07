@@ -4257,7 +4257,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "There are": "يوجد",
   "things to fix": "أخطاء",
   "things to fix, 11 or more": "خطأً",
-  "(optional)": "(اختياري)",
+  "(optional)": "(اختياري · optional)",
   "Keep it": "رجوع",
   "No connection — saving on this device": "لا يوجد اتصال — يتم الحفظ على الجهاز",
   "Your work will sync when you reconnect": "ستتم مزامنة عملك عند عودة الاتصال",

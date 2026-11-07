@@ -30,7 +30,7 @@ export function Topbar() {
         onClick={() => setSearchOpen(true)}
         aria-haspopup="dialog"
         className={cn(
-          'flex h-11 min-w-0 max-w-[520px] flex-[1_1_320px] cursor-pointer items-center gap-2 rounded-md border border-border bg-page px-3 text-start text-sm text-muted',
+          'flex h-11 min-w-0 max-w-[520px] flex-[1_1_320px] cursor-pointer items-center gap-2 rounded-md border border-border bg-inset px-3 text-start text-sm text-muted',
           'transition-colors duration-200 hover:border-border-strong motion-reduce:transition-none',
           'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
         )}

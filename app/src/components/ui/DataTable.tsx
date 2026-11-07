@@ -288,12 +288,12 @@ export function DataTable<TRow>({
                           'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
                         )}
                       >
-                        <HeaderLabel header={column.header} />
+                        <HeaderLabel label={t(column.header)} source={column.header} />
                         <SortIcon direction={active ? sort?.direction : undefined} />
                       </button>
                     ) : (
                       <span className="inline-flex min-h-11 items-center">
-                        <HeaderLabel header={column.header} />
+                        <HeaderLabel label={t(column.header)} source={column.header} />
                       </span>
                     )}
                   </th>
@@ -396,19 +396,20 @@ function alignOf<TRow>(column: Column<TRow>): 'start' | 'end' {
 /** Arabic over its English in an Arabic session; one line otherwise, and one
  *  line for a header that has no translation (a branch name is record data).
  *
- *  The English line is `aria-hidden`: the header's accessible name stays the
+ *  The English line is `translate="no"` — it is English on purpose, and a
+ *  page translator turning it Arabic would print the header twice — and
+ *  `aria-hidden`: the header's accessible name stays the
  *  reading language's word, which is what a screen reader in that language
  *  should say and what the screens' tests look headers up by. */
-function HeaderLabel({ header }: { header: string }) {
-  const { t, rtl } = usePreferences()
-  const primary = t(header)
-  const english = rtl && primary !== header
+function HeaderLabel({ label, source }: { label: string; source: string }) {
+  const { rtl } = usePreferences()
+  const english = rtl && label !== source
   return (
     <span className="flex flex-col leading-5">
-      <span>{primary}</span>
+      <span>{label}</span>
       {english ? (
-        <span lang="en" aria-hidden="true" className="text-xs font-normal leading-4 text-muted">
-          {header}
+        <span lang="en" translate="no" aria-hidden="true" className="text-xs font-normal leading-4 text-muted">
+          {source}
         </span>
       ) : null}
     </span>

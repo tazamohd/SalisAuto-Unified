@@ -35,7 +35,13 @@ function statValue(label: string): number {
   const value = screen
     .getAllByText(label)
     .map((node) => node.nextElementSibling)
-    .find((node) => node instanceof HTMLElement && node.className.includes('font-display'))
+    .find(
+      (node) =>
+        node instanceof HTMLElement &&
+        // A screen-local card draws its figure in display type; the shared
+        // `StatCard` draws it as a mono LTR span inside the paragraph.
+        (node.className.includes('font-display') || node.querySelector('span.font-mono') !== null),
+    )
   if (!value) throw new Error(`no metric card labelled "${label}"`)
   return parseSar(value.textContent ?? '')
 }

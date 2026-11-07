@@ -127,7 +127,7 @@ export function SearchSelectField({
 
       {/* Dropdown with a search input and the filtered option list. */}
       {open ? (
-        <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card shadow-lg">
+        <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card">
           <div className="p-2">
             <input
               type="text"

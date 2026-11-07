@@ -38,6 +38,7 @@ export default {
         card: 'var(--surface-card)',
         inset: 'var(--surface-inset)',
         sidebar: 'var(--surface-sidebar)',
+        'sidebar-hover': 'var(--sidebar-hover)',
         border: 'var(--border-default)',
         'border-strong': 'var(--border-strong)',
         heading: 'var(--text-heading)',
@@ -99,7 +100,7 @@ export default {
         pill: 'var(--radius-pill)',
       },
       // The design has no shadows (MASTER §13). Every step of the scale the
-      // app uses points at a token that is `none`, so existing `shadow-*`
+      // app uses points at a flat token (effects.css), so existing `shadow-*`
       // classes render flat instead of falling through to Tailwind's defaults.
       boxShadow: {
         xs: 'var(--shadow-sm)',

@@ -25,7 +25,7 @@ const FILLED_FEEDBACK =
 
 const SECONDARY =
   'border border-border bg-card text-body hover:border-salis-blue hover:bg-page ' +
-  'disabled:border-dashed disabled:bg-page'
+  'disabled:border-dashed disabled:bg-chip'
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: `border-none bg-salis-orange text-on-orange ${FILLED_FEEDBACK} disabled:bg-chip`,

@@ -38,7 +38,7 @@
 --bg-page:#F3F6FA;--bg-page-alt:#E8EEF6;
 --surface-card:#FFFFFF;--surface-inset:#E8EEF6;
 /* The sidebar is navy in both themes (MASTER §5). */
---surface-sidebar:#0B1F3B;
+--surface-sidebar:#0B1F3B;--sidebar-hover:#10284A;
 --border-default:#DCE3EC;--border-strong:#C4D9F8;
 --text-primary:#16202E;--text-heading:#0B1F3B;--text-body:#16202E;--text-muted:#5B6878;--text-faint:#97A6B8;
 

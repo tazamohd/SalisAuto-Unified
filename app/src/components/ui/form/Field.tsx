@@ -334,8 +334,8 @@ export function Field({
               value={typeof raw === 'string' ? raw : ''}
               onChange={(event) => form.setValue(name, event.target.value.toUpperCase())}
               invalid={showError}
-          autoFilled={autoFilled}
-          size={size}
+              autoFilled={autoFilled}
+              size={size}
               className="font-mono uppercase"
             />
           </div>

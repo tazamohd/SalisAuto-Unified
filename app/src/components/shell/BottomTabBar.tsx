@@ -78,7 +78,11 @@ export function BottomTabBar({
   )
 }
 
+/** The tab bar's own height — 56px and its top line — without the
+ *  home-indicator inset. What `--bottom-bar-h` carries while it is shown. */
+export const TAB_BAR_HEIGHT = 'calc(3.5rem + 1px)'
+
 /** Height the tab bar takes from the bottom of the scroll area, inset
  *  included — the padding `AppShell` gives the page so its last row clears
  *  the bar. */
-export const TAB_BAR_CLEARANCE = 'calc(3.5rem + 1px + var(--safe-bottom))'
+export const TAB_BAR_CLEARANCE = `calc(${TAB_BAR_HEIGHT} + var(--safe-bottom))`

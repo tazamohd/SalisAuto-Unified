@@ -7,6 +7,7 @@ import { activeDemoAccount } from '@/data/demo-accounts'
 import { designNavFor, type DesignNavGroup, type DesignNavItem } from '@/data/design-nav'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { BrandWordmark } from './BrandLogo'
 
 /** The design nav, filtered to what this session may open. */
 export function useDesignNav(): DesignNavGroup[] {
@@ -73,14 +74,9 @@ function Wordmark({ onNavigate }: { onNavigate?: () => void }) {
     <NavLink
       to="/dashboard"
       onClick={onNavigate}
-      className={cn('flex flex-col gap-0.5 rounded-md px-2 text-white no-underline', FOCUS_ON_NAVY)}
+      className={cn('flex rounded-md px-2 text-white no-underline', FOCUS_ON_NAVY)}
     >
-      <span dir="ltr" lang="en" className="self-start font-display text-[22px] font-bold leading-7 tracking-[0.04em]">
-        SALIS <span className="text-salis-bright">AUTO</span>
-      </span>
-      <span lang="ar" className={cn('self-start text-[13px] leading-5', SUB_ON_NAVY)}>
-        سلس أوتو
-      </span>
+      <BrandWordmark arabic />
     </NavLink>
   )
 }
@@ -116,7 +112,7 @@ function BranchSwitcher({ onNavigate }: { onNavigate?: () => void }) {
     <NavLink
       to="/branches"
       onClick={onNavigate}
-      className={cn(frame, 'no-underline transition-colors duration-200 hover:bg-white/10 motion-reduce:transition-none', FOCUS_ON_NAVY)}
+      className={cn(frame, 'no-underline transition-colors duration-200 hover:bg-sidebar-hover motion-reduce:transition-none', FOCUS_ON_NAVY)}
     >
       {body}
     </NavLink>
@@ -133,7 +129,7 @@ function SidebarLink({ item, onNavigate }: { item: DesignNavItem; onNavigate?: (
           'flex min-h-12 items-center gap-3 rounded-md px-3 py-1.5 no-underline',
           'transition-colors duration-200 motion-reduce:transition-none',
           FOCUS_ON_NAVY,
-          isActive ? 'bg-salis-blue text-white' : 'text-white/85 hover:bg-white/10 hover:text-white'
+          isActive ? 'bg-salis-blue text-white' : 'text-white/85 hover:bg-sidebar-hover hover:text-white'
         )
       }
     >
@@ -173,7 +169,7 @@ function SidebarFooter({ onNavigate, withThemeToggle }: { onNavigate?: () => voi
   const { userName, roleMeta } = useSession()
   const row = cn(
     'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-2 text-[13px] font-semibold text-white/85 no-underline',
-    'transition-colors duration-200 hover:bg-white/10 hover:text-white motion-reduce:transition-none',
+    'transition-colors duration-200 hover:bg-sidebar-hover hover:text-white motion-reduce:transition-none',
     FOCUS_ON_NAVY
   )
   return (

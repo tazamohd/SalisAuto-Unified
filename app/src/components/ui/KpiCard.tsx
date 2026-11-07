@@ -133,7 +133,15 @@ export function KpiCard({ label, labelEn, value, context, tone, target, to, icon
       </Link>
     )
   }
-  return <div className={shell}>{body}</div>
+  // A named group, so the figure is announced with the label it belongs to
+  // ("Receivable, 18,400 SAR") and a test can find a tile by its label instead
+  // of by how deep the label sits. The link form needs no role: an `<a>` is
+  // already named by its content, and a group role would erase the link.
+  return (
+    <div role="group" aria-label={label} className={shell}>
+      {body}
+    </div>
+  )
 }
 
 /** The KPI row: 4-up on desktop, 2-up on a tablet, 1-up on a phone, 16px

@@ -347,3 +347,47 @@ describe('field kinds', () => {
     )
   })
 })
+
+describe('field states', () => {
+  const stateSchema = z.object({ plate: z.string(), make: z.string(), notes: z.string() })
+
+  function StatesForm() {
+    const form = useZodForm({
+      schema: stateSchema,
+      initial: { plate: '', make: 'Toyota', notes: '' },
+      onSubmit: vi.fn(),
+    })
+    return (
+      <Form form={form}>
+        <Field name="plate" label="Plate" size="lg" success="Verified — Toyota Camry 2022" />
+        <Field name="make" label="Make" autoFilled />
+        <Field name="notes" label="Notes" optional />
+      </Form>
+    )
+  }
+
+  it('says why a value is trusted, wired to the control it describes', () => {
+    renderWithProviders(<StatesForm />)
+    const plate = screen.getByLabelText('Plate')
+    const line = screen.getByText('Verified — Toyota Camry 2022')
+    expect(plate).toHaveAttribute('aria-describedby', line.id)
+    expect(line.className).toContain('text-blue-ink')
+    expect(plate.className).toContain('h-12')
+  })
+
+  it('draws an auto-filled value on blue tint so it reads as "check this"', () => {
+    renderWithProviders(<StatesForm />)
+    const make = screen.getByLabelText('Make')
+    expect(make.className).toContain('bg-blue-tint')
+    expect(make.className).toContain('border-salis-blue')
+    expect(make.className).toContain('h-11')
+  })
+
+  it('marks an optional field in both languages, keeping the visible label', () => {
+    const { unmount } = renderWithProviders(<StatesForm />)
+    expect(screen.getByText('Notes').closest('label')).toHaveTextContent('Notes (optional)')
+    unmount()
+    renderWithProviders(<StatesForm />, { language: 'ar' })
+    expect(document.querySelector('label[for$="notes"]')).toHaveTextContent('(اختياري · optional)')
+  })
+})

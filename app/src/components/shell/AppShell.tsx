@@ -6,8 +6,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { CHECK_IN_ROUTE, designNavItemFor } from '@/data/design-nav'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from '@/components/ui/Icon'
-import { ACTION_BAR_CLEARANCE } from './BottomActionBar'
-import { BottomTabBar, TAB_BAR_CLEARANCE } from './BottomTabBar'
+import { ACTION_BAR_CLEARANCE, ACTION_BAR_HEIGHT, publishBottomBarHeight } from './BottomActionBar'
+import { BottomTabBar, TAB_BAR_CLEARANCE, TAB_BAR_HEIGHT } from './BottomTabBar'
 import { MobileChromeProvider, useMobileChrome } from './MobileAppBar'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -67,6 +67,14 @@ function AppShellFrame({ children }: { children: ReactNode }) {
 
   const actionBar = (chrome?.actionBars ?? 0) > 0
   const bottomClearance = actionBar ? ACTION_BAR_CLEARANCE : TAB_BAR_CLEARANCE
+
+  /* One owner for `--bottom-bar-h`: the shell knows which bar holds the
+   * bottom edge — the tab bar, or a screen's action bar in its place — so the
+   * Toast stacks above whichever it is. Desktop has neither. */
+  useEffect(() => {
+    if (!isMobile) return
+    return publishBottomBarHeight(actionBar ? ACTION_BAR_HEIGHT : TAB_BAR_HEIGHT)
+  }, [isMobile, actionBar])
 
   const drawerRef = useRef<HTMLDivElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
