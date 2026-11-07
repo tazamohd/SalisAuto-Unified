@@ -37,7 +37,7 @@
     "crudDelete": 43,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 25
+    "productionReady": 26
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -721,8 +721,8 @@
       "purpose": "Approve/reject items above your delegated limit",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -758,7 +758,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
