@@ -821,8 +821,8 @@ function CustomerAside({
     { enabled: Boolean(customerId) && can('vehicles', 'v') },
   )
   const jobs = useCollection('jobs', { q: name, pageSize: 20 }, { enabled: !jobCode && Boolean(name) && can('jobcards', 'v') })
-  const ownVehicles = ((vehicles.data ?? []) as VehicleLike[]).filter((v) => !v.customerId || v.customerId === customerId)
-  const openJobs = ((jobs.data ?? []) as JobLike[]).filter(
+  const ownVehicles = ((vehicles.data ?? []) as readonly VehicleLike[]).filter((v) => !v.customerId || v.customerId === customerId)
+  const openJobs = ((jobs.data ?? []) as readonly JobLike[]).filter(
     (j) => j.cust === name && !CLOSED_STAGES.has(j.stage ?? '') && !CLOSED_STATUSES.has(j.st ?? ''),
   )
 

@@ -123,7 +123,7 @@ export function ClientPortalLiveTracking() {
       {active.map((job) => {
         const reached = railIndexFor(job.stage)
         return (
-          <Card key={job.id} className="rounded-2xl p-6 shadow-sm">
+          <Card key={job.id} className="p-6">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="flex rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden><Icon name="Car" size={18} /></span>

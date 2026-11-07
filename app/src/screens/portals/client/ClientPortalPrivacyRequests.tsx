@@ -131,7 +131,7 @@ export function ClientPortalPrivacyRequests() {
     <PortalPage icon="ShieldCheck" title={title} subtitle={subtitle}>
       <div className="grid grid-cols-1 gap-6">
         {/* ─────────────────────────────────────────────────── make a request */}
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
               <Icon name="FilePlus" size={16} />
@@ -217,7 +217,7 @@ export function ClientPortalPrivacyRequests() {
         </Card>
 
         {/* ──────────────────────────────────────────────── follow a request */}
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
               <Icon name="ListChecks" size={16} />

@@ -41,7 +41,7 @@ function RateJob({ job, onDone }: { job: CustomerReviews['reviewable'][number]; 
     onSuccess: onDone,
   })
   return (
-    <li className="grid gap-3 rounded-xl border border-border p-3">
+    <li className="grid gap-3 rounded-lg border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="m-0 text-sm font-semibold text-heading">
           {job.vehicle} <span dir="ltr" className="font-mono text-[12px] text-muted">{job.code}</span>
@@ -102,7 +102,7 @@ function Thread({ messages, feedbackId, onSent }: { messages: PortalMessage[]; f
             <li
               key={m.id}
               className={
-                'max-w-[85%] rounded-xl px-3 py-2 text-[13px] ' +
+                'max-w-[85%] rounded-lg px-3 py-2 text-[13px] ' +
                 (m.authorKind === 'customer' ? 'ms-auto bg-tint-blue text-heading' : 'me-auto bg-inset text-heading')
               }
             >
@@ -169,7 +169,7 @@ export function ClientPortalReviewChat() {
 
   return frame(
     <>
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className="p-6">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden><Icon name="Star" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Rate a finished visit')}</h2>
@@ -185,7 +185,7 @@ export function ClientPortalReviewChat() {
         )}
       </Card>
 
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className="p-6">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="MessageSquare" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Your reviews')}</h2>
@@ -195,7 +195,7 @@ export function ClientPortalReviewChat() {
         ) : (
           <ul className="m-0 grid list-none gap-4 p-0">
             {reviews.data.reviews.map((review) => (
-              <li key={review.id} className="grid gap-2 rounded-xl border border-border p-3">
+              <li key={review.id} className="grid gap-2 rounded-lg border border-border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="m-0 text-sm font-semibold text-heading">
                     {review.vehicle ?? t('Visit')}{' '}

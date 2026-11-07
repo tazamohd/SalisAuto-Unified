@@ -395,7 +395,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
             end
             className="flex min-w-0 items-center gap-2.5 no-underline hover:no-underline"
           >
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] bg-salis-gradient text-white">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] bg-salis-blue text-white">
               <Icon name={config.icon} size={16} />
             </span>
             <span className="flex min-w-0 flex-col">
@@ -429,7 +429,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
                     cn(
                       'flex items-center gap-1.5 rounded-md px-3 py-1.5 font-action text-[13px] font-medium no-underline transition-colors hover:no-underline',
                       isActive
-                        ? 'bg-salis-gradient-r text-white shadow'
+                        ? 'bg-salis-blue text-white'
                         : 'text-heading hover:bg-salis-blue/[.08]'
                     )
                   }
@@ -519,7 +519,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
                   cn(
                     'flex items-center gap-2.5 rounded-md px-3 py-2 font-action text-[13px] font-medium no-underline transition-colors hover:no-underline',
                     isActive
-                      ? 'bg-salis-gradient-r text-white shadow'
+                      ? 'bg-salis-blue text-white'
                       : 'text-heading hover:bg-salis-blue/[.08]'
                   )
                 }
