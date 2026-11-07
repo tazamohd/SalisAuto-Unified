@@ -9,7 +9,7 @@
 
 # Commercial and financial
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-02
 
 Pricing, revenue and cost model — projections labelled as projections.
 
@@ -21,6 +21,10 @@ _No document has been written in this section yet. Until one is, the material li
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/finance/BACKLOG.md`](../finance/BACKLOG.md) | SALIS AUTO — Finance & Accounting backlog (Odoo-style) | `KEEP` |
+| [`docs/finance/DECISIONS.md`](../finance/DECISIONS.md) | Finance build — decisions | `KEEP` |
+| [`docs/finance/packages/F1-01.md`](../finance/packages/F1-01.md) | F1-01 · Chart of accounts model and groups (A1, A2, A3) | `KEEP` |
+| [`docs/finance/packages/F1-02.md`](../finance/packages/F1-02.md) | F1-02 · Saudi garage template + seed at sign-up (A4, A5) | `KEEP` |
 | [`docs/management/financial-plan.md`](../management/financial-plan.md) | SALIS AUTO -- Financial Plan and Projections | `MOVE` |
 | [`docs/marketing/pricing-guide.md`](../marketing/pricing-guide.md) | SALIS AUTO -- Pricing Guide | `MOVE` |
 | [`docs/marketing/roi-calculator.md`](../marketing/roi-calculator.md) | SALIS AUTO -- ROI Calculator | `MOVE` |

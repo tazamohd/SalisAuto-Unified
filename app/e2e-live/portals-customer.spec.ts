@@ -20,37 +20,14 @@ test.use({
   },
 })
 
-async function send(page: Page, method: 'POST' | 'PUT' | 'DELETE', token: string, path: string, data?: unknown) {
+async function send(page: Page, method: 'POST' | 'PUT', token: string, path: string, data: unknown) {
   const res = await page.request.fetch(`${LIVE_API}${path}`, {
     method,
-    /* No content-type on a bodiless DELETE: Fastify refuses an empty JSON body. */
-    headers: { authorization: `Bearer ${token}`, ...(data === undefined ? {} : { 'content-type': 'application/json' }) },
-    ...(data === undefined ? {} : { data }),
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    data,
   })
   expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300)
   return res.json()
-}
-
-/** The stage gates this fixture walks through without their evidence. Each
- *  `workshop.gate*` decision reads as **on** when unset (D-214..D-219,
- *  `checkStageGates` in `@salis/contract`), and the two below need records this
- *  spec is not about: an estimate the shop approved and the customer signed
- *  through the SMS link (D-215, `estimate → repair`), and a recorded QC pass
- *  (D-219, `qc → delivery`). The server suites that are not about them either
- *  (authz-sod.test.ts) switch the same two off; here that is done through the
- *  owner's own `PUT /org-decisions/:key`, and undone with the DELETE that
- *  returns a key to "not configured", so the later specs in this serial run see
- *  the garage as the seed left it. `repair → qc` (D-216) passes on its own: no
- *  timer, hold or approved line exists on a card with no estimate. */
-const GATES_WITHOUT_EVIDENCE = ['workshop.gateCustomerApproval', 'workshop.gateQcRecorded'] as const
-
-async function withStageGatesOff(page: Page, owner: string, run: () => Promise<void>): Promise<void> {
-  for (const key of GATES_WITHOUT_EVIDENCE) await send(page, 'PUT', owner, `/org-decisions/${key}`, { value: false })
-  try {
-    await run()
-  } finally {
-    for (const key of GATES_WITHOUT_EVIDENCE) await send(page, 'DELETE', owner, `/org-decisions/${key}`)
-  }
 }
 
 test('Client Portal Profile saves the customer’s own phone and preferences', async ({ page }) => {
@@ -104,12 +81,30 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
    * (owner, through qc); a second actor who never touched `repair` signs the
    * quality handover (manager, who holds the `jobcards:a` that step
    * requires). */
-  await withStageGatesOff(page, owner, async () => {
+  /* The workshop flow's stage gates (D-214..D-219) are on unless a garage
+   * switches them off, and two of them stand across this walk: `estimate →
+   * repair` wants an estimate the shop approved and the customer signed, and
+   * `qc → delivery` wants a recorded QC pass. This spec's subject is Reviews &
+   * Chat, not the gates — it only needs a finished job to review — so it
+   * switches those two off for the walk and puts them back, the way the
+   * server suites whose subject is elsewhere do (`presetOrgDecisions`). The
+   * gates themselves are proven in `server/tests/stage-gates.test.ts` and
+   * walked end to end in `server/tests/workshop-full-flow.test.ts`. */
+  const gates = ['workshop.gateCustomerApproval', 'workshop.gateQcRecorded'] as const
+  for (const key of gates) {
+    await send(page, 'PUT', owner, `/org-decisions/${key}`, { value: false })
+  }
+  try {
     for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
       await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
     }
     await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
-  })
+  } finally {
+    /* Back on, so a later spec in this run meets the garage's real rules. */
+    for (const key of gates) {
+      await send(page, 'PUT', owner, `/org-decisions/${key}`, { value: true })
+    }
+  }
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')

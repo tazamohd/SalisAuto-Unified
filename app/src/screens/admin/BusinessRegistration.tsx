@@ -500,12 +500,7 @@ function RegistrationCard({
                 ))}
               </Select>
             </Labelled>
-            {/* Named like its siblings (standing, issued, expires) and not
-              "Commercial registration number": the organization profile above
-              this card on Settings owns that label, and a label on this page
-              maps to one control. This one is the number as printed on the
-              certificate being submitted. */}
-            <Labelled label={t('Registration number on the certificate')}>
+            <Labelled label={t('Commercial registration number')}>
               <Input
                 value={crNumber}
                 onChange={(event) => setCrNumber(event.target.value)}
