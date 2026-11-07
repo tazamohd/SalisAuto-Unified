@@ -127,12 +127,24 @@ describe('Settings', () => {
     expect(await screen.findByText('Permission Denied')).toBeInTheDocument()
   })
 
+  it('hub: links each category to the screen that owns it, and draws no price or upgrade', async () => {
+    live.api = api({ org: null, branches: [] })
+    await mount()
+    await screen.findByText('No settings recorded yet. Fields show Not set until saved.')
+    const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+    for (const to of ['/branches', '/zatca-settings', '/templates', '/vat-settings', '/integrations', '/subscription', '/audit-log']) {
+      expect(hrefs).toContain(to)
+    }
+    expect(screen.queryByText(/Upgrade|Users & roles|Price list/)).not.toBeInTheDocument()
+  })
+
   it('live, empty: says nothing is recorded and the first save sends no version', async () => {
     live.api = api({ org: null, branches: [] })
     const user = userEvent.setup()
     await mount()
     expect(await screen.findByText('No settings recorded yet. Fields show Not set until saved.')).toBeInTheDocument()
-    expect(await screen.findByText('Real Workshop Co')).toBeInTheDocument()
+    /* Twice: the hub's header subtitle and the workshop profile. */
+    expect(await screen.findAllByText('Real Workshop Co')).toHaveLength(2)
     expect(screen.getAllByText('Not set').length).toBeGreaterThan(0)
 
     const save = screen.getByRole('button', { name: /Save Changes/ })

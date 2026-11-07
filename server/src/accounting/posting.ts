@@ -52,7 +52,7 @@ interface PostingAmounts {
   debitHalalas?: number
   creditHalalas?: number
   narration?: string | null
-  /* Odoo `account.move.line` fields (finance F1-04, `drizzle/0148`). Written
+  /* Odoo `account.move.line` fields (finance F1-04, `drizzle/0149`). Written
    * once at insert, never updated. */
   /** The counterparty of an AR / AP line: the `partners` id (finance F1-05).
    *  Lines posted before F1-05 hold the `customers` / `suppliers` id, which
@@ -311,7 +311,7 @@ export async function postJournalEntry(
     .set({ status: 'posted', updatedBy: principal.userId })
     .where(eq(journalEntries.id, entryId))
 
-  /* The twin rows (`drizzle/0148`): the mutable state Odoo keeps on the move
+  /* The twin rows (`drizzle/0149`): the mutable state Odoo keeps on the move
    * and on its lines, written beside the frozen rows so they never need an
    * UPDATE. A line on a reconcilable account (receivable, payable) starts
    * with its whole amount open; an invoice or refund entry starts with its

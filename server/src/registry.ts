@@ -1207,7 +1207,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     defaultSort: { column: 'code', dir: 'asc' },
     codeColumn: 'code',
     /* Finance F1-01: an accountant adds, edits and archives accounts here.
-     * `type` is derived from `accountType` (the 0146 trigger), and the balance
+     * `type` is derived from `accountType` (the 0147 trigger), and the balance
      * moves only by posting — neither is in `accountCreate`. Deleting an
      * account the ledger has used is refused by its writer. */
     writable: true,
@@ -1233,7 +1233,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   define({
-    /* Odoo's `account.group` (finance F1-01, `drizzle/0146`): headings over
+    /* Odoo's `account.group` (finance F1-01, `drizzle/0147`): headings over
      * ranges of account codes. Org-level; the writer pins `branchId` null. */
     key: 'accountGroups',
     path: 'accounting/account-groups',
@@ -1258,7 +1258,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   define({
-    /* Odoo's `account.journal` (finance F1-03, `drizzle/0147`). Org-level but
+    /* Odoo's `account.journal` (finance F1-03, `drizzle/0148`). Org-level but
      * for cash journals, which may belong to a branch; `r_branch` shows a
      * branch the organization's journals and its own cash journal. Retired
      * with `active`, never deleted: entries and their numbers name it. */
@@ -1305,7 +1305,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     /* Finance F1-04: the payment state and residual live in the entry's
      * mutable twin (`journal_entry_payment_state`), not on the frozen row. One
      * query per page; an entry with no twin (a plain entry, or any posted
-     * before 0148) simply has no payment state. */
+     * before 0149) simply has no payment state. */
     augment: async (tx, rows) => {
       const ids = rows.map((row) => String(row.id))
       if (ids.length === 0) return rows
@@ -1346,7 +1346,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       journalAr: row.journalId ? row.code.split('/')[0] : LEGACY_JOURNAL_LABEL.ar,
       journalId: row.journalId,
       /* Finance F1-04 (Odoo `account.move`). `moveType` of an entry posted
-       * before 0148 is the column default `entry`; its `state` is derived from
+       * before 0149 is the column default `entry`; its `state` is derived from
        * `status`, as the trigger does for new rows. */
       moveType: row.moveType,
       state: row.state ?? moveStateOfStatus(row.status),
@@ -1364,7 +1364,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* Odoo's `account.payment.term` (finance F1-05, `drizzle/0149`).
+  /* Odoo's `account.payment.term` (finance F1-05, `drizzle/0150`).
    * Org-level. Deletable only while no partner names it (the writer's
    * `beforeDelete`, 409 in both languages); `active` retires one otherwise. */
   define({
@@ -1389,7 +1389,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* Odoo's `res.partner` (finance F1-05, `drizzle/0149`): the one
+  /* Odoo's `res.partner` (finance F1-05, `drizzle/0150`): the one
    * counterparty table, a mirror of each customer and supplier (kept in step
    * by triggers) plus the accounting fields neither carries. Read on
    * `customers:v` or `procurement:v` (the supplier directory's module); a

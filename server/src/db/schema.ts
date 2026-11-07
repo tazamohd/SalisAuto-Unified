@@ -2721,13 +2721,13 @@ export const chartOfAccounts = pgTable(
     code: varchar('code', { length: 24 }).notNull(),
     name: varchar('name', { length: 200 }).notNull(),
     /** The five-class view (`Assets` … `Expense`), derived from `accountType`
-     *  by the `chart_of_accounts_sync_class()` trigger (`drizzle/0146`) on
+     *  by the `chart_of_accounts_sync_class()` trigger (`drizzle/0147`) on
      *  every write — what the posting sign rule and the statements read. */
     type: varchar('type', { length: 40 }).notNull(),
     balanceHalalas: money('balance_halalas').notNull().default(0),
     childrenCount: integer('children_count').notNull().default(0),
     parentId: varchar('parent_id', { length: ULID_LENGTH }),
-    /* ── finance F1-01: Odoo `account.account` fields (`drizzle/0146`) ── */
+    /* ── finance F1-01: Odoo `account.account` fields (`drizzle/0147`) ── */
     nameAr: varchar('name_ar', { length: 200 }),
     /** Odoo's technical account type, one of `ACCOUNT_TYPES` in the contract
      *  (CHECKed). A raw insert that names only `type` gets its class's default
@@ -2751,7 +2751,7 @@ export const chartOfAccounts = pgTable(
   }),
 )
 
-/** Odoo's `account.group` (finance F1-01, `drizzle/0146`): a named range of
+/** Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of
  *  account codes by prefix, nested by `parentId`. Org-level like the chart
  *  (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever
  *  posted to a group; the chart screen rolls account balances up into it. */
@@ -2774,7 +2774,7 @@ export const accountGroups = pgTable(
   }),
 )
 
-/* ── finance F1-03: journals, default accounts, sequences (`drizzle/0147`) ── */
+/* ── finance F1-03: journals, default accounts, sequences (`drizzle/0148`) ── */
 
 /** Odoo's `account.journal`. Every posting is made in one, and its entries are
  *  numbered from the journal's own gapless sequence per year
@@ -3042,11 +3042,11 @@ export const journalEntries = pgTable(
      *  the business event, and make a double-post detectable. */
     source: varchar('source', { length: 32 }),
     sourceId: varchar('source_id', { length: ULID_LENGTH }),
-    /** The journal the entry was posted in (finance F1-03, `drizzle/0147`).
+    /** The journal the entry was posted in (finance F1-03, `drizzle/0148`).
      *  NULL for entries posted before journals existed: they keep their
      *  `JE-YYYY-NNNN` code and are shown as "Legacy JE". */
     journalId: varchar('journal_id', { length: ULID_LENGTH }),
-    /** Odoo `account.move.move_type` (finance F1-04, `drizzle/0148`): `entry`
+    /** Odoo `account.move.move_type` (finance F1-04, `drizzle/0149`): `entry`
      *  for a plain journal entry, `out_invoice` / `out_refund` for sales
      *  documents, `in_invoice` / `in_refund` for purchases. Written once by
      *  `postJournalEntry`; history keeps the default `entry`. */
@@ -3058,7 +3058,7 @@ export const journalEntries = pgTable(
      *  reason. NULL where the posting has no stable counterparty. */
     partnerId: varchar('partner_id', { length: ULID_LENGTH }),
     /** Odoo's `state` (`draft` / `posted` / `cancel`), derived from `status` by
-     *  the `journal_entries_state_sync` trigger. NULL on rows older than 0148. */
+     *  the `journal_entries_state_sync` trigger. NULL on rows older than 0149. */
     state: varchar('state', { length: 8 }),
     invoiceDate: date('invoice_date'),
     invoiceDateDue: date('invoice_date_due'),
@@ -3123,7 +3123,7 @@ export const journalLines = pgTable(
     creditHalalas: money('credit_halalas').notNull().default(0),
     narration: text('narration'),
     sort: integer('sort').notNull().default(0),
-    /* ── finance F1-04 (`drizzle/0148`): Odoo `account.move.line`. Written at
+    /* ── finance F1-04 (`drizzle/0149`): Odoo `account.move.line`. Written at
      *  insert by `postJournalEntry`, never updated; the mutable residual and
      *  matching state is `journal_line_reconcile_state`. ── */
     /** A `partners` id from F1-05 on; a customer / supplier id on lines
@@ -3159,7 +3159,7 @@ export const journalLines = pgTable(
 )
 
 /** The mutable twin of a frozen invoice / refund entry (finance F1-04,
- *  `drizzle/0148`): Odoo keeps `payment_state` and `amount_residual` on the
+ *  `drizzle/0149`): Odoo keeps `payment_state` and `amount_residual` on the
  *  move; here they live beside it because a posted `journal_entries` row
  *  refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every
  *  entry whose `move_type` is not `entry`; F1-07's matching updates it. No
@@ -3188,7 +3188,7 @@ export const journalEntryPaymentState = pgTable(
 )
 
 /** The mutable twin of a frozen journal line on a reconcilable account
- *  (finance F1-04, `drizzle/0148`): Odoo's `amount_residual` and
+ *  (finance F1-04, `drizzle/0149`): Odoo's `amount_residual` and
  *  `matching_number`. Created by `postJournalEntry` with residual = debit −
  *  credit; F1-07's matching engine is the only writer after that. */
 export const journalLineReconcileState = pgTable(
@@ -3213,7 +3213,7 @@ export const journalLineReconcileState = pgTable(
   }),
 )
 
-/* ── finance F1-05: partners and payment terms (`drizzle/0149`) ── */
+/* ── finance F1-05: partners and payment terms (`drizzle/0150`) ── */
 
 /** Odoo's `account.payment.term`. Org-level (`payment_terms_org_level` CHECK,
  *  SQL only). `lines` is the contract's `paymentTermLines`: an array of

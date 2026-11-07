@@ -121,8 +121,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/auth/sso/start` | — | explicit | — | 2 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
-| GET | `/api/v1/branches` | dashboard:? | generated | — | 4 |
-| POST | `/api/v1/branches` | dashboard:? | generated | — | 3 |
+| GET | `/api/v1/branches` | dashboard:? | generated | — | 5 |
+| POST | `/api/v1/branches` | dashboard:? | generated | — | 4 |
 | GET | `/api/v1/branches/:id` | dashboard:? | generated | — | 3 |
 | PATCH | `/api/v1/branches/:id` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | 1 |
@@ -196,7 +196,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 1 |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/integrations` | settings:? | generated | — | 2 |
+| GET | `/api/v1/integrations` | settings:? | generated | — | 3 |
 | GET | `/api/v1/integrations/:id` | settings:? | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
 | GET | `/api/v1/integrations/export` | settings:? | generated | — | 2 |
@@ -302,7 +302,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/security/admin-ip-allowlist/rules` | admin:e | explicit | — | 1 |
 | DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 3 |
-| GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
+| GET | `/api/v1/subscription` | settings:v | explicit | — | 2 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |

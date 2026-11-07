@@ -1,11 +1,11 @@
 /** Odoo account types for the fixture chart (finance F1-01).
  *
  *  `ACCOUNTS_COA` (the design bundle's generated fixture) carries only the five
- *  classes. The seed runs after the migrations, so `drizzle/0146`'s backfill
+ *  classes. The seed runs after the migrations, so `drizzle/0147`'s backfill
  *  never sees these rows; this is the same rule applied at insert time — the
  *  class's default type, refined for the codes the fixture chart and
  *  `src/accounting/posting.ts` give a meaning. Seed data, not application
- *  logic: no route or posting rule reads it. Keep it in step with 0146. */
+ *  logic: no route or posting rule reads it. Keep it in step with 0147. */
 import { DEFAULT_ACCOUNT_TYPE_FOR_CLASS, type AccountClass, type AccountType } from '@salis/contract'
 
 const REFINED: Readonly<Record<string, { class: AccountClass; accountType: AccountType; reconcile: boolean }>> = {

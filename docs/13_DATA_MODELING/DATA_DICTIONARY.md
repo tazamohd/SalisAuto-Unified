@@ -2188,7 +2188,7 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 
 ## `account_groups`
 
-Odoo's `account.group` (finance F1-01, `drizzle/0146`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.
+Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -2383,7 +2383,7 @@ The lines that make a journal entry double-entry (DF-001, DF-003). `journal_entr
 
 ## `journal_entry_payment_state`
 
-The mutable twin of a frozen invoice / refund entry (finance F1-04, `drizzle/0148`): Odoo keeps `payment_state` and `amount_residual` on the move; here they live beside it because a posted `journal_entries` row refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every entry whose `move_type` is not `entry`; F1-07's matching updates it. No `tenant` spread: it has no id, soft-delete or version of its own.
+The mutable twin of a frozen invoice / refund entry (finance F1-04, `drizzle/0149`): Odoo keeps `payment_state` and `amount_residual` on the move; here they live beside it because a posted `journal_entries` row refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every entry whose `move_type` is not `entry`; F1-07's matching updates it. No `tenant` spread: it has no id, soft-delete or version of its own.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -2400,7 +2400,7 @@ The mutable twin of a frozen invoice / refund entry (finance F1-04, `drizzle/014
 
 ## `journal_line_reconcile_state`
 
-The mutable twin of a frozen journal line on a reconcilable account (finance F1-04, `drizzle/0148`): Odoo's `amount_residual` and `matching_number`. Created by `postJournalEntry` with residual = debit − credit; F1-07's matching engine is the only writer after that.
+The mutable twin of a frozen journal line on a reconcilable account (finance F1-04, `drizzle/0149`): Odoo's `amount_residual` and `matching_number`. Created by `postJournalEntry` with residual = debit − credit; F1-07's matching engine is the only writer after that.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Parts request (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="JobCardDetail.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">طلب قطع<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Parts request · 1 of 4 · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">JC-26-04181</span></span></h1>
+  </header>
+  <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 10px 16px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+    <span style="height: 6px; border-radius: 999px; background: #F97316"></span><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
+      <section style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+          <span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ l.ar }} <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; color: #5B6878">×{{ l.qty }}</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6878; text-align: right">{{ l.sku }}</span></span>
+          <span style="{{ l.chip }}">{{ l.stock }}</span>
+        </div>
+        <div role="radiogroup" aria-label="مصدر القطعة · Source" style="display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{ l.opts }}" as="o" hint-placeholder-count="2">
+            <button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">
+              <span style="{{ o.dot }}"></span>
+              <span style="display: flex; flex-direction: column; text-align: right"><span style="font-size: 14px; font-weight: 600">{{ o.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ o.en }}</span></span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">مطلوبة بحلول · Needed by
+      <input value="اليوم 4:00 م" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #DCE3EC; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 400; color: #16202E">
+    </label>
+  </div>
+
+  <div style="padding: 12px 16px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC">
+    <a href="PartsQuotes.Mobile.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">تأكيد وإرسال · Confirm &amp; send</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { src: { rp: 'rfq', cf: 'po', bc: 'reserve' } }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const defs = [
+      { k: 'rp', ar: 'فحمات خلفية', sku: 'BP-RR-221', qty: '1', stock: 'نفد', chip: chipBase + 'background: #F97316; color: #1E0D00', opts: [['transfer', 'تحويل من الملز', 'Transfer · today 4 PM'], ['rfq', 'اطلب عروض', 'Network quotes']] },
+      { k: 'cf', ar: 'فلتر مكيف', sku: 'CF-TY-07', qty: '1', stock: 'قيد الطلب', chip: chipBase + 'background: #E3EEFD; color: #0A4FB8', opts: [['po', 'من أمر الشراء', 'PO-26-00109 · tomorrow'], ['rfq', 'اطلب عروض', 'Network quotes']] },
+      { k: 'bc', ar: 'منظف فرامل', sku: 'CH-BC-500', qty: '1', stock: 'متوفر', chip: chipBase + 'background: #E8EEF6; color: #16202E', opts: [['reserve', 'حجز من المخزن', 'Reserve · D-03-02'], ['rfq', 'اطلب عروض', 'Network quotes']] }
+    ];
+    const lines = defs.map(d => ({ ...d, opts: d.opts.map(([k, ar, en]) => {
+      const on = this.state.src[d.k] === k;
+      return { ar, en, on: on ? 'true' : 'false', pick: () => this.setState(s => ({ src: { ...s.src, [d.k]: k } })),
+        style: 'display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; border-radius: 8px; font: inherit; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC'),
+        dot: 'width: 20px; height: 20px; border-radius: 999px; box-sizing: border-box; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7' : 'border: 2px solid #5B6878') };
+    }) }));
+    return { lines };
+  }
+}
+</script>
+</body>
+</html>

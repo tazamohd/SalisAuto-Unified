@@ -1,5 +1,5 @@
 /** Payment terms and the partner's receivable (finance F1-05, Odoo
- *  `account.payment.term`, `drizzle/0149`).
+ *  `account.payment.term`, `drizzle/0150`).
  *
  *   - the seed and `seedFinanceSetup` open the template's six terms, and a
  *     second run adds none;

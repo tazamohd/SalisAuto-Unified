@@ -14,8 +14,8 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/branches` | dashboard:? | token | `branches` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/branches` | dashboard:? | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/branches` | dashboard:? | token | `branches` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/branches` | dashboard:? | token | `branches` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/branches/:id` | dashboard:? | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/branches/:id` | dashboard:? | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | token | — | — | 1 | `server/src/routes/history.ts` |

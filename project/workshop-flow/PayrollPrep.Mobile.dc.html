@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Payroll prep (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Staff.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">تحضير الرواتب<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">جمادى الأولى · 19 موظفاً</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 14px 16px; border-radius: 12px; background: #E3EEFD; border: 1px solid #C4D9F8; color: #0A4FB8; font-size: 14px; font-weight: 600">✓ {{ doneLine }}</div></sc-if><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">مسير جمادى الأولى <span style="font-size: 12px; font-weight: 400; color: #5B6878">Payroll · 19 موظفاً</span></h2>
+          <div style="overflow-x: auto"><table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px">
+          <thead><tr style="text-align: right; color: #5B6878"><th style="padding: 8px 0; font-weight: 600">الموظف</th><th style="padding: 8px; font-weight: 600">الأساسي</th><th style="padding: 8px; font-weight: 600">البدلات</th><th style="padding: 8px; font-weight: 600">إضافي</th><th style="padding: 8px; font-weight: 600">استقطاعات</th><th style="padding: 8px 0; font-weight: 600">الصافي</th></tr></thead>
+          <tbody><sc-for list="{{ rows }}" as="r" hint-placeholder-count="6"><tr><td style="padding: 10px 0; border-top: 1px solid #DCE3EC; font-weight: 600">{{ r.name }}</td><td dir="ltr" style="padding: 10px 8px; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; text-align: right">{{ r.base }}</td><td dir="ltr" style="padding: 10px 8px; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; text-align: right">{{ r.allw }}</td><td dir="ltr" style="padding: 10px 8px; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; text-align: right">{{ r.ot }}</td><td dir="ltr" style="padding: 10px 8px; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; text-align: right">{{ r.ded }}</td><td dir="ltr" style="padding: 10px 0; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; font-weight: 600; text-align: right">{{ r.net }}</td></tr></sc-for>
+          <tr><td style="padding: 10px 0; border-top: 1px solid #DCE3EC; color: #5B6878">+ {{ others }} موظفاً آخرين</td><td colspan="5" dir="ltr" style="padding: 10px 0; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; text-align: right; color: #5B6878">{{ othersGross }}</td></tr></tbody>
+        </table></div>
+        <span style="font-size: 12px; color: #5B6878">الاستقطاعات تشمل حصة الموظف في التأمينات الاجتماعية حسب نظامه · GOSI employee share per employee’s scheme.</span>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">الإجمالي <span style="font-size: 12px; font-weight: 400; color: #5B6878">Totals</span></h2>
+          <span style="display: flex; justify-content: space-between; font-size: 17px; font-weight: 700"><span>إجمالي الرواتب</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ gross }}</span></span>
+          <sc-if value="{{ tsPending }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #FFF0E4; border: 1px solid #F7C9A4"><span style="font-size: 13px; font-weight: 600; color: #A84A0C">دوام نواف الحربي (2.5 س إضافي) لم يُعتمد بعد</span><button type="button" onClick="{{ fixTs }}" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">اعتماد الدوام · Approve</button></div></sc-if>
+          <button type="button" onClick="{{ approve }}" aria-disabled="{{ blocked }}" style="{{ btnStyle }}">اعتماد المسير · Approve payroll</button>
+          <button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">تصدير ملف حماية الأجور · WPS file</button>
+        </section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { done: false, tsOk: false }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #E3EEFD; color: #0A4FB8', warn: 'background: #FFF0E4; color: #A84A0C', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #E8EEF6; color: #16202E', mute: 'background: #E8EEF6; color: #5B6878' }[k] || 'background: #E8EEF6; color: #16202E');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #FFFFFF; color: #0B1F3B' : 'background: transparent; color: #5B6878');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #FFFFFF' : 'border: 2px solid #5B6878');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; border: 2px solid #5B6878');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #DCE3EC');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #FFFFFF';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const R = [['خالد العمري', 9500, 2850, 0, 712.50], ['سعيد الزهراني', 7800, 2340, 360, 0], ['ماجد العتيبي', 7200, 2160, 0, 540.00], ['نواف الحربي', 6900, 2070, st.tsOk ? 540 : 0, 0], ['عبدالله السبيعي', 6600, 1980, 0, 0], ['منى العتيبي', 6200, 1860, 0, 465.00]];
+    const rows = R.map(([name, base, allw, ot, ded]) => ({ name, base: fmt(base), allw: fmt(allw), ot: ot ? fmt(ot) : '—', ded: ded ? '(' + fmt(ded) + ')' : '—', net: fmt(base + allw + ot - ded) }));
+    const others = 13, othersGross = 142000 - R.reduce((a, r) => a + r[1] + r[2], 0) + 950;
+    const gross = R.reduce((a, r) => a + r[1] + r[2] + r[3], 0) + othersGross;
+    const blocked = !st.tsOk;
+    return { rows, gross: fmt(gross), others: String(others), othersGross: fmt(othersGross), blocked: blocked ? 'true' : 'false', btnStyle: ctaS(blocked), tsOk: st.tsOk, tsPending: !st.tsOk, fixTs: () => this.setState({ tsOk: true }),
+      approve: () => { if (!blocked) this.setState({ done: true }); }, done: st.done, doneLine: 'اعتُمدت رواتب جمادى الأولى · جاهز ملف حماية الأجور للرفع على منصة مدد', leaveHref: 'LeaveRequests' + sfx };
+  }
+}
+</script>
+</body>
+</html>

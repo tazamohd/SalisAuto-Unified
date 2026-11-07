@@ -8729,13 +8729,22 @@
         "file": "server/drizzle/0145_vehicle_history_shares_initplan.sql"
       },
       {
+        "name": "r_own",
+        "appliesTo": "job_cards",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR assigned_tech_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user())) OR (assigned_tech_id IS NULL AND updated_by = (SELECT app_user()))",
+        "purpose": null,
+        "file": "server/drizzle/0146_job_cards_release_clause.sql"
+      },
+      {
         "name": "p_tenant",
         "appliesTo": "account_groups",
         "type": "PERMISSIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0146_coa_odoo_fields.sql"
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
       },
       {
         "name": "r_branch",
@@ -8744,7 +8753,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0146_coa_odoo_fields.sql"
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
       },
       {
         "name": "r_self",
@@ -8753,7 +8762,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0146_coa_odoo_fields.sql"
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
       },
       {
         "name": "r_external",
@@ -8762,7 +8771,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0146_coa_odoo_fields.sql"
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
       },
       {
         "name": "p_tenant",
@@ -8771,7 +8780,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "r_branch",
@@ -8780,7 +8789,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "r_self",
@@ -8789,7 +8798,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "r_external",
@@ -8798,7 +8807,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "p_tenant",
@@ -8807,7 +8816,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "r_branch",
@@ -8816,7 +8825,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "r_self",
@@ -8825,7 +8834,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "r_external",
@@ -8834,7 +8843,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "p_tenant",
@@ -8843,7 +8852,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "r_self",
@@ -8852,7 +8861,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "r_external",
@@ -8861,7 +8870,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "p_tenant",
@@ -8870,7 +8879,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "r_branch",
@@ -8879,7 +8888,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "r_self",
@@ -8888,7 +8897,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "r_external",
@@ -8897,7 +8906,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "p_tenant",
@@ -8906,7 +8915,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "r_branch",
@@ -8915,7 +8924,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "r_self",
@@ -8924,7 +8933,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "r_external",
@@ -8933,7 +8942,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "p_tenant",
@@ -8942,7 +8951,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "r_branch",
@@ -8951,7 +8960,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "r_self",
@@ -8960,7 +8969,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "r_external",
@@ -8969,7 +8978,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "p_tenant",
@@ -8978,7 +8987,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "r_branch",
@@ -8987,7 +8996,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "r_self",
@@ -8996,7 +9005,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())",
         "purpose": null,
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "r_external",
@@ -9005,7 +9014,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       }
     ],
     "triggers": [
@@ -10832,85 +10841,85 @@
         "name": "chart_of_accounts_sync_class",
         "table": "chart_of_accounts",
         "function": "chart_of_accounts_sync_class",
-        "file": "server/drizzle/0146_coa_odoo_fields.sql"
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
       },
       {
         "name": "account_groups_bump_version",
         "table": "account_groups",
         "function": "bump_version",
-        "file": "server/drizzle/0146_coa_odoo_fields.sql"
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
       },
       {
         "name": "account_journals_bump_version",
         "table": "account_journals",
         "function": "bump_version",
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "company_accounting_settings_bump_version",
         "table": "company_accounting_settings",
         "function": "bump_version",
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "journal_sequences_monotonic",
         "table": "journal_sequences",
         "function": "journal_sequences_monotonic",
-        "file": "server/drizzle/0147_journals_settings_sequences.sql"
+        "file": "server/drizzle/0148_journals_settings_sequences.sql"
       },
       {
         "name": "journal_entries_state_sync",
         "table": "journal_entries",
         "function": "journal_entry_state_sync",
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "journal_entry_payment_state_touch",
         "table": "journal_entry_payment_state",
         "function": "twin_touch_updated_at",
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "journal_line_reconcile_state_touch",
         "table": "journal_line_reconcile_state",
         "function": "twin_touch_updated_at",
-        "file": "server/drizzle/0148_moves_and_items.sql"
+        "file": "server/drizzle/0149_moves_and_items.sql"
       },
       {
         "name": "payment_terms_bump_version",
         "table": "payment_terms",
         "function": "bump_version",
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "partners_bump_version",
         "table": "partners",
         "function": "bump_version",
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "customers_partner_sync_insert",
         "table": "customers",
         "function": "public",
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "customers_partner_sync_update",
         "table": "customers",
         "function": "public",
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "suppliers_partner_sync_insert",
         "table": "suppliers",
         "function": "public",
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       },
       {
         "name": "suppliers_partner_sync_update",
         "table": "suppliers",
         "function": "public",
-        "file": "server/drizzle/0149_partners_payment_terms.sql"
+        "file": "server/drizzle/0150_partners_payment_terms.sql"
       }
     ],
     "contextFunctions": [
@@ -11073,10 +11082,11 @@
       "server/drizzle/0143_job_line_progress.sql",
       "server/drizzle/0144_qc_checklist_result.sql",
       "server/drizzle/0145_vehicle_history_shares_initplan.sql",
-      "server/drizzle/0146_coa_odoo_fields.sql",
-      "server/drizzle/0147_journals_settings_sequences.sql",
-      "server/drizzle/0148_moves_and_items.sql",
-      "server/drizzle/0149_partners_payment_terms.sql"
+      "server/drizzle/0146_job_cards_release_clause.sql",
+      "server/drizzle/0147_coa_odoo_fields.sql",
+      "server/drizzle/0148_journals_settings_sequences.sql",
+      "server/drizzle/0149_moves_and_items.sql",
+      "server/drizzle/0150_partners_payment_terms.sql"
     ]
   },
   "authenticationSurface": [

@@ -2,7 +2,7 @@
  *
  *  Both are org-level — one set of books per organization — so `branchId` is
  *  pinned to null here, after the generic router's tenant columns, and the
- *  0034/0146 CHECKs are the backstop. Neither writer accepts `type`,
+ *  0034/0147 CHECKs are the backstop. Neither writer accepts `type`,
  *  `balanceHalalas` or `childrenCount`: the class is derived from
  *  `accountType` by the `chart_of_accounts_sync_class()` trigger and the
  *  balance moves only by posting, so the contract schemas do not carry them

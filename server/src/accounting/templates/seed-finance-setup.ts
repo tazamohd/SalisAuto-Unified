@@ -285,7 +285,7 @@ export async function seedFinanceSetup(
         code: a.code,
         name: a.name,
         nameAr: a.nameAr,
-        /* The 0146 trigger derives `type` from `accountType` again; naming it
+        /* The 0147 trigger derives `type` from `accountType` again; naming it
          * here keeps the insert valid on its own. */
         type: accountClassOf(a.accountType),
         accountType: a.accountType,

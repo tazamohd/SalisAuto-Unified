@@ -938,6 +938,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `job_line_progress` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `job_line_progress` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_external` | `vehicle_history_shares` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (SELECT app_user()) IN ('public-history','public-history-lookup')` |
+| `r_own` | `job_cards` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR assigned_tech_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user())) OR (assigned_tech_id IS NULL AND updated_by = (SELECT app_user()))` |
 | `p_tenant` | `account_groups` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `r_branch` | `account_groups` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `account_groups` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
@@ -1277,20 +1278,20 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `vehicle_history_shares_bump_version` | `vehicle_history_shares` | `bump_version` | `server/drizzle/0138_vehicle_history_shares.sql` |
 | `service_reminders_bump_version` | `service_reminders` | `bump_version` | `server/drizzle/0139_service_reminders.sql` |
 | `job_line_progress_bump_version` | `job_line_progress` | `bump_version` | `server/drizzle/0143_job_line_progress.sql` |
-| `chart_of_accounts_sync_class` | `chart_of_accounts` | `chart_of_accounts_sync_class` | `server/drizzle/0146_coa_odoo_fields.sql` |
-| `account_groups_bump_version` | `account_groups` | `bump_version` | `server/drizzle/0146_coa_odoo_fields.sql` |
-| `account_journals_bump_version` | `account_journals` | `bump_version` | `server/drizzle/0147_journals_settings_sequences.sql` |
-| `company_accounting_settings_bump_version` | `company_accounting_settings` | `bump_version` | `server/drizzle/0147_journals_settings_sequences.sql` |
-| `journal_sequences_monotonic` | `journal_sequences` | `journal_sequences_monotonic` | `server/drizzle/0147_journals_settings_sequences.sql` |
-| `journal_entries_state_sync` | `journal_entries` | `journal_entry_state_sync` | `server/drizzle/0148_moves_and_items.sql` |
-| `journal_entry_payment_state_touch` | `journal_entry_payment_state` | `twin_touch_updated_at` | `server/drizzle/0148_moves_and_items.sql` |
-| `journal_line_reconcile_state_touch` | `journal_line_reconcile_state` | `twin_touch_updated_at` | `server/drizzle/0148_moves_and_items.sql` |
-| `payment_terms_bump_version` | `payment_terms` | `bump_version` | `server/drizzle/0149_partners_payment_terms.sql` |
-| `partners_bump_version` | `partners` | `bump_version` | `server/drizzle/0149_partners_payment_terms.sql` |
-| `customers_partner_sync_insert` | `customers` | `public` | `server/drizzle/0149_partners_payment_terms.sql` |
-| `customers_partner_sync_update` | `customers` | `public` | `server/drizzle/0149_partners_payment_terms.sql` |
-| `suppliers_partner_sync_insert` | `suppliers` | `public` | `server/drizzle/0149_partners_payment_terms.sql` |
-| `suppliers_partner_sync_update` | `suppliers` | `public` | `server/drizzle/0149_partners_payment_terms.sql` |
+| `chart_of_accounts_sync_class` | `chart_of_accounts` | `chart_of_accounts_sync_class` | `server/drizzle/0147_coa_odoo_fields.sql` |
+| `account_groups_bump_version` | `account_groups` | `bump_version` | `server/drizzle/0147_coa_odoo_fields.sql` |
+| `account_journals_bump_version` | `account_journals` | `bump_version` | `server/drizzle/0148_journals_settings_sequences.sql` |
+| `company_accounting_settings_bump_version` | `company_accounting_settings` | `bump_version` | `server/drizzle/0148_journals_settings_sequences.sql` |
+| `journal_sequences_monotonic` | `journal_sequences` | `journal_sequences_monotonic` | `server/drizzle/0148_journals_settings_sequences.sql` |
+| `journal_entries_state_sync` | `journal_entries` | `journal_entry_state_sync` | `server/drizzle/0149_moves_and_items.sql` |
+| `journal_entry_payment_state_touch` | `journal_entry_payment_state` | `twin_touch_updated_at` | `server/drizzle/0149_moves_and_items.sql` |
+| `journal_line_reconcile_state_touch` | `journal_line_reconcile_state` | `twin_touch_updated_at` | `server/drizzle/0149_moves_and_items.sql` |
+| `payment_terms_bump_version` | `payment_terms` | `bump_version` | `server/drizzle/0150_partners_payment_terms.sql` |
+| `partners_bump_version` | `partners` | `bump_version` | `server/drizzle/0150_partners_payment_terms.sql` |
+| `customers_partner_sync_insert` | `customers` | `public` | `server/drizzle/0150_partners_payment_terms.sql` |
+| `customers_partner_sync_update` | `customers` | `public` | `server/drizzle/0150_partners_payment_terms.sql` |
+| `suppliers_partner_sync_insert` | `suppliers` | `public` | `server/drizzle/0150_partners_payment_terms.sql` |
+| `suppliers_partner_sync_update` | `suppliers` | `public` | `server/drizzle/0150_partners_payment_terms.sql` |
 
 ## Sequence: a request that reads tenant data
 

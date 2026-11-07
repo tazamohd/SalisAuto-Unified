@@ -1,5 +1,5 @@
 /** The chart of accounts and its groups — Odoo's `account.account` and
- *  `account.group`, in Odoo's own words (finance F1-01, `drizzle/0146`).
+ *  `account.group`, in Odoo's own words (finance F1-01, `drizzle/0147`).
  *
  *  `accountType` holds Odoo's technical account type (`asset_receivable`,
  *  `asset_cash`, … `off_balance`). The five-class `type` column the ledger and
@@ -55,7 +55,7 @@ export const ACCOUNT_CLASSES = ['Assets', 'Liabilities', 'Equity', 'Revenue', 'E
 export type AccountClass = (typeof ACCOUNT_CLASSES)[number]
 
 /** The five-class view of an Odoo account type. Mirrors
- *  `chart_of_accounts_sync_class()` in `drizzle/0146`. */
+ *  `chart_of_accounts_sync_class()` in `drizzle/0147`. */
 export function accountClassOf(accountType: AccountType): AccountClass {
   if (accountType.startsWith('asset_')) return 'Assets'
   if (accountType.startsWith('liability_')) return 'Liabilities'
@@ -67,7 +67,7 @@ export function accountClassOf(accountType: AccountType): AccountClass {
 }
 
 /** The account type a row of a given class gets when nothing more specific is
- *  known — the backfill rule of `drizzle/0146`. */
+ *  known — the backfill rule of `drizzle/0147`. */
 export const DEFAULT_ACCOUNT_TYPE_FOR_CLASS: Readonly<Record<AccountClass, AccountType>> = {
   Assets: 'asset_current',
   Liabilities: 'liability_current',

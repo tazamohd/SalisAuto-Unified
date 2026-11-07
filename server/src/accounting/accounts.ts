@@ -235,7 +235,7 @@ export function supplierPaymentJournal(method: string): PaymentJournal {
   return method === 'Cash' ? CASH : BANK
 }
 
-/* ── finance F1-05: the partner of a posting (`drizzle/0149`) ── */
+/* ── finance F1-05: the partner of a posting (`drizzle/0150`) ── */
 
 /** What a posting needs to know about its counterparty (Odoo `res.partner`). */
 export interface ResolvedPartner {
