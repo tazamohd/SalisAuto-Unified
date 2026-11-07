@@ -3371,4 +3371,16 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Loading technician...": "جارٍ تحميل الفني...",
   "Job cards assigned to this technician appear here.": "تظهر هنا بطاقات العمل المسندة لهذا الفني.",
   // ── end Workshop Flow · spine ──
+  // ── Workshop Flow · inbox & reviews ──
+  "Audience with consent": "الجمهور الموافق",
+  "Chat, the customer portal and calls in one place": "المحادثات وبوابة العملاء والمكالمات في مكان واحد",
+  "Incoming call": "مكالمة واردة",
+  "Last job card": "آخر بطاقة عمل",
+  "No telephony is integrated, so the call is the one you are on: type the number and confirm the customer.": "لا يوجد نظام اتصالات مربوط، فالمكالمة هي التي تجريها الآن: اكتب الرقم وأكّد العميل.",
+  "Rating split": "توزيع التقييمات",
+  "Share of every review the workshop has received, from the server.": "النسبة من كل التقييمات التي تلقتها الورشة، كما يحسبها الخادم.",
+  "The server counts the audience when you send.": "يحسب الخادم الجمهور عند الإرسال.",
+  "Write a reply…": "اكتب ردًا…",
+  "members have marketing consent on this channel. The server checks again when you send.": "من الأعضاء وافقوا على التسويق عبر هذه القناة. يتحقق الخادم مجددًا عند الإرسال.",
+  "A send to a segment reaches only customers with marketing consent on that channel; the send dialog shows how many that is before you confirm.": "الإرسال إلى شريحة يصل فقط إلى العملاء الموافقين على التسويق عبر تلك القناة؛ وتعرض نافذة الإرسال عددهم قبل التأكيد.",
 }

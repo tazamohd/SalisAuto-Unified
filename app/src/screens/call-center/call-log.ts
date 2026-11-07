@@ -80,15 +80,6 @@ export const CALL_DISPOSITION_LABEL: Readonly<Record<CallDisposition, string>> =
   other: 'Other',
 }
 
-/** Brand hues only — blue for the ordinary states, orange for the one that
- *  asks somebody to act, slate for the finished one. Status green and error red
- *  are forbidden brand-wide (`check-tokens.mjs`). */
-export const CALL_STATUS_STYLE: Readonly<Record<string, readonly [string, string]>> = {
-  logged: ['var(--tint-blue)', 'var(--salis-blue)'],
-  follow_up_required: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  resolved: ['var(--tint-neutral)', 'var(--text-muted)'],
-}
-
 /** `m:ss`, or an em dash when the duration is unknown (no end time logged) —
  *  never `0:00`, which would read as a measured zero-second call. Hours roll
  *  into minutes: a call-center call is minutes long, and `75:00` is clearer
