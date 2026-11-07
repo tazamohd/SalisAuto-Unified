@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { Icon } from './Icon'
+import { LoadError, generateErrorRef } from './States'
 
 interface Props {
   children: ReactNode
@@ -9,52 +9,52 @@ interface Props {
 
 interface State {
   error: Error | null
+  /** Support reference for this failure, minted when it is caught; empty
+   *  while nothing has failed. */
+  errorRef: string
 }
 
-function DefaultFallback({ error, onReset }: { error: Error; onReset: () => void }) {
+/** The board's Load error, for a render that threw. The thrown message is
+ *  shown when there is one — it is the only specific thing known — under the
+ *  reassurance that nothing the user saved was lost by a render failing. */
+function DefaultFallback({ error, errorRef, onReset }: { error: Error; errorRef: string; onReset: () => void }) {
   const { t } = usePreferences()
   return (
-    <div role="alert" className="flex min-h-[320px] flex-col items-center justify-center gap-4 p-8 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-tint-orange text-salis-orange-ink">
-        <Icon name="AlertTriangle" size={24} />
-      </span>
-      <div>
-        <h2 className="text-lg font-bold text-heading">{t('Something went wrong')}</h2>
-        <p className="mt-1 text-sm text-muted">
-          {error.message || t('An unexpected error occurred.')}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onReset}
-        className="rounded-lg bg-salis-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-salis-blue/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-      >
-        {t('Try again')}
-      </button>
+    <div className="flex min-h-[320px] flex-col items-center justify-center p-8">
+      <LoadError
+        title={t('Something went wrong')}
+        description={error.message || t('An unexpected error occurred.')}
+        errorRef={errorRef}
+        onRetry={onReset}
+      />
     </div>
   )
 }
 
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { error: null }
+  state: State = { error: null, errorRef: '' }
 
   static getDerivedStateFromError(error: Error): State {
-    return { error }
+    return { error, errorRef: generateErrorRef() }
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     if (import.meta.env.DEV) {
+      // The ref is logged with the error, so the one on screen can be matched
+      // to its stack.
       // eslint-disable-next-line no-console
-      console.error('[ErrorBoundary]', error, info.componentStack)
+      console.error('[ErrorBoundary]', this.state.errorRef, error, info.componentStack)
     }
   }
 
-  private reset = () => this.setState({ error: null })
+  private reset = () => this.setState({ error: null, errorRef: '' })
 
   render() {
     if (this.state.error) {
       if (this.props.fallback) return this.props.fallback
-      return <DefaultFallback error={this.state.error} onReset={this.reset} />
+      return (
+<DefaultFallback error={this.state.error} errorRef={this.state.errorRef} onReset={this.reset} />
+      )
     }
 
     return this.props.children

@@ -1,5 +1,13 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
+  // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
+  // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
+  "Breadcrumb": "مسار التنقل",
+  "Bulk actions": "إجراءات جماعية",
+  "Suggestion only": "اقتراح فقط",
+  "of target": "من الهدف",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
@@ -4236,5 +4244,24 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
     "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
 
-}
+  // ── Workshop Flow: stepper, screen states, field primitives (2026-11) ──────
+  // Copy from the "Screen states" and "Workflow stepper" boards. The error
+  // summary's count is split so the numeral never sits inside a translated
+  // string: Arabic says one and two with their own forms, 3–10 with the
+  // plural and 11+ with the singular accusative.
+  "Job stage": "مرحلة البطاقة",
+  "Stage not started": "لم تبدأ المراحل",
+  "ref": "المرجع",
+  "There is 1 thing to fix": "يوجد خطأ واحد",
+  "There are 2 things to fix": "يوجد خطآن",
+  "There are": "يوجد",
+  "things to fix": "أخطاء",
+  "things to fix, 11 or more": "خطأً",
+  "(optional)": "(اختياري)",
+  "Keep it": "رجوع",
+  "No connection — saving on this device": "لا يوجد اتصال — يتم الحفظ على الجهاز",
+  "Your work will sync when you reconnect": "ستتم مزامنة عملك عند عودة الاتصال",
+  "change will sync when you reconnect": "تغيير ستتم مزامنته عند عودة الاتصال",
+  "changes will sync when you reconnect": "تغييرات ستتم مزامنتها عند عودة الاتصال",
 
+}

@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, VatLine, formatHalalas, formatSar, parseSar } from '@/components/ui/Money'
 import { renderWithProviders } from '../helpers/render'
 import { ACCOUNTS_COA, INVOICES } from '@/data/generated/tables'
 
@@ -156,5 +156,50 @@ describe('<Money>', () => {
     const amount = screen.getByText('45.00')
     expect(amount).toHaveAttribute('dir', 'ltr')
     expect(amount.className).toContain('font-semibold')
+  })
+})
+
+describe('formatHalalas (master §9: integer halalas → "1,546.75 SAR")', () => {
+  it('formats integer halalas with comma thousands, two decimals and a trailing SAR', () => {
+    expect(formatHalalas(154_675)).toBe('1,546.75 SAR')
+    expect(formatHalalas(1840)).toBe('18.40 SAR')
+    expect(formatHalalas(5)).toBe('0.05 SAR')
+    expect(formatHalalas(0)).toBe('0.00 SAR')
+    expect(formatHalalas(100_000_000)).toBe('1,000,000.00 SAR')
+  })
+
+  it('keeps the sign on a credit, and drops it from a zero', () => {
+    expect(formatHalalas(-123_450)).toBe('-1,234.50 SAR')
+    expect(formatHalalas(-5)).toBe('-0.05 SAR')
+    expect(formatHalalas(-0)).toBe('0.00 SAR')
+  })
+
+  it('is exact past the float range, on bigint', () => {
+    // 2^53 + 1 halalas cannot be held in a double; the digits must survive.
+    expect(formatHalalas(9_007_199_254_740_993n)).toBe('90,071,992,547,409.93 SAR')
+    expect(formatHalalas(-100n)).toBe('-1.00 SAR')
+  })
+
+  it('refuses a value that is not a halala amount rather than rounding it', () => {
+    expect(formatHalalas(12.5)).toBe('—')
+    expect(formatHalalas(Number.NaN)).toBe('—')
+    expect(formatHalalas(Number.POSITIVE_INFINITY)).toBe('—')
+  })
+
+  it('drops the currency on request', () => {
+    expect(formatHalalas(154_675, { bare: true })).toBe('1,546.75')
+  })
+
+  it('renders through <Money halalas> mono and LTR on an Arabic page', () => {
+    renderWithProviders(createElement(Money, { halalas: 154_675 }), { language: 'ar' })
+    const amount = screen.getByText('1,546.75 SAR')
+    expect(amount).toHaveAttribute('dir', 'ltr')
+    expect(amount.className).toContain('font-mono')
+  })
+
+  it('shows VAT on its own line from the server-computed amount', () => {
+    renderWithProviders(createElement(VatLine, { vatHalalas: 20_175 }))
+    expect(screen.getByText('VAT 15%')).toBeInTheDocument()
+    expect(screen.getByText('201.75 SAR')).toBeInTheDocument()
   })
 })

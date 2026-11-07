@@ -2,8 +2,8 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Button } from '../Button'
-import { Icon } from '../Icon'
-import type { ZodForm } from './useZodForm'
+import { ValidationSummary } from '../ValidationSummary'
+import { fieldId, type ZodForm } from './useZodForm'
 
 // ── The form element ────────────────────────────────────────────────────────
 
@@ -39,36 +39,33 @@ export function Form<TValues extends Record<string, unknown>>({
   )
 }
 
-/** The design's orange summary banner, above the fields it refers to. Renders
- *  nothing until a submit has actually been refused. */
+/** The design's error summary (`ValidationSummary`), above the fields it
+ *  refers to, with one link per refused field, named by its label. Renders nothing until a submit
+ *  has actually been refused.
+ *
+ *  It does not take focus: `useZodForm` already moves focus to the first
+ *  refused field on the same submit, and that is the behaviour the form tests
+ *  pin. The summary is still `role="alert"`, so it is announced. A server's
+ *  form-level refusal replaces the count heading, since it is the more
+ *  specific message. */
 export function FormErrorSummary() {
   const { t } = usePreferences()
   const form = useFormContext()
-  const count = Object.keys(form.errors).length
-  if (!form.submitted || (!count && !form.formError)) return null
+  const names = Object.keys(form.errors)
+  if (!form.submitted || (!names.length && !form.formError)) return null
 
   return (
-    <div
-      role="alert"
-      className="flex items-start gap-2.5 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-3.5 py-3"
-    >
-      <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange" />
-      <div>
-        <p className="font-action text-[13px] font-semibold text-heading">
-          {form.formError ?? t('Check the highlighted fields')}
-        </p>
-        {count ? (
-          // The count is a numeral, not part of the sentence — interpolating it
-          // into a translated string would break the moment Arabic reorders it.
-          <p className="mt-0.5 text-[13px] text-muted">
-            <span dir="ltr" className="font-mono">
-              {count}
-            </span>{' '}
-            {t('fields need attention before this form can be saved.')}
-          </p>
-        ) : null}
-      </div>
-    </div>
+    <ValidationSummary
+      focusOnMount={false}
+      title={form.formError ?? undefined}
+      issues={names.map((name) => {
+        // «Label: message» as one string, so the link names the field it goes
+        // to and does not repeat the inline message word for word.
+        const label = form.labelFor(name)
+        const message = t(form.errors[name])
+        return { fieldId: fieldId(form.id, name), message: label ? `${t(label)}: ${message}` : message }
+      })}
+    />
   )
 }
 

@@ -1,6 +1,11 @@
 // ar-overrides shard 1 of 3 — see ar-overrides.ts for why this is split.
 // Roughly: workshop and service surfaces, the public-site overhaul, approvals.
 export const AR_OVERRIDES_1: Record<string, string> = {
+  // Workshop Flow shell (Topbar, mobile tab bar) — wording from the design canvas.
+  "More": "المزيد",
+  "New check-in": "استلام مركبة",
+  "Bottom navigation": "التنقل السفلي",
+  "Search job, plate, VIN, customer": "ابحث برقم البطاقة، اللوحة، رقم الهيكل أو العميل",
   // ── GL-06 · Workshop > Vehicle Inspections > findings review ──
   // Photo finding → supervisor → service advisor → customer. Stage labels,
   // the three action forms, and their toasts (several reach `t()` through a

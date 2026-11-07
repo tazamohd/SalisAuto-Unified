@@ -15,8 +15,12 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *    header (icon tile · title · subtitle · action)
  *    [scope selector]
  *    [tab bar]
- *    stat row — first card gradient-filled, rest plain
+ *    stat row — the lead figure blue-tinted, attention figures orange-tinted
  *    panels — table, list, or empty state
+ *
+ *  Restyled to the Workshop Flow master: no gradients and no shadows (§13),
+ *  Montserrat 34/40/700 titles, mono KPI values, 12px radius cards. Width,
+ *  outer padding and the 24px section gap come from the app shell.
  *
  *  Building that shape once keeps 211 screens consistent with each other and
  *  with the designed screens, instead of 211 separate interpretations. */
@@ -43,19 +47,18 @@ export function FeatureHeader({
       <div className="flex min-w-0 items-center gap-3">
         <div
           className={cn(
-            'flex flex-shrink-0 rounded-xl bg-salis-gradient text-white',
-            'shadow-[0_12px_20px_-6px_rgba(10,94,215,.35)]',
-            isMobile ? 'p-2.5' : 'p-3.5'
+            'flex flex-shrink-0 rounded-lg bg-blue-tint text-blue-ink',
+            isMobile ? 'p-2.5' : 'p-3'
           )}
         >
-          <Icon name={icon} size={isMobile ? 20 : 26} />
+          <Icon name={icon} size={isMobile ? 20 : 24} />
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1
               className={cn(
-                'font-display font-black tracking-[-0.02em] text-heading',
-                isMobile ? 'text-xl' : 'text-[34px] leading-[1.15]'
+                'm-0 font-display font-bold text-heading',
+                isMobile ? 'text-2xl leading-8' : 'text-[34px] leading-[40px]'
               )}
             >
               {t(title)}
@@ -63,11 +66,11 @@ export function FeatureHeader({
             {badge}
           </div>
           {subtitle ? (
-            <p className={cn('text-muted', isMobile ? 'text-xs' : 'mt-0.5 text-sm')}>{t(subtitle)}</p>
+            <p className={cn('m-0 text-muted', isMobile ? 'text-sm' : 'mt-1 text-[15px] leading-6')}>{t(subtitle)}</p>
           ) : null}
         </div>
       </div>
-      {actions ? <div className="flex flex-shrink-0 flex-wrap gap-2.5">{actions}</div> : null}
+      {actions ? <div className="flex flex-shrink-0 flex-wrap gap-2">{actions}</div> : null}
     </div>
   )
 }
@@ -103,7 +106,7 @@ export interface Stat {
   value: string | number
   /** Small line under the value, e.g. "Requires attention". */
   caption?: string
-  /** Draws attention without colour: the lead card is gradient-filled. */
+  /** The lead figure: a blue-tint card. */
   highlight?: boolean
   /** Orange for anything needing action. Blue is the neutral/positive tone —
    *  the palette has no green or red (README §7). */
@@ -124,38 +127,36 @@ export function StatRow({ stats }: { stats: readonly Stat[] }) {
 
 export function StatCard({ label, value, caption, highlight, tone, icon }: Stat) {
   const { t } = usePreferences()
+  const attention = tone === 'warning'
 
-  const valueColor = highlight
-    ? 'text-white'
-    : tone === 'warning'
-      ? 'text-salis-orange-ink'
+  const valueColor = attention
+    ? 'text-orange-ink'
+    : highlight
+      ? 'text-blue-ink'
       : tone === 'info'
-        ? 'text-salis-blue'
+        ? 'text-link'
         : 'text-heading'
+  const quiet = attention ? 'text-orange-ink' : highlight ? 'text-blue-ink' : 'text-muted'
 
   return (
     <Card
-      className={cn(
-        'relative overflow-hidden rounded-lg p-5',
-        highlight && 'border-transparent bg-salis-gradient shadow-[0_12px_20px_-6px_rgba(10,94,215,.35)]'
-      )}
+      tint={attention ? 'orange' : highlight ? 'blue' : undefined}
+      className="relative overflow-hidden p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={cn('text-[13px] font-medium', highlight ? 'text-white/80' : 'text-muted')}>
+          <p className={cn('m-0 text-sm font-semibold', attention || highlight ? quiet : 'text-heading')}>
             {t(label)}
           </p>
-          <p className={cn('mt-1.5 font-display text-[28px] font-black leading-none', valueColor)}>
-            {value}
+          <p className="m-0 mt-2 text-start">
+            <span dir="ltr" className={cn('font-mono text-[28px] font-semibold leading-none', valueColor)}>
+              {value}
+            </span>
           </p>
-          {caption ? (
-            <p className={cn('mt-1.5 text-xs', highlight ? 'text-white/70' : 'text-muted')}>
-              {t(caption)}
-            </p>
-          ) : null}
+          {caption ? <p className={cn('m-0 mt-2 text-xs', quiet)}>{t(caption)}</p> : null}
         </div>
         {icon ? (
-          <span className={cn('flex flex-shrink-0', highlight ? 'text-white/90' : 'text-salis-blue')}>
+          <span className={cn('flex flex-shrink-0', attention ? 'text-orange-ink' : 'text-salis-blue')}>
             <Icon name={icon} size={22} />
           </span>
         ) : null}
@@ -180,11 +181,11 @@ export function Section({
 }) {
   const { t } = usePreferences()
   return (
-    <Card className={cn('flex flex-col gap-4 rounded-lg p-5', className)}>
+    <Card className={cn('flex flex-col gap-4 p-6', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-bold text-heading">{t(title)}</h2>
-          {subtitle ? <p className="mt-0.5 text-[13px] text-muted">{t(subtitle)}</p> : null}
+          <h2 className="m-0 font-display text-xl font-bold leading-7 text-heading">{t(title)}</h2>
+          {subtitle ? <p className="m-0 mt-0.5 text-sm text-muted">{t(subtitle)}</p> : null}
         </div>
         {toolbar}
       </div>

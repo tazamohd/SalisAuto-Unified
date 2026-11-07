@@ -1,70 +1,66 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Avatar } from '@/components/ui/Avatar'
+import { useNavigate } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useSession } from '@/providers/SessionProvider'
 import { GlobalSearchPalette, useGlobalSearch } from './GlobalSearch'
+import { MobileAppBar, MobileAppBarButton, type MobileAppBarState } from './MobileAppBar'
 
-/** Mobile chrome: 56px header with the drawer trigger, user chip and controls.
+/** The operational shell's mobile header: the navy app bar with search,
+ *  notifications and the menu button that opens the nav drawer.
  *
  *  The design's mobile screens are not narrow desktop screens — the header is
- *  a different composition (hamburger + avatar + name, no search box), padding
- *  drops 24px → 16px, and the body scrolls in a viewport-height container
- *  (`h-viewport`, i.e. `100dvh`) below the header rather than the page.
- *  `AppShell` renders this instead of the sidebar below 860px. */
-export function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
-  const { t, theme, toggleTheme } = usePreferences()
-  const { userName } = useSession()
+ *  a different composition, padding drops 24px → 16px, and the body scrolls in
+ *  a viewport-height container (`h-viewport`, i.e. `100dvh`) below it rather
+ *  than the page. `AppShell` renders this, the bottom tab bar and the drawer
+ *  instead of the sidebar below 860px. With no `title` the bar shows the
+ *  wordmark. */
+export function MobileHeader({
+  onOpenNav,
+  navOpen,
+  navControls,
+  title,
+  caption,
+  onBack,
+}: MobileAppBarState & {
+  onOpenNav: () => void
+  navOpen?: boolean
+  /** Id of the drawer the menu button opens. */
+  navControls?: string
+  onBack?: () => void
+}) {
+  const { t } = usePreferences()
+  const navigate = useNavigate()
   const { open: searchOpen, setOpen: setSearchOpen } = useGlobalSearch()
 
   return (
-    /* `h-topbar-safe` + `pt-safe-top` keeps the 56px bar 56px tall and pushes it
-       clear of the status bar / notch, rather than letting the inset eat into
-       the row. The horizontal padding folds the design's 12px into the same
-       calc so a landscape notch can't sit on the menu button. */
-    <header className="relative z-[5] flex h-topbar-safe flex-shrink-0 items-center gap-2 border-b border-border bg-sidebar pt-safe-top shadow-sm ps-[calc(0.75rem+var(--safe-start))] pe-[calc(0.75rem+var(--safe-end))]">
-      <button
-        type="button"
-        onClick={onOpenNav}
-        aria-label={t('Open menu')}
-        className="inline-flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-      >
-        <Icon name="Menu" size={20} />
-      </button>
-      <Avatar name={userName} size={26} />
-      <p className="flex-1 truncate text-[13px] font-semibold text-heading">{userName}</p>
-      <button
-        type="button"
-        onClick={() => setSearchOpen(true)}
-        aria-label={t('Search')}
-        className="inline-flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-      >
-        <Icon name="Search" size={16} />
-      </button>
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={t('Toggle theme')}
-        className="inline-flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-      >
-        <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
-      </button>
-      <button
-        type="button"
-        aria-label={t('Notifications')}
-        className="relative inline-flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-      >
-        <Icon name="Bell" size={16} />
-        <span className="absolute top-1.5 h-[7px] w-[7px] rounded-full border-2 border-sidebar bg-salis-orange end-[7px]" />
-      </button>
+    <>
+      <MobileAppBar
+        title={title}
+        caption={caption}
+        onBack={onBack}
+        actions={
+          <>
+            <MobileAppBarButton label={t('Search')} icon="Search" onClick={() => setSearchOpen(true)} />
+            <MobileAppBarButton
+              label={t('Notifications')}
+              icon="Bell"
+              onClick={() => navigate('/notification-center')}
+            />
+          </>
+        }
+        onOverflow={onOpenNav}
+        overflowLabel={t('Open menu')}
+        overflowExpanded={navOpen}
+        overflowControls={navControls}
+      />
       <GlobalSearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
-    </header>
+    </>
   )
 }
 
 /** Tappable summary card — the mobile stand-in for a desktop table row.
  *
- *  Every mobile list screen in the design uses this shape: 14px radius, 14px
+ *  Every mobile list screen in the design uses this shape: 12px radius, 16px
  *  padding, a title row, then stacked detail lines and badges.
  *
  *  A tappable card is a button to assistive technology — unless it already
@@ -108,9 +104,9 @@ export function MobileCard({
       role={actsAsButton ? 'button' : undefined}
       tabIndex={actsAsButton ? 0 : undefined}
       className={
-        'flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5 shadow-sm ' +
+        'flex flex-col gap-2 rounded-lg border border-border bg-card p-4 ' +
         (interactive
-          ? 'cursor-pointer transition-colors duration-150 active:bg-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue'
+          ? 'cursor-pointer transition-colors duration-200 hover:bg-row-hover active:bg-row-hover motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
           : '')
       }
     >
@@ -174,11 +170,11 @@ export function MobileCardRow({
 
 /** Vertical stack for a mobile list body, with the design's 16px page padding. */
 export function MobileList({ children }: { children: ReactNode }) {
-  return <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-3">{children}</div>
+  return <div className="flex flex-col gap-3">{children}</div>
 }
 
-/** Compact page title for mobile screens (the 48px gradient heading doesn't
- *  fit a phone). */
+/** Compact page title for mobile screens: 24/32 (MASTER §3), an icon tile in
+ *  blue-tint. */
 export function MobilePageHeader({
   icon,
   title,
@@ -193,11 +189,11 @@ export function MobilePageHeader({
   const { t } = usePreferences()
   return (
     <div className="flex items-center gap-2.5">
-      <div className="flex rounded-lg bg-salis-gradient p-2.5 text-white shadow-[0_12px_20px_-6px_rgba(10,94,215,.3)]">
+      <div className="flex flex-shrink-0 rounded-lg bg-blue-tint p-2.5 text-blue-ink">
         <Icon name={icon} size={20} />
       </div>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate font-display text-xl font-black text-heading">{t(title)}</h1>
+        <h1 className="truncate font-display text-2xl font-bold leading-8 text-heading">{t(title)}</h1>
         {subtitle ? <p className="truncate text-xs text-muted">{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p> : null}
       </div>
       {actions}

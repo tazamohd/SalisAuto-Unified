@@ -103,7 +103,7 @@ export function SignatureField({
             'h-[180px] w-full touch-none rounded border-[1.5px] border-dashed bg-inset text-salis-blue',
             'transition-all duration-200',
             disabled && 'cursor-not-allowed opacity-60',
-            invalid ? 'border-salis-orange' : 'border-border-strong'
+            invalid ? 'border-2 border-salis-orange' : 'border-border-strong'
           )}
         />
         {value ? null : (

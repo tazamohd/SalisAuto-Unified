@@ -44,6 +44,18 @@ export default {
         body: 'var(--text-body)',
         muted: 'var(--text-muted)',
         faint: 'var(--text-faint)',
+        // Workshop Flow tokens (MASTER §2). Status chips, tinted cards and
+        // links; each is themed by the CSS variable, so no `dark:` pair needed.
+        chip: 'var(--chip)',
+        'blue-tint': 'var(--blue-tint)',
+        'blue-ink': 'var(--blue-ink)',
+        'blue-tint-border': 'var(--blue-tint-border)',
+        'orange-tint': 'var(--orange-tint)',
+        'orange-ink': 'var(--orange-ink)',
+        'orange-tint-border': 'var(--orange-tint-border)',
+        'on-orange': 'var(--on-orange)',
+        'row-hover': 'var(--row-hover)',
+        link: 'var(--link)',
         tint: {
           blue: 'var(--tint-blue)',
           orange: 'var(--tint-orange)',
@@ -69,6 +81,7 @@ export default {
         ui: 'var(--font-ui)',
         action: 'var(--font-action)',
         display: 'var(--font-display)',
+        arabic: 'var(--font-arabic)',
         mono: 'var(--font-mono)',
       },
       // Tailwind 4 shifted the named scales down one step (v3 `sm` -> v4 `xs`,
@@ -83,11 +96,19 @@ export default {
         lg: 'var(--radius-lg)',
         xl: 'var(--radius-xl)',
         '2xl': 'var(--radius-2xl)',
+        pill: 'var(--radius-pill)',
       },
+      // The design has no shadows (MASTER §13). Every step of the scale the
+      // app uses points at a token that is `none`, so existing `shadow-*`
+      // classes render flat instead of falling through to Tailwind's defaults.
       boxShadow: {
+        xs: 'var(--shadow-sm)',
         sm: 'var(--shadow-sm)',
         DEFAULT: 'var(--shadow)',
+        md: 'var(--shadow-md)',
         lg: 'var(--shadow-lg)',
+        xl: 'var(--shadow-xl)',
+        '2xl': 'var(--shadow-2xl)',
         glow: 'var(--glow-blue)',
         'glow-lg': 'var(--glow-blue-lg)',
         'primary-btn': 'var(--shadow-primary-btn)',

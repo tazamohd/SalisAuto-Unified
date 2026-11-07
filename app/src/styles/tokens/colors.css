@@ -1,45 +1,90 @@
-/* SALIS AUTO color tokens — exact values from client/src/index.css + Layout.tsx */
+/* SALIS AUTO colour tokens — "Workshop Flow" (Direction A, approved 24 Oct 2026).
+   Values: project/design-system/salis-auto/MASTER.md §2 and the design-system
+   tokens.json. Blue and orange are the only hues; green, red, yellow, purple,
+   pink and teal are forbidden brand-wide (check-tokens.mjs).
+
+   Every variable that existed before this palette is kept and re-valued, so
+   the app's existing utilities (`bg-card`, `text-muted`, `bg-tint-blue`, …)
+   move to the new design without touching a call site. */
 :root{
-/* Brand */
+/* Brand — identical in both themes */
 --salis-blue:#0A5ED7;--salis-blue-hover:#0952C0;
 --salis-blue-bright:#0BB3FF;--salis-blue-bright-hover:#0AA3EE;
 --salis-navy:#0B1F3B;--salis-orange:#F97316;--salis-orange-hover:#EA580C;
-/* Ink — the brand hues, deepened until small text clears WCAG AA 4.5:1
-   on white, on the page and on its own 10 % tint. Fills and icons keep the
-   bright values above; text and solid pills that carry text use these. */
---salis-orange-ink:#B43C0A;--salis-bright-ink:#035F92;--salis-blue-ink:#0952C0;
---salis-gradient:linear-gradient(135deg,#0A5ED7 0%,#0BB3FF 100%); /* @kind color */
---salis-gradient-hover:linear-gradient(135deg,#0952C0 0%,#0AA3EE 100%); /* @kind color */
---salis-gradient-r:linear-gradient(90deg,#0A5ED7 0%,#0BB3FF 100%); /* @kind color */
-/* Neutrals — light (app values) */
---bg-page:#F8FAFC;--bg-page-alt:#E6E9ED;
---surface-card:#FFFFFF;--surface-inset:#F8FAFC;--surface-sidebar:#FFFFFF;
---border-default:#E2E8F0;--border-strong:#C9D1DA;
---text-primary:#0F172A;--text-heading:#0B1F3B;--text-body:#2A2F3A;--text-muted:#526176;--text-faint:#9BA4B0;
-/* Semantic — BLUE means success (green is forbidden) */
+/* Text and icons on an orange fill. Never white: white on #F97316 is 2.8:1. */
+--on-orange:#1E0D00;
+
+/* Ink — text on the tints and warnings on white (orange and bright blue fail
+   as text). The legacy `--salis-*-ink` names point at the same values so
+   every existing `text-salis-orange-ink` moves with the design. */
+--blue-ink:#0A4FB8;--orange-ink:#A84A0C;
+--salis-blue-ink:var(--blue-ink);--salis-orange-ink:var(--orange-ink);--salis-bright-ink:#035F92;
+
+/* Tints — opaque fills for status chips, auto-filled fields, AI suggestions */
+--chip:#E8EEF6;--blue-tint:#E3EEFD;--orange-tint:#FFF0E4;
+--blue-tint-border:#C4D9F8;--orange-tint-border:#F7C9A4;
+--row-hover:#F8FAFD;
+--link:#0A5ED7;
+
+/* Gradients are out of the design (MASTER §13). The names stay so nothing
+   referencing them breaks, but each is a single flat colour expressed as an
+   image — `bg-salis-gradient` sets background-image, where a bare colour
+   would be invalid and render nothing. */
+--salis-gradient:linear-gradient(var(--salis-blue),var(--salis-blue)); /* @kind color */
+--salis-gradient-hover:linear-gradient(var(--salis-blue-hover),var(--salis-blue-hover)); /* @kind color */
+--salis-gradient-r:linear-gradient(var(--salis-blue),var(--salis-blue)); /* @kind color */
+
+/* Neutrals — light */
+--bg-page:#F3F6FA;--bg-page-alt:#E8EEF6;
+--surface-card:#FFFFFF;--surface-inset:#E8EEF6;
+/* The sidebar is navy in both themes (MASTER §5). */
+--surface-sidebar:#0B1F3B;
+--border-default:#DCE3EC;--border-strong:#C4D9F8;
+--text-primary:#16202E;--text-heading:#0B1F3B;--text-body:#16202E;--text-muted:#5B6878;--text-faint:#97A6B8;
+
+/* Semantic — BLUE means success (green is forbidden), orange means warning
+   and error. Text on an orange fill is on-orange. Destructive is an
+   orange-ink fill with white text on light (5.6:1). */
 --success:var(--salis-blue);--success-fg:#FFFFFF;
---info:var(--salis-blue-bright);--info-fg:#FFFFFF;
---warning:var(--salis-orange);--warning-fg:#FFFFFF;
---destructive:var(--salis-orange);--destructive-fg:#FFFFFF;
+--info:var(--salis-blue-bright);--info-fg:var(--salis-navy);
+--warning:var(--salis-orange);--warning-fg:var(--on-orange);
+--destructive:var(--orange-ink);--destructive-fg:#FFFFFF;
 --ring:var(--salis-blue);
+
 /* Charts (brand-safe only) */
 --chart-1:#0A5ED7;--chart-2:#0BB3FF;--chart-3:#38BDF8;--chart-4:#64748B;--chart-5:#F97316;
-/* Amber / warning accents — same orange family, approved hue */
---amber:#F59E0B;--amber-dark:#B45309;
-/* Brand tints — 10 % opacity backgrounds for KPI cards, badges, icon pills */
---tint-blue:rgba(10,94,215,.1);--tint-orange:rgba(249,115,22,.1);
---tint-bright:rgba(11,179,255,.1);--tint-navy:rgba(11,31,59,.1);
---tint-neutral:rgba(100,116,139,.1);
-/* Neutral accents used for toggle off-states, gradient endpoints, focus rings */
+
+/* Legacy tint names, now the opaque design tints. They were 10 % alphas of
+   the brand hues; an opaque tint reads the same on every surface and keeps
+   its contrast with the ink on top of it. */
+--tint-blue:var(--blue-tint);--tint-orange:var(--orange-tint);
+--tint-bright:var(--blue-tint);--tint-navy:var(--chip);
+--tint-neutral:var(--chip);
+
+/* Neutral accents used for toggle off-states and focus rings */
 --neutral-400:#94A3B8;--neutral-300:#CBD5E1;--navy-dark:#1E3A5F;--orange-light:#FB923C;
 --ring-light:#D7E5FA;--ring-dark:#173963;
 }
 .dark{
---bg-page:#0E1117;--bg-page-alt:#0E1117;
---surface-card:#151A23;--surface-inset:#0E1117;--surface-sidebar:#0B1F3B;
---border-default:#232A36;--border-strong:#232A36;
---text-primary:#FFFFFF;--text-heading:#FFFFFF;--text-body:#E6EAF0;--text-muted:#9BA4B0;--text-faint:#9BA4B0;
---salis-orange-ink:#F97316;--salis-bright-ink:#0BB3FF;--salis-blue-ink:#0BB3FF;
---success:var(--salis-blue-bright);--info:var(--salis-blue);
+--bg-page:#08121F;--bg-page-alt:#08121F;
+--surface-card:#0F1C2E;--surface-inset:#172A42;--surface-sidebar:#0B1F3B;
+--border-default:#22344B;--border-strong:#1C4A85;
+--text-primary:#E6EDF6;--text-heading:#E6EDF6;--text-body:#E6EDF6;--text-muted:#97A6B8;--text-faint:#97A6B8;
+
+--blue-ink:#8CC2FF;--orange-ink:#FFB27A;--salis-bright-ink:#0BB3FF;
+--chip:#172A42;--blue-tint:#0E2D57;--orange-tint:#3A1F0B;
+--blue-tint-border:#1C4A85;--orange-tint-border:#6B3A14;
+--row-hover:#13243A;
+/* #0A5ED7 fails as text on the dark surfaces; links lighten. */
+--link:#8CC2FF;
+
+--success:var(--salis-blue-bright);--info:var(--salis-blue);--info-fg:#FFFFFF;
+/* Dark destructive is the orange fill with on-orange text (MASTER §2). */
+--destructive:var(--salis-orange);--destructive-fg:var(--on-orange);
 --ring:var(--salis-blue-bright);
+/* Aliases re-declared so they re-resolve if `.dark` is ever set below :root
+   (a custom property's var() is resolved where it is declared). */
+--salis-blue-ink:var(--blue-ink);--salis-orange-ink:var(--orange-ink);
+--tint-blue:var(--blue-tint);--tint-orange:var(--orange-tint);
+--tint-bright:var(--blue-tint);--tint-navy:var(--chip);--tint-neutral:var(--chip);
 }

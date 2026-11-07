@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { z } from 'zod'
 import {
@@ -75,8 +75,16 @@ describe('validation', () => {
     await user.click(screen.getByRole('button', { name: 'Save Customer' }))
 
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Check the highlighted fields')
-    expect(screen.getByRole('alert')).toHaveTextContent('2')
+    // The summary counts the refusals and links each one to its control,
+    // named by the field's label (the "Screen states" board, §4).
+    const summary = await screen.findByRole('alert')
+    expect(summary).toHaveTextContent('There are 2 things to fix')
+    const links = within(summary).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Customer Name: Enter the customer name',
+      'Email: Enter a valid email address',
+    ])
+    expect(links[0]).toHaveAttribute('href', `#${screen.getByLabelText(/Customer Name/).id}`)
     expect(screen.getByText('Enter the customer name')).toBeInTheDocument()
     expect(screen.getByText('Enter a valid email address')).toBeInTheDocument()
   })
