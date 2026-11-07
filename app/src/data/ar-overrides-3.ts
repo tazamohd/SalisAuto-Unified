@@ -1582,7 +1582,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Loading your profile...": "جارٍ تحميل ملفك الشخصي...",
   "Loading staff...": "جارٍ تحميل الموظفين...",
   "Loading tasks...": "جارٍ تحميل المهام...",
-  "Loading service records...": "جارٍ تحميل سجلات الخدمة...",
   "No accounts, invoices or expenses are recorded yet, so every figure here is zero.": "لم تُسجَّل حسابات أو فواتير أو مصروفات بعد، لذا كل رقم هنا صفر.",
   "No job cards or appointments are recorded yet, so every count here is zero.": "لم تُسجَّل بطاقات عمل أو مواعيد بعد، لذا كل عدد هنا صفر.",
   "Nothing to report on yet": "لا يوجد ما يُبلَّغ عنه بعد",
