@@ -83,6 +83,7 @@ import { checkPasswordPolicy, hashPassword } from '../src/auth/password'
 import { createDb, type Database } from '../src/db/client'
 import { nextDocumentCode } from '../src/db/document-sequences'
 import * as s from '../src/db/schema'
+import { seedAccountType } from './seed-chart'
 import { applyTenantContext, type Principal, type Tx } from '../src/db/tenant'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 
@@ -463,7 +464,7 @@ export async function generateUatTenant(db: Database, options: UatTenantOptions)
      * postings move a balance. Without 1000/1100/2100/4000 the first invoice
      * a tester issues would fail to post. Org-level (branch NULL), per 0034. */
     const coaRows = T.ACCOUNTS_COA.map((a) =>
-      row({ code: a.code, name: a.name, type: a.type, balanceHalalas: 0, childrenCount: 0 }, null),
+      row({ code: a.code, name: a.name, type: a.type, ...seedAccountType(a.code, a.type), balanceHalalas: 0, childrenCount: 0 }, null),
     )
     await tx.insert(s.chartOfAccounts).values(coaRows)
     track('chartOfAccounts', coaRows.map((r) => r.id))

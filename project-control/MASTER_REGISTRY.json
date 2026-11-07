@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 64,
-    "crudRead": 223,
+    "crudRead": 222,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
@@ -1732,7 +1732,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
         "departments",
         "expenses",
         "journalEntries",
@@ -1740,7 +1739,7 @@
       ],
       "crud": {
         "create": true,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": true
       },
@@ -3794,11 +3793,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "departments"
       ],
       "crud": {
         "create": true,
@@ -4311,11 +4306,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "expenses"
       ],
       "crud": {
         "create": true,
@@ -5983,11 +5974,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "journalEntries"
       ],
       "crud": {
         "create": true,
@@ -11445,10 +11432,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
         "receipts"
       ],
       "crud": {

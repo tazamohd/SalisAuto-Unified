@@ -10,7 +10,7 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 81 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 81 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,8 +28,8 @@
 | POST | `/api/v1/employees/bulk-update` | hr:e | token | `employees` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/employees/export` | hr:x | token | `employees` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | token | — | — | 1 | `server/src/routes/hr-reports.ts` |
-| GET | `/api/v1/leave-requests` | hr:v | token | `leaveRequests` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/leave-requests` | hr:c | token | `leaveRequests` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/leave-requests` | hr:v | token | `leaveRequests` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/leave-requests` | hr:c | token | `leaveRequests` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | token | `leaveRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/leave-requests/:id` | hr:v | token | `leaveRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/leave-requests/:id` | hr:e | token | `leaveRequests` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

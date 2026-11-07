@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-07
 
 ## Purpose and scope
 
@@ -89,8 +89,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | **0** |
 | POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 2 |
 | POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 2 |
-| GET | `/api/v1/leave-requests` | hr:v | generated | — | 5 |
-| POST | `/api/v1/leave-requests` | hr:c | generated | — | 7 |
+| GET | `/api/v1/leave-requests` | hr:v | generated | — | 6 |
+| POST | `/api/v1/leave-requests` | hr:c | generated | — | 8 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | 2 |
 | GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | 2 |
 | PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | 3 |

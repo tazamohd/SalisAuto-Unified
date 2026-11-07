@@ -118,6 +118,37 @@ export function usePagedCollection<K extends CollectionKey>(key: K, query?: Quer
   })
 }
 
+/** Every row of a collection, read page by page at `MAX_PAGE_SIZE`.
+ *
+ *  For a screen whose figures are only right over the whole set — the chart of
+ *  accounts tree sums every account into its group (finance F1-01) — where one
+ *  page would silently leave accounts out of a total. It stops at the first
+ *  short page, or after `maxPages` pages so a runaway collection cannot hold the
+ *  screen open. Cached under the collection's `[key]` prefix, so a write that
+ *  invalidates the collection refreshes it too. */
+export function useWholeCollection<K extends CollectionKey>(
+  key: K,
+  query?: Omit<Query, 'page' | 'pageSize'>,
+  { maxPages = 50 }: { maxPages?: number } = {},
+) {
+  return useQuery<readonly RowOf<K>[], RepositoryError>({
+    queryKey: [...queryKeys.list(key, query as Query | undefined), 'whole'],
+    queryFn: async () => {
+      const rows: RowOf<K>[] = []
+      for (let page = 1; page <= maxPages; page += 1) {
+        const paged = (await (repository[key] as Collection<RowOf<K>>).list({
+          ...(query ?? {}),
+          page,
+          pageSize: MAX_PAGE_SIZE,
+        } as Query)) as Paged<RowOf<K>>
+        rows.push(...paged.rows)
+        if (paged.rows.length < MAX_PAGE_SIZE) break
+      }
+      return rows
+    },
+  })
+}
+
 /** Errors that are the server's final answer about a record. Retrying them
  *  three times with backoff (TanStack's default, which the app client keeps)
  *  only delays a "not found" screen by seconds and sends the same refused
