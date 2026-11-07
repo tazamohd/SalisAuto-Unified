@@ -132,6 +132,7 @@ export function CustomerAppHome() {
           <button
             type="button"
             onClick={() => navigate('/customer-app/service-tracking')}
+            aria-label={t('Track service')}
             className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-link focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
           >
             <Bilingual en="Track service" inline />

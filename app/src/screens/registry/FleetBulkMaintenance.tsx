@@ -113,7 +113,7 @@ export function FleetBulkMaintenance({
     () =>
       vehicles.map((vehicle, index) => {
         const next = urgent(schedules[index]?.data)
-        return { vehicle, key: rowId(vehicle) ?? vehicle.plate, next, pending: schedules[index]?.isLoading ?? false }
+        return { vehicle, key: vehicle.plate, next, pending: schedules[index]?.isLoading ?? false }
       }),
     [vehicles, schedules],
   )
