@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 715,
-    "cases": 7533,
+    "suites": 717,
+    "cases": 7566,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 16,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 423,
       "SECURITY": 327,
-      "UNIT_OR_API": 5569,
+      "UNIT_OR_API": 5602,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -6056,6 +6056,27 @@
       "touchesRoles": [
         "advisor",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ODOO-IMPORT-TEST-TSX",
+      "file": "app/tests/component/odoo-import.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OdooImport"
+      ],
+      "cases": [
+        "fixture build: names the endpoint and disables every action",
+        "shows the fixed column map for each tab, naming the columns that are not stored",
+        "dry run: counts, findings with their action, and Import follows only a clean check",
+        "a dry run with problems lists them and keeps Import disabled",
+        "import then tie-out: every bucket is listed and they add up to the rows read"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -27791,6 +27812,59 @@
       "touchesRoles": [
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ODOO-IMPORT-TEST-TS",
+      "file": "server/tests/odoo-import.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the 186-row chart (Odoo 17, Saudi localisation layout)",
+        "the findings a dry run reports, each with an action",
+        "contacts",
+        "odoo_external_ids",
+        "who may check a file and who may commit it"
+      ],
+      "cases": [
+        "a dry run reports 133 accounts, 48 groups and 5 archive candidates, and writes nothing",
+        "the real run imports 133 accounts and 48 groups and archives 5, each with its Odoo id on the row and in the index",
+        "maps display types to Odoo’s technical types, nests groups, and fills no Arabic name it was not given",
+        "a second run changes 0 rows: counts say so, and no row’s updated_at or version moves",
+        "a re-run with a changed name updates that one row and leaves the archive choice alone",
+        "a thinner file does not reset what the accounts already carry",
+        "fills the Arabic name from the template for a code it has, and leaves one it does not have empty",
+        "reports a type mismatch, a parent mismatch, a duplicate and a group-level posting account",
+        "imports the flagged rows as the file says, skipping only the repeat",
+        "keeps the code of an account a live budget names, and says so",
+        "skips a repeated Odoo id with a duplicate finding instead of taking the index from the first row",
+        "does not let another Odoo database’s id take over an account matched by code",
+        "refuses a contact cell longer than its column in the dry run, not with a 500 at the write",
+        "refuses an unknown column, a missing required one and an unknown type, and nothing lands",
+        "reads headers regardless of case and spacing, technical types and Arabic labels",
+        "a dry run reads 20 contacts, flags the one invalid IBAN and the tags, and writes nothing",
+        "imports standalone partners with VAT, CR, address, payment terms by name, accounts by code and the IBAN",
+        "a second run changes 0 rows",
+        "matches by VAT number when the file has no Odoo id, and never duplicates",
+        "matches by name and phone when there is neither an id nor a VAT number",
+        "flags a payment term and an account it cannot find, and leaves them empty",
+        "keeps the mirrored name of a partner that is a customer’s, and still enriches it",
+        "re-imports a partner that was deleted since, instead of failing on its stale index row",
+        "is invisible to another organization, which can use the same Odoo ids independently",
+        "refuses a row for another organization, a branch-level row, a model/table pair that does not match and a repeated id",
+        "a dry run needs accounting:c (the accountant) or admin:c (the owner); nobody else",
+        "a real run needs admin:c: the accountant may check a file but only the owner commits it",
+        "writes an audit row per record, tagged as an import, and one for the batch"
+      ],
+      "caseCount": 28,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "accountant",
+        "manager",
+        "advisor",
+        "technician"
       ]
     },
     {

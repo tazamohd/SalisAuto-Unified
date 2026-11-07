@@ -164,6 +164,7 @@ const CONVENTION_ONLY: ReadonlyArray<{ table: string; column: string }> = [
   { table: 'job_cards', column: 'appointment_id' },
   { table: 'leads', column: 'converted_opportunity_id' },
   { table: 'invoices', column: 'branch_id' },
+  { table: 'odoo_external_ids', column: 'salis_id' },
 ]
 
 describe('the ADR-009 constraint inventory', () => {

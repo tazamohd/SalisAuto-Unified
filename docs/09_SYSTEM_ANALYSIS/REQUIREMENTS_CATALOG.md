@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 380 requirements
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 381 requirements
 
 ## What these requirements are, and what they are not
 
@@ -384,6 +384,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-PAYMENT-METHOD-LINES | `payment_method_lines` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ACCOUNT-PAYMENTS | `account_payments` holds 24 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOURNAL-LINE-PARTIAL-RECONCILES | `journal_line_partial_reconciles` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ODOO-EXTERNAL-IDS | `odoo_external_ids` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 
 ## Security requirements
 

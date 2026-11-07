@@ -380,6 +380,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Warranty-Management',
     'Contract-Management',
     'Accounting-Config',
+    'Odoo-Import',
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
@@ -634,6 +635,8 @@ const FLOOR_ROUTES = [
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */
   { name: 'GatePass', path: '/gate-pass' },
+  /* Finance F1-08, screen 09: no design or feature-map entry of its own. */
+  { name: 'Odoo-Import', path: '/accounting/configuration/import-odoo' },
 ] as const
 
 /** The one assistant surface, and the retired routes that redirect to it. */

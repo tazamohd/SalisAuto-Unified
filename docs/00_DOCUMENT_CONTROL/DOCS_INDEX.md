@@ -105,13 +105,13 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 
 | Registry | Holds | Generated from |
 | --- | --- | --- |
-| `project-control/ENTITY_REGISTRY.json` | 275 tables with every column | `server/src/db/schema.ts` |
-| `project-control/RELATIONSHIP_REGISTRY.json` | 823 relationships, declared versus inferred | `server/src/db/schema.ts` |
+| `project-control/ENTITY_REGISTRY.json` | 276 tables with every column | `server/src/db/schema.ts` |
+| `project-control/RELATIONSHIP_REGISTRY.json` | 825 relationships, declared versus inferred | `server/src/db/schema.ts` |
 | `project-control/API_REGISTRY.json` | 1506 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 570 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 128 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 103 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 715 suites, 7533 cases | the spec files |
+| `project-control/TEST_REGISTRY.json` | 717 suites, 7566 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 439 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

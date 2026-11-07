@@ -183,6 +183,7 @@
       "obd_devices",
       "obd_dtc_readings",
       "odometer_readings",
+      "odoo_external_ids",
       "oem_tools",
       "opportunities",
       "org_access_policy",
@@ -485,6 +486,7 @@
       "obd_devices",
       "obd_dtc_readings",
       "odometer_readings",
+      "odoo_external_ids",
       "oem_tools",
       "opportunities",
       "org_access_policy",
@@ -9243,6 +9245,42 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "odoo_external_ids",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0153_odoo_external_ids.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "odoo_external_ids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0153_odoo_external_ids.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "odoo_external_ids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0153_odoo_external_ids.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "odoo_external_ids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0153_odoo_external_ids.sql"
       }
     ],
     "triggers": [
@@ -11184,6 +11222,12 @@
         "table": "journal_line_partial_reconciles",
         "function": "bump_version",
         "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "odoo_external_ids_bump_version",
+        "table": "odoo_external_ids",
+        "function": "bump_version",
+        "file": "server/drizzle/0153_odoo_external_ids.sql"
       }
     ],
     "contextFunctions": [
@@ -11193,9 +11237,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 264,
-      "rlsEnabled": 300,
-      "forced": 300,
+      "tenantScopedTables": 265,
+      "rlsEnabled": 301,
+      "forced": 301,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11352,7 +11396,8 @@
       "server/drizzle/0149_moves_and_items.sql",
       "server/drizzle/0150_partners_payment_terms.sql",
       "server/drizzle/0151_taxes.sql",
-      "server/drizzle/0152_payments_and_matching.sql"
+      "server/drizzle/0152_payments_and_matching.sql",
+      "server/drizzle/0153_odoo_external_ids.sql"
     ]
   },
   "authenticationSurface": [

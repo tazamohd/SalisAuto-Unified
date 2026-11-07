@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-715 spec files containing 7533 test cases.
+717 spec files containing 7566 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 551 | 5569 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 553 | 5602 | Handler behaviour, repository seam, presentation |
 | E2E | 62 | 490 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 36 | 423 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 315 | 4223 |
-| app | 326 | 2742 |
+| server | 316 | 4251 |
+| app | 327 | 2747 |
 | browser | 74 | 568 |
 
 ## Suites
@@ -215,6 +215,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/multi-location-dashboard.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/notification-center.test.tsx` | UNIT_OR_API | 4 | advisor, supplier |
 | `app/tests/component/notifications-list.test.tsx` | UNIT_OR_API | 4 | advisor, supplier |
+| `app/tests/component/odoo-import.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/oem-software-subscriptions.test.tsx` | UNIT_OR_API | 5 | owner, manager |
 | `app/tests/component/organizations.test.tsx` | UNIT_OR_API | 11 | superadmin, owner, test |
 | `app/tests/component/pack-aa-bi.test.tsx` | UNIT_OR_API | 10 | owner |
@@ -635,6 +636,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/obd-otp.test.ts` | UNIT_OR_API | 10 | manager, parts |
 | `server/tests/odometer-rollback.test.ts` | UNIT_OR_API | 16 | owner, advisor, frontdesk, manager, customer |
 | `server/tests/odometer.test.ts` | UNIT_OR_API | 7 | owner, advisor |
+| `server/tests/odoo-import.test.ts` | UNIT_OR_API | 28 | owner, customer, accountant, manager, advisor, technician |
 | `server/tests/oem-subscriptions.test.ts` | UNIT_OR_API | 7 | owner, manager, advisor |
 | `server/tests/org-decisions.test.ts` | UNIT_OR_API | 7 | accountant, owner, technician, customer |
 | `server/tests/org-settings.test.ts` | UNIT_OR_API | 26 | customer, supplier, owner, advisor, technician, accountant, manager |

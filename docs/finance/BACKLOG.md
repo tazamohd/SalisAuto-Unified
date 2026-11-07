@@ -44,9 +44,9 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 - [x] D1 On-account release (D7) in gate pass
 
 ### F1-08 · Import from Odoo: chart, partners, external IDs
-- [ ] G1 `odoo_external_ids`
-- [ ] G2 `odoo-accounts` import entity
-- [ ] G3 `odoo-partners` import entity; screen 09
+- [x] G1 `odoo_external_ids`
+- [x] G2 `odoo-accounts` import entity
+- [x] G3 `odoo-partners` import entity; screen 09
 
 ### F1-09 · UX shell, roles, core reports, cleanup
 - [ ] H1 Accounting sidebar group, six Odoo tabs

@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 823,
-    "declared": 391,
-    "inferred": 432,
-    "orphanReferenceColumns": 120
+    "relationships": 825,
+    "declared": 392,
+    "inferred": 433,
+    "orphanReferenceColumns": 122
   },
   "orphanReferences": [
     {
@@ -493,6 +493,14 @@
     {
       "table": "account_payments",
       "column": "odoo_external_id"
+    },
+    {
+      "table": "odoo_external_ids",
+      "column": "odoo_xml_id"
+    },
+    {
+      "table": "odoo_external_ids",
+      "column": "salis_id"
     }
   ],
   "relationships": [
@@ -12839,6 +12847,36 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ODOO-EXTERNAL-IDS-ORG-ID",
+      "from": "odoo_external_ids",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ODOO-EXTERNAL-IDS-BRANCH-ID",
+      "from": "odoo_external_ids",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
       "evidence": "server/src/db/schema.ts"
     }
   ]

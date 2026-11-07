@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 5054 in total.
+Every column of every table, 5067 in total.
 
 ## `organizations`
 
@@ -8096,3 +8096,28 @@ Odoo's `account.partial.reconcile`: `amountHalalas` of a debit line matched agai
 | `journal_line_partial_reconciles_debit_idx` | no | orgId, debitLineId |
 | `journal_line_partial_reconciles_credit_idx` | no | orgId, creditLineId |
 | `journal_line_partial_reconciles_full_idx` | no | orgId, fullReconcileNumber |
+
+## `odoo_external_ids`
+
+Odoo's `ir.model.data` for the Odoo import: which record of ours an Odoo export row (its `id` column) made, so a second run of the same file updates rows and never duplicates them. Org-level (`odoo_external_ids_org_level` CHECK, SQL only, as are the `model`, `salis_table` and model↔table CHECKs). `salisId` is polymorphic — one of four tables, named by `salisTable` — so it has no foreign key; the same id is also written to the record's own `odoo_external_id` column.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `model` | varchar(32) | NOT NULL | — | — | — |
+| `odoo_xml_id` | varchar(128) | NOT NULL | ref (no constraint) | — | — |
+| `salis_table` | varchar(32) | NOT NULL | — | — | — |
+| `salis_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `odoo_external_ids_org_xml_idx` | yes | orgId, model, odooXmlId |
+| `odoo_external_ids_org_record_idx` | yes | orgId, salisTable, salisId |

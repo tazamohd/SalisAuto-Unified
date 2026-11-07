@@ -1341,6 +1341,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "CustomerApp.Notifications": "portalcustomer",
   "Data-Backup": "superadmin",
   "Data-Import-Export": "admin",
+  "Odoo-Import": "accounting",
   "Loyalty-Program": "crm",
   "Customer-Loyalty": "crm",
   "Referral-Program": "crm",

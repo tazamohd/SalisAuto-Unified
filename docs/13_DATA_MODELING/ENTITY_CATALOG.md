@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-275 tables. 264 are tenant-scoped (carry `org_id`) and 268 have row-level security enabled and forced.
+276 tables. 265 are tenant-scoped (carry `org_id`) and 269 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -299,6 +299,7 @@
 | ENT-PAYMENT-METHOD-LINES | `payment_method_lines` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ACCOUNT-PAYMENTS | `account_payments` | 24 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-JOURNAL-LINE-PARTIAL-RECONCILES | `journal_line_partial_reconciles` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-ODOO-EXTERNAL-IDS | `odoo_external_ids` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

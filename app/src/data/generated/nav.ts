@@ -345,6 +345,12 @@ export const NAV: readonly NavGroup[] = [
     "icon": "Calculator",
     "items": [
       {
+        "label": "Import from Odoo",
+        "key": "odoo-import",
+        "screen": "Odoo-Import",
+        "route": "/accounting/configuration/import-odoo"
+      },
+      {
         "label": "Chart of Accounts",
         "key": "chart-of-accounts",
         "screen": "ChartOfAccounts",

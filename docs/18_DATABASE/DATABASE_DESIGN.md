@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-PostgreSQL, accessed through Drizzle ORM. 275 tables, 5054 columns, 153 migrations.
+PostgreSQL, accessed through Drizzle ORM. 276 tables, 5067 columns, 154 migrations.
 
 ## Migrations
 
@@ -169,24 +169,25 @@ PostgreSQL, accessed through Drizzle ORM. 275 tables, 5054 columns, 153 migratio
 | `server/drizzle/0150_partners_payment_terms.sql` | — |
 | `server/drizzle/0151_taxes.sql` | — |
 | `server/drizzle/0152_payments_and_matching.sql` | — |
+| `server/drizzle/0153_odoo_external_ids.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 300 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 300 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 301 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 301 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 34 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 300 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 301 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 255 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 256 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 78 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **391 of 823** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 432 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **392 of 825** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 433 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -700,3 +701,5 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `journal_line_partial_reconciles` | `journal_line_partial_reconciles_debit_idx` | no | orgId, debitLineId |
 | `journal_line_partial_reconciles` | `journal_line_partial_reconciles_credit_idx` | no | orgId, creditLineId |
 | `journal_line_partial_reconciles` | `journal_line_partial_reconciles_full_idx` | no | orgId, fullReconcileNumber |
+| `odoo_external_ids` | `odoo_external_ids_org_xml_idx` | yes | orgId, model, odooXmlId |
+| `odoo_external_ids` | `odoo_external_ids_org_record_idx` | yes | orgId, salisTable, salisId |

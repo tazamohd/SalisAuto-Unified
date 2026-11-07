@@ -20733,12 +20733,13 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "data-import.GenericImportEntity",
         "data-import.IMPORT_MAX_CHARS",
         "data-import.IMPORT_SPECS",
-        "data-import.ImportEntity",
         "data-import.ImportResult",
         "data-import.importEntity",
-        "data-import.importRequest"
+        "data-import.importRequest",
+        "odoo-import.isOdooImportEntity"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [

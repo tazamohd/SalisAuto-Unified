@@ -1070,6 +1070,13 @@
       "when": 1793370000000,
       "tag": "0152_payments_and_matching",
       "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1793373600000,
+      "tag": "0153_odoo_external_ids",
+      "breakpoints": true
     }
   ]
 }

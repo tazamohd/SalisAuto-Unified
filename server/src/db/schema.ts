@@ -9350,3 +9350,34 @@ export const journalLinePartialReconciles = pgTable(
     }).onDelete('restrict'),
   }),
 )
+
+/* ── finance F1-08: Odoo external ids (`drizzle/0153`) ── */
+
+/** Odoo's `ir.model.data` for the Odoo import: which record of ours an Odoo
+ *  export row (its `id` column) made, so a second run of the same file updates
+ *  rows and never duplicates them. Org-level (`odoo_external_ids_org_level`
+ *  CHECK, SQL only, as are the `model`, `salis_table` and model↔table CHECKs).
+ *  `salisId` is polymorphic — one of four tables, named by `salisTable` — so it
+ *  has no foreign key; the same id is also written to the record's own
+ *  `odoo_external_id` column. */
+export const odooExternalIds = pgTable(
+  'odoo_external_ids',
+  {
+    ...tenant,
+    /** The Odoo model: `account.account` · `account.group` · `res.partner` ·
+     *  `account.payment.term`. */
+    model: varchar('model', { length: 32 }).notNull(),
+    odooXmlId: varchar('odoo_xml_id', { length: 128 }).notNull(),
+    /** `chart_of_accounts` · `account_groups` · `partners` · `payment_terms`. */
+    salisTable: varchar('salis_table', { length: 32 }).notNull(),
+    salisId: varchar('salis_id', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    xmlIdPerOrg: uniqueIndex('odoo_external_ids_org_xml_idx')
+      .on(t.orgId, t.model, t.odooXmlId)
+      .where(sql`${t.deletedAt} is null`),
+    recordPerOrg: uniqueIndex('odoo_external_ids_org_record_idx')
+      .on(t.orgId, t.salisTable, t.salisId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)

@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 823 relationships in the model, **391 are backed by a database foreign key** and **432 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 825 relationships in the model, **392 are backed by a database foreign key** and **433 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -843,6 +843,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOURNAL-LINE-PARTIAL-RECONCILES-BRANCH-ID | `journal_line_partial_reconciles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-LINE-PARTIAL-RECONCILES-DEBIT-LINE-ID | `journal_line_partial_reconciles` | `debit_line_id` | `journal_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-LINE-PARTIAL-RECONCILES-CREDIT-LINE-ID | `journal_line_partial_reconciles` | `credit_line_id` | `journal_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ODOO-EXTERNAL-IDS-ORG-ID | `odoo_external_ids` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ODOO-EXTERNAL-IDS-BRANCH-ID | `odoo_external_ids` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 
 ## Reference columns with no resolvable target
 
@@ -970,3 +972,5 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `payment_method_lines` | `odoo_external_id` |
 | `account_payments` | `source_id` |
 | `account_payments` | `odoo_external_id` |
+| `odoo_external_ids` | `odoo_xml_id` |
+| `odoo_external_ids` | `salis_id` |
