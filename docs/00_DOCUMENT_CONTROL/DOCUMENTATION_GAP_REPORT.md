@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 645 |
+| Documents authored by hand | 649 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 261 of 261 |
 | Relationships documented | 737 (321 FK-backed, 416 convention only) |
