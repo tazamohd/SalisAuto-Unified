@@ -175,12 +175,12 @@ export function ZATCASettings() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="FileCheck" title={t('ZATCA Settings')} subtitle={t('E-invoicing configuration')} />
 
-      <Card className="flex flex-col gap-3 rounded-2xl p-6 shadow-sm">
+      <Card className="flex flex-col gap-3 p-6">
         <h2 className="mb-1 text-sm font-semibold text-heading">{t('Seller identity')}</h2>
         {IdentityBlock}
       </Card>
 
-      <Card className="flex flex-col gap-3 rounded-2xl p-6 shadow-sm">
+      <Card className="flex flex-col gap-3 p-6">
         <h2 className="mb-1 text-sm font-semibold text-heading">{t('Authority integration')}</h2>
         {StatusBlock}
       </Card>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
@@ -9,7 +10,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 import { isLive, type TimesheetRow } from '@/data/repository'
-import { ConnectApi, ProvenanceNote, StatCard, StatusPill } from './bits'
+import { ConnectApi, StatCard, StatusPill } from './bits'
 
 /** Timesheets (`Timesheet-Management` and `Timeclock-Payroll`).
  *
@@ -67,17 +68,8 @@ export function Timesheets() {
   ]
 
   return (
-    <div className="flex max-w-[1040px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div className="flex items-center gap-3">
-        <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-          <Icon name="Clock" size={24} />
-        </span>
-        <div>
-          <h1 className="font-display text-2xl font-black text-heading">{t('Timesheets')}</h1>
-          <p className="mt-1 text-sm text-muted">{t('Clock records and worked hours')}</p>
-        </div>
-      </div>
-      <ProvenanceNote />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Timesheets" titleEn="Timesheets" subtitle="Clock records and worked hours" />
 
       {!isLive ? (
         <ConnectApi

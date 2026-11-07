@@ -2,8 +2,6 @@ import { PriorityBadge } from '@/components/ui/Badge'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
 import { KpiGrid } from '@/components/ui/KpiCard'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { DatePill } from '@/components/ui/DatePill'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -13,7 +11,7 @@ import type { RoleId } from '@/data/types'
 import { Children, type ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
 import { OperationalDashboard } from './dashboard/OperationalDashboard'
-import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
+import { MiniList, MetricCard, RoleHeader } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
 
 /** Every internal staff role reaches this route (`PERMS.dashboard`); customer
@@ -55,38 +53,6 @@ export function Dashboard() {
   }
 }
 
-
-/** The heading every role dashboard opens with (Main.dc.html): a greeting
- *  h1 with the signed-in name, the English line under it, and the
- *  dual-calendar `DatePill` at the header's end. One component at every
- *  width — the phone gets the 24/32 title, the navy app bar above it is the
- *  shell's. */
-export function RoleHeader({ primaryAction }: { primaryAction?: ReactNode }) {
-  const { t, rtl } = usePreferences()
-  const { userName } = useSession()
-  const greeting = greetingFor(new Date().getHours())
-  // The Arabic comma in an Arabic title; the name itself is record data.
-  const comma = rtl ? '،' : ','
-  return (
-    <PageHeader
-      title={userName ? `${t(greeting)}${comma} ${userName}` : t(greeting)}
-      titleEn={userName ? `${greeting}, ${userName} — ${HERE_IS_TODAY}` : HERE_IS_TODAY}
-      primaryAction={primaryAction}
-    >
-      <DatePill />
-    </PageHeader>
-  )
-}
-
-const HERE_IS_TODAY = 'here is the workshop today.'
-
-/** Morning until noon, afternoon until five, evening after — the shift a
- *  front desk greets. Reads the device clock, which is the branch's. */
-export function greetingFor(hour: number): 'Good morning' | 'Good afternoon' | 'Good evening' {
-  if (hour < 12) return 'Good morning'
-  if (hour < 17) return 'Good afternoon'
-  return 'Good evening'
-}
 
 /** The KPI row of a role dashboard: `KpiGrid`, 4-up on a desktop and the
  *  mobile design's 2 × 2 grid on a phone (Dashboard.Mobile.dc.html). */

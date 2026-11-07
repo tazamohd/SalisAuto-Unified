@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
@@ -14,7 +15,7 @@ import { useCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type LeaveRequestRow } from '@/data/repository'
 import { actionFailureMessage, approveLeave, isRefusal, rejectLeave } from './api'
-import { ConnectApi, ProvenanceNote, StatusPill } from './bits'
+import { ConnectApi, StatusPill } from './bits'
 
 /** Leave Requests (`Leave-Requests`, `/leave-requests`).
  *
@@ -54,21 +55,16 @@ export function LeaveRequests() {
   const mayDecide = can('hr', 'a', role)
 
   return (
-    <div className="flex max-w-[960px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div className="flex items-center gap-3">
-        <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-          <Icon name="CalendarClock" size={24} />
-        </span>
-        <div>
-          <h1 className="font-display text-2xl font-black text-heading">{t('Leave Requests')}</h1>
-          <p className="mt-1 text-sm text-muted">
-            {isLive && pending > 0
-              ? `${pending} ${t('awaiting a decision')}`
-              : t('Annual, sick and unpaid leave')}
-          </p>
-        </div>
-      </div>
-      <ProvenanceNote />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader
+        title="Leave Requests"
+        titleEn="Leave Requests"
+        subtitle={
+          isLive && pending > 0
+            ? `${pending} ${t('awaiting a decision')}`
+            : t('Annual, sick and unpaid leave')
+        }
+      />
 
       {!isLive ? (
         <ConnectApi

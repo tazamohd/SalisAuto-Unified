@@ -3,6 +3,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
@@ -74,16 +75,10 @@ export function HRPayroll() {
   )
 
   const header = (
-    <div className="flex items-center gap-3">
-      <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-        <Icon name="Users" size={26} />
-      </span>
-      <div>
-        <h1 className="font-display text-2xl font-black text-heading">{t('HR & Payroll')}</h1>
-        <p className="mt-1 text-sm text-muted">{t('People, payroll and leave at a glance')}</p>
-      </div>
-    </div>
+    <PageHeader title="HR & Payroll" titleEn="HR & Payroll" subtitle="People, payroll and leave at a glance" />
   )
+
+  if (isMobile)  )
 
   if (isMobile) {
     return (
