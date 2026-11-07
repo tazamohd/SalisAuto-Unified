@@ -24,6 +24,8 @@ import {
   resolvePgBinary,
   runDrill,
   scratchDatabaseName,
+  serverMajor,
+  toolVersion,
   type DrillOptions,
 } from '../scripts/backup-restore-drill'
 import { resetDatabase } from './harness'
@@ -39,12 +41,52 @@ beforeAll(async () => {
   env = await resetDatabase()
   outDir = await mkdtemp(join(tmpdir(), 'salis-drill-test-out-'))
   workDir = await mkdtemp(join(tmpdir(), 'salis-drill-test-work-'))
+  // Last, so afterAll still has both directories to remove when it throws.
+  await assertClientMatchesServer(env.DATABASE_ADMIN_URL as string)
 })
 
 afterAll(async () => {
   await rm(outDir, { recursive: true, force: true })
   await rm(workDir, { recursive: true, force: true })
 })
+
+/** The client major must equal the server major before anything below runs.
+ *
+ *  `resolvePgBinary` falls back to PATH when PG_BIN is unset, which is right
+ *  for a workstation and wrong for an unattended runner: the drill refuses a
+ *  cross-version restore (correctly — that is one of the properties it
+ *  exists to protect), so with a skewed client every expectation in this file
+ *  is made against that refusal instead of against a real drill. That is not
+ *  hypothetical. When `ubuntu-latest` rolled to Ubuntu 26.04 its PATH client
+ *  became PostgreSQL 18 while the service container stayed 16, and the seven
+ *  cases below failed with messages that all read as drill bugs
+ *  ("expected 'pg_dump 18 is newer than the restore target 16 …' to match
+ *  /public\.customers/") rather than as a build-environment problem.
+ *
+ *  So the skew is named here, once, before the first drill: which binary was
+ *  picked, which major each side is, and the PG_BIN that fixes it. The drill
+ *  itself is left alone — it must keep refusing. */
+async function assertClientMatchesServer(adminConnectionUrl: string): Promise<void> {
+  const sql = postgres(adminConnectionUrl, { max: 1, onnotice: () => {} })
+  let server: number
+  try {
+    server = await serverMajor(sql)
+  } finally {
+    await sql.end({ timeout: 5 })
+  }
+  for (const name of ['pg_dump', 'pg_restore'] as const) {
+    const bin = resolvePgBinary(name)
+    const client = parsePgMajor(await toolVersion(bin))
+    if (client !== server) {
+      throw new Error(
+        `${name} is PostgreSQL ${client} but the test server is ${server} (resolved to "${bin}"). ` +
+          'The drill refuses a cross-version restore, so this suite would assert against that refusal ' +
+          `instead of a real drill. Point PG_BIN at a ${server} client, e.g. ` +
+          `PG_BIN=/usr/lib/postgresql/${server}/bin.`,
+      )
+    }
+  }
+}
 
 function adminUrl(): string {
   return env.DATABASE_ADMIN_URL as string
