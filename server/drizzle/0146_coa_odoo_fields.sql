@@ -149,7 +149,12 @@ BEGIN
       NEW.account_type := derived;
     END IF;
   END IF;
-  NEW.type := chart_of_accounts_class_of(NEW.account_type);
+  /* Assigned only when the two disagree, so a row already in step is left
+   * exactly as written (and any other BEFORE trigger comparing NEW.type with
+   * OLD.type sees no change it did not cause). */
+  IF NEW.type IS DISTINCT FROM chart_of_accounts_class_of(NEW.account_type) THEN
+    NEW.type := chart_of_accounts_class_of(NEW.account_type);
+  END IF;
   RETURN NEW;
 END;
 $$;
