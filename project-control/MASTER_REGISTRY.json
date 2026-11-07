@@ -9,7 +9,7 @@
     "externalDependency": 31,
     "rendered": 439,
     "placeholder": 0,
-    "designedMobileOwed": 0,
+    "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
@@ -20,7 +20,7 @@
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
-    "hasSuccessState": 84,
+    "hasSuccessState": 85,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -31,17 +31,20 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 67,
+    "crudCreate": 68,
     "crudRead": 222,
-    "crudUpdate": 65,
-    "crudDelete": 42,
+    "crudUpdate": 66,
+    "crudDelete": 43,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 1,
+    "orphanScreenFiles": 4,
     "productionReady": 25
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [
-    "src/screens/network/parts-flow.tsx"
+    "src/screens/network/GoodsReceipt.tsx",
+    "src/screens/network/PartsQuotes.tsx",
+    "src/screens/network/parts-flow.tsx",
+    "src/screens/parts/PartDetail.tsx"
   ],
   "entries": [
     {
@@ -646,24 +649,24 @@
       "purpose": "Booking list",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
+      "mobile": "MISSING",
+      "responsive": "MISSING",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "appointments"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -686,7 +689,10 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOBILE_MISSING",
+        "DESKTOP_ONLY"
+      ]
     },
     {
       "screenId": "D-ApprovalInbox",

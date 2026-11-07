@@ -154,7 +154,7 @@ export function NotificationSettings() {
                     <Icon name={meta?.icon ?? 'Bell'} size={20} aria-hidden />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <Bilingual en={label} ar={meta ? t(meta.en) : undefined} />
+                    <Bilingual en={label} ar={meta?.ar} />
                     {meta ? <span className="text-xs leading-4 text-muted">{t(meta.hint)}</span> : null}
                   </div>
                   <StatusChip tone={row.push ? 'progress' : 'neutral'}>{t(row.push ? 'On' : 'Off')}</StatusChip>

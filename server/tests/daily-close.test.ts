@@ -52,14 +52,15 @@ async function get(url: string, bearer: string) {
   return harness.app.inject({ method: 'GET', url: `/api/v1${url}`, headers: { authorization: `Bearer ${bearer}` } })
 }
 
-async function post(bearer: string, body: unknown, key: string | undefined = freshKey()) {
+/** `key: null` sends no Idempotency-Key at all. */
+async function post(bearer: string, body: unknown, key: string | null = freshKey()) {
   return harness.app.inject({
     method: 'POST',
     url: '/api/v1/daily-close',
     headers: {
       authorization: `Bearer ${bearer}`,
       'content-type': 'application/json',
-      ...(key === undefined ? {} : { 'idempotency-key': key }),
+      ...(key === null ? {} : { 'idempotency-key': key }),
     },
     payload: body as Record<string, unknown>,
   })
@@ -115,7 +116,7 @@ describe('POST /daily-close', () => {
   })
 
   it('refuses a write without an Idempotency-Key', async () => {
-    const res = await post(await harness.token('manager'), { action: 'open', businessDate: DAY }, undefined)
+    const res = await post(await harness.token('manager'), { action: 'open', businessDate: DAY }, null)
     expect(res.statusCode).toBe(400)
     expect(res.json().error.field).toBe('Idempotency-Key')
     expect(await stored(DAY)).toHaveLength(0)

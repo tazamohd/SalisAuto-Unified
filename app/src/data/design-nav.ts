@@ -96,9 +96,13 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     ar: 'المزيد',
     items: [
       { key: 'quotes', en: 'Quotations', ar: 'عروض الأسعار', icon: 'FileText', route: '/estimates', screen: 'Estimates' },
-      { key: 'inspections', en: 'Inspections & guides', ar: 'الفحوص وأدلة الإصلاح', icon: 'ClipboardCheck', route: '/vehicle-inspections', screen: 'Vehicle-Inspections' },
+      // ── Workshop Flow · inbox & reviews ──
+      // Inspections opens the inspection templates (InspectionTemplates.dc.html),
+      // reviews the reviews screen (Reviews.dc.html), inbox the Inbox.
+      { key: 'inspections', en: 'Inspections & guides', ar: 'الفحوص وأدلة الإصلاح', icon: 'ClipboardCheck', route: '/service-templates', screen: 'Service-Templates' },
       { key: 'reviews', en: 'Reviews & campaigns', ar: 'التقييمات والحملات', icon: 'Star', route: '/customer-reviews-ratings', screen: 'Customer-Reviews-Ratings' },
-      { key: 'inbox', en: 'Inbox & calls', ar: 'المحادثات', icon: 'MessageCircle', route: '/call-center', screen: 'CallCenter' },
+      { key: 'inbox', en: 'Inbox & calls', ar: 'المحادثات', icon: 'MessageCircle', route: '/inbox', screen: 'Inbox' },
+      // ── end Workshop Flow · inbox & reviews ──
       { key: 'suppliers', en: 'Suppliers', ar: 'الموردون', icon: 'Boxes', route: '/suppliers', screen: 'Suppliers' },
       { key: 'finance', en: 'Finance', ar: 'المالية', icon: 'CreditCard', route: '/expenses', screen: 'Expenses' },
       { key: 'hr', en: 'People & HR', ar: 'الموارد البشرية', icon: 'IdCard', route: '/hrpayroll', screen: 'HRPayroll' },
@@ -110,20 +114,14 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
  *  design draws. Each still opens a real, working screen; wave 2 gives these
  *  their own route and repoints the item.
  *
- *  - `inspections` — `/vehicle-inspections` covers inspections; the repair
- *    guides half has no screen in the workshop shell.
  *  - `reviews` — `/customer-reviews-ratings` covers reviews; campaigns live
  *    separately at `/campaigns`.
- *  - `inbox` — `/call-center` covers calls; there is no unified
- *    WhatsApp/SMS/call inbox.
  *  - `finance` — `/expenses` stands in for a finance home that groups
  *    expenses, receipts, bank reconciliation and the ledger.
  *  - `fleet` — `/fleet-management` is the fleet vehicle list; per-account
  *    terms and billing are `/fleet-contract`. */
 export const PENDING_ROUTES: readonly { key: DesignNavKey; route: string; wants: string }[] = [
-  { key: 'inspections', route: '/vehicle-inspections', wants: 'Inspections and repair guides in one screen' },
   { key: 'reviews', route: '/customer-reviews-ratings', wants: 'Reviews and campaigns in one screen' },
-  { key: 'inbox', route: '/call-center', wants: 'Unified inbox: calls, WhatsApp and SMS' },
   { key: 'finance', route: '/expenses', wants: 'Finance home over expenses, receipts and the ledger' },
   { key: 'fleet', route: '/fleet-management', wants: 'Fleet accounts: one row per fleet customer' },
 ]

@@ -645,6 +645,12 @@ export const NAV: readonly NavGroup[] = [
         "route": "/call-center"
       },
       {
+        "label": "Inbox",
+        "key": "inbox",
+        "screen": "Inbox",
+        "route": "/inbox"
+      },
+      {
         "label": "Call Logs",
         "key": "call-logs",
         "screen": "CallCenter.Logs",

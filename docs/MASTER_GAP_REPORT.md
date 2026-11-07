@@ -8,7 +8,8 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-010 | MEDIUM | 1 screen files are unreachable from any route | 02 | W0 |
+| BLK-006 | HIGH | 1 built screens owe their designed mobile layout | 18 | W3 |
+| BLK-010 | MEDIUM | 4 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -21,10 +22,10 @@ _None — every product screen has a backend collection._
 | Flag | Count | Meaning |
 |---|---|---|
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
+| DESKTOP_ONLY | 1 | renders on desktop with no mobile treatment |
+| MOBILE_MISSING | 1 | a .Mobile design exists and is not built |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
-| DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
-| MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
 | MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_BACKEND | 0 | shows the honest gap state: no collection exists yet for it to read |
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
@@ -70,7 +71,10 @@ _None — the registry covers every design file._
 
 ## Screen files no route reaches
 
+- `app/src/screens/network/GoodsReceipt.tsx`
+- `app/src/screens/network/PartsQuotes.tsx`
 - `app/src/screens/network/parts-flow.tsx`
+- `app/src/screens/parts/PartDetail.tsx`
 
 ## Retained as reference, deliberately not routed
 
