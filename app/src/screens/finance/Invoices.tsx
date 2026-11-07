@@ -273,6 +273,14 @@ export function Invoices() {
         subtitle="ZATCA tax invoices, VAT 15% on every line"
         secondaryActions={
           <>
+            <Button variant="ghost" size="md" onClick={() => navigate('/accounts-receivable')}>
+              {t('Accounts Receivable')}
+            </Button>
+            {can('payments', 'v') ? (
+              <Button variant="ghost" size="md" onClick={() => navigate('/daily-close')}>
+                {t('Daily close')}
+              </Button>
+            ) : null}
             <Button variant="secondary" size="md" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
               <Icon name="SlidersHorizontal" size={16} />
               {t('Filters')}
