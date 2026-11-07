@@ -3217,7 +3217,6 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "No open job card found for this customer.": "لا توجد بطاقة عمل مفتوحة لهذا العميل.",
   "No vehicle on file for this customer.": "لا توجد مركبة مسجّلة لهذا العميل.",
   "Only the newest messages are shown.": "تُعرض أحدث الرسائل فقط.",
-  "Open customer": "فتح ملف العميل",
   "Open the call log to find older calls.": "افتح سجل المكالمات للعثور على المكالمات الأقدم.",
   "Portal messages are not available": "رسائل البوابة غير متاحة",
   "Portal messages are read with the CRM permission, which your role does not hold.": "تُقرأ رسائل البوابة بصلاحية إدارة علاقات العملاء، ودورك لا يملكها.",
