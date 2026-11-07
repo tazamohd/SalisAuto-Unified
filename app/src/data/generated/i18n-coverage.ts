@@ -17,5 +17,13 @@ export const I18N_COVERAGE: I18nCoverage = {
     "supplement": 3714,
     "overrides": 9042,
     "total": 14700
+  "literalKeys": 6836,
+  "coveredLiteralKeys": 6836,
+  "dynamicSites": 1754,
+  "dictionaryEntries": {
+    "generated": 2122,
+    "supplement": 3714,
+    "overrides": 9017,
+    "total": 14675
   }
 }

@@ -500,7 +500,7 @@ function RegistrationCard({
                 ))}
               </Select>
             </Labelled>
-            <Labelled label={t('Commercial registration number')}>
+            <Labelled label={t('Commercial registration number on this registration')}>
               <Input
                 value={crNumber}
                 onChange={(event) => setCrNumber(event.target.value)}
@@ -555,7 +555,7 @@ function RegistrationCard({
               </span>
             </div>
             {vatRequired ? (
-              <Labelled label={t('VAT registration number')}>
+              <Labelled label={t('VAT registration number on this registration')}>
                 <Input
                   value={vatNumber}
                   onChange={(event) => setVatNumber(event.target.value)}
