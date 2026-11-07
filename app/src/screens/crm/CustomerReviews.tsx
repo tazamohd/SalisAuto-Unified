@@ -5,8 +5,11 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { useNavigate } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -46,7 +49,7 @@ const fromTenths = (tenths: number): string => (tenths / 10).toFixed(1)
 function Stars({ rating }: { rating: number }) {
   return (
     <span className="inline-flex items-center gap-1" aria-label={`${rating} / 5`}>
-      <Icon name="Star" size={13} className="text-salis-orange-ink" />
+      <Icon name="Star" size={13} className="text-orange-ink" />
       <span className="font-mono text-[13px]" dir="ltr">{rating}</span>
     </span>
   )
@@ -56,8 +59,8 @@ function Stars({ rating }: { rating: number }) {
 function TotalsNote() {
   const { t } = usePreferences()
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3">
-      <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
+    <div className="flex items-start gap-3 rounded-lg border border-blue-tint-border bg-blue-tint px-4 py-3">
+      <span className="flex flex-shrink-0 rounded-md bg-card p-2 text-blue-ink">
         <Icon name="Info" size={16} />
       </span>
       <div className="min-w-0 text-[13px]">
@@ -75,8 +78,43 @@ function TotalsNote() {
   )
 }
 
+/** The server's star split as bars (Reviews.dc.html). Shares, not counts:
+ *  the counts are the server's, and a share of zero reviews is a dash, never
+ *  "0%" — nothing has been rated yet. Bars are blue; the palette has no
+ *  per-star colour. */
+function RatingSplit({ distribution, reviews }: { distribution: readonly { rating: number; count: number }[]; reviews: number }) {
+  const { t } = usePreferences()
+  const ordered = [...distribution].sort((a, b) => b.rating - a.rating)
+  return (
+    <Card padded className="flex flex-col gap-3">
+      <Bilingual en="Rating split" as="h2" className="m-0 text-heading" />
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {ordered.map((row) => {
+          const pct = reviews > 0 ? Math.round((row.count / reviews) * 100) : null
+          return (
+            <li key={row.rating} className="flex items-center gap-3">
+              <span className="inline-flex w-10 flex-shrink-0 items-center gap-1" aria-label={`${row.rating} / 5`}>
+                <span dir="ltr" className="font-mono text-sm font-semibold text-heading">{row.rating}</span>
+                <Icon name="Star" size={13} className="text-orange-ink" />
+              </span>
+              <span className="h-2 flex-1 overflow-hidden rounded-full bg-chip" aria-hidden>
+                <span className="block h-full rounded-full bg-salis-blue" style={{ width: `${pct ?? 0}%` }} />
+              </span>
+              <span dir="ltr" className="w-12 flex-shrink-0 text-end font-mono text-xs text-muted">
+                {pct === null ? '—' : `${pct}%`}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="m-0 text-xs text-muted">{t('Share of every review the workshop has received, from the server.')}</p>
+    </Card>
+  )
+}
+
 export function CustomerReviews() {
   const { t } = usePreferences()
+  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const { data: rows = [], isLoading, isError, error, refetch } = useCollection('feedback')
   const summary = useFeedbackSummary()
@@ -94,17 +132,18 @@ export function CustomerReviews() {
 
   const kpis = summary.data
     ? [
-        { label: t('Reviews'), value: String(summary.data.reviews), icon: 'Star' },
+        { label: t('Reviews'), labelEn: 'Reviews', value: String(summary.data.reviews), icon: 'Star' },
         {
           label: t('Average Rating'),
+          labelEn: 'Average Rating',
           /* Null, not zero: nothing has been reviewed yet. */
           value:
             summary.data.avgRatingTenths == null ? '—' : fromTenths(summary.data.avgRatingTenths),
           icon: 'TrendingUp',
           mono: true,
         },
-        { label: t('Five Star'), value: String(fiveStar), icon: 'Award' },
-        { label: t('With a Comment'), value: String(summary.data.withComment), icon: 'MessageSquare' },
+        { label: t('Five Star'), labelEn: 'Five Star', value: String(fiveStar), icon: 'Award' },
+        { label: t('With a Comment'), labelEn: 'With a Comment', value: String(summary.data.withComment), icon: 'MessageSquare' },
       ]
     : []
 
@@ -133,7 +172,7 @@ export function CustomerReviews() {
   const totals = crmReports === null ? <TotalsNote /> : null
 
   const repliesNote = summary.data && !summary.data.repliesTracked ? (
-    <p className="m-0 text-[12.5px] text-muted">
+    <p className="m-0 text-[13px] text-muted">
       {t('Replies to reviews are not recorded anywhere yet, so no reply or response-rate figure is shown.')}
     </p>
   ) : null
@@ -173,18 +212,34 @@ export function CustomerReviews() {
     />
   )
 
+  const header = (
+    <PageHeader
+      title="Customer Reviews & Ratings"
+      titleEn="Customer Reviews & Ratings"
+      subtitle={isMobile ? 'Feedback after service' : 'Feedback collected after service completion'}
+      secondaryActions={
+        <Button variant="secondary" onClick={() => navigate('/campaigns')}>
+          <Icon name="Megaphone" size={16} />
+          {t('Campaigns')}
+        </Button>
+      }
+    />
+  )
+  const split = summary.data ? <RatingSplit distribution={summary.data.distribution} reviews={summary.data.reviews} /> : null
+
   if (isMobile) {
     return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Star" title={t('Customer Reviews & Ratings')} subtitle={t('Feedback after service')} />
+      <div className="flex flex-col gap-4">
+        {header}
         {totals}
         {kpis.length > 0 ? (
           <div className="grid grid-cols-2 gap-3">
             {kpis.map((k) => (
-              <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" mono={'mono' in k ? k.mono : undefined} />
+              <KpiCard key={k.label} {...k} />
             ))}
           </div>
         ) : null}
+        {split}
         {repliesNote}
         {search}
         {table}
@@ -193,20 +248,17 @@ export function CustomerReviews() {
   }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader
-        icon="Star"
-        title={t('Customer Reviews & Ratings')}
-        subtitle={t('Feedback collected after service completion')}
-      />
+    <div className="flex flex-col gap-6">
+      {header}
       {totals}
       {kpis.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {kpis.map((k) => (
-            <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" mono={'mono' in k ? k.mono : undefined} />
+            <KpiCard key={k.label} {...k} />
           ))}
         </div>
       ) : null}
+      {split}
       {repliesNote}
       <div className="max-w-sm">{search}</div>
       {table}

@@ -221,11 +221,15 @@ export function WorkshopInspection() {
   const control = isTablet ? 'lg' : 'md'
 
   function choose(category: string, item: string, finding: Finding | undefined, next: InspectionResult) {
-    if (next === 'ok') return void setVerdict(category, item, 'pass')
-    if (next === 'monitor') return void setVerdict(category, item, 'fail', 'monitor')
-    // Needs repair keeps a rung already chosen; a fresh one starts at attention.
-    const rung = finding && resultOf(finding.severity) === 'repair' ? finding.severity : 'attention'
-    return void setVerdict(category, item, 'fail', rung)
+    if (next === 'ok') {
+      void setVerdict(category, item, 'pass')
+    } else if (next === 'monitor') {
+      void setVerdict(category, item, 'fail', 'monitor')
+    } else {
+      // Needs repair keeps a rung already chosen; a fresh one starts at attention.
+      const rung = finding && resultOf(finding.severity) === 'repair' ? finding.severity : 'attention'
+      void setVerdict(category, item, 'fail', rung)
+    }
   }
 
   const sections = CATEGORIES.map((category) => {

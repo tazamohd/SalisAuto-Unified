@@ -21,7 +21,7 @@ import { railLabelFor, type JobRow } from './stages'
  *  1180 × 820 in the design. Between the phone layout (≤ 860 px) and a desk
  *  monitor, in landscape only — a portrait tablet reads the phone layout's
  *  single column better than a squeezed rail. */
-export const WORKSHOP_TABLET_QUERY = '(min-width: 900px) and (max-width: 1280px) and (orientation: landscape)'
+const WORKSHOP_TABLET_QUERY = '(min-width: 900px) and (max-width: 1280px) and (orientation: landscape)'
 
 export function useIsWorkshopTablet(): boolean {
   return useMediaQuery(WORKSHOP_TABLET_QUERY)
