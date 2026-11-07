@@ -19,7 +19,7 @@
  *  and `in_process` while it waits on an outstanding account. Its money never
  *  changes; `cancelAccountPayment` reverses it.
  */
-import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { AccountPaymentSource, AccountRole, PaymentType } from '@salis/contract'
 import {
   accountPayments,
@@ -339,7 +339,12 @@ export async function cancelAccountPayment(
     .from(journalEntries)
     .where(eq(journalEntries.id, moveId))
     .limit(1)
-  const today = new Date().toISOString().slice(0, 10)
+  /* The workshop's calendar day, not UTC's: a reversal after midnight Riyadh
+   * time belongs to the new day. */
+  const [{ d: riyadhDay }] = (await tx.execute(
+    sql`select to_char((now() at time zone 'Asia/Riyadh')::date, 'YYYY-MM-DD') as d`,
+  )) as unknown as Array<{ d: string }>
+  const today = riyadhDay
   const reversalMoveId = await postJournalEntry(tx, principal, {
     journal: '',
     journalId: payment.journalId,

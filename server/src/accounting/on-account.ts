@@ -40,7 +40,7 @@ export async function onAccountStanding(
   tx: Tx,
   orgId: string,
   customerId: string | null,
-  options: { jobCardId?: string } = {},
+  options: { jobCardId?: string; ledgerTx?: Tx } = {},
 ): Promise<OnAccountStanding> {
   if (!customerId) return NOT_ELIGIBLE
   if (options.jobCardId) {
@@ -73,7 +73,11 @@ export async function onAccountStanding(
   if (!partner || !isCorporateCustomerKind(partner.kind)) {
     return { ...NOT_ELIGIBLE, partnerName: partner?.name ?? null, partnerNameAr: partner?.nameAr ?? null }
   }
-  const [open] = await tx
+  /* The credit limit is the organization's: what is open on the partner's
+   * receivable counts across every branch, however narrow the asker's own
+   * scope. The caller passes `ledgerTx`, opened org-wide, for this read only —
+   * `r_branch` stays as it is. */
+  const [open] = await (options.ledgerTx ?? tx)
     .select({ total: sql<string | null>`coalesce(sum(${journalLineReconcileState.amountResidualHalalas}), 0)` })
     .from(journalLineReconcileState)
     .innerJoin(

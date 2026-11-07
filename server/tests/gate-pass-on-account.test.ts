@@ -58,17 +58,17 @@ interface Card {
 }
 
 /** A customer of the given kind (its partner patched), and a job card at `delivery`. */
-async function cardAtDelivery(partner: Record<string, unknown>): Promise<Card> {
+async function cardAtDelivery(partner: Record<string, unknown>, branchId: string = SEED.mainBranchId): Promise<Card> {
   const customerId = ulid()
   const jobId = ulid()
   const customerName = `On account ${customerId.slice(-6)}`
   await admin`
     insert into customers (id, org_id, branch_id, name, phone)
-    values (${customerId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${customerName}, ${nextPhone()})
+    values (${customerId}, ${SEED.orgId}, ${branchId}, ${customerName}, ${nextPhone()})
   `
   await admin`
     insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_label, service, status, stage)
-    values (${jobId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`OA${jobId.slice(-6)}`}, ${customerId}, ${customerName}, 'Toyota Hilux', 'repair', 'completed', 'delivery')
+    values (${jobId}, ${SEED.orgId}, ${branchId}, ${`OA${jobId.slice(-6)}`}, ${customerId}, ${customerName}, 'Toyota Hilux', 'repair', 'completed', 'delivery')
   `
   const [row] = await admin<{ id: string }[]>`select id from partners where customer_id = ${customerId}`
   expect(row, 'partner').toBeDefined()
@@ -163,5 +163,38 @@ describe('the gate pass on account (D1)', () => {
     expect(refused.statusCode, refused.body).toBe(422)
     expect(refused.json().error.messages.en).toContain('not paid in full')
     expect(((await send('GET', `/invoices/${invoiceId}`, owner)).json() as { onAccount: boolean }).onAccount).toBe(false)
+  })
+
+  it('counts what is open in every branch against the limit, whatever branch the advisor works in', async () => {
+    /* The card and its invoice (SAR 460) are in the Jeddah branch; a second
+     * SAR 460 invoice of the same partner sits in the main branch. Together
+     * they pass the SAR 600 limit, though the Jeddah advisor sees only one. */
+    const card = await cardAtDelivery({ customerKind: 'corporate', creditLimitHalalas: 60_000 }, SEED.secondBranchId)
+    const jeddahOwner = await harness.token('owner', { branchId: SEED.secondBranchId })
+    const mainInvoice = await send('POST', '/invoices', owner, {
+      customerId: card.customerId,
+      customerName: card.customerName,
+      dueDate: '2026-12-31',
+      lines: [LINE],
+    })
+    expect(mainInvoice.statusCode, mainInvoice.body).toBe(201)
+    const issuedMain = await send('POST', `/invoices/${(mainInvoice.json() as { _id: string })._id}/issue`, owner)
+    expect(issuedMain.statusCode, issuedMain.body).toBe(200)
+    const created = await send('POST', '/invoices', jeddahOwner, {
+      jobCardId: card.jobId,
+      customerId: card.customerId,
+      customerName: card.customerName,
+      dueDate: '2026-12-31',
+      lines: [LINE],
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    const issued = await send('POST', `/invoices/${(created.json() as { _id: string })._id}/issue`, jeddahOwner)
+    expect(issued.statusCode, issued.body).toBe(200)
+
+    const jeddahAdvisor = await harness.token('advisor', { branchId: SEED.secondBranchId })
+    const refused = await send('POST', `/job-cards/${card.jobId}/gate-pass`, jeddahAdvisor, {})
+    expect(refused.statusCode, refused.body).toBe(422)
+    expect(refused.json().error.messages.en).toContain('SAR 920.00')
+    expect(refused.json().error.messages.en).toContain('SAR 600.00')
   })
 })

@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 715,
-    "cases": 7532,
+    "cases": 7533,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 16,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 423,
       "SECURITY": 327,
-      "UNIT_OR_API": 5568,
+      "UNIT_OR_API": 5569,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -23177,9 +23177,10 @@
         "releases a corporate customer’s vehicle with the invoice open, and the invoice reads on account",
         "refuses above the credit limit in both languages, and a payment on account brings it back within",
         "keeps a corporate vehicle waiting for an invoice of the card billed to nobody",
-        "keeps an individual customer waiting for the payment"
+        "keeps an individual customer waiting for the payment",
+        "counts what is open in every branch against the limit, whatever branch the advisor works in"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": "PATCH",

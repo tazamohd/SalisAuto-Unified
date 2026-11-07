@@ -79,11 +79,17 @@ async function linesFor(tx: Tx, principal: Pick<Principal, 'orgId' | 'branchId'>
     .orderBy(asc(paymentMethodLines.sequence), asc(paymentMethodLines.id))
 }
 
-async function orgHasLines(tx: Tx, orgId: string): Promise<boolean> {
+async function journalHasLines(tx: Tx, orgId: string, journalId: string): Promise<boolean> {
   const [row] = await tx
     .select({ id: paymentMethodLines.id })
     .from(paymentMethodLines)
-    .where(and(eq(paymentMethodLines.orgId, orgId), isNull(paymentMethodLines.deletedAt)))
+    .where(
+      and(
+        eq(paymentMethodLines.orgId, orgId),
+        eq(paymentMethodLines.journalId, journalId),
+        isNull(paymentMethodLines.deletedAt),
+      ),
+    )
     .limit(1)
   return !!row
 }
@@ -150,7 +156,7 @@ export async function paymentMethodLineFor(
   const preferred = chosen ?? journalFor(resolved, legacy.journal, principal.branchId)
 
   let lines = await linesFor(tx, principal, methodCode, args.paymentType)
-  if (lines.length === 0 && !(await orgHasLines(tx, principal.orgId))) {
+  if (lines.length === 0 && !(await journalHasLines(tx, principal.orgId, preferred.id))) {
     await seedPaymentMethodLines(tx, { orgId: principal.orgId, userId: principal.userId })
     lines = await linesFor(tx, principal, methodCode, args.paymentType)
   }
