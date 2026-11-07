@@ -2949,7 +2949,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.": "لا يوجد سجل عميل يطابق بطاقة العمل هذه، لذا لا يمكن عرض بيانات التواصل. لا يزال بإمكانك إتمام الاستلام.",
   "Vehicle not in the register": "المركبة غير موجودة في السجل",
   "No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead.": "لا يوجد سجل مركبة يطابق بطاقة العمل هذه، لذا لا يمكن عرض رقم اللوحة والحالة ورقم الهيكل. لا يزال بإمكانك إتمام الاستلام.",
-  "Mark each check below. A Pass or Fail is saved as soon as you choose it.": "حدّد نتيجة كل بند أدناه. تُحفظ نتيجة «ناجح» أو «فاشل» فور اختيارها.",
   "No balances posted yet": "لم تُرحَّل أي أرصدة بعد",
   "No asset, liability or equity account carries a balance. The balance sheet fills in once journal entries post to them.": "لا يحمل أي حساب أصول أو التزامات أو حقوق ملكية رصيدًا. تكتمل الميزانية العمومية بعد ترحيل القيود اليومية إليها.",
   "No revenue or expenses posted yet": "لم تُرحَّل أي إيرادات أو مصروفات بعد",

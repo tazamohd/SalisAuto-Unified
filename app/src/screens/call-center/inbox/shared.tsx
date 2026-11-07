@@ -3,8 +3,11 @@ import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { RepositoryError, type CallLogRow } from '@/data/repository'
-import { type StaffPortalMessage, type StaffPortalMessageList } from '@/data/repository/apis-inbox'
-/** Shared vocabulary of the Inbox screens (see ../Inbox.tsx). */
+
+/** The Inbox's shared vocabulary: channels, cache keys, the conversation
+ *  shape and the two small display pieces every pane uses. The composition
+ *  and the screen's notes live in ../Inbox.tsx. */
+
 /** No push channel exists; conversations are re-read on this interval. */
 export const POLL_MS = 15_000
 export const INBOX_ROUTE = '/inbox'
