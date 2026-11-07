@@ -17,8 +17,9 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { checkJournalBalanced } from '@salis/contract/rules'
+import { codeInGroupRange, type AccountType } from '@salis/contract'
 import { nextDocumentCode } from '../db/document-sequences'
-import { chartOfAccounts, journalEntries, journalLines } from '../db/schema'
+import { accountGroups, chartOfAccounts, journalEntries, journalLines } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
 
@@ -114,14 +115,44 @@ export async function postJournalEntry(
       code: chartOfAccounts.code,
       type: chartOfAccounts.type,
       balanceHalalas: chartOfAccounts.balanceHalalas,
+      deprecated: chartOfAccounts.deprecated,
     })
     .from(chartOfAccounts)
     .where(and(inArray(chartOfAccounts.code, codes), isNull(chartOfAccounts.deletedAt)))
     .for('update')
   const byCode = new Map(accounts.map((account) => [account.code, account]))
 
+  /* An archived account (Odoo's "deprecated") keeps its history and takes no
+   * new postings (finance F1-01). */
+  const archived = accounts.filter((account) => account.deprecated).map((account) => account.code)
+  if (archived.length) {
+    throw ruleViolated(
+      `Account ${archived.join(', ')} is archived and cannot be posted to. Restore it or post to another account.`,
+    )
+  }
+
   const missing = codes.filter((code) => !byCode.has(code))
   if (missing.length) {
+    /* A code no account holds but an account group's range covers is an
+     * attempt to post to a group heading, which Odoo does not allow either:
+     * a group only sums the accounts inside it. Named, so the poster sees
+     * which heading they hit rather than a bare "no account". */
+    const groups = await tx
+      .select({
+        name: accountGroups.name,
+        codePrefixStart: accountGroups.codePrefixStart,
+        codePrefixEnd: accountGroups.codePrefixEnd,
+      })
+      .from(accountGroups)
+      .where(isNull(accountGroups.deletedAt))
+    for (const code of missing) {
+      const group = groups.find((g) => codeInGroupRange(code, g.codePrefixStart, g.codePrefixEnd))
+      if (group) {
+        throw ruleViolated(
+          `Code ${code} is inside the account group "${group.name}" (${group.codePrefixStart}–${group.codePrefixEnd}), not an account. Post to an account in that group.`,
+        )
+      }
+    }
     throw ruleViolated(
       `The chart of accounts has no account ${missing.join(', ')}. The ledger cannot be posted to until it does.`,
     )
@@ -248,6 +279,11 @@ export interface ProvisionedAccount {
    *  literals, so `'Asset'` or `'Liability'` would post without error and then
    *  sit on the wrong side of every report. */
   type: 'Assets' | 'Liabilities' | 'Expense'
+  /** Odoo's account type (`drizzle/0146`). The trigger derives `type` from
+   *  it, so the two above must agree: `accountClassOf(accountType) === type`. */
+  accountType: AccountType
+  /** Odoo's "allow reconciliation" — on for the receivables. */
+  reconcile?: boolean
 }
 
 /** Accounts the code, not the seed, owns: created in an organization the first
@@ -274,16 +310,16 @@ export interface ProvisionedAccount {
  *  a chart that has lost its cash account is a data problem to be looked at,
  *  not something to paper over with an empty replacement. */
 export const PROVISIONED_ACCOUNTS: readonly ProvisionedAccount[] = [
-  { code: '1150', name: 'Insurance Claims Receivable', type: 'Assets' },
-  { code: '2150', name: 'Insurance Settlements Held', type: 'Liabilities' },
-  { code: '2200', name: 'Salaries Payable', type: 'Liabilities' },
-  { code: '2210', name: 'Payroll Deductions Payable', type: 'Liabilities' },
-  { code: '6100', name: 'Salaries & Wages', type: 'Expense' },
+  { code: '1150', name: 'Insurance Claims Receivable', type: 'Assets', accountType: 'asset_receivable', reconcile: true },
+  { code: '2150', name: 'Insurance Settlements Held', type: 'Liabilities', accountType: 'liability_current' },
+  { code: '2200', name: 'Salaries Payable', type: 'Liabilities', accountType: 'liability_current' },
+  { code: '2210', name: 'Payroll Deductions Payable', type: 'Liabilities', accountType: 'liability_current' },
+  { code: '6100', name: 'Salaries & Wages', type: 'Expense', accountType: 'expense' },
   /* ── BLK-013 pack S: accounts payable & refunds ──
    * The VAT a supplier charged on a posted bill: an asset (reclaimable from
    * the authority) until the VAT return nets it against output VAT. Not in
    * the seed for the reasons above; created on a bill's first posting. */
-  { code: '1400', name: 'Input VAT Recoverable', type: 'Assets' },
+  { code: '1400', name: 'Input VAT Recoverable', type: 'Assets', accountType: 'asset_current' },
   /* ── end pack S ── */
 ]
 
@@ -328,6 +364,8 @@ export async function ensureProvisionedAccounts(
         code: account.code,
         name: account.name,
         type: account.type,
+        accountType: account.accountType,
+        reconcile: account.reconcile ?? false,
         balanceHalalas: 0,
         childrenCount: 0,
         parentId: null,

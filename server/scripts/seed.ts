@@ -27,6 +27,7 @@ import {
 import * as T from '../../app/src/data/generated/tables'
 import { createDb } from '../src/db/client'
 import * as s from '../src/db/schema'
+import { seedAccountType } from './seed-chart'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import { parseDisplayDate, parseKilometres } from '../src/present'
 import type { Tx } from '../src/db/tenant'
@@ -819,6 +820,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
         code: a.code,
         name: a.name,
         type: a.type,
+        ...seedAccountType(a.code, a.type),
         balanceHalalas: parseSarToHalalas(a.balance),
         childrenCount: a.children,
       }),

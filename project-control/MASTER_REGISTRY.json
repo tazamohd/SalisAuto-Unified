@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -1732,11 +1732,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "accountGroups",
+        "chartOfAccounts"
       ],
       "crud": {
         "create": true,
@@ -3794,11 +3791,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "departments"
       ],
       "crud": {
         "create": true,
@@ -4311,11 +4304,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "expenses"
       ],
       "crud": {
         "create": true,
@@ -5981,11 +5970,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
-        "receipts"
+        "journalEntries"
       ],
       "crud": {
         "create": true,
@@ -11443,10 +11428,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts",
-        "departments",
-        "expenses",
-        "journalEntries",
         "receipts"
       ],
       "crud": {

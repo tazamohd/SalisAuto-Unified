@@ -6,9 +6,9 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 ## Phase 1 — Launch
 
 ### F1-01 · Chart of accounts model and groups
-- [ ] A1 Odoo fields on `chart_of_accounts` (name_ar, account_type, reconcile, currency, deprecated, note, odoo_external_id)
-- [ ] A2 `account_groups` table with RLS
-- [ ] A3 Writable CoA registry entry; refusals (delete with lines, post to group/deprecated); CoA tree screen with roll-up balances
+- [x] A1 Odoo fields on `chart_of_accounts` (name_ar, account_type, reconcile, currency, deprecated, note, odoo_external_id)
+- [x] A2 `account_groups` table with RLS
+- [x] A3 Writable CoA registry entry; refusals (delete with lines, post to group/deprecated); CoA tree screen with roll-up balances
 
 ### F1-02 · Saudi garage template + seed at sign-up
 - [ ] A4 `server/src/accounting/templates/sa-garage.ts` bilingual chart, journals, taxes, terms, defaults
