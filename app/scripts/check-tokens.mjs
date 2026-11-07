@@ -69,6 +69,29 @@ const BANDS = [
 ]
 const NEUTRAL = ({ s, l }) => s < 0.18 || l < 0.08 || l > 0.94
 
+/** The same brand rule, enforced against Tailwind's palette classes.
+ *
+ *  The hue maths above reads hex and `rgb()` literals, which is everything a
+ *  stylesheet can say and about half of what a component can: `text-red-600`
+ *  names a forbidden hue just as plainly as `#DC2626` does, and the scanner
+ *  could not see it. Two live violations were sitting in `ExportCenter.tsx`
+ *  and `ImportCenter.tsx` with a green build, found while planning the design
+ *  port — an error state in red, which is exactly the habit the palette rule
+ *  exists to break.
+ *
+ *  Scoped deliberately to the families that carry banned *meaning*. Tailwind's
+ *  own `blue-500` or `slate-400` is off-token too, but that is drift rather
+ *  than a brand violation, and `bg-black/50` scrims and `text-white` on a blue
+ *  fill are legitimate — folding those in here would spike a ratchet that is
+ *  held at zero for a different reason. A finding lands in `forbiddenColours`
+ *  with the rest, so no new baseline key is needed. */
+const FORBIDDEN_CLASS = new RegExp(
+  String.raw`(?<![\w-])((?:bg|text|border|ring|ring-offset|outline|divide|decoration|shadow|accent|caret|fill|stroke|placeholder|from|via|to)-)` +
+    String.raw`(red|green|yellow|amber|lime|emerald|teal|cyan|purple|violet|fuchsia|pink|rose)` +
+    String.raw`-\d{2,3}(?:\/\d{1,3})?(?![\w-])`,
+  'g'
+)
+
 const SKIP = ['src/data/generated', 'src/styles/tokens', 'node_modules', 'dist']
 function files(dir, out = []) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -101,6 +124,9 @@ for (const abs of files(path.join(APP, 'src'))) {
       if (!NEUTRAL(hsl) && band && !band.allowed) {
         forbidden.push({ file: rel, line: i + 1, hex: `rgb(${r},${g},${b})`, band: band.name, text: line.trim().slice(0, 90) })
       }
+    }
+    for (const m of line.matchAll(FORBIDDEN_CLASS)) {
+      forbidden.push({ file: rel, line: i + 1, hex: m[0], band: m[2], text: line.trim().slice(0, 90) })
     }
   })
 }

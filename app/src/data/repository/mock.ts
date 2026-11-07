@@ -122,9 +122,16 @@ function matchesSearch(row: unknown, term: string): boolean {
 
 function matchesFilter(row: unknown, filter: Record<string, string | number | boolean>): boolean {
   if (!row || typeof row !== 'object') return false
-  return Object.entries(filter).every(
-    ([field, value]) => String((row as Record<string, unknown>)[field]) === String(value),
-  )
+  const record = row as Record<string, unknown>
+  return Object.entries(filter).every(([field, value]) => {
+    /* `filter[id]=a,b` names exactly those rows, by ULID or business code —
+     * what the server does with the ULID alone. */
+    if (field === 'id') {
+      const wanted = String(value).split(',')
+      return wanted.includes(String(record._id)) || wanted.includes(String(record.id))
+    }
+    return String(record[field]) === String(value)
+  })
 }
 
 function compare(a: unknown, b: unknown): number {

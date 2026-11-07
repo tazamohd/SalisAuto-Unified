@@ -133,16 +133,21 @@ export function Tab({ id, children, className, disabled }: TabProps) {
       disabled={disabled}
       onClick={() => setActiveTab(id)}
       className={cn(
+        // 40px, explicitly, rather than whatever 10px of padding plus the
+        // line box happened to add up to. It is the height the artboards draw
+        // a tab or a filter pill at in 116 places, and padding-derived heights
+        // drifted between the two variants because their type sizes differ.
+        'h-10',
         variant === 'pill'
           ? cn(
-              'flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded px-4 py-2.5',
+              'flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded px-4',
               'font-action text-[13px] font-semibold transition-all duration-150',
               selected
                 ? 'bg-salis-gradient text-white shadow-[0_4px_12px_rgba(10,94,215,.25)]'
                 : 'bg-transparent text-muted hover:bg-salis-blue/[.06] hover:text-salis-blue',
             )
           : cn(
-              '-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors',
+              '-mb-px border-b-2 px-4 text-sm font-medium transition-colors',
               selected
                 ? 'border-salis-blue text-salis-blue'
                 : 'border-transparent text-muted hover:border-border hover:text-heading',

@@ -53,6 +53,13 @@ jobs:
         run: npm run test --if-present
 
       - name: Build
+        # A CI verification build: it is delivered nowhere, so it must not
+        # pretend otherwise. scripts/check-api-config.mjs refuses a build that
+        # does not declare what it is, and refuses fixture mode shipped as
+        # production. This one is a test build on the design fixtures — the
+        # live API lane below is the one that proves writes.
+        env:
+          SALIS_BUILD_KIND: test
         run: npm run build
 
       # The entry chunk is what every first paint downloads. This gate existed
@@ -253,6 +260,11 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Build
+        # Same declaration as the build job's: a fixture test build. The
+        # browser suite here proves screens render and refuse to save honestly;
+        # the live-e2e job is the one that proves a save against a real API.
+        env:
+          SALIS_BUILD_KIND: test
         run: npm run build
 
       - name: Start preview
@@ -458,6 +470,9 @@ jobs:
           RATE_LIMIT_MAX: '100000'
           AUTH_RATE_LIMIT_PER_MINUTE: '1000'
           LOGIN_RATE_LIMIT_PER_MINUTE: '1000'
+          # No messaging provider here: one-time codes go to api.log, where
+          # e2e/live/workshop-full-flow.spec.ts reads the customer's SMS code.
+          OTP_TRANSPORT: log
         run: nohup npx tsx src/index.ts > "$RUNNER_TEMP/api.log" 2>&1 &
 
       # wait-on is not an app dependency; a curl loop needs nothing installed.
@@ -483,6 +498,7 @@ jobs:
         working-directory: app
         env:
           PLAYWRIGHT_HTML_OPEN: never
+          LIVE_API_LOG: ${{ runner.temp }}/api.log
         run: npm run e2e:live -- --reporter=list,html
 
       - name: Upload the Playwright report
@@ -780,6 +796,12 @@ jobs:
       DATABASE_ADMIN_URL: postgresql://salis:salis@localhost:5432/salis_test
       DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_test
       JWT_SECRET: ci-test-secret
+      # backup-restore-drill.test.ts exercises the real drill, which shells out
+      # to pg_dump/pg_restore (`resolvePgBinary`: PG_BIN when set, else PATH).
+      # The runner image ships the PostgreSQL 18 client while the service is 16,
+      # and the drill rightly refuses a cross-version restore — so without this
+      # the suite tests the refusal instead of the drill.
+      PG_BIN: /usr/lib/postgresql/16/bin
     steps:
       - uses: actions/checkout@v4
 
@@ -794,6 +816,26 @@ jobs:
 
       - run: npm ci
         working-directory: server
+
+      - name: PostgreSQL 16 client
+        run: |
+          # ubuntu-latest rolled to Ubuntu 26.04, whose archive carries no
+          # postgresql-client-16, so a plain apt-get install fails. PGDG
+          # publishes the 16 client for every release; fall back to the newest
+          # codename it does publish when the runner's own is not there yet.
+          if [ ! -x "$PG_BIN/pg_dump" ]; then
+            sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+            sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+              https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            codename="$(lsb_release -cs)"
+            curl -fsI "https://apt.postgresql.org/pub/repos/apt/dists/${codename}-pgdg/Release" >/dev/null \
+              || codename=noble
+            echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main" \
+              | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-16
+          fi
+          "$PG_BIN/pg_dump" --version && "$PG_BIN/pg_restore" --version
 
       # The server suite runs once, through release-gates, because this is the
       # only job with a database — and seven release blockers (RB-04..08, and
@@ -954,7 +996,22 @@ jobs:
 
       - name: PostgreSQL 16 client
         run: |
-          [ -x "$PG_BIN/pg_dump" ] || { sudo apt-get update && sudo apt-get install -y postgresql-client-16; }
+          # ubuntu-latest rolled to Ubuntu 26.04, whose archive carries no
+          # postgresql-client-16, so a plain apt-get install fails. PGDG
+          # publishes the 16 client for every release; fall back to the newest
+          # codename it does publish when the runner's own is not there yet.
+          if [ ! -x "$PG_BIN/pg_dump" ]; then
+            sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+            sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+              https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            codename="$(lsb_release -cs)"
+            curl -fsI "https://apt.postgresql.org/pub/repos/apt/dists/${codename}-pgdg/Release" >/dev/null \
+              || codename=noble
+            echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main" \
+              | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-16
+          fi
           "$PG_BIN/pg_dump" --version && "$PG_BIN/pg_restore" --version
 
       - name: Migrate
@@ -1423,6 +1480,10 @@ jobs:
         env:
           VITE_API_URL: http://localhost:4174/api/v1
           E2E_LIVE_API_TARGET: http://127.0.0.1:4100
+          # A live build, but not a delivery: it is served from this runner's
+          # own origin behind the preview's /api proxy. Declared so the build
+          # gate reads it as what it is.
+          SALIS_BUILD_KIND: test
         run: |
           npx vite build --outDir dist-live
           nohup npx vite preview --outDir dist-live --port 4174 --strictPort > "$RUNNER_TEMP/app.log" 2>&1 &

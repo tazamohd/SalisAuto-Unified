@@ -71,6 +71,11 @@ jobs:
         working-directory: app
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          # GitHub Pages serves the fixture demo: there is no API origin in
+          # the bundle and the demo badge marks it. The build declares that,
+          # so scripts/check-api-config.mjs can refuse a fixture build that
+          # ever claims to be production.
+          SALIS_BUILD_KIND: demo
         run: npm run build
 
       - uses: actions/upload-pages-artifact@v3

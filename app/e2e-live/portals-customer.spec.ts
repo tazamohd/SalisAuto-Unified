@@ -81,10 +81,30 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
    * (owner, through qc); a second actor who never touched `repair` signs the
    * quality handover (manager, who holds the `jobcards:a` that step
    * requires). */
-  for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
-    await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
+  /* The workshop flow's stage gates (D-214..D-219) are on unless a garage
+   * switches them off, and two of them stand across this walk: `estimate →
+   * repair` wants an estimate the shop approved and the customer signed, and
+   * `qc → delivery` wants a recorded QC pass. This spec's subject is Reviews &
+   * Chat, not the gates — it only needs a finished job to review — so it
+   * switches those two off for the walk and puts them back, the way the
+   * server suites whose subject is elsewhere do (`presetOrgDecisions`). The
+   * gates themselves are proven in `server/tests/stage-gates.test.ts` and
+   * walked end to end in `server/tests/workshop-full-flow.test.ts`. */
+  const gates = ['workshop.gateCustomerApproval', 'workshop.gateQcRecorded'] as const
+  for (const key of gates) {
+    await send(page, 'PUT', owner, `/org-decisions/${key}`, { value: false })
   }
-  await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
+  try {
+    for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
+      await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
+    }
+    await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
+  } finally {
+    /* Back on, so a later spec in this run meets the garage's real rules. */
+    for (const key of gates) {
+      await send(page, 'PUT', owner, `/org-decisions/${key}`, { value: true })
+    }
+  }
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')

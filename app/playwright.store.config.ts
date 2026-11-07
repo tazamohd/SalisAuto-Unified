@@ -74,7 +74,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    env: { VITE_API_URL: '' },
+    env: { VITE_API_URL: '', SALIS_BUILD_KIND: 'test' },
   },
   projects,
 })

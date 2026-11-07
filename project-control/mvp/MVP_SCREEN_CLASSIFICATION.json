@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24",
+  "generatedAt": "2026-10-30",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -11,18 +11,18 @@
     }
   },
   "totals": {
-    "screens": 441,
-    "endpoints": 1428,
+    "screens": 439,
+    "endpoints": 1439,
     "byDeliveryClass": {
       "DONE": 157,
-      "NEEDS OWNERSHIP FIX": 220,
+      "NEEDS OWNERSHIP FIX": 218,
       "MVP GAP": 5,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 7,
       "FUTURE": 24
     },
     "byScopeClass": {
-      "MVP": 277,
+      "MVP": 275,
       "FULL": 136,
       "REFERENCE": 28
     },
@@ -30,7 +30,7 @@
       "CAP-IDENTITY": 30,
       "CAP-PLATFORM": 54,
       "CAP-AI": 22,
-      "CAP-WORKSHOP": 46,
+      "CAP-WORKSHOP": 44,
       "CAP-GOVERNANCE": 8,
       "CAP-ACCOUNTING": 35,
       "CAP-REPORTING": 17,
@@ -48,7 +48,7 @@
     },
     "bySurface": {
       "auth": 30,
-      "app": 318,
+      "app": 316,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -60,13 +60,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 441,
-      "attributed": 441,
+      "total": 439,
+      "attributed": 439,
       "ok": true
     },
     "endpoints": {
-      "total": 1428,
-      "attributed": 1428,
+      "total": 1439,
+      "attributed": 1439,
       "ok": true
     },
     "surfaces": [
@@ -5392,43 +5392,11 @@
       "journeys": []
     },
     {
-      "screenId": "F-102",
-      "capability": "CAP-WORKSHOP",
-      "surface": "app",
-      "module": "jobcards",
-      "route": "/technician-mobile",
-      "domain": "featuremap",
-      "accountAbilityOwner": "08–17",
-      "repoStatus": "DATA_BACKED",
-      "dataBacked": true,
-      "deliveryClassification": "NEEDS OWNERSHIP FIX",
-      "scopeClass": "MVP",
-      "slice": "ALL",
-      "sliceScope": "MVP_REQUIRED",
-      "journeys": []
-    },
-    {
       "screenId": "F-103",
       "capability": "CAP-PORTALS",
       "surface": "app",
       "module": "portaltech",
       "route": "/technician-app-home",
-      "domain": "featuremap",
-      "accountAbilityOwner": "08–17",
-      "repoStatus": "DATA_BACKED",
-      "dataBacked": true,
-      "deliveryClassification": "NEEDS OWNERSHIP FIX",
-      "scopeClass": "MVP",
-      "slice": "ALL",
-      "sliceScope": "MVP_REQUIRED",
-      "journeys": []
-    },
-    {
-      "screenId": "F-104",
-      "capability": "CAP-WORKSHOP",
-      "surface": "app",
-      "module": "jobcards",
-      "route": "/technician-app-jobs",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
       "repoStatus": "DATA_BACKED",

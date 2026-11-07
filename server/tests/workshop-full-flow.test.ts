@@ -504,13 +504,17 @@ describe('closing a card by hand (phase 6)', () => {
    * themselves, whichever lands last. The hand close is for the garage that
    * switched the paid-and-signed-off gate (D-218) off, so that is where the
    * successful close is proven; the refusals are proven with the gate on. */
-  it('refuses a technician, holds a manager to the gate, and lets the manager close once the garage switched it off', async () => {
+  it('refuses a technician and the QC inspector, holds an advisor and a manager to the gate, and lets the manager close once the garage switched it off', async () => {
     const card = await cardAt('invoiced')
 
     // Edit without approve (`jobcards: 've'`) cannot close a card.
     const byTechnician = await move(card, 'closed', 'technician')
     expect(byTechnician.statusCode, byTechnician.body).toBe(403)
-    // The manager may, but not past the gate.
+    // The QC inspector holds approve to pass QC, not to sign the job off.
+    const byQc = await move(card, 'closed', 'qc')
+    expect(byQc.statusCode, byQc.body).toBe(403)
+    // An advisor and a manager may, but not past the gate.
+    expectGate(await move(card, 'closed', 'advisor'), 'paidAndSignedOff')
     expectGate(await move(card, 'closed', 'manager'), 'paidAndSignedOff')
     expect(await lastServiceAt(card)).toBeNull()
 

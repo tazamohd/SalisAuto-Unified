@@ -1,0 +1,173 @@
+import { test, expect, type Browser } from '@playwright/test'
+import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+
+/** QualityCheck, in all four theme × direction quadrants.
+ *
+ *  One of these per ported screen. `check-design-coverage.mjs` counts a screen
+ *  as swept when this file exists, and the four `<theme>-<lang>` projects in
+ *  playwright.config.ts each run it.
+ *
+ *  **The file is named for the canvas, the route is named for the app.** The
+ *  boards are `QualityCheck{,.Mobile}.dc.html`; the screen is registered as
+ *  `WorkshopQC` at `/workshop-qc`, and the gate's `REGISTRY_ALIAS` ties the
+ *  two together.
+ *
+ *  The board's road-test tiles (a distance and an odometer reading after the
+ *  drive) are deliberately absent — no column holds either. See WAVE-0.
+ *
+ *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated, so a
+ *  name matcher passes in `light-en` and matches nothing in either `-ar`
+ *  quadrant.
+ */
+
+const PHONE = { width: 390, height: 844 }
+const DESKTOP = { width: 1280, height: 720 }
+/** The standard six a build with no API checks against. */
+const STANDARD_POINTS = 6
+
+async function open(
+  browser: Browser,
+  info: Parameters<typeof quadrant>[0],
+  viewport: { width: number; height: number } = DESKTOP,
+) {
+  const { theme, lang } = quadrant(info)
+  const context = await browser.newContext({ viewport, colorScheme: theme })
+  await seedRole(context, 'owner')
+  await seedTheme(context, theme)
+  // After seedRole, which pins English — a quadrant that wants Arabic has to
+  // override it, in that order.
+  await seedLanguage(context, lang)
+  const page = await context.newPage()
+  // No id: the stage screen resolves the first card, which keeps this spec off
+  // a particular fixture's code.
+  await gotoReady(page, '/workshop-qc')
+  return { context, page, theme, lang }
+}
+
+test.describe('QualityCheck — desktop', () => {
+  test('renders the board’s breadcrumb, title and rail', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      // Three crumbs: Job cards, the card's own code, then the page itself,
+      // found by `aria-current` on a span — the sidebar's active link carries
+      // `aria-current="page"` too, and the trailing crumb is not a link.
+      const crumbs = page.locator('nav').filter({ has: page.locator('span[aria-current="page"]') })
+      await expect(crumbs.locator('span[aria-current="page"]')).toBeVisible()
+      await expect(crumbs.getByRole('link')).toHaveCount(2)
+
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.locator('[aria-current="step"]')).toHaveCount(1)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('the checklist is real checkboxes, and the bar follows them', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      const main = page.locator('main')
+      const boxes = main.getByRole('checkbox')
+      await expect(boxes).toHaveCount(STANDARD_POINTS)
+      // Nothing is ticked on arrival — a QC nobody has done claims nothing.
+      await expect(main.getByRole('checkbox', { checked: true })).toHaveCount(0)
+
+      const bar = main.getByRole('progressbar')
+      await expect(bar).toHaveAttribute('aria-valuemax', String(STANDARD_POINTS))
+      await expect(bar).toHaveAttribute('aria-valuenow', '0')
+
+      // The input is visually hidden; its label row is what a person clicks.
+      await main.locator('label').filter({ has: page.locator('input[type="checkbox"]') }).first().click()
+      await expect(main.getByRole('checkbox', { checked: true })).toHaveCount(1)
+      await expect(bar).toHaveAttribute('aria-valuenow', '1')
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('invents no road-test distance and no odometer reading', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      // The board ships "6.4 km" and "48,216 km" in its road-test tiles. No
+      // column holds a road-test distance, and the card's odometer is the one
+      // read at check-in, so neither may appear.
+      const body = await page.locator('main').innerText()
+      expect(body).not.toMatch(/\d[\d,.]*\s?(km|كم)/i)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('fits 1280 with nothing spilling sideways', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow).toBeLessThanOrEqual(1)
+    } finally {
+      await context.close()
+    }
+  })
+})
+
+test.describe('QualityCheck — mobile', () => {
+  test('owns its chrome: sub-header, stage strip, one scroller', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, PHONE)
+    try {
+      // `/workshop-qc` is in OWNS_MOBILE_CHROME, so the shell renders no
+      // MobileHeader and this screen's navy sub-header is the top of the
+      // viewport: the back link and exactly one button, the navigation opener
+      // the board draws nowhere and the tablet gate requires. Counted.
+      const header = page.locator('header').first()
+      await expect(header).toBeVisible()
+      await expect(header.getByRole('button')).toHaveCount(1)
+      await expect(header.getByRole('link')).toHaveCount(1)
+
+      // The board's strip: the six-segment bar, decorative.
+      const bar = page.locator('[aria-hidden="true"].grid-cols-6')
+      await expect(bar).toHaveCount(1)
+      await expect(bar.locator('> span')).toHaveCount(6)
+
+      await expect(page.locator('main').getByRole('checkbox')).toHaveCount(STANDARD_POINTS)
+
+      // `main` must not scroll vertically — the screen's own body is the
+      // scroller, and a second one above it carries the action bar off the
+      // bottom.
+      const mainScrollsY = await page.evaluate(() => {
+        const main = document.querySelector('main')
+        if (!main) return 'no main'
+        const overflowY = getComputedStyle(main).overflowY
+        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
+      })
+      expect(mainScrollsY).toBe(false)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('fits the phone, with nothing spilling sideways', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, PHONE)
+    try {
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow).toBeLessThanOrEqual(1)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('mirrors and themes itself from the seeded session', async ({ browser }, info) => {
+    const { context, page, theme, lang } = await open(browser, info, PHONE)
+    try {
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
+        .toBe(theme === 'dark')
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.dir))
+        .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+    } finally {
+      await context.close()
+    }
+  })
+})

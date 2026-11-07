@@ -98,12 +98,12 @@ function ProfileCard({ profile, canEdit }: { profile: OrgTaxProfile; canEdit: bo
             <Input value={nameAr} onChange={(e) => setNameAr(e.target.value)} inputSize="sm" dir="rtl" maxLength={200} />
           </label>
           <label className="flex flex-col gap-1 text-[12px] font-medium text-muted">
-            {t('VAT registration number')}
+            {t('Organization VAT registration number')}
             <Input value={vat} onChange={(e) => setVat(e.target.value)} inputSize="sm" dir="ltr" invalid={!vatValid} maxLength={15} />
             {!vatValid ? <span className="text-salis-orange">{t('15 digits, starting and ending with 3.')}</span> : null}
           </label>
           <label className="flex flex-col gap-1 text-[12px] font-medium text-muted">
-            {t('Commercial registration number')}
+            {t('Organization commercial registration number')}
             <Input value={cr} onChange={(e) => setCr(e.target.value)} inputSize="sm" dir="ltr" invalid={!crValid} maxLength={10} />
             {!crValid ? <span className="text-salis-orange">{t('10 digits.')}</span> : null}
           </label>
@@ -118,8 +118,8 @@ function ProfileCard({ profile, canEdit }: { profile: OrgTaxProfile; canEdit: bo
         <dl className="m-0 grid gap-2 text-[13px] sm:grid-cols-2">
           <ProfileField label={t('Organization name')} value={profile.name} />
           <ProfileField label={t('Organization name (Arabic)')} value={profile.nameAr} />
-          <ProfileField label={t('VAT registration number')} value={profile.vatNumber} mono />
-          <ProfileField label={t('Commercial registration number')} value={profile.crNumber} mono />
+          <ProfileField label={t('Organization VAT registration number')} value={profile.vatNumber} mono />
+          <ProfileField label={t('Organization commercial registration number')} value={profile.crNumber} mono />
         </dl>
       )}
       <p className="m-0 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3 text-[12.5px] text-muted">
