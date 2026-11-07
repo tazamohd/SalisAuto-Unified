@@ -521,7 +521,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
           after,
           ...metaOf(request),
         })
-        rows.push(presentRow(def, principal, after))
+        rows.push(presentRow(def, principal, await augmentOne(tx, def, after)))
       }
       return { rows }
     })
