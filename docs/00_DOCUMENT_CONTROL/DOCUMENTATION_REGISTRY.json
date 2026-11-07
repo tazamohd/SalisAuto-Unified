@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -18009,7 +18009,7 @@
     {
       "path": "finance/DECISIONS.md",
       "section": "finance",
-      "bytes": 3308,
+      "bytes": 3076,
       "lines": 21,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
