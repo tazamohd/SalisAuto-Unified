@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Sources as of:** 2026-11-02
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -33,7 +33,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Arabic verified | 439 of 439 | `STATUS.json` |
 | Tablet verified | 439 of 439 | `STATUS.json` |
 | API endpoints | 1439 | the route files |
-| Test cases | 7195 | the spec files |
+| Test cases | 7197 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 0 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
