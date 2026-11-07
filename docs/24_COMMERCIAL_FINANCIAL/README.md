@@ -32,6 +32,7 @@ _No document has been written in this section yet. Until one is, the material li
 | [`docs/finance/packages/F1-07.md`](../finance/packages/F1-07.md) | F1-07 · Payments, matching, cash/bank journals, on-account (C4, C5, C6, C7, D1) | `KEEP` |
 | [`docs/finance/packages/F1-08.md`](../finance/packages/F1-08.md) | F1-08 · Import from Odoo: chart, partners, external IDs (G1, G2, G3) | `KEEP` |
 | [`docs/finance/packages/F1-09.md`](../finance/packages/F1-09.md) | F1-09 · UX shell, roles, core reports, cleanup (H1, H2, H3, H4, H6, H7, F1, F2) | `KEEP` |
+| [`docs/finance/PHASE1_REPORT.md`](../finance/PHASE1_REPORT.md) | Finance Phase 1 report: Odoo-style accounting in the workshop flow | `KEEP` |
 | [`docs/management/financial-plan.md`](../management/financial-plan.md) | SALIS AUTO -- Financial Plan and Projections | `MOVE` |
 | [`docs/marketing/pricing-guide.md`](../marketing/pricing-guide.md) | SALIS AUTO -- Pricing Guide | `MOVE` |
 | [`docs/marketing/roi-calculator.md`](../marketing/roi-calculator.md) | SALIS AUTO -- ROI Calculator | `MOVE` |
