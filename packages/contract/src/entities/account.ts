@@ -130,3 +130,20 @@ export function codeInGroupRange(code: string, start: string, end: string): bool
   const head = code.slice(0, Math.max(start.length, end.length))
   return head >= start && head <= end
 }
+
+/** The narrowest group whose range covers `code` — how Odoo places an
+ *  account in a group when nobody chose one: the longest prefix first, then
+ *  the range that closes soonest, then the one that opens latest. */
+export function narrowestCoveringGroup<G extends { codePrefixStart: string; codePrefixEnd: string }>(
+  groups: readonly G[],
+  code: string,
+): G | undefined {
+  return groups
+    .filter((g) => codeInGroupRange(code, g.codePrefixStart, g.codePrefixEnd))
+    .sort(
+      (a, b) =>
+        b.codePrefixStart.length - a.codePrefixStart.length ||
+        a.codePrefixEnd.localeCompare(b.codePrefixEnd) ||
+        b.codePrefixStart.localeCompare(a.codePrefixStart),
+    )[0]
+}

@@ -22,7 +22,7 @@ import {
   accountGroupCreate,
   accountGroupUpdate,
   accountUpdate,
-  codeInGroupRange,
+  narrowestCoveringGroup,
   type AccountType,
 } from '@salis/contract'
 import { accountGroups, chartOfAccounts, journalLines } from './db/schema'
@@ -61,17 +61,7 @@ async function coveringGroup(tx: Tx, code: string): Promise<string | null> {
     })
     .from(accountGroups)
     .where(isNull(accountGroups.deletedAt))
-  const covering = groups
-    .filter((g) => codeInGroupRange(code, g.codePrefixStart, g.codePrefixEnd))
-    /* Longest prefix first, then the range that closes soonest, then the one
-     * that opens latest: the tightest fit. */
-    .sort(
-      (a, b) =>
-        b.codePrefixStart.length - a.codePrefixStart.length ||
-        a.codePrefixEnd.localeCompare(b.codePrefixEnd) ||
-        b.codePrefixStart.localeCompare(a.codePrefixStart),
-    )
-  return covering[0]?.id ?? null
+  return narrowestCoveringGroup(groups, code)?.id ?? null
 }
 
 export const COA_WRITERS: Record<string, Writer> = {

@@ -7,7 +7,7 @@
  *  its code — and one no group covers stays at the top level. Balances are
  *  summed in integer halalas, never in riyals, so a roll-up of many accounts
  *  cannot drift by a rounding error. */
-import { codeInGroupRange } from '@contract'
+import { narrowestCoveringGroup } from '@contract'
 import { parseSar } from '@/components/ui/Money'
 import type { AccountGroupRow, AccountRow } from '@/data/repository/rows-accounts'
 
@@ -34,17 +34,6 @@ export function accountHalalas(account: AccountRow): number {
   return Math.round(parseSar(account.balance) * 100)
 }
 
-function narrowest(groups: readonly AccountGroupRow[], code: string): AccountGroupRow | undefined {
-  return groups
-    .filter((g) => codeInGroupRange(code, g.codePrefixStart, g.codePrefixEnd))
-    .sort(
-      (a, b) =>
-        b.codePrefixStart.length - a.codePrefixStart.length ||
-        a.codePrefixEnd.localeCompare(b.codePrefixEnd) ||
-        b.codePrefixStart.localeCompare(a.codePrefixStart),
-    )[0]
-}
-
 const groupKey = (g: AccountGroupRow) => g._id ?? `${g.codePrefixStart}-${g.codePrefixEnd}`
 
 export function buildAccountTree(
@@ -66,7 +55,7 @@ export function buildAccountTree(
   for (const account of accounts) {
     const named = account.groupId ? nodes.get(account.groupId) : undefined
     const home = named ?? (() => {
-      const covering = narrowest(groups, account.code)
+      const covering = narrowestCoveringGroup(groups, account.code)
       return covering ? nodes.get(groupKey(covering)) : undefined
     })()
     const leaf: AccountLeaf = { kind: 'account', account, balanceHalalas: accountHalalas(account) }

@@ -7,6 +7,7 @@ import {
   accountCreate,
   accountGroupCreate,
   codeInGroupRange,
+  narrowestCoveringGroup,
 } from '../src/entities/account'
 
 describe('account types (finance F1-01)', () => {
@@ -40,5 +41,16 @@ describe('account types (finance F1-01)', () => {
     expect(codeInGroupRange('1200', '11', '13')).toBe(true)
     expect(codeInGroupRange('1400', '11', '13')).toBe(false)
     expect(codeInGroupRange('2000', '1', '1')).toBe(false)
+  })
+
+  it('places a code in the narrowest covering group', () => {
+    const groups = [
+      { codePrefixStart: '1', codePrefixEnd: '1' },
+      { codePrefixStart: '11', codePrefixEnd: '11' },
+      { codePrefixStart: '11', codePrefixEnd: '12' },
+    ]
+    expect(narrowestCoveringGroup(groups, '1150')).toBe(groups[1])
+    expect(narrowestCoveringGroup(groups, '1950')).toBe(groups[0])
+    expect(narrowestCoveringGroup(groups, '2000')).toBeUndefined()
   })
 })
