@@ -74,13 +74,8 @@ export function invoicePayload(
   partnerId: number,
 ): Record<string, unknown> {
   const ordered = [...lines].sort((a, b) => a.sort - b.sort)
-  return {
-    move_type: 'out_invoice',
-    partner_id: partnerId,
-    ref: odooInvoiceRef(invoice.code),
-    invoice_date: invoice.issuedAt.slice(0, 10),
-    narration: narrationFor(invoice),
-    invoice_line_ids: ordered.map((line) => [
+  const exported: Array<[number, number, { name: string; quantity: number; price_unit: number }]> = ordered.map(
+    (line) => [
       0,
       0,
       {
@@ -88,7 +83,31 @@ export function invoicePayload(
         quantity: line.qty,
         price_unit: halalasToSar(line.unitPriceHalalas),
       },
-    ]),
+    ],
+  )
+  /* A document-level discount is part of what the invoice *charges*, so it
+   * has to land in the exported amounts, not only in the narration: a draft
+   * whose lines sum to the undiscounted subtotal can never reconcile to the
+   * signed document, whatever VAT the chart applies. Exported the way SALIS
+   * stores it — one document-level allowance — as one negative line. */
+  if (invoice.discountHalalas > 0) {
+    exported.push([
+      0,
+      0,
+      {
+        name: 'Document-level discount / خصم على مستوى الفاتورة',
+        quantity: 1,
+        price_unit: -halalasToSar(invoice.discountHalalas),
+      },
+    ])
+  }
+  return {
+    move_type: 'out_invoice',
+    partner_id: partnerId,
+    ref: odooInvoiceRef(invoice.code),
+    invoice_date: invoice.issuedAt.slice(0, 10),
+    narration: narrationFor(invoice),
+    invoice_line_ids: exported,
   }
 }
 

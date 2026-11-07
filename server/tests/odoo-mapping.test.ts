@@ -79,6 +79,24 @@ describe('the draft invoice payload', () => {
       expect('tax_ids' in line).toBe(false)
     }
   })
+
+  it('exports a document-level discount as its own negative line, so the amounts carry it', () => {
+    const discounted = { ...INVOICE, discountHalalas: 5_000 }
+    const payload = invoicePayload(discounted, lines, 42)
+    const exported = payload.invoice_line_ids as Array<[number, number, { name: string; quantity: number; price_unit: number }]>
+    expect(exported).toHaveLength(3)
+    const allowance = exported[2]?.[2]
+    expect(allowance).toEqual({
+      name: 'Document-level discount / خصم على مستوى الفاتورة',
+      quantity: 1,
+      price_unit: -50,
+    })
+    /* The lines now sum to the discounted net the narration states. */
+    const untaxed = exported.reduce((sum, [, , line]) => sum + line.quantity * line.price_unit, 0)
+    expect(untaxed).toBe(300)
+    /* And an undiscounted invoice gets no allowance line at all. */
+    expect((invoicePayload(INVOICE, lines, 42).invoice_line_ids as unknown[]).length).toBe(2)
+  })
 })
 
 describe('the narration', () => {

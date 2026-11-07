@@ -13,6 +13,7 @@ import {
   OdooRpcFailure,
   odooRpcUrl,
   ProviderFailure,
+  UnsafeOutboundUrl,
 } from '../src/integrations/odoo/client'
 
 const DATABASE = 'salis_fake'
@@ -81,7 +82,11 @@ function client(overrides: Partial<{ baseUrl: string; database: string; username
       username: overrides.username ?? USERNAME,
       apiKey: overrides.apiKey ?? API_KEY,
     },
-    { timeoutMs: 5_000 },
+    /* The fake listens on loopback, which the URL guard exists to refuse —
+     * so these tests run with the same explicit exception the suite's app
+     * configuration uses (`ODOO_ALLOW_PRIVATE_URLS`), and the guard itself
+     * is pinned by its own tests below. */
+    { timeoutMs: 5_000, allowPrivateUrl: true },
   )
 }
 
@@ -115,6 +120,24 @@ describe('the three documented calls', () => {
     const found = await client().executeKw(uid, 'res.partner', 'search', [[['ref', '=', 'salis:x']]], { limit: 1 })
     expect(found).toEqual([42])
     expect(executeCalls.at(-1)).toEqual({ model: 'res.partner', method: 'search' })
+  })
+})
+
+describe('the server-side-request-forgery guard', () => {
+  it('refuses a loopback/private base URL unless the deployment explicitly allows it', async () => {
+    const locked = new OdooClient(
+      { baseUrl: 'https://127.0.0.1:8069', database: DATABASE, username: USERNAME, apiKey: API_KEY },
+      { timeoutMs: 5_000 },
+    )
+    await expect(locked.version()).rejects.toBeInstanceOf(UnsafeOutboundUrl)
+  })
+
+  it('refuses plain http without the exception: a tenant URL the server calls is https only', async () => {
+    const locked = new OdooClient(
+      { baseUrl: 'http://erp.example.sa', database: DATABASE, username: USERNAME, apiKey: API_KEY },
+      { timeoutMs: 5_000 },
+    )
+    await expect(locked.version()).rejects.toThrow(/https/)
   })
 })
 

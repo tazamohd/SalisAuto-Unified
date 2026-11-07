@@ -38,6 +38,10 @@ export interface ProviderRequest {
   /** An object is sent as JSON; a `URLSearchParams` as a form. */
   body?: unknown
   timeoutMs?: number
+  /** How a 3xx is treated. The default follows, as fetch does. A caller whose
+   *  URL a tenant typed in passes `'error'`, so a public host cannot answer
+   *  with a redirect into a private network the server can reach. */
+  redirect?: 'follow' | 'error' | 'manual'
 }
 
 export interface ProviderResponse<T = unknown> {
@@ -69,6 +73,7 @@ export async function callProvider<T = unknown>(
       headers,
       body,
       signal: AbortSignal.timeout(request.timeoutMs ?? 15_000),
+      ...(request.redirect ? { redirect: request.redirect } : {}),
     })
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause)

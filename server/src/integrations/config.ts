@@ -156,6 +156,12 @@ const schema = z.object({
   EMAIL_FROM: z.string().default(''),
   /** The web app's public origin, for the links in invite/reset emails. */
   APP_PUBLIC_URL: z.string().default(''),
+  /** Lets the Odoo adapter reach a private or http URL. Development and the
+   *  test suite's in-process fakes only: `loadIntegrationConfig` refuses it
+   *  outright under NODE_ENV=production, because a tenant-typed URL the
+   *  server will call must never be steered into the private network
+   *  (`security/outbound-url.ts` is the rule it would bypass). */
+  ODOO_ALLOW_PRIVATE_URLS: z.enum(['true', 'false']).default('false'),
 
   /** Where uploaded evidence (`storage/media.ts`) is kept. `local` is the
    *  existing on-disk store under `MEDIA_STORAGE_DIR`; `s3` is any
@@ -264,6 +270,8 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   /** Keys a selected live provider is still missing, per provider. Empty when
    *  configured or when the provider is not selected as live. */
   missing: { payments: string[]; messaging: string[]; whatsapp: string[]; email: string[]; s3: string[] }
+  /** `ODOO_ALLOW_PRIVATE_URLS` as a boolean; always false in production. */
+  odooAllowPrivateUrls: boolean
 }
 
 export const PAYMENT_KEYS = [
@@ -332,6 +340,12 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     if (!/^[A-Za-z0-9+/]{43}=$/.test(value.ZATCA_KEY_ENCRYPTION_KEY.trim())) zatcaMissing.push('ZATCA_KEY_ENCRYPTION_KEY')
     if (!zatcaBaseUrl(value)) zatcaMissing.push('ZATCA_API_BASE')
   }
+  /* A tenant-typed URL the server calls is an SSRF vector; the private-URL
+   * escape hatch exists for the suite's in-process fakes and refuses to exist
+   * in production at all, the same stance SSO_ALLOW_PRIVATE_ISSUERS takes. */
+  if (value.ODOO_ALLOW_PRIVATE_URLS === 'true' && source.NODE_ENV === 'production') {
+    throw new Error('ODOO_ALLOW_PRIVATE_URLS=true is refused in production: the Odoo adapter must not be steered at private addresses.')
+  }
   const payments = missingOf(value, PAYMENT_KEYS)
   const messaging = missingOf(value, MESSAGING_KEYS)
   const whatsapp = missingOf(value, WHATSAPP_KEYS)
@@ -349,6 +363,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
       value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0 && whatsapp.length === 0,
     paymentsConfigured: value.PAYMENT_GATEWAY === 'moyasar' && payments.length === 0,
     emailConfigured: value.EMAIL_TRANSPORT === 'smtp' && email.length === 0,
+    odooAllowPrivateUrls: value.ODOO_ALLOW_PRIVATE_URLS === 'true' && source.NODE_ENV !== 'production',
     s3Configured: value.STORAGE_DRIVER === 's3' && s3.length === 0,
     missing: {
       payments: value.PAYMENT_GATEWAY === 'moyasar' ? payments : [],

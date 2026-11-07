@@ -140,6 +140,10 @@ const ENCRYPTION_KEY = randomBytes(32).toString('hex')
 
 beforeAll(async () => {
   process.env.AUTH_ENCRYPTION_KEY = ENCRYPTION_KEY
+  /* The fake Odoo listens on loopback, which the client's URL guard exists to
+   * refuse — the same explicit, non-production exception the guard's own
+   * tests use. Removed in afterAll so no later suite inherits it. */
+  process.env.ODOO_ALLOW_PRIVATE_URLS = 'true'
   await startFakeOdoo()
   harness = await startHarness()
   app = harness.app
@@ -147,6 +151,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   delete process.env.AUTH_ENCRYPTION_KEY
+  delete process.env.ODOO_ALLOW_PRIVATE_URLS
   await harness?.close()
   await new Promise((resolve) => odoo.close(resolve))
 })
@@ -313,6 +318,33 @@ describe('the Odoo integration, end to end', () => {
     expect(again.json().event.outcome).toBe('ok')
     expect(again.json().event.detail.en).toContain('already there')
     expect(moves.length).toBe(before)
+  })
+
+  it('a backlog larger than one batch drains across runs instead of pinning to the first page', async () => {
+    const token = await harness.token('owner')
+    /* 30 fresh issued invoices on top of whatever earlier tests exported. */
+    const codes = Array.from({ length: 30 }, (_, i) => `INV-ODOO-PG-${String(i + 1).padStart(3, '0')}`)
+    for (const code of codes) await issueInvoice(code)
+
+    const inOdoo = () => new Set(moves.map((move) => move.ref))
+
+    const first = await api().post('/integration-center/odoo/sync', token)
+    expect(first.statusCode, first.body).toBe(200)
+    expect(first.json().event.outcome).toBe('ok')
+    /* The creation cap held, and the run says the backlog is not drained. */
+    expect(first.json().event.detail.en).toContain('Exported 25 invoice(s)')
+    expect(first.json().event.detail.en).toContain('More remain')
+
+    const second = await api().post('/integration-center/odoo/sync', token)
+    expect(second.statusCode, second.body).toBe(200)
+    expect(second.json().event.outcome).toBe('ok')
+    /* The second run paged past the 25 it already holds and finished the rest
+     * — the exact behaviour a first-page-only batch would fail. */
+    const held = inOdoo()
+    for (const code of codes) {
+      expect(held.has(`SALIS ${code}`), code).toBe(true)
+    }
+    expect(second.json().event.detail.en).not.toContain('More remain')
   })
 
   it('a wrong credential fails the check and takes the status with it', async () => {

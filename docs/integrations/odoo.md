@@ -55,15 +55,25 @@ health-check and sync buttons.
 - Creates each one in Odoo as a **draft** customer invoice
   (`account.move`, `move_type: out_invoice`) with `ref = "SALIS <code>"`,
   the issue date, the lines in order (bilingual descriptions, quantities,
-  **net** unit prices in SAR), and a bilingual narration carrying SALIS's own
-  net, VAT and gross for reconciliation.
+  **net** unit prices in SAR), a document-level discount as its own negative
+  line (so the draft's untaxed total is the discounted net), and a bilingual
+  narration carrying SALIS's own net, VAT and gross for reconciliation.
 - Finds or creates the customer as a `res.partner` carrying
   `ref = "salis:<customer id>"` (name, phone, email); an invoice with no
   customer record is matched by exact name.
-- Is **idempotent against Odoo itself**: before creating anything it asks
-  Odoo which refs already exist and skips those. Re-running never
+- Is **idempotent against Odoo itself**: before creating anything in a page
+  it asks Odoo which refs already exist and skips those. Re-running never
   double-books; a draft deliberately deleted in Odoo would be recreated on
   the next run, which is the honest reading of "Odoo holds what Odoo holds".
+  Concurrent runs for one organization are serialized on a transaction-scoped
+  advisory lock, so two administrators clicking sync together cannot create
+  the same draft twice.
+- **Pages past what Odoo already holds** (creating at most 25 drafts and
+  scanning at most 20 pages per run), and says in the trail when more remain,
+  so a backlog drains across runs. A failed run's trail entry states how many
+  drafts had already been created before the failure — they stay in Odoo and
+  the next run skips them — and that the failed request itself may have
+  reached the server.
 
 ## What it deliberately does not do
 
@@ -80,6 +90,14 @@ health-check and sync buttons.
 - **It logs no credential.** Values are opened from the sealed set only for
   the duration of a check or a run, inside the adapter; errors carry Odoo's
   fault message and never a key (pinned by `tests/odoo-client.test.ts`).
+- **It cannot be steered into the private network.** The base URL is tenant
+  input the server will call, so every request first passes the server-side-
+  request-forgery guard (`server/src/security/outbound-url.ts`: https only,
+  no loopback/private/link-local addresses, every resolved address checked)
+  and refuses redirects. `ODOO_ALLOW_PRIVATE_URLS=true` is the development
+  and test exception, and `loadIntegrationConfig` refuses it outright in
+  production — an on-premises Odoo on a private address needs a deployment-
+  level decision, not a tenant setting.
 
 ## Status semantics
 

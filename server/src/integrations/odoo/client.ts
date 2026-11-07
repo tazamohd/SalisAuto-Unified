@@ -21,6 +21,7 @@
  *    implementation so the suite runs an in-test HTTP server; no test reaches
  *    a real Odoo.
  */
+import { assertPublicUrl, UnsafeOutboundUrl } from '../../security/outbound-url'
 import { callProvider, ProviderFailure, type FetchLike } from '../http'
 
 export const ODOO_PROVIDER = 'odoo'
@@ -85,18 +86,41 @@ export class OdooClient {
   private readonly credentials: OdooCredentials
   private readonly fetchImpl: FetchLike
   private readonly timeoutMs: number
+  private readonly allowPrivateUrl: boolean
+  private urlChecked: Promise<void> | null = null
   private nextId = 1
 
-  constructor(credentials: OdooCredentials, options?: { fetchImpl?: FetchLike; timeoutMs?: number }) {
+  constructor(
+    credentials: OdooCredentials,
+    options?: { fetchImpl?: FetchLike; timeoutMs?: number; allowPrivateUrl?: boolean },
+  ) {
     this.credentials = credentials
     this.url = odooRpcUrl(credentials.baseUrl)
     this.fetchImpl = options?.fetchImpl ?? fetch
     this.timeoutMs = options?.timeoutMs ?? 15_000
+    this.allowPrivateUrl = options?.allowPrivateUrl ?? false
   }
 
-  /** One JSON-RPC call. Throws `ProviderFailure` for transport/HTTP trouble
-   *  and `OdooRpcFailure` for a fault or a non-RPC body. */
+  /** The base URL is a value a tenant typed in, so before the first request
+   *  it has to pass the same server-side-request-forgery guard the SSO issuer
+   *  does (`security/outbound-url.ts`): https only, no credentials in the
+   *  URL, and a host none of whose addresses is loopback, private, link-local
+   *  or otherwise internal. Checked once per client, and every request also
+   *  refuses redirects, so a public host cannot answer with a 302 into the
+   *  private network. `allowPrivateUrl` is the test/dev escape hatch that
+   *  `loadIntegrationConfig` refuses to produce in production. */
+  private checkUrl(): Promise<void> {
+    this.urlChecked ??= assertPublicUrl(this.credentials.baseUrl, { allowPrivate: this.allowPrivateUrl }).then(
+      () => undefined,
+    )
+    return this.urlChecked
+  }
+
+  /** One JSON-RPC call. Throws `ProviderFailure` for transport/HTTP trouble,
+   *  `UnsafeOutboundUrl` for a base URL the guard refuses, and
+   *  `OdooRpcFailure` for a fault or a non-RPC body. */
   private async call(service: 'common' | 'object', method: string, args: unknown[]): Promise<unknown> {
+    await this.checkUrl()
     const name = `${service}.${method}`
     const { body } = await callProvider<JsonRpcEnvelope>(
       ODOO_PROVIDER,
@@ -110,6 +134,7 @@ export class OdooClient {
           params: { service, method, args },
         },
         timeoutMs: this.timeoutMs,
+        redirect: 'error',
       },
       this.fetchImpl,
     )
@@ -149,4 +174,4 @@ export class OdooClient {
   }
 }
 
-export { ProviderFailure }
+export { ProviderFailure, UnsafeOutboundUrl }

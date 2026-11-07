@@ -286,7 +286,7 @@ export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapt
     zatcaAdapter(deps),
     cardGatewayAdapter(deps),
     messagingAdapter(deps),
-    odooAdapter({ tx: deps.tx }),
+    odooAdapter({ tx: deps.tx, allowPrivateUrl: deps.config.odooAllowPrivateUrls }),
   ]
   return new Map(list.map((adapter) => [adapter.key, adapter]))
 }
