@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4776 in total.
+Every column of every table, 4815 in total.
 
 ## `organizations`
 
@@ -3504,6 +3504,69 @@ The audit trail behind an integration's status (V5-03, drizzle/0106). Append-onl
 | --- | --- | --- |
 | `integration_events_org_idx` | no | orgId, branchId |
 | `integration_events_provider_idx` | no | orgId, providerKey, occurredAt |
+
+## `parts_catalog_lookups`
+
+The parts-catalogue lookup log (TecDoc, `drizzle/0146`). One row per question a workshop asked the catalogue — a search by article, OE or trade number, or the articles for one of its vehicles — with how many articles came back and from which transport. `mock` is on the row because the only transport this build ships is the mock, and a log that could not say so would read like a catalogue had been consulted. `articles` is a bounded cache of the answer: the requirements ask for responses to be cached to spare the subscription, so a repeated question within `expires_at` is served from here. The row outlives the cache; a purge nulls `articles` and `expires_at` and keeps the record of the ask. No credential and no provider error body is ever stored here.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `provider_key` | varchar(64) | NOT NULL | — | — | — |
+| `kind` | varchar(32) | NOT NULL | — | — | — |
+| `search_type` | varchar(24) | nullable | — | — | — |
+| `query` | varchar(160) | NOT NULL | — | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `result_count` | integer | NOT NULL | — | 0 | — |
+| `source` | varchar(16) | NOT NULL | — | — | — |
+| `mock` | boolean | NOT NULL | — | — | — |
+| `fetched_at` | timestamptz | NOT NULL | — | now() | — |
+| `expires_at` | timestamptz | nullable | — | — | — |
+| `articles` | jsonb | nullable | — | — | — |
+| `requested_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_catalog_lookups_org_idx` | no | orgId, branchId, fetchedAt |
+| `parts_catalog_lookups_vehicle_idx` | no | orgId, vehicleId |
+
+## `part_catalog_references`
+
+Catalogue references on a stock part (TecDoc, `drizzle/0146`). A brand's article number and the OE numbers it replaces, recorded against one of the workshop's own `parts` rows. A parts clerk types these in today (`source = 'manual'`); a catalogue answer saves them tomorrow (`catalog`, with the provider's `article_id`). Either way they are the workshop's data and need no subscription to read or write. The normalised article number is what the partial unique index compares, so "34 11 6 794 300" and "34116794300" cannot both be live on one part; the typed form is kept for display.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `part_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `provider_key` | varchar(64) | NOT NULL | — | — | — |
+| `source` | varchar(16) | NOT NULL | — | — | — |
+| `brand_name` | varchar(120) | NOT NULL | — | — | — |
+| `article_number` | varchar(80) | NOT NULL | — | — | — |
+| `article_number_normalized` | varchar(80) | NOT NULL | — | — | — |
+| `oe_numbers` | jsonb | NOT NULL | — | [] | — |
+| `article_id` | varchar(64) | nullable | ref (no constraint) | — | — |
+| `note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `part_catalog_references_part_idx` | no | orgId, partId |
+| `part_catalog_references_live_idx` | yes | orgId, partId, articleNumberNormalized |
 
 ## `kb_procedures`
 

@@ -10,7 +10,7 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 66 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 73 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,6 +31,13 @@
 | GET | `/api/v1/inventory/export` | inventory:x | token | `parts` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | POST | `/api/v1/part-requests/:id/issue` | inventory:e | token | — | — | 1 | `server/src/routes/part-requests.ts` |
+| GET | `/api/v1/parts-catalog/lookups` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
+| GET | `/api/v1/parts-catalog/search` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
+| GET | `/api/v1/parts-catalog/status` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
+| GET | `/api/v1/parts-catalog/vehicles/:vehicleId/articles` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
+| GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
+| POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
+| DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
 | GET | `/api/v1/predictive/pricing` | inventory:v | token | — | — | 1 | `server/src/routes/predictive.ts` |
 | GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | token | — | — | 1 | `server/src/routes/predictive.ts` |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | token | — | — | 1 | `server/src/routes/reorder.ts` |

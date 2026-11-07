@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
 ## The one thing to read first
 
-Of 737 relationships in the model, **321 are backed by a database foreign key** and **416 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 743 relationships in the model, **325 are backed by a database foreign key** and **418 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -369,6 +369,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INTEGRATIONS-BRANCH-ID | `integrations` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INTEGRATION-EVENTS-ORG-ID | `integration_events` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INTEGRATION-EVENTS-BRANCH-ID | `integration_events` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-PARTS-CATALOG-LOOKUPS-ORG-ID | `parts_catalog_lookups` | `org_id` | `vehicles` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-CATALOG-LOOKUPS-BRANCH-ID | `parts_catalog_lookups` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-PARTS-CATALOG-LOOKUPS-VEHICLE-ID | `parts_catalog_lookups` | `vehicle_id` | `vehicles` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-PART-CATALOG-REFERENCES-ORG-ID | `part_catalog_references` | `org_id` | `parts` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PART-CATALOG-REFERENCES-BRANCH-ID | `part_catalog_references` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PART-CATALOG-REFERENCES-PART-ID | `part_catalog_references` | `part_id` | `parts` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-KB-PROCEDURES-ORG-ID | `kb_procedures` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-KB-PROCEDURES-BRANCH-ID | `kb_procedures` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-APPROVAL-LINES-ORG-ID | `approval_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
@@ -793,6 +799,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `portal_messages` | `author_user_id` |
 | `calibration_records` | `equipment_id` |
 | `integration_events` | `actor_id` |
+| `part_catalog_references` | `article_id` |
 | `ai_messages` | `thread_id` |
 | `ai_messages` | `output_id` |
 | `ai_outputs` | `template_id` |

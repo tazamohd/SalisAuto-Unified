@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 669,
-    "cases": 7197,
+    "suites": 671,
+    "cases": 7223,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 352,
       "SECURITY": 327,
-      "UNIT_OR_API": 5468,
+      "UNIT_OR_API": 5494,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -8853,6 +8853,39 @@
       "touches": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTS-CATALOGUE-TEST-TSX",
+      "file": "app/tests/parts-catalogue.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartsCatalogue"
+      ],
+      "cases": [
+        "shows the status in the server’s words with the missing fields named, and a way to the Integration Center",
+        "renders a refused lookup with the server’s reason, in Arabic when the reader is",
+        "labels a mock answer as one and never reads it as results",
+        "lets a reader without the edit grant see references but not record them"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-catalogue",
+          "norm": "parts-catalogue"
+        },
+        {
+          "method": null,
+          "path": "/system-integrations",
+          "norm": "system-integrations"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "manager",
+        "technician"
       ]
     },
     {
@@ -26771,6 +26804,117 @@
         "manager",
         "procurement",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+      "file": "server/tests/parts-catalog.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the parts catalogue port",
+        "GET /parts-catalog/status",
+        "GET /parts-catalog/search",
+        "GET /parts-catalog/vehicles/:vehicleId/articles",
+        "GET /parts-catalog/lookups",
+        "catalogue references on a part",
+        "the Integration Center entry"
+      ],
+      "cases": [
+        "selects the mock only when asked, and refuses by default",
+        "refuses with the missing credential names, never a value",
+        "the mock lists no article and says it is a mock",
+        "is in the Integration Center catalog as a tenant-scoped entry with an adapter",
+        "normalises part numbers the way the uniqueness rule compares them",
+        "says the deployment is unconfigured and the workshop has saved nothing",
+        "labels the mock transport as a mock and is never configured",
+        "is refused to the portal scopes",
+        "refuses on the unconfigured deployment and writes no lookup row",
+        "validates the query before anything is logged",
+        "on the mock answers with no article, flagged, and logs it as a mock",
+        "a technician may read it; a customer may not",
+        "answers for one of the workshop’s own vehicles, as recorded",
+        "refuses on the unconfigured deployment, and knows no other organization’s vehicle",
+        "lists this organization’s lookups newest first, with the total",
+        "records a typed-in reference, normalised for uniqueness, and audits it",
+        "a reference saved from a catalogue answer is marked as such",
+        "lists the part’s references, and nothing across the tenant boundary",
+        "holds to the inventory grants",
+        "withdraws a reference with a soft delete, audited",
+        "starts not connected, and a partial credential set names the missing field",
+        "with a complete set: needs_credentials under the unconfigured transport, sandbox under the mock, never live"
+      ],
+      "caseCount": 22,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/parts-catalog/status",
+          "norm": "parts-catalog/status"
+        },
+        {
+          "method": null,
+          "path": "/system-integrations",
+          "norm": "system-integrations"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/search",
+          "norm": "parts-catalog/search"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/vehicles/${vehicleId}/articles",
+          "norm": "parts-catalog/vehicles/*/articles"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-catalog/lookups",
+          "norm": "parts-catalog/lookups"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/${partId}/catalog-references",
+          "norm": "parts/*/catalog-references"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/${partId}/catalog-references",
+          "norm": "parts/*/catalog-references"
+        },
+        {
+          "method": "DELETE",
+          "path": "/parts/${partId}/catalog-references/${referenceId}",
+          "norm": "parts/*/catalog-references/*"
+        },
+        {
+          "method": "GET",
+          "path": "/integration-center/tecdoc",
+          "norm": "integration-center/tecdoc"
+        },
+        {
+          "method": "PUT",
+          "path": "/integration-center/tecdoc/credentials",
+          "norm": "integration-center/tecdoc/credentials"
+        },
+        {
+          "method": "POST",
+          "path": "/integration-center/tecdoc/health-check",
+          "norm": "integration-center/tecdoc/health-check"
+        },
+        {
+          "method": "GET",
+          "path": "/integration-center",
+          "norm": "integration-center"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "customer",
+        "supplier",
+        "technician",
+        "manager",
+        "owner",
+        "advisor"
       ]
     },
     {

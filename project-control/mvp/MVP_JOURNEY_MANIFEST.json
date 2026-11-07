@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 439,
-    "endpointsInRegistry": 1439,
+    "screensInScopeLedger": 440,
+    "endpointsInRegistry": 1446,
     "excludedScreens": 78,
-    "supportingMvpScreens": 224,
+    "supportingMvpScreens": 225,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 224,
+      "mvpScreensNotOnAJourney": 225,
       "full": 136,
       "reference": 28
     }
@@ -224,6 +224,22 @@
       ]
     },
     {
+      "capability": "CAP-INVENTORY",
+      "screens": [
+        "D-Parts-Catalogue",
+        "F-054",
+        "F-055",
+        "F-059",
+        "F-061",
+        "F-062",
+        "F-063",
+        "F-064",
+        "F-066",
+        "F-067",
+        "F-232"
+      ]
+    },
+    {
       "capability": "CAP-VEHICLES",
       "screens": [
         "D-FleetContract",
@@ -252,21 +268,6 @@
         "F-134",
         "F-137",
         "F-139"
-      ]
-    },
-    {
-      "capability": "CAP-INVENTORY",
-      "screens": [
-        "F-054",
-        "F-055",
-        "F-059",
-        "F-061",
-        "F-062",
-        "F-063",
-        "F-064",
-        "F-066",
-        "F-067",
-        "F-232"
       ]
     },
     {

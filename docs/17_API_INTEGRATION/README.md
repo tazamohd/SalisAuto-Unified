@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
 The API surface, per domain, generated from the routers.
 
@@ -100,6 +100,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/store-tax-invoices.md`](../gov-access/store-tax-invoices.md) | Tax invoices for store orders — ZATCA, and the Salla order link | `KEEP` |
 | [`docs/gov-access/tam-unidentified-service.md`](../gov-access/tam-unidentified-service.md) | "TAM" — named in the V5-22 brief, not identifiable from this repository | `KEEP` |
 | [`docs/gov-access/taqdeer-damage-estimates.md`](../gov-access/taqdeer-damage-estimates.md) | Taqdeer — damage estimates and repair-cost assessment | `KEEP` |
+| [`docs/gov-access/tecdoc.md`](../gov-access/tecdoc.md) | TecDoc parts catalogue (TecAlliance) — open questions | `KEEP` |
 | [`docs/gov-access/tool-calibration.md`](../gov-access/tool-calibration.md) | Tool calibration and metrology — open questions (G-08) | `KEEP` |
 | [`docs/gov-access/vehicle-driver-documents.md`](../gov-access/vehicle-driver-documents.md) | Vehicle and driver documents — open questions for an official source | `KEEP` |
 | [`docs/gov-access/workshop-floor-pdpl.md`](../gov-access/workshop-floor-pdpl.md) | Workshop floor (CC-10): open PDPL questions | `KEEP` |

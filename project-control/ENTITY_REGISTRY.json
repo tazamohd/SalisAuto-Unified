@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 261,
-    "tenantScoped": 250,
-    "branchScoped": 244,
-    "softDelete": 244,
-    "versioned": 246,
-    "audited": 242,
+    "entities": 263,
+    "tenantScoped": 252,
+    "branchScoped": 246,
+    "softDelete": 246,
+    "versioned": 248,
+    "audited": 244,
     "withMoneyColumns": 73,
-    "rlsEnabled": 254,
-    "columns": 4776
+    "rlsEnabled": 256,
+    "columns": 4815
   },
   "entities": [
     {
@@ -1525,6 +1525,8 @@
         "REL-OEM-TOOLS-BRANCH-ID",
         "REL-INTEGRATIONS-BRANCH-ID",
         "REL-INTEGRATION-EVENTS-BRANCH-ID",
+        "REL-PARTS-CATALOG-LOOKUPS-BRANCH-ID",
+        "REL-PART-CATALOG-REFERENCES-BRANCH-ID",
         "REL-KB-PROCEDURES-BRANCH-ID",
         "REL-APPROVAL-LINES-BRANCH-ID",
         "REL-DIAG-STAGES-BRANCH-ID",
@@ -5750,6 +5752,8 @@
         "REL-INVOICES-VEHICLE-ID",
         "REL-INSURANCE-POLICIES-VEHICLE-ID",
         "REL-INSURANCE-CLAIMS-VEHICLE-ID",
+        "REL-PARTS-CATALOG-LOOKUPS-ORG-ID",
+        "REL-PARTS-CATALOG-LOOKUPS-VEHICLE-ID",
         "REL-DAMAGE-ASSESSMENTS-VEHICLE-ID",
         "REL-VIN-DECODES-VEHICLE-ID",
         "REL-TOW-REQUESTS-VEHICLE-ID",
@@ -5790,6 +5794,7 @@
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-MARKETING-AUTOMATION-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS",
@@ -21402,6 +21407,8 @@
         "REL-INVENTORY-MOVEMENTS-PART-ID",
         "REL-PART-BRANCH-STOCK-PART-ID",
         "REL-REORDER-RULES-PART-ID",
+        "REL-PART-CATALOG-REFERENCES-ORG-ID",
+        "REL-PART-CATALOG-REFERENCES-PART-ID",
         "REL-CUSTOMER-PART-WARRANTIES-PART-ID"
       ],
       "rlsEnabled": true,
@@ -42681,6 +42688,761 @@
       "relationshipsOut": [
         "REL-INTEGRATION-EVENTS-ORG-ID",
         "REL-INTEGRATION-EVENTS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-PARTS-CATALOG-LOOKUPS",
+      "property": "partsCatalogLookups",
+      "table": "parts_catalog_lookups",
+      "description": "The parts-catalogue lookup log (TecDoc, `drizzle/0146`). One row per question a workshop asked the catalogue — a search by article, OE or trade number, or the articles for one of its vehicles — with how many articles came back and from which transport. `mock` is on the row because the only transport this build ships is the mock, and a log that could not say so would read like a catalogue had been consulted. `articles` is a bounded cache of the answer: the requirements ask for responses to be cached to spare the subscription, so a repeated question within `expires_at` is served from here. The row outlives the cache; a purge nulls `articles` and `expires_at` and keeps the record of the ask. No credential and no provider error body is ever stored here.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "providerKey",
+          "column": "provider_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "kind",
+          "column": "kind",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "searchType",
+          "column": "search_type",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "query",
+          "column": "query",
+          "type": "varchar",
+          "via": null,
+          "length": "160",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "vehicleId",
+          "column": "vehicle_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "resultCount",
+          "column": "result_count",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "mock",
+          "column": "mock",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "fetchedAt",
+          "column": "fetched_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "expiresAt",
+          "column": "expires_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "articles",
+          "column": "articles",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "requestedBy",
+          "column": "requested_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "parts_catalog_lookups_org_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "branchId",
+            "fetchedAt"
+          ]
+        },
+        {
+          "name": "parts_catalog_lookups_vehicle_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "parts_catalog_lookups_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-PARTS-CATALOG-LOOKUPS-ORG-ID",
+        "REL-PARTS-CATALOG-LOOKUPS-BRANCH-ID",
+        "REL-PARTS-CATALOG-LOOKUPS-VEHICLE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-PART-CATALOG-REFERENCES",
+      "property": "partCatalogReferences",
+      "table": "part_catalog_references",
+      "description": "Catalogue references on a stock part (TecDoc, `drizzle/0146`). A brand's article number and the OE numbers it replaces, recorded against one of the workshop's own `parts` rows. A parts clerk types these in today (`source = 'manual'`); a catalogue answer saves them tomorrow (`catalog`, with the provider's `article_id`). Either way they are the workshop's data and need no subscription to read or write. The normalised article number is what the partial unique index compares, so \"34 11 6 794 300\" and \"34116794300\" cannot both be live on one part; the typed form is kept for display.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partId",
+          "column": "part_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "providerKey",
+          "column": "provider_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "brandName",
+          "column": "brand_name",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "articleNumber",
+          "column": "article_number",
+          "type": "varchar",
+          "via": null,
+          "length": "80",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "articleNumberNormalized",
+          "column": "article_number_normalized",
+          "type": "varchar",
+          "via": null,
+          "length": "80",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "oeNumbers",
+          "column": "oe_numbers",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "[]",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "articleId",
+          "column": "article_id",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "note",
+          "column": "note",
+          "type": "varchar",
+          "via": null,
+          "length": "500",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "part_catalog_references_part_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "partId"
+          ]
+        },
+        {
+          "name": "part_catalog_references_live_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "partId",
+            "articleNumberNormalized"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "part_catalog_references_part_fk",
+          "columns": [
+            "orgId",
+            "partId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "parts",
+              "column": "orgId"
+            },
+            {
+              "table": "parts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "part_id"
+          ],
+          "referencesTable": "parts",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-PART-CATALOG-REFERENCES-ORG-ID",
+        "REL-PART-CATALOG-REFERENCES-BRANCH-ID",
+        "REL-PART-CATALOG-REFERENCES-PART-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 439,
-    "screensTotal": 439,
-    "endpointsMapped": 1439,
-    "endpointsTotal": 1439
+    "screensMapped": 440,
+    "screensTotal": 440,
+    "endpointsMapped": 1446,
+    "endpointsTotal": 1446
   },
   "capabilities": [
     {
@@ -720,7 +720,7 @@
       ],
       "objective": "OBJ-MARGIN",
       "objectiveName": "Protect parts and labour margin",
-      "endpointCount": 66,
+      "endpointCount": 73,
       "endpoints": [
         "API-GET-AI-PREDICT-INVENTORY",
         "API-PARTS-GET-LIST",
@@ -739,6 +739,13 @@
         "API-PARTS-GETEXPORT",
         "API-GET-INVENTORY-REPORTS-AVAILABILITY",
         "API-POST-PART-REQUESTS-ID-ISSUE",
+        "API-GET-PARTS-CATALOG-LOOKUPS",
+        "API-GET-PARTS-CATALOG-SEARCH",
+        "API-GET-PARTS-CATALOG-STATUS",
+        "API-GET-PARTS-CATALOG-VEHICLES-VEHICLEID-ARTICLES",
+        "API-GET-PARTS-PARTID-CATALOG-REFERENCES",
+        "API-POST-PARTS-PARTID-CATALOG-REFERENCES",
+        "API-DELETE-PARTS-PARTID-CATALOG-REFERENCES-ID",
         "API-GET-PREDICTIVE-PRICING",
         "API-GET-PREDICTIVE-PRICING-PARTID-HISTORY",
         "API-POST-PROCUREMENT-REORDER-EVALUATE",
@@ -789,8 +796,9 @@
         "API-GET-WORKSHOP-TOOLS-MAINTENANCE-DUE",
         "API-GET-WORKSHOP-TOOLS-SUMMARY"
       ],
-      "screenCount": 11,
+      "screenCount": 12,
       "screens": [
+        "D-Parts-Catalogue",
         "D-Inventory",
         "F-054",
         "F-055",
@@ -803,7 +811,7 @@
         "F-067",
         "F-232"
       ],
-      "dataBackedScreens": 11,
+      "dataBackedScreens": 12,
       "entities": [
         "parts",
         "reorderRules",

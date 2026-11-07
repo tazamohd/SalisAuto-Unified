@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-11-02
+**Sources as of:** 2026-11-07
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,18 +18,18 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 649 |
+| Documents authored by hand | 650 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 261 of 261 |
-| Relationships documented | 737 (321 FK-backed, 416 convention only) |
-| Endpoints documented | 1439 of 1439 |
-| Endpoints with a linked test | 1272 of 1439 |
+| Entities documented | 263 of 263 |
+| Relationships documented | 743 (325 FK-backed, 418 convention only) |
+| Endpoints documented | 1446 of 1446 |
+| Endpoints with a linked test | 1279 of 1446 |
 | Business rules documented | 123, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 101 |
-| Screens registered and mapped to a capability | 439 of 439 |
-| Screens wired to the live API | 310 of 439 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 439 |
-| Test suites catalogued | 669 containing 7197 cases |
+| Screens registered and mapped to a capability | 440 of 440 |
+| Screens wired to the live API | 311 of 440 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 440 |
+| Test suites catalogued | 671 containing 7223 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 2 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-416 of 737 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+418 of 743 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 60 of 101 lifecycles declare their legal transitions
 
@@ -103,9 +103,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `req
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 129 of 439 screens are not wired to the live API
+### 5. 129 of 440 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 439 of 439 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 440 of 440 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -140,17 +140,17 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-10-30; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-11-07; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 38 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 35 |
-| `project-control/BASELINE.json` | 2026-09-26 | 34 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 25 |
-| `project-control/GOLDEN_PATHS.json` | 2026-10-07 | 22 |
-| `project-control/RELEASE_GATES.json` | 2026-10-13 | 16 |
-| `project-control/BLOCKERS.json` | 2026-10-23 | 7 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 46 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 43 |
+| `project-control/BASELINE.json` | 2026-09-26 | 42 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 33 |
+| `project-control/GOLDEN_PATHS.json` | 2026-10-07 | 30 |
+| `project-control/RELEASE_GATES.json` | 2026-10-13 | 24 |
+| `project-control/BLOCKERS.json` | 2026-10-23 | 15 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 

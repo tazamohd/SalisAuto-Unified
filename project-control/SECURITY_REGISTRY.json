@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -185,10 +185,12 @@
       "organization_verification_states",
       "organizations",
       "part_branch_stock",
+      "part_catalog_references",
       "part_warranty_claims",
       "partners_current_account",
       "parts",
       "parts_availability",
+      "parts_catalog_lookups",
       "parts_marketplace",
       "parts_network_members",
       "parts_network_orders",
@@ -473,10 +475,12 @@
       "organization_verification_states",
       "organizations",
       "part_branch_stock",
+      "part_catalog_references",
       "part_warranty_claims",
       "partners_current_account",
       "parts",
       "parts_availability",
+      "parts_catalog_lookups",
       "parts_marketplace",
       "parts_network_members",
       "parts_network_orders",
@@ -8711,6 +8715,78 @@
         "predicate": "(SELECT app_scope()) <> 'external' OR (SELECT app_user()) IN ('public-history','public-history-lookup')",
         "purpose": null,
         "file": "server/drizzle/0145_vehicle_history_shares_initplan.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "parts_catalog_lookups",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0146_parts_catalog.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "parts_catalog_lookups",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0146_parts_catalog.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "parts_catalog_lookups",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0146_parts_catalog.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "parts_catalog_lookups",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0146_parts_catalog.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "part_catalog_references",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0146_parts_catalog.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "part_catalog_references",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0146_parts_catalog.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "part_catalog_references",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0146_parts_catalog.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "part_catalog_references",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0146_parts_catalog.sql"
       }
     ],
     "triggers": [
@@ -10532,6 +10608,18 @@
         "table": "job_line_progress",
         "function": "bump_version",
         "file": "server/drizzle/0143_job_line_progress.sql"
+      },
+      {
+        "name": "parts_catalog_lookups_bump_version",
+        "table": "parts_catalog_lookups",
+        "function": "bump_version",
+        "file": "server/drizzle/0146_parts_catalog.sql"
+      },
+      {
+        "name": "part_catalog_references_bump_version",
+        "table": "part_catalog_references",
+        "function": "bump_version",
+        "file": "server/drizzle/0146_parts_catalog.sql"
       }
     ],
     "contextFunctions": [
@@ -10541,9 +10629,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 250,
-      "rlsEnabled": 286,
-      "forced": 286,
+      "tenantScopedTables": 252,
+      "rlsEnabled": 288,
+      "forced": 288,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -10693,7 +10781,8 @@
       "server/drizzle/0142_ownership_reference_integrity.sql",
       "server/drizzle/0143_job_line_progress.sql",
       "server/drizzle/0144_qc_checklist_result.sql",
-      "server/drizzle/0145_vehicle_history_shares_initplan.sql"
+      "server/drizzle/0145_vehicle_history_shares_initplan.sql",
+      "server/drizzle/0146_parts_catalog.sql"
     ]
   },
   "authenticationSurface": [
