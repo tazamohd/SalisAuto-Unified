@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-02
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-07
 
 ## Purpose and scope
 

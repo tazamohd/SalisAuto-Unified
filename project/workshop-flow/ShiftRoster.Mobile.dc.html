@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Shift rota (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="TechBoard.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">جدول الورديات<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Shift rota · 13–19 جمادى الأولى</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px"><sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><button type="button" aria-pressed="{{ d.sel }}" onClick="{{ d.pick }}" style="{{ d.style }}; padding: 4px 0">{{ d.ar }}<span style="font-weight: 400; font-size: 11px">{{ d.h }}</span></button></sc-for></div>
+    <section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFF0E4; border: 1px solid #F7C9A4; border-radius: 12px">
+          <span style="display: flex; justify-content: space-between; gap: 8px; color: #A84A0C"><span style="font-size: 14px; font-weight: 700">طلب تبديل وردية · Shift request</span><span style="{{ thuStyle }}">تغطية الخميس {{ thuCover }}</span></span>
+          <span style="font-size: 14px">عبدالله السبيعي يطلب العمل الخميس 18 بدل الأحد 21 (موعد أسطول الشرق: 6 مركبات هايلكس).</span>
+          <sc-if value="{{ noSwap }}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 8px"><button type="button" onClick="{{ approve }}" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0A5ED7; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">موافقة · Approve</button><button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600">رفض · Decline</button></span></sc-if>
+          <sc-if value="{{ swap }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; font-weight: 600; color: #0A4FB8">✓ تمت الموافقة وأُبلغ عبدالله · Approved</span></sc-if>
+        </section>
+    <section style="display: flex; flex-direction: column; padding: 4px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+      <h2 style="margin: 10px 0 4px; font-size: 15px; font-weight: 700">{{ dayName }} <span style="font-size: 12px; font-weight: 400; color: #5B6878">من يعمل · Who’s on</span></h2>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6"><span style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid #DCE3EC"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ r.name }}</span><span style="font-size: 12px; color: #5B6878">{{ r.role }}</span></span><span style="{{ r.todayStyle }}">{{ r.today }}</span></span></sc-for>
+    </section>
+    <span style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #5B6878"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #E3EEFD"></span>صباحي 8–6</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #0A5ED7"></span>مسائي 12–10</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #E8EEF6"></span>نصف يوم 8–2</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #FFF0E4"></span>إجازة</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #F3F6FA; border: 1px solid #DCE3EC"></span>راحة</span><span>· الأوقات تشمل استراحة الصلاة والغداء</span></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC">
+    <button type="button" style="height: 48px; border-radius: 8px; border: 1px solid #F97316; background: #F97316; color: #1E0D00; font: inherit; font-size: 15px; font-weight: 600">نشر الجدول · Publish rota</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { day: 0, swap: false }; }
+  renderVals() {
+    const st = this.state;
+    const D = [['السبت', '13'], ['الأحد', '14'], ['الاثنين', '15'], ['الثلاثاء', '16'], ['الأربعاء', '17'], ['الخميس', '18'], ['الجمعة', '19']];
+    const S = { m: ['8–6', 'background: #E3EEFD; color: #0A4FB8'], a: ['12–10', 'background: #0A5ED7; color: #FFFFFF'], h: ['8–2', 'background: #E8EEF6; color: #16202E'], o: ['راحة', 'background: #F3F6FA; color: #5B6878'], l: ['إجازة', 'background: #FFF0E4; color: #A84A0C'] };
+    const R = [
+      ['سعيد الزهراني', 'فني أول', 'mmmmmho'], ['ماجد العتيبي', 'فني', 'mmmmmao'], ['يوسف الغامدي', 'فني', 'aaammmo'],
+      ['نواف الحربي', 'فني', 'mmaaaho'], ['عبدالله السبيعي', 'فرامل', 'mmmmm' + (st.swap ? 'm' : 'o') + 'o'], ['تركي المالكي', 'متدرب', 'lllmmmo']
+    ];
+    const cell = 'display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 8px; font-size: 12px; font-weight: 600; ';
+    const rows = R.map(([name, role, p]) => ({ name, role, cells: p.split('').map((c, i) => ({ t: S[c][0], style: cell + S[c][1] + (i === st.day ? '; outline: 2px solid #0B1F3B; outline-offset: 1px' : '') })),
+      today: S[p[st.day]][0], todayStyle: 'display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; ' + S[p[st.day]][1] }));
+    const days = D.map(([ar, h], i) => ({ ar, h, sel: i === st.day ? 'true' : 'false', pick: () => this.setState({ day: i }),
+      style: 'display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 48px; padding: 4px 6px; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 600; ' + (i === st.day ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') }));
+    const thu = R.filter(r => (st.swap && r[0] === 'عبدالله السبيعي' ? 'm' : r[2][5]) !== 'o' && r[2][5] !== 'l').length + (st.swap ? 0 : 0);
+    return { rows, days, dayName: D[st.day][0] + ' ' + D[st.day][1], swap: st.swap, noSwap: !st.swap, approve: () => this.setState({ swap: true }),
+      thuCover: (st.swap ? 6 : 5) + ' / 6', thuStyle: 'font-size: 13px; font-weight: 600; color: ' + (st.swap ? '#0A4FB8' : '#A84A0C') };
+  }
+}
+</script>
+</body>
+</html>

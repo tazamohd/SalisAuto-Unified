@@ -210,7 +210,13 @@ describe('server rejections', () => {
     )
   })
 
-  it('disables the submit while the save is in flight, so it cannot be fired twice', async () => {
+  // The guarantee is "cannot be fired twice", and it is now enforced by
+  // `aria-disabled` plus a click guard rather than the `disabled` attribute:
+  // the States artboard keeps the in-flight button on its orange fill, where
+  // `disabled` greyed it to the chip fill, and a disabled button also drops
+  // out of the tab order mid-submit. The behavioural assertion below —
+  // onSubmit called exactly once — is unchanged, and is the one that matters.
+  it('refuses a second submit while the save is in flight', async () => {
     const user = userEvent.setup()
     let release = () => {}
     const onSubmit = vi.fn(
@@ -226,12 +232,17 @@ describe('server rejections', () => {
     await user.click(screen.getByRole('button', { name: 'Save Customer' }))
 
     const button = await screen.findByRole('button', { name: 'Saving...' })
-    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(button).toHaveAttribute('aria-busy', 'true')
     await user.click(button)
     expect(onSubmit).toHaveBeenCalledTimes(1)
 
     release()
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save Customer' })).toBeEnabled())
+    await waitFor(() => {
+      const ready = screen.getByRole('button', { name: 'Save Customer' })
+      expect(ready).not.toHaveAttribute('aria-disabled')
+      expect(ready).not.toHaveAttribute('aria-busy')
+    })
   })
 })
 

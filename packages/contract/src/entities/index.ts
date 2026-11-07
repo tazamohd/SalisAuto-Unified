@@ -181,3 +181,6 @@ export * from './customer-segment'
 /* -- 2030-XBS: stock per branch and the cross-branch view -- */
 export * from './branch-stock'
 /* -- end 2030-XBS -- */
+/* -- Design port T10: ZATCA administration, read side -- */
+export * from './zatca-admin'
+/* -- end ZATCA administration -- */

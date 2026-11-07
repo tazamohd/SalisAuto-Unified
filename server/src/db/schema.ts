@@ -2721,13 +2721,13 @@ export const chartOfAccounts = pgTable(
     code: varchar('code', { length: 24 }).notNull(),
     name: varchar('name', { length: 200 }).notNull(),
     /** The five-class view (`Assets` … `Expense`), derived from `accountType`
-     *  by the `chart_of_accounts_sync_class()` trigger (`drizzle/0146`) on
+     *  by the `chart_of_accounts_sync_class()` trigger (`drizzle/0147`) on
      *  every write — what the posting sign rule and the statements read. */
     type: varchar('type', { length: 40 }).notNull(),
     balanceHalalas: money('balance_halalas').notNull().default(0),
     childrenCount: integer('children_count').notNull().default(0),
     parentId: varchar('parent_id', { length: ULID_LENGTH }),
-    /* ── finance F1-01: Odoo `account.account` fields (`drizzle/0146`) ── */
+    /* ── finance F1-01: Odoo `account.account` fields (`drizzle/0147`) ── */
     nameAr: varchar('name_ar', { length: 200 }),
     /** Odoo's technical account type, one of `ACCOUNT_TYPES` in the contract
      *  (CHECKed). A raw insert that names only `type` gets its class's default
@@ -2751,7 +2751,7 @@ export const chartOfAccounts = pgTable(
   }),
 )
 
-/** Odoo's `account.group` (finance F1-01, `drizzle/0146`): a named range of
+/** Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of
  *  account codes by prefix, nested by `parentId`. Org-level like the chart
  *  (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever
  *  posted to a group; the chart screen rolls account balances up into it. */

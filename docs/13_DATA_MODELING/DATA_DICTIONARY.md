@@ -2188,7 +2188,7 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 
 ## `account_groups`
 
-Odoo's `account.group` (finance F1-01, `drizzle/0146`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.
+Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

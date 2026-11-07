@@ -25755,6 +25755,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-CRM-LEAD-CONVERSION-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-CAMPAIGNS-SPEC-TS",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-SCREEN-SEAM-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
@@ -27316,7 +27317,7 @@
       "id": "ENT-ACCOUNT-GROUPS",
       "property": "accountGroups",
       "table": "account_groups",
-      "description": "Odoo's `account.group` (finance F1-01, `drizzle/0146`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.",
+      "description": "Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.",
       "columns": [
         {
           "property": "id",
@@ -29268,6 +29269,8 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-EXPENSES-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-PROFITLOSS-SPEC-TS",
         "TS-APP-TESTS-FINANCE-REPORT-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"

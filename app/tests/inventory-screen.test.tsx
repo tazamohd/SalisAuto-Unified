@@ -406,7 +406,10 @@ describe('recording a movement', () => {
     const submit = within(dialog).getByRole('button', { name: /receive stock/i })
     await user.click(submit)
 
-    await waitFor(() => expect(submit).toBeDisabled())
+    // In-flight is `aria-disabled` + `aria-busy` rather than the `disabled`
+    // attribute — see Button's `loading`. The single-recording assertion
+    // below is the actual contract.
+    await waitFor(() => expect(submit).toHaveAttribute('aria-disabled', 'true'))
     await user.click(submit)
     expect(api.recorded).toHaveLength(1)
     expect(within(dialog).getByRole('button', { name: /saving/i })).toBeInTheDocument()

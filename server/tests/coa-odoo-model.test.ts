@@ -1,4 +1,4 @@
-/** Finance F1-01 — the chart of accounts in Odoo's model (`drizzle/0146`).
+/** Finance F1-01 — the chart of accounts in Odoo's model (`drizzle/0147`).
  *
  *  What is pinned:
  *   - the fixture chart arrives with Odoo account types: the receivable is

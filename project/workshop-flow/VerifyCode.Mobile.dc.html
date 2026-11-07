@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Verify code (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="SignIn.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <span style="flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">التحقق<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Verification</span></span>
+  </header>
+
+  <sc-if value="{{ notVerified }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 24px 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #0B1F3B">رمز التحقق</h1>
+        <span style="font-size: 14px; color: #5B6878">أرسلنا رمزاً إلى <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #16202E">+966 55 482 11••</span></span>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">الرمز · Code
+        <input value="{{ code }}" onInput="{{ onCode }}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" aria-invalid="{{ invalid }}" aria-describedby="code-msg" style="{{ codeStyle }}">
+      </label>
+      <div dir="ltr" aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: -10px">
+        <sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><span style="{{ d }}"></span></sc-for>
+      </div>
+      <span id="code-msg" role="status" style="{{ msgStyle }}">{{ msg }}</span>
+      <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px">
+        <span style="color: #5B6878">إعادة الإرسال بعد <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #16202E">0:42</span></span>
+        <button type="button" style="height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 13px; font-weight: 600">عبر واتساب · WhatsApp</button>
+      </span>
+      <span style="font-size: 12px; color: #5B6878">لن نطلب منك هذا الرمز عبر الهاتف أبداً · We never ask for this code by phone.</span>
+    </div>
+    <div style="padding: 12px 16px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC; display: flex; flex-direction: column">
+      <button type="button" onClick="{{ verify }}" aria-disabled="{{ cantVerify }}" style="{{ verifyStyle }}">تحقق · Verify</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ verified }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 24px 16px">
+      <span role="status" style="display: inline-flex; align-self: flex-start; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: #E3EEFD; color: #0A4FB8; font-size: 13px; font-weight: 600">✓ تم التحقق · Verified</span>
+      <span style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #0B1F3B">أهلاً خالد، اختر الفرع</h1><span style="font-size: 14px; color: #5B6878">Welcome back — choose a branch</span></span>
+      <div role="radiogroup" aria-label="الفرع · Branch" style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ branches }}" as="b" hint-placeholder-count="3">
+          <button type="button" role="radio" aria-checked="{{ b.on }}" onClick="{{ b.pick }}" style="{{ b.style }}">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: right"><span style="font-size: 15px; font-weight: 600">{{ b.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ b.en }} · {{ b.role }}</span></span>
+            <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600">{{ b.jobs }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="padding: 12px 16px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC; display: flex; flex-direction: column">
+      <a href="Dashboard.Mobile.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 16px; font-weight: 600; text-decoration: none">متابعة · Continue</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { code: '2718', err: false, ok: false, branch: 'olaya' }; }
+  renderVals() {
+    const code = this.state.code.replace(/\D/g, '').slice(0, 6), full = code.length === 6, err = this.state.err;
+    const dots = Array.from({ length: 6 }, (_, i) => 'height: 4px; border-radius: 999px; background: ' + (err ? '#F97316' : i < code.length ? '#0A5ED7' : '#DCE3EC'));
+    const B = [['olaya', 'فرع الرياض — العليا', 'Riyadh · Olaya', 'مستشار خدمة', '27 jobs'], ['malqa', 'فرع الرياض — الملقا', 'Riyadh · Al Malqa', 'مستشار خدمة', '14 jobs'], ['dammam', 'فرع الدمام', 'Dammam', 'قراءة فقط · View only', '9 jobs']];
+    const branches = B.map(([k, ar, en, role, jobs]) => { const on = this.state.branch === k; return { ar, en, role, jobs, on: on ? 'true' : 'false', pick: () => this.setState({ branch: k }),
+      style: 'display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 10px; font: inherit; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') }; });
+    return { code, dots, invalid: err ? 'true' : 'false', onCode: (e) => this.setState({ code: e.target.value, err: false }),
+      codeStyle: 'height: 64px; box-sizing: border-box; padding: 0 16px; border: ' + (err ? '2px solid #F97316' : '1px solid #DCE3EC') + '; border-radius: 10px; background: #FFFFFF; font-family: \'JetBrains Mono\', monospace; font-size: 28px; font-weight: 600; letter-spacing: 0.5em; text-align: center; color: #16202E',
+      msg: err ? 'رمز غير صحيح — تبقّت محاولتان · Wrong code, 2 tries left' : full ? 'جاهز للتحقق · Ready' : 'تبقّى ' + (6 - code.length) + ' أرقام · ' + code.length + ' / 6',
+      msgStyle: 'font-size: 13px; margin-top: -8px; color: ' + (err ? '#A84A0C' : '#5B6878'),
+      cantVerify: full ? 'false' : 'true', verify: () => { if (!full) return; if (code === '000000') this.setState({ err: true }); else this.setState({ ok: true }); },
+      verifyStyle: 'height: 52px; border-radius: 8px; font: inherit; font-size: 16px; font-weight: 600; ' + (full ? 'border: 1px solid #F97316; background: #F97316; color: #1E0D00' : 'border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; cursor: not-allowed'),
+      verified: this.state.ok, notVerified: !this.state.ok, branches };
+  }
+}
+</script>
+</body>
+</html>

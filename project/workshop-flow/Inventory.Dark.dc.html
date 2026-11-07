@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Inventory (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#08121F;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+input::placeholder{color:#97A6B8}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(1.12)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#13243A}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="inventory" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #0F1C2E; border-bottom: 1px solid #22344B">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #97A6B8">
+        <a href="Main.Dark.dc.html" style="text-decoration: none">لوحة التحكم</a><span aria-hidden="true">/</span><span style="color: #E6EDF6; font-weight: 600">المخزون · Inventory</span>
+      </nav>
+      <div style="flex: 1"></div>
+      <span style="font-size: 14px; color: #97A6B8">مستودع العليا الرئيسي · Olaya main store</span>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #E6EDF6">المخزون وقطع الغيار</h1>
+          <span style="font-size: 15px; color: #97A6B8">Inventory &amp; spare parts · 1,248 SKUs · last count 6 جمادى الأولى · 17 Oct</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <a href="GoodsReceipt.Dark.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font-size: 14px; font-weight: 600; text-decoration: none">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z M3 8v8l9 5 9-5V8 M12 13v8"></path></svg>استلام بضاعة · Receive goods</a>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600">+ قطعة جديدة · Add part</button>
+          <a href="PurchaseOrder.Dark.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 8px; background: #F97316; color: #1E0D00; font-weight: 600; font-size: 14px; text-decoration: none">إعادة طلب الناقص · Reorder low stock</a>
+        </div>
+      </div>
+
+      <section aria-label="المؤشرات · Key figures" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <span style="font-size: 14px; font-weight: 600">قيمة المخزون <span style="font-weight: 400; color: #97A6B8; font-size: 12px">· Stock value</span></span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; color: #E6EDF6; text-align: right">184,320 <span style="font-size: 14px; color: #97A6B8">SAR</span></span>
+          <span style="font-size: 12px; color: #97A6B8">بسعر التكلفة · at cost</span>
+        </div>
+        <button type="button" onClick="{{ showLow }}" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #3A1F0B; border: 1px solid #6B3A14; border-radius: 12px; color: #FFB27A; font: inherit; text-align: right">
+          <span style="font-size: 14px; font-weight: 600">تحت حد الطلب <span style="font-weight: 400; font-size: 12px">· Below reorder point</span></span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; text-align: right">23</span>
+          <span style="font-size: 12px">عرض القائمة · Show list</span>
+        </button>
+        <button type="button" onClick="{{ showOut }}" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #3A1F0B; border: 1px solid #6B3A14; border-radius: 12px; color: #FFB27A; font: inherit; text-align: right">
+          <span style="font-size: 14px; font-weight: 600">نفدت الكمية <span style="font-weight: 400; font-size: 12px">· Out of stock</span></span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; text-align: right">7</span>
+          <span style="font-size: 12px">3 منها مطلوبة لبطاقات مفتوحة · 3 needed by open jobs</span>
+        </button>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <span style="font-size: 14px; font-weight: 600">أوامر شراء مفتوحة <span style="font-weight: 400; color: #97A6B8; font-size: 12px">· Open POs</span></span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; color: #E6EDF6; text-align: right">4</span>
+          <span style="font-size: 12px; color: #97A6B8">18,640 SAR · 36 قطعة محجوزة للبطاقات · 36 reserved</span>
+        </div>
+      </section>
+
+      <div role="tablist" aria-label="تصفية · Filter" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }} <span dir="ltr" style="{{ t.countStyle }}">{{ t.n }}</span></button>
+        </sc-for>
+      </div>
+
+      <section style="background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px; display: flex; flex-direction: column">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px 24px; border-bottom: 1px solid #22344B">
+          <label style="flex: 1 1 320px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #08121F; color: #97A6B8; cursor: text">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3"></path></svg>
+            <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">بحث في القطع · Search parts</span>
+            <input type="search" value="{{ q }}" onInput="{{ onQuery }}" placeholder="اسم القطعة، رمز SKU، رقم OEM، أو المركبة · Part, SKU, OEM #, vehicle" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: #E6EDF6; outline: none">
+          </label>
+          <button type="button" aria-label="مسح الباركود · Scan barcode" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M7 8v8 M11 8v8 M15 8v8 M18 8v8"></path></svg>مسح · Scan</button>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px">الفئة · Category
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px">الموقع · Location
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+        </div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 14px">
+            <thead>
+              <tr style="background: #08121F; text-align: right">
+                <th style="padding: 10px 24px; font-weight: 600; border-bottom: 1px solid #22344B">القطعة<br><span style="font-size: 12px; font-weight: 400; color: #97A6B8">Part · SKU</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #22344B">الفئة<br><span style="font-size: 12px; font-weight: 400; color: #97A6B8">Category</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #22344B">الرف<br><span style="font-size: 12px; font-weight: 400; color: #97A6B8">Bin</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #22344B; width: 220px">المتاح / حد الطلب<br><span style="font-size: 12px; font-weight: 400; color: #97A6B8">Available / reorder point</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #22344B; text-align: left">التكلفة<br><span style="font-size: 12px; font-weight: 400; color: #97A6B8">Unit cost</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #22344B">الحالة<br><span style="font-size: 12px; font-weight: 400; color: #97A6B8">Status</span></th>
+                <th style="padding: 10px 24px; border-bottom: 1px solid #22344B"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">إجراء · Action</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ parts }}" as="p" hint-placeholder-count="8">
+                <tr>
+                  <td style="padding: 12px 24px; border-bottom: 1px solid #22344B"><a href="PartDetail.Dark.dc.html" style="display: block; font-weight: 600; color: #E6EDF6; text-decoration: none">{{ p.ar }}</a><span style="display: block; font-size: 12px; color: #97A6B8">{{ p.en }} · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ p.sku }}</span></span></td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B; color: #97A6B8">{{ p.cat }}</td>
+                  <td dir="ltr" style="padding: 12px; border-bottom: 1px solid #22344B; font-family: 'JetBrains Mono', monospace; text-align: right">{{ p.bin }}</td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B">
+                    <span style="display: flex; justify-content: space-between; font-size: 13px"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ p.avail }} / {{ p.rop }}</span><span style="color: #97A6B8; font-size: 12px">{{ p.res }}</span></span>
+                    <span role="img" aria-label="{{ p.barLabel }}" style="display: block; margin-top: 6px; height: 6px; border-radius: 999px; background: #172A42; overflow: hidden"><span style="{{ p.bar }}"></span></span>
+                  </td>
+                  <td dir="ltr" style="padding: 12px; border-bottom: 1px solid #22344B; font-family: 'JetBrains Mono', monospace; text-align: left">{{ p.cost }}</td>
+                  <td style="padding: 12px; border-bottom: 1px solid #22344B"><span style="{{ p.chip }}">{{ p.st }}</span></td>
+                  <td style="padding: 8px 24px; border-bottom: 1px solid #22344B">
+                    <sc-if value="{{ p.needs }}" hint-placeholder-val="{{ false }}"><a href="PartsRequest.Dark.dc.html" style="display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #F97316; color: #FFB27A; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap">طلب · Reorder</a></sc-if>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 24px; text-align: center">
+            <span style="font-size: 16px; font-weight: 600">لا توجد قطع مطابقة</span>
+            <span style="font-size: 14px; color: #97A6B8">No parts match. Try the OEM number, or request it from the parts network.</span>
+            <a href="PartsRequest.Dark.dc.html" style="margin-top: 6px; display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; color: #8CC2FF; font-size: 14px; font-weight: 600; text-decoration: none">اطلب من شبكة القطع · Request from network</a>
+          </div>
+        </sc-if>
+      </section>
+
+      <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px 24px; background: #0E2D57; border: 1px solid #1C4A85; border-radius: 12px; color: #8CC2FF">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg>
+        <span style="font-size: 13px; font-weight: 600">اقتراح فقط · Suggestion only</span>
+        <span style="flex: 1 1 360px; font-size: 15px; line-height: 24px">فحمات الفرامل تنفد كل 9 أيام في المتوسط — رفع حد الطلب من 6 إلى 10 يمنع النفاد قبل الشحنة القادمة.</span>
+        <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0F1C2E; color: #8CC2FF; font: inherit; font-size: 14px; font-weight: 600">مراجعة · Review</button>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'all', q: '' }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; ';
+    const S = {
+      ok: ['متوفر · In stock', chipBase + 'background: #172A42; color: #E6EDF6'],
+      low: ['منخفض · Low', chipBase + 'background: #3A1F0B; color: #FFB27A'],
+      out: ['نفد · Out', chipBase + 'background: #F97316; color: #1E0D00'],
+      po: ['قيد الطلب · On order', chipBase + 'background: #0E2D57; color: #8CC2FF']
+    };
+    const raw = [
+      ['BP-RR-221', 'فحمات فرامل خلفية', 'Rear brake pads · Camry 2018–24', 'فرامل · Brakes', 'B-02-02', 0, 0, 6, 185, 'out'],
+      ['CF-TY-07', 'فلتر مكيف', 'Cabin filter · Toyota', 'فلاتر · Filters', 'A-03-05', 0, 0, 10, 22, 'po'],
+      ['BP-FR-220', 'فحمات فرامل أمامية', 'Front brake pads · Camry 2018–24', 'فرامل · Brakes', 'B-02-01', 3, 2, 6, 28, 'low'],
+      ['BT-70AH', 'بطارية 70 أمبير', 'Battery 70Ah', 'كهرباء · Electrical', 'C-01-01', 2, 0, 3, 310, 'low'],
+      ['SP-SET-04', 'طقم شمعات إشعال', 'Spark plug set ×4', 'إشعال · Ignition', 'A-02-04', 8, 1, 8, 32, 'low'],
+      ['OF-TY-118', 'فلتر زيت تويوتا', 'Oil filter · Toyota OEM', 'فلاتر · Filters', 'A-01-03', 42, 6, 20, 12, 'ok'],
+      ['EO-5W30-4L', 'زيت محرك 5W-30', 'Engine oil 5W-30 · 4 L', 'زيوت · Oils', 'D-01-01', 26, 4, 15, 96, 'ok'],
+      ['AF-UN-002', 'فلتر هواء', 'Air filter · universal', 'فلاتر · Filters', 'A-01-07', 15, 1, 10, 18, 'ok']
+    ];
+    const tab = this.state.tab, q = this.state.q, needle = q.trim().toLowerCase();
+    const counts = { all: 1248, low: 23, out: 7, po: 4 };
+    const tabs = [['all', 'الكل · All'], ['low', 'منخفض · Low'], ['out', 'نفد · Out of stock'], ['po', 'قيد الطلب · On order']].map(([k, label]) => {
+      const on = k === tab;
+      return { label, n: String(counts[k]), sel: on ? 'true' : 'false', pick: () => this.setState({ tab: k }),
+        style: 'display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B'),
+        countStyle: 'font-family: \'JetBrains Mono\', monospace; font-size: 12px; padding: 0 8px; border-radius: 999px; ' + (on ? 'background: #0BB3FF; color: #0B1F3B' : (k === 'low' || k === 'out') ? 'background: #3A1F0B; color: #FFB27A' : 'background: #172A42; color: #E6EDF6') };
+    });
+    const parts = raw.map(([sku, ar, en, cat, bin, onHand, res, rop, cost, st]) => {
+      const avail = Math.max(onHand - res, 0), pct = Math.min(100, Math.round(avail / (rop * 2) * 100));
+      return { sku, ar, en, cat, bin, st: S[st][0], chip: S[st][1], k: st,
+        avail: String(avail), rop: String(rop), res: res ? res + ' محجوز · reserved' : '',
+        cost: cost.toFixed(2), needs: st === 'out' || st === 'low',
+        barLabel: avail + ' متاح من حد طلب ' + rop + ' · ' + avail + ' available, reorder at ' + rop,
+        bar: 'display: block; height: 100%; border-radius: 999px; width: ' + Math.max(pct, avail ? 4 : 0) + '%; background: ' + (avail < rop ? '#F97316' : '#0A5ED7') };
+    }).filter(p => (tab === 'all' || p.k === tab || (tab === 'low' && p.k === 'out')) && (!needle || [p.sku, p.ar, p.en].some(v => v.toLowerCase().includes(needle))));
+    return { tabs, parts, q, empty: parts.length === 0,
+      onQuery: (e) => this.setState({ q: e.target.value }),
+      showLow: () => this.setState({ tab: 'low' }), showOut: () => this.setState({ tab: 'out' }) };
+  }
+}
+</script>
+</body>
+</html>

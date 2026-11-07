@@ -1,39 +1,54 @@
-import { useEffect, useState } from 'react'
-import { DATE_TIME, formatDate } from '@/lib/format'
-import { useNavigate } from 'react-router'
-import { BackLink } from '@/components/ui/BackLink'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
-import { Panel } from '@/components/ui/FieldGrid'
-import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { Checklist, countChecked, type ChecklistItem } from '@/components/ui/Checklist'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { parseSar } from '@/components/ui/Money'
+import { WorkflowStepper, WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
+import { EmptyState, ErrorState } from '@/components/ui/States'
+import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { RepositoryError, type DeliverySignoffChecklist, type EstimateRow } from '@/data/repository'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
 import { StageNotice, stageBusy } from './StageNotice'
 import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
-import { GatePassQr } from './GatePassQr'
 import { DeliveryBilling } from './DeliveryBilling'
+import { StageSegments } from './stage-chrome'
+import { railIndexFor } from './stages'
+import {
+  GatePassSection,
+  HandoverChecklist,
+  InvoiceSection,
+  NextServicePanel,
+  OdometerSection,
+  SignatureSection,
+  type HandoverItem,
+} from './delivery-parts'
 
 type ChecklistKey = 'customerNotified' | 'keysReturned' | 'documentsReady' | 'invoiceAttached' | 'cleaned' | 'qualityCheck'
 
-const DELIVERY_CHECKS: readonly (ChecklistItem & { key: ChecklistKey })[] = [
-  { icon: 'Bell', label: 'Customer Notified', key: 'customerNotified' },
-  { icon: 'Key', label: 'Keys Returned', key: 'keysReturned' },
-  { icon: 'FileText', label: 'Documents Ready', key: 'documentsReady' },
-  { icon: 'Receipt', label: 'Invoice Attached', key: 'invoiceAttached' },
-  { icon: 'Sparkles', label: 'Cleaned', key: 'cleaned' },
-  { icon: 'Eye', label: 'Quality Check', key: 'qualityCheck' },
+/** The six checks the sign-off row stores (`DeliverySignoffChecklist`).
+ *
+ *  THE BOARDS DRAW A DIFFERENT SIX: customer notified, work explained, old
+ *  parts handed over, belongings returned, final walk-around, keys handed
+ *  over. Two of those are stored here (notified, keys); the other four have
+ *  no column, and the stored `documentsReady`, `invoiceAttached`, `cleaned`
+ *  and `qualityCheck` have no row on the board. Ticking a box that saves
+ *  nothing is a false record on a hand-off document, so the stored six stay,
+ *  in the board's layout. Recorded in WAVE-0 as an owner question. */
+const DELIVERY_CHECKS: readonly (HandoverItem & { key: ChecklistKey })[] = [
+  { label: 'Customer Notified', key: 'customerNotified' },
+  { label: 'Keys Returned', key: 'keysReturned' },
+  { label: 'Documents Ready', key: 'documentsReady' },
+  { label: 'Invoice Attached', key: 'invoiceAttached' },
+  { label: 'Cleaned', key: 'cleaned' },
+  { label: 'Quality Check', key: 'qualityCheck' },
 ]
 
 /** The live invoice row carries the VAT split the server computed from its
@@ -45,6 +60,7 @@ type Invoice = RowOf<'invoices'> & {
 }
 
 type Signoff = RowOf<'deliverySignoffs'>
+type VehicleRow = RowOf<'vehicles'> & { _id?: string }
 
 /** The pass that lets this vehicle out of the yard (MM-09). */
 type GatePass = RowOf<'gatePasses'>
@@ -141,7 +157,21 @@ export function WorkshopDelivery() {
     if (lines.isError) void lines.refetch()
   }
 
-  const done = countChecked(DELIVERY_CHECKS, checked)
+  /* The boards name the plate in the header and read the vehicle's next
+   * service. Neither is on the job row: the vehicle is read off its own
+   * record, searched by the customer's name and matched exactly the way
+   * `WorkshopEstimate` does it, and absent when the lookup does not answer. */
+  const job = stage.job
+  const vehicles = useCollection(
+    'vehicles',
+    { q: job?.cust ?? '', pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(job?.cust) }
+  )
+  const vehicle = ((vehicles.data ?? []) as readonly VehicleRow[]).find(
+    (row) => row.make === job?.veh && row.owner === job?.cust
+  )
+
+  const done = DELIVERY_CHECKS.filter((c) => checked[c.label]).length
   const complete = done === DELIVERY_CHECKS.length
 
   async function completeDelivery() {
@@ -236,249 +266,319 @@ export function WorkshopDelivery() {
     }
   }
 
-  return (
-    <div className="flex max-w-[1200px] flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
-
-      <PageHeader
-        icon="Car"
-        title={t('Vehicle Delivery')}
-        subtitle={<span dir="ltr">{stage.job ? `${stage.job.id} · ${stage.job.veh}` : '—'}</span>}
-        compact={isMobile}
+  const billing =
+    estimates.isError ? (
+      <ErrorState
+        title={t('The estimates could not be loaded')}
+        description={estimates.error?.message}
+        onRetry={() => void estimates.refetch()}
       />
+    ) : jobCardId ? (
+      <DeliveryBilling
+        invoices={invoiceRows}
+        estimates={(estimates.data ?? []) as readonly EstimateRow[]}
+        onChanged={() => {
+          stage.reload()
+          void gatePasses.refetch()
+        }}
+      />
+    ) : null
+
+  const panels = (compact: boolean) => ({
+    invoice: (
+      <InvoiceSection
+        invoice={invoice}
+        partsTotal={partsTotal}
+        labourTotal={labourTotal}
+        vat={vat}
+        grandTotal={grandTotal}
+        loading={invoiceLoading}
+        error={invoiceFailed ? invoiceError : null}
+        onRetry={retryInvoice}
+        billing={billing}
+        empty={
+          <EmptyState
+            icon="ReceiptText"
+            title={t('No invoice yet')}
+            description={t('No invoice is linked to this job card yet.')}
+          />
+        }
+        compact={compact}
+      />
+    ),
+    checklist: (
+      <HandoverChecklist
+        items={DELIVERY_CHECKS}
+        checked={checked}
+        onToggle={(label) => setChecked((prev) => ({ ...prev, [label]: !prev[label] }))}
+        done={done}
+        compact={compact}
+      />
+    ),
+    nextService: <NextServicePanel vehicleId={vehicle?._id} mayView={can('vehicles', 'v')} compact={compact} />,
+    signature: (
+      <SignatureSection
+        loading={signoffs.isLoading}
+        error={signoffs.isError ? signoffs.error : null}
+        onRetry={() => void signoffs.refetch()}
+        signoff={signoff}
+        signatureSrc={signatureSrc ?? undefined}
+        onCapture={
+          mayDeliver
+            ? () => navigate(`/workshop-signature?id=${encodeURIComponent(stage.job?.id ?? '')}`)
+            : undefined
+        }
+        compact={compact}
+      />
+    ),
+    odometer: (
+      <OdometerSection
+        value={odometerOut}
+        onChange={setOdometerOut}
+        overrideReason={overrideReason}
+        onOverrideReason={setOverrideReason}
+        compact={compact}
+      />
+    ),
+    gatePass: (
+      <GatePassSection
+        loading={gatePasses.isLoading}
+        error={gatePasses.isError ? gatePasses.error : null}
+        onRetry={() => void gatePasses.refetch()}
+        gatePass={gatePass}
+        expired={passExpired}
+        issuing={issuingPass}
+        onIssue={mayDeliver ? () => void issuePass() : undefined}
+        compact={compact}
+      />
+    ),
+  })
+
+  /* The boards' primary is "Take payment & close". Payment is recorded in the
+   * invoice card, through the finance dialog, and closing follows from it
+   * (D-218); what this button does is the hand-off itself — save the
+   * checklist and the reading onto the signed sign-off and move the card on.
+   * So it keeps the name of what it does. Hidden, not disabled, from a role
+   * that may not deliver. */
+  const completeButton = mayDeliver ? (
+    <Button
+      size="lg"
+      className="w-full"
+      onClick={() => void completeDelivery()}
+      disabled={stageBusy(stage) || completing}
+    >
+      <Icon name="Check" size={18} />
+      {completing || stage.status === 'saving' ? t('Saving...') : t('Complete Delivery')}
+    </Button>
+  ) : null
+
+  if (isMobile) {
+    return (
+      <MobileLayout
+        stage={stage}
+        invoiceCode={invoice?.id}
+        customer={job?.cust}
+        panels={panels(true)}
+        completeButton={completeButton}
+      />
+    )
+  }
+  return (
+    <DesktopLayout
+      stage={stage}
+      plate={vehicle?.plate}
+      panels={panels(false)}
+      completeButton={completeButton}
+    />
+  )
+}
+
+type Panels = Record<'invoice' | 'checklist' | 'nextService' | 'signature' | 'odometer' | 'gatePass', ReactNode>
+
+/* ----------------------------------------------------------------- desktop */
+
+/** `Delivery.dc.html`: the breadcrumb strip with the vehicle and plate, the
+ *  title and the customer, the rail, then the invoice and the checklist on the
+ *  left and next service, signature and the primary on the right. The
+ *  odometer and the gate pass are not on the board and stay in the aside, under
+ *  the signature they belong with. */
+function DesktopLayout({
+  stage,
+  plate,
+  panels,
+  completeButton,
+}: {
+  stage: ReturnType<typeof useJobStage>
+  plate?: string
+  panels: Panels
+  completeButton: ReactNode
+}) {
+  const { t } = usePreferences()
+  const { job } = stage
+
+  return (
+    <div className="flex w-full max-w-[1240px] flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-4">
+        <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-label text-muted">
+          <Link to="/job-cards" className="text-muted no-underline hover:text-salis-blue">
+            {t('Job cards')}
+          </Link>
+          <span aria-hidden>/</span>
+          {job ? (
+            <>
+              <Link
+                to={`/job-card-detail?id=${encodeURIComponent(job.id)}`}
+                dir="ltr"
+                className="font-mono text-muted no-underline hover:text-salis-blue"
+              >
+                {job.id}
+              </Link>
+              <span aria-hidden>/</span>
+            </>
+          ) : null}
+          <span aria-current="page" className="font-semibold text-heading">
+            {t('Delivery')}
+          </span>
+        </nav>
+        <span className="flex-1" />
+        {job ? (
+          <span className="text-label text-muted">
+            {job.veh}
+            {plate ? (
+              <>
+                {' · '}
+                <span dir="ltr" className="font-mono font-semibold text-heading">
+                  {plate}
+                </span>
+              </>
+            ) : null}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <h1 className="m-0 font-display text-title-xl text-heading">{t('Vehicle Delivery')}</h1>
+        {job?.cust ? <span className="text-copy text-muted">{job.cust}</span> : null}
+      </div>
 
       <WorkflowStepper current={stage.stageLabel} />
 
       <StageNotice stage={stage} />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="flex flex-col gap-5">
-          <Panel
-            icon="ListChecks"
-            title={t('Delivery Checklist')}
-            action={
-              <span className="font-mono text-[11px] font-semibold text-muted">
-                {done}/{DELIVERY_CHECKS.length}
-              </span>
-            }
-          >
-            <Checklist
-              items={DELIVERY_CHECKS}
-              checked={checked}
-              onToggle={(label) => setChecked((prev) => ({ ...prev, [label]: !prev[label] }))}
-            />
-          </Panel>
-
-          <Panel icon="PenTool" title={t('Customer Signature')}>
-            {signoffs.isLoading ? (
-              <Loading label={t('Loading signature...')} />
-            ) : signoffs.isError ? (
-              <ErrorState
-                title={t('The signature could not be loaded')}
-                description={signoffs.error?.message}
-                onRetry={() => void signoffs.refetch()}
-              />
-            ) : !signoff ? (
-              <EmptyState
-                icon="PenTool"
-                title={t('No signature captured yet')}
-                description={t('The customer needs to sign before delivery can be completed.')}
-                action={
-                  mayDeliver ? (
-                    <Button
-                      size="sm"
-                      onClick={() => navigate(`/workshop-signature?id=${encodeURIComponent(stage.job?.id ?? '')}`)}
-                    >
-                      {t('Capture Signature')}
-                    </Button>
-                  ) : undefined
-                }
-              />
-            ) : (
-              <div className="flex items-center gap-3">
-                {signatureSrc ? (
-                  <img
-                    src={signatureSrc}
-                    alt={t('Customer signature')}
-                    className="h-[54px] w-[100px] flex-shrink-0 rounded border border-border bg-inset object-contain"
-                  />
-                ) : null}
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate text-[13px] font-semibold text-heading">{signoff.signedByName}</span>
-                  <span className="text-[11px] text-muted" dir="ltr">
-                    {formatDate(signoff.agreedAt, language, DATE_TIME)}
-                  </span>
-                </div>
-              </div>
-            )}
-          </Panel>
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          {panels.invoice}
+          {panels.checklist}
         </div>
-
-        <div className="flex flex-col gap-5">
-          <Panel icon="Receipt" title={t('Invoice Summary')}>
-            {invoiceLoading ? (
-              <Loading label={t('Loading invoice...')} />
-            ) : invoiceFailed ? (
-              <ErrorState
-                title={t('The invoice could not be loaded')}
-                description={invoiceError?.message}
-                onRetry={retryInvoice}
-              />
-            ) : (
-              <div className="flex flex-col gap-3">
-                {!invoice ? (
-                  <EmptyState
-                    icon="ReceiptText"
-                    title={t('No invoice yet')}
-                    description={t('No invoice is linked to this job card yet.')}
-                  />
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    <SummaryRow label={t('Parts')} sar={partsTotal} />
-                    <SummaryRow label={t('Labor')} sar={labourTotal} />
-                    <SummaryRow label={t('VAT (15%)')} sar={vat} />
-                    <div className="flex justify-between border-t border-border pt-2 text-lg font-extrabold text-heading">
-                      <span>{t('Grand Total')}</span>
-                      <Money sar={grandTotal} className="font-extrabold" />
-                    </div>
-                  </div>
-                )}
-                {estimates.isError ? (
-                  <ErrorState
-                    title={t('The estimates could not be loaded')}
-                    description={estimates.error?.message}
-                    onRetry={() => void estimates.refetch()}
-                  />
-                ) : jobCardId ? (
-                  <DeliveryBilling
-                    invoices={invoiceRows}
-                    estimates={(estimates.data ?? []) as readonly EstimateRow[]}
-                    onChanged={() => {
-                      stage.reload()
-                      void gatePasses.refetch()
-                    }}
-                  />
-                ) : null}
-              </div>
-            )}
-          </Panel>
-
-          <Panel icon="Gauge" title={t('Odometer at Delivery')}>
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="odometer-out"
-                className="font-action text-[11px] font-medium text-heading"
-              >
-                {t('Reading (km)')}
-              </label>
-              <Input
-                id="odometer-out"
-                value={odometerOut}
-                onChange={(e) => setOdometerOut(e.target.value)}
-                dir="ltr"
-                inputMode="numeric"
-                inputSize="sm"
-                className="font-mono"
-                placeholder="0"
-              />
-            </div>
-            {/* A reading below the vehicle's highest earlier one is a rollback:
-             * the server refuses it unless a supervisor gives a reason. The
-             * field sits under the reading it explains, so the advisor reads
-             * them together. */}
-            <div className="mt-3 flex flex-col gap-1 border-0 border-t border-solid border-border pt-3">
-              <label
-                htmlFor="odometer-override"
-                className="font-action text-[11px] font-medium text-heading"
-              >
-                {t('Supervisor override reason')}
-              </label>
-              <Input
-                id="odometer-override"
-                value={overrideReason}
-                onChange={(e) => setOverrideReason(e.target.value)}
-                maxLength={500}
-                placeholder={t('Only if the reading is lower than the vehicle’s last one.')}
-                aria-label={t('Supervisor override reason')}
-              />
-              <p className="m-0 text-[11px] text-muted">
-                {t('A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.')}
-              </p>
-            </div>
-          </Panel>
-
-          {/* The QR gate pass (MM-09): the code the customer shows at the
-           * barrier, as a scannable QR image (`GatePassQr`) beside the same
-           * code printed large and in mono — the text is what the customer
-           * reads out or photographs if the image cannot be drawn. */}
-          <Panel icon="QrCode" title={t('Gate Pass')}>
-            {gatePasses.isLoading ? (
-              <Loading label={t('Loading gate pass...')} />
-            ) : gatePasses.isError ? (
-              <ErrorState
-                title={t('The gate pass could not be loaded')}
-                description={gatePasses.error?.message}
-                onRetry={() => void gatePasses.refetch()}
-              />
-            ) : gatePass ? (
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-start gap-3">
-                  <GatePassQr code={gatePass.code} size={96} />
-                  <div className="min-w-0">
-                    <p className="font-mono text-[15px] font-bold text-heading" dir="ltr">
-                      {gatePass.code}
-                    </p>
-                    <p className="mt-0.5 text-[11.5px] text-muted">
-                      {gatePass.status === 'used'
-                        ? t('Released') + ' · ' + formatDate(gatePass.usedAt ?? '', language, DATE_TIME)
-                        : t('Expires') + ' ' + formatDate(gatePass.expiresAt, language, DATE_TIME)}
-                    </p>
-                    <p className="mt-0.5 text-[11.5px] text-muted">
-                      {t('Show this code to the guard at the gate.')}
-                    </p>
-                  </div>
-                </div>
-                {/* A pass that was spent (or that expired) does not block a new
-                 * one: the car is at the barrier and needs a live code. */}
-                {mayDeliver && (gatePass.status === 'used' || passExpired) ? (
-                  <Button size="sm" onClick={() => void issuePass()} disabled={issuingPass}>
-                    <Icon name="QrCode" size={16} />
-                    {issuingPass ? t('Issuing...') : t('Issue Gate Pass')}
-                  </Button>
-                ) : null}
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2">
-                <p className="text-[12.5px] text-muted">
-                  {t('Issue a pass the customer shows at the gate to collect the vehicle.')}
-                </p>
-                <p className="text-[11.5px] text-muted">
-                  {t('The pass is issued once the invoice is paid in full, unless this garage releases vehicles on account.')}
-                </p>
-                {mayDeliver ? (
-                  <Button size="sm" onClick={() => void issuePass()} disabled={issuingPass}>
-                    <Icon name="QrCode" size={16} />
-                    {issuingPass ? t('Issuing...') : t('Issue Gate Pass')}
-                  </Button>
-                ) : null}
-              </div>
-            )}
-          </Panel>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="outline" size="lg" className="border-border-strong text-body" onClick={() => window.print()}>
-          <Icon name="Printer" size={16} />
-          {t('Print Delivery Note')}
-        </Button>
-        {mayDeliver ? (
-          <Button size="lg" onClick={() => void completeDelivery()} disabled={stageBusy(stage) || completing}>
-            <Icon name="CheckCircle" size={16} />
-            {completing || stage.status === 'saving' ? t('Saving...') : t('Complete Delivery')}
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          {panels.nextService}
+          {panels.signature}
+          {panels.odometer}
+          {panels.gatePass}
+          {completeButton}
+          <Button variant="outline" size="lg" className="w-full" onClick={() => window.print()}>
+            <Icon name="Printer" size={16} />
+            {t('Print Delivery Note')}
           </Button>
-        ) : null}
+        </aside>
       </div>
     </div>
+  )
+}
+
+/* ------------------------------------------------------------------ mobile */
+
+/** `Delivery.Mobile.dc.html`: navy sub-header with the stage position and the
+ *  customer, the stage bar in a strip of its own, one scrolling column, the
+ *  primary pinned under it.
+ *
+ *  `/workshop-delivery` is in `OWNS_MOBILE_CHROME`, so `AppShell` renders no
+ *  `MobileHeader` and stops scrolling `main`. The board's back chevron goes to
+ *  the QC stage, the one before this. */
+function MobileLayout({
+  stage,
+  invoiceCode,
+  customer,
+  panels,
+  completeButton,
+}: {
+  stage: ReturnType<typeof useJobStage>
+  invoiceCode?: string
+  customer?: string
+  panels: Panels
+  completeButton: ReactNode
+}) {
+  const { t } = usePreferences()
+  const openNav = useMobileNav()
+  const index = railIndexFor(stage.job?.stage)
+
+  return (
+    <>
+      <MobileSubHeader
+        backTo="/workshop-qc"
+        title={t('Vehicle Delivery')}
+        subtitle={
+          <>
+            {invoiceCode ? (
+              <>
+                <span dir="ltr" className="font-mono">
+                  {invoiceCode}
+                </span>
+                {' · '}
+              </>
+            ) : null}
+            {t('Progress')} <span dir="ltr">{index + 1}</span>/<span dir="ltr">{WORKSHOP_STAGES.length}</span>
+            {customer ? ` · ${customer}` : ''}
+          </>
+        }
+        action={
+          openNav ? (
+            <button
+              type="button"
+              onClick={openNav}
+              /* The phone board draws no overflow control and no other way to
+                 reach navigation, while the tablet gate requires a visible menu
+                 button on every app-shell route at a mobile width. So the
+                 control is added rather than the gate changed — the same call
+                 every earlier stage board needed. */
+              aria-label={t('Open menu')}
+              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+            >
+              <Icon name="MoreHorizontal" size={20} />
+            </button>
+          ) : null
+        }
+      />
+
+      <div className="flex-shrink-0 border-b border-border bg-card px-4 py-2.5 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        <StageSegments index={index} />
+      </div>
+
+      {/* The only scrolling region. `min-h-0` so it shrinks inside the column
+          rather than pushing the action bar off the bottom. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        <StageNotice stage={stage} />
+        {panels.invoice}
+        {panels.checklist}
+        {panels.nextService}
+        {panels.signature}
+        {panels.odometer}
+        {panels.gatePass}
+      </div>
+
+      <MobileActionBar
+        secondary={
+          <button
+            type="button"
+            onClick={() => window.print()}
+            aria-label={t('Print Delivery Note')}
+            className="flex h-13 w-13 flex-shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-body"
+          >
+            <Icon name="Printer" size={18} />
+          </button>
+        }
+        primary={completeButton}
+      />
+    </>
   )
 }

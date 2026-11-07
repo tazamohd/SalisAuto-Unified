@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Sign in — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+aside :focus-visible{outline-color:#0BB3FF}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(.96)}
+a:active,button:active{filter:brightness(.92)}
+input:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <main style="flex: 1 1 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box">
+    <div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span dir="ltr" style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; color: #0B1F3B">SALIS <span style="color: #0A5ED7">AUTO</span></span>
+        <button type="button" aria-label="Switch to English" style="height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 13px; font-weight: 600">English</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 32px; line-height: 40px; font-weight: 700; color: #0B1F3B">تسجيل الدخول</h1>
+        <span style="font-size: 15px; color: #5B6878">Sign in to your workshop</span>
+      </div>
+
+      <div role="tablist" aria-label="طريقة الدخول · Sign-in method" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: #E8EEF6">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+          <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">رقم الجوال <span style="font-size: 12px; font-weight: 400; color: #5B6878">Mobile number</span>
+            <span dir="ltr" style="display: flex; gap: 8px">
+              <span style="display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 8px; border: 1px solid #DCE3EC; background: #E8EEF6; font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; color: #16202E">+966</span>
+              <input value="{{ phone }}" onInput="{{ onPhone }}" inputmode="numeric" autocomplete="tel-national" placeholder="5X XXX XXXX" aria-invalid="{{ phoneInvalid }}" aria-describedby="phone-hint" style="{{ phoneStyle }}">
+            </span>
+          </label>
+          <span id="phone-hint" style="{{ phoneHintStyle }}">{{ phoneHint }}</span>
+          <sc-if value="{{ phoneOk }}" hint-placeholder-val="{{ true }}">
+            <a href="VerifyCode.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 16px; font-weight: 600; text-decoration: none">إرسال رمز التحقق · Send code</a>
+          </sc-if>
+          <sc-if value="{{ phoneNotOk }}" hint-placeholder-val="{{ false }}">
+            <button type="button" disabled="" style="height: 52px; border-radius: 8px; border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; font: inherit; font-size: 16px; font-weight: 600; cursor: not-allowed">إرسال رمز التحقق · Send code</button>
+          </sc-if>
+          <span style="font-size: 13px; color: #5B6878">نرسل رمزاً من 6 أرقام عبر SMS أو واتساب · We send a 6-digit code by SMS or WhatsApp</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmail }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">البريد الإلكتروني <span style="font-size: 12px; font-weight: 400; color: #5B6878">Email</span>
+            <input value="{{ email }}" onInput="{{ onEmail }}" type="email" dir="ltr" autocomplete="username" placeholder="name@workshop.sa" style="height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #DCE3EC; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 16px; color: #16202E; text-align: left">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">كلمة المرور <span style="font-size: 12px; font-weight: 400; color: #5B6878">Password</span>
+            <span style="display: flex; gap: 8px">
+              <input value="{{ pw }}" onInput="{{ onPw }}" type="{{ pwType }}" dir="ltr" autocomplete="current-password" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #DCE3EC; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 16px; color: #16202E; text-align: left">
+              <button type="button" onClick="{{ togglePw }}" aria-pressed="{{ pwShown }}" style="height: 52px; padding: 0 14px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 13px; font-weight: 600">{{ pwLabel }}</button>
+            </span>
+          </label>
+          <span style="display: flex; justify-content: space-between; align-items: center; font-size: 14px">
+            <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="checkbox" checked="" style="width: 20px; height: 20px; accent-color: #0A5ED7"> تذكرني · Remember me</label>
+            <a href="#" style="font-weight: 600; text-decoration: none; padding: 12px 0">نسيت كلمة المرور؟</a>
+          </span>
+          <sc-if value="{{ emailOk }}" hint-placeholder-val="{{ true }}">
+            <a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 16px; font-weight: 600; text-decoration: none">دخول · Sign in</a>
+          </sc-if>
+          <sc-if value="{{ emailNotOk }}" hint-placeholder-val="{{ false }}">
+            <button type="button" disabled="" style="height: 52px; border-radius: 8px; border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; font: inherit; font-size: 16px; font-weight: 600; cursor: not-allowed">دخول · Sign in</button>
+            <span style="font-size: 12px; color: #A84A0C; text-align: center">أدخل البريد وكلمة المرور · Enter email and password</span>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DCE3EC">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">ورشة جديدة؟</span><span style="font-size: 13px; color: #5B6878">New workshop? Set up in about 10 minutes</span></span>
+        <a href="WorkshopSetup.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; color: #0A5ED7; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">إنشاء حساب · Create account</a>
+      </div>
+
+      <span style="font-size: 12px; color: #5B6878; line-height: 1.6">بالمتابعة فإنك توافق على <a href="#">الشروط</a> و<a href="#">سياسة الخصوصية</a> وفق نظام حماية البيانات الشخصية · By continuing you accept the Terms and Privacy Policy (PDPL).</span>
+    </div>
+  </main>
+
+  <aside style="flex: 1 1 480px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 56px; box-sizing: border-box; background: #0B1F3B; color: #FFFFFF">
+    <span style="display: flex; flex-direction: column; gap: 2px">
+      <span dir="ltr" style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 0.04em; text-align: right">SALIS <span style="color: #0BB3FF">AUTO</span></span>
+      <span style="font-size: 15px; color: #AFC0D6">سلس أوتو · نظام إدارة الورش</span>
+    </span>
+    <div style="display: flex; flex-direction: column; gap: 24px; max-width: 460px">
+      <h2 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 36px; line-height: 48px; font-weight: 700">ورشتك كلها في شاشة واحدة</h2>
+      <span style="font-size: 16px; line-height: 1.6; color: #D5DEEA">Job cards, parts, appointments and ZATCA invoices — Arabic first, built for Saudi workshops.</span>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 15px">
+        <li style="display: flex; gap: 12px; align-items: center"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #0A5ED7; display: flex; align-items: center; justify-content: center; flex-shrink: 0">✓</span>فواتير إلكترونية متوافقة مع فاتورة · ZATCA e-invoicing</li>
+        <li style="display: flex; gap: 12px; align-items: center"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #0A5ED7; display: flex; align-items: center; justify-content: center; flex-shrink: 0">✓</span>تحديثات واتساب للعميل · WhatsApp updates</li>
+        <li style="display: flex; gap: 12px; align-items: center"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #0A5ED7; display: flex; align-items: center; justify-content: center; flex-shrink: 0">✓</span>فروع متعددة بحساب واحد · Multi-branch</li>
+      </ul>
+    </div>
+    <span style="font-size: 13px; color: #AFC0D6">© 2026 SALIS AUTO · الرياض</span>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'phone', phone: '55 482 11', email: '', pw: '', show: false }; }
+  renderVals() {
+    const tab = this.state.tab;
+    const tabs = [['phone', 'رقم الجوال · Mobile'], ['email', 'البريد · Email']].map(([k, label]) => ({ label, sel: k === tab ? 'true' : 'false', pick: () => this.setState({ tab: k }),
+      style: 'height: 44px; border-radius: 8px; border: 0; font: inherit; font-size: 14px; font-weight: 600; ' + (k === tab ? 'background: #FFFFFF; color: #0B1F3B' : 'background: transparent; color: #5B6878') }));
+    const digits = this.state.phone.replace(/\D/g, '');
+    const phoneOk = /^5\d{8}$/.test(digits);
+    const bad = digits.length > 0 && (digits[0] !== '5' || digits.length > 9);
+    const phoneHint = bad ? 'يبدأ الرقم بـ 5 ويتكون من 9 أرقام · Starts with 5, 9 digits' : phoneOk ? '✓ رقم صحيح · Looks good' : 'أدخل 9 أرقام · ' + digits.length + ' / 9';
+    const emailOk = /.+@.+\..+/.test(this.state.email) && this.state.pw.length >= 8;
+    return { tabs, isPhone: tab === 'phone', isEmail: tab === 'email',
+      phone: this.state.phone, onPhone: (e) => this.setState({ phone: e.target.value }), phoneOk, phoneNotOk: !phoneOk, phoneInvalid: bad ? 'true' : 'false',
+      phoneStyle: 'flex: 1; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 14px; border: ' + (bad ? '2px solid #F97316' : '1px solid #DCE3EC') + '; border-radius: 8px; background: #FFFFFF; font-family: \'JetBrains Mono\', monospace; font-size: 18px; letter-spacing: 0.04em; color: #16202E',
+      phoneHint, phoneHintStyle: 'font-size: 13px; margin-top: -8px; color: ' + (bad ? '#A84A0C' : phoneOk ? '#0A4FB8' : '#5B6878'),
+      email: this.state.email, onEmail: (e) => this.setState({ email: e.target.value }), pw: this.state.pw, onPw: (e) => this.setState({ pw: e.target.value }),
+      pwType: this.state.show ? 'text' : 'password', pwShown: this.state.show ? 'true' : 'false', pwLabel: this.state.show ? 'إخفاء' : 'إظهار', togglePw: () => this.setState(s => ({ show: !s.show })),
+      emailOk, emailNotOk: !emailOk };
+  }
+}
+</script>
+</body>
+</html>

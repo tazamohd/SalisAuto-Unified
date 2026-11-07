@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Direction C — Workshop floor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+input::placeholder{color:#5B6878}
+a,button{transition:background-color .2s ease,border-color .2s ease,filter .2s ease;cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+nav :focus-visible{outline-color:#0BB3FF}
+a:active,button:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <nav aria-label="القائمة الرئيسية · Main menu" style="flex: 0 0 104px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 20px 12px; background: #0B1F3B; color: #FFFFFF; box-sizing: border-box">
+    <span dir="ltr" style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15px; text-align: center; letter-spacing: 0.04em; margin-bottom: 12px">SALIS<br><span style="color: #0BB3FF">AUTO</span></span>
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="6">
+      <a href="{{ n.href }}" aria-current="{{ n.cur }}" style="{{ n.style }}">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.d }}"></path></svg>
+        <span style="font-size: 12px; font-weight: 600">{{ n.ar }}</span>
+      </a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding: 28px 32px 40px; box-sizing: border-box">
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+      <label style="flex: 1 1 420px; display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 20px; border-radius: 12px; background: #FFFFFF; border: 2px solid #0A5ED7; color: #0A5ED7; cursor: text">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">امسح اللوحة أو ابحث · Scan plate or search</span>
+        <input type="search" placeholder="امسح اللوحة أو اكتب رقمها · Scan or type a plate" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 20px; color: #16202E; outline: none">
+      </label>
+      <a href="CheckIn.dc.html" style="flex: 0 1 220px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 72px; padding: 0 20px; border-radius: 12px; background: #F97316; color: #1E0D00; text-decoration: none">
+        <span style="font-size: 18px; font-weight: 700">+ استلام مركبة</span><span style="font-size: 13px">New check-in</span></a>
+      <a href="Inspection.dc.html" style="flex: 0 1 200px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 72px; padding: 0 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DCE3EC; color: #0B1F3B; text-decoration: none">
+        <span style="font-size: 18px; font-weight: 700">بدء فحص</span><span style="font-size: 13px; color: #5B6878">Start inspection</span></a>
+      <a href="Delivery.dc.html" style="flex: 0 1 200px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 72px; padding: 0 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DCE3EC; color: #0B1F3B; text-decoration: none">
+        <span style="font-size: 18px; font-weight: 700">تسليم</span><span style="font-size: 13px; color: #5B6878">Hand over</span></a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px">
+      <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #0B1F3B">لوحة الورشة <span style="font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 500; color: #5B6878">· Workshop board · 1:40 م</span></h1>
+      <span style="font-size: 14px; color: #5B6878">اضغط البطاقة لفتحها · Tap a card to open it</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: start; overflow-x: auto">
+      <sc-for list="{{ cols }}" as="c" hint-placeholder-count="6">
+        <section aria-label="{{ c.en }}" style="{{ c.box }}">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 8px">
+            <span style="display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 700">{{ c.ar }}</span><span style="font-size: 12px; color: #5B6878">{{ c.en }}</span></span>
+            <span dir="ltr" style="{{ c.countStyle }}">{{ c.n }}</span>
+          </div>
+          <sc-for list="{{ c.cards }}" as="k" hint-placeholder-count="2">
+            <a href="{{ k.href }}" style="{{ k.style }}">
+              <span style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
+                <span dir="ltr" style="padding: 2px 8px; border: 1px solid #DCE3EC; border-radius: 4px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: #16202E">{{ k.plate }}</span>
+                <span dir="ltr" style="{{ k.timeStyle }}">{{ k.time }}</span>
+              </span>
+              <span style="font-size: 15px; font-weight: 600; color: #16202E">{{ k.veh }}</span>
+              <span style="font-size: 13px; color: #5B6878">{{ k.who }}</span>
+            </a>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+
+    <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px 24px; background: #E3EEFD; border: 1px solid #C4D9F8; border-radius: 12px; color: #0A4FB8">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg>
+      <span style="font-size: 13px; font-weight: 600">اقتراح فقط · Suggestion only</span>
+      <span style="flex: 1 1 320px; font-size: 15px">لكزس RUH 2207 في فحص الجودة منذ 50 دقيقة — نواف متاح الآن.</span>
+      <button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 8px; border: 1px solid #0A5ED7; background: #FFFFFF; color: #0A4FB8; font: inherit; font-size: 14px; font-weight: 600">إسناد لنواف · Assign</button>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const navStyle = (on) => 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; border-radius: 12px; text-decoration: none; ' + (on ? 'background: #0A5ED7; color: #FFFFFF' : 'color: #D5DEEA');
+    const nav = [
+      ['الورشة', 'Main.dc.html', 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z', true],
+      ['البطاقات', 'JobCards.dc.html', 'M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M9 12h6 M9 16h4', false],
+      ['المواعيد', '#', 'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4', false],
+      ['القطع', '#', 'M21 8l-9-5-9 5 9 5 9-5z M3 8v8l9 5 9-5V8 M12 13v8', false],
+      ['الفواتير', '#', 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z M9 8h6 M9 12h6', false],
+      ['المزيد', '#', 'M4 6h16 M4 12h16 M4 18h16', false]
+    ].map(([ar, href, d, on]) => ({ ar, href, d, cur: on ? 'page' : 'false', style: navStyle(on) }));
+    const card = (plate, veh, who, time, late, href) => ({ plate, veh, who, time, href,
+      style: 'display: flex; flex-direction: column; gap: 6px; min-height: 104px; padding: 14px; border-radius: 12px; text-decoration: none; background: #FFFFFF; ' + (late ? 'border: 2px solid #F97316' : 'border: 1px solid #DCE3EC'),
+      timeStyle: 'font-family: \'JetBrains Mono\', monospace; font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 999px; ' + (late ? 'background: #FFF0E4; color: #A84A0C' : 'color: #5B6878') });
+    const col = (ar, en, attn, cards) => ({ ar, en, n: String(cards.length), cards,
+      box: 'display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; min-width: 180px; ' + (attn ? 'background: #FFF0E4' : 'background: #E8EEF6'),
+      countStyle: 'min-width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: \'JetBrains Mono\', monospace; font-size: 15px; font-weight: 600; ' + (attn ? 'background: #F97316; color: #1E0D00' : 'background: #0B1F3B; color: #FFFFFF') });
+    const cols = [
+      col('الاستلام', 'Check-in', false, [card('RUH 7314', 'فورد إكسبلورر', 'غير مُسند · Unassigned', '12m', false, 'CheckIn.dc.html'), card('RUH 3390', 'تويوتا هايلكس', 'خالد العمري', '4m', false, 'CheckIn.dc.html')]),
+      col('الفحص', 'Inspection', false, [card('RUH 9035', 'جي إم سي يوكن', 'ماجد العتيبي', '35m', false, 'Inspection.dc.html')]),
+      col('بانتظار العميل', 'Awaiting customer', true, [card('JED 5512', 'نيسان باترول', 'فاطمة الزهراني', '3h', true, 'Estimate.dc.html'), card('DMM 1420', 'كيا سبورتاج', 'فهد القحطاني', '1h', false, 'Estimate.dc.html')]),
+      col('الإصلاح', 'Repair', false, [card('RUH 4821', 'تويوتا كامري', 'سعيد · منصة 1', '1h45', false, 'JobCardDetail.dc.html'), card('DMM 8830', 'هيونداي سوناتا', 'يوسف · منصة 2', '40m', false, 'JobCardDetail.dc.html')]),
+      col('فحص الجودة', 'Quality check', false, [card('RUH 2207', 'لكزس ES 350', 'بانتظار مراجع', '50m', true, 'QualityCheck.dc.html')]),
+      col('جاهزة', 'Ready', false, [card('RUH 6612', 'نيسان باترول', 'تم إبلاغ العميل', '20m', false, 'Delivery.dc.html')])
+    ];
+    return { nav, cols };
+  }
+}
+</script>
+</body>
+</html>

@@ -1132,7 +1132,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     defaultSort: { column: 'code', dir: 'asc' },
     codeColumn: 'code',
     /* Finance F1-01: an accountant adds, edits and archives accounts here.
-     * `type` is derived from `accountType` (the 0146 trigger), and the balance
+     * `type` is derived from `accountType` (the 0147 trigger), and the balance
      * moves only by posting — neither is in `accountCreate`. Deleting an
      * account the ledger has used is refused by its writer. */
     writable: true,
@@ -1158,7 +1158,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   define({
-    /* Odoo's `account.group` (finance F1-01, `drizzle/0146`): headings over
+    /* Odoo's `account.group` (finance F1-01, `drizzle/0147`): headings over
      * ranges of account codes. Org-level; the writer pins `branchId` null. */
     key: 'accountGroups',
     path: 'accounting/account-groups',

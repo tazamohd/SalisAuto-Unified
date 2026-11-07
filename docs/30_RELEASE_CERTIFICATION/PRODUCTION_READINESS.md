@@ -28,7 +28,7 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-11 | Tablet layouts are verified | yes | tabletVerified: 439 of 439 |
 | PR-12 | Every endpoint has a test matched to it | **no** | 171 of 1453 unmatched by normalised path and method |
 | PR-13 | No open release blocker | yes | project-control/BLOCKERS.json |
-| PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 60 of 101 declared |
+| PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 60 of 103 declared |
 | PR-15 | A requirements baseline exists that traces to stated business need | yes | project-control/REQUIREMENTS_BASELINE.json — PRD SA-REQ-PRD-001 Approved, SRS SA-REQ-SRS-001 Approved; 13 requirement units traced to capabilities, roles and tests; dispositions implemented; owner countersignature PENDING (RC scope acceptance still requires the owner decision) |
 
 ## What the failing criteria mean together

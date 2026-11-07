@@ -6,7 +6,7 @@ import type { WithMeta } from './rows'
 import type { EntityMeta } from './types'
 
 /** An account, as `GET /accounting/coa` presents it (finance F1-01): the
- *  design fixture's shape plus Odoo's fields (`drizzle/0146`). The Odoo
+ *  design fixture's shape plus Odoo's fields (`drizzle/0147`). The Odoo
  *  fields are optional because the fixture build's seed rows predate them;
  *  the server always sends them. `type` is the derived five-class view. */
 export type AccountRow = WithMeta<(typeof T.ACCOUNTS_COA)[number]> & {

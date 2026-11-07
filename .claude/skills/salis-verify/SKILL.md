@@ -16,10 +16,14 @@ checks. Run them yourself first, read the output, and fix before you finish.
 
 **Frontend / anything under `app/`** — from `app/`:
 ```
-npm run gates        # ten static gates in one && chain (stops at first failure)
+npm run gates        # twelve static gates in one && chain (stops at first failure)
+npm run lint:css     # logical CSS — a separate CI step, not part of `gates`
+npm run lint:a11y    # translated aria-labels — also separate
 npm run typecheck
 npm test
 ```
+The chain's membership lives in `app/package.json`; read it there rather than
+trusting a count written down anywhere, including here.
 `gates` is a `&&` chain, so a later gate never runs until the earlier one is green —
 fix the first failure and re-run the whole chain, don't assume the rest are clean.
 

@@ -3380,7 +3380,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The items quality control checks on every car, each with a key, an English label and an Arabic label.":
     "البنود التي يفحصها مراقب الجودة في كل سيارة، لكل منها مفتاح واسم بالإنجليزية واسم بالعربية.",
   "Could not record the quality check": "تعذّر تسجيل فحص الجودة",
-  "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
   "Final Inspection": "الفحص النهائي",
   "A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.":
     "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",

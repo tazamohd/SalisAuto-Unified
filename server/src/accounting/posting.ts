@@ -279,7 +279,7 @@ export interface ProvisionedAccount {
    *  literals, so `'Asset'` or `'Liability'` would post without error and then
    *  sit on the wrong side of every report. */
   type: 'Assets' | 'Liabilities' | 'Expense'
-  /** Odoo's account type (`drizzle/0146`). The trigger derives `type` from
+  /** Odoo's account type (`drizzle/0147`). The trigger derives `type` from
    *  it, so the two above must agree: `accountClassOf(accountType) === type`. */
   accountType: AccountType
   /** Odoo's "allow reconciliation" — on for the receivables. */

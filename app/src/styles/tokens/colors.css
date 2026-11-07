@@ -1,27 +1,73 @@
-/* SALIS AUTO color tokens — exact values from client/src/index.css + Layout.tsx */
+/* SALIS AUTO colour tokens — the values the design system ships.
+ *
+ *  Source: the SALIS AUTO Design System token set (color.tokens) and the
+ *  workshop-flow artboards it is drawn with. Light and dark are a matched
+ *  pair: every role below has a value in both, taken from the same artboard
+ *  in each theme, so a theme switch moves whole surfaces rather than
+ *  individual colours.
+ *
+ *  Two rules in here are load-bearing and easy to undo by accident:
+ *
+ *  1. Orange carries dark ink, never white. White on #F97316 is 2.8:1 and
+ *     fails AA at any size; --on-orange (#1E0D00) is 6.7:1 on the same fill.
+ *     Orange as *text* fails too, which is what --salis-orange-ink is for.
+ *  2. Blue is success/active/progress and orange is attention/warning. Green,
+ *     red, yellow, purple, pink and teal carry no meaning here and must not
+ *     appear (check-tokens enforces the hue bands).
+ */
 :root{
 /* Brand */
 --salis-blue:#0A5ED7;--salis-blue-hover:#0952C0;
 --salis-blue-bright:#0BB3FF;--salis-blue-bright-hover:#0AA3EE;
---salis-navy:#0B1F3B;--salis-orange:#F97316;--salis-orange-hover:#EA580C;
-/* Ink — the brand hues, deepened until small text clears WCAG AA 4.5:1
-   on white, on the page and on its own 10 % tint. Fills and icons keep the
-   bright values above; text and solid pills that carry text use these. */
---salis-orange-ink:#B43C0A;--salis-bright-ink:#035F92;--salis-blue-ink:#0952C0;
+--salis-navy:#0B1F3B;--salis-orange:#F97316;--salis-orange-hover:#EA6A0F;
+/* Text and icons on an orange fill. The fill keeps the bright brand value;
+   only what sits on top changes. */
+--on-orange:#1E0D00;
+/* Ink — the brand hues deepened until 12px text clears AA 4.5:1 on white, on
+   the page, and on the hue's own tint. Fills and icons keep the bright values
+   above; text and the solid pills that carry text use these. */
+--salis-orange-ink:#A84A0C;--salis-blue-ink:#0A4FB8;--salis-bright-ink:#035F92;
+/* The hover value for a solid ink fill, as a token rather than a `filter`.
+   A single `brightness()` cannot serve both themes: the ink inverts between
+   them (deep orange on white, light orange on navy), so one multiplier
+   darkens the fill in light — correct — and darkens it again in dark, where
+   hover has to lighten. Two tokens, one per theme, move in the right
+   direction on both, and `check-tokens` can see a background it could not see
+   inside a filter. */
+--salis-orange-ink-hover:#8C3D0A;
 --salis-gradient:linear-gradient(135deg,#0A5ED7 0%,#0BB3FF 100%); /* @kind color */
 --salis-gradient-hover:linear-gradient(135deg,#0952C0 0%,#0AA3EE 100%); /* @kind color */
 --salis-gradient-r:linear-gradient(90deg,#0A5ED7 0%,#0BB3FF 100%); /* @kind color */
-/* Neutrals — light (app values) */
---bg-page:#F8FAFC;--bg-page-alt:#E6E9ED;
---surface-card:#FFFFFF;--surface-inset:#F8FAFC;--surface-sidebar:#FFFFFF;
---border-default:#E2E8F0;--border-strong:#C9D1DA;
---text-primary:#0F172A;--text-heading:#0B1F3B;--text-body:#2A2F3A;--text-muted:#526176;--text-faint:#9BA4B0;
-/* Semantic — BLUE means success (green is forbidden) */
+
+/* Surfaces — light */
+--bg-page:#F3F6FA;--bg-page-alt:#E8EEF6;
+--surface-card:#FFFFFF;--surface-inset:#F3F6FA;
+/* The sidebar is navy in BOTH themes: it is the reversed-logo ground, not a
+   surface that follows the page. */
+--surface-sidebar:#0B1F3B;
+--surface-chip:#E8EEF6;
+--surface-row-hover:#F8FAFD;
+--border-default:#DCE3EC;--border-strong:#C9D1DA;
+
+/* Text — light */
+--text-primary:#16202E;--text-heading:#0B1F3B;--text-body:#16202E;
+--text-muted:#5B6878;--text-faint:#5B6878;
+
+/* On the navy ground (sidebar, toasts, reversed panels) */
+--on-navy:#FFFFFF;--on-navy-dim:#D5DEEA;--on-navy-muted:#AFC0D6;
+--navy-raised:#10284A;--navy-line:#22344B;
+
+/* Status tints — a fill, the text that reads on it, and its hairline */
+--blue-tint:#E3EEFD;--blue-tint-border:#C4D9F8;
+--orange-tint:#FFF0E4;--orange-tint-border:#F7C9A4;
+
+/* Semantic — BLUE means success (green is forbidden), ORANGE means attention */
 --success:var(--salis-blue);--success-fg:#FFFFFF;
 --info:var(--salis-blue-bright);--info-fg:#FFFFFF;
---warning:var(--salis-orange);--warning-fg:#FFFFFF;
---destructive:var(--salis-orange);--destructive-fg:#FFFFFF;
+--warning:var(--salis-orange);--warning-fg:var(--on-orange);
+--destructive:var(--salis-orange);--destructive-fg:var(--on-orange);
 --ring:var(--salis-blue);
+
 /* Charts (brand-safe only) */
 --chart-1:#0A5ED7;--chart-2:#0BB3FF;--chart-3:#38BDF8;--chart-4:#64748B;--chart-5:#F97316;
 /* Amber / warning accents — same orange family, approved hue */
@@ -35,11 +81,26 @@
 --ring-light:#D7E5FA;--ring-dark:#173963;
 }
 .dark{
---bg-page:#0E1117;--bg-page-alt:#0E1117;
---surface-card:#151A23;--surface-inset:#0E1117;--surface-sidebar:#0B1F3B;
---border-default:#232A36;--border-strong:#232A36;
---text-primary:#FFFFFF;--text-heading:#FFFFFF;--text-body:#E6EAF0;--text-muted:#9BA4B0;--text-faint:#9BA4B0;
---salis-orange-ink:#F97316;--salis-bright-ink:#0BB3FF;--salis-blue-ink:#0BB3FF;
+--bg-page:#08121F;--bg-page-alt:#0F1C2E;
+--surface-card:#0F1C2E;--surface-inset:#08121F;
+--surface-sidebar:#0B1F3B;
+--surface-chip:#172A42;
+--surface-row-hover:#13243A;
+--border-default:#22344B;--border-strong:#22344B;
+
+--text-primary:#E6EDF6;--text-heading:#E6EDF6;--text-body:#E6EDF6;
+--text-muted:#97A6B8;--text-faint:#97A6B8;
+
+--blue-tint:#0E2D57;--blue-tint-border:#1C4A85;
+--orange-tint:#3A1F0B;--orange-tint-border:#6B3A14;
+
+/* On a dark ground the deepened inks invert: the tint is dark now, so the
+   text on it has to be the light end of the same hue. */
+--salis-orange-ink:#FFB27A;--salis-bright-ink:#0BB3FF;--salis-blue-ink:#8CC2FF;
+/* Lighter than the ink, where light mode's is darker — the inversion the
+   hover token exists for. */
+--salis-orange-ink-hover:#FFC79B;
+
 --success:var(--salis-blue-bright);--info:var(--salis-blue);
 --ring:var(--salis-blue-bright);
 }
