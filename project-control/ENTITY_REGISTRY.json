@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -16838,6 +16838,7 @@
         "TS-SERVER-TESTS-RETENTION-TEST-TS",
         "TS-SERVER-TESTS-SALES-TARGETS-TEST-TS",
         "TS-SERVER-TESTS-SEED-COHERENCE-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]

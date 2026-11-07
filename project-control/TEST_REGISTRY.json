@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 669,
-    "cases": 7195,
+    "cases": 7197,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 352,
       "SECURITY": 327,
-      "UNIT_OR_API": 5466,
+      "UNIT_OR_API": 5468,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -22922,9 +22922,10 @@
       ],
       "cases": [
         "counts a vehicle once however many findings it has, and never counts another tenant",
+        "counts by severity and review state as exact aggregates, not a subtraction",
         "fails closed for a customer token that claims no customer record"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": "GET",
@@ -22934,7 +22935,8 @@
       ],
       "touchesRoles": [
         "owner",
-        "customer"
+        "customer",
+        "advisor"
       ]
     },
     {
@@ -34823,9 +34825,10 @@
       "cases": [
         "opens through its link without a login, and stops once revoked",
         "points links at the public page by default, not the staff timeline behind sign-in",
+        "shows only invoices the garage issued, never a draft",
         "refuses a token it does not know, and keeps the staff routes behind a session"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": "POST",
@@ -34853,13 +34856,24 @@
           "norm": "vehicle-history"
         },
         {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${issuedId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
           "method": "GET",
           "path": "/vehicles/01JVHS0000000000000000000A/history-shares",
           "norm": "vehicles/*/history-shares"
         }
       ],
       "touchesRoles": [
-        "manager"
+        "manager",
+        "accountant"
       ]
     },
     {

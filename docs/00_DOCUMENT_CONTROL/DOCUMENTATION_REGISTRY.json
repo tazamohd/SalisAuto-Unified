@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-02",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -607,7 +607,7 @@
     {
       "path": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
       "section": "08_PRODUCT",
-      "bytes": 17717,
+      "bytes": 17758,
       "lines": 287,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1894,7 +1894,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 59936,
+      "bytes": 59957,
       "lines": 715,
       "type": "GENERATED",
       "archived": false,
