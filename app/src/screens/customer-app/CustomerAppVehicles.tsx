@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/Card'
+import { PlateTag } from '@/components/ui/PlateTag'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -108,7 +109,7 @@ export function CustomerAppVehicles() {
                     <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Car" size={14} /></span>
                     <div>
                       <p className="text-[13px] font-semibold text-heading">{t(derived(v.make))}</p>
-                      <p className="text-xs text-muted" dir="ltr">{v.plate}</p>
+                      <p className="mt-0.5"><PlateTag plate={v.plate} /></p>
                     </div>
                   </div>
                 }
@@ -152,7 +153,7 @@ export function CustomerAppVehicles() {
                   <span className="flex rounded-xl bg-tint-blue p-2.5 text-salis-blue" aria-hidden><Icon name="Car" size={22} /></span>
                   <div>
                     <h2 className="font-display text-base font-bold text-heading">{t(derived(v.make))}</h2>
-                    <p className="font-mono text-xs text-muted" dir="ltr">{v.plate}</p>
+                    <p className="mt-0.5"><PlateTag plate={v.plate} /></p>
                   </div>
                 </div>
                 <VehicleStatusBadge value={v.status} />

@@ -2005,6 +2005,36 @@ export const payments = pgTable(
   }),
 )
 
+// ── Workshop Flow · finance ──
+/** The branch's end-of-day cash-up (`drizzle/0147`). One row per branch per
+ *  business day. The expected figures are summed from `payments` by the route
+ *  inside the transaction that writes the row, never sent by a client; the
+ *  variance is `counted − expected` and the only signed money here. `closed`
+ *  is final (the route refuses a second close with 409). */
+export const dailyCloses = pgTable(
+  'daily_closes',
+  {
+    ...tenant,
+    /** Not null here: a till is one branch's. */
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    businessDate: date('business_date').notNull(),
+    openedBy: varchar('opened_by', { length: ULID_LENGTH }),
+    closedBy: varchar('closed_by', { length: ULID_LENGTH }),
+    expectedCashHalalas: money('expected_cash_halalas').notNull().default(0),
+    countedCashHalalas: money('counted_cash_halalas'),
+    varianceHalalas: money('variance_halalas'),
+    cardTotalHalalas: money('card_total_halalas').notNull().default(0),
+    transferTotalHalalas: money('transfer_total_halalas').notNull().default(0),
+    invoiceCount: integer('invoice_count').notNull().default(0),
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    note: varchar('note', { length: 500 }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    perBranchDay: uniqueIndex('daily_closes_branch_day_idx').on(t.orgId, t.branchId, t.businessDate),
+  }),
+)
+
 export const receipts = pgTable(
   'receipts',
   {

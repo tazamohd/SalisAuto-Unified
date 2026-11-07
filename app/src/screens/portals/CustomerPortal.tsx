@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
+import { PlateTag } from '@/components/ui/PlateTag'
 import { MonoId } from '@/components/ui/MonoId'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { Icon } from '@/components/ui/Icon'
@@ -174,8 +175,8 @@ export function CustomerPortal() {
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-semibold text-heading">{vehicle.make}</p>
-                  <p className="font-mono text-xs text-muted" dir="ltr">
-                    {vehicle.plate}
+                  <p className="mt-0.5">
+                    <PlateTag plate={vehicle.plate} />
                   </p>
                 </div>
               </div>

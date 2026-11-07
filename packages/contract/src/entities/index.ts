@@ -181,3 +181,5 @@ export * from './branch-stock'
 /* -- end 2030-XBS -- */
 // ── Workshop Flow · settings & HR ──
 export * from './system-status'
+// ── Workshop Flow · finance ──
+export * from './daily-close'

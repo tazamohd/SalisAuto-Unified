@@ -1,6 +1,9 @@
-import { PriorityBadge, StatusBadge } from '@/components/ui/Badge'
-import { PageHeader } from '@/components/shell/AppShell'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { PriorityBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { MonoId } from '@/components/ui/MonoId'
+import { KpiGrid } from '@/components/ui/KpiCard'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { DatePill } from '@/components/ui/DatePill'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -53,45 +56,45 @@ export function Dashboard() {
 }
 
 
-/** The heading every role dashboard opens with. On a phone it is the compact
- *  `MobilePageHeader` of `Dashboard.Mobile.dc.html` — the 48px gradient
- *  heading does not fit — and on a desktop the full `PageHeader`. */
-function RoleHeader() {
+/** The heading every role dashboard opens with (Main.dc.html): a greeting
+ *  h1 with the signed-in name, the English line under it, and the
+ *  dual-calendar `DatePill` at the header's end. One component at every
+ *  width — the phone gets the 24/32 title, the navy app bar above it is the
+ *  shell's. */
+export function RoleHeader({ primaryAction }: { primaryAction?: ReactNode }) {
   const { t } = usePreferences()
-  const { userName, roleMeta } = useSession()
-  const isMobile = useIsMobile()
-  const subtitle = (
-    <>
-      {t('Welcome back,')} <span className="font-semibold text-heading">{userName}</span>
-    </>
-  )
-  return isMobile ? (
-    <MobilePageHeader icon={roleMeta.icon} title={t('Dashboard')} subtitle={subtitle} />
-  ) : (
-    <PageHeader icon={roleMeta.icon} title={t('Dashboard')} subtitle={subtitle} />
+  const { userName } = useSession()
+  const greeting = greetingFor(new Date().getHours())
+  return (
+    <PageHeader
+      title={userName ? `${t(greeting)}${t(',')} ${userName}` : t(greeting)}
+      titleEn={userName ? `${greeting}, ${userName} — ${HERE_IS_TODAY}` : HERE_IS_TODAY}
+      primaryAction={primaryAction}
+    >
+      <DatePill />
+    </PageHeader>
   )
 }
 
-/** The metric cards of a role dashboard. Desktop keeps the grid; a phone gets
- *  the design's horizontal strip — one card ~78% of the viewport so the next
- *  one peeks in and says the row scrolls — bleeding to the screen edge across
- *  the 16px gutter. The list under it is already a card list (`MiniList`). */
-function MetricGrid({ className, children }: { className: string; children: ReactNode }) {
-  const { t } = usePreferences()
+const HERE_IS_TODAY = 'here is the workshop today.'
+
+/** Morning until noon, afternoon until five, evening after — the shift a
+ *  front desk greets. Reads the device clock, which is the branch's. */
+export function greetingFor(hour: number): 'Good morning' | 'Good afternoon' | 'Good evening' {
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
+/** The KPI row of a role dashboard: `KpiGrid`, 4-up on a desktop and the
+ *  mobile design's 2 × 2 grid on a phone (Dashboard.Mobile.dc.html). */
+function MetricGrid({ children }: { className?: string; children: ReactNode }) {
   const isMobile = useIsMobile()
-  if (isMobile) {
-    return (
-      <div
-        role="region"
-        aria-label={t('Metrics')}
-        tabIndex={0}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue [&>*]:flex-[0_0_78%] [&>*]:snap-start"
-      >
-        {children}
-      </div>
-    )
-  }
-  return <div className={`grid grid-cols-1 gap-6 ${className}`}>{children}</div>
+  return (
+    <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
+      {children}
+    </KpiGrid>
+  )
 }
 
 /** Branch Manager — floor operations rather than the financial view: what's
@@ -123,9 +126,6 @@ function ManagerDashboard() {
           iconColor="var(--salis-blue-bright)"
           label={t('Active Jobs')}
           value={String(activeJobs)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))"
-          orbIcon="Gauge"
-          orbShadow="rgba(11,179,255,.2)"
         />
         <MetricCard
           icon="Calendar"
@@ -133,9 +133,6 @@ function ManagerDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
           value={String(appointmentCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="CalendarClock"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="HardHat"
@@ -143,9 +140,6 @@ function ManagerDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Technicians')}
           value={String(technicianCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Users"
-          orbShadow="rgba(11,31,59,.2)"
         />
         <MetricCard
           icon="FileText"
@@ -153,9 +147,6 @@ function ManagerDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Estimates Awaiting Approval')}
           value={String(pendingEstimates)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="AlertTriangle"
-          orbShadow="rgba(249,115,22,.2)"
         />
       </MetricGrid>
 
@@ -167,12 +158,12 @@ function ManagerDashboard() {
         renderRow={(job) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">
+              <p className="m-0 truncate text-sm font-semibold text-heading">
                 {job.cust} · {job.veh}
               </p>
-              <p className="font-mono text-xs text-muted">{job.id}</p>
+              <p className="m-0 mt-0.5"><MonoId id={job.id} to={`/job-detail?id=${job.id}`} /></p>
             </div>
-            <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+            <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>
           </div>
         )}
       />
@@ -210,9 +201,6 @@ function AdvisorDashboard() {
           iconColor="var(--salis-blue-bright)"
           label={t('Active Job Cards')}
           value={String(activeJobs)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))"
-          orbIcon="Gauge"
-          orbShadow="rgba(11,179,255,.2)"
         />
         <MetricCard
           icon="FileText"
@@ -220,9 +208,6 @@ function AdvisorDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Pending Estimates')}
           value={String(pendingEstimates.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Clock"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="Calendar"
@@ -230,9 +215,6 @@ function AdvisorDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
           value={String(appointmentCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="CalendarClock"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="AlertTriangle"
@@ -240,9 +222,6 @@ function AdvisorDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Declined — Needs Follow-up')}
           value={String(followUps)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="PhoneCall"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -254,14 +233,14 @@ function AdvisorDashboard() {
         renderRow={(est) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">
+              <p className="m-0 truncate text-sm font-semibold text-heading">
                 {est.cust} · {est.veh}
               </p>
               <p className="font-mono text-xs text-muted">
                 {est.id} · {est.amount}
               </p>
             </div>
-            <StatusBadge value={est.status} label={t(est.status)} />
+            <StatusChip tone={toneOf(est.status)}>{t(est.status)}</StatusChip>
           </div>
         )}
       />
@@ -299,9 +278,6 @@ function TechnicianDashboard() {
           iconColor="var(--salis-blue)"
           label={t('My Jobs')}
           value={String(jobs.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="Wrench"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Wrench"
@@ -309,9 +285,6 @@ function TechnicianDashboard() {
           iconColor="var(--salis-blue-bright)"
           label={t('In Progress')}
           value={String(inProgress)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue-bright),var(--chart-3))"
-          orbIcon="Gauge"
-          orbShadow="rgba(11,179,255,.2)"
         />
         <MetricCard
           icon="CheckCircle"
@@ -319,9 +292,6 @@ function TechnicianDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Completed')}
           value={String(completed)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="CheckCircle"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -333,12 +303,12 @@ function TechnicianDashboard() {
         renderRow={(job) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">
+              <p className="m-0 truncate text-sm font-semibold text-heading">
                 {job.cust} · {job.veh}
               </p>
-              <p className="font-mono text-xs text-muted">{job.id}</p>
+              <p className="m-0 mt-0.5"><MonoId id={job.id} to={`/job-detail?id=${job.id}`} /></p>
             </div>
-            <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+            <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>
           </div>
         )}
       />
@@ -373,9 +343,6 @@ function QCDashboard() {
           iconColor="var(--salis-orange)"
           label={t('In Progress')}
           value={String(inProgress.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="ClipboardCheck"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="CheckCircle"
@@ -383,9 +350,6 @@ function QCDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Completed')}
           value={String(completed)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="CheckCircle"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="ClipboardList"
@@ -393,9 +357,6 @@ function QCDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Total Active')}
           value={String(active)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Activity"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -407,10 +368,10 @@ function QCDashboard() {
         renderRow={(job) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">
+              <p className="m-0 truncate text-sm font-semibold text-heading">
                 {job.cust} · {job.veh}
               </p>
-              <p className="font-mono text-xs text-muted">{job.id}</p>
+              <p className="m-0 mt-0.5"><MonoId id={job.id} to={`/job-detail?id=${job.id}`} /></p>
             </div>
             <PriorityBadge value={job.pr} label={t(job.pr)} />
           </div>
@@ -446,9 +407,6 @@ function PartsDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Low Stock Items')}
           value={String(lowStock.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Package"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="Package"
@@ -456,9 +414,6 @@ function PartsDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Total Parts')}
           value={String(parts.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="ShieldCheck"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Truck"
@@ -466,9 +421,6 @@ function PartsDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Purchase Orders In Transit')}
           value={String(openOrders)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Truck"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -480,7 +432,7 @@ function PartsDashboard() {
         renderRow={(part) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">{part.name}</p>
+              <p className="m-0 truncate text-sm font-semibold text-heading">{part.name}</p>
               <p className="font-mono text-xs text-muted">{part.sku}</p>
             </div>
             <span className="text-sm text-salis-orange-ink">
@@ -520,9 +472,6 @@ function AccountantDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Total Revenue')}
           value={revenue.value}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="TrendingUp"
-          orbShadow="rgba(10,94,215,.2)"
           footer={revenue.footer}
         />
         <MetricCard
@@ -531,9 +480,6 @@ function AccountantDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Outstanding Invoices')}
           value={String(outstanding.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Clock"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="AlertTriangle"
@@ -541,9 +487,6 @@ function AccountantDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Overdue')}
           value={String(overdue)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="AlertTriangle"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -555,12 +498,12 @@ function AccountantDashboard() {
         renderRow={(inv) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">{inv.cust}</p>
+              <p className="m-0 truncate text-sm font-semibold text-heading">{inv.cust}</p>
               <p className="font-mono text-xs text-muted">
                 {inv.id} · {inv.amount}
               </p>
             </div>
-            <StatusBadge value={inv.status} label={t(inv.status)} />
+            <StatusChip tone={toneOf(inv.status)}>{t(inv.status)}</StatusChip>
           </div>
         )}
       />
@@ -598,9 +541,6 @@ function HRDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Headcount')}
           value={headcount !== undefined ? String(headcount) : '—'}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="Users"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Clock"
@@ -608,9 +548,6 @@ function HRDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Pending Leave Requests')}
           value={pendingCount !== undefined ? String(pendingCount) : '—'}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="AlertTriangle"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="Building2"
@@ -618,9 +555,6 @@ function HRDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Departments')}
           value={String(departmentCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Building2"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -632,12 +566,12 @@ function HRDashboard() {
         renderRow={(req) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">{req.employeeName}</p>
+              <p className="m-0 truncate text-sm font-semibold text-heading">{req.employeeName}</p>
               <p className="text-xs text-muted">
                 {t(req.type)} · {req.days} {t('days')}
               </p>
             </div>
-            <StatusBadge value={req.status} label={t(req.status)} />
+            <StatusChip tone={toneOf(req.status)}>{t(req.status)}</StatusChip>
           </div>
         )}
       />
@@ -672,9 +606,6 @@ function FrontdeskDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
           value={String(appointmentRows.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="CalendarClock"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Clock"
@@ -682,9 +613,6 @@ function FrontdeskDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Awaiting Check-In')}
           value={String(pendingCheckIns)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Clock"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="Users"
@@ -692,9 +620,6 @@ function FrontdeskDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Customers')}
           value={customerCount !== undefined ? String(customerCount) : '—'}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="Target"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -706,14 +631,14 @@ function FrontdeskDashboard() {
         renderRow={(appt) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">
+              <p className="m-0 truncate text-sm font-semibold text-heading">
                 {appt.cust} · {appt.veh}
               </p>
               <p className="text-xs text-muted">
                 {t(appt.time)} · {t(appt.svc)}
               </p>
             </div>
-            <StatusBadge value={appt.status} label={t(appt.status)} />
+            <StatusChip tone={toneOf(appt.status)}>{t(appt.status)}</StatusChip>
           </div>
         )}
       />
@@ -747,9 +672,6 @@ function CallCenterDashboard() {
           iconColor="var(--salis-blue)"
           label={t('New Leads')}
           value={String(newLeads.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="PhoneCall"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Users"
@@ -757,9 +679,6 @@ function CallCenterDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Total Leads')}
           value={String(leadRows.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Target"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="TrendingUp"
@@ -767,9 +686,6 @@ function CallCenterDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Open Opportunities')}
           value={String(opportunityCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="TrendingUp"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -781,7 +697,7 @@ function CallCenterDashboard() {
         renderRow={(lead) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">{lead.name}</p>
+              <p className="m-0 truncate text-sm font-semibold text-heading">{lead.name}</p>
               <p className="text-xs text-muted">
                 {lead.company} · {t(lead.source)}
               </p>
@@ -824,9 +740,6 @@ function ProcurementDashboard() {
           iconColor="var(--salis-blue)"
           label={t('Open Requisitions')}
           value={String(openRequisitions.length)}
-          orbGradient="linear-gradient(135deg,var(--salis-blue),var(--salis-blue-bright))"
-          orbIcon="Clock"
-          orbShadow="rgba(10,94,215,.2)"
         />
         <MetricCard
           icon="Truck"
@@ -834,9 +747,6 @@ function ProcurementDashboard() {
           iconColor="var(--salis-orange)"
           label={t('Purchase Orders In Transit')}
           value={String(pendingOrders)}
-          orbGradient="linear-gradient(135deg,var(--salis-orange),var(--orange-light))"
-          orbIcon="Truck"
-          orbShadow="rgba(249,115,22,.2)"
         />
         <MetricCard
           icon="ShoppingCart"
@@ -844,9 +754,6 @@ function ProcurementDashboard() {
           iconColor="var(--salis-navy)"
           label={t('Suppliers')}
           value={String(supplierCount)}
-          orbGradient="linear-gradient(135deg,var(--salis-navy),var(--navy-dark))"
-          orbIcon="ShoppingCart"
-          orbShadow="rgba(11,31,59,.2)"
         />
       </MetricGrid>
 
@@ -858,7 +765,7 @@ function ProcurementDashboard() {
         renderRow={(req) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-heading">{req.requester}</p>
+              <p className="m-0 truncate text-sm font-semibold text-heading">{req.requester}</p>
               <p className="font-mono text-xs text-muted">
                 {req.code} · {req.amount}
               </p>

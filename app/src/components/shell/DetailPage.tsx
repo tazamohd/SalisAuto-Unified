@@ -183,6 +183,9 @@ export interface DetailPageProps {
   summary?: readonly DetailStat[]
   summaryAlign?: 'start' | 'center'
   tabs?: readonly DetailTab[]
+  /** Told which tab is showing, for a screen whose header actions depend on it
+   *  (only one primary action may be orange in view). */
+  onTabChange?: (id: string) => void
   sections?: readonly DetailSection[]
   related?: readonly DetailRelated[]
   /** Rails from the execution plan's detail-page architecture. Unfilled today. */
@@ -218,6 +221,7 @@ export function DetailPage({
   summary,
   summaryAlign = 'start',
   tabs,
+  onTabChange,
   sections,
   related,
   timeline,
@@ -242,6 +246,10 @@ export function DetailPage({
       current && tabs.some((tab) => tab.id === current) ? current : tabs[0].id
     )
   }, [tabs])
+
+  useEffect(() => {
+    if (activeTab) onTabChange?.(activeTab)
+  }, [activeTab, onTabChange])
 
   const onThisTab = (tab: string | undefined) => !tabs?.length || !tab || tab === activeTab
 

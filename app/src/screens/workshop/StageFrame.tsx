@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { BackLink } from '@/components/ui/BackLink'
+import { Card } from '@/components/ui/Card'
+import { Icon } from '@/components/ui/Icon'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -107,7 +109,7 @@ export function StageHeader({
       ) : (
         <BackLink to="/job-cards" label="Back to Job Cards" />
       )}
-      <PageHeader title={title} titleEn={titleEn} compact={isMobile} subtitle={undefined}>
+      <PageHeader title={title} titleEn={titleEn} compact={isMobile}>
         {meta}
       </PageHeader>
       {job ? <JobIdentity job={job} screenStage={stage} /> : null}
@@ -145,12 +147,95 @@ export function StageActions({
   )
 }
 
-/** A bilingual section title for a panel: Arabic primary, English under it. */
-export function SectionTitle({ en, ar, icon }: { en: string; ar?: string; icon?: ReactNode }) {
+/** A stage panel: raised card, radius 12, a blue icon and a bilingual h2 —
+ *  Arabic primary, English under it (MASTER §3: every Arabic heading carries
+ *  its English). `tint` is the attention or AI card; `action` sits at the
+ *  heading's end (a count badge, a link). */
+export function StagePanel({
+  icon,
+  title,
+  titleAr,
+  action,
+  tint,
+  children,
+  className,
+  ...rest
+}: {
+  icon: string
+  /** English source string; the Arabic is `t(title)` unless `titleAr` names it. */
+  title: string
+  titleAr?: string
+  action?: ReactNode
+  tint?: 'blue' | 'orange'
+  children: ReactNode
+  className?: string
+  id?: string
+  'data-testid'?: string
+}) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      {icon}
-      <Bilingual en={en} ar={ar} as="span" />
-    </span>
+    <Card tint={tint} className={cn('flex min-w-0 flex-col gap-4 p-5 desktop:p-6', className)} {...rest}>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="m-0 flex min-w-0 items-center gap-2 font-display text-base text-heading desktop:text-lg">
+          <Icon name={icon} size={18} className="flex-shrink-0 text-link" />
+          <Bilingual en={title} ar={titleAr} />
+        </h2>
+        {action}
+      </div>
+      {children}
+    </Card>
+  )
+}
+
+/** The «n left» badge on a checklist section: orange while work remains,
+ *  blue once the section is complete. Text carries the meaning, not colour. */
+export function ItemsLeftBadge({ left }: { left: number }) {
+  const { t } = usePreferences()
+  return left > 0 ? (
+    <StatusChip tone="attention">
+      <span dir="ltr" className="font-mono">{left}</span> {t('left')}
+    </StatusChip>
+  ) : (
+    <StatusChip tone="done">{t('Complete')}</StatusChip>
+  )
+}
+
+/** One read-only label/value pair on a stage screen. `autoFilled` is the
+ *  blue-tint treatment of a value the system filled in — a VIN decode — so the
+ *  advisor can tell it from what was typed (MASTER §5 "Forms"); `hint` says
+ *  where it came from. `code` pins a Latin value LTR in mono. */
+export function InfoField({
+  label,
+  value,
+  code,
+  autoFilled,
+  hint,
+  redacted,
+}: {
+  /** Already translated. */
+  label: string
+  value: ReactNode
+  code?: boolean
+  autoFilled?: boolean
+  /** Already translated. */
+  hint?: string
+  redacted?: boolean
+}) {
+  const { t } = usePreferences()
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className="text-sm font-semibold text-heading">{label}</span>
+      <span
+        dir={code ? 'ltr' : undefined}
+        title={redacted ? t('Hidden for your role') : undefined}
+        className={cn(
+          'flex min-h-11 items-center rounded-md border px-3 text-sm',
+          code ? 'font-mono font-semibold' : '',
+          autoFilled ? 'border-salis-blue bg-blue-tint text-blue-ink' : 'border-border bg-inset text-heading',
+        )}
+      >
+        {redacted ? '—' : value}
+      </span>
+      {hint ? <span className="text-xs text-muted">{hint}</span> : null}
+    </div>
   )
 }

@@ -1,44 +1,52 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
-/** A titled card of up to a handful of rows, with a "View All" link to the
- *  full screen. Every role dashboard below the KPI row uses this instead of
- *  the heavier `DataTable` — these are a glance at what needs attention, not
- *  a worklist with its own pagination. */
+/** A titled card of up to a handful of rows, with a «الكل · View all» link to
+ *  the full screen. Every role dashboard below the KPI row uses this instead
+ *  of the heavier `DataTable` — these are a glance at what needs attention,
+ *  not a worklist with its own pagination.
+ *
+ *  `title` is caller-translated (the existing call-site convention); `titleEn`
+ *  is the English that sits after it in muted, per the design's section
+ *  headings «بطاقات نشطة · Active job cards». */
 export function MiniList<T>({
   title,
+  titleEn,
   viewAllHref,
   rows,
   renderRow,
   emptyLabel,
 }: {
   title: string
+  titleEn?: string
   viewAllHref: string
   rows: readonly T[]
-  renderRow: (row: T) => React.ReactNode
+  renderRow: (row: T) => ReactNode
   emptyLabel: string
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   return (
-    <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h3 className="text-sm font-bold text-heading">{title}</h3>
+    <Card className="overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-6 py-4">
+        <SectionTitle title={title} titleEn={rtl ? titleEn : undefined} />
         <Link
           to={viewAllHref}
-          className="inline-flex items-center gap-1 font-action text-[13px] font-medium text-salis-blue no-underline hover:no-underline"
+          className="inline-flex min-h-11 items-center gap-1 rounded px-2 text-sm font-semibold text-link no-underline hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
         >
           {t('View All')}
-          <Icon name="ArrowUpRight" size={14} />
+          <Icon name="ArrowUpRight" size={14} className="rtl:-scale-x-100" />
         </Link>
       </div>
       {rows.length === 0 ? (
-        <p className="px-5 py-6 text-sm text-muted">{emptyLabel}</p>
+        <p className="m-0 px-6 py-6 text-sm text-muted">{emptyLabel}</p>
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="m-0 list-none divide-y divide-border p-0">
           {rows.map((row, index) => (
-            <li key={index} className="px-5 py-3">
+            <li key={index} className="px-6 py-3 transition-colors duration-200 hover:bg-row-hover motion-reduce:transition-none">
               {renderRow(row)}
             </li>
           ))}
@@ -48,69 +56,65 @@ export function MiniList<T>({
   )
 }
 
+/** The design's section heading: Montserrat 20/28, Arabic then «· English»
+ *  in muted. `title` is already translated; `titleEn` is shown only when it
+ *  differs, so an English session never prints the word twice. */
+export function SectionTitle({ title, titleEn, as: Tag = 'h2' }: { title: string; titleEn?: string; as?: 'h2' | 'h3' }) {
+  return (
+    <Tag className="m-0 min-w-0 truncate font-display text-base font-bold leading-6 text-heading desktop:text-xl desktop:leading-7">
+      {title}
+      {titleEn && titleEn !== title ? (
+        <span lang="en" className="font-ui text-sm font-normal text-muted">
+          {' · '}
+          {titleEn}
+        </span>
+      ) : null}
+    </Tag>
+  )
+}
+
+/** A role dashboard's KPI tile — now the design's `KpiCard` (label + English
+ *  sub-label, mono value, one context line). The old props are still accepted
+ *  so the eleven role dashboards keep their wiring: the gradient orb, its
+ *  shadow and the icon tint are gone (master §13: no gradients, no shadows);
+ *  an orange icon pair still marks the figure as an attention tile, which is
+ *  what the orange pair always meant on these cards. */
 export function MetricCard({
   icon,
   iconTint,
   iconColor,
   label,
+  labelEn,
   value,
   footer,
-  orbGradient,
-  orbIcon,
-  orbShadow,
-  orb,
-  progress,
+  to,
 }: {
   icon: string
   iconTint: string
   iconColor: string
   label: string
+  labelEn?: string
   value: string
-  footer?: React.ReactNode
+  footer?: ReactNode
+  /** Legacy decoration, no longer drawn. */
   orbGradient?: string
   orbIcon?: string
   orbShadow?: string
-  /** Custom right-hand visual, when the standard gradient orb doesn't fit. */
-  orb?: React.ReactNode
-  /** 0–1; renders the thin progress rail under the card. */
-  progress?: number
+  orb?: ReactNode
+  /** Makes the tile the drill-down link to the list behind the figure. */
+  to?: string
 }) {
+  const attention =
+    iconTint === TONES.orange.bg || iconColor === TONES.orange.fg || iconColor === 'var(--salis-orange)'
   return (
-    <Card className="p-6 transition-all duration-200 hover:border-salis-blue/[.3] hover:shadow-lg">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <span
-              className="flex rounded-lg p-2"
-              style={{ background: iconTint, color: iconColor }}
-            >
-              <Icon name={icon} size={20} />
-            </span>
-            <span className="text-sm font-medium text-muted">{label}</span>
-          </div>
-          <div>
-            <h2 className="font-display text-3xl font-black text-heading">{value}</h2>
-            {footer}
-          </div>
-        </div>
-        {orb ??
-          (orbGradient ? (
-            <div
-              className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full text-white"
-              style={{ background: orbGradient, boxShadow: `0 10px 15px -3px ${orbShadow}` }}
-            >
-              <Icon name={orbIcon ?? 'Activity'} size={28} />
-            </div>
-          ) : null)}
-      </div>
-      {progress !== undefined ? (
-        <div className="mt-4 h-1 overflow-hidden rounded-full bg-tint-blue">
-          <div
-            className="h-full rounded-full bg-salis-gradient-r"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
-      ) : null}
-    </Card>
+    <KpiCard
+      icon={icon}
+      label={label}
+      labelEn={labelEn}
+      value={value}
+      context={footer}
+      tone={attention ? 'attention' : 'default'}
+      to={to}
+    />
   )
 }

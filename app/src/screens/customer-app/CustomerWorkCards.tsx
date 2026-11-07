@@ -1,7 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { AppSection } from '@/components/shell/CustomerAppShell'
-import { Badge } from '@/components/ui/Badge'
+import { MonoId } from '@/components/ui/MonoId'
+import { StageProgressBar } from '@/components/ui/StageProgressBar'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { railIndexFor } from '@/screens/workshop/stages'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
@@ -76,12 +79,8 @@ function InvoiceBlock({ invoice }: { invoice: CustomerWorkInvoice }) {
   return (
     <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3">
       <div className="flex items-center justify-between gap-2">
-        <span dir="ltr" className="font-mono text-xs text-heading">
-          {invoice.code}
-        </span>
-        <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
-          {t(invoice.status)}
-        </Badge>
+        <MonoId id={invoice.code} />
+        <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
       </div>
       <dl className="m-0 grid grid-cols-3 gap-2 text-xs">
         <div>
@@ -105,7 +104,7 @@ function InvoiceBlock({ invoice }: { invoice: CustomerWorkInvoice }) {
       </dl>
       {invoice.balanceHalalas > 0 ? (
         <>
-          <Button variant="outline" size="sm" onClick={() => pay.mutate()} disabled={pay.isPending}>
+          <Button variant="secondary" size="md" onClick={() => pay.mutate()} loading={pay.isPending} disabled={pay.isPending}>
             <Icon name="CreditCard" size={14} />
             {t('Pay online')}
           </Button>
@@ -128,21 +127,18 @@ function WorkCard({ card }: { card: CustomerWorkCard }) {
     onSuccess: (link) => navigate(link.path),
   })
   return (
-    <section className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3.5">
+    <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-semibold text-heading">{card.vehicleLabel}</div>
-          <span dir="ltr" className="font-mono text-xs text-muted">
-            {card.code}
-          </span>
+          <div className="truncate text-sm font-semibold text-heading">{card.vehicleLabel}</div>
+          <MonoId id={card.code} />
         </div>
-        <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
-          {t(card.stage)}
-        </Badge>
+        <StatusChip tone={toneOf(card.stage)}>{t(card.stage)}</StatusChip>
       </div>
+      <StageProgressBar current={railIndexFor(card.stage) + 1} className="px-0" />
 
       {card.approval ? (
-        <div className="flex flex-col gap-1.5 rounded-xl border border-salis-orange bg-inset p-3">
+        <div className="flex flex-col gap-1.5 rounded-xl border border-orange-tint-border bg-orange-tint p-3">
           <div className="flex items-center gap-2">
             <Icon name="AlertTriangle" size={14} className="text-orange-ink" />
             <span className="text-[13px] font-semibold text-heading">{t('Approval needed')}</span>
@@ -153,7 +149,7 @@ function WorkCard({ card }: { card: CustomerWorkCard }) {
               {card.approval.estimateCode}
             </span>
           </span>
-          <Button size="sm" onClick={() => open.mutate()} disabled={open.isPending}>
+          <Button variant="primary" size="md" onClick={() => open.mutate()} loading={open.isPending} disabled={open.isPending}>
             {t('Review and approve')}
           </Button>
           {open.isError ? (
