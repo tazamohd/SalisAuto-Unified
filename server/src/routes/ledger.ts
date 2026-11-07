@@ -65,6 +65,7 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
+  YEAR_END_CLOSE_SOURCE,
   fiscalPeriodKey,
   fiscalPeriodLock,
   fiscalPeriodUnlock,
@@ -293,6 +294,22 @@ export function registerLedgerRoutes(app: FastifyInstance, deps: LedgerDeps): vo
       if (original.source === 'reversal') {
         throw conflict(
           `${original.code} is itself a reversal. Post a fresh entry rather than reversing a reversal.`,
+        )
+      }
+      /* A year-end close cannot be undone this way, and the reason is not
+       * squeamishness about closes — it is that this route would produce a
+       * wrong ledger. The mirror is dated today, which is in a later fiscal
+       * year than the one being undone, and `reversal` is not a source any
+       * report excludes (`EXCLUDES_CLOSE` in `finance-statements.ts` names
+       * only the close). So the undone year's revenue and expense would
+       * reappear as *this* year's trading in the P&L, the BI charts and
+       * `net-income-by-year`, while retained earnings moved back. Whether a
+       * closed year may be reopened at all is `drizzle/0149`'s open question
+       * for the tax adviser; until it is answered there is deliberately no
+       * un-close path, rather than one that silently misreports two years. */
+      if (original.source === YEAR_END_CLOSE_SOURCE) {
+        throw conflict(
+          `${original.code} is a year-end close and cannot be reversed here: the mirror would be dated in a later fiscal year and would read as that year's trading. Reopening a closed year is not something this product does yet.`,
         )
       }
       const lines = await loadLines(tx, original.id)

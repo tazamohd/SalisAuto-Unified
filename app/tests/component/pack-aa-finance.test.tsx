@@ -102,7 +102,10 @@ function statements(over: Record<string, unknown> = {}) {
       differenceHalalas: 0,
       balanced: true,
     },
-    periodClosesTracked: false,
+    /* True since Phase 4A: the ledger records year-end closes
+     * (`year_end_closes`), so a closed year's result sits in equity rather
+     * than in `unclosedEarnings`. */
+    periodClosesTracked: true,
     ...over,
   }
 }

@@ -1077,6 +1077,13 @@
       "when": 1795640593142,
       "tag": "0153_bank_statement_match_targets",
       "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1795644193142,
+      "tag": "0154_year_end_close",
+      "breakpoints": true
     }
   ]
 }

@@ -17,7 +17,7 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { checkJournalBalanced } from '@salis/contract/rules'
-import { journalForSource } from '@salis/contract'
+import { RETAINED_EARNINGS_CODE, journalForSource } from '@salis/contract'
 import { nextDocumentCode } from '../db/document-sequences'
 import { chartOfAccounts, journalEntries, journalLines } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
@@ -49,6 +49,11 @@ export const ACCOUNT = {
    * Input VAT on posted supplier bills. Provisioned, like the five above. */
   inputVat: '1400',
   /* ── end pack S ── */
+  /* Phase 4A: where a closed year's result goes. Provisioned too — an
+   * organization that has never closed a year does not carry it. The code is
+   * `RETAINED_EARNINGS_CODE` in the contract, which is where the screens read
+   * it from; this entry is the server's own spelling of the same constant. */
+  retainedEarnings: RETAINED_EARNINGS_CODE,
 } as const
 
 /** Which side increases an account, by its class.
@@ -100,7 +105,10 @@ export interface PostingInput {
  *  is the only writer to the ledger, so it is the only place the lock has to
  *  hold. The visible effect is that locking January stops an invoice, a
  *  payment, a supplier bill or an expense dated in January from posting —
- *  which is the whole purpose of closing a month.
+ *  which is the whole purpose of closing a month. The single exception — the
+ *  year-end close, which is dated inside the year it closes and so is by
+ *  definition a posting into a locked month — is stated and gated in
+ *  `accounting/periods.ts`, nowhere else.
  */
 export async function postJournalEntry(
   tx: Tx,
@@ -125,8 +133,13 @@ export async function postJournalEntry(
   if (failure) throw ruleViolated(failure.message)
 
   /* Is the month this entry is dated into still open? Before the account rows
-   * are locked, so a refused posting takes no locks at all. */
-  await assertPeriodOpen(tx, input.entryDate)
+   * are locked, so a refused posting takes no locks at all.
+   *
+   * The principal and the source go with the date because of the one
+   * exemption the lock has: a `year_end_close` posting is allowed into a
+   * locked month, under the three conditions `accounting/periods.ts` states
+   * and checks at that one place. Nothing here decides it. */
+  await assertPeriodOpen(tx, principal, { entryDate: input.entryDate, source: input.source })
 
   const codes = [...new Set(lines.map((line) => line.accountCode))]
   const accounts = await tx
@@ -272,7 +285,7 @@ export interface ProvisionedAccount {
    *  and the trial balance's CASE in `routes/finance-reports.ts` match on these
    *  literals, so `'Asset'` or `'Liability'` would post without error and then
    *  sit on the wrong side of every report. */
-  type: 'Assets' | 'Liabilities' | 'Expense'
+  type: 'Assets' | 'Liabilities' | 'Equity' | 'Expense'
 }
 
 /** Accounts the code, not the seed, owns: created in an organization the first
@@ -310,6 +323,13 @@ export const PROVISIONED_ACCOUNTS: readonly ProvisionedAccount[] = [
    * the seed for the reasons above; created on a bill's first posting. */
   { code: '1400', name: 'Input VAT Recoverable', type: 'Assets' },
   /* ── end pack S ── */
+  /* Phase 4A: the account a year-end close carries the year's result to. The
+   * only Equity account the seeded chart has is `3000 Owner's Equity`, and
+   * accumulated profit is not contributed capital — posting the two to one
+   * account would make it impossible to say afterwards how much of equity the
+   * owner put in and how much the business earned. Created on the first
+   * close, like the six above. */
+  { code: RETAINED_EARNINGS_CODE, name: 'Retained Earnings', type: 'Equity' },
 ]
 
 /** Creates whichever of `codes` are catalogue accounts and do not yet exist.

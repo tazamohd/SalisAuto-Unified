@@ -19,7 +19,15 @@ import { useFinancialStatements } from './useFinanceStatements'
  *  debits and each Expense account's debits less credits over the posted
  *  journal lines dated in the period. The net figure is the same one
  *  `net-income-by-year` reports for the same dates — the server test pins
- *  that — and a loss is shown as a loss, in orange, not rounded away. */
+ *  that — and a loss is shown as a loss, in orange, not rounded away.
+ *
+ *  **A closed year still shows its trading here.** Phase 4A's year-end close
+ *  zeroes a year's revenue and expense accounts, so this account would read as
+ *  a flat zero for every closed year if the close counted as movement. It does
+ *  not: the server excludes it from `movementHalalas` and keeps it in
+ *  `closingHalalas`, which is why the figures below survive a close while the
+ *  balance sheet moves the result into equity (owner decision 2 of the parity
+ *  plan). Nothing on this screen changed for it. */
 export function LossAccount() {
   const { t } = usePreferences()
   const { choice, setChoice, query } = usePeriodChoice()

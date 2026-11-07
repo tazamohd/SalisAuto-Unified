@@ -261,12 +261,18 @@ export interface TrialBalance {
  *  and expense is debit-less-credit on their own accounts, so a contra posting
  *  nets off rather than reading as income.
  *
- *  The three `*Tracked` flags are the point of the shape. Retained earnings
- *  itself, dividends, and period closes are **not** modelled anywhere in the
- *  schema — there is no retained-earnings account in the chart of accounts, no
- *  distributions table, and no period-close entries — so the server says so
- *  explicitly rather than returning zeros a screen would render as facts. A
- *  client must show the gap, not a balance. */
+ *  The three `*Tracked` flags are the point of the shape: a flag rather than a
+ *  zero, because a zero would be read as a balance. Two of them became true
+ *  with Phase 4A's year-end close — `3100 Retained Earnings` is a real account
+ *  and `year_end_closes` records every closed year — and neither figure is
+ *  returned *here*: the years below are grouped by the calendar year of the
+ *  entry date, while a close belongs to a fiscal year, and with a fiscal-year
+ *  start month configured (D-001) those are not the same buckets. The register
+ *  and the balance come from `GET /accounting/year-end-closes`.
+ *
+ *  A closed year still reports the trading it did: the server excludes the
+ *  close entry from these sums, or every closed year would read as net income
+ *  zero. */
 export interface NetIncomeYear {
   year: number
   revenueHalalas: number
@@ -280,11 +286,14 @@ export interface NetIncomeYear {
 export interface NetIncomeByYear {
   range: { from: string | null; to: string | null }
   years: NetIncomeYear[]
-  /** False because no retained-earnings account exists, not because it is zero. */
+  /** True since Phase 4A: `3100 Retained Earnings` exists and the year-end
+   *  close posts to it. The balance is served by
+   *  `GET /accounting/year-end-closes`, not here. */
   retainedEarningsTracked: boolean
-  /** False because no dividends or distributions table exists. */
+  /** Still false, because no dividends or distributions table exists anywhere
+   *  in the schema. A zero would read as "none were paid". */
   dividendsTracked: boolean
-  /** False because the ledger has no period-close entries. */
+  /** True since Phase 4A: `year_end_closes` records a closed fiscal year. */
   periodClosesTracked: boolean
 }
 

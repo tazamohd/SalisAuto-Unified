@@ -40,6 +40,7 @@ import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { Database } from '../db/client'
 import type { Env } from '../env'
+import { EXCLUDES_CLOSE } from './finance-statements'
 
 export interface FinanceReportDeps {
   db: Database
@@ -634,6 +635,15 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         sql`${journalEntries.deletedAt} is null`,
         sql`${journalLines.deletedAt} is null`,
         sql`${journalEntries.status} = 'posted'`,
+        /* The year-end close is left out — owner decision 2, 2026-11-07. The
+         * close zeroes a year's revenue and expense, so without this every
+         * closed year would report net income 0 here: arithmetically true of
+         * the ledger and useless to whoever asked what the business earned in
+         * 2025. `entryCount` drops it too, so a closed year is not credited
+         * with one extra entry it did not trade. One predicate, shared with
+         * `accountLedger` and `bi-reports.ts`; its full argument is at the
+         * declaration in `finance-statements.ts`. */
+        EXCLUDES_CLOSE,
         ...rangeOn(journalEntries.entryDate, range),
       ]
       const where = whereFrom(parts)
@@ -684,12 +694,24 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
       return {
         range,
         years,
-        /* Said out loud so a client cannot read the absence of these columns as
-         * "they are zero". Each is false because the schema carries no place to
-         * record it, not because this tenant happens to have none. */
-        retainedEarningsTracked: false,
+        /* Said out loud so a client cannot read the absence of a column as
+         * "it is zero".
+         *
+         * Two of the three became true in Phase 4A: `3100 Retained Earnings`
+         * is an account the year-end close posts to, and `year_end_closes`
+         * records every closed fiscal year. Neither is reported *here* —
+         * `GET /accounting/year-end-closes` is the register, and the balance
+         * comes with it — because the years below are grouped by the calendar
+         * year of `entry_date` while a close belongs to a fiscal year, and
+         * with `finance.fiscalYearStartMonth` set (D-001) those are not the
+         * same buckets. A screen reads both endpoints rather than this one
+         * pretending the buckets line up.
+         *
+         * Dividends are still nowhere in the schema, so that one stays
+         * false — and stays a `false` rather than a zero. */
+        retainedEarningsTracked: true,
         dividendsTracked: false,
-        periodClosesTracked: false,
+        periodClosesTracked: true,
       }
     })
   })

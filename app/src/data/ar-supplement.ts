@@ -4745,4 +4745,36 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "يتطلب إقفال الشهر صلاحية محاسبية لا يملكها دورك.",
   "Closing a month reads the ledger periods and the finance reports, which need the live API.":
     "يقرأ إقفال الشهر فترات الدفتر والتقارير المالية، وتتطلب الاتصال بالخادم.",
+  // ── Finance parity Phase 4A · the year-end close (2026-11) ──────────────────
+  // RetainedEarnings.tsx. The close is the one posting this product allows into
+  // a closed month, so the Arabic says plainly what it does and what it
+  // requires first — "every month of the year must be closed first" is a
+  // precondition, not a warning. "أرباح مُبقاة" is the term the rest of the
+  // dictionary already uses for retained earnings.
+  "Closing a year": "إقفال سنة",
+  "A year-end close carries the year’s revenue and expense to retained earnings and leaves the profit-and-loss accounts at zero. Every month of the year must be closed first.":
+    "يَنقل إقفال نهاية السنة إيرادات السنة ومصروفاتها إلى الأرباح المُبقاة ويترك حسابات الأرباح والخسائر على صفر. ويجب إقفال كل شهر من أشهر السنة أولاً.",
+  "Closing a fiscal year posts an entry to the ledger, so it needs the live API.":
+    "يُرحِّل إقفال السنة المالية قيداً إلى دفتر اليومية، لذلك يحتاج إلى الواجهة المباشرة.",
+  "Reading the year-end closes…": "جارٍ قراءة إقفالات نهاية السنة…",
+  "The year-end closes could not be read.": "تعذّرت قراءة إقفالات نهاية السنة.",
+  "The year could not be closed.": "تعذّر إقفال السنة.",
+  "No fiscal year has been closed yet.": "لم تُقفل أي سنة مالية بعد.",
+  "Retained earnings": "الأرباح المُبقاة",
+  "Retained earnings after": "الأرباح المُبقاة بعد الإقفال",
+  // The absence of the account, which is not the same fact as a zero balance.
+  "No retained-earnings account exists yet. The first year-end close opens it; until then there is no balance to show, and none is estimated.":
+    "لا يوجد حساب للأرباح المُبقاة بعد. ويفتحه أول إقفال لنهاية السنة؛ وحتى ذلك الحين لا يوجد رصيد يُعرض، ولا يُقدَّر أي رصيد.",
+  "No year is ready to close. A year can be closed once it has postings in it and every one of its months is closed.":
+    "لا توجد سنة جاهزة للإقفال. يمكن إقفال السنة بعد أن تحتوي على قيود مُرحَّلة وبعد إقفال كل شهر من أشهرها.",
+  "Close this fiscal year": "إقفال هذه السنة المالية",
+  "Close the year": "إقفال السنة",
+  "A note on this close (optional)": "ملاحظة على هذا الإقفال (اختيارية)",
+  "Audit signed off": "اعتُمدت المراجعة",
+  // What the screen still cannot show, and why. A zero in place of a dividend
+  // would read as "none were paid" rather than "none are recorded".
+  "Why no dividends are shown": "لماذا لا تُعرض توزيعات الأرباح",
+  "No dividends or distributions are recorded anywhere in this system, so none are shown and none are estimated — a zero here would read as \"none were paid\" rather than \"none are recorded\". Retained earnings itself comes from the year-end closes above; the table below is the annual net income that feeds them, and a closed year keeps reporting the trading it did.":
+    "لا تُسجَّل أي توزيعات أرباح في أي مكان في هذا النظام، لذلك لا تُعرض أي توزيعات ولا تُقدَّر — فالصفر هنا سيُقرأ على أنه \"لم تُوزَّع أرباح\" لا على أنه \"لا تُسجَّل التوزيعات\". أما الأرباح المُبقاة نفسها فتأتي من إقفالات نهاية السنة أعلاه؛ والجدول أدناه هو صافي الربح السنوي الذي يغذّيها، والسنة المُقفلة تبقى تُظهر نشاطها التجاري كما كان.",
+
 }

@@ -105,15 +105,22 @@ describe('GET /accounting/reports/net-income-by-year', () => {
     expect(body.years).toEqual([])
   })
 
-  it('says retained earnings, dividends and period closes are not tracked', async () => {
-    /* Not cosmetic: these three falses are what stop a screen rendering an
-     * absent retained-earnings balance as a zero balance. Nothing in the schema
-     * records any of them — no retained-earnings account in the chart of
-     * accounts, no distributions table, no period-close entries. */
+  it('says what is tracked and what still is not', async () => {
+    /* Not cosmetic: a flag rather than a zero is what stops a screen rendering
+     * an absent balance as a balance.
+     *
+     * Two of the three moved with Phase 4A: `3100 Retained Earnings` is an
+     * account the year-end close posts to, and `year_end_closes` records every
+     * closed fiscal year. Neither figure is returned by *this* endpoint — the
+     * years here are calendar-year buckets of `entry_date` and a close belongs
+     * to a fiscal year, which with `finance.fiscalYearStartMonth` set are not
+     * the same — so the register is `GET /accounting/year-end-closes`.
+     *
+     * Dividends are still nowhere in the schema, and stay an explicit false. */
     const { body } = await report(await harness.token('accountant'))
-    expect(body.retainedEarningsTracked).toBe(false)
+    expect(body.retainedEarningsTracked).toBe(true)
     expect(body.dividendsTracked).toBe(false)
-    expect(body.periodClosesTracked).toBe(false)
+    expect(body.periodClosesTracked).toBe(true)
   })
 
   it('computes revenue less expense for the year an entry is dated in', async () => {

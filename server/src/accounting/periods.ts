@@ -19,12 +19,21 @@
  *  (see `drizzle/0149` for why), so "no row" is the overwhelmingly common case
  *  and reading it as open is this module's job, in one place, so no caller has
  *  to remember that absence means permission.
+ *
+ *  There is **one** exception to the lock, and it is in this file, at
+ *  `assertPeriodOpen`: the year-end close. It is a deliberate documented hole
+ *  rather than an oversight, it is the owner's decision of 2026-11-07, and the
+ *  comment there states it and the three conditions that keep it narrow. The
+ *  hole exists nowhere else, and no route may grant itself one — the gateway
+ *  is the only caller of this function.
  */
-import { and, eq, isNull } from 'drizzle-orm'
-import { periodOf, type FiscalPeriodStatus } from '@salis/contract'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { YEAR_END_CLOSE_SOURCE, periodOf, type FiscalPeriodStatus } from '@salis/contract'
 import { fiscalPeriods } from '../db/schema'
-import type { Tx } from '../db/tenant'
+import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
+import { readOrgDecision } from '../routes/org-decisions'
+import { hasPermission } from '../security/permissions'
 
 /** The stored state of one month, with absence read as `open`. */
 export async function readPeriodStatus(
@@ -45,15 +54,151 @@ export async function readPeriodStatus(
  *  is what `periodOf` does and the only arithmetic involved. No time zone
  *  enters into it: an entry date is already a calendar day chosen by whoever
  *  posted it, not an instant to be converted.
+ *
+ *  ── THE ONE HOLE IN THE LOCK ────────────────────────────────────────────
+ *
+ *  A `year_end_close` posting is accepted into a locked month. This is a
+ *  deliberate, documented hole, not an oversight, and this is the only place
+ *  it exists — the owner's decision of 2026-11-07, recorded in §"Phase 4" of
+ *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md.
+ *
+ *  Why there has to be one: the close is dated the last day of the fiscal year
+ *  it closes, where an accountant expects to find it, and a year is not closed
+ *  until every month in it is locked. Those two facts together mean the close
+ *  is by definition a posting into a locked month. The alternative — dating
+ *  the close into the following year to slip past the lock — was rejected: a
+ *  closing entry sitting outside the year it closes misleads whoever audits
+ *  the ledger afterwards, and the workaround would be invisible in review.
+ *
+ *  What keeps the hole narrow, all three required:
+ *
+ *   1. `source` is exactly `year_end_close`. No other source, and a manual
+ *      entry (source null) can never claim it — the gateway sets `source`
+ *      from its own input, and the only route that passes this one is
+ *      `routes/year-end-close.ts`.
+ *   2. The caller holds `accounting:a` — the same authority that locked the
+ *      months in the first place, and one the data-entry permission
+ *      (`accounting:c`) does not carry.
+ *   3. **Every** month of that fiscal year is already locked. A year with one
+ *      month still open is not closable: the figure the close would carry to
+ *      retained earnings could still move underneath it.
+ *
+ *  And the close is audited by the route that posts it (`action: 'close'` on
+ *  `entity: 'year_end_close'`, naming the exemption), so the one posting that
+ *  went into a locked year is answerable from the audit log.
  */
-export async function assertPeriodOpen(tx: Tx, entryDate: string): Promise<void> {
-  const period = periodOf(entryDate)
-  if ((await readPeriodStatus(tx, period)) === 'locked') {
+export async function assertPeriodOpen(
+  tx: Tx,
+  principal: Principal,
+  input: { entryDate: string; source: string | null },
+): Promise<void> {
+  const period = periodOf(input.entryDate)
+  if ((await readPeriodStatus(tx, period)) !== 'locked') return
+  if (input.source === YEAR_END_CLOSE_SOURCE) {
+    await assertCloseMayEnterLockedYear(tx, principal, input.entryDate)
+    return
+  }
+  throw ruleViolated(
+    `${period} is closed, so nothing more can be posted into it. Reopen the period to post, or date this entry in an open month.`,
+    'entryDate',
+  )
+}
+
+/** The three conditions of the exemption above, checked in the order that
+ *  gives the most useful refusal first. Throws `rule_violated`; returning
+ *  normally is what lets one posting through the lock. */
+async function assertCloseMayEnterLockedYear(
+  tx: Tx,
+  principal: Principal,
+  entryDate: string,
+): Promise<void> {
+  if (!hasPermission(principal, 'accounting', 'a')) {
     throw ruleViolated(
-      `${period} is closed, so nothing more can be posted into it. Reopen the period to post, or date this entry in an open month.`,
+      'Closing a fiscal year posts into months that are already locked, so it takes ledger authority (accounting:a) rather than the permission to post.',
+    )
+  }
+  const startMonth = await readOrgDecision(tx, principal.orgId, 'finance.fiscalYearStartMonth')
+  const year = fiscalYearOf(startMonth, entryDate)
+  const bounds = fiscalYearBounds(startMonth, year)
+  if (entryDate !== bounds.to) {
+    throw ruleViolated(
+      `A year-end close is dated the last day of its fiscal year (${bounds.to}), not ${entryDate}.`,
       'entryDate',
     )
   }
+  const open = await openMonthsIn(tx, bounds.months)
+  if (open.length > 0) {
+    throw ruleViolated(
+      `FY${year} cannot be closed while ${open.join(', ')} ${open.length === 1 ? 'is' : 'are'} still open. Lock every month of the year first — the close carries a figure that can still move until they are shut.`,
+    )
+  }
+}
+
+/** Which of `months` carry no lock. One statement rather than twelve reads,
+ *  and absence is read as open here exactly as `readPeriodStatus` reads it. */
+async function openMonthsIn(tx: Tx, months: readonly string[]): Promise<string[]> {
+  if (months.length === 0) return []
+  const rows = await tx
+    .select({ period: fiscalPeriods.period, status: fiscalPeriods.status })
+    .from(fiscalPeriods)
+    .where(and(inArray(fiscalPeriods.period, [...months]), isNull(fiscalPeriods.deletedAt)))
+  const locked = new Set(rows.filter((row) => row.status === 'locked').map((row) => row.period))
+  return months.filter((month) => !locked.has(month))
+}
+
+/* ------------------------------------------------------------ fiscal years */
+
+export interface FiscalYearBounds {
+  /** `fiscal` when the organization has set `finance.fiscalYearStartMonth`
+   *  (D-001), `calendar` when it has not. The two are the same thing when the
+   *  setting is 1; the label is still worth carrying, because a report that
+   *  says "fiscal" when nothing was configured is claiming a decision nobody
+   *  made. */
+  basis: 'fiscal' | 'calendar'
+  /** The calendar year the fiscal year starts in. */
+  year: number
+  from: string
+  to: string
+  /** Every `YYYY-MM` the year covers, in order. Twelve of them. */
+  months: string[]
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
+/** The bounds of fiscal year `year`, labelled by the calendar year it starts
+ *  in — the meaning `?year=` already has on every finance report.
+ *
+ *  One copy of this arithmetic: `resolvePeriod` in `routes/finance-statements.ts`
+ *  uses it for `?year=`, the exemption above uses it to decide which months a
+ *  close needs locked, and `routes/year-end-close.ts` uses it to compute the
+ *  close itself. Three readings of "which twelve months is FY2025" that could
+ *  disagree would be three different closes. */
+export function fiscalYearBounds(startMonth: number | null, year: number): FiscalYearBounds {
+  const start = startMonth ?? 1
+  const months: string[] = []
+  for (let step = 0; step < 12; step += 1) {
+    const day = new Date(Date.UTC(year, start - 1 + step, 1))
+    months.push(`${day.getUTCFullYear()}-${pad2(day.getUTCMonth() + 1)}`)
+  }
+  /* Day 0 of the month after the last one is that month's last day. */
+  const end = new Date(Date.UTC(year, start - 1 + 12, 0))
+  return {
+    basis: startMonth === null ? 'calendar' : 'fiscal',
+    year,
+    from: `${year}-${pad2(start)}-01`,
+    to: end.toISOString().slice(0, 10),
+    months,
+  }
+}
+
+/** Which fiscal year a calendar day falls in, by its label. With an April
+ *  start, 2026-03-31 is in FY2025 and 2026-04-01 is in FY2026. */
+export function fiscalYearOf(startMonth: number | null, isoDay: string): number {
+  const year = Number(isoDay.slice(0, 4))
+  const month = Number(isoDay.slice(5, 7))
+  return startMonth !== null && month < startMonth ? year - 1 : year
 }
 
 /** Months a close screen or a period picker should offer, newest first:

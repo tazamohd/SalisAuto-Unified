@@ -58,6 +58,12 @@ export const ledger = {
   periods(months?: number) {
     return require().periods(months)
   },
+  yearEndCloses() {
+    return require().yearEndCloses()
+  },
+  closeYear(input: { year: number; note?: string }) {
+    return require().closeYear(input)
+  },
   lockPeriod(period: string, note?: string) {
     return require().lockPeriod(period, note)
   },

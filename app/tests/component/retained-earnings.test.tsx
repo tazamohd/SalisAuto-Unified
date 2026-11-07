@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderScreen } from '../helpers/render'
 
 /** F-160 Retained Earnings (BLK-004).
@@ -25,11 +25,13 @@ import { renderScreen } from '../helpers/render'
  *  all, because that absence is the substance of the fix.
  */
 
-const flags = vi.hoisted(() => ({ live: true }))
+const flags = vi.hoisted(() => ({ live: true, ledgerWritable: true }))
 const data = vi.hoisted(() => ({
   netIncome: null as Record<string, unknown> | null,
   tb: null as Record<string, unknown> | null,
+  register: null as Record<string, unknown> | null,
 }))
+const calls = vi.hoisted(() => ({ closeYear: [] as unknown[] }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
@@ -43,6 +45,25 @@ vi.mock('@/data/repository', async (importOriginal) => {
     },
   }
 })
+
+/** The ledger transport, which the year-end-close panel reads. Mocked rather
+ *  than left null so the panel's own states can be driven: a closed year, a
+ *  closable year, and an organization with no retained-earnings account yet.
+ *  `closeYear` records its argument — the screen must send a year and nothing
+ *  that could stand in for an amount. */
+vi.mock('@/screens/accounting/ledger-api', () => ({
+  get ledgerWritable() {
+    return flags.ledgerWritable
+  },
+  ledger: {
+    yearEndCloses: async () => data.register,
+    closeYear: async (input: unknown) => {
+      calls.closeYear.push(input)
+      return { close: {}, retainedEarnings: {} }
+    },
+  },
+  ledgerFailureMessage: (_error: unknown, fallback: string) => fallback,
+}))
 
 vi.mock('@/screens/accounting/useFinanceReports', () => ({
   useNetIncomeByYear: () => ({
@@ -74,17 +95,59 @@ const INVENTED_YEARS = ['2023', '2024', '2025']
 
 beforeEach(() => {
   flags.live = true
+  flags.ledgerWritable = true
+  calls.closeYear = []
   data.netIncome = {
     range: { from: null, to: null },
     years: [
       { year: 2026, revenueHalalas: 500_000_00, expenseHalalas: 300_000_00, netIncomeHalalas: 200_000_00, entryCount: 12 },
     ],
-    retainedEarningsTracked: false,
+    /* Two of the three are true since Phase 4A: retained earnings is an
+     * account the year-end close posts to and closed years are recorded.
+     * Dividends are still not, and the screen must still say so. */
+    retainedEarningsTracked: true,
     dividendsTracked: false,
-    periodClosesTracked: false,
+    periodClosesTracked: true,
   }
   data.tb = {
     profitAndLoss: { revenueHalalas: 900_000_00, expenseHalalas: 400_000_00, netHalalas: 500_000_00 },
+  }
+  data.register = {
+    rows: [
+      {
+        /* FY2021 and SAR 170,000 on purpose: the invented history this file
+         * asserts absent used 2023–2025 and figures including 150,000, and a
+         * fixture that reused either would make those guards pass or fail by
+         * accident rather than by what the screen renders. */
+        _id: 'CLOSE2021',
+        fiscalYear: 2021,
+        basis: 'calendar',
+        periodFrom: '2021-01-01',
+        periodTo: '2021-12-31',
+        revenueHalalas: 800_000_00,
+        expenseHalalas: 630_000_00,
+        netIncomeHalalas: 170_000_00,
+        netIncome: 'SAR 170,000.00',
+        retainedEarningsCode: '3100',
+        retainedEarningsAfterHalalas: 170_000_00,
+        retainedEarningsAfter: 'SAR 170,000.00',
+        journalEntryId: 'JE1',
+        journalEntryCode: 'JE-2021-0044',
+        closedAt: '2022-01-04T08:00:00.000Z',
+        closedBy: 'U1',
+        note: 'Audit signed off',
+      },
+    ],
+    retainedEarnings: {
+      accountCode: '3100',
+      exists: true,
+      name: 'Retained Earnings',
+      balanceHalalas: 170_000_00,
+      balance: 'SAR 170,000.00',
+    },
+    fiscalYearStartMonth: null,
+    fiscalYearDecision: 'D-001',
+    closable: [2022],
   }
 })
 
@@ -138,10 +201,68 @@ describe('Retained Earnings', () => {
     expect(document.body.textContent ?? '').not.toMatch(/Since FY/i)
   })
 
-  it('states why no retained-earnings balance is shown', () => {
-    renderScreen(RetainedEarnings)
-    expect(screen.getByText(/no retained-earnings account/i)).toBeInTheDocument()
-    expect(screen.getByText(/records no period closes/i)).toBeInTheDocument()
+  it('states that dividends are not recorded, and no longer claims the other two are missing', () => {
+    renderScreen(RetainedEarnings, { role: 'accountant' })
+    /* The honest gap that remains: no dividends table exists. */
+    expect(screen.getByText(/No dividends or distributions are recorded/i)).toBeInTheDocument()
+    /* And the two claims that stopped being true when the year-end close
+     * landed. A screen that kept saying these would be telling the user the
+     * product cannot do something it does. */
+    const body = document.body.textContent ?? ''
+    expect(body).not.toMatch(/records no period closes/i)
+    expect(body).not.toMatch(/chart of accounts has no retained-earnings account/i)
+  })
+
+  it('shows the retained-earnings balance and the closes that produced it', async () => {
+    renderScreen(RetainedEarnings, { role: 'accountant' })
+    expect(await screen.findByText('3100')).toBeInTheDocument()
+    expect(screen.getAllByText('SAR 170,000.00').length).toBeGreaterThan(0)
+    expect(screen.getByText(/FY 2021/)).toBeInTheDocument()
+    expect(screen.getByText('JE-2021-0044')).toBeInTheDocument()
+    expect(screen.getByText(/Audit signed off/)).toBeInTheDocument()
+  })
+
+  it('says the account does not exist yet rather than showing a zero balance', async () => {
+    data.register = {
+      rows: [],
+      retainedEarnings: {
+        accountCode: '3100',
+        exists: false,
+        name: null,
+        balanceHalalas: null,
+        balance: null,
+      },
+      fiscalYearStartMonth: null,
+      fiscalYearDecision: 'D-001',
+      closable: [],
+    }
+    renderScreen(RetainedEarnings, { role: 'accountant' })
+    expect(await screen.findByText(/No retained-earnings account exists yet/i)).toBeInTheDocument()
+    expect(screen.getByText(/No fiscal year has been closed yet/i)).toBeInTheDocument()
+    /* The absence must not be rendered as a balance of nothing. */
+    expect(document.body.textContent ?? '').not.toContain('SAR 0.00')
+  })
+
+  it('sends only the year the server offered — never a figure', async () => {
+    renderScreen(RetainedEarnings, { role: 'accountant' })
+    const open = await screen.findByRole('button', { name: /Close this fiscal year/i })
+    fireEvent.click(open)
+    fireEvent.click(screen.getByRole('button', { name: /^Close the year$/i }))
+    await waitFor(() => expect(calls.closeYear).toHaveLength(1))
+    expect(calls.closeYear[0]).toEqual({ year: 2022 })
+  })
+
+  it('offers no close to a role without ledger authority', async () => {
+    renderScreen(RetainedEarnings, { role: 'advisor' })
+    expect(await screen.findByText(/Closing a year/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Close this fiscal year/i })).not.toBeInTheDocument()
+  })
+
+  it('refuses honestly, rather than pretending, on a build with no ledger API', async () => {
+    flags.ledgerWritable = false
+    renderScreen(RetainedEarnings, { role: 'accountant' })
+    expect(await screen.findByText(/needs the live API/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Close this fiscal year/i })).not.toBeInTheDocument()
   })
 
   it('labels the cumulative figure as undated rather than as a fiscal year', () => {
@@ -156,9 +277,18 @@ describe('Retained Earnings', () => {
     data.netIncome = {
       range: { from: null, to: null },
       years: [],
-      retainedEarningsTracked: false,
+      retainedEarningsTracked: true,
       dividendsTracked: false,
-      periodClosesTracked: false,
+      periodClosesTracked: true,
+    }
+    /* An empty ledger has nothing closed and nothing closable either, so the
+     * close panel contributes no year to the assertion below. */
+    data.register = {
+      rows: [],
+      retainedEarnings: { accountCode: '3100', exists: false, name: null, balanceHalalas: null, balance: null },
+      fiscalYearStartMonth: null,
+      fiscalYearDecision: 'D-001',
+      closable: [],
     }
     renderScreen(RetainedEarnings)
 

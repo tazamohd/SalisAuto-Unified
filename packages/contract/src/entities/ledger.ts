@@ -146,6 +146,10 @@ const JOURNAL_BY_SOURCE: Readonly<Record<string, JournalKind>> = {
   insurance_claim: 'misc',
   insurance_settlement: 'misc',
   reversal: 'misc',
+  /* Phase 4A: the year-end close. `misc` is the right book for it — it is
+   * nobody's sale, purchase or bank movement — and it is the book Odoo files
+   * its own closing entry in. */
+  year_end_close: 'misc',
 }
 
 /** The book an entry with this `source` belongs in. A manual entry has no
@@ -239,3 +243,45 @@ export type FiscalPeriodUnlock = z.infer<typeof fiscalPeriodUnlock>
 export function periodOf(isoDay: string): string {
   return isoDay.slice(0, 7)
 }
+
+/* --------------------------------------------------------- the year-end close */
+
+/** The `source` the one year-end close entry of a fiscal year carries.
+ *
+ *  Named here rather than typed as a literal at each of its five call sites,
+ *  because it is the value three different rules key off: the posting
+ *  gateway's exemption from the period lock, the three reports that must leave
+ *  the close out of a period's trading figures, and the journal map above. A
+ *  second spelling of it would silently turn one of those three off. */
+export const YEAR_END_CLOSE_SOURCE = 'year_end_close'
+
+/** The account the close carries the year's result to.
+ *
+ *  Not in the seeded chart — like `1400` and `2200`, it is provisioned on
+ *  first use by `PROVISIONED_ACCOUNTS` in `server/src/accounting/posting.ts`,
+ *  so an organization that has never closed a year does not carry an empty
+ *  equity account for it. */
+export const RETAINED_EARNINGS_CODE = '3100'
+
+/** Closing a fiscal year.
+ *
+ *  Only the year is asked for. Every figure the close posts — each revenue and
+ *  expense account's movement over the year, and the net carried to retained
+ *  earnings — is the server's own arithmetic over the posted ledger (§A10); a
+ *  client that could send an amount could close a year at a number the ledger
+ *  does not hold. The year is labelled by the calendar year the fiscal year
+ *  *starts* in, which is what `?year=` already means on every finance report
+ *  (D-001, `finance.fiscalYearStartMonth`).
+ *
+ *  The bounds are not an accounting rule, they are a typo guard: 2000 is
+ *  before any organization in this system existed and 2200 is beyond any it
+ *  will close. */
+export const yearEndCloseCreate = z
+  .object({
+    year: z.number().int().min(2000).max(2200),
+    /** Why this year was closed when it was, kept on the close row — the same
+     *  role `note` plays on a period lock. */
+    note: z.string().trim().max(500).optional(),
+  })
+  .strict()
+export type YearEndCloseCreate = z.infer<typeof yearEndCloseCreate>

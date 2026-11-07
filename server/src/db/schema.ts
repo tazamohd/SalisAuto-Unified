@@ -2984,6 +2984,67 @@ export const fiscalPeriods = pgTable(
   }),
 )
 
+/** One fiscal year an organization has closed, and the entry that closed it
+ *  (`drizzle/0154`) — Phase 4A of docs/plans/FINANCE_ODOO_PARITY_PLAN.md.
+ *
+ *  The close entry debits each revenue account by its movement over the year,
+ *  credits each expense account by its, and carries the net to
+ *  `3100 Retained Earnings`, so the year's result leaves the P&L accounts and
+ *  sits in equity. It is posted through `postJournalEntry` like everything
+ *  else; `source = 'year_end_close'` and `source_id` = this row's id.
+ *
+ *  Two of these columns are the reason the table exists rather than the close
+ *  being re-derived from its entry: `basis`/`period_from`/`period_to` record
+ *  the twelve months the close was computed over, which stop being derivable
+ *  the moment `finance.fiscalYearStartMonth` (D-001) is changed, and
+ *  `retained_earnings_after_halalas` records where retained earnings stood
+ *  immediately after the close, which the next posting to `3100` moves. The
+ *  migration header carries the full argument.
+ *
+ *  One row per (org, fiscal_year), by unique index — that is the one-close-
+ *  per-year rule, because a close's `source_id` is this row's id and two
+ *  attempts would carry two different ids. Organization-owned, so `branch_id`
+ *  is null: a year is closed for the books. */
+export const yearEndCloses = pgTable(
+  'year_end_closes',
+  {
+    ...tenant,
+    /** The calendar year the fiscal year *starts* in — what `?year=` means on
+     *  every finance report. */
+    fiscalYear: integer('fiscal_year').notNull(),
+    /** `fiscal` when the organization had set `finance.fiscalYearStartMonth`
+     *  at the time of the close, `calendar` when it had not. */
+    basis: varchar('basis', { length: 16 }).notNull(),
+    periodFrom: date('period_from').notNull(),
+    periodTo: date('period_to').notNull(),
+    /** The year's trading as the close computed it. Signed on purpose: a year
+     *  whose credit notes exceed its sales has a negative revenue movement. */
+    revenueHalalas: money('revenue_halalas').notNull(),
+    expenseHalalas: money('expense_halalas').notNull(),
+    netIncomeHalalas: money('net_income_halalas').notNull(),
+    retainedEarningsCode: varchar('retained_earnings_code', { length: 24 }).notNull(),
+    /** Retained earnings immediately after this close. Signed: accumulated
+     *  losses are a real position, not an error. */
+    retainedEarningsAfterHalalas: money('retained_earnings_after_halalas').notNull(),
+    journalEntryId: varchar('journal_entry_id', { length: ULID_LENGTH }).notNull(),
+    closedAt: timestamp('closed_at', { withTimezone: true }).notNull().defaultNow(),
+    closedBy: varchar('closed_by', { length: ULID_LENGTH }).notNull(),
+    note: text('note'),
+  },
+  (t) => ({
+    yearPerOrg: uniqueIndex('year_end_closes_org_year_idx').on(t.orgId, t.fiscalYear),
+    byOrg: index('year_end_closes_org_idx').on(t.orgId, t.fiscalYear),
+    byEntry: index('year_end_closes_entry_idx').on(t.orgId, t.journalEntryId),
+    /** ADR-009 Tier 1: a close names an entry in its own organization, and
+     *  that entry cannot be deleted while the close points at it. */
+    entry: foreignKey({
+      name: 'year_end_closes_journal_entry_fk',
+      columns: [t.orgId, t.journalEntryId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+  }),
+)
+
 /** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
  *  `drizzle/0067_budgets.sql`). Only the plan is stored: the actual it is
  *  compared against is derived from posted `journal_lines` on the same account

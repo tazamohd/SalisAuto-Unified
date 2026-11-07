@@ -77,10 +77,10 @@ Interaction budget, enforced in review: **a number is never typed twice**, **a s
 ## 5. Phases
 
 Contract entity → migration → route → screen, in that order, per `AGENTS.md`.
-Migration numbers reserved: **0146–0162**. Each phase ends with the full gate run and is independently shippable.
+Migration numbers reserved: **0147–0163**. Each phase ends with the full gate run and is independently shippable.
 
-### Phase 1 — The ledger becomes writable (0146–0148) — **DONE, 2026-11-06**
-- `accounting/coa` writable, with `code` and `type` frozen by `drizzle/0146` on every path and a retire guard for an account carrying a balance, children or ledger lines.
+### Phase 1 — The ledger becomes writable (0147–0149) — **DONE, 2026-11-06**
+- `accounting/coa` writable, with `code` and `type` frozen by `drizzle/0147` on every path and a retire guard for an account carrying a balance, children or ledger lines.
 - `POST /accounting/journal-entries` and `POST /accounting/journal-entries/:id/reverse`, both through `postJournalEntry` — still the only writer to `journal_lines`.
 - `journal_entries.journal` column, backfilled from `source` by the contract's one map.
 - `fiscal_periods` + `assertPeriodOpen` inside the posting gateway, so a locked month stops an invoice and a payment as well as an accrual.
@@ -94,13 +94,13 @@ Migration numbers reserved: **0146–0162**. Each phase ends with the full gate 
 
 Open question this phase could not answer, for the tax adviser: **may a filed period be reopened at all, and how long may one stay open?** The build neither assumes nor enforces an answer — reopening is an authorised action that records who did it and why.
 
-### Phase 2 — Receivables and payables as an accountant sees them (0149–0151)
+### Phase 2 — Receivables and payables as an accountant sees them (0150–0152)
 - Payment terms + `invoices.due_date`; `GET /accounting/reports/aging` (both sides, server buckets); `GET /accounting/reports/partner-ledger`.
 - Payment allocation across invoices; unallocated balance; internal transfers.
 - Reminder ladder on overdue invoices, reusing the notification stack.
 - Lights up: `AccountsReceivable`, `AccountsPayable`, `PartnersCurrentAccount`, Money In / Money Out.
 
-### Phase 3 — Bank and tax finish (0152–0154)
+### Phase 3 — Bank and tax finish (0153 — one migration shipped, not three)
 - CSV statement import behind `server/src/gov/ports/` style port (no bank API guessed, no endpoint invented); match queue with server-side suggestions; match to a payment or a journal entry, not only a receipt.
 - Input VAT into the return; `inputVatModelled` becomes true; VAT return gains its net payable.
 - Lights up: `BankReconciliation`, `BankAccountManagement`, `TaxManagement`.
@@ -142,6 +142,55 @@ Open question this phase could not answer, for the tax adviser: **may a filed pe
    `server/tests/net-income-by-year.test.ts:116`,
    `app/tests/component/retained-earnings.test.tsx` and
    `app/tests/component/pack-aa-finance.test.tsx`.
+
+**Phase 4A built, 2026-11-07 (migration 0154).** The year-end close, the
+retained-earnings account and both report exclusions. What a reader should know
+without opening the diff:
+
+- The close is `POST /accounting/year-end-close` (`accounting:a`), and the
+  register is `GET /accounting/year-end-closes`. The client sends a **year and
+  nothing else**: every figure posted is `accountLedger`'s own arithmetic over
+  the year, so a year cannot be closed at a number the ledger does not hold.
+- `3100 Retained Earnings` is **provisioned on first use** like `1400` and
+  `2200`, not seeded — an organization that has never closed a year does not
+  carry it, and the screen says "no account yet" rather than showing a zero.
+  `PROVISIONED_ACCOUNTS` gained its first `Equity` entry.
+- The exemption lives in **one** place, `assertPeriodOpen` in
+  `server/src/accounting/periods.ts`, with the comment this plan asked for: it
+  is a deliberate documented hole, gated on the source, on `accounting:a`, and
+  on every month of the year being locked, and the close is audited as
+  `action: 'close'` naming the exemption it used.
+- `year_end_closes` exists because two facts cannot be re-derived from the
+  entry: the twelve months the close covered (`finance.fiscalYearStartMonth` can
+  change afterwards) and where retained earnings stood immediately after it (the
+  next posting to `3100` moves it). `year_end_closes_org_year_idx` is the
+  one-close-per-year rule; `journal_entries_source_uniq` is not, because the
+  close's `source_id` is the register row's id. One rule the index cannot
+  express was added with it: a month belongs to **one** closed year, checked
+  against the bounds each close recorded. Without it, closing a calendar FY2027
+  and then switching the organization to an April start makes FY2026 (April
+  2026 – March 2027) closable and carries January–March 2027 to retained
+  earnings twice, with both closes looking correct in the register.
+- The exclusion is **one** predicate, `EXCLUDES_CLOSE`, declared with its
+  argument in `finance-statements.ts` and imported by the other two call sites
+  (`ledgerSplits` in `bi-reports.ts`, `net-income-by-year`). One correction to
+  the design in this section: excluding the close from
+  `movement` is not enough on its own, because `closing` was computed as
+  `opening + movement`. `accountLedger` now carries a second period aggregate
+  (`period_net`, close included) that `closingHalalas` is built from, which is
+  what actually keeps the close out of trading and in the balance.
+- **There is no un-close.** Reversing the close through
+  `POST /accounting/journal-entries/:id/reverse` is refused with its reason: the
+  mirror would be dated in a later fiscal year and `reversal` is not an excluded
+  source, so the undone year's revenue would reappear as next year's trading.
+  Whether a closed year may be reopened at all is still 0149's open question.
+- All four `periodClosesTracked` assertions named below were where this section
+  said they were. Two more moved with them and are recorded here because this
+  section did not predict them: `retainedEarningsTracked` at
+  `server/tests/net-income-by-year.test.ts:115` (an account now exists, so the
+  flag could not stay false), and the copy on `RetainedEarnings.tsx` that said
+  the chart has no retained-earnings account and the ledger records no period
+  closes — both of which had Arabic in `ar-overrides-2.ts` and were pruned.
 
 Still open for the owner, and not assumed by Phase 2's build: whether unapplied
 customer money should post to `2400 Customer Advances` as built, or stay off the

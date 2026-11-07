@@ -65,6 +65,15 @@ export type AuditAction =
    *  answerable by filtering the log on one action. */
   | 'lock'
   | 'unlock'
+  /** A fiscal year closed to retained earnings (Phase 4A,
+   *  `drizzle/0154`). Recorded against the `year_end_closes` row, naming the
+   *  close's figures, the months it required locked and the lock exemption it
+   *  used — the one posting this product allows into a locked month, so the
+   *  audit log is where "who put an entry in a closed year" is answered.
+   *  Not `lock`: a close is not another period lock, it is the posting that
+   *  the locks made possible, and an auditor filtering for one does not want
+   *  the other. */
+  | 'close'
 
 export interface AuditInput {
   actor: Principal

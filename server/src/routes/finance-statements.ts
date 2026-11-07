@@ -39,6 +39,8 @@
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { YEAR_END_CLOSE_SOURCE } from '@salis/contract'
+import { fiscalYearBounds } from '../accounting/periods'
 import { ACCOUNT } from '../accounting/posting'
 import type { Database } from '../db/client'
 import { chartOfAccounts, journalEntries, journalLines } from '../db/schema'
@@ -96,16 +98,6 @@ export interface Period {
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const YEAR = /^\d{4}$/
 
-function pad2(n: number): string {
-  return String(n).padStart(2, '0')
-}
-
-/** The day before `YYYY-MM-01`, as YYYY-MM-DD. */
-function dayBefore(year: number, month: number): string {
-  const d = new Date(Date.UTC(year, month - 1, 1) - 86_400_000)
-  return d.toISOString().slice(0, 10)
-}
-
 /** Resolves `?from=&to=` or `?year=` against the organization's fiscal-year
  *  setting. Bad input is a 400, never a silently-ignored filter. */
 export async function resolvePeriod(
@@ -139,16 +131,13 @@ export async function resolvePeriod(
       throw badRequest('Ask for either a year or a from/to range, not both.', 'year')
     }
     const year = Number(yearRaw)
-    if (startMonth !== null) {
-      return {
-        ...base,
-        basis: 'fiscal',
-        year,
-        from: `${year}-${pad2(startMonth)}-01`,
-        to: dayBefore(year + 1, startMonth),
-      }
-    }
-    return { ...base, basis: 'calendar', year, from: `${year}-01-01`, to: `${year}-12-31` }
+    /* One copy of "which twelve months is FY2025", in
+     * `accounting/periods.ts`: the year-end close computes the figures it
+     * posts over exactly this range and needs exactly these months locked, so
+     * a second reading of the boundary here would be a close that disagrees
+     * with the report it closes. */
+    const bounds = fiscalYearBounds(startMonth, year)
+    return { ...base, basis: bounds.basis, year, from: bounds.from, to: bounds.to }
   }
 
   if (from !== null && to !== null && from > to) {
@@ -171,9 +160,12 @@ export interface AccountLedgerRow {
   /** Posted debits and credits dated inside the period. */
   debitHalalas: number
   creditHalalas: number
-  /** Natural-side movement over the period. */
+  /** Natural-side movement over the period, **excluding the year-end close**
+   *  (see `EXCLUDES_CLOSE`): what the business traded, not what the close did
+   *  to the account afterwards. */
   movementHalalas: number
-  /** Balance as at `to` (natural side). opening + movement. */
+  /** Balance as at `to` (natural side), **including the year-end close** — so
+   *  this is `opening + movement` only in a period with no close in it. */
   closingHalalas: number
 }
 
@@ -181,6 +173,42 @@ export interface AccountLedgerRow {
 export function includesCarried(principal: Principal): boolean {
   return principal.scope === 'all' || principal.scope === 'org' || principal.scope === 'platform'
 }
+
+/** The year-end close, excluded from a period's *trading* figures and kept in
+ *  its balances — owner decision 2, 2026-11-07 (Phase 4A of
+ *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md).
+ *
+ *  Once FY2025 is closed, its revenue and expense accounts have been zeroed by
+ *  a single entry dated 31 December 2025. A report that summed the lines dated
+ *  in 2025 would therefore report revenue 0, expense 0, net income 0 — true of
+ *  the ledger and useless to the reader, who asked what the business did in
+ *  2025.
+ *
+ *  So `movementHalalas` and the period's `debitHalalas`/`creditHalalas` leave
+ *  the close out, and `openingHalalas`/`closingHalalas` keep it in. That split
+ *  is not a convenience, it is required in both directions:
+ *
+ *   - **out of movement**, or a closed year reports no trading, and
+ *     `movementCheck` on `GET …/statements` (assets against liabilities,
+ *     equity and net income) would see an equity movement with no matching
+ *     net income and report an imbalance that is not one;
+ *   - **into closing**, or `unclosedEarnings` on the balance sheet
+ *     (closing revenue − closing expense) would still carry the closed year's
+ *     result *and* retained earnings would carry it too — the same profit
+ *     counted twice on the claims side.
+ *
+ *  Equity's movement excludes it for the same reason as revenue's: the close's
+ *  credit to retained earnings is not equity the period raised. With both
+ *  sides of the close out of `movement`, `movementCheck` stays zero.
+ *
+ *  Exported because two other reports must make the same exclusion over their
+ *  own queries — `ledgerSplits` in `bi-reports.ts` and
+ *  `GET /accounting/reports/net-income-by-year` — and a second spelling of the
+ *  predicate is a third report that quietly disagrees with these two. Every
+ *  user joins `journal_entries`, which is the only thing this fragment needs
+ *  of its query.
+ */
+export const EXCLUDES_CLOSE = sql`${journalEntries.source} is distinct from ${YEAR_END_CLOSE_SOURCE}`
 
 /** Posted-line date predicates for a period, as SQL booleans over `entry_date`. */
 function periodPredicates(period: { from: string | null; to: string | null }) {
@@ -211,6 +239,7 @@ export async function accountLedger(
     before_net: number
     period_debit: number
     period_credit: number
+    period_net: number
   }>(tx, sql`
     with posted as (
       select ${journalLines.orgId} as org_id,
@@ -219,7 +248,8 @@ export async function accountLedger(
              ${journalLines.creditHalalas} as credit,
              ${p.before} as is_before,
              ${p.upTo} as is_up_to,
-             ${p.inside} as is_inside
+             ${p.inside} as is_inside,
+             ${EXCLUDES_CLOSE} as is_trading
         from ${journalLines}
         join ${journalEntries}
           on ${journalEntries.id} = ${journalLines.journalEntryId}
@@ -235,8 +265,15 @@ export async function accountLedger(
       ${chartOfAccounts.balanceHalalas}    as stored,
       coalesce(sum(posted.debit - posted.credit), 0)::bigint                                   as all_net,
       coalesce(sum(posted.debit - posted.credit) filter (where posted.is_before), 0)::bigint   as before_net,
-      coalesce(sum(posted.debit)  filter (where posted.is_inside), 0)::bigint                  as period_debit,
-      coalesce(sum(posted.credit) filter (where posted.is_inside), 0)::bigint                  as period_credit
+      -- is_trading excludes the year-end close; see EXCLUDES_CLOSE above.
+      -- all_net and before_net deliberately include it, because they are
+      -- balances and the close is part of the balance.
+      coalesce(sum(posted.debit)  filter (where posted.is_inside and posted.is_trading), 0)::bigint   as period_debit,
+      coalesce(sum(posted.credit) filter (where posted.is_inside and posted.is_trading), 0)::bigint  as period_credit,
+      -- The period's net movement with the close INCLUDED, which is what
+      -- closingHalalas is built from: a closing balance is a balance, and
+      -- after a year is closed its revenue accounts really do stand at zero.
+      coalesce(sum(posted.debit - posted.credit) filter (where posted.is_inside), 0)::bigint          as period_net
     from ${chartOfAccounts}
     left join posted
       on posted.org_id = ${chartOfAccounts.orgId}
@@ -252,7 +289,13 @@ export async function accountLedger(
     const opening = carried + natural(r.type, num(r.before_net))
     const debit = num(r.period_debit)
     const credit = num(r.period_credit)
+    /* Trading only — the close is out of these three (EXCLUDES_CLOSE). */
     const movement = natural(r.type, debit - credit)
+    /* Balances keep it in, so `closing` is the account's actual position at
+     * `to` and not its position with one entry wished away. The two differ by
+     * exactly the close, which is why `movement + opening` is deliberately
+     * NOT how `closing` is computed. */
+    const closing = opening + natural(r.type, num(r.period_net))
     return {
       code: r.code,
       name: r.name,
@@ -262,7 +305,7 @@ export async function accountLedger(
       debitHalalas: debit,
       creditHalalas: credit,
       movementHalalas: movement,
-      closingHalalas: opening + movement,
+      closingHalalas: closing,
     }
   })
 }
@@ -303,8 +346,10 @@ export function registerFinanceStatementRoutes(
    *
    * Two checks are reported, computed rather than asserted:
    *  - `balanceSheet`: assets against liabilities + equity + unclosed earnings
-   *    (closing revenue − closing expense; nothing in this system closes a
-   *    period to equity). Its difference is the trial balance's own
+   *    (closing revenue − closing expense — the result of years that have
+   *    *not* been closed, since a closed year's revenue and expense accounts
+   *    stand at zero in `closing` and its result is in equity). Its
+   *    difference is the trial balance's own
    *    `totals.differenceHalalas` — the seeded ledger's imbalance, reported,
    *    not smoothed.
    *  - `movementCheck`: over the period, the change in assets against the
@@ -367,9 +412,15 @@ export function registerFinanceStatementRoutes(
           differenceHalalas: movementDifference,
           balanced: movementDifference === 0,
         },
-        /* Nothing in the schema closes a period into equity or records a
-         * dividend, so earnings stay "unclosed" and are shown beside equity. */
-        periodClosesTracked: false,
+        /* True since Phase 4A: `year_end_closes` records a closed fiscal year
+         * and `3100 Retained Earnings` carries its result, so earnings that
+         * are still shown as "unclosed" beside equity are genuinely unclosed
+         * rather than unrecordable. A closed year's result has left
+         * `unclosedEarnings` and sits in `classes.Equity` — which is only
+         * true because `closingHalalas` keeps the close in while
+         * `movementHalalas` leaves it out (see `EXCLUDES_CLOSE`).
+         * Dividends remain unmodelled; nothing here claims otherwise. */
+        periodClosesTracked: true,
       }
     })
   })

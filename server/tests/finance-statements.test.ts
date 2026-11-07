@@ -112,7 +112,11 @@ describe('GET /accounting/reports/statements — the seeded ledger', () => {
     }
     expect(body.carriedBalancesIncluded).toBe(true)
     expect(body.period.basis).toBe('all')
-    expect(body.periodClosesTracked).toBe(false)
+    /* True since Phase 4A: `year_end_closes` records a closed fiscal year, so
+     * earnings still shown as unclosed beside equity are genuinely unclosed
+     * rather than unrecordable. Nothing in this organization is closed yet,
+     * which is why every balance above is still carried. */
+    expect(body.periodClosesTracked).toBe(true)
   })
 })
 
