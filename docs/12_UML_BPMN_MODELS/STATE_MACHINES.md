@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-102 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 42 declare a set of states with no table of legal moves.
+104 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 44 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -2180,3 +2180,23 @@ States: `pending` · `approved` · `rejected` · `cancelled` · `fulfilled`
 Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 Guarded by: `countToolLoans` (packages/contract/src/rules/tools.ts).
+
+### zatca-admin — `zatcaUnitStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/zatca-admin.ts`
+
+States: `csr_generated` · `compliance_issued` · `compliance_checked` · `active` · `revoked`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### zatca-admin — `zatcaSubmissionStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/zatca-admin.ts`
+
+States: `pending` · `done` · `rejected`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.

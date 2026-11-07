@@ -82,10 +82,14 @@ export function RecordPaymentModal({
   invoice,
   open,
   onClose,
+  initialMethod = 'Mada',
 }: {
   invoice: PayableInvoice
   open: boolean
   onClose: () => void
+  /** The method the form opens on. The delivery desk passes the one the
+   *  advisor already picked beside the amount due, so it is not asked twice. */
+  initialMethod?: PaymentMethod
 }) {
   const { t } = usePreferences()
   const toast = useToast()
@@ -162,7 +166,7 @@ export function RecordPaymentModal({
         money.fromServer && money.balanceHalalas > 0
           ? fromHalalas(money.balanceHalalas).toFixed(2)
           : '',
-      method: 'Mada',
+      method: initialMethod,
       reference: '',
       paidOn: new Date().toISOString().slice(0, 10),
       note: '',

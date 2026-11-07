@@ -36,10 +36,11 @@ const SKELETON_LINES: readonly (readonly [string, string])[] = [
  *
  *  The stock `animate-pulse` with the board's timing set by longhand, rather
  *  than one arbitrary `animate-[…]` value: screens and their tests find a
- *  table's skeleton rows by `.animate-pulse`, and Tailwind emits the
+ *  table's skeleton rows by `.animate-pulse` (and the design-port tests by
+ *  `.animate-skeleton`, the effects.css keyframe), and Tailwind emits the
  *  longhands after the shorthand, so they win. */
 const PULSE =
-  'animate-pulse [animation-duration:1.6s] [animation-timing-function:ease-in-out] motion-reduce:animate-none'
+  'animate-skeleton animate-pulse [animation-duration:1.6s] [animation-timing-function:ease-in-out] motion-reduce:animate-none'
 
 /** True once `delayMs` has passed. Zero or less is visible from the start. */
 function useDelayed(delayMs: number): boolean {

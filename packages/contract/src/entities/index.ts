@@ -183,3 +183,6 @@ export * from './branch-stock'
 export * from './system-status'
 // ── Workshop Flow · finance ──
 export * from './daily-close'
+/* -- Design port T10: ZATCA administration, read side -- */
+export * from './zatca-admin'
+/* -- end ZATCA administration -- */

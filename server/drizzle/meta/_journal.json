@@ -1026,7 +1026,14 @@
       "idx": 146,
       "version": "7",
       "when": 1793348400000,
-      "tag": "0146_daily_closes",
+      "tag": "0146_job_cards_release_clause",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1793348400001,
+      "tag": "0147_daily_closes",
       "breakpoints": true
     }
   ]

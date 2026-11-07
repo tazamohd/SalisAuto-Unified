@@ -90,8 +90,11 @@ export function FormActions({ children, note }: { children: ReactNode; note?: bo
 export function SubmitButton({ label, children }: { label?: string; children?: ReactNode }) {
   const { t } = usePreferences()
   const form = useFormContext()
+  // `loading`, not `disabled`: a submit in flight is busy, not forbidden. The
+  // button keeps its fill and width, announces aria-busy/aria-disabled, and
+  // swallows the second click until the first save has answered.
   return (
-    <Button type="submit" size="lg" disabled={form.pending}>
+    <Button type="submit" size="lg" loading={form.pending}>
       {children}
       {form.pending ? t('Saving...') : t(label ?? 'Save Changes')}
     </Button>

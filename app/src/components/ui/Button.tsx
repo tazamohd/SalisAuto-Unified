@@ -81,7 +81,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       aria-busy={loading || props['aria-busy'] || undefined}
-      aria-disabled={loading || props['aria-disabled'] || undefined}
+      aria-disabled={loading ? true : props['aria-disabled']}
       onClick={handleClick}
       className={cn(
         'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-ui font-semibold',

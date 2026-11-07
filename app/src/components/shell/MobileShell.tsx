@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
+import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { GlobalSearchPalette, useGlobalSearch } from './GlobalSearch'
 import { MobileAppBar, MobileAppBarButton, type MobileAppBarState } from './MobileAppBar'
@@ -197,6 +198,239 @@ export function MobilePageHeader({
         {subtitle ? <p className="truncate text-xs text-muted">{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p> : null}
       </div>
       {actions}
+    </div>
+  )
+}
+
+/* ── Screen-owned phone chrome ─────────────────────────────────────────────
+ * The root and detail compositions the artboards draw (`JobCards.Mobile`,
+ * `JobCardDetail.Mobile`): a navy header with a two-line title, a filter rail
+ * as a `tablist`, a four-item tab bar and a 52 px action bar. The screens
+ * that came in with main's design port compose these themselves; they sit on
+ * the same navy and ink as `MobileAppBar` and `BottomTabBar`, so a screen that
+ * owns its chrome and one that lets `AppShell` draw it look the same. */
+
+const NAVY_ICON_BUTTON =
+  'flex h-11 w-11 flex-shrink-0 items-center justify-center text-white no-underline hover:no-underline ' +
+  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
+
+/** Two-line label, the way every artboard sets a title: the reading for the
+ *  current language over the other one, smaller and dimmed. `tPair` decides
+ *  whether there is a second line. `code` sets the primary line in the mono
+ *  face and pins it LTR — job ids, invoice numbers and plates are Latin in
+ *  both languages. */
+function TwoLineTitle({
+  title,
+  subtitle,
+  code,
+  size,
+}: {
+  title: string
+  subtitle?: ReactNode
+  code?: boolean
+  size: 'root' | 'detail'
+}) {
+  const { tPair } = usePreferences()
+  const pair = tPair(title)
+  const second = subtitle ?? pair.secondary
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <h1
+        dir={code ? 'ltr' : undefined}
+        className={cn(
+          'm-0 truncate text-white',
+          code ? 'font-mono font-semibold' : 'font-display font-bold',
+          size === 'root' ? 'text-xl leading-[26px]' : 'text-[17px] leading-[22px]'
+        )}
+      >
+        {code ? title : pair.primary}
+      </h1>
+      {second ? <span className="truncate text-xs font-normal text-white/70">{second}</span> : null}
+    </span>
+  )
+}
+
+/** Root-screen header: the navy block at the top of a mobile list screen, with
+ *  the screen's identity, its one primary action and — when the screen is
+ *  searchable — the 44 px field the artboards put under the title row. */
+export function MobileTopHeader({
+  title,
+  subtitle,
+  action,
+  search,
+}: {
+  title: string
+  /** Overrides the English reading under the title — often a count. */
+  subtitle?: ReactNode
+  action?: ReactNode
+  search?: { value: string; onChange: (value: string) => void; placeholder: string }
+}) {
+  const { t } = usePreferences()
+  return (
+    <header className="flex flex-shrink-0 flex-col gap-3 bg-salis-navy p-4 pt-[calc(1rem+var(--safe-top))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+      <div className="flex items-center gap-3">
+        <TwoLineTitle title={title} subtitle={subtitle} size="root" />
+        {action}
+      </div>
+      {search ? (
+        <label className="flex h-11 items-center gap-2 rounded-lg bg-card px-3 text-muted">
+          <Icon name="Search" size={18} />
+          <input
+            type="search"
+            value={search.value}
+            onChange={(event) => search.onChange(event.target.value)}
+            placeholder={t(search.placeholder)}
+            aria-label={t('Search')}
+            className="min-w-0 flex-1 border-0 bg-transparent font-ui text-sm text-body outline-none"
+          />
+        </label>
+      ) : null}
+    </header>
+  )
+}
+
+/** Detail-screen header: back, then what you came to look at. The back target
+ *  is a route rather than `history.back()`, so the header is the same control
+ *  whether the screen was reached by tap, deep link or reload. */
+export function MobileSubHeader({
+  backTo,
+  title,
+  subtitle,
+  code,
+  action,
+}: {
+  backTo: string
+  title: string
+  subtitle?: ReactNode
+  /** Set the title in the mono face, LTR — a job id or invoice number. */
+  code?: boolean
+  action?: ReactNode
+}) {
+  const { t, rtl } = usePreferences()
+  return (
+    <header className="flex flex-shrink-0 items-center gap-2 bg-salis-navy py-3 pt-[calc(0.75rem+var(--safe-top))] ps-[calc(0.5rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+      <NavLink to={backTo} aria-label={t('Back')} className={NAVY_ICON_BUTTON}>
+        {/* "Back" points the other way in Arabic; swapped by name, as CalendarView does. */}
+        <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={22} />
+      </NavLink>
+      <TwoLineTitle title={title} subtitle={subtitle} code={code} size="detail" />
+      {action}
+    </header>
+  )
+}
+
+export interface MobileFilterPill {
+  id: string
+  /** English source string; translated here. */
+  label: string
+  /** Rendered LTR in the mono face — a numeral, not part of the label. */
+  count?: number
+}
+
+/** The filter rail under a root screen's header: a `tablist` of 40 px pills,
+ *  the selected one filled navy, scrolling sideways rather than wrapping. */
+export function MobileFilterPills({
+  pills,
+  active,
+  onPick,
+  label,
+}: {
+  pills: readonly MobileFilterPill[]
+  active: string
+  onPick: (id: string) => void
+  /** Names the rail — "Filter by status". An English source string. */
+  label: string
+}) {
+  const { t } = usePreferences()
+  return (
+    <div
+      role="tablist"
+      aria-label={t(label)}
+      className="flex flex-shrink-0 gap-2 overflow-x-auto border-b border-border bg-card px-4 py-3 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]"
+    >
+      {pills.map((pill) => {
+        const selected = pill.id === active
+        return (
+          <button
+            key={pill.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onPick(pill.id)}
+            className={cn(
+              'inline-flex h-10 flex-shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5',
+              'font-action text-[13px] font-semibold',
+              selected ? 'border-salis-navy bg-salis-navy text-white' : 'border-border bg-card text-body'
+            )}
+          >
+            {t(pill.label)}
+            {pill.count === undefined ? null : (
+              <span dir="ltr" className="font-mono">
+                {pill.count}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export interface MobileTab {
+  to: string
+  icon: string
+  label: string
+  end?: boolean
+}
+
+/** The four-item bottom bar a root screen owns: card surface with a top
+ *  hairline, 52 px targets. `onOpenNav` renders the fourth item as the
+ *  design's "More", a button labelled "Open menu". */
+export function MobileTabBar({ items, onOpenNav }: { items: readonly MobileTab[]; onOpenNav?: () => void }) {
+  const { t } = usePreferences()
+  const slot =
+    'flex min-h-[52px] flex-col items-center justify-center gap-0.5 font-action text-[11px] font-semibold no-underline hover:no-underline'
+  return (
+    <nav
+      aria-label={t('Primary')}
+      data-shell-nav="tabs"
+      data-hide-on-keyboard
+      className="grid flex-shrink-0 grid-cols-4 border-t border-border bg-card pb-safe-bottom ps-safe-start pe-safe-end"
+    >
+      {items.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.end ?? false}
+          className={({ isActive }) => cn(slot, isActive ? 'text-link' : 'text-muted')}
+        >
+          <Icon name={item.icon} size={22} />
+          <span>{t(item.label)}</span>
+        </NavLink>
+      ))}
+      {onOpenNav ? (
+        <button
+          type="button"
+          onClick={onOpenNav}
+          aria-label={t('Open menu')}
+          className={cn(slot, 'cursor-pointer border-none bg-transparent text-muted')}
+        >
+          <Icon name="Menu" size={22} />
+          <span>{t('More')}</span>
+        </button>
+      ) : null}
+    </nav>
+  )
+}
+
+/** The action bar at the foot of a detail screen: one primary action, full
+ *  width at 52 px, plus up to a couple of 52 px square icon buttons beside it.
+ *  Icon-only buttons need their own translated label at the call site. */
+export function MobileActionBar({ primary, secondary }: { primary: ReactNode; secondary?: ReactNode }) {
+  return (
+    <div className="flex flex-shrink-0 items-center gap-2 border-t border-border bg-card px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+      {secondary}
+      <div className="flex min-w-0 flex-1 flex-col">{primary}</div>
     </div>
   )
 }

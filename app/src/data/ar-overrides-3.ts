@@ -3379,7 +3379,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The items quality control checks on every car, each with a key, an English label and an Arabic label.":
     "البنود التي يفحصها مراقب الجودة في كل سيارة، لكل منها مفتاح واسم بالإنجليزية واسم بالعربية.",
   "Could not record the quality check": "تعذّر تسجيل فحص الجودة",
-  "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
   "Final Inspection": "الفحص النهائي",
   "A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.":
     "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",
@@ -3486,6 +3485,19 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "No claims awaiting settlement": "لا توجد مطالبات بانتظار التسوية",
   "No claim has been paid by an insurer yet.": "لم تسدّد أي شركة تأمين مطالبة بعد.",
   "Approved claims appear here until the insurer pays them.": "تظهر المطالبات المعتمدة هنا إلى أن تسدّدها شركة التأمين.",
+  // ── Workshop Flow · restored after the main merge (main pruned these when it rewrote the same screens) ──
+  "Staff directory": "دليل الموظفين",
+  "Bank statement": "كشف الحساب البنكي",
+  "Imported statement lines — reconcile each to a recorded receipt": "بنود كشف الحساب المستوردة — طابق كلاً منها مع سند قبض مسجّل",
+  "Assign one from the technician schedule.": "عيّن واحدًا من جدول الفنيين.",
+  "The other side of the match": "الجانب الآخر من المطابقة",
+  "Active (this page)": "نشط (هذه الصفحة)",
+  "On leave (this page)": "في إجازة (هذه الصفحة)",
+  "Imported bank statement lines": "بنود كشف الحساب البنكي المستوردة",
+  "Items marked Needs repair go back with the reason you write here.": "تعود البنود المعلّمة «يحتاج إصلاح» مع السبب الذي تكتبه هنا.",
+  "Say what failed, so the technician knows what to fix.": "اذكر ما لم يجتز الفحص ليعرف الفني ما يجب إصلاحه.",
+  "Signed in as": "تسجيل الدخول باسم",
+  "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
   // ── Workshop Flow · customer app ──
   "No connection": "لا يوجد اتصال",
   "Changes cannot be saved until you reconnect": "لا يمكن حفظ التغييرات حتى يعود الاتصال",

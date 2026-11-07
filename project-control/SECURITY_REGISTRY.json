@@ -8715,13 +8715,22 @@
         "file": "server/drizzle/0145_vehicle_history_shares_initplan.sql"
       },
       {
+        "name": "r_own",
+        "appliesTo": "job_cards",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR assigned_tech_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user())) OR (assigned_tech_id IS NULL AND updated_by = (SELECT app_user()))",
+        "purpose": null,
+        "file": "server/drizzle/0146_job_cards_release_clause.sql"
+      },
+      {
         "name": "p_tenant",
         "appliesTo": "daily_closes",
         "type": "PERMISSIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0146_daily_closes.sql"
+        "file": "server/drizzle/0147_daily_closes.sql"
       },
       {
         "name": "r_branch",
@@ -8730,7 +8739,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0146_daily_closes.sql"
+        "file": "server/drizzle/0147_daily_closes.sql"
       },
       {
         "name": "r_own",
@@ -8739,7 +8748,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
         "purpose": null,
-        "file": "server/drizzle/0146_daily_closes.sql"
+        "file": "server/drizzle/0147_daily_closes.sql"
       },
       {
         "name": "r_self",
@@ -8748,7 +8757,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0146_daily_closes.sql"
+        "file": "server/drizzle/0147_daily_closes.sql"
       },
       {
         "name": "r_external",
@@ -8757,7 +8766,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0146_daily_closes.sql"
+        "file": "server/drizzle/0147_daily_closes.sql"
       }
     ],
     "triggers": [
@@ -10584,7 +10593,7 @@
         "name": "daily_closes_bump_version",
         "table": "daily_closes",
         "function": "bump_version",
-        "file": "server/drizzle/0146_daily_closes.sql"
+        "file": "server/drizzle/0147_daily_closes.sql"
       }
     ],
     "contextFunctions": [
@@ -10747,7 +10756,8 @@
       "server/drizzle/0143_job_line_progress.sql",
       "server/drizzle/0144_qc_checklist_result.sql",
       "server/drizzle/0145_vehicle_history_shares_initplan.sql",
-      "server/drizzle/0146_daily_closes.sql"
+      "server/drizzle/0146_job_cards_release_clause.sql",
+      "server/drizzle/0147_daily_closes.sql"
     ]
   },
   "authenticationSurface": [

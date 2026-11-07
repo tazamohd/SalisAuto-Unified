@@ -150,6 +150,8 @@ export default {
         'fade-up': 'fadeUp 0.3s ease',
         float: 'float 4s ease-in-out infinite',
         'spin-slow': 'spin 8s linear infinite',
+        // The States artboard's skeleton pulse (tokens/effects.css keyframes).
+        skeleton: 'salis-skeleton 1.6s ease-in-out infinite',
       },
     },
   },

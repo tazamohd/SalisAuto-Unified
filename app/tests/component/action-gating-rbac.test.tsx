@@ -81,10 +81,10 @@ async function seedBill(code: string): Promise<void> {
     paidHalalas: 0,
     balanceHalalas: 115_000,
     accrualClearedHalalas: 0,
-    net: '1,000 SAR',
-    vat: '150 SAR',
-    gross: '1,150 SAR',
-    balance: '1,150 SAR',
+    net: 'SAR 1,000',
+    vat: 'SAR 150',
+    gross: 'SAR 1,150',
+    balance: 'SAR 1,150',
     status: 'draft',
     postedAt: null,
     voidedAt: null,
@@ -206,17 +206,17 @@ describe('WorkshopInspection — action-level RBAC', () => {
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
 
-    await screen.findByRole('heading', { name: 'Vehicle Inspection' })
-    expect(screen.getAllByRole('radio', { name: /^OK/ }).length).toBeGreaterThan(0)
+    await screen.findByRole('heading', { name: 'Multi-point inspection' })
+    expect(screen.getAllByRole('radio', { name: 'OK' }).length).toBeGreaterThan(0)
   })
 
   it('accountant (jobcards:vx, no edit) sees the checklist with no verdict controls and no submit', async () => {
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
     renderWithProviders(<WorkshopInspection />, { role: 'accountant' })
 
-    await screen.findByRole('heading', { name: 'Vehicle Inspection' })
-    expect(screen.getByRole('heading', { name: 'Engine & Transmission' })).toBeInTheDocument()
-    expect(screen.queryAllByRole('radio', { name: /^OK/ })).toHaveLength(0)
-    expect(screen.queryByRole('button', { name: /Submit Inspection/ })).toBeNull()
+    await screen.findByRole('heading', { name: 'Multi-point inspection' })
+    expect(screen.getByText('Engine & Transmission')).toBeInTheDocument()
+    expect(screen.queryAllByRole('radio', { name: 'OK' })).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: /Build estimate/ })).toBeNull()
   })
 })

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Today’s arrivals (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 14px 16px; background: #0B1F3B; color: #FFFFFF">
+    <div style="display: flex; align-items: center; gap: 8px; margin-inline-start: -8px">
+      <a href="AppointmentsCalendar.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+      <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">وصول اليوم<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Today’s arrivals · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">1:40 PM</span></span></h1>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+      <span style="display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; border: 1px solid #22344B"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; text-align: right">14</span><span style="font-size: 11px; color: #AFC0D6">محجوز</span></span>
+      <span style="display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; border: 1px solid #22344B"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; color: #0BB3FF; text-align: right">8</span><span style="font-size: 11px; color: #AFC0D6">وصلوا</span></span>
+      <span style="display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; border: 1px solid #22344B"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; text-align: right">4</span><span style="font-size: 11px; color: #AFC0D6">متوقعون</span></span>
+      <span style="display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; border: 1px solid #F97316"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; color: #F97316; text-align: right">1 / 1</span><span style="font-size: 11px; color: #AFC0D6">تأخر / غياب</span></span>
+    </div>
+  </header>
+
+  <div role="tablist" aria-label="عرض · View" style="display: flex; gap: 8px; padding: 12px 16px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+      <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px">
+    <sc-if value="{{ showArr }}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="7">
+        <section style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ r.cust }}</span><span style="font-size: 12px; color: #5B6878">{{ r.veh }} · {{ r.svc }}</span></span>
+            <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; white-space: nowrap">{{ r.time }}</span>
+          </span>
+          <span style="display: flex; align-items: center; gap: 8px">
+            <span style="{{ r.chip }}">{{ r.st }}</span>
+            <span style="flex: 1"></span>
+            <sc-if value="{{ r.canCall }}" hint-placeholder-val="{{ false }}"><a href="{{ r.tel }}" aria-label="{{ r.callLabel }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #DCE3EC; color: #16202E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></a></sc-if>
+            <a href="{{ r.href }}" style="{{ r.actStyle }}">{{ r.act }}</a>
+          </span>
+        </section>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ showReqs }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ reqs }}" as="q" hint-placeholder-count="3">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="font-size: 15px; font-weight: 600">{{ q.cust }}</span>
+          <span style="font-size: 12px; color: #5B6878">{{ q.src }} · {{ q.veh }} · {{ q.svc }}</span>
+          <span style="font-size: 13px">“{{ q.note }}”</span>
+          <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600">{{ q.when }}</span><span style="{{ q.fitStyle }}">{{ q.fit }}</span></span>
+          <sc-if value="{{ q.pending }}" hint-placeholder-val="{{ true }}">
+            <span style="display: flex; gap: 8px; margin-top: 4px">
+              <button type="button" onClick="{{ q.accept }}" style="flex: 1; height: 44px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0A5ED7; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">قبول · Accept</button>
+              <button type="button" style="flex: 1; height: 44px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600">وقت آخر · Other time</button>
+            </span>
+          </sc-if>
+          <sc-if value="{{ q.accepted }}" hint-placeholder-val="{{ false }}">
+            <span role="status" style="display: inline-flex; align-self: flex-start; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: #E3EEFD; color: #0A4FB8; font-size: 13px; font-weight: 600">✓ أُكد وأُرسل للعميل · Confirmed</span>
+          </sc-if>
+        </section>
+      </sc-for>
+    </sc-if>
+  </div>
+
+  <div style="padding: 12px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC">
+    <a href="CheckIn.Mobile.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">استلام بدون موعد · Walk-in check-in</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'arr', ok: {} }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; ';
+    const C = { arr: chipBase + 'background: #E3EEFD; color: #0A4FB8', exp: chipBase + 'background: #E8EEF6; color: #16202E', late: chipBase + 'background: #FFF0E4; color: #A84A0C', no: chipBase + 'background: #F97316; color: #1E0D00' };
+    const btn = (primary) => 'display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; ' + (primary ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const raw = [
+      ['3:00 PM', 'ليلى السليمان', '+966 50 335 9012', 'يوكن · RUH 9035', 'فحص قبل السفر', 'exp', 'متوقع', 'CheckIn.Mobile.dc.html', 'استلام', true, true],
+      ['3:45 PM', 'فهد القحطاني', '+966 55 640 2281', 'سبورتاج · DMM 1420', 'التكييف', 'exp', 'متوقع', 'CheckIn.Mobile.dc.html', 'استلام', true, true],
+      ['1:30 PM', 'هند القرني', '+966 53 207 6614', 'راف 4 · RUH 1188', 'الفرامل', 'late', 'متأخرة 10 د', '#', 'تذكير', true, false],
+      ['4:30 PM', 'ناصر الدوسري', '+966 54 877 1306', 'باترول · RUH 6612', 'تغيير زيت', 'late', 'لم يؤكد', '#', 'تذكير', true, false],
+      ['12:30 PM', 'بدر الشمري', '+966 50 448 2093', 'تاهو · RUH 5620', 'تغيير زيت', 'no', 'لم يحضر', 'BookAppointment.Mobile.dc.html', 'إعادة جدولة', true, false],
+      ['11:00 AM', 'محمد حسن', '+966 56 903 4410', 'لكزس ES · RUH 2207', 'فحص شامل', 'arr', 'وصل 11:10 ص', 'JobCardDetail.Mobile.dc.html', 'البطاقة', false, false],
+      ['9:00 AM', 'أحمد الراشد', '+966 55 482 1190', 'كامري · RUH 4821', 'صيانة دورية', 'arr', 'وصل 8:55 ص', 'JobCardDetail.Mobile.dc.html', 'البطاقة', false, false]
+    ];
+    const rows = raw.map(([time, cust, phone, veh, svc, k, st, href, act, canCall, primary]) => ({ time, cust, veh, svc, st, chip: C[k], href, act, canCall,
+      actStyle: btn(primary), tel: 'tel:' + phone.replace(/\s/g, ''), callLabel: 'اتصال بـ ' + cust + ' · Call' }));
+    const reqDefs = [
+      ['s1', 'عبدالعزيز المالكي', 'تطبيق العميل', 'أكورد 2020', 'صيانة دورية', 'الأحد · 9:00 ص', true, 'صوت عند المطبات'],
+      ['s2', 'نورة الدوسري', 'واتساب', 'كيا K5 2023', 'تكييف', 'الأحد · 4:00 م', false, 'التكييف لا يبرد'],
+      ['s3', 'مؤسسة الأفق للنقل', 'بوابة الشركات', '3 × هايلكس', 'فحص دوري', 'الاثنين · 8:00 ص', true, 'فحص 3 مركبات قبل الرحلة']
+    ];
+    const reqs = reqDefs.map(([k, cust, src, veh, svc, when, fits, note]) => {
+      const acc = !!this.state.ok[k];
+      return { cust, src, veh, svc, when, note, pending: !acc, accepted: acc,
+        fit: fits ? '✓ الوقت متاح' : 'ممتلئ — اقترح 5:00 م', fitStyle: 'font-size: 12px; font-weight: 600; color: ' + (fits ? '#0A4FB8' : '#A84A0C'),
+        accept: () => this.setState(s => ({ ok: { ...s.ok, [k]: true } })) };
+    });
+    const tab = this.state.tab, pending = reqs.filter(r => r.pending).length;
+    const tabs = [['arr', 'الوصول · Arrivals'], ['req', 'طلبات أونلاين (' + pending + ')']].map(([k, label]) => ({ label, sel: k === tab ? 'true' : 'false', pick: () => this.setState({ tab: k }),
+      style: 'flex: 1; height: 44px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; ' + (k === tab ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') }));
+    return { rows, reqs, tabs, showArr: tab === 'arr', showReqs: tab === 'req' };
+  }
+}
+</script>
+</body>
+</html>

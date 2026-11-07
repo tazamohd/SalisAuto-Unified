@@ -18,6 +18,7 @@ import { isMessagingUnavailable, sendCampaign } from './campaign-api'
 import { rowId } from '../registry/writes'
 import { CampaignFormModal } from './CampaignFormModal'
 import { CampaignSendModal } from './CampaignSendModal'
+import { CampaignsBoard } from './campaigns-board'
 import { CustomerSegmentsLive } from './CustomerSegmentsLive'
 import { SegmentFormModal } from './SegmentFormModal'
 import { segmentsApi } from '@/data/repository'
@@ -107,6 +108,23 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
   }, [campaigns])
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+
+  /* `/campaigns` itself is the ported board; the three channel wrappers keep
+   * the table below. */
+  if (!channel) {
+    return (
+      <CampaignsBoard
+        campaigns={campaigns}
+        loading={isLoading}
+        mayDispatch={mayDispatch}
+        sending={sendingId !== null}
+        onSend={(picked, options) => {
+          const row = campaigns.find((c) => c.name === picked.name)
+          if (row) void handleSend(row, options)
+        }}
+      />
+    )
+  }
 
   const title =
     channel === 'email'

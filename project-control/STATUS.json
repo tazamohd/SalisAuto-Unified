@@ -30,11 +30,11 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 68,
-    "crudRead": 222,
+    "crudRead": 223,
     "crudUpdate": 66,
     "crudDelete": 43,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 0,
+    "orphanScreenFiles": 6,
     "productionReady": 26
   },
   "statusLadder": {
