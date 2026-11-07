@@ -1,9 +1,16 @@
-/** Per-user access and branch confinement — the three models, proved.
+/** Per-user access and branch confinement — the three models, and the switch.
  *
  *  The matrix answers what a *role* may do. This suite is about the two things
  *  added on top: an axis for what *this person* may do, and a switch that makes
  *  branch confinement real at the database instead of app-layer only (the S4-3
  *  risk acceptance in the activation ledger).
+ *
+ *  **As of 2026-11-07 only role-based access is active** (`ACTIVE_ACCESS_MODELS`
+ *  in the contract). The two grant-bearing models keep their resolver — it is
+ *  pure and pinned below — but a tenant cannot choose them, and a policy row
+ *  that still names one is read as `role`. The suites for those models
+ *  therefore prove the *inverse* of what they once did: that a stored grant
+ *  moves nothing, whatever the row says.
  *
  *  Everything here goes through HTTP and the auth hook, because the claim being
  *  tested is not "a function returns the right string" — it is that a request
@@ -21,7 +28,7 @@ import {
   confineScope,
 } from '../src/security/user-access'
 import { clearPermissionMatrixCacheForTests } from '../src/security/permission-matrix'
-import { PERMS } from '@salis/contract'
+import { ACTIVE_ACCESS_MODELS, INACTIVE_ACCESS_MODEL_MESSAGE, PERMS } from '@salis/contract'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -200,75 +207,57 @@ describe('access model: role (the default)', () => {
   })
 })
 
-describe('access model: role_user', () => {
-  it('lets a per-user revoke refuse what the role grants', async () => {
-    await setPolicy('role_user', 'off')
-    const headers = await targetAuth('advisor')
-    expect((await get('/customers', headers)).statusCode).toBe(200)
-
-    await setGrant(TARGET_USER, 'customers', '')
-    const refused = await get('/customers', headers)
-    expect(refused.statusCode).toBe(403)
-  })
-
-  it('lets a per-user grant widen past the role', async () => {
-    await setPolicy('role_user', 'off')
-    const headers = await targetAuth('technician')
-    // The technician role holds nothing on accounting.
-    expect((await get('/accounting/coa', headers)).statusCode).toBe(403)
-
-    await setGrant(TARGET_USER, 'accounting', 'v')
-    expect((await get('/accounting/coa', headers)).statusCode).toBe(200)
-  })
-
-  it('grants exactly the actions written, no more', async () => {
-    await setPolicy('role_user', 'off')
-    await setGrant(TARGET_USER, 'customers', 'v')
-    const headers = await targetAuth('advisor')
-    expect((await get('/customers', headers)).statusCode).toBe(200)
-    const created = await send('POST', '/customers', headers, {
-      name: 'Should Not Exist',
-      phone: '+966 55 999 0000',
-      type: 'individual',
-    })
-    expect(created.statusCode).toBe(403)
-  })
-
-  it('moves one user without moving their colleagues', async () => {
-    await setPolicy('role_user', 'off')
-    await setGrant(TARGET_USER, 'customers', '')
-    const theirs = await targetAuth('advisor')
-    const colleague = await auth('advisor')
-    expect((await get('/customers', theirs)).statusCode).toBe(403)
-    expect((await get('/customers', colleague)).statusCode).toBe(200)
+describe('the switch: only role-based access is active', () => {
+  it('names role as the one active model', () => {
+    expect([...ACTIVE_ACCESS_MODELS]).toEqual(['role'])
   })
 })
 
-describe('access model: assigned', () => {
-  it('denies a module nobody assigned, however generous the role', async () => {
-    await setPolicy('assigned', 'off')
-    const headers = await targetAuth('owner')
-    expect((await get('/customers', headers)).statusCode).toBe(403)
+describe('access model: role_user (inactive — a stored row reads as role)', () => {
+  it('a per-user revoke no longer refuses what the role grants', async () => {
+    await setPolicy('role_user', 'off')
+    await setGrant(TARGET_USER, 'customers', '')
+    const headers = await targetAuth('advisor')
+    expect((await get('/customers', headers)).statusCode).toBe(200)
   })
 
-  it('allows exactly what was assigned', async () => {
+  it('a per-user grant no longer widens past the role', async () => {
+    await setPolicy('role_user', 'off')
+    await setGrant(TARGET_USER, 'accounting', 'v')
+    const headers = await targetAuth('technician')
+    expect((await get('/accounting/coa', headers)).statusCode).toBe(403)
+  })
+
+  it('reports the model in force, not the row, to the admin surface', async () => {
+    await setPolicy('role_user', 'staff')
+    const response = await get('/admin/access-policy', await auth('owner'))
+    expect(response.statusCode, response.body).toBe(200)
+    expect(response.json()).toEqual({
+      policy: { accessModel: 'role', branchConfinement: 'staff' },
+      configured: true,
+      activeAccessModels: ['role'],
+    })
+  })
+})
+
+describe('access model: assigned (inactive — a stored row reads as role)', () => {
+  it('no longer denies a module nobody assigned', async () => {
     await setPolicy('assigned', 'off')
-    await setGrant(TARGET_USER, 'customers', 'v')
     const headers = await targetAuth('owner')
     expect((await get('/customers', headers)).statusCode).toBe(200)
-    expect((await get('/invoices', headers)).statusCode).toBe(403)
+    expect((await get('/invoices', headers)).statusCode).toBe(200)
   })
 
-  it('still cannot exceed the actions on the assignment itself', async () => {
+  it('an assignment neither narrows nor widens the role', async () => {
     await setPolicy('assigned', 'off')
     await setGrant(TARGET_USER, 'customers', 'v')
     const headers = await targetAuth('owner')
     const created = await send('POST', '/customers', headers, {
-      name: 'Assigned But Read Only',
+      name: 'Assigned But Role Decides',
       phone: '+966 55 888 0000',
       type: 'individual',
     })
-    expect(created.statusCode).toBe(403)
+    expect(created.statusCode, created.body).toBe(201)
   })
 })
 
@@ -325,22 +314,54 @@ describe('the admin surface', () => {
     expect(response.json()).toEqual({
       policy: { accessModel: 'role', branchConfinement: 'off' },
       configured: false,
+      activeAccessModels: ['role'],
     })
   })
 
-  it('changes the policy, and the next request is already under it', async () => {
+  it('refuses an inactive model, in both languages, and changes nothing', async () => {
     const admin = await auth('owner')
-    const patched = await send('PATCH', '/admin/access-policy', admin, { accessModel: 'assigned' })
-    expect(patched.statusCode, patched.body).toBe(200)
-
-    // No cache clearing here on purpose: the route must have invalidated.
+    for (const accessModel of ['assigned', 'role_user']) {
+      const patched = await send('PATCH', '/admin/access-policy', admin, { accessModel })
+      expect(patched.statusCode, patched.body).toBe(422)
+      const error = patched.json().error as { code: string; field?: string; messages?: { en: string; ar: string } }
+      expect(error.code).toBe('rule_violated')
+      expect(error.field).toBe('accessModel')
+      expect(error.messages).toEqual(INACTIVE_ACCESS_MODEL_MESSAGE)
+    }
+    // Nothing was written: the tenant still runs the shipped defaults.
+    expect((await get('/admin/access-policy', admin)).json().configured).toBe(false)
     const headers = await targetAuth('advisor')
-    expect((await get('/customers', headers)).statusCode).toBe(403)
+    expect((await get('/customers', headers)).statusCode).toBe(200)
   })
 
-  it('writes a grant over HTTP and enforces it on the next request', async () => {
+  it('still accepts the active model, and a confinement change on its own', async () => {
     const admin = await auth('owner')
-    await send('PATCH', '/admin/access-policy', admin, { accessModel: 'role_user' })
+    const chosen = await send('PATCH', '/admin/access-policy', admin, { accessModel: 'role' })
+    expect(chosen.statusCode, chosen.body).toBe(200)
+    expect(chosen.json()).toEqual({
+      policy: { accessModel: 'role', branchConfinement: 'off' },
+      configured: true,
+      activeAccessModels: ['role'],
+    })
+    const confined = await send('PATCH', '/admin/access-policy', admin, { branchConfinement: 'staff' })
+    expect(confined.statusCode, confined.body).toBe(200)
+    expect(confined.json().policy).toEqual({ accessModel: 'role', branchConfinement: 'staff' })
+  })
+
+  it('brings a row that still names an inactive model in line on the next write', async () => {
+    await setPolicy('assigned', 'off')
+    const admin = await auth('owner')
+    const confined = await send('PATCH', '/admin/access-policy', admin, { branchConfinement: 'staff' })
+    expect(confined.statusCode, confined.body).toBe(200)
+    expect(confined.json().policy).toEqual({ accessModel: 'role', branchConfinement: 'staff' })
+    const [row] = await withTenant(harness.handle.db, sys(), async (tx) =>
+      tx.select().from(orgAccessPolicy).where(eq(orgAccessPolicy.orgId, SEED.orgId)).limit(1),
+    )
+    expect(row?.accessModel).toBe('role')
+  })
+
+  it('writes a grant over HTTP, stores it, and the next request ignores it', async () => {
+    const admin = await auth('owner')
     const created = await send('PUT', '/admin/user-access-grants', admin, {
       userId: TARGET_USER,
       module: 'customers',
@@ -349,13 +370,13 @@ describe('the admin surface', () => {
     })
     expect(created.statusCode, created.body).toBe(201)
 
+    // Stored — the record is real — but the role decides.
     const headers = await targetAuth('advisor')
-    expect((await get('/customers', headers)).statusCode).toBe(403)
+    expect((await get('/customers', headers)).statusCode).toBe(200)
   })
 
-  it('withdrawing a grant restores the role’s own answer', async () => {
+  it('withdrawing a grant is a 204 and leaves the role’s own answer as it was', async () => {
     const admin = await auth('owner')
-    await send('PATCH', '/admin/access-policy', admin, { accessModel: 'role_user' })
     const created = await send('PUT', '/admin/user-access-grants', admin, {
       userId: TARGET_USER,
       module: 'customers',
@@ -363,7 +384,7 @@ describe('the admin surface', () => {
     })
     const id = created.json().id as string
     const headers = await targetAuth('advisor')
-    expect((await get('/customers', headers)).statusCode).toBe(403)
+    expect((await get('/customers', headers)).statusCode).toBe(200)
 
     expect((await send('DELETE', `/admin/user-access-grants/${id}`, admin)).statusCode).toBe(204)
     expect((await get('/customers', headers)).statusCode).toBe(200)
@@ -423,7 +444,9 @@ describe('the admin surface', () => {
     // The sharpest case this feature has to survive: if the editor were gated
     // on the *effective* matrix, one grant of `admin` would buy the authority
     // to write grants, and the escalation would fund itself in a single
-    // request. The gate reads static PERMS, so it does not.
+    // request. The gate reads static PERMS, so it does not — and while only
+    // the role model is active the grant is inert besides, so this holds
+    // twice over.
     await setPolicy('role_user', 'off')
     await setGrant(TARGET_USER, 'admin', 'vcedax')
     const headers = await targetAuth('advisor')
@@ -466,19 +489,18 @@ describe('the admin surface', () => {
 })
 
 describe('what a grant does not move', () => {
-  it('can hand over approve authority, but never the role’s money ceiling', async () => {
-    /* Two different questions, and only one of them is in the matrix. A grant
-     * writes the action letters, so it can give a technician `a` on a module;
-     * the ceiling comes from ROLE_META by role, so that technician still
-     * approves nothing with a value. Pinned because "I gave them approve and
-     * they still cannot approve the invoice" is otherwise a bug report. */
+  it('moves neither approve authority nor the role’s money ceiling while grants are inert', async () => {
+    /* Two different questions, and only one of them was ever in the matrix.
+     * A grant writes action letters, so under an active grant-bearing model it
+     * could give a technician `a` on a module; the ceiling comes from
+     * ROLE_META by role and no grant has ever raised it. With only the role
+     * model active, the letters move nothing either. Pinned because "I gave
+     * them approve and they still cannot approve" is otherwise a bug report. */
     await setPolicy('role_user', 'off')
     await setGrant(TARGET_USER, 'approvals', 'va')
     const headers = await targetAuth('technician')
-    const response = await get('/approvals', headers)
-    expect(response.statusCode, response.body).toBe(200)
     const { entitlements } = (await get('/auth/me', headers)).json()
-    expect(entitlements.modules.approvals).toBe('va')
+    expect(entitlements.modules.approvals ?? '').toBe(PERMS.approvals.technician ?? '')
     // The technician's ceiling is zero and a grant did not raise it.
     expect(entitlements.approvalCeilingSar).toBe(0)
   })
@@ -486,32 +508,28 @@ describe('what a grant does not move', () => {
 
 describe('what the client is told', () => {
   /* The SPA hides nav items and blocks routes from `entitlements.modules` on
-   * `GET /auth/me` (PR #117). It reads the principal's matrix, and the
-   * resolver has already rewritten that principal's own column — so per-user
-   * access reaches the UI with no client change at all. These two assertions
-   * are what make that claim checkable rather than architectural. */
-  it('reports a per-user revoke in the entitlements the UI gates on', async () => {
-    /* The seeded technician, acting as the technician they are: `/auth/me`
-     * reads the role from the user row, so a token claiming some other role
-     * would be answered for the row's role and prove nothing about grants. */
+   * `GET /auth/me` (PR #117). It reads the principal's matrix, which the
+   * resolver would rewrite under a grant-bearing model — so the role-only
+   * switch has to reach the UI the same way, with no client change: the
+   * entitlements a user is told about are the role's, whatever grants say. */
+  it('reports the role’s entitlements untouched by a stored revoke', async () => {
     await setPolicy('role_user', 'off')
     await setGrant(TARGET_USER, 'jobcards', '')
     const headers = await targetAuth('technician')
     const response = await get('/auth/me', headers)
     expect(response.statusCode, response.body).toBe(200)
     const modules = response.json().entitlements.modules as Record<string, string>
-    expect(modules.jobcards).toBeUndefined()
-    // Untouched modules still arrive, so this is a revocation and not a wipe.
+    expect(modules.jobcards).toBe(PERMS.jobcards.technician)
     expect(modules.dashboard).toBeTruthy()
   })
 
-  it('reports an assignment as the whole entitlement', async () => {
+  it('reports the role’s entitlements untouched by a stored assignment', async () => {
     await setPolicy('assigned', 'off')
     await setGrant(TARGET_USER, 'customers', 'v')
     const headers = await targetAuth('technician')
     const modules = (await get('/auth/me', headers)).json().entitlements.modules as Record<string, string>
-    expect(Object.keys(modules)).toEqual(['customers'])
-    expect(modules.customers).toBe('v')
+    expect(Object.keys(modules).length).toBeGreaterThan(1)
+    expect(modules.customers ?? '').toBe(PERMS.customers.technician ?? '')
   })
 })
 
