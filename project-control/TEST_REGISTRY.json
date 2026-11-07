@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 679,
-    "cases": 7282,
+    "suites": 691,
+    "cases": 7374,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
-      "FINANCIAL_INTEGRITY": 359,
+      "FINANCIAL_INTEGRITY": 373,
       "SECURITY": 327,
-      "UNIT_OR_API": 5546,
+      "UNIT_OR_API": 5624,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3250,6 +3250,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ADMIN-SYSTEM-STATUS-TEST-TSX",
+      "file": "app/tests/admin-system-status.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SystemStatus"
+      ],
+      "cases": [
+        "names every empty source instead of drawing it healthy",
+        "shows the recorded retention run, drill and sample as the server sent them",
+        "says which background jobs have no status source",
+        "lists each integration with its status word",
+        "shows a retryable error when the status cannot be read"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ADMIN-TOOLS-SCANNER-VOICE-GAP-TEST-TSX",
       "file": "app/tests/admin-tools-scanner-voice-gap.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3345,6 +3366,51 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-CLAIM-SETTLEMENT-TEST-TSX",
+      "file": "app/tests/claim-settlement.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClaimSettlement"
+      ],
+      "cases": [
+        "shows the server totals: approved, claimed, paid and what still waits",
+        "lists only the approved claim by default and the paid one under Paid",
+        "keeps the single orange action off until an approved claim is chosen, and says why",
+        "pays only after the confirmation, and posts the chosen claim",
+        "does not pay when the confirmation is cancelled",
+        "shows the server’s 409 when the claim was already paid",
+        "refuses a role without insurance edit, naming the reason"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-CLIENT-PORTAL-STATEMENT-TEST-TSX",
+      "file": "app/tests/client-portal-statement.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClientPortalStatement"
+      ],
+      "cases": [
+        "adds up the chosen month from the server’s per-invoice halalas",
+        "leaves a draft off the statement",
+        "says so, and prints nothing, for a month with no issued invoices",
+        "withholds the totals when the list holds fewer invoices than the account has",
+        "prints through the browser when the statement is complete"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
       ]
     },
     {
@@ -6632,14 +6698,21 @@
         "lists a real technician with its real specialty and job count",
         "opens the real edit form on row click and saves a change for real",
         "excludes an unrated technician from Avg Rating rather than scoring it zero",
-        "creates a new technician for real through the Add Technician button"
+        "creates a new technician for real through the Add Technician button",
+        "opens a technician profile from the list, read from the record itself",
+        "says a technician is not found instead of showing another one"
       ],
-      "caseCount": 4,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
           "path": "/technicians",
           "norm": "technicians"
+        },
+        {
+          "method": null,
+          "path": "/technician-management",
+          "norm": "technician-management"
         }
       ],
       "touchesRoles": [
@@ -7615,7 +7688,7 @@
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
         "titles the panels in Arabic, from the design’s own wording",
-        "replaces the desktop rail with the scrolling stage strip",
+        "replaces the desktop rail with the six-segment stage bar",
         "gives the customer’s phone a tel: link a thumb can use"
       ],
       "caseCount": 9,
@@ -7953,6 +8026,29 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-FINANCE-DAILY-CLOSE-TEST-TSX",
+      "file": "app/tests/finance-daily-close.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "DailyClose"
+      ],
+      "cases": [
+        "shows the server's expected totals for the day",
+        "shows a shortfall in the attention tone and will not close it without a reason",
+        "closes with the count and the reason, under an Idempotency-Key",
+        "offers no close action on a closed day",
+        "is read-only for a role that cannot approve payments",
+        "says why when the day cannot be read, and retries"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
       "file": "app/tests/finance-integrity.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -8063,6 +8159,54 @@
         "does not add up the receipts into a cleared-cash total"
       ],
       "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-FINANCE-QUOTES-TEST-TSX",
+      "file": "app/tests/finance-quotes.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Quotes",
+        "QuoteNew"
+      ],
+      "cases": [
+        "lists the estimates with no job card, each linked to its estimate",
+        "works the win rate out of the decided quotes only",
+        "offers a new quote only to a role that can create estimates",
+        "names every missing field before sending anything",
+        "saves a quote with no job card, in halalas, and shows VAT on its own line"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-FINANCE-REPORT-EXPORT-TEST-TSX",
+      "file": "app/tests/finance-report-export.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "ReportExport"
+      ],
+      "cases": [
+        "offers the finance lists, and CSV only",
+        "says plainly that the server sends no scheduled reports",
+        "switches the columns with the report"
+      ],
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": [
         "accountant"
@@ -8224,6 +8368,27 @@
       "caseCount": 19,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-FLEET-BULK-MAINTENANCE-TEST-TSX",
+      "file": "app/tests/fleet-bulk-maintenance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FleetBulkMaintenance"
+      ],
+      "cases": [
+        "shows each vehicle with the server’s due state",
+        "keeps booking off until vehicles, a date and a bay are chosen, and says which is missing",
+        "chooses due and overdue vehicles, then books one appointment each a slot apart",
+        "lists a vehicle that could not be booked instead of calling the batch a success",
+        "refuses a role that cannot create appointments"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-FORCE-PASSWORD-CHANGE-TEST-TSX",
@@ -8552,6 +8717,53 @@
       "caseCount": 7,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-INBOX-TEST-TSX",
+      "file": "app/tests/inbox.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Inbox"
+      ],
+      "cases": [
+        "fixture: says it reads from the live API instead of inventing a conversation",
+        "live: lists chat and portal conversations with their channel and who is waiting",
+        "live: the channel chips filter the list",
+        "live: opening a chat shows its messages and the reply goes to that chat thread",
+        "live: a role without the create grant reads the chat but gets no composer",
+        "live: a portal conversation names the job card the message is about",
+        "live: lists the call log follow-ups due, overdue ones marked"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/support/chat/threads",
+          "norm": "support/chat/threads"
+        },
+        {
+          "method": null,
+          "path": "/crm/portal-messages",
+          "norm": "crm/portal-messages"
+        },
+        {
+          "method": null,
+          "path": "/inbox",
+          "norm": "inbox"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "customer",
+        "owner",
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-INSURANCE-API-TEST-TS",
@@ -9119,6 +9331,77 @@
       "touches": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
+      "file": "app/tests/parts-flow-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "GoodsReceipt",
+        "planReceipt",
+        "PartsQuotes",
+        "PartDetail"
+      ],
+      "cases": [
+        "prefills what is outstanding and books it under an idempotency key",
+        "asks for over-receipt approval before sending overReceiptApproved",
+        "tells a role that may view but not receive why it cannot",
+        "issues an approved part request waiting on one of the order SKUs",
+        "shows the empty state for an order with no lines",
+        "shows a load error with Retry when the order cannot be read",
+        "says receiving needs the live server on a fixture build",
+        "skips blank and zero, refuses a fraction, books within and approved over",
+        "refuses the over-receipt instead of booking it when the role cannot approve one",
+        "compares the quotations and accepts the cheapest one that covers the quantity",
+        "lets the user pick another quotation before accepting",
+        "shows the empty state when no member has quoted yet",
+        "says the request was not found for an unknown number",
+        "keeps Accept disabled and says why without the live server",
+        "shows a load error with Retry when the quotations fail",
+        "bestQuotation prefers covering the quantity, then price, then lead time",
+        "reads the fixture part by SKU with its stock figures",
+        "lists movements newest first with the balance each one left",
+        "opens the stock ledger dialog from Adjust stock",
+        "counts the units job cards are waiting for from open part requests",
+        "derives suppliers from purchase-order lines that carry the SKU",
+        "shows not found for an unknown SKU",
+        "shows a load error with Retry when the movements fail",
+        "suppliersFromLines keeps the most recent price per supplier"
+      ],
+      "caseCount": 24,
+      "touches": [
+        {
+          "method": null,
+          "path": "/goods-receipt/PO-2026-0090",
+          "norm": "goods-receipt/PO-2026-0090"
+        },
+        {
+          "method": null,
+          "path": "/goods-receipt/:poId",
+          "norm": "goods-receipt/*"
+        },
+        {
+          "method": null,
+          "path": "/parts-quotes/:requestId",
+          "norm": "parts-quotes/*"
+        },
+        {
+          "method": null,
+          "path": "/parts/:id",
+          "norm": "parts/*"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/send-request",
+          "norm": "parts-network/send-request"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "procurement",
+        "parts"
       ]
     },
     {
@@ -10231,6 +10514,27 @@
         "live: shows the real invoice-numbering scheme and currency fact, not the old fixture rows",
         "live: a failed read is an error state, never a substituted rate",
         "live: a missing organization record is an empty state, not a retry that cannot help"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SETTINGS-NOTIFICATION-SETTINGS-TEST-TSX",
+      "file": "app/tests/settings-notification-settings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "NotificationSettings"
+      ],
+      "cases": [
+        "draws one switch per category with the server default filled in",
+        "saves the new value for that category and nothing else",
+        "says email and SMS are unavailable and offers no switch for them",
+        "says plainly when no phone is registered, and lists one that is",
+        "shows a retryable error when the preferences cannot be read"
       ],
       "caseCount": 5,
       "touches": [],
@@ -19857,6 +20161,52 @@
       "touchesRoles": [
         "customer",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS",
+      "file": "server/tests/daily-close.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /daily-close",
+        "POST /daily-close",
+        "isolation"
+      ],
+      "cases": [
+        "sums the day's payments per tender for the caller's own branch",
+        "refuses a date that is not a real day",
+        "is refused to a role without payments access",
+        "needs payments approval, not only payments create",
+        "refuses a write without an Idempotency-Key",
+        "opens the day with a provisional count and the server-computed expected cash",
+        "refuses to close with an unexplained variance",
+        "closes once; a replay returns the same answer and a second close is a conflict",
+        "closes a balanced day without a note",
+        "refuses a business date in the future",
+        "does not let a branch-scoped role read or write another branch's till",
+        "lets an org-wide role name a branch, and sums only that branch's payments",
+        "refuses a branch that is not one of the organization\\'s, as not found",
+        "never shows one tenant another tenant's close"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "GET",
+          "path": "/daily-close",
+          "norm": "daily-close"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "technician",
+        "advisor",
+        "owner"
       ]
     },
     {
@@ -34287,6 +34637,39 @@
         "owner",
         "callcenter",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SYSTEM-STATUS-TEST-TS",
+      "file": "server/tests/system-status.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /system/status"
+      ],
+      "cases": [
+        "reports readiness and names every empty source as null rather than healthy",
+        "returns the newest health sample, retention run and restore drill, the drill without its notes or target",
+        "never shows another tenant's retention run or restore drill",
+        "is open to a role holding settings:v and refused to the rest"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/system/status",
+          "norm": "system/status"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "technician",
+        "accountant",
+        "hr",
+        "frontdesk",
+        "customer"
       ]
     },
     {

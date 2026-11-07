@@ -45,7 +45,7 @@
 | PUT | `/api/v1/part-warranty-settings` | settings:e | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/subscription` | settings:v | token | — | — | 1 | `server/src/routes/subscription.ts` |
 | POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 2 | `server/src/routes/subscription.ts` |
-| GET | `/api/v1/system/status` | settings:v | token | — | — | — | `server/src/routes/system-status.ts` |
+| GET | `/api/v1/system/status` | settings:v | token | — | — | 1 | `server/src/routes/system-status.ts` |
 | PUT | `/api/v1/time-clock/policy` | settings:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 
 ## Query contract for generated collection routes

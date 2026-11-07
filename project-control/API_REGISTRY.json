@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1440,
+    "endpoints": 1442,
     "generated": 695,
-    "explicit": 745,
+    "explicit": 747,
     "unauthenticated": 35,
-    "withPermissionGuard": 1345,
+    "withPermissionGuard": 1347,
     "withOtherNamedGuard": 21,
-    "idempotent": 16,
-    "withTests": 1272
+    "idempotent": 17,
+    "withTests": 1275
   },
   "collections": [
     {
@@ -15314,6 +15314,7 @@
       "contracts": [],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]
     },
@@ -15347,6 +15348,7 @@
       ],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]
     },
@@ -17799,6 +17801,81 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-DAILY-CLOSE",
+      "method": "GET",
+      "path": "/api/v1/daily-close",
+      "source": "server/src/routes/daily-close.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "daily-close.DailyCloseExpected",
+        "daily-close.DailyCloseRow",
+        "daily-close.DailyCloseView",
+        "daily-close.dailyCloseBucketOf",
+        "invoice.invoiceRow"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-DAILY-CLOSE",
+      "method": "POST",
+      "path": "/api/v1/daily-close",
+      "source": "server/src/routes/daily-close.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "a"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "daily-close.DailyCloseExpected",
+        "daily-close.DailyCloseRow",
+        "daily-close.DailyCloseView",
+        "daily-close.dailyCloseBody",
+        "daily-close.dailyCloseBucketOf",
+        "invoice.invoiceRow"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS"
       ]
     },
     {
@@ -50739,6 +50816,7 @@
       "contracts": [],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-CHAT-TEST-TS"
       ]
     },
@@ -50772,6 +50850,7 @@
       ],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-CHAT-TEST-TS"
       ]
     },
@@ -50933,7 +51012,9 @@
         "system-status.SystemStatus"
       ],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-SYSTEM-STATUS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-TECHNICIAN-PROFILE-ME",
