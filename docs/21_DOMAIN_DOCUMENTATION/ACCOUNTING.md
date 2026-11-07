@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-07
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 169 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 183 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -55,9 +55,23 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/accounting/coa` | accounting:v | generated | — | 4 |
+| GET | `/api/v1/accounting/account-groups` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/accounting/account-groups` | accounting:c | generated | — | 1 |
+| DELETE | `/api/v1/accounting/account-groups/:id` | accounting:d | generated | — | 1 |
+| GET | `/api/v1/accounting/account-groups/:id` | accounting:v | generated | — | 1 |
+| PATCH | `/api/v1/accounting/account-groups/:id` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/accounting/account-groups/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:d | generated | — | **0** |
+| POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/accounting/account-groups/export` | accounting:x | generated | — | 1 |
+| GET | `/api/v1/accounting/coa` | accounting:v | generated | — | 5 |
+| POST | `/api/v1/accounting/coa` | accounting:c | generated | — | 3 |
+| DELETE | `/api/v1/accounting/coa/:id` | accounting:d | generated | — | 3 |
 | GET | `/api/v1/accounting/coa/:id` | accounting:v | generated | — | 3 |
+| PATCH | `/api/v1/accounting/coa/:id` | accounting:e | generated | — | 3 |
 | GET | `/api/v1/accounting/coa/:id/history` | accounting:v | explicit | — | 1 |
+| POST | `/api/v1/accounting/coa/bulk-delete` | accounting:d | generated | — | 2 |
+| POST | `/api/v1/accounting/coa/bulk-update` | accounting:e | generated | — | 2 |
 | GET | `/api/v1/accounting/coa/export` | accounting:x | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses` | accounting:v | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses/:id` | accounting:v | generated | — | 2 |
@@ -400,7 +414,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **28 of 169 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **32 of 183 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

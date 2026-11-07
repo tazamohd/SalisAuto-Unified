@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 669,
-    "cases": 7197,
+    "suites": 671,
+    "cases": 7213,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 352,
       "SECURITY": 327,
-      "UNIT_OR_API": 5468,
+      "UNIT_OR_API": 5484,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3805,6 +3805,25 @@
         "shows a misread VIN as one, rather than accepting it"
       ],
       "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CHART-OF-ACCOUNTS-TREE-TEST-TSX",
+      "file": "app/tests/component/chart-of-accounts-tree.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AccountTree"
+      ],
+      "cases": [
+        "nests groups and places each account in its group, sorted by code",
+        "rolls each group’s balance up from every account beneath it",
+        "collapsing a group hides what it holds but keeps its total",
+        "hides filtered-out accounts, and groups left empty, without changing the roll-up",
+        "shows Arabic names and Odoo’s Arabic type labels in Arabic"
+      ],
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": []
     },
@@ -15386,6 +15405,80 @@
         "frontdesk",
         "customer",
         "owner",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+      "file": "server/tests/coa-odoo-model.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the fixture chart carries Odoo account types",
+        "creating accounts",
+        "account groups",
+        "the ledger and the chart"
+      ],
+      "cases": [
+        "1100 is a reconcilable receivable and still in the Assets class",
+        "a raw insert that names only `type` gets that class’s default account type",
+        "an accountant creates one; the class is derived, not sent",
+        "refuses an account type Odoo does not have",
+        "a technician cannot create one",
+        "an account created in a group lists its group",
+        "another organization reads none of them",
+        "an account with journal lines is not deleted, and the refusal is in both languages",
+        "a posted line is still immutable after the migration",
+        "refuses posting to an archived account",
+        "refuses posting to a code only an account group covers, naming the group"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/account-groups",
+          "norm": "accounting/account-groups"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/account-groups/${groupId}",
+          "norm": "accounting/account-groups/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/account-groups",
+          "norm": "accounting/account-groups"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/account-groups/${mine.body.rows[0]._id}",
+          "norm": "accounting/account-groups/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/coa/${created.body._id}",
+          "norm": "accounting/coa/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/coa/${created.body._id}",
+          "norm": "accounting/coa/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "test",
+        "accountant",
         "technician"
       ]
     },
