@@ -105,12 +105,61 @@ Open question this phase could not answer, for the tax adviser: **may a filed pe
 - Input VAT into the return; `inputVatModelled` becomes true; VAT return gains its net payable.
 - Lights up: `BankReconciliation`, `BankAccountManagement`, `TaxManagement`.
 
-### Phase 4 — Close and assets (0155–0158)
+### Phase 4 — Close and assets (numbers assigned at dispatch, contiguous from the then-current tip)
 - Year-end close entry, retained-earnings account, `RetainedEarnings` and `LossAccount` screens become real (currently blocked by their own documented absence).
 - Asset register, straight-line depreciation posting. `AssetsManagement` stops being a view of asset *accounts*.
-- **Close the month** screen.
+- **Close the month** screen. Two of its panels — "what is unpaid" and "what is unreconciled" — depend on Phase 2's aging endpoint and Phase 3's match queue, so it must run after both.
 
-### Phase 5 — Consolidate the surface (0159–0162 if needed)
+**Owner decisions, settled 2026-11-07. Build to these; do not re-litigate them.**
+
+1. **The year-end close gets a narrow exemption from the fiscal period lock.**
+   The design in the first draft of this plan was self-contradictory: it required
+   every month of the year to be locked *and* the close to be dated inside that
+   year, which `assertPeriodOpen` — added in Phase 1, inside the posting gateway —
+   refuses. The close entry is therefore the one posting a locked year must still
+   accept. `postJournalEntry` gains an exemption for `source = 'year_end_close'`
+   only, gated on `accounting:a` **and** on every month of that fiscal year
+   already being locked, stated in one place and audited. The close is dated the
+   last day of the fiscal year, where an accountant expects to find it.
+   The alternative — dating the close into the following year to dodge the lock —
+   was rejected: a closing entry that does not sit in the year it closes misleads
+   whoever audits the ledger later, and the workaround would be invisible in
+   review. This is a deliberate, documented hole in the lock, not an oversight;
+   whoever implements it should say so in the code at the exemption.
+
+2. **A closed year keeps reporting the trading it actually did.**
+   Once the close entry posts, it zeroes revenue and expense for that year, so a
+   report that sums ledger lines by entry year would show net income 0 for every
+   closed year. That is arithmetically true of the ledger and useless to the
+   reader. `GET /accounting/reports/net-income-by-year` must therefore exclude
+   `source = 'year_end_close'` lines, and so must `bi-reports.ts`, which claims
+   parity with it. In `finance-statements.ts`, `accountLedger` excludes the close
+   from `movement` and from the period debit/credit but **keeps** it in `closing`,
+   or `unclosedEarnings` double-counts against retained earnings on the balance
+   sheet; equity movement excludes it too, so `movementCheck` stays zero.
+   Four existing assertions that `periodClosesTracked` is false will need
+   updating: `server/tests/finance-statements.test.ts:115`,
+   `server/tests/net-income-by-year.test.ts:116`,
+   `app/tests/component/retained-earnings.test.tsx` and
+   `app/tests/component/pack-aa-finance.test.tsx`.
+
+Still open for the owner, and not assumed by Phase 2's build: whether unapplied
+customer money should post to `2400 Customer Advances` as built, or stay off the
+ledger until it is applied.
+
+### Phase 5 — Consolidate the surface — **DO NOT BUILD AS WRITTEN**
+See `docs/plans/FINANCE_PHASE5_CONSOLIDATION.md`: there are **49** finance and
+accounting screens, not the "~35" §4 assumed; every endpoint named in
+`AGGREGATE_GAP` is already served, so "retire the screens that only name a gap"
+retires nothing; 15 of the 49 have no home in five screens because they are not
+reports (a budget lifecycle, a report *builder*, an HR directory, a print
+document); the contents span six permission modules, and `advisor`/`frontdesk`
+hold `invoices` and `payments` with no `accounting` cell at all, so one module per
+screen would lock the front desk out of invoicing; and no phase was ever assigned
+to *create* Money In, Money Out, Bank or Ledger. §4 needs rework or Phase 5 needs
+shrinking to the genuinely duplicated screens. 20 questions are listed there.
+
+### Phase 5 (original text, superseded above)
 - Fold the ~35 screens into the five; retire the ones that only existed to name a gap; `npm run registry`.
 - Cost-centre reference on journal lines; `CostCenters` becomes real rather than a department directory.
 
