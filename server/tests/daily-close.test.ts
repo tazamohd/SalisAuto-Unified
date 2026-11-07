@@ -66,7 +66,7 @@ async function post(bearer: string, body: unknown, key: string | null = freshKey
   })
 }
 
-async function stored(businessDate: string, branchId = SEED.mainBranchId) {
+async function stored(businessDate: string, branchId: string = SEED.mainBranchId) {
   return withAuthPlane(harness.handle.db, async (tx) => {
     const rows = (await tx.execute(
       sql`select status, expected_cash_halalas, counted_cash_halalas, variance_halalas,
