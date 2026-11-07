@@ -8,18 +8,18 @@
 
 # Documentation status
 
-**Sources as of:** 2026-10-30
+**Sources as of:** 2026-11-02
 
 ## Coverage
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2057 |
+| Documents in `docs/` | 2061 |
 | In the numbered architecture | 265 |
-| In the pre-existing folders (classified, not yet migrated) | 1792 |
+| In the pre-existing folders (classified, not yet migrated) | 1796 |
 | Machine-generated from source | 143 |
-| Authored | 645 |
-| Substantive (> 1.2 kB) | 1925 |
+| Authored | 649 |
+| Substantive (> 1.2 kB) | 1929 |
 | Thin — placeholder or stub | 132 |
 | Required documents present | 37 of 37 |
 

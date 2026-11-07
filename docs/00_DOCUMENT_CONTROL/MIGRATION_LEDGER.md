@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-10-30
+**Status:** GENERATED · **Sources as of:** 2026-11-02
 
-Every one of the 1792 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1796 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 249 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 253 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -1471,6 +1471,20 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`enablement/manual/03-parts-billing.md`](../enablement/manual/03-parts-billing.md) | Manual Part 3 — Parts · Billing / القطع · الفوترة | `KEEP` | `23_BUSINESS_OPERATIONS` | Bilingual enablement manual and how-tos. |
 | [`enablement/manual/04-accounting-reports-growth.md`](../enablement/manual/04-accounting-reports-growth.md) | Manual Part 4 — Accounting · Reports · Growth / المحاسبة · التقارير · النمو | `KEEP` | `23_BUSINESS_OPERATIONS` | Bilingual enablement manual and how-tos. |
 | [`enablement/manual/05-people-portals-ai-admin.md`](../enablement/manual/05-people-portals-ai-admin.md) | Manual Part 5 — People · Portals · AI Platform · Administration · Account / الأشخاص · البوابات · منصة الذكاء الاصطناعي · الإدارة · الحساب | `KEEP` | `23_BUSINESS_OPERATIONS` | Bilingual enablement manual and how-tos. |
+
+### `docs/finance/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`finance/BACKLOG.md`](../finance/BACKLOG.md) | SALIS AUTO — Finance & Accounting backlog (Odoo-style) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/DECISIONS.md`](../finance/DECISIONS.md) | Finance build — decisions | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+
+### `docs/finance/packages/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`finance/packages/F1-01.md`](../finance/packages/F1-01.md) | F1-01 · Chart of accounts model and groups (A1, A2, A3) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/packages/F1-02.md`](../finance/packages/F1-02.md) | F1-02 · Saudi garage template + seed at sign-up (A4, A5) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 
 ### `docs/gov-access/`
 
