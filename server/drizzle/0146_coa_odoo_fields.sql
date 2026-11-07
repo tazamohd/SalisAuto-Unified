@@ -63,7 +63,8 @@ ALTER TABLE "chart_of_accounts"
 -- value that names no class at all is refused by the trigger with a message
 -- that says so. Used by the backfill here and by the trigger.
 CREATE OR REPLACE FUNCTION chart_of_accounts_default_type(p_class text) RETURNS text
-  LANGUAGE sql IMMUTABLE AS
+  LANGUAGE sql IMMUTABLE
+  SET search_path = pg_catalog AS
 $$
   SELECT CASE
     WHEN lower(p_class) LIKE 'asset%' THEN 'asset_current'
@@ -76,7 +77,7 @@ $$;
 --> statement-breakpoint
 
 -- Backfill: the class decides the default type …
-UPDATE "chart_of_accounts" SET "account_type" = chart_of_accounts_default_type("type")
+UPDATE "chart_of_accounts" SET "account_type" = public.chart_of_accounts_default_type("type")
   WHERE "account_type" IS NULL;
 --> statement-breakpoint
 -- … and the codes the seeded chart and posting.ts give a meaning are refined.
@@ -114,7 +115,8 @@ EXCEPTION WHEN duplicate_object THEN null; END $$;
 -- The five-class view of an Odoo account type — `accountClassOf` in the
 -- contract. `off_balance` is `Assets` (see packages/contract/src/entities/account.ts).
 CREATE OR REPLACE FUNCTION chart_of_accounts_class_of(p_account_type text) RETURNS text
-  LANGUAGE sql IMMUTABLE AS
+  LANGUAGE sql IMMUTABLE
+  SET search_path = pg_catalog AS
 $$
   SELECT CASE
     WHEN p_account_type IS NULL THEN NULL
@@ -128,7 +130,8 @@ $$
 $$;
 --> statement-breakpoint
 CREATE OR REPLACE FUNCTION chart_of_accounts_sync_class() RETURNS trigger
-  LANGUAGE plpgsql AS
+  LANGUAGE plpgsql
+  SET search_path = pg_catalog AS
 $$
 DECLARE
   derived text;
@@ -137,7 +140,7 @@ BEGIN
      OR (TG_OP = 'UPDATE'
          AND NEW.account_type IS NOT DISTINCT FROM OLD.account_type
          AND NEW.type IS DISTINCT FROM OLD.type) THEN
-    derived := chart_of_accounts_default_type(NEW.type);
+    derived := public.chart_of_accounts_default_type(NEW.type);
     IF derived IS NULL THEN
       RAISE EXCEPTION 'chart_of_accounts: "%" is not an account class and no account_type was given', NEW.type
         USING ERRCODE = 'check_violation';
@@ -145,15 +148,15 @@ BEGIN
     /* A re-spelling of the same class (`asset` → `Assets`) keeps the specific
      * type the row already has. */
     IF NEW.account_type IS NULL
-       OR chart_of_accounts_class_of(NEW.account_type) <> chart_of_accounts_class_of(derived) THEN
+       OR public.chart_of_accounts_class_of(NEW.account_type) <> public.chart_of_accounts_class_of(derived) THEN
       NEW.account_type := derived;
     END IF;
   END IF;
   /* Assigned only when the two disagree, so a row already in step is left
    * exactly as written (and any other BEFORE trigger comparing NEW.type with
    * OLD.type sees no change it did not cause). */
-  IF NEW.type IS DISTINCT FROM chart_of_accounts_class_of(NEW.account_type) THEN
-    NEW.type := chart_of_accounts_class_of(NEW.account_type);
+  IF NEW.type IS DISTINCT FROM public.chart_of_accounts_class_of(NEW.account_type) THEN
+    NEW.type := public.chart_of_accounts_class_of(NEW.account_type);
   END IF;
   RETURN NEW;
 END;
