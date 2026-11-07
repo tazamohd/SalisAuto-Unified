@@ -330,6 +330,31 @@ export async function recordPayment(
   }
 }
 
+/** The Register Payment wizard's body (finance F1-07, `registerPaymentBody`). */
+export interface RegisterPaymentInput {
+  paymentType: 'inbound' | 'outbound'
+  partnerId?: string
+  invoiceIds?: readonly string[]
+  method?: PaymentMethod
+  amountHalalas?: number
+  paymentDate?: string
+  memo?: string
+  reference?: string
+}
+
+/** Registers a payment in Accounting (`POST /accounting/payments`): against
+ *  the chosen invoices, or on account when none is chosen. The server picks
+ *  the journal from the method, matches the payment oldest due first and
+ *  leaves any excess open on the partner. Money moves, so the key is
+ *  required; one attempt, one key. */
+export async function registerPayment(input: RegisterPaymentInput, idempotencyKey: string): Promise<unknown> {
+  requireLive('register payments')
+  return repository.accountPayments.create(
+    asRowPatch<Parameters<typeof repository.accountPayments.create>[0]>(input),
+    { idempotencyKey }
+  )
+}
+
 /** Raises a receipt for the balance of an invoice.
  *
  *  Distinct from the receipt a payment raises automatically: this is the

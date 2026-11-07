@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1491,
-    "generated": 739,
-    "explicit": 752,
+    "endpoints": 1506,
+    "generated": 750,
+    "explicit": 756,
     "unauthenticated": 35,
-    "withPermissionGuard": 1396,
+    "withPermissionGuard": 1411,
     "withOtherNamedGuard": 21,
-    "idempotent": 16,
-    "withTests": 1305
+    "idempotent": 18,
+    "withTests": 1314
   },
   "collections": [
     {
@@ -52,6 +52,74 @@
       "deletable": true,
       "contracts": [
         "jobCard.odometerKm"
+      ]
+    },
+    {
+      "key": "paymentMethodLines",
+      "path": "accounting/payment-method-lines",
+      "table": "paymentMethodLines",
+      "module": "accounting",
+      "entity": "payment_method_line",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "writable": true,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": []
+    },
+    {
+      "key": "accountPayments",
+      "path": "accounting/payments",
+      "table": "accountPayments",
+      "module": "accounting",
+      "entity": "account_payment",
+      "search": [
+        "memo",
+        "reference"
+      ],
+      "sortable": [
+        "paymentDate",
+        "amountHalalas",
+        "createdAt"
+      ],
+      "filterable": [
+        "state",
+        "paymentType",
+        "partnerType",
+        "partnerId",
+        "journalId",
+        "source"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": false,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": [
+        "journal.journalCode"
       ]
     },
     {
@@ -1092,7 +1160,8 @@
       "deletable": true,
       "contracts": [
         "invoice.zatcaProfile",
-        "invoice.zatcaStatus"
+        "invoice.zatcaStatus",
+        "partner.isCorporateCustomerKind"
       ]
     },
     {
@@ -5726,6 +5795,379 @@
       ]
     },
     {
+      "id": "API-PAYMENTMETHODLINES-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/accounting/payment-method-lines",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — payment_method_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "payment_method_line",
+      "table": "paymentMethodLines",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PAYMENTMETHODLINES-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/accounting/payment-method-lines",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Create one row — payment_method_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "payment_method_line",
+      "table": "paymentMethodLines",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PAYMENTMETHODLINES-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/accounting/payment-method-lines/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Soft-delete one row — payment_method_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "payment_method_line",
+      "table": "paymentMethodLines",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PAYMENTMETHODLINES-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/payment-method-lines/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — payment_method_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "payment_method_line",
+      "table": "paymentMethodLines",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-PAYMENTMETHODLINES-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/accounting/payment-method-lines/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Update one row (optimistic concurrency on version) — payment_method_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "payment_method_line",
+      "table": "paymentMethodLines",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ACCOUNTING-PAYMENT-METHOD-LINES-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/accounting/payment-method-lines/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-PAYMENTMETHODLINES-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/accounting/payment-method-lines/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Soft-delete many rows — payment_method_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "payment_method_line",
+      "table": "paymentMethodLines",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-PAYMENTMETHODLINES-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/accounting/payment-method-lines/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Apply one patch to many rows — payment_method_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "payment_method_line",
+      "table": "paymentMethodLines",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-PAYMENTMETHODLINES-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/accounting/payment-method-lines/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — payment_method_line.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "payment_method_line",
+      "table": "paymentMethodLines",
+      "search": [
+        "name",
+        "nameAr",
+        "methodCode"
+      ],
+      "sortable": [
+        "sequence",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "journalId",
+        "methodCode",
+        "paymentType",
+        "active",
+        "branchId"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
       "id": "API-PAYMENTTERMS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/accounting/payment-terms",
@@ -6049,6 +6491,246 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": []
+    },
+    {
+      "id": "API-ACCOUNTPAYMENTS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/accounting/payments",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "journal.journalCode"
+      ],
+      "purpose": "List the collection with search, sort, filter and pagination — account_payment.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_payment",
+      "table": "accountPayments",
+      "search": [
+        "memo",
+        "reference"
+      ],
+      "sortable": [
+        "paymentDate",
+        "amountHalalas",
+        "createdAt"
+      ],
+      "filterable": [
+        "state",
+        "paymentType",
+        "partnerType",
+        "partnerId",
+        "journalId",
+        "source"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ACCOUNTING-PAYMENTS",
+      "method": "POST",
+      "path": "/api/v1/accounting/payments",
+      "source": "server/src/routes/accounting-payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "accounting",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "account-payment.RegisterPaymentBody",
+        "account-payment.registerPaymentBody",
+        "journal.AccountRole"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
+        "TS-SERVER-TESTS-RECONCILE-TEST-TS",
+        "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTPAYMENTS-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/payments/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "journal.journalCode"
+      ],
+      "purpose": "Read one row by ULID or business code — account_payment.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_payment",
+      "table": "accountPayments",
+      "search": [
+        "memo",
+        "reference"
+      ],
+      "sortable": [
+        "paymentDate",
+        "amountHalalas",
+        "createdAt"
+      ],
+      "filterable": [
+        "state",
+        "paymentType",
+        "partnerType",
+        "partnerId",
+        "journalId",
+        "source"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ACCOUNTING-PAYMENTS-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/accounting/payments/:id/cancel",
+      "source": "server/src/routes/accounting-payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "accounting",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ACCOUNTING-PAYMENTS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/accounting/payments/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "journal.journalCode"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTPAYMENTS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/accounting/payments/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "journal.journalCode"
+      ],
+      "purpose": "Export the filtered collection as a file — account_payment.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_payment",
+      "table": "accountPayments",
+      "search": [
+        "memo",
+        "reference"
+      ],
+      "sortable": [
+        "paymentDate",
+        "amountHalalas",
+        "createdAt"
+      ],
+      "filterable": [
+        "state",
+        "paymentType",
+        "partnerType",
+        "partnerId",
+        "journalId",
+        "source"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ACCOUNTING-REPORTS-ACCOUNT-ACTIVITY",
@@ -19441,6 +20123,7 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
@@ -19462,6 +20145,7 @@
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-RECONCILE-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
@@ -32717,7 +33401,8 @@
       "domain": "invoices",
       "contracts": [
         "invoice.zatcaProfile",
-        "invoice.zatcaStatus"
+        "invoice.zatcaStatus",
+        "partner.isCorporateCustomerKind"
       ],
       "purpose": "List the collection with search, sort, filter and pagination — invoice.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -32804,6 +33489,7 @@
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-NATIVE-DEEP-LINK-TEST-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
@@ -32818,6 +33504,7 @@
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
@@ -32833,11 +33520,13 @@
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-PDPL-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
+        "TS-SERVER-TESTS-RECONCILE-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS",
@@ -32859,7 +33548,8 @@
       "domain": "invoices",
       "contracts": [
         "invoice.zatcaProfile",
-        "invoice.zatcaStatus"
+        "invoice.zatcaStatus",
+        "partner.isCorporateCustomerKind"
       ],
       "purpose": "Read one row by ULID or business code — invoice.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -32895,6 +33585,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
@@ -32902,6 +33593,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
@@ -33277,7 +33969,8 @@
       "validates": false,
       "contracts": [
         "invoice.zatcaProfile",
-        "invoice.zatcaStatus"
+        "invoice.zatcaStatus",
+        "partner.isCorporateCustomerKind"
       ],
       "capability": "CAP-BILLING",
       "tests": [
@@ -33330,6 +34023,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
@@ -33343,10 +34037,12 @@
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-PDPL-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-RECONCILE-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
@@ -33464,6 +34160,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
@@ -33486,6 +34183,7 @@
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
@@ -33504,7 +34202,8 @@
       "domain": "invoices",
       "contracts": [
         "invoice.zatcaProfile",
-        "invoice.zatcaStatus"
+        "invoice.zatcaStatus",
+        "partner.isCorporateCustomerKind"
       ],
       "purpose": "Export the filtered collection as a file — invoice.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -33540,10 +34239,12 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
@@ -33588,12 +34289,14 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
@@ -33680,6 +34383,7 @@
       "tests": [
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
@@ -39260,6 +39964,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]

@@ -68,7 +68,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customers` | customers:? | generated | — | 27 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 34 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 36 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 8 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 14 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 8 |
@@ -94,7 +94,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/partners` | customers:? | generated | — | 1 |
 | POST | `/api/v1/partners` | customers:? | generated | — | 1 |
 | GET | `/api/v1/partners/:id` | customers:? | generated | — | 1 |
-| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 2 |
+| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 4 |
 | GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | **0** |
 | POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | **0** |
 | GET | `/api/v1/partners/export` | customers:? | generated | — | 1 |

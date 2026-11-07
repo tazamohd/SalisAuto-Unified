@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 808 relationships in the model, **379 are backed by a database foreign key** and **429 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 823 relationships in the model, **391 are backed by a database foreign key** and **432 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -828,6 +828,21 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-ACCOUNT-TAX-GRIDS-BRANCH-ID | `account_tax_grids` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-ACCOUNT-TAX-GRIDS-TAX-ID | `account_tax_grids` | `tax_id` | `account_taxes` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ACCOUNT-TAX-GRIDS-GRID-ID | `account_tax_grids` | `grid_id` | `tax_grids` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PAYMENT-METHOD-LINES-ORG-ID | `payment_method_lines` | `org_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PAYMENT-METHOD-LINES-BRANCH-ID | `payment_method_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-PAYMENT-METHOD-LINES-JOURNAL-ID | `payment_method_lines` | `journal_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PAYMENT-METHOD-LINES-PAYMENT-ACCOUNT-ID | `payment_method_lines` | `payment_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-ACCOUNT-PAYMENTS-ORG-ID | `account_payments` | `org_id` | `partners` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ACCOUNT-PAYMENTS-BRANCH-ID | `account_payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ACCOUNT-PAYMENTS-PARTNER-ID | `account_payments` | `partner_id` | `partners` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-ACCOUNT-PAYMENTS-JOURNAL-ID | `account_payments` | `journal_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ACCOUNT-PAYMENTS-PAYMENT-METHOD-LINE-ID | `account_payments` | `payment_method_line_id` | `payment_method_lines` | many-to-one | optional | DECLARED (FK) | no |
+| REL-ACCOUNT-PAYMENTS-MOVE-ID | `account_payments` | `move_id` | `journal_entries` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-ACCOUNT-PAYMENTS-REVERSAL-MOVE-ID | `account_payments` | `reversal_move_id` | `journal_entries` | many-to-one | optional | DECLARED (FK) | no |
+| REL-JOURNAL-LINE-PARTIAL-RECONCILES-ORG-ID | `journal_line_partial_reconciles` | `org_id` | `journal_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOURNAL-LINE-PARTIAL-RECONCILES-BRANCH-ID | `journal_line_partial_reconciles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOURNAL-LINE-PARTIAL-RECONCILES-DEBIT-LINE-ID | `journal_line_partial_reconciles` | `debit_line_id` | `journal_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOURNAL-LINE-PARTIAL-RECONCILES-CREDIT-LINE-ID | `journal_line_partial_reconciles` | `credit_line_id` | `journal_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
 
 ## Reference columns with no resolvable target
 
@@ -952,3 +967,6 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `consent_records` | `subject_id` |
 | `data_subject_requests` | `subject_id` |
 | `account_taxes` | `odoo_external_id` |
+| `payment_method_lines` | `odoo_external_id` |
+| `account_payments` | `source_id` |
+| `account_payments` | `odoo_external_id` |

@@ -15,7 +15,7 @@
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customers` | customers:? | token | `customers` | — | 27 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 34 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 36 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -41,7 +41,7 @@
 | GET | `/api/v1/partners` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/partners` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/partners/:id/history` | customers:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/partners/bulk-update` | customers:? | token | `partners` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/partners/export` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

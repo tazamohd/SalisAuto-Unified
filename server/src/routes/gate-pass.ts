@@ -41,6 +41,7 @@ import { presentRow, type RouteDeps } from './collections'
 import { readOrgDecision } from './org-decisions'
 import { CUSTOMER, requirePersona } from './portal'
 import { jobInvoiceSettlement } from './stage-gates'
+import { onAccountStanding } from '../accounting/on-account'
 import { latestGatePass, presentCustomerPass } from '../services/customer-gate-pass'
 
 /** Crockford base32 minus the letters a shop floor misreads as numbers
@@ -109,9 +110,20 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
        * idempotent re-read below, so a pass issued while the rule was off is
        * not handed out again once it is back on and the card owes money. */
       const requiresPayment = (await readOrgDecision(tx, principal.orgId, GATE_PASS_PAYMENT_DECISION)) ?? true
+      const settlement = requiresPayment ? await jobInvoiceSettlement(tx, jobCardId) : { issuedInvoices: 0, unpaidInvoices: 0 }
+      /* Finance F1-07 (D1): a corporate, insurer or fleet customer within its
+       * credit limit takes the car on account while its invoices are open. */
+      const standing =
+        requiresPayment && settlement.unpaidInvoices > 0
+          ? await onAccountStanding(tx, principal.orgId, typeof job.customerId === 'string' ? job.customerId : null, { jobCardId })
+          : null
       const release = checkGatePassRelease({
         requiresPayment,
-        ...(requiresPayment ? await jobInvoiceSettlement(tx, jobCardId) : { issuedInvoices: 0, unpaidInvoices: 0 }),
+        ...settlement,
+        onAccountEligible: standing?.eligible ?? false,
+        creditLimitExceeded: standing?.exceeded ?? false,
+        creditLimitHalalas: standing?.creditLimitHalalas ?? null,
+        openReceivableHalalas: standing?.openReceivableHalalas ?? 0,
       })
       if (release) {
         throw new ApiError('rule_violated', release.message, { field: release.field, messages: release.messages })

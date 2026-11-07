@@ -29,8 +29,8 @@
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 48 | `server/src/routes/invoices.ts` |
-| GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 22 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 52 | `server/src/routes/invoices.ts` |
+| GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 24 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 8 | `server/src/routes/invoices.ts` |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | — | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
@@ -39,10 +39,10 @@
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | token | — | yes | 4 | `server/src/routes/debit-notes.ts` |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 35 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 38 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | 6 | `server/src/routes/invoices.ts` |
-| GET | `/api/v1/invoices/export` | invoices:? | token | `invoices` | — | 18 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/invoices/summary` | invoices:v | token | — | — | 21 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/invoices/export` | invoices:? | token | `invoices` | — | 20 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/invoices/summary` | invoices:v | token | — | — | 23 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/sales-targets` | invoices:v | token | — | — | 1 | `server/src/routes/sales-targets.ts` |
 | POST | `/api/v1/sales-targets` | invoices:c | token | — | — | 1 | `server/src/routes/sales-targets.ts` |
 | DELETE | `/api/v1/sales-targets/:id` | invoices:d | token | — | — | 1 | `server/src/routes/sales-targets.ts` |

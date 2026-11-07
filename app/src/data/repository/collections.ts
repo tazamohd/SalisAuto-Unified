@@ -10,7 +10,16 @@ import type {
 } from '../compliance-types'
 import type { Collection } from './types'
 import type { RepairCaseRow } from './rows-repair-cases'
-import type { AccountGroupRow, AccountRow, AccountTaxRow, JournalEntryRow, PartnerRow, PaymentTermRow } from './rows-accounts'
+import type {
+  AccountGroupRow,
+  AccountPaymentRow,
+  AccountRow,
+  AccountTaxRow,
+  JournalEntryRow,
+  PartnerRow,
+  PaymentMethodLineRow,
+  PaymentTermRow,
+} from './rows-accounts'
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
@@ -187,6 +196,9 @@ export interface Repository {
   /* finance F1-06 */
   accountTaxes: Collection<AccountTaxRow>
   partners: Collection<PartnerRow>
+  /* finance F1-07 */
+  paymentMethodLines: Collection<PaymentMethodLineRow>
+  accountPayments: Collection<AccountPaymentRow>
   expenses: Collection<WithMeta<(typeof T.EXPENSES_DATA)[number]>>
   bankStatements: Collection<BankStatementRow>
   savedReports: Collection<SavedReportRow>
@@ -343,6 +355,9 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   /* finance F1-06 */
   accountTaxes: 'accounting/taxes',
   partners: 'partners',
+  /* finance F1-07 */
+  paymentMethodLines: 'accounting/payment-method-lines',
+  accountPayments: 'accounting/payments',
   expenses: 'accounting/expenses',
   bankStatements: 'bank-statements',
   savedReports: 'saved-reports',

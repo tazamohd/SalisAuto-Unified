@@ -33,6 +33,7 @@ import { assertTransition } from '../writers'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from './posting'
 import { documentReceivable, partnerIdFor } from './accounts'
 import { creditNoteLinesForPosting, documentIncomeLines, syncPaymentState } from './document-postings'
+import { matchEntryAgainstEntries } from './reconcile'
 
 type InvoiceRow = typeof invoices.$inferSelect
 type CreditNoteRow = typeof creditNotes.$inferSelect
@@ -90,11 +91,6 @@ export async function applyCreditNoteEffects(
     .where(eq(invoices.id, invoice.id))
     .returning()
   if (!noteAfter || !invoiceAfter) throw new Error('credit effects: the note or its invoice vanished under lock')
-  await syncPaymentState(tx, 'invoice', invoice.id, {
-    totalHalalas: invoiceAfter.totalHalalas,
-    paidHalalas: invoiceAfter.paidHalalas,
-    creditAppliedHalalas: invoiceAfter.creditAppliedHalalas,
-  })
 
   /* The reversal of the invoice's own posting, in proportion: Dr revenue for
    * the net credited and Dr VAT payable for the VAT reversed, against Cr
@@ -105,7 +101,8 @@ export async function applyCreditNoteEffects(
   /* F1-05: the partner's id, and the receivable the invoice's issue debited. */
   const partnerId = await partnerIdFor(tx, { orgId: invoice.orgId, customerId: note.customerId ?? invoice.customerId })
   const receivable = await documentReceivable(tx, invoice.orgId, 'invoice', invoice.id)
-  await postJournalEntry(tx, principal, {
+  const invoiceEntryId = await postedEntryIdOf(tx, 'invoice', invoice.id)
+  const noteEntryId = await postJournalEntry(tx, principal, {
     journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
     ref: note.code,
@@ -120,7 +117,7 @@ export async function applyCreditNoteEffects(
     partnerId,
     invoiceDate: issuedOn.toISOString().slice(0, 10),
     invoiceDateDue: issuedOn.toISOString().slice(0, 10),
-    reversedEntryId: await postedEntryIdOf(tx, 'invoice', invoice.id),
+    reversedEntryId: invoiceEntryId,
     lines: [
       /* F1-06: the mirror of the invoice's per-line posting. */
       ...(await documentIncomeLines(tx, principal, {
@@ -147,6 +144,15 @@ export async function applyCreditNoteEffects(
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },
     ],
+  })
+
+  /* F1-07: the note's receivable line is matched against the invoice's, so
+   * both moves' residuals and payment states follow from their lines. */
+  if (invoiceEntryId) await matchEntryAgainstEntries(tx, principal, noteEntryId, [invoiceEntryId])
+  await syncPaymentState(tx, 'invoice', invoice.id, {
+    totalHalalas: invoiceAfter.totalHalalas,
+    paidHalalas: invoiceAfter.paidHalalas,
+    creditAppliedHalalas: invoiceAfter.creditAppliedHalalas,
   })
 
   /* The note's own twin, now that its entry exists: what was applied to the
@@ -235,11 +241,6 @@ export async function applyDebitReversalEffects(
     .where(eq(debitNotes.id, debitNote.id))
     .returning()
   if (!noteAfter || !debitAfter) throw new Error('reversal effects: the note or its debit note vanished under lock')
-  await syncPaymentState(tx, 'debit_note', debitNote.id, {
-    totalHalalas: debitAfter.totalHalalas,
-    paidHalalas: debitAfter.paidHalalas,
-    creditAppliedHalalas: debitAfter.creditAppliedHalalas,
-  })
 
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
   /* F1-05: the partner's id, and the receivable the debit note debited. */
@@ -248,7 +249,8 @@ export async function applyDebitReversalEffects(
     customerId: note.customerId ?? debitNote.customerId,
   })
   const receivable = await documentReceivable(tx, debitNote.orgId, 'debit_note', debitNote.id)
-  await postJournalEntry(tx, principal, {
+  const debitEntryId = await postedEntryIdOf(tx, 'debit_note', debitNote.id)
+  const reversalEntryId = await postJournalEntry(tx, principal, {
     journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
     ref: note.code,
@@ -260,7 +262,7 @@ export async function applyDebitReversalEffects(
     partnerId,
     invoiceDate: issuedOn.toISOString().slice(0, 10),
     invoiceDateDue: issuedOn.toISOString().slice(0, 10),
-    reversedEntryId: await postedEntryIdOf(tx, 'debit_note', debitNote.id),
+    reversedEntryId: debitEntryId,
     lines: [
       /* F1-06: the mirror of the invoice's per-line posting. */
       ...(await documentIncomeLines(tx, principal, {
@@ -287,6 +289,19 @@ export async function applyDebitReversalEffects(
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },
     ],
+  })
+
+  /* F1-07: the note's receivable line is matched against the debit note's. */
+  if (debitEntryId) await matchEntryAgainstEntries(tx, principal, reversalEntryId, [debitEntryId])
+  await syncPaymentState(tx, 'debit_note', debitNote.id, {
+    totalHalalas: debitAfter.totalHalalas,
+    paidHalalas: debitAfter.paidHalalas,
+    creditAppliedHalalas: debitAfter.creditAppliedHalalas,
+  })
+  await syncPaymentState(tx, 'credit_note', note.id, {
+    totalHalalas: noteAfter.totalHalalas,
+    paidHalalas: noteAfter.refundedHalalas,
+    creditAppliedHalalas: noteAfter.appliedToReceivableHalalas,
   })
 
   await writeAudit(tx, {

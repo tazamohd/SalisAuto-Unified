@@ -20,7 +20,7 @@ import { parseWorkflowSteps } from '@salis/contract'
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
 /* finance F1-03 */
-import { LEGACY_JOURNAL_LABEL, moveStateOfStatus } from '@salis/contract'
+import { LEGACY_JOURNAL_LABEL, isCorporateCustomerKind, moveStateOfStatus } from '@salis/contract'
 import * as s from './db/schema'
 import type { Tx } from './db/tenant'
 import { inArray, or } from 'drizzle-orm'
@@ -46,8 +46,15 @@ import {
 } from './compliance-derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
 import { FUEL_COLLECTIONS } from './registry-fuel'
+import { PAYMENT_COLLECTIONS, matchedPaymentsOf, type MatchedPayment } from './registry-payments'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { context, openStored } from './security/encrypted-fields'
+
+/** A corporate, insurer or fleet customer an invoice is open on (finance F1-07, D1). */
+interface AccountCustomer {
+  name: string
+  nameAr: string | null
+}
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -832,15 +839,55 @@ export const COLLECTIONS: readonly CollectionDef[] = [
         'invoice',
         rows.map((row) => String(row.id)),
       )
-      return rows.map((row) => ({ ...row, move: facts.get(String(row.id)) ?? NO_MOVE }))
+      /* Finance F1-07: the payments matched against each move, and whether a
+       * still-open invoice is the account of a corporate, insurer or fleet
+       * customer (released on account at the gate, D1). */
+      const matched = await matchedPaymentsOf(
+        tx,
+        [...facts.values()].flatMap((f) => (f.moveId ? [f.moveId] : [])),
+      )
+      const customerIds = [...new Set(rows.flatMap((row) => (typeof row.customerId === 'string' ? [row.customerId] : [])))]
+      const accountCustomers = new Map(
+        customerIds.length
+          ? (
+              await tx
+                .select({ customerId: s.partners.customerId, kind: s.partners.customerKind, name: s.partners.name, nameAr: s.partners.nameAr })
+                .from(s.partners)
+                .where(inArray(s.partners.customerId, customerIds))
+            )
+              .filter((p) => isCorporateCustomerKind(p.kind))
+              .map((p) => [String(p.customerId), { name: p.name, nameAr: p.nameAr ?? null }] as const)
+          : [],
+      )
+      return rows.map((row) => {
+        const move = facts.get(String(row.id)) ?? NO_MOVE
+        return {
+          ...row,
+          move,
+          matchedPayments: move.moveId ? (matched.get(move.moveId) ?? []) : [],
+          onAccountCustomer: typeof row.customerId === 'string' ? (accountCustomers.get(row.customerId) ?? null) : null,
+        }
+      })
     },
     present: (row) => ({
       ...meta(row),
       id: row.code,
       moveId: (row as { move?: MoveFacts }).move?.moveId ?? null,
+      matchedPayments: (row as { matchedPayments?: MatchedPayment[] }).matchedPayments ?? [],
+      onAccount:
+        Boolean((row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer) &&
+        !['paid', 'draft', 'cancelled', 'credited'].includes(String(row.status)) &&
+        !['paid', 'in_payment', 'reversed'].includes(String((row as { move?: MoveFacts }).move?.paymentState ?? '')),
+      /* The account the vehicle is released on (D1): the partner's name in both
+       * languages, for the delivery desk. */
+      onAccountPartnerName: (row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer?.name ?? null,
+      onAccountPartnerNameAr: (row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer?.nameAr ?? null,
       paymentState: (row as { move?: MoveFacts }).move?.paymentState ?? null,
       residualHalalas: (row as { move?: MoveFacts }).move?.residualHalalas ?? null,
       cust: row.customerName,
+      /* Finance F1-07: the billed customer, so the Register Payment wizard can
+       * offer a partner's open invoices. */
+      customerId: row.customerId ?? null,
       amount: sarString(row.totalHalalas),
       due: dateUS(row.dueDate),
       status: row.status,
@@ -4127,6 +4174,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
    * reconciliation are owned end-to-end by `routes/fuel-logs.ts`. Defined in
    * `registry-fuel.ts`. */
   ...FUEL_COLLECTIONS,
+  ...PAYMENT_COLLECTIONS,
 
 ]
 

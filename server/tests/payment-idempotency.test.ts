@@ -230,8 +230,9 @@ describe('POST /receipts · validated, keyed, and posted like a payment', () => 
     expect(await paymentCount(invoice._id)).toBe(0)
   })
 
-  /* Finance F1-03: a Mada receipt posts in the MADA journal, to the mada and
-   * cards clearing account (template 1020). */
+  /* Finance F1-03: a Mada receipt posts in the MADA journal; F1-07: through
+   * its payment method line, to outstanding receipts (template 1900) until the
+   * bank statement clears it. */
   it('settles the balance by invoice code, clears the receipt and posts Dr card clearing / Cr receivables once', async () => {
     const token = await harness.token('accountant')
     const invoice = await issuedInvoice(token)
@@ -239,7 +240,7 @@ describe('POST /receipts · validated, keyed, and posted like a payment', () => 
     expect(invoice.totalHalalas).toBe(115_000)
 
     const before = {
-      cash: await accountBalance('1020'),
+      cash: await accountBalance('1900'),
       receivable: await accountBalance('1100'),
       revenue: await accountBalance('4000'),
     }
@@ -258,7 +259,7 @@ describe('POST /receipts · validated, keyed, and posted like a payment', () => 
     expect(await paymentCount(invoice._id)).toBe(1)
     expect(await paymentEntries(invoice._id)).toBe(1)
 
-    expect(await accountBalance('1020')).toBe(before.cash + invoice.totalHalalas)
+    expect(await accountBalance('1900')).toBe(before.cash + invoice.totalHalalas)
     expect(await accountBalance('1100')).toBe(before.receivable - invoice.totalHalalas)
     /* Revenue was recognised at issue; collection never touches it. */
     expect(await accountBalance('4000')).toBe(before.revenue)
@@ -269,7 +270,7 @@ describe('POST /receipts · validated, keyed, and posted like a payment', () => 
     expect((replay.json() as { id: string }).id).toBe(receipt.id)
     expect(await paymentCount(invoice._id)).toBe(1)
     expect(await paymentEntries(invoice._id)).toBe(1)
-    expect(await accountBalance('1020')).toBe(before.cash + invoice.totalHalalas)
+    expect(await accountBalance('1900')).toBe(before.cash + invoice.totalHalalas)
 
     /* A new key on the now-settled invoice is a new receipt for nothing. */
     const again = await post('/receipts', token, { invoiceId: code, method: 'Mada' }, freshKey('rcp-again'))

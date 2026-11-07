@@ -224,7 +224,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/inspection-media/bulk-update` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-media/export` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | 5 |
-| POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | explicit | — | 5 |
+| POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | explicit | — | 6 |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 6 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |

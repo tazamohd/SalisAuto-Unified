@@ -1,5 +1,13 @@
 import type { RepairCaseRow } from './rows-repair-cases'
-import type { AccountGroupRow, AccountRow, AccountTaxRow, PartnerRow, PaymentTermRow } from './rows-accounts'
+import type {
+  AccountGroupRow,
+  AccountPaymentRow,
+  AccountRow,
+  AccountTaxRow,
+  PartnerRow,
+  PaymentMethodLineRow,
+  PaymentTermRow,
+} from './rows-accounts'
 import * as T from '../generated/tables'
 import type {
   CalibrationEquipmentRow,
@@ -476,6 +484,9 @@ export const mockRepository: Repository = {
   /* finance F1-06: no design fixture; the organization's taxes come from the server. */
   accountTaxes: fixture<AccountTaxRow>([]),
   partners: fixture<PartnerRow>([]),
+  /* finance F1-07: no design fixture; method lines and payments come from the server. */
+  paymentMethodLines: fixture<PaymentMethodLineRow>([]),
+  accountPayments: fixture<AccountPaymentRow>([]),
   journalEntries: fixture(T.JOURNAL_ENTRIES),
   expenses: fixture(T.EXPENSES_DATA),
   /* No design fixture for either report-source table (F-028). An empty

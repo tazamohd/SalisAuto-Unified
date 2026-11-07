@@ -47,10 +47,12 @@ import {
 } from '@salis/contract/rules'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { applyDebitReversalEffects } from '../accounting/credit-effects'
-import { postJournalEntry } from '../accounting/posting'
+import { postedEntryIdOf } from '../accounting/posting'
+import { recordAccountPayment } from '../accounting/account-payments'
+import { matchLineAgainstEntries } from '../accounting/reconcile'
 import { NO_MOVE, moveFactOf, moveFactsOf, syncPaymentState, type MoveFacts } from '../accounting/document-postings'
 import { inheritedLineTaxIds, prepareDocumentLines } from '../accounting/taxes'
-import { documentReceivable, partnerIdFor } from '../accounting/accounts'
+import { documentReceivable, partnerFor } from '../accounting/accounts'
 import { writeAudit } from '../audit/audit'
 import { creditNoteLines, creditNoteRefunds, creditNotes, debitNoteLines, debitNotePayments, debitNotes, organizations } from '../db/schema'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../db/document-sequences'
@@ -558,36 +560,42 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
           .where(and(eq(debitNotes.id, dn.id), eq(debitNotes.version, dn.version)))
           .returning()
         if (!after) throw conflict('This debit note changed since you loaded it.')
+        /* Collecting turns the receivable into cash; revenue was recognised
+         * when the note was posted. F1-07: an inbound `account_payments` row,
+         * in the tender's journal through its payment method line (before, it
+         * was numbered in the INV journal to the cash role whatever the
+         * tender); its receivable line is matched against the note's. */
+        /* F1-05: credits the receivable the note's own posting debited. */
+        const partner = await partnerFor(tx, { orgId: dn.orgId, customerId: dn.customerId })
+        const receivable = await documentReceivable(tx, dn.orgId, 'debit_note', dn.id)
+        const notePrincipal = { ...principal, branchId: dn.branchId }
+        const recorded = await recordAccountPayment(tx, notePrincipal, {
+          paymentType: 'inbound',
+          partnerType: 'customer',
+          partnerRowId: partner?.id ?? null,
+          linePartnerId: partner?.id ?? dn.customerId,
+          method: input.method,
+          amountHalalas: amount,
+          paymentDate: paidOn,
+          memo: input.note ?? null,
+          reference: input.reference ?? null,
+          counterpart: receivable,
+          posting: {
+            source: 'debit_note_payment',
+            sourceId: payment.id,
+            ref: dn.code,
+            narration: `Payment received against debit note ${dn.code}`,
+            name: `Payment ${dn.code}`,
+          },
+          source: 'debit_note_payment',
+          sourceId: payment.id,
+        })
+        const noteEntryId = await postedEntryIdOf(tx, 'debit_note', dn.id)
+        if (noteEntryId) await matchLineAgainstEntries(tx, notePrincipal, recorded.counterpartLineId, [noteEntryId])
         await syncPaymentState(tx, 'debit_note', dn.id, {
           totalHalalas: after.totalHalalas,
           paidHalalas: after.paidHalalas,
           creditAppliedHalalas: after.creditAppliedHalalas,
-        })
-
-        /* Collecting turns the receivable into cash; revenue was recognised
-         * when the note was posted. Numbered in the INV journal with the
-         * note itself, to the cash role it always posted to (finance F1-03). */
-        /* F1-05: credits the receivable the note's own posting debited. */
-        const partnerId = await partnerIdFor(tx, { orgId: dn.orgId, customerId: dn.customerId })
-        const receivable = await documentReceivable(tx, dn.orgId, 'debit_note', dn.id)
-        await postJournalEntry(tx, { ...principal, branchId: dn.branchId }, {
-          journal: 'INV',
-          entryDate: paidOn,
-          ref: dn.code,
-          narration: `Payment received against debit note ${dn.code}`,
-          source: 'debit_note_payment',
-          sourceId: payment.id,
-          partnerId,
-          lines: [
-            { role: 'cash', debitHalalas: amount, name: `Payment ${dn.code}` },
-            {
-              ...receivable,
-              creditHalalas: amount,
-              partnerId,
-              name: `Payment ${dn.code}`,
-              dateMaturity: paidOn,
-            },
-          ],
         })
         await writeAudit(tx, {
           actor: principal,
@@ -1037,30 +1045,38 @@ export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<Invoi
             .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
             .returning()
           if (!after) throw conflict('This credit note changed since you loaded it.')
+          /* F1-07: an outbound `account_payments` row through the tender's
+           * payment method line; its Customer Refunds Payable line is matched
+           * against the note's refundable line. */
+          const refundPartner = await partnerFor(tx, { orgId: cn.orgId, customerId: cn.customerId })
+          const refundPrincipal = { ...principal, branchId: cn.branchId }
+          const refundPayment = await recordAccountPayment(tx, refundPrincipal, {
+            paymentType: 'outbound',
+            partnerType: 'customer',
+            partnerRowId: refundPartner?.id ?? null,
+            linePartnerId: refundPartner?.id ?? cn.customerId,
+            method: input.method,
+            amountHalalas: amount,
+            paymentDate: paidOn,
+            memo: input.note ?? null,
+            reference: input.reference ?? null,
+            counterpart: { role: 'customerRefunds' },
+            posting: {
+              source: 'credit_note_refund',
+              sourceId: refund.id,
+              ref: cn.code,
+              narration: `Refund against credit note ${cn.code} (${dn.code})`,
+              name: `Refund ${cn.code}`,
+            },
+            source: 'credit_note_refund',
+            sourceId: refund.id,
+          })
+          const noteEntryId = await postedEntryIdOf(tx, 'credit_note', cn.id)
+          if (noteEntryId) await matchLineAgainstEntries(tx, refundPrincipal, refundPayment.counterpartLineId, [noteEntryId])
           await syncPaymentState(tx, 'credit_note', cn.id, {
             totalHalalas: after.totalHalalas,
             paidHalalas: after.refundedHalalas,
             creditAppliedHalalas: after.appliedToReceivableHalalas,
-          })
-          const refundPartnerId = await partnerIdFor(tx, { orgId: cn.orgId, customerId: cn.customerId })
-          await postJournalEntry(tx, { ...principal, branchId: cn.branchId }, {
-            journal: 'INV',
-            entryDate: paidOn,
-            ref: cn.code,
-            narration: `Refund against credit note ${cn.code} (${dn.code})`,
-            source: 'credit_note_refund',
-            sourceId: refund.id,
-            partnerId: refundPartnerId,
-            lines: [
-              {
-                role: 'customerRefunds',
-                debitHalalas: amount,
-                partnerId: refundPartnerId,
-                name: `Refund ${cn.code}`,
-                dateMaturity: paidOn,
-              },
-              { role: 'cash', creditHalalas: amount, name: `Refund ${cn.code}` },
-            ],
           })
           await writeAudit(tx, {
             actor: principal,

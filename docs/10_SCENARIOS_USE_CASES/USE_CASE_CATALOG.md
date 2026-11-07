@@ -15,12 +15,14 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-356 behavioural use cases.
+358 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-POST-ACCOUNTING-EXPENSES-ID-APPROVE | POST /accounting/expenses/:id/approve | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/expenses.ts` |
 | UC-POST-ACCOUNTING-EXPENSES-ID-PAY | POST /accounting/expenses/:id/pay | accountant, test | accounting:e | — | — | — | — | `server/src/routes/expenses.ts` |
+| UC-POST-ACCOUNTING-PAYMENTS | POST /accounting/payments | accountant, test | accounting:c | — | yes | — | yes | `server/src/routes/accounting-payments.ts` |
+| UC-POST-ACCOUNTING-PAYMENTS-ID-CANCEL | POST /accounting/payments/:id/cancel | accountant, test | accounting:e | — | yes | — | — | `server/src/routes/accounting-payments.ts` |
 | UC-PATCH-ACCOUNTING-SETTINGS | PATCH /accounting/settings | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/accounting-settings.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS | POST /accounting/supplier-bills | accountant, test | accounting:c | — | yes | — | yes | `server/src/routes/payables.ts` |
 | UC-PATCH-ACCOUNTING-SUPPLIER-BILLS-ID | PATCH /accounting/supplier-bills/:id | accountant, test | accounting:e | — | — | — | — | `server/src/routes/payables.ts` |

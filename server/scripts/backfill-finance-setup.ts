@@ -36,6 +36,7 @@ export interface BackfillLine {
   rolesMapped: number
   paymentTermsCreated: number
   taxesCreated: number
+  methodLinesCreated: number
 }
 
 export interface BackfillSummary {
@@ -46,6 +47,7 @@ export interface BackfillSummary {
   rolesMapped: number
   paymentTermsCreated: number
   taxesCreated: number
+  methodLinesCreated: number
   failed: number
 }
 
@@ -74,6 +76,7 @@ export async function backfillFinanceSetup(
     rolesMapped: 0,
     paymentTermsCreated: 0,
     taxesCreated: 0,
+    methodLinesCreated: 0,
     failed: 0,
   }
   for (const org of orgs) {
@@ -96,8 +99,9 @@ export async function backfillFinanceSetup(
       summary.rolesMapped += result.rolesMapped
       summary.paymentTermsCreated += result.paymentTermsCreated
       summary.taxesCreated += result.taxesCreated
+      summary.methodLinesCreated += result.methodLinesCreated
       log(
-        `org ${org.org_id} ${org.name}: +${result.groupsCreated} groups +${result.accountsCreated} accounts +${result.journalsCreated} journals +${result.rolesMapped} default accounts +${result.paymentTermsCreated} payment terms +${result.taxesCreated} taxes`,
+        `org ${org.org_id} ${org.name}: +${result.groupsCreated} groups +${result.accountsCreated} accounts +${result.journalsCreated} journals +${result.rolesMapped} default accounts +${result.paymentTermsCreated} payment terms +${result.taxesCreated} taxes +${result.methodLinesCreated} payment method lines`,
       )
     } catch (err) {
       summary.failed += 1
@@ -105,7 +109,7 @@ export async function backfillFinanceSetup(
     }
   }
   log(
-    `total: ${orgs.length} organization(s), +${summary.groupsCreated} groups +${summary.accountsCreated} accounts +${summary.journalsCreated} journals +${summary.rolesMapped} default accounts +${summary.paymentTermsCreated} payment terms +${summary.taxesCreated} taxes, ${summary.failed} failed`,
+    `total: ${orgs.length} organization(s), +${summary.groupsCreated} groups +${summary.accountsCreated} accounts +${summary.journalsCreated} journals +${summary.rolesMapped} default accounts +${summary.paymentTermsCreated} payment terms +${summary.taxesCreated} taxes +${summary.methodLinesCreated} payment method lines, ${summary.failed} failed`,
   )
   return summary
 }

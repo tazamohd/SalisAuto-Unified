@@ -629,6 +629,46 @@ describe('the correction path still works', () => {
   })
 })
 
+describe('a payment is canceled by a mirror entry (finance F1-07)', () => {
+  /** `POST /accounting/payments/:id/cancel` undoes the matches on the mutable
+   *  twins and posts a reversal; the payment's own posted entry keeps every
+   *  line, amount and account it had, and still refuses an UPDATE. */
+  it('cancels a Register Payment without touching its posted entry', async () => {
+    const accountant = await harness.token('accountant')
+    const created = await post(
+      '/invoices',
+      accountant,
+      { customerName: 'Immutability Payment Customer', dueDate: '2026-12-31', lines: [{ description: 'Oil', kind: 'part', qty: 1, unitPriceHalalas: 10_000 }] },
+      `inv-${id()}`,
+    )
+    expect(created.statusCode, created.body).toBe(201)
+    const invoiceId = (created.json() as { _id: string })._id
+    expect((await post(`/invoices/${invoiceId}/issue`, accountant, {})).statusCode).toBe(200)
+    const paid = await post('/accounting/payments', accountant, { paymentType: 'inbound', invoiceIds: [invoiceId], method: 'Cash' }, `pay-${id()}`)
+    expect(paid.statusCode, paid.body).toBe(201)
+    const { _id: paymentId, moveId } = paid.json() as { _id: string; moveId: string }
+
+    const snapshot = () =>
+      rows<{ id: string; account_id: string; debit_halalas: string; credit_halalas: string; deleted_at: unknown }>(
+        sql`select id, account_id, debit_halalas, credit_halalas, deleted_at from journal_lines where journal_entry_id = ${moveId} order by sort`,
+      )
+    const header = () => rows<{ status: string; state: string; version: number }>(sql`select status, state, version from journal_entries where id = ${moveId}`)
+    const linesBefore = await snapshot()
+    const headerBefore = await header()
+
+    const canceled = await post(`/accounting/payments/${paymentId}/cancel`, accountant, {}, `cancel-${id()}`)
+    expect(canceled.statusCode, canceled.body).toBe(200)
+
+    expect(await snapshot()).toEqual(linesBefore)
+    expect(await header()).toEqual(headerBefore)
+    const [reversal] = await rows<{ id: string; reversed_entry_id: string }>(
+      sql`select id, reversed_entry_id from journal_entries where source = 'account_payment_cancel' and source_id = ${paymentId}`,
+    )
+    expect(reversal!.reversed_entry_id).toBe(moveId)
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_lines set debit_halalas = 0 where journal_entry_id = ${moveId}`)))?.code).toBe('42501')
+  })
+})
+
 /* ═══════════════════════════ the twin tables are the mutable half (F1-04) ═══ */
 
 describe('the mutable twins of a posted entry and its lines (drizzle/0149)', () => {

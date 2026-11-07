@@ -108,6 +108,21 @@ export const financeTemplatePaymentTerm = z.object({
 })
 export type FinanceTemplatePaymentTerm = z.infer<typeof financeTemplatePaymentTerm>
 
+/** A payment method line the template opens on one of its journals (finance
+ *  F1-07, Odoo `account.payment.method.line`). `immediate`: the money lands on
+ *  the journal's own account (cash); otherwise it waits on the outstanding
+ *  account of its direction until the bank statement. A line on a per-branch
+ *  journal (the cash box) is opened on every branch's journal of that type. */
+export const financeTemplatePaymentMethodLine = z.object({
+  journalCode: z.string().trim().min(1).max(8),
+  methodCode: z.string().trim().min(1).max(32),
+  paymentType: z.enum(['inbound', 'outbound']),
+  name: label,
+  nameAr: label,
+  immediate: z.boolean(),
+})
+export type FinanceTemplatePaymentMethodLine = z.infer<typeof financeTemplatePaymentMethodLine>
+
 /** The roles an organization's default accounts play — what Odoo keeps as
  *  company-level defaults (receivable and payable properties, the income and
  *  expense category accounts, the transfer, cash-difference and exchange
@@ -146,5 +161,8 @@ export const financeSeedResult = z.object({
   /** Template taxes whose account is archived or missing in this organization
    *  and were created with no account (reported, not silently dropped). */
   taxesWithoutAccount: z.number().int().min(0),
+  /** Payment method lines created (finance F1-07), skipped by journal +
+   *  method + direction when present. */
+  methodLinesCreated: z.number().int().min(0),
 })
 export type FinanceSeedResult = z.infer<typeof financeSeedResult>

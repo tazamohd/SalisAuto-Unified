@@ -11,6 +11,9 @@ import { EmptyState, ErrorState } from '@/components/ui/States'
 import { InvoiceStatusBadge } from './Invoices'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
+import { RegisterPaymentModal } from './RegisterPaymentModal'
+import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
+import { PAYMENT_METHOD_LABELS, type PaymentMethodCode } from '@contract'
 import { fromHalalas, invoiceMoney } from './money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -18,6 +21,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 
 type Invoice = RowOf<'invoices'>
+type AccountPayment = RowOf<'accountPayments'>
 
 /** Collections view: what's owed, what's been received, and the button that
  *  takes the money.
@@ -46,6 +50,8 @@ export function Payments() {
   const navigate = useNavigate()
   const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
+  const [registering, setRegistering] = useState(false)
+  const canRegister = can('accounting', 'c')
 
   const { outstandingHalalas, collectedHalalas, derived } = useMemo(() => {
     let owed = 0
@@ -94,6 +100,24 @@ export function Payments() {
     },
   ]
 
+  const headerActions =
+    canRegister || can('invoices', 'c') ? (
+      <div className="flex flex-wrap items-center gap-2">
+        {canRegister ? (
+          <Button size="md" variant="outline" onClick={() => setRegistering(true)}>
+            <Icon name="HandCoins" size={16} />
+            {t('Register payment')}
+          </Button>
+        ) : null}
+        {can('invoices', 'c') ? (
+          <Button size="md" onClick={() => navigate('/invoice-create')}>
+            <Icon name="Plus" size={16} />
+            {t('New Invoice')}
+          </Button>
+        ) : null}
+      </div>
+    ) : null
+
   const statCards = (
     <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-1 gap-6 sm:grid-cols-2'}>
       <StatCard
@@ -141,14 +165,7 @@ export function Payments() {
         <MobilePageHeader
           icon="Wallet"
           title={t('Payments')}
-          actions={
-            can('invoices', 'c') ? (
-              <Button size="md" onClick={() => navigate('/invoice-create')}>
-                <Icon name="Plus" size={16} />
-                {t('New Invoice')}
-              </Button>
-            ) : undefined
-          }
+          actions={headerActions ?? undefined}
         />
 
         {statCards}
@@ -183,6 +200,8 @@ export function Payments() {
         {paying ? (
           <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
         ) : null}
+        {can('accounting', 'v') ? <AccountPaymentsCard /> : null}
+        {registering ? <RegisterPaymentModal open onClose={() => setRegistering(false)} /> : null}
       </>
     )
   }
@@ -191,14 +210,7 @@ export function Payments() {
     <>
       <ListPageHeader
         title={t('Payments')}
-        actions={
-          can('invoices', 'c') ? (
-            <Button size="md" onClick={() => navigate('/invoice-create')}>
-              <Icon name="Plus" size={16} />
-              {t('New Invoice')}
-            </Button>
-          ) : null
-        }
+        actions={headerActions}
       />
 
       {statCards}
@@ -233,7 +245,74 @@ export function Payments() {
       {paying ? (
         <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
       ) : null}
+      {can('accounting', 'v') ? <AccountPaymentsCard /> : null}
+      {registering ? <RegisterPaymentModal open onClose={() => setRegistering(false)} /> : null}
     </>
+  )
+}
+
+/** The payments Accounting holds (finance F1-07, `GET /accounting/payments`):
+ *  every movement of money with a customer or vendor, what of it is matched to
+ *  documents and what stays open on account. Read-only; the figures are the
+ *  server's. */
+function AccountPaymentsCard() {
+  const { t, rtl } = usePreferences()
+  const { data: payments = [], isLoading, error, refetch } = useCollection('accountPayments')
+
+  const methodLabel = (code: string | null) =>
+    code && code in PAYMENT_METHOD_LABELS ? PAYMENT_METHOD_LABELS[code as PaymentMethodCode][rtl ? 'ar' : 'en'] : '—'
+
+  const columns: Column<AccountPayment>[] = [
+    { header: 'Date', cell: (p) => <span dir="ltr">{p.paymentDate}</span> },
+    { header: 'Partner', cell: (p) => (rtl && p.partnerNameAr ? p.partnerNameAr : (p.partnerName ?? '—')) },
+    { header: 'Journal', cell: (p) => p.journalCode ?? '—', code: true },
+    { header: 'Method', cell: (p) => methodLabel(p.methodCode) },
+    {
+      header: 'Amount',
+      cell: (p) => <Money sar={fromHalalas(p.paymentType === 'outbound' ? -p.amountHalalas : p.amountHalalas)} className="font-semibold" />,
+    },
+    { header: 'On account', cell: (p) => <Money sar={fromHalalas(Math.abs(p.residualHalalas))} /> },
+    { header: 'State', cell: (p) => <AccountPaymentStateChip state={p.state} /> },
+  ]
+
+  return (
+    <Card className="mt-6">
+      <div className="border-b border-border px-[18px] py-[13px]">
+        <p className="font-display text-sm font-bold text-heading">{t('Registered payments')}</p>
+      </div>
+      {error ? (
+        <div className="p-6">
+          <ErrorState title={t("Couldn't load the payments")} description={error.message} onRetry={() => void refetch()} />
+        </div>
+      ) : (
+        <DataTable
+          caption="Registered payments"
+          columns={columns}
+          rows={payments}
+          rowKey={(p) => p._id ?? `${p.paymentDate}-${p.amountHalalas}`}
+          loading={isLoading}
+          mobileCard={(p) => (
+            <div className="flex flex-col gap-1.5 text-[13px]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-semibold text-heading">{rtl && p.partnerNameAr ? p.partnerNameAr : (p.partnerName ?? '—')}</span>
+                <AccountPaymentStateChip state={p.state} />
+              </div>
+              <div className="flex items-center justify-between gap-3 text-body">
+                <span dir="ltr">{p.paymentDate} · {p.journalCode ?? '—'} · {methodLabel(p.methodCode)}</span>
+                <Money sar={fromHalalas(p.paymentType === 'outbound' ? -p.amountHalalas : p.amountHalalas)} className="font-semibold" />
+              </div>
+            </div>
+          )}
+          empty={
+            <EmptyState
+              icon="HandCoins"
+              title={t('No payments registered')}
+              description={t('Payments taken at the counter or registered here appear in this list.')}
+            />
+          }
+        />
+      )}
+    </Card>
   )
 }
 

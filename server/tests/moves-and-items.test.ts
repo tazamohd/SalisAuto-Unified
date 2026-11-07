@@ -144,7 +144,7 @@ describe('a customer invoice is an out_invoice move', () => {
     for (const item of items.filter((i) => i.account_code !== '1100')) expect(item.residual).toBeNull()
   })
 
-  it('a payment is a plain entry whose receivable line starts with its own negative residual', async () => {
+  it('a payment is a plain entry whose receivable line is matched against the invoice', async () => {
     const invoice = await issueInvoice()
     const paid = await call(
       'POST',
@@ -159,10 +159,12 @@ describe('a customer invoice is an out_invoice move', () => {
     expect(move.move_type).toBe('entry')
     expect(move.partner_id).toBe(invoice.customerId)
     const receivable = (await itemsOf(move.id)).find((item) => item.account_code === '1100')!
-    expect(Number(receivable.residual)).toBe(-20_000)
+    /* F1-07: the payment's receivable line (−20 000 when posted) is matched
+     * against the invoice's at once, so nothing is left open on it. */
+    expect(Number(receivable.residual)).toBe(0)
     expect(receivable.partner_id).toBe(invoice.customerId)
     expect(receivable.date_maturity).toBeTruthy()
-    // A plain entry has no payment-state twin; matching (F1-07) is what would move the invoice's.
+    // A plain entry has no payment-state twin; matching moves the invoice's.
     expect(await paymentStateOf(move.id)).toBeNull()
     const invoiceMove = await moveOf('invoice', invoice._id)
     // F1-06: settling the invoice moves its payment-state twin (the twin is mutable; the posted entry is not).

@@ -27,7 +27,6 @@
  */
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { allocateLineAmounts, allocateProportionally } from '@salis/contract/rules'
-import { paymentStateOf } from '@salis/contract'
 import {
   creditNoteLines,
   debitNoteLines,
@@ -37,7 +36,8 @@ import {
   parts,
 } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
-import { postedEntryIdOf, type PostingLine } from './posting'
+import { type PostingLine } from './posting'
+import { syncPaymentStateFromLines } from './reconcile'
 import { defaultSaleTax, loadTaxes, type TaxRow } from './taxes'
 
 /** A document line as a posting reads it. */
@@ -251,29 +251,33 @@ export async function creditNoteLinesForPosting(tx: Tx, orgId: string, creditNot
   })
 }
 
-/** Moves a posted document's payment-state twin to what it still owes
- *  (`total − paid − credit applied`), so the move's `payment_state` and
- *  residual follow a payment or a credit note.
+/** Moves a posted document's payment-state twin after a payment or a
+ *  credit note. Finance F1-07: the twin is recomputed from the move's matched
+ *  lines (`syncPaymentStateFromLines`), bounded by what the document's own
+ *  columns say it still owes (`total − paid − credit applied`), so a payment
+ *  recorded before matching existed still counts.
  *
  *  Only the mutable twin changes — the frozen entry and its lines are never
  *  touched (0106). A document with no posted entry (legacy) or no twin has
- *  nothing to move. F1-07's matching engine, when it lands, will own this
- *  state; until then the settlement paths call it. */
+ *  nothing to move. */
 export async function syncPaymentState(
   tx: Tx,
-  source: 'invoice' | 'debit_note' | 'credit_note',
+  source: 'invoice' | 'debit_note' | 'credit_note' | 'supplier_bill',
   sourceId: string,
   /** For a credit note, `paidHalalas` is what was refunded in money and
    *  `creditAppliedHalalas` what was applied to the receivable. */
   amounts: { totalHalalas: number; paidHalalas: number; creditAppliedHalalas: number },
 ): Promise<void> {
-  const entryId = await postedEntryIdOf(tx, source, sourceId)
-  if (!entryId) return
-  const residual = Math.max(0, amounts.totalHalalas - amounts.paidHalalas - amounts.creditAppliedHalalas)
-  await tx
-    .update(journalEntryPaymentState)
-    .set({ paymentState: paymentStateOf(residual, amounts.totalHalalas), amountResidualHalalas: residual })
-    .where(eq(journalEntryPaymentState.journalEntryId, entryId))
+  const [entry] = await tx
+    .select({ id: journalEntries.id, orgId: journalEntries.orgId })
+    .from(journalEntries)
+    .where(and(eq(journalEntries.source, source), eq(journalEntries.sourceId, sourceId), isNull(journalEntries.deletedAt)))
+    .limit(1)
+  if (!entry) return
+  await syncPaymentStateFromLines(tx, entry.orgId, entry.id, {
+    totalHalalas: amounts.totalHalalas,
+    capResidualHalalas: amounts.totalHalalas - amounts.paidHalalas - amounts.creditAppliedHalalas,
+  })
 }
 
 /** The move a document produced and where its payment stands, for a

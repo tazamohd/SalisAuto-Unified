@@ -37,6 +37,7 @@ import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
 import { registerAccountingSettingsRoutes } from './routes/accounting-settings'
+import { registerAccountingPaymentRoutes } from './routes/accounting-payments'
 import { registerBudgetRoutes } from './routes/budgets'
 import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
@@ -1050,6 +1051,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerFinanceStatementRoutes(api, { db: deps.db })
       registerAccountingSettingsRoutes(api, { db: deps.db })
+      registerAccountingPaymentRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
       registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })

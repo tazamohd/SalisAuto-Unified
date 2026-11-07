@@ -93,6 +93,7 @@
  *  An issue inserts its submission row (a fresh key) and never locks an
  *  existing one, so issue and apply cannot wait on each other in a cycle.
  */
+import { matchingNumberOf } from '@salis/contract'
 import { and, eq, sql } from 'drizzle-orm'
 import { documentSequences } from './schema'
 import type { Tx } from './tenant'
@@ -179,6 +180,16 @@ export async function nextDocumentCode(
   const n = await allocate(tx, prefix, opts.yearly ? year : 0)
   const pad = String(n).padStart(4, '0')
   return opts.yearly ? `${prefix}-${year}-${pad}` : `${prefix}-${pad}`
+}
+
+/** The organization's next matching number (finance F1-07, Odoo's
+ *  `account.full.reconcile` name): `A00001`, `A00002`, … gapless per
+ *  organization and never reset, from the same counter table as every
+ *  document code, under its own key (`MATCH`, period 0). Taken by the
+ *  matching engine inside the reconciling transaction, after the lines'
+ *  reconcile-state rows, so it is the last lock a reconcile takes. */
+export async function nextMatchingNumber(tx: Tx): Promise<string> {
+  return matchingNumberOf(await allocate(tx, 'MATCH', 0))
 }
 
 /** Locks the org's invoice hash-chain head and returns the previous hash — the

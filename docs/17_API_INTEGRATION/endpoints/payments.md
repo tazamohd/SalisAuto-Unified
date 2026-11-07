@@ -23,7 +23,7 @@
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | token | — | — | 4 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | token | — | — | 2 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | token | — | — | 5 | `server/src/routes/invoices.ts` |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 29 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 31 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/payments` | payments:? | token | `payments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id` | payments:? | token | `payments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id/history` | payments:v | token | — | — | 1 | `server/src/routes/history.ts` |

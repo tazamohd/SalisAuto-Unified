@@ -8241,6 +8241,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accountPayments",
         "invoices"
       ],
       "crud": {

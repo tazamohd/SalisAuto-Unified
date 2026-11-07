@@ -92,6 +92,9 @@ export interface PostingInput {
    *  `MISC`, or `CSH1` for the posting branch's cash journal (`journalFor`).
    *  Its entries are numbered `INV/2026/00001` from that journal's sequence. */
   journal: string
+  /** The journal by id, when the caller already resolved it (a payment's
+   *  method line names its journal, finance F1-07). Wins over `journal`. */
+  journalId?: string
   entryDate: string
   /** The business document this entry came from, e.g. `INV-2026-0142`. */
   ref: string | null
@@ -149,7 +152,11 @@ export async function postJournalEntry(
   if (failure) throw ruleViolated(failure.message)
 
   const resolved = await resolveAccounts(tx, principal)
-  const journal = journalFor(resolved, input.journal, principal.branchId)
+  const byJournalId = input.journalId
+    ? Object.values(resolved.journals).find((j) => j.id === input.journalId && j.active)
+    : undefined
+  if (input.journalId && !byJournalId) throw ruleViolated('The payment journal is archived or not of this organization.')
+  const journal = byJournalId ?? journalFor(resolved, input.journal, principal.branchId)
 
   /* Each line's account, by id where the role or the caller already knows it,
    * by code otherwise. A role with no account refuses the whole posting. */

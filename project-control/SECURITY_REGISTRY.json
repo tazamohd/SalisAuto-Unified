@@ -11,6 +11,7 @@
     "rlsTables": [
       "account_groups",
       "account_journals",
+      "account_payments",
       "account_tax_grids",
       "account_taxes",
       "admin_ip_allowlist",
@@ -155,6 +156,7 @@
       "job_timer_settings",
       "journal_entries",
       "journal_entry_payment_state",
+      "journal_line_partial_reconciles",
       "journal_line_reconcile_state",
       "journal_lines",
       "journal_sequences",
@@ -204,6 +206,7 @@
       "parts_network_quotations",
       "parts_network_quotes",
       "parts_network_requests",
+      "payment_method_lines",
       "payment_terms",
       "payment_tokens",
       "payments",
@@ -310,6 +313,7 @@
     "forcedTables": [
       "account_groups",
       "account_journals",
+      "account_payments",
       "account_tax_grids",
       "account_taxes",
       "admin_ip_allowlist",
@@ -454,6 +458,7 @@
       "job_timer_settings",
       "journal_entries",
       "journal_entry_payment_state",
+      "journal_line_partial_reconciles",
       "journal_line_reconcile_state",
       "journal_lines",
       "journal_sequences",
@@ -503,6 +508,7 @@
       "parts_network_quotations",
       "parts_network_quotes",
       "parts_network_requests",
+      "payment_method_lines",
       "payment_terms",
       "payment_tokens",
       "payments",
@@ -9129,6 +9135,114 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "payment_method_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "payment_method_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "payment_method_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "payment_method_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "account_payments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "account_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "account_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "account_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "journal_line_partial_reconciles",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "journal_line_partial_reconciles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "journal_line_partial_reconciles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "journal_line_partial_reconciles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0152_payments_and_matching.sql"
       }
     ],
     "triggers": [
@@ -11052,6 +11166,24 @@
         "table": "account_tax_grids",
         "function": "bump_version",
         "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "payment_method_lines_bump_version",
+        "table": "payment_method_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "account_payments_bump_version",
+        "table": "account_payments",
+        "function": "bump_version",
+        "file": "server/drizzle/0152_payments_and_matching.sql"
+      },
+      {
+        "name": "journal_line_partial_reconciles_bump_version",
+        "table": "journal_line_partial_reconciles",
+        "function": "bump_version",
+        "file": "server/drizzle/0152_payments_and_matching.sql"
       }
     ],
     "contextFunctions": [
@@ -11061,9 +11193,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 261,
-      "rlsEnabled": 297,
-      "forced": 297,
+      "tenantScopedTables": 264,
+      "rlsEnabled": 300,
+      "forced": 300,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11219,7 +11351,8 @@
       "server/drizzle/0148_journals_settings_sequences.sql",
       "server/drizzle/0149_moves_and_items.sql",
       "server/drizzle/0150_partners_payment_terms.sql",
-      "server/drizzle/0151_taxes.sql"
+      "server/drizzle/0151_taxes.sql",
+      "server/drizzle/0152_payments_and_matching.sql"
     ]
   },
   "authenticationSurface": [

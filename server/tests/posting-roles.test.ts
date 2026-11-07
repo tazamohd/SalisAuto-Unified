@@ -229,11 +229,15 @@ describe('every automatic posting carries a journal and its sequence number', ()
 
     const card = await postedBy('payment', await pay(issued._id, 'Mada', 10_000))
     expectJournal(card, 'MADA')
-    expect(card.accounts.get('1020')?.debit).toBe(10_000)
+    /* Finance F1-07: a card or a transfer posts through its journal's payment
+     * method line, which names no account, so the money waits on outstanding
+     * receipts (1900) until the bank statement clears it — Odoo's shape. Before
+     * F1-07 it went straight to the mada clearing (1020) or the bank (1010). */
+    expect(card.accounts.get('1900')?.debit).toBe(10_000)
 
     const transfer = await postedBy('payment', await pay(issued._id, 'Bank transfer', 10_000))
     expectJournal(transfer, 'BNK1')
-    expect(transfer.accounts.get('1010')?.debit).toBe(10_000)
+    expect(transfer.accounts.get('1900')?.debit).toBe(10_000)
     expect(transfer.accounts.get('1100')?.credit).toBe(10_000)
   })
 
@@ -309,7 +313,9 @@ describe('every automatic posting carries a journal and its sequence number', ()
       )
       const settled = await postedBy('supplier_bill_payment', payment!.id)
       expectJournal(settled, 'BNK1')
-      expect(settled.accounts.get('1010')?.credit).toBe(115_000)
+      /* F1-07: a transfer to a supplier waits on outstanding payments (2900)
+       * until the bank statement clears it; before F1-07 it credited 1010. */
+      expect(settled.accounts.get('2900')?.credit).toBe(115_000)
     })
 
     it('a goods receipt posts in BILL', async () => {

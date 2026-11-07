@@ -63,7 +63,7 @@ export function DeliveryBilling({
   estimates: readonly EstimateRow[]
   onChanged?: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -143,6 +143,14 @@ export function DeliveryBilling({
   }
 
   const nothing = invoices.length === 0 && toInvoice.length === 0
+  /* Finance F1-07 (D1): a corporate, insurer or fleet customer's invoices
+   * stay open on its account; within its credit limit it takes the car. The
+   * line names the account the invoice is on, not whether the pass was issued
+   * (the gate pass itself says that). */
+  const onAccount = invoices.find((row) => row.onAccount)
+  const onAccountName = onAccount
+    ? (rtl && onAccount.onAccountPartnerNameAr ? onAccount.onAccountPartnerNameAr : onAccount.onAccountPartnerName) ?? ''
+    : ''
 
   return (
     <div className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-3">
@@ -233,6 +241,15 @@ export function DeliveryBilling({
           </div>
         )
       })}
+
+      {onAccount ? (
+        <p className="m-0 flex items-center gap-1.5 text-[12.5px] text-body" role="status">
+          <Icon name="Building2" size={14} className="flex-shrink-0 text-salis-blue" />
+          <span>
+            {t('On account')}: <span className="font-semibold text-heading">{onAccountName}</span>
+          </span>
+        </p>
+      ) : null}
 
       {invoices.length > 0 && invoices.every((row) => row.status === 'paid') && toInvoice.length === 0 ? (
         <p className="m-0 text-[12.5px] text-muted">{t('Every invoice on this job card is settled.')}</p>

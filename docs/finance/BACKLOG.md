@@ -37,11 +37,11 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 - [x] C3 Shared payment-state chip
 
 ### F1-07 · Payments, matching, cash/bank journals, on-account
-- [ ] C4 `payments` through outstanding accounts
-- [ ] C5 Payment method → journal per branch
-- [ ] C6 Register Payment API + wizard
-- [ ] C7 Matching engine (partial/full reconciles)
-- [ ] D1 On-account release (D7) in gate pass
+- [x] C4 `payments` through outstanding accounts
+- [x] C5 Payment method → journal per branch
+- [x] C6 Register Payment API + wizard
+- [x] C7 Matching engine (partial/full reconciles)
+- [x] D1 On-account release (D7) in gate pass
 
 ### F1-08 · Import from Odoo: chart, partners, external IDs
 - [ ] G1 `odoo_external_ids`

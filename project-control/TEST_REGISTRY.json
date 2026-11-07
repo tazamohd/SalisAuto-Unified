@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 710,
-    "cases": 7494,
+    "suites": 715,
+    "cases": 7532,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 16,
       "E2E": 490,
-      "FINANCIAL_INTEGRITY": 395,
+      "FINANCIAL_INTEGRITY": 423,
       "SECURITY": 327,
-      "UNIT_OR_API": 5558,
+      "UNIT_OR_API": 5568,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -10546,6 +10546,35 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-REGISTER-PAYMENT-TEST-TSX",
+      "file": "app/tests/register-payment.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the Payments screen",
+        "the Register Payment wizard",
+        "the delivery desk"
+      ],
+      "cases": [
+        "lists the payments Accounting holds, with their state in words",
+        "offers Register payment to accounting:c only",
+        "shows the partner and the state in Arabic",
+        "offers the customer’s open invoices only, sends the wizard body and shows the server’s figures",
+        "reuses the attempt’s key when the same payment is retried after a failure",
+        "refuses an on-account payment with no amount before it reaches the server",
+        "names the account the invoice is on, and whose",
+        "says it in Arabic with the Arabic name",
+        "says nothing of an account for an invoice that is not on one"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
+        "accountant",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ROUTE-SMOKE-TEST-TSX",
       "file": "app/tests/route-smoke.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12934,6 +12963,98 @@
         "customer",
         "qc",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+      "file": "server/tests/account-payments.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "a counter payment is an account payment",
+        "POST /accounting/payments · the Register Payment wizard",
+        "POST /accounting/payments/:id/cancel",
+        "GET /accounting/payments · the generic read-only collection"
+      ],
+      "cases": [
+        "cash is immediate: paid, Dr the cash journal’s account, and matched against the invoice with one number",
+        "a card waits on the outstanding receipts account: in process, and the invoice in payment",
+        "a part payment leaves the invoice partial with the rest open",
+        "refuses a role without accounting:c and a request without an Idempotency-Key",
+        "pays an invoice in full by default, and a replay of the same key is the same payment",
+        "pays part of an invoice: the invoice is partial",
+        "refuses a tender that is not a method code: no silent fall-back to cash",
+        "pays two invoices oldest first and leaves an excess open on the partner",
+        "takes a payment on account from a partner alone, and refuses documents of two partners",
+        "refuses an invoice paid outbound (400) and a draft invoice (422)",
+        "undoes the matches with a mirror entry, never an update of the posted one",
+        "reopens an invoice the counter finished: part by the wizard, the rest at the counter, the wizard part cancelled",
+        "refuses to cancel a counter payment: it is corrected on its document",
+        "lists and reads payments with an id and a version, and takes no generic write",
+        "serves nothing of another organization"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${row.partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments/${presented._id}/cancel",
+          "norm": "accounting/payments/*/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payments/${found[0]!._id}",
+          "norm": "accounting/payments/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/payments/${found[0]!._id}",
+          "norm": "accounting/payments/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/payments/${found[0]!._id}",
+          "norm": "accounting/payments/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "advisor"
       ]
     },
     {
@@ -23045,6 +23166,59 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
+      "file": "server/tests/gate-pass-on-account.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the gate pass on account (D1)"
+      ],
+      "cases": [
+        "releases a corporate customer’s vehicle with the invoice open, and the invoice reads on account",
+        "refuses above the credit limit in both languages, and a payment on account brings it back within",
+        "keeps a corporate vehicle waiting for an invoice of the card billed to nobody",
+        "keeps an individual customer waiting for the payment"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "PATCH",
+          "path": "/partners/${row!.id}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/gate-pass",
+          "norm": "job-cards/*/gate-pass"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoiceId}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
       "file": "server/tests/gate-pass-payment.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -25468,6 +25642,7 @@
         "a draft entry is still editable, and still has to balance",
         "the posting path writes its lines before the entry is posted",
         "the correction path still works",
+        "a payment is canceled by a mirror entry (finance F1-07)",
         "the mutable twins of a posted entry and its lines (drizzle/0149)"
       ],
       "cases": [
@@ -25494,11 +25669,12 @@
         "refuses an unbalanced draft at commit, with 23514",
         "an issued invoice posts a frozen, balanced entry through the ordinary route",
         "a credit note posts a reversing entry and leaves the original untouched",
+        "cancels a Register Payment without touching its posted entry",
         "can be updated — payment state, residual, matching number — while the entry and its lines still refuse",
         "a posted entry’s state cannot be flipped by an UPDATE",
         "keep a payment state inside the five Odoo words"
       ],
-      "caseCount": 26,
+      "caseCount": 27,
       "touches": [
         {
           "method": "POST",
@@ -25519,6 +25695,16 @@
           "method": "POST",
           "path": "/invoices/${invoice._id}/credit-notes",
           "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments/${paymentId}/cancel",
+          "norm": "accounting/payments/*/cancel"
         }
       ],
       "touchesRoles": [
@@ -27058,7 +27244,7 @@
       ],
       "cases": [
         "carries its dates and the receivable line carries its maturity",
-        "a payment is a plain entry whose receivable line starts with its own negative residual",
+        "a payment is a plain entry whose receivable line is matched against the invoice",
         "sets reversed_entry_id on the reversal and never on the original",
         "names the supplier, the due date and the payable line’s maturity",
         "starts its payment-state twin at the whole bill, not just the remainder its own payable line carries",
@@ -28625,6 +28811,70 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS",
+      "file": "server/tests/payment-method-lines.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the template’s lines",
+        "writes"
+      ],
+      "cases": [
+        "are seeded on the organization’s journals",
+        "refuses a role without accounting:c, a duplicate line, a foreign journal and an unknown branch",
+        "a branch line wins for a payment made in that branch, and its own account makes it immediate",
+        "deletes an unused line"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/payment-method-lines/${line._id}",
+          "norm": "accounting/payment-method-lines/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/payment-method-lines/${line._id}",
+          "norm": "accounting/payment-method-lines/*"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
       "file": "server/tests/payment-terms.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -28746,7 +28996,7 @@
         "captures exactly once when confirms race each other",
         "charges the browser token, returns the 3-D Secure URL, and never sends a card number",
         "records a declined card as failed and an amount mismatch as unapplied, posting neither",
-        "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr card clearing",
+        "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments",
         "leaves a refused refund retryable under the same key, and never pays it twice",
         "keeps a refund the gateway paid but the books could not record out of the retryable state",
         "requires an Idempotency-Key, and refuses a payment from another invoice",
@@ -33664,6 +33914,49 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-RECONCILE-TEST-TS",
+      "file": "server/tests/reconcile.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "reconcileLines",
+        "unreconcilePartial"
+      ],
+      "cases": [
+        "matches two payments against one invoice and stamps one number on the whole group",
+        "leaves a partial match unnumbered with the rest open",
+        "refuses a non-reconcilable line, lines of different accounts and lines of different partners",
+        "gives the amount back to both lines and clears the group’s number"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REFERRALS-TEST-TS",
       "file": "server/tests/referrals.test.ts",
       "kind": "UNIT_OR_API",
@@ -35461,6 +35754,7 @@
         "RBAC",
         "posting",
         "POST /accounting/supplier-bills/:id/payments",
+        "POST /accounting/payments · a bill paid through the Register Payment wizard",
         "POST /accounting/supplier-bills/:id/void",
         "tenant isolation",
         "GET /accounting/payables/summary",
@@ -35496,6 +35790,7 @@
         "bounds paidOn by the bill date and today (Riyadh), both inclusive; a refusal writes nothing",
         "refuses any payment on a bill dated after today: no paid-on date can satisfy both bounds",
         "lists a bill\\'s payments",
+        "pays a posted bill outbound: the bill is paid, its own figures and its move agree",
         "voids a draft with a reason and posts nothing",
         "voids a posted bill with the exact mirror entry, returning every balance",
         "refuses voiding a partially paid bill (422)",
@@ -35508,7 +35803,7 @@
         "refuses a payment above the remaining balance, or of nothing",
         "checkBillPaidOn: bill date and today inclusive, before or after refused on paidOn"
       ],
-      "caseCount": 40,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -35589,6 +35884,11 @@
           "method": "GET",
           "path": "/accounting/supplier-bills/${bill.code}/payments",
           "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
         }
       ],
       "touchesRoles": [

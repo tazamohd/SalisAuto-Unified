@@ -30,6 +30,7 @@ _No document has been written in this section yet. Until one is, the material li
 | [`docs/finance/packages/F1-05.md`](../finance/packages/F1-05.md) | F1-05 · Partners and payment terms (B1, B2, B3, B4, B5) | `KEEP` |
 | [`docs/finance/packages/F1-06.md`](../finance/packages/F1-06.md) | F1-06 · Taxes and invoices as moves (D2, C1, C2, C3) | `KEEP` |
 | [`docs/finance/packages/F1-07.md`](../finance/packages/F1-07.md) | F1-07 · Payments, matching, cash/bank journals, on-account (C4, C5, C6, C7, D1) | `KEEP` |
+| [`docs/finance/packages/F1-08.md`](../finance/packages/F1-08.md) | F1-08 · Import from Odoo: chart, partners, external IDs (G1, G2, G3) | `KEEP` |
 | [`docs/management/financial-plan.md`](../management/financial-plan.md) | SALIS AUTO -- Financial Plan and Projections | `MOVE` |
 | [`docs/marketing/pricing-guide.md`](../marketing/pricing-guide.md) | SALIS AUTO -- Pricing Guide | `MOVE` |
 | [`docs/marketing/roi-calculator.md`](../marketing/roi-calculator.md) | SALIS AUTO -- ROI Calculator | `MOVE` |

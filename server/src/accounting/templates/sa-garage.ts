@@ -19,6 +19,7 @@ import type {
   FinanceTemplateDefaultAccounts,
   FinanceTemplateGroup,
   FinanceTemplateJournal,
+  FinanceTemplatePaymentMethodLine,
   FinanceTemplatePaymentTerm,
   FinanceTemplateTax,
   FinanceTemplateTaxGrid,
@@ -93,7 +94,7 @@ export const SA_GARAGE_ACCOUNTS: readonly FinanceTemplateAccount[] = [
   account('2150', 'Insurance Settlements Held', 'تسويات التأمين المحتجزة', 'liability_current'),
   account('2200', 'Salaries Payable', 'رواتب مستحقة', 'liability_current'),
   account('2210', 'Payroll Deductions Payable (GOSI)', 'استقطاعات الرواتب المستحقة', 'liability_current'),
-  account('2300', 'Customer Refunds Payable', 'مبالغ مستردة للعملاء', 'liability_current'),
+  account('2300', 'Customer Refunds Payable', 'مبالغ مستردة للعملاء', 'liability_current', true),
   account('2400', 'Goods Received Not Billed', 'بضائع مستلمة غير مفوترة', 'liability_current'),
   account('2900', 'Outstanding Payments', 'مدفوعات معلقة', 'liability_current', true),
   account('3000', "Owner's Equity", 'حقوق المالك', 'equity'),
@@ -122,6 +123,35 @@ export const SA_GARAGE_JOURNALS: readonly FinanceTemplateJournal[] = [
   { code: 'CSH1', name: 'Cash', nameAr: 'النقدية', type: 'cash', defaultAccountCode: '1000', perBranch: true },
   { code: 'MADA', name: 'Mada and Cards', nameAr: 'مدى والبطاقات', type: 'bank', defaultAccountCode: '1020', perBranch: false },
   { code: 'MISC', name: 'Miscellaneous Operations', nameAr: 'العمليات المتنوعة', type: 'general', defaultAccountCode: null, perBranch: false },
+]
+
+/** The payment method lines each template journal opens with (finance F1-07,
+ *  Odoo `account.payment.method.line`). Cash is immediate: its lines land on
+ *  the cash journal's own account. Cards and bank transfers wait on the
+ *  outstanding account of their direction until the bank statement says the
+ *  money arrived (F2-06). The cash lines open on every branch's cash journal. */
+const methodLine = (
+  journalCode: string,
+  methodCode: string,
+  paymentType: 'inbound' | 'outbound',
+  name: string,
+  nameAr: string,
+  immediate = false,
+): FinanceTemplatePaymentMethodLine => ({ journalCode, methodCode, paymentType, name, nameAr, immediate })
+
+export const SA_GARAGE_PAYMENT_METHOD_LINES: readonly FinanceTemplatePaymentMethodLine[] = [
+  methodLine('CSH1', 'Cash', 'inbound', 'Cash', 'نقدًا', true),
+  methodLine('CSH1', 'Cash', 'outbound', 'Cash', 'نقدًا', true),
+  methodLine('MADA', 'Mada', 'inbound', 'Mada', 'مدى'),
+  methodLine('MADA', 'Visa', 'inbound', 'Visa', 'فيزا'),
+  methodLine('MADA', 'Mastercard', 'inbound', 'Mastercard', 'ماستركارد'),
+  methodLine('MADA', 'Credit', 'inbound', 'Credit card', 'بطاقة ائتمان'),
+  methodLine('BNK1', 'Bank transfer', 'inbound', 'Bank transfer', 'تحويل بنكي'),
+  methodLine('BNK1', 'Bank Transfer', 'inbound', 'Bank transfer', 'تحويل بنكي'),
+  methodLine('BNK1', 'Cheque', 'inbound', 'Cheque', 'شيك'),
+  methodLine('BNK1', 'Bank transfer', 'outbound', 'Bank transfer', 'تحويل بنكي'),
+  methodLine('BNK1', 'Bank Transfer', 'outbound', 'Bank transfer', 'تحويل بنكي'),
+  methodLine('BNK1', 'Cheque', 'outbound', 'Cheque', 'شيك'),
 ]
 
 /** The boxes of the Saudi VAT return the template names. Named, not numbered:

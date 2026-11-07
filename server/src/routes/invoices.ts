@@ -41,7 +41,9 @@ import {
   quantityToMilli,
 } from '@salis/contract/rules'
 import { z } from 'zod'
-import { alreadyPosted, postJournalEntry } from '../accounting/posting'
+import { alreadyPosted, postJournalEntry, postedEntryIdOf } from '../accounting/posting'
+import { recordAccountPayment } from '../accounting/account-payments'
+import { matchLineAgainstEntries } from '../accounting/reconcile'
 import {
   NO_MOVE,
   documentIncomeLines,
@@ -54,9 +56,8 @@ import {
 import { inheritedLineTaxIds, prepareDocumentLines, resolveLineTaxIds } from '../accounting/taxes'
 import {
   customerDocumentPosting,
-  customerPaymentJournal,
   documentReceivable,
-  partnerIdFor,
+  partnerFor,
 } from '../accounting/accounts'
 import { applyCreditNoteEffects } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
@@ -119,8 +120,10 @@ const INVOICES = () => must('invoices')
 
 /** An invoice as the collection serves it, with its move's facts (`moveId`, `paymentState`, `residualHalalas`). */
 async function presentInvoice(tx: Tx, principal: Principal, row: Record<string, unknown>) {
-  const move = await moveFactOf(tx, 'invoice', String(row.id))
-  return presentRow(INVOICES(), principal, { ...row, move })
+  const def = INVOICES()
+  /* The collection's own augment (F1-07: matched payments, on account). */
+  const [augmented] = def.augment ? await def.augment(tx, [row]) : [{ ...row, move: await moveFactOf(tx, 'invoice', String(row.id)) }]
+  return presentRow(def, principal, augmented as Record<string, unknown>)
 }
 const LINES = () => must('invoiceLines')
 const PAYMENTS = () => must('invoicePayments')
@@ -1890,7 +1893,13 @@ export async function settleInvoice(
    * a partial credit the customer owes less, and paying the original amount
    * would drive receivables negative. With no credits this is `total − paid`
    * exactly as before. */
-  const balance = invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas
+  const documentBalance = invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas
+  /* F1-07: a payment registered in Accounting (the wizard) settles the move
+   * through matching only, so the move's residual can be below what the
+   * invoice's own columns say. Whichever is lower is what is still owed. */
+  const twin = await moveFactOf(tx, 'invoice', invoice.id)
+  const balance =
+    twin.residualHalalas === null ? documentBalance : Math.min(documentBalance, Math.max(0, twin.residualHalalas))
   const amount = input.amountHalalas === 'balance' ? balance : input.amountHalalas
 
   const failure = checkPayment({
@@ -1906,7 +1915,7 @@ export async function settleInvoice(
    * invoice, a zero amount and an over-payment with its own words, so this is
    * a backstop that legal data cannot trip; a partial payment on a partial
    * invoice is a same-state move and passes. */
-  const next = paid + invoice.creditAppliedHalalas >= invoice.totalHalalas ? 'paid' : 'partial'
+  const next = paid + invoice.creditAppliedHalalas >= invoice.totalHalalas || amount >= balance ? 'paid' : 'partial'
   assertTransition('invoice', invoice.status, next)
 
   const paymentId = ulid()
@@ -1939,11 +1948,6 @@ export async function settleInvoice(
     })
     .where(eq(invoices.id, invoice.id))
     .returning()
-  await syncPaymentState(tx, 'invoice', invoice.id, {
-    totalHalalas: invoice.totalHalalas,
-    paidHalalas: paid,
-    creditAppliedHalalas: invoice.creditAppliedHalalas,
-  })
 
   const [receipt] = await tx
     .insert(receipts)
@@ -1978,36 +1982,46 @@ export async function settleInvoice(
    * a second issue attempt really can arrive.
    *
    * Finance F1-03: in the journal of the tender — the branch's cash journal,
-   * MADA for cards, BNK1 for a transfer or cheque — and to that journal's
-   * account role (`customerPaymentJournal`). */
-  const paymentJournal = customerPaymentJournal(input.method)
+   * MADA for cards, BNK1 for a transfer or cheque. F1-07: through that
+   * journal's payment method line (`paymentMethodLineFor`): cash lands on the
+   * cash journal's own account, a card or a transfer on outstanding receipts
+   * until the bank statement clears it. The payment is an `account_payments`
+   * row mirroring this one, and its receivable line is matched against the
+   * invoice's. */
   /* F1-05: the payment credits the receivable the invoice's issue debited
    * (individual, corporate or the partner's own), never today's kind. */
   const receivable = await documentReceivable(tx, invoice.orgId, 'invoice', invoice.id)
-  const paymentPartnerId = await partnerIdFor(tx, { orgId: invoice.orgId, customerId: invoice.customerId })
-  await postJournalEntry(tx, principal, {
-    journal: paymentJournal.journal,
-    entryDate: paidOn,
-    ref: invoice.code,
-    narration:
-      input.via === 'receipt'
-        ? `Receipt ${receipt.code} against ${invoice.code}`
-        : `Payment received against ${invoice.code}`,
+  const partner = await partnerFor(tx, { orgId: invoice.orgId, customerId: invoice.customerId })
+  const recorded = await recordAccountPayment(tx, principal, {
+    paymentType: 'inbound',
+    partnerType: 'customer',
+    partnerRowId: partner?.id ?? null,
+    linePartnerId: partner?.id ?? invoice.customerId,
+    method: input.method,
+    amountHalalas: amount,
+    paymentDate: paidOn,
+    memo: input.note ?? null,
+    reference: input.reference ?? null,
+    counterpart: receivable,
+    posting: {
+      source: 'payment',
+      sourceId: paymentId,
+      ref: invoice.code,
+      narration:
+        input.via === 'receipt'
+          ? `Receipt ${receipt.code} against ${invoice.code}`
+          : `Payment received against ${invoice.code}`,
+      name: `Payment ${invoice.code}`,
+    },
     source: 'payment',
     sourceId: paymentId,
-    /* A payment is a plain entry; its receivable line names the customer and
-     * matures on the payment date. */
-    partnerId: paymentPartnerId,
-    lines: [
-      { role: paymentJournal.role, debitHalalas: amount, name: `Payment ${invoice.code}` },
-      {
-        ...receivable,
-        creditHalalas: amount,
-        partnerId: paymentPartnerId,
-        name: `Payment ${invoice.code}`,
-        dateMaturity: paidOn,
-      },
-    ],
+  })
+  const invoiceEntryId = await postedEntryIdOf(tx, 'invoice', invoice.id)
+  if (invoiceEntryId) await matchLineAgainstEntries(tx, principal, recorded.counterpartLineId, [invoiceEntryId])
+  await syncPaymentState(tx, 'invoice', invoice.id, {
+    totalHalalas: invoice.totalHalalas,
+    paidHalalas: paid,
+    creditAppliedHalalas: invoice.creditAppliedHalalas,
   })
 
   /* CC-07: a payment that settles the invoice is the `paid` trigger. Accrued
@@ -2127,33 +2141,37 @@ export async function recordCreditNoteRefund(
     .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
     .returning()
   if (!after) throw conflict('This credit note changed since you loaded it.')
+  /* Money leaves through the tender's journal, as a payment arrives (F1-07:
+   * an outbound `account_payments` row). Its Customer Refunds Payable line is
+   * matched against the note's refundable line. */
+  const refundPartner = await partnerFor(tx, { orgId: invoice.orgId, customerId: invoice.customerId })
+  const refundPayment = await recordAccountPayment(tx, principal, {
+    paymentType: 'outbound',
+    partnerType: 'customer',
+    partnerRowId: refundPartner?.id ?? null,
+    linePartnerId: refundPartner?.id ?? invoice.customerId,
+    method: input.method,
+    amountHalalas: amount,
+    paymentDate: paidOn,
+    memo: input.note ?? null,
+    reference: input.reference ?? null,
+    counterpart: { role: 'customerRefunds' },
+    posting: {
+      source: 'credit_note_refund',
+      sourceId: refund.id,
+      ref: cn.code,
+      narration: `Refund against credit note ${cn.code} (${invoice.code})`,
+      name: `Refund ${cn.code}`,
+    },
+    source: 'credit_note_refund',
+    sourceId: refund.id,
+  })
+  const noteEntryId = await postedEntryIdOf(tx, 'credit_note', cn.id)
+  if (noteEntryId) await matchLineAgainstEntries(tx, principal, refundPayment.counterpartLineId, [noteEntryId])
   await syncPaymentState(tx, 'credit_note', cn.id, {
     totalHalalas: after.totalHalalas,
     paidHalalas: after.refundedHalalas,
     creditAppliedHalalas: after.appliedToReceivableHalalas,
-  })
-
-  /* Money leaves through the tender's journal, as a payment arrives. */
-  const refundJournal = customerPaymentJournal(input.method)
-  const refundPartnerId = await partnerIdFor(tx, { orgId: invoice.orgId, customerId: invoice.customerId })
-  await postJournalEntry(tx, principal, {
-    journal: refundJournal.journal,
-    entryDate: paidOn,
-    ref: cn.code,
-    narration: `Refund against credit note ${cn.code} (${invoice.code})`,
-    source: 'credit_note_refund',
-    sourceId: refund.id,
-    partnerId: refundPartnerId,
-    lines: [
-      {
-        role: 'customerRefunds',
-        debitHalalas: amount,
-        partnerId: refundPartnerId,
-        name: `Refund ${cn.code}`,
-        dateMaturity: paidOn,
-      },
-      { role: refundJournal.role, creditHalalas: amount, name: `Refund ${cn.code}` },
-    ],
   })
 
   await writeAudit(tx, {

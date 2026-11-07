@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-PostgreSQL, accessed through Drizzle ORM. 272 tables, 4999 columns, 152 migrations.
+PostgreSQL, accessed through Drizzle ORM. 275 tables, 5054 columns, 153 migrations.
 
 ## Migrations
 
@@ -168,24 +168,25 @@ PostgreSQL, accessed through Drizzle ORM. 272 tables, 4999 columns, 152 migratio
 | `server/drizzle/0149_moves_and_items.sql` | — |
 | `server/drizzle/0150_partners_payment_terms.sql` | — |
 | `server/drizzle/0151_taxes.sql` | — |
+| `server/drizzle/0152_payments_and_matching.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 297 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 297 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 300 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 300 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 34 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 297 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 300 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 252 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 76 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 255 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 78 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **379 of 808** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 429 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **391 of 823** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 432 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -684,3 +685,18 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `tax_grids` | `tax_grids_org_id_key` | yes | orgId, id |
 | `account_tax_grids` | `account_tax_grids_unique_idx` | yes | orgId, taxId, gridId, appliesTo, kind |
 | `account_tax_grids` | `account_tax_grids_grid_idx` | no | orgId, gridId |
+| `payment_method_lines` | `payment_method_lines_org_id_key` | yes | orgId, id |
+| `payment_method_lines` | `payment_method_lines_org_level_unique_idx` | yes | orgId, journalId, methodCode, paymentType |
+| `payment_method_lines` | `payment_method_lines_branch_unique_idx` | yes | orgId, journalId, methodCode, paymentType, branchId |
+| `payment_method_lines` | `payment_method_lines_org_method_idx` | no | orgId, methodCode, paymentType |
+| `account_payments` | `account_payments_org_id_key` | yes | orgId, id |
+| `account_payments` | `account_payments_org_partner_idx` | no | orgId, partnerId |
+| `account_payments` | `account_payments_org_journal_idx` | no | orgId, journalId |
+| `account_payments` | `account_payments_org_state_idx` | no | orgId, state |
+| `account_payments` | `account_payments_org_date_idx` | no | orgId, paymentDate |
+| `account_payments` | `account_payments_org_move_idx` | no | orgId, moveId |
+| `account_payments` | `account_payments_org_source_idx` | no | orgId, source, sourceId |
+| `journal_line_partial_reconciles` | `journal_line_partial_reconciles_org_id_key` | yes | orgId, id |
+| `journal_line_partial_reconciles` | `journal_line_partial_reconciles_debit_idx` | no | orgId, debitLineId |
+| `journal_line_partial_reconciles` | `journal_line_partial_reconciles_credit_idx` | no | orgId, creditLineId |
+| `journal_line_partial_reconciles` | `journal_line_partial_reconciles_full_idx` | no | orgId, fullReconcileNumber |

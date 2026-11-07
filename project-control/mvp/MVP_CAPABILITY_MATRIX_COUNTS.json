@@ -21,7 +21,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 34,
       "dataBacked": 34,
-      "endpoints": 214
+      "endpoints": 229
     },
     {
       "capability": "CAP-ACCOUNTING",
@@ -303,8 +303,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1491,
-      "attributed": 1491,
+      "total": 1506,
+      "attributed": 1506,
       "ok": true
     },
     "surfaces": [

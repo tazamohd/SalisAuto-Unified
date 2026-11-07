@@ -13,6 +13,8 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
+import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
+import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, paymentHalalas, roundHalfUp } from './money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, useEntity, MAX_PAGE_SIZE } from '@/data/useCollection'
@@ -346,6 +348,10 @@ export function InvoiceDetail() {
               ))}
             </div>
           )}
+          <MatchedPayments
+            matched={invoice.matchedPayments ?? []}
+            paymentState={paymentStateOf(invoice)}
+          />
         </Card>
 
         <div className="flex flex-col gap-4">
@@ -476,5 +482,45 @@ function MetaCard({
       </p>
       <p className="mt-0.5 text-[11px] text-muted">{sub}</p>
     </Card>
+  )
+}
+
+/** The payments matched against this invoice's move in Accounting (finance
+ *  F1-07): each with the amount it settled, its journal and its own state,
+ *  under the invoice's payment state. Renders nothing for an invoice with no
+ *  move yet or no match — the counter's receipts above still list every
+ *  payment taken. */
+function MatchedPayments({
+  matched,
+  paymentState,
+}: {
+  matched: readonly { paymentId: string; amountHalalas: number; paymentDate: string; state: string; journalCode: string | null }[]
+  paymentState: string | null
+}) {
+  const { t } = usePreferences()
+  if (matched.length === 0) return null
+  return (
+    <div className="border-t border-border">
+      <div className="flex items-center justify-between gap-3 px-[18px] py-[13px]">
+        <p className="font-display text-sm font-bold text-heading">{t('Matched in Accounting')}</p>
+        <PaymentStateChip state={paymentState} />
+      </div>
+      <div className="flex flex-col">
+        {matched.map((payment) => (
+          <div
+            key={payment.paymentId}
+            className="flex items-center gap-3 border-t border-border px-[18px] py-3"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-[12px] text-heading" dir="ltr">
+                {payment.journalCode ?? '—'} · {payment.paymentDate}
+              </p>
+            </div>
+            <AccountPaymentStateChip state={payment.state} />
+            <Money sar={fromHalalas(payment.amountHalalas)} className="font-semibold text-heading" />
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }

@@ -1,5 +1,6 @@
 import * as T from '../generated/tables'
 import type { EntityMeta } from './types'
+import type { InvoiceAccountingFacts } from './rows-accounts'
 
 /* One slice of `../repository.ts`, the module every importer uses. Row shapes
  * for the core collections. */
@@ -965,7 +966,7 @@ export type InvoiceRow = WithMeta<(typeof T.INVOICES)[number]> & {
   balanceHalalas?: number
   jobCardId?: string | null
   estimateId?: string | null
-}
+} & InvoiceAccountingFacts
 
 /** The VAT breakdown and approval chain `GET /estimates` serves beside the
  *  design's `amount` string (F-029, F-020). */

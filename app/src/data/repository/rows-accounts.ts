@@ -128,3 +128,75 @@ export interface PartnerRow extends EntityMeta {
   customerRank: number
   supplierRank: number
 }
+
+/** A payment method line (finance F1-07, `/accounting/payment-method-lines`):
+ *  how money of one method moves through one journal in one direction. */
+export interface PaymentMethodLineRow extends EntityMeta {
+  journalId: string
+  methodCode: string
+  paymentType: 'inbound' | 'outbound'
+  name: string
+  nameAr: string | null
+  paymentAccountId: string | null
+  /** The branch a branch line is for; null for an organization-level line. */
+  lineBranchId: string | null
+  sequence: number
+  active: boolean
+  odooExternalId: string | null
+}
+
+/** A payment (finance F1-07, `/accounting/payments`, read-only): one movement
+ *  of money with one partner, with what of it is matched and what stays open
+ *  on account. */
+export interface AccountPaymentRow extends EntityMeta {
+  paymentType: 'inbound' | 'outbound'
+  partnerType: 'customer' | 'supplier'
+  partnerId: string | null
+  partnerName: string | null
+  partnerNameAr: string | null
+  journalId: string
+  journalCode: string | null
+  journalName: string | null
+  journalNameAr: string | null
+  paymentMethodLineId: string | null
+  methodLineName: string | null
+  methodLineNameAr: string | null
+  methodCode: string | null
+  amountHalalas: number
+  matchedHalalas: number
+  residualHalalas: number
+  paymentDate: string
+  memo: string | null
+  reference: string | null
+  state: 'draft' | 'in_process' | 'paid' | 'canceled' | 'rejected'
+  moveId: string | null
+  moveCode: string | null
+  reversalMoveId: string | null
+  source: string | null
+  sourceId: string | null
+}
+
+/** A payment matched against an invoice (finance F1-07), as the invoice
+ *  presenter serves it. */
+export interface InvoiceMatchedPayment {
+  paymentId: string
+  amountHalalas: number
+  paymentDate: string
+  state: string
+  paymentType: string
+  journalCode: string | null
+}
+
+/** What `GET /invoices` serves from Accounting beside the invoice's own
+ *  columns: the move's payment state and residual (F1-06), the payments
+ *  matched against it, and whether it is open on a corporate, insurer or
+ *  fleet account and whose (F1-07, D1). */
+export interface InvoiceAccountingFacts {
+  customerId?: string | null
+  paymentState?: string | null
+  residualHalalas?: number | null
+  matchedPayments?: readonly InvoiceMatchedPayment[]
+  onAccount?: boolean
+  onAccountPartnerName?: string | null
+  onAccountPartnerNameAr?: string | null
+}

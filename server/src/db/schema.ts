@@ -9204,3 +9204,149 @@ export const accountTaxGrids = pgTable(
     }).onDelete('restrict'),
   }),
 )
+
+/* ── finance F1-07: payments and matching (`drizzle/0152`) ── */
+
+/** Odoo's `account.payment.method.line`: how money of one method moves through
+ *  one journal in one direction. `paymentAccountId` NULL means the outstanding
+ *  account of the direction (`outstandingReceipts` / `outstandingPayments`);
+ *  the cash lines name the journal's own account. A line with a branch wins
+ *  over the organization's for the same journal, method and direction
+ *  (`r_branch` as on `journal_entries`). CHECKs on `payment_type` and
+ *  `method_code` are SQL only. */
+export const paymentMethodLines = pgTable(
+  'payment_method_lines',
+  {
+    ...tenant,
+    journalId: varchar('journal_id', { length: ULID_LENGTH }).notNull(),
+    /** The contract's `PAYMENT_METHOD_CODES` (CHECKed). */
+    methodCode: varchar('method_code', { length: 32 }).notNull(),
+    /** `inbound` · `outbound` (CHECKed). */
+    paymentType: varchar('payment_type', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    paymentAccountId: varchar('payment_account_id', { length: ULID_LENGTH }),
+    sequence: integer('sequence').notNull().default(10),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('payment_method_lines_org_id_key').on(t.orgId, t.id),
+    orgLevelUnique: uniqueIndex('payment_method_lines_org_level_unique_idx')
+      .on(t.orgId, t.journalId, t.methodCode, t.paymentType)
+      .where(sql`${t.deletedAt} is null and ${t.branchId} is null`),
+    branchUnique: uniqueIndex('payment_method_lines_branch_unique_idx')
+      .on(t.orgId, t.journalId, t.methodCode, t.paymentType, t.branchId)
+      .where(sql`${t.deletedAt} is null and ${t.branchId} is not null`),
+    byMethod: index('payment_method_lines_org_method_idx').on(t.orgId, t.methodCode, t.paymentType),
+    journal: foreignKey({
+      name: 'payment_method_lines_journal_fk',
+      columns: [t.orgId, t.journalId],
+      foreignColumns: [accountJournals.orgId, accountJournals.id],
+    }).onDelete('restrict'),
+    paymentAccount: foreignKey({
+      name: 'payment_method_lines_payment_account_fk',
+      columns: [t.orgId, t.paymentAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** Odoo's `account.payment`. Written by the Register Payment wizard and by
+ *  every counter route that moves money (`source` / `source_id` name the
+ *  legacy row it mirrors, convention only). `moveId` is its own entry;
+ *  `reversalMoveId` the entry that reversed it on cancel. The payment's money
+ *  never changes after it is written: a mistake is cancelled (reversed) and
+ *  registered again. CHECKs on the enums and `amount_halalas > 0` are SQL only. */
+export const accountPayments = pgTable(
+  'account_payments',
+  {
+    ...tenant,
+    /** `inbound` · `outbound` (CHECKed). */
+    paymentType: varchar('payment_type', { length: 16 }).notNull(),
+    /** `customer` · `supplier` (CHECKed). */
+    partnerType: varchar('partner_type', { length: 16 }).notNull(),
+    /** Nullable as in Odoo: a walk-in invoice has no customer, so no partner. */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
+    journalId: varchar('journal_id', { length: ULID_LENGTH }).notNull(),
+    paymentMethodLineId: varchar('payment_method_line_id', { length: ULID_LENGTH }),
+    amountHalalas: money('amount_halalas').notNull(),
+    paymentDate: date('payment_date').notNull(),
+    memo: text('memo'),
+    reference: varchar('reference', { length: 64 }),
+    /** `draft` · `in_process` · `paid` · `canceled` · `rejected` (CHECKed). */
+    state: varchar('state', { length: 16 }).notNull().default('in_process'),
+    moveId: varchar('move_id', { length: ULID_LENGTH }),
+    reversalMoveId: varchar('reversal_move_id', { length: ULID_LENGTH }),
+    source: varchar('source', { length: 32 }),
+    sourceId: varchar('source_id', { length: ULID_LENGTH }),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('account_payments_org_id_key').on(t.orgId, t.id),
+    byPartner: index('account_payments_org_partner_idx').on(t.orgId, t.partnerId),
+    byJournal: index('account_payments_org_journal_idx').on(t.orgId, t.journalId),
+    byState: index('account_payments_org_state_idx').on(t.orgId, t.state),
+    byDate: index('account_payments_org_date_idx').on(t.orgId, t.paymentDate),
+    byMove: index('account_payments_org_move_idx').on(t.orgId, t.moveId),
+    bySource: index('account_payments_org_source_idx').on(t.orgId, t.source, t.sourceId),
+    partner: foreignKey({
+      name: 'account_payments_partner_fk',
+      columns: [t.orgId, t.partnerId],
+      foreignColumns: [partners.orgId, partners.id],
+    }).onDelete('restrict'),
+    journal: foreignKey({
+      name: 'account_payments_journal_fk',
+      columns: [t.orgId, t.journalId],
+      foreignColumns: [accountJournals.orgId, accountJournals.id],
+    }).onDelete('restrict'),
+    methodLine: foreignKey({
+      name: 'account_payments_method_line_fk',
+      columns: [t.orgId, t.paymentMethodLineId],
+      foreignColumns: [paymentMethodLines.orgId, paymentMethodLines.id],
+    }).onDelete('restrict'),
+    move: foreignKey({
+      name: 'account_payments_move_fk',
+      columns: [t.orgId, t.moveId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+    reversalMove: foreignKey({
+      name: 'account_payments_reversal_move_fk',
+      columns: [t.orgId, t.reversalMoveId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** Odoo's `account.partial.reconcile`: `amountHalalas` of a debit line matched
+ *  against the same amount of a credit line. `fullReconcileNumber` is the
+ *  group's matching number once every line of it has nothing left open (Odoo's
+ *  `account.full.reconcile`). Written and deleted only by
+ *  `accounting/reconcile.ts`. CHECKs (`amount_halalas > 0`, two distinct
+ *  lines) are SQL only. */
+export const journalLinePartialReconciles = pgTable(
+  'journal_line_partial_reconciles',
+  {
+    ...tenant,
+    debitLineId: varchar('debit_line_id', { length: ULID_LENGTH }).notNull(),
+    creditLineId: varchar('credit_line_id', { length: ULID_LENGTH }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    fullReconcileNumber: varchar('full_reconcile_number', { length: 16 }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('journal_line_partial_reconciles_org_id_key').on(t.orgId, t.id),
+    byDebit: index('journal_line_partial_reconciles_debit_idx').on(t.orgId, t.debitLineId),
+    byCredit: index('journal_line_partial_reconciles_credit_idx').on(t.orgId, t.creditLineId),
+    byFull: index('journal_line_partial_reconciles_full_idx').on(t.orgId, t.fullReconcileNumber),
+    debitLine: foreignKey({
+      name: 'journal_line_partial_reconciles_debit_line_fk',
+      columns: [t.orgId, t.debitLineId],
+      foreignColumns: [journalLines.orgId, journalLines.id],
+    }).onDelete('restrict'),
+    creditLine: foreignKey({
+      name: 'journal_line_partial_reconciles_credit_line_fk',
+      columns: [t.orgId, t.creditLineId],
+      foreignColumns: [journalLines.orgId, journalLines.id],
+    }).onDelete('restrict'),
+  }),
+)

@@ -63,11 +63,14 @@ import {
   type ApAgingBucket,
 } from '@salis/contract'
 import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
-import { documentPayable, partnerIdFor, supplierDocumentPosting, supplierPaymentJournal } from '../accounting/accounts'
-import { postJournalEntry, postOnce, postedEntryIdOf } from '../accounting/posting'
+import { documentPayable, partnerFor, partnerIdFor, supplierDocumentPosting } from '../accounting/accounts'
+import { postOnce, postedEntryIdOf } from '../accounting/posting'
+import { recordAccountPayment } from '../accounting/account-payments'
+import { syncPaymentState } from '../accounting/document-postings'
+import { matchLineAgainstEntries } from '../accounting/reconcile'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
-import { auditLog, purchaseOrders, supplierBillPayments, supplierBills } from '../db/schema'
+import { auditLog, journalEntries, purchaseOrders, supplierBillPayments, supplierBills } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated, versionConflict } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -594,29 +597,38 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           /* Settles the payable. No `alreadyPosted` guard: the payment id was
            * minted above and cannot already be posted; a retried request is
            * stopped by the required Idempotency-Key before it gets here.
-           * From the cash journal for cash, the bank journal otherwise. */
-          const paymentJournal = supplierPaymentJournal(input.method)
+           * F1-07: an outbound `account_payments` row through the tender's
+           * payment method line — the cash journal's own account for cash,
+           * outstanding payments for a transfer or cheque from the bank. */
           /* F1-05: debits the payable the bill's own entry credited. */
           const payable = await documentPayable(tx, bill.orgId, bill.supplierId, 'supplier_bill', bill.id)
-          const partnerId = await partnerIdFor(tx, { orgId: bill.orgId, supplierId: bill.supplierId })
-          await postJournalEntry(tx, principal, {
-            journal: paymentJournal.journal,
-            entryDate: paidOn,
-            ref: bill.code,
-            narration: `Payment to ${bill.supplierName} against ${bill.code}`,
+          const partner = await partnerFor(tx, { orgId: bill.orgId, supplierId: bill.supplierId })
+          const recorded = await recordAccountPayment(tx, principal, {
+            paymentType: 'outbound',
+            partnerType: 'supplier',
+            partnerRowId: partner?.id ?? null,
+            linePartnerId: partner?.id ?? bill.supplierId,
+            method: input.method,
+            amountHalalas: amount,
+            paymentDate: paidOn,
+            memo: input.note ?? null,
+            reference: input.reference ?? null,
+            counterpart: payable,
+            posting: {
+              source: 'supplier_bill_payment',
+              sourceId: payment.id,
+              ref: bill.code,
+              narration: `Payment to ${bill.supplierName} against ${bill.code}`,
+              name: `Payment ${bill.code}`,
+            },
             source: 'supplier_bill_payment',
             sourceId: payment.id,
-            partnerId,
-            lines: [
-              {
-                ...payable,
-                debitHalalas: amount,
-                partnerId,
-                name: `Payment ${bill.code}`,
-                dateMaturity: paidOn,
-              },
-              { role: paymentJournal.role, creditHalalas: amount, name: `Payment ${bill.code}` },
-            ],
+          })
+          await matchBillPayment(tx, principal, bill, recorded.counterpartLineId)
+          await syncPaymentState(tx, 'supplier_bill', bill.id, {
+            totalHalalas: after.grossHalalas,
+            paidHalalas: after.paidHalalas,
+            creditAppliedHalalas: 0,
           })
 
           await writeAudit(tx, {
@@ -852,3 +864,36 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
 /* Exported for the unit test that holds the SQL CASE and `apAgingBucket` to
  * the same fixtures. */
 export { riyadhToday }
+
+/** Matches a bill payment's payable line (finance F1-07): first against the
+ *  bill's own payable line, then — for a bill on a purchase order, whose net
+ *  its goods receipts accrued to payables — against those receipts' payable
+ *  lines, oldest first. */
+export async function matchBillPayment(
+  tx: Tx,
+  principal: Principal,
+  bill: typeof supplierBills.$inferSelect,
+  paymentLineId: string,
+): Promise<void> {
+  const billEntryId = await postedEntryIdOf(tx, 'supplier_bill', bill.id)
+  if (billEntryId) await matchLineAgainstEntries(tx, principal, paymentLineId, [billEntryId])
+  if (!bill.purchaseOrderId || bill.accrualClearedHalalas <= 0) return
+  const [po] = await tx
+    .select({ code: purchaseOrders.code })
+    .from(purchaseOrders)
+    .where(eq(purchaseOrders.id, bill.purchaseOrderId))
+    .limit(1)
+  if (!po) return
+  const receipts = await tx
+    .select({ id: journalEntries.id })
+    .from(journalEntries)
+    .where(
+      and(
+        eq(journalEntries.orgId, bill.orgId),
+        eq(journalEntries.source, 'goods_receipt'),
+        eq(journalEntries.ref, po.code),
+        isNull(journalEntries.deletedAt),
+      ),
+    )
+  if (receipts.length) await matchLineAgainstEntries(tx, principal, paymentLineId, receipts.map((r) => r.id))
+}

@@ -22,6 +22,10 @@
  *  Finance F1-06 adds the template's taxes and VAT-return grids, skipped by
  *  code (a tax an accountant edited keeps their edit).
  *
+ *  Finance F1-07 adds the template's payment method lines, organization-level,
+ *  skipped by journal + method + direction (a line an accountant edited or
+ *  archived keeps its state).
+ *
  *  Concurrent seeds of one organization — two first postings racing through
  *  `resolveAccounts` — are serialised by a transaction-scoped advisory lock on
  *  the organization, so the second sees the first's rows and inserts nothing.
@@ -43,6 +47,7 @@ import {
   accountTaxes,
   chartOfAccounts,
   companyAccountingSettings,
+  paymentMethodLines,
   paymentTerms,
   taxGrids,
 } from '../../db/schema'
@@ -51,6 +56,7 @@ import {
   SA_GARAGE_ACCOUNTS,
   SA_GARAGE_GROUPS,
   SA_GARAGE_JOURNALS,
+  SA_GARAGE_PAYMENT_METHOD_LINES,
   SA_GARAGE_PAYMENT_TERMS,
   SA_GARAGE_ROLE_ACCOUNTS,
   SA_GARAGE_TAXES,
@@ -320,6 +326,75 @@ export async function seedTemplateTaxes(
   return { created: freshTaxes.length, withoutAccount }
 }
 
+/** The template's payment method lines (Odoo `account.payment.method.line`,
+ *  finance F1-07), organization-level (`branch_id` NULL). A line of a
+ *  per-branch template journal (the cash box) opens on every live journal of
+ *  that type the caller can see; the others on the journal of that code. An
+ *  immediate line lands on the journal's own default account; the rest leave
+ *  `payment_account_id` NULL (the outstanding account of their direction).
+ *  Skipped by journal + method + direction when a live organization-level line
+ *  exists — archived (`active = false`) included, so an accountant's choice
+ *  stands. Returns the number created. */
+export async function seedPaymentMethodLines(tx: Tx, input: { orgId: string; userId: string | null }): Promise<number> {
+  const { orgId, userId } = input
+  await lockOrgSetup(tx, orgId)
+  const journals = await tx
+    .select({
+      id: accountJournals.id,
+      code: accountJournals.code,
+      type: accountJournals.type,
+      branchId: accountJournals.branchId,
+      defaultAccountId: accountJournals.defaultAccountId,
+    })
+    .from(accountJournals)
+    .where(and(eq(accountJournals.orgId, orgId), isNull(accountJournals.deletedAt)))
+  const existing = await tx
+    .select({
+      journalId: paymentMethodLines.journalId,
+      methodCode: paymentMethodLines.methodCode,
+      paymentType: paymentMethodLines.paymentType,
+    })
+    .from(paymentMethodLines)
+    .where(
+      and(eq(paymentMethodLines.orgId, orgId), isNull(paymentMethodLines.deletedAt), isNull(paymentMethodLines.branchId)),
+    )
+  const taken = new Set(existing.map((l) => `${l.journalId}|${l.methodCode}|${l.paymentType}`))
+  const templateJournal = new Map(SA_GARAGE_JOURNALS.map((j) => [j.code, j]))
+  const fresh: (typeof paymentMethodLines.$inferInsert)[] = []
+  SA_GARAGE_PAYMENT_METHOD_LINES.forEach((line, index) => {
+    const template = templateJournal.get(line.journalCode)
+    const targets = template?.perBranch
+      ? journals.filter((j) => j.type === template.type && j.branchId !== null)
+      : journals.filter((j) => j.code === line.journalCode)
+    for (const journal of targets) {
+      const key = `${journal.id}|${line.methodCode}|${line.paymentType}`
+      if (taken.has(key)) continue
+      taken.add(key)
+      fresh.push({
+        id: ulid(),
+        orgId,
+        branchId: null,
+        journalId: journal.id,
+        methodCode: line.methodCode,
+        paymentType: line.paymentType,
+        name: line.name,
+        nameAr: line.nameAr,
+        paymentAccountId: line.immediate ? journal.defaultAccountId : null,
+        sequence: (index + 1) * 10,
+        createdBy: userId,
+        updatedBy: userId,
+      })
+    }
+  })
+  if (fresh.length === 0) return 0
+  const created = await tx
+    .insert(paymentMethodLines)
+    .values(fresh)
+    .onConflictDoNothing()
+    .returning({ id: paymentMethodLines.id })
+  return created.length
+}
+
 export async function seedFinanceSetup(
   tx: Tx,
   input: { orgId: string; userId: string | null },
@@ -406,6 +481,7 @@ export async function seedFinanceSetup(
   const rolesMapped = await seedAccountingSettings(tx, { orgId, userId })
   const paymentTermsCreated = await seedPaymentTerms(tx, { orgId, userId })
   const taxes = await seedTemplateTaxes(tx, { orgId, userId })
+  const methodLinesCreated = await seedPaymentMethodLines(tx, { orgId, userId })
   return {
     groupsCreated: newGroups.length,
     accountsCreated: missing.length,
@@ -414,5 +490,6 @@ export async function seedFinanceSetup(
     paymentTermsCreated,
     taxesCreated: taxes.created,
     taxesWithoutAccount: taxes.withoutAccount,
+    methodLinesCreated,
   }
 }

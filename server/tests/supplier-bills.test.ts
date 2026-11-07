@@ -561,9 +561,11 @@ describe('POST /accounting/supplier-bills/:id/payments', () => {
     expect(noKey.statusCode, noKey.body).toBe(400)
     expect(noKey.json()).toMatchObject({ error: { field: 'Idempotency-Key' } })
 
-    /* Finance F1-03: a transfer leaves the bank (BNK1, template 1010), not
-     * the cash box. */
-    const before = await balances(['2000', '1010'])
+    /* Finance F1-03: a transfer leaves the bank journal (BNK1), not the cash
+     * box. F1-07: through its payment method line, which names no account, so
+     * it waits on outstanding payments (template 2900, a liability) until the
+     * bank statement clears it; before F1-07 it credited the bank (1010). */
+    const before = await balances(['2000', '2900'])
     const key = freshKey('bill-pay')
     const body = { method: 'Bank transfer', amountHalalas: 40_000, reference: 'TRF-1' }
     const first = await pay(bill._id, body, key)
@@ -574,10 +576,10 @@ describe('POST /accounting/supplier-bills/:id/payments', () => {
 
     const [entry] = await entriesFor('supplier_bill_payment', firstBody.payment._id)
     expect(entry!.lines.get('2000')).toEqual({ debit: 40_000, credit: 0 })
-    expect(entry!.lines.get('1010')).toEqual({ debit: 0, credit: 40_000 })
-    const after = await balances(['2000', '1010'])
+    expect(entry!.lines.get('2900')).toEqual({ debit: 0, credit: 40_000 })
+    const after = await balances(['2000', '2900'])
     expect(before['2000']! - after['2000']!).toBe(40_000)
-    expect(before['1010']! - after['1010']!).toBe(40_000)
+    expect(after['2900']! - before['2900']!).toBe(40_000)
 
     const replay = await pay(bill._id, body, key)
     expect(replay.statusCode, replay.body).toBe(201)
@@ -719,6 +721,55 @@ describe('POST /accounting/supplier-bills/:id/payments', () => {
 })
 
 /* -------------------------------------------------------------------- void */
+
+describe('POST /accounting/payments · a bill paid through the Register Payment wizard', () => {
+  it('pays a posted bill outbound: the bill is paid, its own figures and its move agree', async () => {
+    const bill = await createBill()
+    await postBill(bill._id)
+    const accountant = await harness.token('accountant')
+    const part = await post(
+      '/accounting/payments',
+      accountant,
+      { paymentType: 'outbound', billIds: [bill._id], amountHalalas: 15_000, method: 'Bank transfer' },
+      { 'idempotency-key': freshKey('wiz') },
+    )
+    expect(part.statusCode, part.body).toBe(201)
+    expect(part.json()).toMatchObject({ state: 'in_process', matchedHalalas: 15_000, residualHalalas: 0 })
+    let [row] = await rows<{ status: string; paid_halalas: string; payment_state: string | null }>(sql`
+      select b.status, b.paid_halalas, s.payment_state
+        from supplier_bills b
+        left join journal_entries e on e.source = 'supplier_bill' and e.source_id = b.id and e.deleted_at is null
+        left join journal_entry_payment_state s on s.journal_entry_id = e.id
+       where b.id = ${bill._id}`)
+    expect(row).toMatchObject({ status: 'partially_paid', paid_halalas: '15000', payment_state: 'partial' })
+
+    const rest = await post(
+      '/accounting/payments',
+      accountant,
+      { paymentType: 'outbound', billIds: [bill._id], method: 'Cash' },
+      { 'idempotency-key': freshKey('wiz') },
+    )
+    expect(rest.statusCode, rest.body).toBe(201)
+    expect(rest.json()).toMatchObject({ state: 'paid', amountHalalas: 100_000, matchedHalalas: 100_000 })
+    ;[row] = await rows<{ status: string; paid_halalas: string; payment_state: string | null }>(sql`
+      select b.status, b.paid_halalas, s.payment_state
+        from supplier_bills b
+        left join journal_entries e on e.source = 'supplier_bill' and e.source_id = b.id and e.deleted_at is null
+        left join journal_entry_payment_state s on s.journal_entry_id = e.id
+       where b.id = ${bill._id}`)
+    /* The transfer is still on the outstanding account, so the bill is
+     * `in_payment` although nothing is left to pay (Odoo). */
+    expect(row).toMatchObject({ status: 'paid', paid_halalas: '115000', payment_state: 'in_payment' })
+
+    const nothingLeft = await post(
+      '/accounting/payments',
+      accountant,
+      { paymentType: 'outbound', billIds: [bill._id], method: 'Cash' },
+      { 'idempotency-key': freshKey('wiz') },
+    )
+    expect(nothingLeft.statusCode, nothingLeft.body).toBe(422)
+  })
+})
 
 describe('POST /accounting/supplier-bills/:id/void', () => {
   it('voids a draft with a reason and posts nothing', async () => {

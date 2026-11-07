@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 214 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 229 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -91,6 +91,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/journals/bulk-update` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/journals/export` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 1 |
+| GET | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 1 |
+| POST | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 1 |
+| DELETE | `/api/v1/accounting/payment-method-lines/:id` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/payment-method-lines/:id` | accounting:? | generated | — | **0** |
+| PATCH | `/api/v1/accounting/payment-method-lines/:id` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/payment-method-lines/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/accounting/payment-method-lines/bulk-delete` | accounting:? | generated | — | **0** |
+| POST | `/api/v1/accounting/payment-method-lines/bulk-update` | accounting:? | generated | — | **0** |
+| GET | `/api/v1/accounting/payment-method-lines/export` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 1 |
 | POST | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 1 |
 | DELETE | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 1 |
@@ -100,6 +109,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/payment-terms/bulk-delete` | accounting:? | generated | — | **0** |
 | POST | `/api/v1/accounting/payment-terms/bulk-update` | accounting:? | generated | — | **0** |
 | GET | `/api/v1/accounting/payment-terms/export` | accounting:? | generated | — | **0** |
+| GET | `/api/v1/accounting/payments` | accounting:? | generated | — | 1 |
+| POST | `/api/v1/accounting/payments` | accounting:c | explicit | yes | 5 |
+| GET | `/api/v1/accounting/payments/:id` | accounting:? | generated | — | 1 |
+| POST | `/api/v1/accounting/payments/:id/cancel` | accounting:e | explicit | yes | 2 |
+| GET | `/api/v1/accounting/payments/:id/history` | accounting:v | explicit | — | **0** |
+| GET | `/api/v1/accounting/payments/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/reports/account-activity` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 2 |
@@ -445,7 +460,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **45 of 214 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **51 of 229 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

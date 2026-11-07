@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4999 in total.
+Every column of every table, 5054 in total.
 
 ## `organizations`
 
@@ -7996,3 +7996,103 @@ Which grid a tax reports into on an invoice or a refund, as a base or as a tax a
 | --- | --- | --- |
 | `account_tax_grids_unique_idx` | yes | orgId, taxId, gridId, appliesTo, kind |
 | `account_tax_grids_grid_idx` | no | orgId, gridId |
+
+## `payment_method_lines`
+
+Odoo's `account.payment.method.line`: how money of one method moves through one journal in one direction. `paymentAccountId` NULL means the outstanding account of the direction (`outstandingReceipts` / `outstandingPayments`); the cash lines name the journal's own account. A line with a branch wins over the organization's for the same journal, method and direction (`r_branch` as on `journal_entries`). CHECKs on `payment_type` and `method_code` are SQL only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `journal_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `method_code` | varchar(32) | NOT NULL | — | — | — |
+| `payment_type` | varchar(16) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `payment_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `sequence` | integer | NOT NULL | — | 10 | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `payment_method_lines_org_id_key` | yes | orgId, id |
+| `payment_method_lines_org_level_unique_idx` | yes | orgId, journalId, methodCode, paymentType |
+| `payment_method_lines_branch_unique_idx` | yes | orgId, journalId, methodCode, paymentType, branchId |
+| `payment_method_lines_org_method_idx` | no | orgId, methodCode, paymentType |
+
+## `account_payments`
+
+Odoo's `account.payment`. Written by the Register Payment wizard and by every counter route that moves money (`source` / `source_id` name the legacy row it mirrors, convention only). `moveId` is its own entry; `reversalMoveId` the entry that reversed it on cancel. The payment's money never changes after it is written: a mistake is cancelled (reversed) and registered again. CHECKs on the enums and `amount_halalas > 0` are SQL only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `payment_type` | varchar(16) | NOT NULL | — | — | — |
+| `partner_type` | varchar(16) | NOT NULL | — | — | — |
+| `partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `journal_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `payment_method_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `payment_date` | date | NOT NULL | — | — | — |
+| `memo` | text | nullable | — | — | — |
+| `reference` | varchar(64) | nullable | — | — | — |
+| `state` | varchar(16) | NOT NULL | — | 'in_process' | — |
+| `move_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `reversal_move_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `source` | varchar(32) | nullable | — | — | — |
+| `source_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_payments_org_id_key` | yes | orgId, id |
+| `account_payments_org_partner_idx` | no | orgId, partnerId |
+| `account_payments_org_journal_idx` | no | orgId, journalId |
+| `account_payments_org_state_idx` | no | orgId, state |
+| `account_payments_org_date_idx` | no | orgId, paymentDate |
+| `account_payments_org_move_idx` | no | orgId, moveId |
+| `account_payments_org_source_idx` | no | orgId, source, sourceId |
+
+## `journal_line_partial_reconciles`
+
+Odoo's `account.partial.reconcile`: `amountHalalas` of a debit line matched against the same amount of a credit line. `fullReconcileNumber` is the group's matching number once every line of it has nothing left open (Odoo's `account.full.reconcile`). Written and deleted only by `accounting/reconcile.ts`. CHECKs (`amount_halalas > 0`, two distinct lines) are SQL only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `debit_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `credit_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `full_reconcile_number` | varchar(16) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `journal_line_partial_reconciles_org_id_key` | yes | orgId, id |
+| `journal_line_partial_reconciles_debit_idx` | no | orgId, debitLineId |
+| `journal_line_partial_reconciles_credit_idx` | no | orgId, creditLineId |
+| `journal_line_partial_reconciles_full_idx` | no | orgId, fullReconcileNumber |

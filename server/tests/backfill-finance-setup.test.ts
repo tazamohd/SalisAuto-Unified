@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { ACCOUNT_ROLE_VALUES } from '@salis/contract'
-import { SA_GARAGE_ACCOUNTS, SA_GARAGE_GROUPS, SA_GARAGE_JOURNALS, SA_GARAGE_PAYMENT_TERMS, SA_GARAGE_TAXES } from '../src/accounting/templates/sa-garage'
+import { SA_GARAGE_ACCOUNTS, SA_GARAGE_GROUPS, SA_GARAGE_JOURNALS, SA_GARAGE_PAYMENT_METHOD_LINES, SA_GARAGE_PAYMENT_TERMS, SA_GARAGE_TAXES } from '../src/accounting/templates/sa-garage'
 import { backfillFinanceSetup } from '../scripts/backfill-finance-setup'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
@@ -76,11 +76,14 @@ describe('backfillFinanceSetup', () => {
     /* No branch, so no cash journal: the five org-level journals (F1-03), and
      * every role the template maps. */
     const orgJournals = SA_GARAGE_JOURNALS.filter((j) => !j.perBranch).length
+    /* F1-07: the method lines of those journals (the cash box's need a branch). */
+    const cashCodes = new Set(SA_GARAGE_JOURNALS.filter((j) => j.perBranch).map((j) => j.code))
+    const orgMethodLines = SA_GARAGE_PAYMENT_METHOD_LINES.filter((l) => !cashCodes.has(l.journalCode)).length
     expect(lines).toContain(
-      `org ${orgId} Own Chart Garage: +${SA_GARAGE_GROUPS.length} groups +${SA_GARAGE_ACCOUNTS.length - 1} accounts +${orgJournals} journals +${ACCOUNT_ROLE_VALUES.length} default accounts +${SA_GARAGE_PAYMENT_TERMS.length} payment terms +${SA_GARAGE_TAXES.length} taxes`,
+      `org ${orgId} Own Chart Garage: +${SA_GARAGE_GROUPS.length} groups +${SA_GARAGE_ACCOUNTS.length - 1} accounts +${orgJournals} journals +${ACCOUNT_ROLE_VALUES.length} default accounts +${SA_GARAGE_PAYMENT_TERMS.length} payment terms +${SA_GARAGE_TAXES.length} taxes +${orgMethodLines} payment method lines`,
     )
     expect(lines.at(-1)).toMatch(
-      /^total: \d+ organization\(s\), \+\d+ groups \+\d+ accounts \+\d+ journals \+\d+ default accounts \+\d+ payment terms \+\d+ taxes, 0 failed$/,
+      /^total: \d+ organization\(s\), \+\d+ groups \+\d+ accounts \+\d+ journals \+\d+ default accounts \+\d+ payment terms \+\d+ taxes \+\d+ payment method lines, 0 failed$/,
     )
 
     const rows = await admin.db.transaction(async (tx) => {

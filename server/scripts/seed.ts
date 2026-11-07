@@ -28,8 +28,13 @@ import * as T from '../../app/src/data/generated/tables'
 import { createDb } from '../src/db/client'
 import * as s from '../src/db/schema'
 import { seedAccountType } from './seed-chart'
-import { seedPaymentTerms, seedTemplateJournals, seedTemplateTaxes } from '../src/accounting/templates/seed-finance-setup'
-import { SA_GARAGE_TAXES, SA_GARAGE_TAX_GRIDS } from '../src/accounting/templates/sa-garage'
+import { seedPaymentMethodLines, seedPaymentTerms, seedTemplateJournals, seedTemplateTaxes } from '../src/accounting/templates/seed-finance-setup'
+import {
+  SA_GARAGE_JOURNALS,
+  SA_GARAGE_PAYMENT_METHOD_LINES,
+  SA_GARAGE_TAXES,
+  SA_GARAGE_TAX_GRIDS,
+} from '../src/accounting/templates/sa-garage'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import { parseDisplayDate, parseKilometres } from '../src/present'
 import type { Tx } from '../src/db/tenant'
@@ -117,6 +122,14 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
    *  15% purchase, out of scope) and its six VAT-return grids. */
   accountTaxes: SA_GARAGE_TAXES.length,
   taxGrids: SA_GARAGE_TAX_GRIDS.length,
+  /** Finance F1-07: the template's payment method lines on the seeded
+   * journals — cash in and out on each branch's cash journal (CSH1, CSH2),
+   * Mada, Visa, Mastercard and credit card in on MADA, and bank transfer and
+   * cheque in and out on BNK1. */
+  paymentMethodLines: SA_GARAGE_PAYMENT_METHOD_LINES.reduce(
+    (sum, line) => sum + (SA_GARAGE_JOURNALS.find((j) => j.code === line.journalCode)?.perBranch ? 2 : 1),
+    0,
+  ),
   /** Finance F1-05: one partner per customer and per supplier, made by the
    *  `customers` / `suppliers` sync triggers as the seed inserts them — the
    *  fixture's customers and the two seeded suppliers. */
@@ -2349,6 +2362,11 @@ export async function seedAll(tx: Tx): Promise<void> {
    * line can name a tax from the first issue. */
   await seedTemplateTaxes(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
   await seedTemplateTaxes(tx, { orgId: SEED.otherOrgId, userId: null })
+  /* Finance F1-07: the template's payment method lines, so the counter and
+   * the Register Payment wizard find a journal and an account for every
+   * method from the first payment. */
+  await seedPaymentMethodLines(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
+  await seedPaymentMethodLines(tx, { orgId: SEED.otherOrgId, userId: null })
 
   /* Link the portal logins to the customer they are. This runs after `seed()`
    * because the `customers` rows do not exist until it has, and a portal login

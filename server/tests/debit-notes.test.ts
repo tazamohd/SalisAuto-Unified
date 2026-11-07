@@ -253,12 +253,20 @@ describe('payments', () => {
         from debit_notes d where d.id = ${note._id}`)
     expect(Number(paid!.paid_halalas)).toBe(note.totalHalalas)
     expect(paid!.n).toBe(2)
-    const cash = await rows<{ debit: string }>(sql`
-      select coalesce(sum(l.debit_halalas), 0) as debit
+    /* Finance F1-07: each tender posts through its payment method line — the
+     * cash to the cash journal's own account, the mada payment to outstanding
+     * receipts until the bank statement clears it (before F1-07 both went to
+     * cash in the INV journal). */
+    const byAccount = await rows<{ code: string; debit: string }>(sql`
+      select l.account_code as code, coalesce(sum(l.debit_halalas), 0) as debit
         from journal_entries e join journal_lines l on l.journal_entry_id = e.id
-       where e.source = 'debit_note_payment' and l.account_code = '1000'
-         and e.source_id in (select id from debit_note_payments where debit_note_id = ${note._id})`)
-    expect(Number(cash[0]!.debit)).toBe(note.totalHalalas)
+       where e.source = 'debit_note_payment' and l.debit_halalas > 0
+         and e.source_id in (select id from debit_note_payments where debit_note_id = ${note._id})
+       group by l.account_code order by l.account_code`)
+    expect(byAccount.map((r) => [r.code, Number(r.debit)])).toEqual([
+      ['1000', note.totalHalalas - 5_000],
+      ['1900', 5_000],
+    ])
   })
 })
 

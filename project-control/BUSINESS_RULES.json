@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 125,
+    "rules": 128,
     "guards": 27,
     "calculations": 3,
     "constants": 17
@@ -478,6 +478,39 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/loans.ts",
       "evidence": "packages/contract/src/rules/loans.ts"
+    },
+    {
+      "id": "BR-MATCHING-compareOpenLines",
+      "name": "compareOpenLines",
+      "domain": "matching",
+      "kind": "HELPER",
+      "statement": "The order Odoo matches open items in: oldest due date first, then the line's position, then its id so the order is total.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/matching.ts",
+      "evidence": "packages/contract/src/rules/matching.ts"
+    },
+    {
+      "id": "BR-MATCHING-paymentStateFromResiduals",
+      "name": "paymentStateFromResiduals",
+      "domain": "matching",
+      "kind": "HELPER",
+      "statement": "A document's `payment_state` from what is left open on its receivable or payable lines, in Odoo's meaning: - nothing matched yet → `not_paid` (a zero-total document owes nothing and is `paid`); - something still open → `partial`; - nothing open, but some of it was matched against a payment whose money still waits on an outstanding account (not yet on the bank statement) → `in_payment`; - nothing open otherwise → `paid`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/matching.ts",
+      "evidence": "packages/contract/src/rules/matching.ts"
+    },
+    {
+      "id": "BR-MATCHING-planMatching",
+      "name": "planMatching",
+      "domain": "matching",
+      "kind": "HELPER",
+      "statement": "Spreads `amountHalalas` over `openLines` oldest first: each line takes what it still owes until the amount runs out. Lines with nothing open are skipped. A zero amount plans nothing.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/matching.ts",
+      "evidence": "packages/contract/src/rules/matching.ts"
     },
     {
       "id": "BR-MONEY-applyCreditToInvoice",
@@ -1367,7 +1400,9 @@
       "kind": "GUARD",
       "statement": "Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one.",
       "section": "§Workshop",
-      "messages": [],
+      "messages": [
+        "the limit and what is open, in halalas. */"
+      ],
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     },

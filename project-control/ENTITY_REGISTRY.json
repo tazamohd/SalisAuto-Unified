@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 272,
-    "tenantScoped": 261,
-    "branchScoped": 254,
-    "softDelete": 252,
-    "versioned": 254,
-    "audited": 250,
-    "withMoneyColumns": 76,
-    "rlsEnabled": 265,
-    "columns": 4999
+    "entities": 275,
+    "tenantScoped": 264,
+    "branchScoped": 257,
+    "softDelete": 255,
+    "versioned": 257,
+    "audited": 253,
+    "withMoneyColumns": 78,
+    "rlsEnabled": 268,
+    "columns": 5054
   },
   "entities": [
     {
@@ -1665,7 +1665,10 @@
         "REL-DATA-SUBJECT-REQUESTS-BRANCH-ID",
         "REL-ACCOUNT-TAXES-BRANCH-ID",
         "REL-TAX-GRIDS-BRANCH-ID",
-        "REL-ACCOUNT-TAX-GRIDS-BRANCH-ID"
+        "REL-ACCOUNT-TAX-GRIDS-BRANCH-ID",
+        "REL-PAYMENT-METHOD-LINES-BRANCH-ID",
+        "REL-ACCOUNT-PAYMENTS-BRANCH-ID",
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-BRANCH-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -16828,9 +16831,11 @@
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-PORTAL-SEAM-WIRING-TEST-TSX",
+        "TS-APP-TESTS-REGISTER-PAYMENT-TEST-TSX",
         "TS-APP-TESTS-UNIT-DERIVATIONS-TEST-TS",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-APP-TESTS-UNIT-RBAC-TEST-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
@@ -17869,7 +17874,9 @@
         "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS",
         "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
+        "TS-APP-TESTS-REGISTER-PAYMENT-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
@@ -17882,10 +17889,12 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-RECONCILE-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -18203,6 +18212,7 @@
         "TS-APP-TESTS-FINANCE-TRANSPORT-TEST-TS",
         "TS-APP-TESTS-PROCUREMENT-RULES-TEST-TS",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
@@ -27622,7 +27632,8 @@
         "REL-BUDGETS-ACCOUNT-ID",
         "REL-ACCOUNT-TAXES-ORG-ID",
         "REL-ACCOUNT-TAXES-ACCOUNT-ID",
-        "REL-ACCOUNT-TAXES-REFUND-ACCOUNT-ID"
+        "REL-ACCOUNT-TAXES-REFUND-ACCOUNT-ID",
+        "REL-PAYMENT-METHOD-LINES-PAYMENT-ACCOUNT-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -28370,7 +28381,10 @@
       "relationshipsIn": [
         "REL-JOURNAL-SEQUENCES-ORG-ID",
         "REL-JOURNAL-SEQUENCES-JOURNAL-ID",
-        "REL-JOURNAL-ENTRIES-JOURNAL-ID"
+        "REL-JOURNAL-ENTRIES-JOURNAL-ID",
+        "REL-PAYMENT-METHOD-LINES-ORG-ID",
+        "REL-PAYMENT-METHOD-LINES-JOURNAL-ID",
+        "REL-ACCOUNT-PAYMENTS-JOURNAL-ID"
       ],
       "rlsEnabled": true,
       "tests": []
@@ -30242,7 +30256,9 @@
       "relationshipsIn": [
         "REL-JOURNAL-LINES-ORG-ID",
         "REL-JOURNAL-LINES-JOURNAL-ENTRY-ID",
-        "REL-JOURNAL-ENTRY-PAYMENT-STATE-ORG-ID"
+        "REL-JOURNAL-ENTRY-PAYMENT-STATE-ORG-ID",
+        "REL-ACCOUNT-PAYMENTS-MOVE-ID",
+        "REL-ACCOUNT-PAYMENTS-REVERSAL-MOVE-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -30762,7 +30778,10 @@
         "REL-JOURNAL-LINES-PART-ID"
       ],
       "relationshipsIn": [
-        "REL-JOURNAL-LINE-RECONCILE-STATE-ORG-ID"
+        "REL-JOURNAL-LINE-RECONCILE-STATE-ORG-ID",
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-ORG-ID",
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-DEBIT-LINE-ID",
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-CREDIT-LINE-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -32313,11 +32332,15 @@
       ],
       "relationshipsIn": [
         "REL-JOURNAL-ENTRIES-PARTNER-ID",
-        "REL-JOURNAL-LINES-PARTNER-ID"
+        "REL-JOURNAL-LINES-PARTNER-ID",
+        "REL-ACCOUNT-PAYMENTS-ORG-ID",
+        "REL-ACCOUNT-PAYMENTS-PARTNER-ID"
       ],
       "rlsEnabled": true,
       "tests": [
-        "TS-APP-TESTS-COMPONENT-PACK-AA-FINANCE-TEST-TSX"
+        "TS-APP-TESTS-COMPONENT-PACK-AA-FINANCE-TEST-TSX",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-RECONCILE-TEST-TS"
       ]
     },
     {
@@ -67139,6 +67162,7 @@
       "tests": [
         "TS-APP-TESTS-RBAC-MATRIX-TEST-TS",
         "TS-APP-TESTS-VEHICLE-DRIVER-DOCUMENTS-FIXTURE-TEST-TSX",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
@@ -95018,6 +95042,1318 @@
         "REL-ACCOUNT-TAX-GRIDS-BRANCH-ID",
         "REL-ACCOUNT-TAX-GRIDS-TAX-ID",
         "REL-ACCOUNT-TAX-GRIDS-GRID-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-PAYMENT-METHOD-LINES",
+      "property": "paymentMethodLines",
+      "table": "payment_method_lines",
+      "description": "Odoo's `account.payment.method.line`: how money of one method moves through one journal in one direction. `paymentAccountId` NULL means the outstanding account of the direction (`outstandingReceipts` / `outstandingPayments`); the cash lines name the journal's own account. A line with a branch wins over the organization's for the same journal, method and direction (`r_branch` as on `journal_entries`). CHECKs on `payment_type` and `method_code` are SQL only.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "journalId",
+          "column": "journal_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "methodCode",
+          "column": "method_code",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "paymentType",
+          "column": "payment_type",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "paymentAccountId",
+          "column": "payment_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sequence",
+          "column": "sequence",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "10",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odooExternalId",
+          "column": "odoo_external_id",
+          "type": "varchar",
+          "via": null,
+          "length": "128",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "payment_method_lines_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
+          "name": "payment_method_lines_org_level_unique_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "journalId",
+            "methodCode",
+            "paymentType"
+          ]
+        },
+        {
+          "name": "payment_method_lines_branch_unique_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "journalId",
+            "methodCode",
+            "paymentType",
+            "branchId"
+          ]
+        },
+        {
+          "name": "payment_method_lines_org_method_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "methodCode",
+            "paymentType"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "payment_method_lines_journal_fk",
+          "columns": [
+            "orgId",
+            "journalId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountJournals",
+              "column": "orgId"
+            },
+            {
+              "table": "accountJournals",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "journal_id"
+          ],
+          "referencesTable": "account_journals",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "payment_method_lines_payment_account_fk",
+          "columns": [
+            "orgId",
+            "paymentAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "payment_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "paymentMethodLines",
+      "relationshipsOut": [
+        "REL-PAYMENT-METHOD-LINES-ORG-ID",
+        "REL-PAYMENT-METHOD-LINES-BRANCH-ID",
+        "REL-PAYMENT-METHOD-LINES-JOURNAL-ID",
+        "REL-PAYMENT-METHOD-LINES-PAYMENT-ACCOUNT-ID"
+      ],
+      "relationshipsIn": [
+        "REL-ACCOUNT-PAYMENTS-PAYMENT-METHOD-LINE-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-ACCOUNT-PAYMENTS",
+      "property": "accountPayments",
+      "table": "account_payments",
+      "description": "Odoo's `account.payment`. Written by the Register Payment wizard and by every counter route that moves money (`source` / `source_id` name the legacy row it mirrors, convention only). `moveId` is its own entry; `reversalMoveId` the entry that reversed it on cancel. The payment's money never changes after it is written: a mistake is cancelled (reversed) and registered again. CHECKs on the enums and `amount_halalas > 0` are SQL only.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "paymentType",
+          "column": "payment_type",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partnerType",
+          "column": "partner_type",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partnerId",
+          "column": "partner_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "journalId",
+          "column": "journal_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "paymentMethodLineId",
+          "column": "payment_method_line_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "amountHalalas",
+          "column": "amount_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "paymentDate",
+          "column": "payment_date",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "memo",
+          "column": "memo",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reference",
+          "column": "reference",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "state",
+          "column": "state",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'in_process'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "moveId",
+          "column": "move_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reversalMoveId",
+          "column": "reversal_move_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sourceId",
+          "column": "source_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odooExternalId",
+          "column": "odoo_external_id",
+          "type": "varchar",
+          "via": null,
+          "length": "128",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "account_payments_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
+          "name": "account_payments_org_partner_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "partnerId"
+          ]
+        },
+        {
+          "name": "account_payments_org_journal_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "journalId"
+          ]
+        },
+        {
+          "name": "account_payments_org_state_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "state"
+          ]
+        },
+        {
+          "name": "account_payments_org_date_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "paymentDate"
+          ]
+        },
+        {
+          "name": "account_payments_org_move_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "moveId"
+          ]
+        },
+        {
+          "name": "account_payments_org_source_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "source",
+            "sourceId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "account_payments_partner_fk",
+          "columns": [
+            "orgId",
+            "partnerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "partners",
+              "column": "orgId"
+            },
+            {
+              "table": "partners",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "partner_id"
+          ],
+          "referencesTable": "partners",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_payments_journal_fk",
+          "columns": [
+            "orgId",
+            "journalId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountJournals",
+              "column": "orgId"
+            },
+            {
+              "table": "accountJournals",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "journal_id"
+          ],
+          "referencesTable": "account_journals",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_payments_method_line_fk",
+          "columns": [
+            "orgId",
+            "paymentMethodLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "paymentMethodLines",
+              "column": "orgId"
+            },
+            {
+              "table": "paymentMethodLines",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "payment_method_line_id"
+          ],
+          "referencesTable": "payment_method_lines",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_payments_move_fk",
+          "columns": [
+            "orgId",
+            "moveId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "journalEntries",
+              "column": "orgId"
+            },
+            {
+              "table": "journalEntries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "move_id"
+          ],
+          "referencesTable": "journal_entries",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_payments_reversal_move_fk",
+          "columns": [
+            "orgId",
+            "reversalMoveId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "journalEntries",
+              "column": "orgId"
+            },
+            {
+              "table": "journalEntries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "reversal_move_id"
+          ],
+          "referencesTable": "journal_entries",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "amount_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "accountPayments",
+      "relationshipsOut": [
+        "REL-ACCOUNT-PAYMENTS-ORG-ID",
+        "REL-ACCOUNT-PAYMENTS-BRANCH-ID",
+        "REL-ACCOUNT-PAYMENTS-PARTNER-ID",
+        "REL-ACCOUNT-PAYMENTS-JOURNAL-ID",
+        "REL-ACCOUNT-PAYMENTS-PAYMENT-METHOD-LINE-ID",
+        "REL-ACCOUNT-PAYMENTS-MOVE-ID",
+        "REL-ACCOUNT-PAYMENTS-REVERSAL-MOVE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-JOURNAL-LINE-PARTIAL-RECONCILES",
+      "property": "journalLinePartialReconciles",
+      "table": "journal_line_partial_reconciles",
+      "description": "Odoo's `account.partial.reconcile`: `amountHalalas` of a debit line matched against the same amount of a credit line. `fullReconcileNumber` is the group's matching number once every line of it has nothing left open (Odoo's `account.full.reconcile`). Written and deleted only by `accounting/reconcile.ts`. CHECKs (`amount_halalas > 0`, two distinct lines) are SQL only.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "debitLineId",
+          "column": "debit_line_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "creditLineId",
+          "column": "credit_line_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "amountHalalas",
+          "column": "amount_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "fullReconcileNumber",
+          "column": "full_reconcile_number",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "journal_line_partial_reconciles_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
+          "name": "journal_line_partial_reconciles_debit_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "debitLineId"
+          ]
+        },
+        {
+          "name": "journal_line_partial_reconciles_credit_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "creditLineId"
+          ]
+        },
+        {
+          "name": "journal_line_partial_reconciles_full_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "fullReconcileNumber"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "journal_line_partial_reconciles_debit_line_fk",
+          "columns": [
+            "orgId",
+            "debitLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "journalLines",
+              "column": "orgId"
+            },
+            {
+              "table": "journalLines",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "debit_line_id"
+          ],
+          "referencesTable": "journal_lines",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "journal_line_partial_reconciles_credit_line_fk",
+          "columns": [
+            "orgId",
+            "creditLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "journalLines",
+              "column": "orgId"
+            },
+            {
+              "table": "journalLines",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "credit_line_id"
+          ],
+          "referencesTable": "journal_lines",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "amount_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-ORG-ID",
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-BRANCH-ID",
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-DEBIT-LINE-ID",
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-CREDIT-LINE-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
