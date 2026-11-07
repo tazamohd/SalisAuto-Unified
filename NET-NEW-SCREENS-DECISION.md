@@ -75,3 +75,46 @@ Two ways to close this gap, and I'm not picking one without you:
 I have not changed `Onboarding.tsx` or any registration file. Confirmed-safe boards
 (CustomerEstimate, SupplierBills, VerifyCode already-live, PartsQuotes, ShiftRoster) are
 unaffected by this and can proceed independently.
+
+
+## Arrivals, CustomerJob, RevenueReport — resolved against the real design source
+
+Decision from the user: **keep them all** — these are confirmed net-new, distinct from
+every existing screen they were checked against. Read the actual board source
+(`project/Arrivals.dc.html`, `project/CustomerJob.dc.html`, `project/RevenueReport.dc.html`
+from the design canvas) rather than guess, per AGENTS.md.
+
+### Arrivals
+A today's-arrivals board, not the appointment calendar or list (`/appointments`,
+`/appointment-calendar` stay untouched). Two tabs:
+- **Arrivals**: KPI strip (booked / arrived / expected / late+no-show counts) + a table —
+  time, customer name+phone, vehicle+service, a status chip (arrived/expected/late/no-show),
+  an action button (open job card / check in / remind / reschedule) + a call icon.
+- **Online requests**: cards — customer, source (app/WhatsApp/fleet portal), vehicle+service,
+  customer's note, requested time, whether the slot is open, Accept / Suggest-another-time.
+Needs: today's appointments filtered by status (likely already available from the
+`appointments` tables/routes), plus a booking-request concept I have not yet confirmed
+exists in the schema — check before building.
+
+### CustomerJob
+Customer-facing mobile page (390×844, `customer-app` surface), not `ServiceTracking` as a
+rename — a distinct detail page `ServiceTracking` would link into. Vehicle/branch/bay header
+with an ETA; a step timeline (checked in → inspection → estimate approved → needs your
+approval → repair in progress → quality check → ready for pickup), each step showing a note
+and, where relevant, inspection photos; a service-advisor contact card (call/chat); a CTA into
+`CustomerEstimate` when an item needs approval. Needs: a job-card-status read model the
+customer can see (likely extending `repair-cases.ts`/`job-timer` data and `inspection.ts`'s
+photos) exposed through `customer-app.ts`.
+
+### RevenueReport
+Service-level revenue analytics, not `FinancialReports` (`/financial-reports` stays
+untouched). A by-service table — revenue, job count, average, margin, growth vs. last
+month — sortable by revenue/margin/growth, each row expandable to its top items; a branch
+comparison panel; an Excel export link; one advisory callout (clearly labelled "suggestion
+only"). Needs: an aggregation query over invoiced services, grouped by service category and
+branch — likely a new endpoint, since `finance-reports.ts`/`bi-reports.ts` would need
+checking for whether this grouping already exists before writing a new one.
+
+None of the three has been built yet. Next step for each is STEP 2 (data model: confirm
+what's already queryable, write what's missing, zod contract, route with
+`requirePermission`/`withTenant`) before any screen code.
