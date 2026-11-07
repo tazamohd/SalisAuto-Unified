@@ -28,7 +28,8 @@ import * as T from '../../app/src/data/generated/tables'
 import { createDb } from '../src/db/client'
 import * as s from '../src/db/schema'
 import { seedAccountType } from './seed-chart'
-import { seedPaymentTerms, seedTemplateJournals } from '../src/accounting/templates/seed-finance-setup'
+import { seedPaymentTerms, seedTemplateJournals, seedTemplateTaxes } from '../src/accounting/templates/seed-finance-setup'
+import { SA_GARAGE_TAXES, SA_GARAGE_TAX_GRIDS } from '../src/accounting/templates/sa-garage'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import { parseDisplayDate, parseKilometres } from '../src/present'
 import type { Tx } from '../src/db/tenant'
@@ -112,6 +113,10 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
   /** Finance F1-05: the template's six payment terms (Immediate, 15/30/60/90
    *  days, end of month). */
   paymentTerms: 6,
+  /** Finance F1-06: the template's five taxes (15% sale, zero-rated, exempt,
+   *  15% purchase, out of scope) and its six VAT-return grids. */
+  accountTaxes: SA_GARAGE_TAXES.length,
+  taxGrids: SA_GARAGE_TAX_GRIDS.length,
   /** Finance F1-05: one partner per customer and per supplier, made by the
    *  `customers` / `suppliers` sync triggers as the seed inserts them — the
    *  fixture's customers and the two seeded suppliers. */
@@ -2340,6 +2345,10 @@ export async function seedAll(tx: Tx): Promise<void> {
    * can be given one before the organization's first posting. */
   await seedPaymentTerms(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
   await seedPaymentTerms(tx, { orgId: SEED.otherOrgId, userId: null })
+  /* Finance F1-06: the template's taxes and VAT-return grids, so an invoice
+   * line can name a tax from the first issue. */
+  await seedTemplateTaxes(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
+  await seedTemplateTaxes(tx, { orgId: SEED.otherOrgId, userId: null })
 
   /* Link the portal logins to the customer they are. This runs after `seed()`
    * because the `customers` rows do not exist until it has, and a portal login

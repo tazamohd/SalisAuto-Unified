@@ -11,6 +11,8 @@
     "rlsTables": [
       "account_groups",
       "account_journals",
+      "account_tax_grids",
+      "account_taxes",
       "admin_ip_allowlist",
       "ai_agents",
       "ai_messages",
@@ -257,6 +259,7 @@
       "supplier_bills",
       "suppliers",
       "support_tickets",
+      "tax_grids",
       "technician_docs",
       "technician_parts",
       "technician_performance",
@@ -307,6 +310,8 @@
     "forcedTables": [
       "account_groups",
       "account_journals",
+      "account_tax_grids",
+      "account_taxes",
       "admin_ip_allowlist",
       "ai_agents",
       "ai_messages",
@@ -553,6 +558,7 @@
       "supplier_bills",
       "suppliers",
       "support_tickets",
+      "tax_grids",
       "technician_docs",
       "technician_parts",
       "technician_performance",
@@ -9015,6 +9021,114 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0150_partners_payment_terms.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "account_taxes",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "account_taxes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "account_taxes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "account_taxes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "tax_grids",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "tax_grids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "tax_grids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "tax_grids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "account_tax_grids",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "account_tax_grids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "account_tax_grids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "account_tax_grids",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0151_taxes.sql"
       }
     ],
     "triggers": [
@@ -10920,6 +11034,24 @@
         "table": "suppliers",
         "function": "public",
         "file": "server/drizzle/0150_partners_payment_terms.sql"
+      },
+      {
+        "name": "account_taxes_bump_version",
+        "table": "account_taxes",
+        "function": "bump_version",
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "tax_grids_bump_version",
+        "table": "tax_grids",
+        "function": "bump_version",
+        "file": "server/drizzle/0151_taxes.sql"
+      },
+      {
+        "name": "account_tax_grids_bump_version",
+        "table": "account_tax_grids",
+        "function": "bump_version",
+        "file": "server/drizzle/0151_taxes.sql"
       }
     ],
     "contextFunctions": [
@@ -10929,9 +11061,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 258,
-      "rlsEnabled": 294,
-      "forced": 294,
+      "tenantScopedTables": 261,
+      "rlsEnabled": 297,
+      "forced": 297,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11086,7 +11218,8 @@
       "server/drizzle/0147_coa_odoo_fields.sql",
       "server/drizzle/0148_journals_settings_sequences.sql",
       "server/drizzle/0149_moves_and_items.sql",
-      "server/drizzle/0150_partners_payment_terms.sql"
+      "server/drizzle/0150_partners_payment_terms.sql",
+      "server/drizzle/0151_taxes.sql"
     ]
   },
   "authenticationSurface": [

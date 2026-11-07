@@ -10,7 +10,7 @@ import { Comments, type Comment } from '@/components/ui/Comments'
 import { Icon } from '@/components/ui/Icon'
 import { Money, SummaryRow } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { InvoiceStatusBadge } from './Invoices'
+import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, paymentHalalas, roundHalfUp } from './money'
@@ -149,7 +149,7 @@ export function InvoiceDetail() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <InvoiceStatusBadge status={invoice.status} />
+          <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
           <InvoiceRowActions invoice={payable} onRecordPayment={setPaying} labelled />
           {/* Chasing payment needs the notification service (Part 4), which is
               not built and has no endpoint in API_ENDPOINTS.md. Shown and

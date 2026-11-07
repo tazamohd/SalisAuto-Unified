@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**294 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 258 tenant-scoped tables, **0 lack a policy**.
+**297 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 261 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -970,6 +970,18 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `partners` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `partners` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())` |
 | `r_external` | `partners` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `account_taxes` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `account_taxes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `account_taxes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `account_taxes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `tax_grids` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `account_tax_grids` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `account_tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `account_tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `account_tax_grids` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1292,6 +1304,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `customers_partner_sync_update` | `customers` | `public` | `server/drizzle/0150_partners_payment_terms.sql` |
 | `suppliers_partner_sync_insert` | `suppliers` | `public` | `server/drizzle/0150_partners_payment_terms.sql` |
 | `suppliers_partner_sync_update` | `suppliers` | `public` | `server/drizzle/0150_partners_payment_terms.sql` |
+| `account_taxes_bump_version` | `account_taxes` | `bump_version` | `server/drizzle/0151_taxes.sql` |
+| `tax_grids_bump_version` | `tax_grids` | `bump_version` | `server/drizzle/0151_taxes.sql` |
+| `account_tax_grids_bump_version` | `account_tax_grids` | `bump_version` | `server/drizzle/0151_taxes.sql` |
 
 ## Sequence: a request that reads tenant data
 

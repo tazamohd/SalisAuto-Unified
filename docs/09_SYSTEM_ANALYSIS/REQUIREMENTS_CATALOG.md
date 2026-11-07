@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 374 requirements
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 377 requirements
 
 ## What these requirements are, and what they are not
 
@@ -42,7 +42,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-INVENTORY-001 | The system provides parts and inventory through 11 screens and 66 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 66 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 15 screens and 38 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 38 | 15 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 10 screens and 58 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 58 | 10 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-ACCOUNTING-001 | The system provides accounting and finance through 35 screens and 201 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 201 | 35 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-ACCOUNTING-001 | The system provides accounting and finance through 35 screens and 214 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 214 | 35 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-HR-001 | The system provides hr and payroll through 22 screens and 130 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 130 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 111 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 111 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 17 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -153,14 +153,14 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-CANNED-JOB-LINES | `canned_job_lines` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INVOICES | `invoices` holds 42 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INVOICE-SUMMARY-ROLLUP | `invoice_summary_rollup` holds 12 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-INVOICE-LINES | `invoice_lines` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INVOICE-LINES | `invoice_lines` holds 20 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PAYMENTS | `payments` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-RECEIPTS | `receipts` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CREDIT-NOTES | `credit_notes` holds 46 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-CREDIT-NOTE-LINES | `credit_note_lines` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-CREDIT-NOTE-LINES | `credit_note_lines` holds 20 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CREDIT-NOTE-REFUNDS | `credit_note_refunds` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DEBIT-NOTES | `debit_notes` holds 42 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-DEBIT-NOTE-LINES | `debit_note_lines` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-DEBIT-NOTE-LINES | `debit_note_lines` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DEBIT-NOTE-PAYMENTS | `debit_note_payments` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PARTS | `parts` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INVENTORY-MOVEMENTS | `inventory_movements` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
@@ -378,6 +378,9 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-CONSENT-RECORDS | `consent_records` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PDPL-REQUEST-SETTINGS | `pdpl_request_settings` holds 10 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DATA-SUBJECT-REQUESTS | `data_subject_requests` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ACCOUNT-TAXES | `account_taxes` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-TAX-GRIDS | `tax_grids` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ACCOUNT-TAX-GRIDS | `account_tax_grids` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 
 ## Security requirements
 

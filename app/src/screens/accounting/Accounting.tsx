@@ -16,10 +16,11 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { RaiseReceiptModal } from '@/screens/finance/RaiseReceiptModal'
-import { ACCOUNT_TYPES } from '@contract'
+import { ACCOUNT_TYPES, MOVE_TYPES } from '@contract'
 import { Toggle } from '@/components/ui/Toggle'
 import { AccountFormModal } from './AccountFormModal'
 import { AccountGroupFormModal } from './AccountGroupFormModal'
+import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { buildAccountTree, type TreeNode } from './coa-tree'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
 import { ExpenseFormModal } from './ExpenseFormModal'
@@ -49,45 +50,19 @@ const LEDGER_STATUS: Record<string, readonly [string, string]> = {
 /** Finance F1-04: what kind of move an entry is, and how far its receivable or
  *  payable is settled. A plain entry shows neither. Settled is blue, open is
  *  orange (no green or red), and every label is a translated string. */
-const MOVE_TYPE_LABEL: Record<string, string> = {
-  out_invoice: 'Customer invoice',
-  out_refund: 'Customer credit note',
-  in_invoice: 'Vendor bill',
-  in_refund: 'Vendor credit note',
-}
-const PAYMENT_STATE_LABEL: Record<string, string> = {
-  not_paid: 'Not paid',
-  partial: 'Partially paid',
-  in_payment: 'In payment',
-  paid: 'Paid',
-  reversed: 'Reversed',
-}
-const PAYMENT_STATE_TONE: Record<string, readonly [string, string]> = {
-  not_paid: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  partial: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  in_payment: ['var(--tint-blue)', 'var(--salis-blue)'],
-  paid: ['var(--tint-blue)', 'var(--salis-blue)'],
-  reversed: ['var(--tint-neutral)', 'var(--text-muted)'],
-}
-
+/** The move's kind (Odoo `move_type`) as a neutral badge, then its payment state as the shared chip. */
 function MoveBadges({ moveType, paymentState }: { moveType?: string; paymentState?: string | null }) {
-  const { t } = usePreferences()
-  const typeLabel = moveType ? MOVE_TYPE_LABEL[moveType] : undefined
-  const stateLabel = paymentState ? PAYMENT_STATE_LABEL[paymentState] : undefined
-  if (!typeLabel && !stateLabel) return null
-  const [bg, fg] = (paymentState && PAYMENT_STATE_TONE[paymentState]) || PAYMENT_STATE_TONE.reversed
+  const { rtl } = usePreferences()
+  const kind = MOVE_TYPES.find((item) => item.value === moveType && item.value !== 'entry')
+  if (!kind && !paymentState) return null
   return (
     <>
-      {typeLabel && (
+      {kind && (
         <Badge background="var(--tint-neutral)" color="var(--text-muted)">
-          {t(typeLabel)}
+          {rtl ? kind.ar : kind.en}
         </Badge>
       )}
-      {stateLabel && (
-        <Badge background={bg} color={fg}>
-          {t(stateLabel)}
-        </Badge>
-      )}
+      <PaymentStateChip state={paymentState} />
     </>
   )
 }

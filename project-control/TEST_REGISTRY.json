@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 705,
-    "cases": 7468,
+    "suites": 710,
+    "cases": 7494,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
-      "ACCESSIBILITY": 9,
+      "ACCESSIBILITY": 16,
       "E2E": 490,
-      "FINANCIAL_INTEGRITY": 381,
+      "FINANCIAL_INTEGRITY": 395,
       "SECURITY": 327,
-      "UNIT_OR_API": 5553,
+      "UNIT_OR_API": 5558,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -6269,6 +6269,23 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PAYMENTSTATECHIP-TEST-TSX",
+      "file": "app/tests/component/PaymentStateChip.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "PaymentStateChip"
+      ],
+      "cases": [
+        "says the contract’s Arabic in Arabic mode",
+        "draws owed money in orange and settled money in blue",
+        "renders nothing for a draft with no move or an unknown state"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-POPOVER-TEST-TSX",
       "file": "app/tests/component/Popover.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9311,6 +9328,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-INVOICE-LINE-TAX-TEST-TSX",
+      "file": "app/tests/invoice-line-tax.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the invoice line editor"
+      ],
+      "cases": [
+        "offers only the 15% sale taxes the server accepts, with the default preselected on every line",
+        "sends the default tax with each line, and an income account only when one is chosen",
+        "lists income accounts only, and hides the choice from a role that cannot view the ledger"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",
       "file": "app/tests/kiosk-identify.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10839,6 +10876,27 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-TAX-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/tax-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the tax rates list"
+      ],
+      "cases": [
+        "shows each tax with its rate, what it applies to, its account and its state",
+        "offers adding a tax to a role with accounting create, and opens the bilingual form",
+        "offers no way to add a tax to a role that cannot create in accounting",
+        "shows the Arabic names and labels in Arabic mode"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "callcenter"
+      ]
     },
     {
       "id": "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
@@ -24520,6 +24578,76 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+      "file": "server/tests/invoice-moves.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "an issued invoice is a per-line move",
+        "a tax whose rate differs from the header rate is refused",
+        "a credit note is the mirror on the refund move",
+        "the presenters expose the move and its payment state"
+      ],
+      "cases": [
+        "posts income lines, one tax line on its base, the discount and the receivable",
+        "adds up to what the old aggregate posting carried, to the halala",
+        "an income account override and a tax are carried to the entry; an advisor cannot set the override",
+        "answers 400 in both languages for a 5 % sale tax, and for a purchase tax",
+        "posts Dr income, Cr discount, Dr tax on the tax refund account, Cr receivable",
+        "posts the tax line on the tax’s refund account when one is set",
+        "reports moveId, paymentState and residual, and moves them through a payment and a credit note",
+        "shows a draft invoice with no move yet"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${draft._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/credit-notes/${draft._id}",
+          "norm": "credit-notes/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "norm": "invoices"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
       "file": "server/tests/invoice-payment-flow.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -29539,6 +29667,7 @@
         "posts Dr the receivable and Cr the income account the settings name, in INV",
         "moves the next invoice when labour income is remapped through PATCH /accounting/settings",
         "refuses a posting whose role is unmapped, naming the role, and posts nothing",
+        "a tax with no account of its own posts on the outputVat role, and is refused when that role is unmapped",
         "invoice payments: cash in the branch cash journal, cards in MADA, a transfer in BNK1",
         "a credit note reverses in INV",
         "a debit note posts in INV",
@@ -29549,7 +29678,7 @@
         "an expense: approval and payment in MISC",
         "shows the journal on the journal-entries list, and legacy entries as such"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": "GET",
@@ -29570,6 +29699,11 @@
           "method": "POST",
           "path": "/invoices/${draft._id}/issue",
           "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
         },
         {
           "method": "POST",
@@ -35505,6 +35639,79 @@
         "owner",
         "callcenter",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TAXES-TEST-TS",
+      "file": "server/tests/taxes.test.ts",
+      "kind": "ACCESSIBILITY",
+      "surface": "server",
+      "describes": [
+        "the template taxes",
+        "the taxes collection",
+        "isolation"
+      ],
+      "cases": [
+        "are seeded for the organization, bilingual, with their accounts, and a second seed adds none",
+        "link the VAT-return grids, which the read-only collection serves in both languages",
+        "creates and edits a tax, and refuses a bad account in both languages",
+        "refuses a duplicate code (409, both languages) and a user without an accounting grant",
+        "deletes an unused tax but refuses one a document line names (409, both languages)",
+        "another organization sees its own taxes only, and cannot read or change ours",
+        "the grids and the tax-to-grid links are the organization’s own, under row-level security"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax-grids",
+          "norm": "accounting/tax-grids"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/tax-grids",
+          "norm": "accounting/tax-grids"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/taxes/${tax._id}",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/taxes/${(unused.json() as Tax)._id}",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/taxes/${mine._id}",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax-grids/${ours.rows[0]!._id}",
+          "norm": "accounting/tax-grids/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "advisor"
       ]
     },
     {

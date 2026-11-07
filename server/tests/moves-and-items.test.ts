@@ -165,7 +165,8 @@ describe('a customer invoice is an out_invoice move', () => {
     // A plain entry has no payment-state twin; matching (F1-07) is what would move the invoice's.
     expect(await paymentStateOf(move.id)).toBeNull()
     const invoiceMove = await moveOf('invoice', invoice._id)
-    expect((await paymentStateOf(invoiceMove.id))?.payment_state).toBe('not_paid')
+    // F1-06: settling the invoice moves its payment-state twin (the twin is mutable; the posted entry is not).
+    expect((await paymentStateOf(invoiceMove.id))?.payment_state).toBe('partial')
   })
 })
 
@@ -187,7 +188,9 @@ describe('a credit note is an out_refund move naming the entry it reverses', () 
     expect(reversal.reversed_entry_id).toBe(original.id)
     expect(reversal.partner_id).toBe(invoice.customerId)
     expect(original.reversed_entry_id).toBeNull()
-    expect((await paymentStateOf(reversal.id))?.payment_state).toBe('not_paid')
+    /* F1-06: the note's own twin follows what it settled — applied in full to
+     * the unpaid invoice, nothing is left on it. */
+    expect((await paymentStateOf(reversal.id))?.payment_state).toBe('paid')
   })
 })
 

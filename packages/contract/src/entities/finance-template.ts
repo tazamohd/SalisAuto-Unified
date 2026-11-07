@@ -13,6 +13,7 @@
  */
 import { z } from 'zod'
 import { ACCOUNT_CLASSES, ACCOUNT_TYPE_VALUES } from './account'
+import { TAX_GRID_APPLIES_TO, TAX_GRID_KIND_VALUES, TAX_TREATMENT_VALUES, type TaxTreatmentValue } from './tax'
 
 const code = z.string().trim().min(1).max(24)
 const label = z.string().trim().min(1).max(200)
@@ -59,22 +60,42 @@ export type FinanceTemplateJournal = z.infer<typeof financeTemplateJournal>
 
 /** What a tax applies to, as Odoo's `type_tax_use`. */
 export const TAX_USES = ['sale', 'purchase'] as const
-/** How the tax is treated in the return. */
-export const TAX_TREATMENTS = ['standard', 'zero_rated', 'exempt', 'out_of_scope'] as const
-export type TaxTreatment = (typeof TAX_TREATMENTS)[number]
+/** How the tax is treated in the return (the labelled list is `TAX_TREATMENTS`
+ *  in `tax.ts`). */
+export type TaxTreatment = TaxTreatmentValue
 
 export const financeTemplateTax = z.object({
   code,
   name: label,
   nameAr: label,
   use: z.enum(TAX_USES),
-  treatment: z.enum(TAX_TREATMENTS),
+  treatment: z.enum(TAX_TREATMENT_VALUES),
   /** The rate in basis points (1500 = 15%): an integer, never a float. */
   rateBasisPoints: z.number().int().min(0).max(10_000),
   /** The account the tax posts to; null for a tax that never posts. */
   accountCode: code.nullable(),
+  /** The VAT-return grids this tax reports into (finance F1-06). */
+  grids: z
+    .array(
+      z.object({
+        gridCode: z.string().trim().min(1).max(32),
+        appliesTo: z.enum(TAX_GRID_APPLIES_TO),
+        kind: z.enum(TAX_GRID_KIND_VALUES),
+      }),
+    )
+    .default([]),
 })
 export type FinanceTemplateTax = z.infer<typeof financeTemplateTax>
+
+/** A box of the VAT return the template opens an organization with. */
+export const financeTemplateTaxGrid = z.object({
+  code: z.string().trim().min(1).max(32),
+  name: label,
+  nameAr: label,
+  kind: z.enum(TAX_GRID_KIND_VALUES),
+  sign: z.union([z.literal(-1), z.literal(1)]),
+})
+export type FinanceTemplateTaxGrid = z.infer<typeof financeTemplateTaxGrid>
 
 export const financeTemplatePaymentTerm = z.object({
   code,
@@ -120,5 +141,10 @@ export const financeSeedResult = z.object({
   rolesMapped: z.number().int().min(0),
   /** Payment terms created (finance F1-05), skipped by name when present. */
   paymentTermsCreated: z.number().int().min(0),
+  /** Taxes created (finance F1-06), skipped by code when present. */
+  taxesCreated: z.number().int().min(0),
+  /** Template taxes whose account is archived or missing in this organization
+   *  and were created with no account (reported, not silently dropped). */
+  taxesWithoutAccount: z.number().int().min(0),
 })
 export type FinanceSeedResult = z.infer<typeof financeSeedResult>

@@ -33,6 +33,7 @@ import { ulid } from 'ulid'
 import type { FastifyBaseLogger } from 'fastify'
 import { alreadyPosted, postJournalEntry } from '../accounting/posting'
 import { customerDocumentPosting, documentReceivable, partnerIdFor } from '../accounting/accounts'
+import { debitNoteLinesForPosting, documentIncomeLines, invoiceLinesForPosting } from '../accounting/document-postings'
 import { applyCreditNoteEffects, applyDebitReversalEffects } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
@@ -96,12 +97,15 @@ export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNot
         name: `Debit note ${note.code}`,
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },
-      {
-        role: 'incomeLabour',
-        creditHalalas: note.subtotalHalalas - note.discountHalalas,
-        name: `Debit note ${note.code}`,
-      },
-      { role: 'outputVat', creditHalalas: note.taxHalalas, name: 'VAT' },
+      ...(await documentIncomeLines(tx, principal, {
+        side: 'invoice',
+        lines: await debitNoteLinesForPosting(tx, note.orgId, note.id),
+        subtotalHalalas: note.subtotalHalalas,
+        discountHalalas: note.discountHalalas,
+        taxHalalas: note.taxHalalas,
+        offset: 1,
+        fallbackName: `Debit note ${note.code}`,
+      })),
     ],
   })
 }
@@ -585,12 +589,15 @@ export class ZatcaService {
               name: `Invoice ${invoice.code}`,
               dateMaturity: counterparty.dueDate,
             },
-            {
-              role: 'incomeLabour',
-              creditHalalas: invoice.subtotalHalalas - invoice.discountHalalas,
-              name: `Invoice ${invoice.code}`,
-            },
-            { role: 'outputVat', creditHalalas: invoice.taxHalalas, name: 'VAT' },
+            ...(await documentIncomeLines(tx, principal, {
+              side: 'invoice',
+              lines: await invoiceLinesForPosting(tx, invoice.orgId, invoice.id),
+              subtotalHalalas: invoice.subtotalHalalas,
+              discountHalalas: invoice.discountHalalas,
+              taxHalalas: invoice.taxHalalas,
+              offset: 1,
+              fallbackName: `Invoice ${invoice.code}`,
+            })),
           ],
         })
       }

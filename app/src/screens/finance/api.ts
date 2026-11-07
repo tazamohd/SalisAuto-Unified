@@ -54,6 +54,10 @@ export interface InvoiceLineInput {
   /** **Net** unit price in halalas. VAT is never sent by the client. */
   unitPriceHalalas: number
   partSku?: string
+  /** An `account_taxes` id (finance F1-06); omitted means the default sale tax. */
+  taxId?: string
+  /** An income account overriding the line kind's default (needs `accounting:v`). */
+  incomeAccountId?: string
 }
 
 export interface InvoiceCreateInput {

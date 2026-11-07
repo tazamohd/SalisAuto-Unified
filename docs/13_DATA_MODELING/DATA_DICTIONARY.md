@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4944 in total.
+Every column of every table, 4999 in total.
 
 ## `organizations`
 
@@ -1405,10 +1405,13 @@ The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
 | `canned_job_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `tax_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
+| `invoice_lines_tax_idx` | no | orgId, taxId |
 | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
 
 ## `payments`
@@ -1545,10 +1548,13 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `qty` | numeric | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `sort` | integer | NOT NULL | — | 0 | — |
+| `tax_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
+| `credit_note_lines_tax_idx` | no | orgId, taxId |
 | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
 | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
 | `credit_note_lines_once_per_debit_line_idx` | yes | creditNoteId, debitNoteLineId |
@@ -1658,10 +1664,13 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
+| `tax_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `income_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `debit_note_lines_note_idx` | no | orgId, debitNoteId |
+| `debit_note_lines_tax_idx` | no | orgId, taxId |
 | `debit_note_lines_org_id_id_idx` | yes | orgId, id |
 
 ## `debit_note_payments`
@@ -2380,6 +2389,7 @@ The lines that make a journal entry double-entry (DF-001, DF-003). `journal_entr
 | `journal_lines_org_id_key` | yes | orgId, id |
 | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines_account_idx` | no | orgId, accountId |
+| `journal_lines_tax_idx` | no | orgId, taxId |
 
 ## `journal_entry_payment_state`
 
@@ -7900,3 +7910,89 @@ A data subject's access, correction or erasure request. `dueOn` and `responseDay
 | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
 | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
 | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |
+
+## `account_taxes`
+
+Odoo's `account.tax` (finance F1-06, `drizzle/0151`): org-level (`account_taxes_org_level` CHECK, SQL only). `amountBps` is basis points for a `percent` tax and halalas for a `fixed` one. `treatment` is the stored e-invoice category (standard / zero_rated / exempt / out_of_scope). Archived with `active`; deletable only while no line names it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(16) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `type_tax_use` | varchar(16) | NOT NULL | — | — | — |
+| `amount_type` | varchar(16) | NOT NULL | — | 'percent' | — |
+| `amount_bps` | bigint | NOT NULL | — | — | — |
+| `treatment` | varchar(16) | NOT NULL | — | — | — |
+| `account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `refund_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `price_include` | boolean | NOT NULL | — | false | — |
+| `sequence` | integer | NOT NULL | — | 0 | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_taxes_org_code_idx` | yes | orgId, code |
+| `account_taxes_org_use_idx` | no | orgId, typeTaxUse |
+| `account_taxes_org_id_key` | yes | orgId, id |
+
+## `tax_grids`
+
+The boxes of the VAT return a tax reports into (Odoo's tax tags, simplified). Org-level. Read-only through the API.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+| `sign` | smallint | NOT NULL | — | 1 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `tax_grids_org_code_idx` | yes | orgId, code |
+| `tax_grids_org_id_key` | yes | orgId, id |
+
+## `account_tax_grids`
+
+Which grid a tax reports into on an invoice or a refund, as a base or as a tax amount (Odoo's repartition lines, simplified). Org-level.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `tax_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `grid_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `applies_to` | varchar(8) | NOT NULL | — | — | — |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_tax_grids_unique_idx` | yes | orgId, taxId, gridId, appliesTo, kind |
+| `account_tax_grids_grid_idx` | no | orgId, gridId |

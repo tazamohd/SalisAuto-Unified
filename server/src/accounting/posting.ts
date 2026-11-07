@@ -64,6 +64,11 @@ interface PostingAmounts {
   dateMaturity?: string | null
   taxId?: string | null
   taxBaseLineId?: string | null
+  /** The base line of a tax line, by its position in `PostingInput.lines`
+   *  (as passed, before zero lines are dropped): the entry's first income line
+   *  of that tax. Resolved to the inserted line's id; null when that line was
+   *  a zero line and so never written. Ignored when `taxBaseLineId` is set. */
+  taxBaseLineIndex?: number
   analyticDistribution?: Record<string, number> | null
   partId?: string | null
   quantity?: number | null
@@ -126,8 +131,9 @@ export async function postJournalEntry(
   input: PostingInput,
 ): Promise<string> {
   const lines = input.lines
-    .map((line) => ({
+    .map((line, position) => ({
       ...line,
+      position,
       debitHalalas: line.debitHalalas ?? 0,
       creditHalalas: line.creditHalalas ?? 0,
     }))
@@ -276,6 +282,9 @@ export async function postJournalEntry(
     const account = accountOf(index)
     return { line, account, id: ulid(), index }
   })
+  /* A tax line names its base line by position in the caller's list; the
+   * kept lines have their ids by now, so the position resolves to one. */
+  const idAtPosition = new Map(written.map(({ line, id }) => [line.position, id]))
   await tx.insert(journalLines).values(
     written.map(({ line, account, id, index }) => {
       return {
@@ -293,7 +302,9 @@ export async function postJournalEntry(
         name: line.name ?? null,
         dateMaturity: line.dateMaturity ?? null,
         taxId: line.taxId ?? null,
-        taxBaseLineId: line.taxBaseLineId ?? null,
+        taxBaseLineId:
+          line.taxBaseLineId ??
+          (line.taxBaseLineIndex === undefined ? null : (idAtPosition.get(line.taxBaseLineIndex) ?? null)),
         analyticDistribution: line.analyticDistribution ?? null,
         partId: line.partId ?? null,
         lineQuantity: line.quantity ?? null,

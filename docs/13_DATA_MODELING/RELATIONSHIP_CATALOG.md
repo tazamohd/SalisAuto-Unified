@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 791 relationships in the model, **365 are backed by a database foreign key** and **426 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 808 relationships in the model, **379 are backed by a database foreign key** and **429 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -168,6 +168,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INVOICE-LINES-BRANCH-ID | `invoice_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INVOICE-LINES-INVOICE-ID | `invoice_lines` | `invoice_id` | `invoices` | one-to-many | mandatory | DECLARED (FK) | yes |
 | REL-INVOICE-LINES-CANNED-JOB-ID | `invoice_lines` | `canned_job_id` | `canned_jobs` | many-to-one | optional | **INFERRED** | yes |
+| REL-INVOICE-LINES-TAX-ID | `invoice_lines` | `tax_id` | `account_taxes` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-INVOICE-LINES-INCOME-ACCOUNT-ID | `invoice_lines` | `income_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-PAYMENTS-ORG-ID | `payments` | `org_id` | `invoices` | one-to-many | mandatory | DECLARED (FK) | yes |
 | REL-PAYMENTS-BRANCH-ID | `payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-PAYMENTS-INVOICE-ID | `payments` | `invoice_id` | `invoices` | one-to-many | optional | DECLARED (FK) | yes |
@@ -183,6 +185,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-CREDIT-NOTE-LINES-CREDIT-NOTE-ID | `credit_note_lines` | `credit_note_id` | `credit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CREDIT-NOTE-LINES-INVOICE-LINE-ID | `credit_note_lines` | `invoice_line_id` | `invoice_lines` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-CREDIT-NOTE-LINES-DEBIT-NOTE-LINE-ID | `credit_note_lines` | `debit_note_line_id` | `debit_note_lines` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-CREDIT-NOTE-LINES-TAX-ID | `credit_note_lines` | `tax_id` | `account_taxes` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-CREDIT-NOTE-LINES-INCOME-ACCOUNT-ID | `credit_note_lines` | `income_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-CREDIT-NOTE-REFUNDS-ORG-ID | `credit_note_refunds` | `org_id` | `debit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CREDIT-NOTE-REFUNDS-BRANCH-ID | `credit_note_refunds` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CREDIT-NOTE-REFUNDS-CREDIT-NOTE-ID | `credit_note_refunds` | `credit_note_id` | `credit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -192,9 +196,11 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-DEBIT-NOTES-BRANCH-ID | `debit_notes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DEBIT-NOTES-INVOICE-ID | `debit_notes` | `invoice_id` | `invoices` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DEBIT-NOTES-CUSTOMER-ID | `debit_notes` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
-| REL-DEBIT-NOTE-LINES-ORG-ID | `debit_note_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DEBIT-NOTE-LINES-ORG-ID | `debit_note_lines` | `org_id` | `account_taxes` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DEBIT-NOTE-LINES-BRANCH-ID | `debit_note_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DEBIT-NOTE-LINES-DEBIT-NOTE-ID | `debit_note_lines` | `debit_note_id` | `debit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DEBIT-NOTE-LINES-TAX-ID | `debit_note_lines` | `tax_id` | `account_taxes` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-DEBIT-NOTE-LINES-INCOME-ACCOUNT-ID | `debit_note_lines` | `income_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-DEBIT-NOTE-PAYMENTS-ORG-ID | `debit_note_payments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DEBIT-NOTE-PAYMENTS-BRANCH-ID | `debit_note_payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DEBIT-NOTE-PAYMENTS-DEBIT-NOTE-ID | `debit_note_payments` | `debit_note_id` | `debit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -294,6 +300,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOURNAL-LINES-JOURNAL-ENTRY-ID | `journal_lines` | `journal_entry_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-LINES-ACCOUNT-ID | `journal_lines` | `account_id` | `chart_of_accounts` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-LINES-PARTNER-ID | `journal_lines` | `partner_id` | `partners` | many-to-one | optional | **INFERRED** | no |
+| REL-JOURNAL-LINES-TAX-ID | `journal_lines` | `tax_id` | `account_taxes` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-JOURNAL-LINES-PART-ID | `journal_lines` | `part_id` | `parts` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-ENTRY-PAYMENT-STATE-ORG-ID | `journal_entry_payment_state` | `org_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-ENTRY-PAYMENT-STATE-BRANCH-ID | `journal_entry_payment_state` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
@@ -811,6 +818,16 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-PDPL-REQUEST-SETTINGS-BRANCH-ID | `pdpl_request_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DATA-SUBJECT-REQUESTS-ORG-ID | `data_subject_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DATA-SUBJECT-REQUESTS-BRANCH-ID | `data_subject_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ACCOUNT-TAXES-ORG-ID | `account_taxes` | `org_id` | `chart_of_accounts` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ACCOUNT-TAXES-BRANCH-ID | `account_taxes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ACCOUNT-TAXES-ACCOUNT-ID | `account_taxes` | `account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-ACCOUNT-TAXES-REFUND-ACCOUNT-ID | `account_taxes` | `refund_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-TAX-GRIDS-ORG-ID | `tax_grids` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-TAX-GRIDS-BRANCH-ID | `tax_grids` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ACCOUNT-TAX-GRIDS-ORG-ID | `account_tax_grids` | `org_id` | `account_taxes` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ACCOUNT-TAX-GRIDS-BRANCH-ID | `account_tax_grids` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ACCOUNT-TAX-GRIDS-TAX-ID | `account_tax_grids` | `tax_id` | `account_taxes` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ACCOUNT-TAX-GRIDS-GRID-ID | `account_tax_grids` | `grid_id` | `tax_grids` | many-to-one | mandatory | DECLARED (FK) | yes |
 
 ## Reference columns with no resolvable target
 
@@ -844,7 +861,6 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `account_groups` | `odoo_external_id` |
 | `account_journals` | `odoo_external_id` |
 | `journal_entries` | `source_id` |
-| `journal_lines` | `tax_id` |
 | `journal_lines` | `tax_base_line_id` |
 | `payment_terms` | `odoo_external_id` |
 | `partners` | `odoo_external_id` |
@@ -935,3 +951,4 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `erasure_request_items` | `request_id` |
 | `consent_records` | `subject_id` |
 | `data_subject_requests` | `subject_id` |
+| `account_taxes` | `odoo_external_id` |

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 201 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 214 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -116,7 +116,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 5 |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/tax-grids` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/tax-grids/:id` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v | explicit | — | **0** |
+| GET | `/api/v1/accounting/tax-grids/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 5 |
+| GET | `/api/v1/accounting/taxes` | accounting:? | generated | — | 1 |
+| POST | `/api/v1/accounting/taxes` | accounting:? | generated | — | 3 |
+| DELETE | `/api/v1/accounting/taxes/:id` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/taxes/:id` | accounting:? | generated | — | 1 |
+| PATCH | `/api/v1/accounting/taxes/:id` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/taxes/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/accounting/taxes/bulk-delete` | accounting:? | generated | — | **0** |
+| POST | `/api/v1/accounting/taxes/bulk-update` | accounting:? | generated | — | **0** |
+| GET | `/api/v1/accounting/taxes/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/bank-statements` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/bank-statements/:id` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | explicit | — | 1 |
@@ -432,7 +445,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **41 of 201 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **45 of 214 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

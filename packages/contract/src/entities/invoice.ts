@@ -130,6 +130,10 @@ export const invoiceLineCreate = z.object({
   /** The canned job a line was copied from (CC-07), for canned-job commission
    *  rules. Null for a hand-typed line. */
   cannedJobId: ulid.optional(),
+  /** The line's tax (`account_taxes`, finance F1-06); omitted means the organization's default sale tax. */
+  taxId: ulid.optional(),
+  /** An income account overriding the role of the line's kind; omitted means that role's account. */
+  incomeAccountId: ulid.optional(),
 })
 
 export type InvoiceLineCreate = z.infer<typeof invoiceLineCreate>
@@ -205,6 +209,9 @@ export const invoiceLineRow = appRow({
   part: z.string(),
   unitPriceHalalas: z.number().int().min(0),
   invoiceId: ulid,
+  /** The line's tax and income-account override (finance F1-06); null = the defaults. */
+  taxId: ulid.nullable().optional(),
+  incomeAccountId: ulid.nullable().optional(),
 })
 
 export type InvoiceLineRow = z.infer<typeof invoiceLineRow>

@@ -21,6 +21,7 @@ import type {
   FinanceTemplateJournal,
   FinanceTemplatePaymentTerm,
   FinanceTemplateTax,
+  FinanceTemplateTaxGrid,
 } from '@salis/contract'
 
 const group = (
@@ -123,12 +124,52 @@ export const SA_GARAGE_JOURNALS: readonly FinanceTemplateJournal[] = [
   { code: 'MISC', name: 'Miscellaneous Operations', nameAr: 'العمليات المتنوعة', type: 'general', defaultAccountCode: null, perBranch: false },
 ]
 
+/** The boxes of the Saudi VAT return the template names. Named, not numbered:
+ *  the return form's own numbering belongs to the authority's current form,
+ *  which this template does not claim to mirror. */
+export const SA_GARAGE_TAX_GRIDS: readonly FinanceTemplateTaxGrid[] = [
+  { code: 'SA-VAT-S-STD-BASE', name: 'Standard-rated sales: base', nameAr: 'المبيعات الخاضعة للنسبة الأساسية: الوعاء', kind: 'base', sign: 1 },
+  { code: 'SA-VAT-S-STD-TAX', name: 'Standard-rated sales: VAT', nameAr: 'المبيعات الخاضعة للنسبة الأساسية: الضريبة', kind: 'tax', sign: 1 },
+  { code: 'SA-VAT-S-ZERO-BASE', name: 'Zero-rated sales: base', nameAr: 'المبيعات الخاضعة لنسبة الصفر: الوعاء', kind: 'base', sign: 1 },
+  { code: 'SA-VAT-S-EXEMPT-BASE', name: 'Exempt sales: base', nameAr: 'المبيعات المعفاة: الوعاء', kind: 'base', sign: 1 },
+  { code: 'SA-VAT-P-STD-BASE', name: 'Standard-rated purchases: base', nameAr: 'المشتريات الخاضعة للنسبة الأساسية: الوعاء', kind: 'base', sign: 1 },
+  { code: 'SA-VAT-P-STD-TAX', name: 'Standard-rated purchases: VAT', nameAr: 'المشتريات الخاضعة للنسبة الأساسية: الضريبة', kind: 'tax', sign: 1 },
+]
+
 export const SA_GARAGE_TAXES: readonly FinanceTemplateTax[] = [
-  { code: 'VAT15S', name: 'VAT 15% (Sales)', nameAr: 'ضريبة القيمة المضافة 15% (المبيعات)', use: 'sale', treatment: 'standard', rateBasisPoints: 1500, accountCode: '2100' },
-  { code: 'VAT15P', name: 'VAT 15% (Purchases)', nameAr: 'ضريبة القيمة المضافة 15% (المشتريات)', use: 'purchase', treatment: 'standard', rateBasisPoints: 1500, accountCode: '1400' },
-  { code: 'VAT0', name: 'Zero-rated', nameAr: 'خاضع لنسبة الصفر', use: 'sale', treatment: 'zero_rated', rateBasisPoints: 0, accountCode: '2100' },
-  { code: 'VATEX', name: 'Exempt', nameAr: 'معفى', use: 'sale', treatment: 'exempt', rateBasisPoints: 0, accountCode: '2100' },
-  { code: 'VATOOS', name: 'Out of Scope', nameAr: 'خارج النطاق', use: 'sale', treatment: 'out_of_scope', rateBasisPoints: 0, accountCode: null },
+  {
+    code: 'VAT15S', name: 'VAT 15% (Sales)', nameAr: 'ضريبة القيمة المضافة 15% (المبيعات)', use: 'sale', treatment: 'standard', rateBasisPoints: 1500, accountCode: '2100',
+    grids: [
+      { gridCode: 'SA-VAT-S-STD-BASE', appliesTo: 'invoice', kind: 'base' },
+      { gridCode: 'SA-VAT-S-STD-TAX', appliesTo: 'invoice', kind: 'tax' },
+      { gridCode: 'SA-VAT-S-STD-BASE', appliesTo: 'refund', kind: 'base' },
+      { gridCode: 'SA-VAT-S-STD-TAX', appliesTo: 'refund', kind: 'tax' },
+    ],
+  },
+  {
+    code: 'VAT15P', name: 'VAT 15% (Purchases)', nameAr: 'ضريبة القيمة المضافة 15% (المشتريات)', use: 'purchase', treatment: 'standard', rateBasisPoints: 1500, accountCode: '1400',
+    grids: [
+      { gridCode: 'SA-VAT-P-STD-BASE', appliesTo: 'invoice', kind: 'base' },
+      { gridCode: 'SA-VAT-P-STD-TAX', appliesTo: 'invoice', kind: 'tax' },
+      { gridCode: 'SA-VAT-P-STD-BASE', appliesTo: 'refund', kind: 'base' },
+      { gridCode: 'SA-VAT-P-STD-TAX', appliesTo: 'refund', kind: 'tax' },
+    ],
+  },
+  {
+    code: 'VAT0', name: 'Zero-rated', nameAr: 'خاضع لنسبة الصفر', use: 'sale', treatment: 'zero_rated', rateBasisPoints: 0, accountCode: '2100',
+    grids: [
+      { gridCode: 'SA-VAT-S-ZERO-BASE', appliesTo: 'invoice', kind: 'base' },
+      { gridCode: 'SA-VAT-S-ZERO-BASE', appliesTo: 'refund', kind: 'base' },
+    ],
+  },
+  {
+    code: 'VATEX', name: 'Exempt', nameAr: 'معفى', use: 'sale', treatment: 'exempt', rateBasisPoints: 0, accountCode: '2100',
+    grids: [
+      { gridCode: 'SA-VAT-S-EXEMPT-BASE', appliesTo: 'invoice', kind: 'base' },
+      { gridCode: 'SA-VAT-S-EXEMPT-BASE', appliesTo: 'refund', kind: 'base' },
+    ],
+  },
+  { code: 'VATOOS', name: 'Out of Scope', nameAr: 'خارج النطاق', use: 'sale', treatment: 'out_of_scope', rateBasisPoints: 0, accountCode: null, grids: [] },
 ]
 
 export const SA_GARAGE_PAYMENT_TERMS: readonly FinanceTemplatePaymentTerm[] = [

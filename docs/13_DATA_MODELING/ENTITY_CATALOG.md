@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-269 tables. 258 are tenant-scoped (carry `org_id`) and 262 have row-level security enabled and forced.
+272 tables. 261 are tenant-scoped (carry `org_id`) and 265 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -68,14 +68,14 @@
 | ENT-CANNED-JOB-LINES | `canned_job_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INVOICES | `invoices` | 42 | yes | yes | yes | yes | yes | yes | 7 | 3 |
 | ENT-INVOICE-SUMMARY-ROLLUP | `invoice_summary_rollup` | 12 | yes | yes | no | no | no | yes | 7 | 0 |
-| ENT-INVOICE-LINES | `invoice_lines` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INVOICE-LINES | `invoice_lines` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-CREDIT-NOTES | `credit_notes` | 46 | yes | yes | yes | yes | yes | yes | 7 | 0 |
-| ENT-CREDIT-NOTE-LINES | `credit_note_lines` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-CREDIT-NOTE-LINES | `credit_note_lines` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CREDIT-NOTE-REFUNDS | `credit_note_refunds` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DEBIT-NOTES | `debit_notes` | 42 | yes | yes | yes | yes | yes | yes | 7 | 0 |
-| ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS | `parts` | 19 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -293,6 +293,9 @@
 | ENT-CONSENT-RECORDS | `consent_records` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PDPL-REQUEST-SETTINGS | `pdpl_request_settings` | 10 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DATA-SUBJECT-REQUESTS | `data_subject_requests` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ACCOUNT-TAXES | `account_taxes` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TAX-GRIDS | `tax_grids` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ACCOUNT-TAX-GRIDS | `account_tax_grids` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

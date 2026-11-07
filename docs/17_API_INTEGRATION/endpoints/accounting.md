@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 99 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 112 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -75,7 +75,20 @@
 | POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | token | — | — | 5 | `server/src/routes/payables.ts` |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | token | — | — | 3 | `server/src/routes/payables.ts` |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | token | `supplierBills` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/tax-grids` | accounting:? | token | `taxGrids` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/tax-grids/:id` | accounting:? | token | `taxGrids` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/accounting/tax-grids/export` | accounting:? | token | `taxGrids` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/tax/return` | accounting:v | token | — | — | 5 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/accounting/taxes` | accounting:? | token | `accountTaxes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/accounting/taxes` | accounting:? | token | `accountTaxes` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/accounting/taxes/:id` | accounting:? | token | `accountTaxes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/taxes/:id` | accounting:? | token | `accountTaxes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/accounting/taxes/:id` | accounting:? | token | `accountTaxes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/taxes/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/accounting/taxes/bulk-delete` | accounting:? | token | `accountTaxes` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/accounting/taxes/bulk-update` | accounting:? | token | `accountTaxes` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/taxes/export` | accounting:? | token | `accountTaxes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements` | accounting:? | token | `bankStatements` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id` | accounting:? | token | `bankStatements` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | token | — | — | 1 | `server/src/routes/history.ts` |
@@ -123,6 +136,8 @@
 | accountJournals | `/accounting/journals` | `code`, `name`, `nameAr` | `code`, `name`, `type` | `type`, `active`, `branchId` | code asc | yes |
 | journalEntries | `/accounting/journal-entries` | `code`, `ref`, `narration` | `code`, `entryDate`, `debitHalalas`, `status` | `status` | createdAt asc | read-only |
 | paymentTerms | `/accounting/payment-terms` | `name`, `nameAr` | `name`, `createdAt` | `active` | name asc | yes |
+| accountTaxes | `/accounting/taxes` | `code`, `name`, `nameAr` | `code`, `name`, `sequence`, `createdAt` | `active`, `typeTaxUse`, `treatment` | sequence asc | yes |
+| taxGrids | `/accounting/tax-grids` | `code`, `name`, `nameAr` | `code`, `name`, `createdAt` | `kind` | code asc | read-only |
 | expenses | `/accounting/expenses` | `code`, `category`, `vendor` | `code`, `expenseDate`, `amountHalalas`, `status` | `status`, `category` | createdAt asc | read-only |
 | bankStatements | `/bank-statements` | `description`, `reference` | `statementDate`, `amountHalalas`, `createdAt` | `matched`, `direction` | statementDate desc | read-only |
 | savedReports | `/saved-reports` | `name`, `source` | `name`, `createdAt` | `source` | createdAt desc | yes |

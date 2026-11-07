@@ -43,6 +43,16 @@ import {
 import { z } from 'zod'
 import { alreadyPosted, postJournalEntry } from '../accounting/posting'
 import {
+  NO_MOVE,
+  documentIncomeLines,
+  invoiceLinesForPosting,
+  moveFactOf,
+  moveFactsOf,
+  syncPaymentState,
+  type MoveFacts,
+} from '../accounting/document-postings'
+import { inheritedLineTaxIds, prepareDocumentLines, resolveLineTaxIds } from '../accounting/taxes'
+import {
   customerDocumentPosting,
   customerPaymentJournal,
   documentReceivable,
@@ -106,6 +116,12 @@ import { canApprove, ceilingHalalas, granted } from '../security/permissions'
 import { accrueForInvoice } from '../commissions'
 
 const INVOICES = () => must('invoices')
+
+/** An invoice as the collection serves it, with its move's facts (`moveId`, `paymentState`, `residualHalalas`). */
+async function presentInvoice(tx: Tx, principal: Principal, row: Record<string, unknown>) {
+  const move = await moveFactOf(tx, 'invoice', String(row.id))
+  return presentRow(INVOICES(), principal, { ...row, move })
+}
 const LINES = () => must('invoiceLines')
 const PAYMENTS = () => must('invoicePayments')
 const RECEIPTS = () => must('receipts')
@@ -306,6 +322,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           .returning()
         if (!invoice) throw notFound('Invoice')
 
+        const lineTaxIds = await prepareDocumentLines(tx, principal, input.lines)
         await tx.insert(invoiceLines).values(
           input.lines.map((line: (typeof input.lines)[number], index: number) => ({
             id: ulid(),
@@ -319,6 +336,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             unitPriceHalalas: line.unitPriceHalalas,
             partSku: line.partSku ?? null,
             cannedJobId: line.cannedJobId ?? null,
+            taxId: lineTaxIds[index] as string,
+            incomeAccountId: line.incomeAccountId ?? null,
             sort: index,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -333,7 +352,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           after: invoice,
           ...metaOf(request),
         })
-        return presentRow(INVOICES(), principal, invoice as Record<string, unknown>)
+        return presentInvoice(tx, principal, invoice as Record<string, unknown>)
       }),
     )
 
@@ -382,6 +401,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           parsed.data.discountHalalas ?? before.discountHalalas,
         )
         Object.assign(patch, totals)
+        const patchTaxIds = await prepareDocumentLines(tx, principal, parsed.data.lines)
         await tx.delete(invoiceLines).where(eq(invoiceLines.invoiceId, before.id))
         await tx.insert(invoiceLines).values(
           parsed.data.lines.map((line: (typeof parsed.data.lines)[number], index: number) => ({
@@ -396,6 +416,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             unitPriceHalalas: line.unitPriceHalalas,
             partSku: line.partSku ?? null,
             cannedJobId: line.cannedJobId ?? null,
+            taxId: patchTaxIds[index] as string,
+            incomeAccountId: line.incomeAccountId ?? null,
             sort: index,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -419,7 +441,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         after,
         ...metaOf(request),
       })
-      return presentRow(INVOICES(), principal, after as Record<string, unknown>)
+      return presentInvoice(tx, principal, after as Record<string, unknown>)
     })
   })
 
@@ -578,6 +600,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           .returning()
         if (!invoice) throw notFound('Invoice')
 
+        const estimateTaxIds = await resolveLineTaxIds(tx, principal, lines.map(() => ({ taxId: null })))
         await tx.insert(invoiceLines).values(
           lines.map((line, index) => ({
             id: ulid(),
@@ -590,6 +613,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             qty: line.qty,
             unitPriceHalalas: line.unitPriceHalalas,
             partSku: line.partSku,
+            taxId: estimateTaxIds[index] as string,
             sort: index,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -639,7 +663,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           reason: 'invoiced',
           ...metaOf(request),
         })
-        return presentRow(INVOICES(), principal, invoice as Record<string, unknown>)
+        return presentInvoice(tx, principal, invoice as Record<string, unknown>)
       }),
     )
 
@@ -818,7 +842,6 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
        * clearance is not yet a tax invoice: the queue posts it when ZATCA
        * clears it (`zatca/service.ts`). */
       if (after.status === 'unpaid' && !(await alreadyPosted(tx, 'invoice', after.id))) {
-        const netHalalas = before.subtotalHalalas - before.discountHalalas
         const invoiceDate = new Date().toISOString().slice(0, 10)
         /* F1-05: the customer's partner. Its payment term sets the due date
          * (else the invoice's own, else today), and its kind or its own
@@ -849,8 +872,17 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
               name: `Invoice ${before.code}`,
               dateMaturity: counterparty.dueDate,
             },
-            { role: 'incomeLabour', creditHalalas: netHalalas, name: `Invoice ${before.code}` },
-            { role: 'outputVat', creditHalalas: before.taxHalalas, name: 'VAT' },
+            /* F1-06: one income line per invoice line, the discount on its own
+             * line, one tax line per tax (`document-postings.ts`). */
+            ...(await documentIncomeLines(tx, principal, {
+              side: 'invoice',
+              lines: await invoiceLinesForPosting(tx, before.orgId, after.id),
+              subtotalHalalas: before.subtotalHalalas,
+              discountHalalas: before.discountHalalas,
+              taxHalalas: before.taxHalalas,
+              offset: 1,
+              fallbackName: `Invoice ${before.code}`,
+            })),
           ],
         })
       }
@@ -878,12 +910,14 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       if (issued.profile === 'standard') {
         await submitAfterCommit(deps.zatca, request, issued.after.orgId, issued.submissionId)
         return withTenant(deps.db, principal, async (tx) =>
-          presentRow(INVOICES(), principal, (await loadInvoice(tx, issued.after.id)) as Record<string, unknown>),
+          presentInvoice(tx, principal, (await loadInvoice(tx, issued.after.id)) as Record<string, unknown>),
         )
       }
       deps.zatca.schedule(issued.after.orgId, 0)
     }
-    return presentRow(INVOICES(), principal, issued.after as Record<string, unknown>)
+    return withTenant(deps.db, principal, async (tx) =>
+      presentInvoice(tx, principal, issued.after as Record<string, unknown>),
+    )
   })
 
   /* --------------------------------------------------------------- lines */
@@ -945,7 +979,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           return {
             payment: presentRow(PAYMENTS(), principal, settled.payment as Record<string, unknown>),
             invoice: settled.invoice
-              ? presentRow(INVOICES(), principal, settled.invoice as Record<string, unknown>)
+              ? await presentInvoice(tx, principal, settled.invoice as Record<string, unknown>)
               : null,
           }
         },
@@ -1158,6 +1192,29 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         if (!cn) throw notFound('Credit note')
 
         const lineById = new Map(lines.map((line) => [line.id, line]))
+        /* F1-06: a credit-note line carries the tax and income account of the
+         * line it credits, unless the request names others. */
+        const overrideOf = new Map((input.lines ?? []).map((l) => [l.invoiceLineId, l]))
+        const requestedLines = [...requested.entries()].map(([lineId, milli]) => {
+          const line = lineById.get(lineId) as InvoiceLineRecord
+          const override = overrideOf.get(lineId)
+          return {
+            lineId,
+            milli,
+            line,
+            taxId: override?.taxId ?? null,
+            incomeAccountId: override?.incomeAccountId ?? line.incomeAccountId ?? null,
+          }
+        })
+        const given = [...overrideOf.values()].filter((l) => l.taxId || l.incomeAccountId)
+        if (given.length > 0) await prepareDocumentLines(tx, principal, given)
+        const inherited = await inheritedLineTaxIds(
+          tx,
+          principal,
+          requestedLines.map((l) => l.taxId ?? l.line.taxId),
+        )
+        const creditTaxByLine = new Map(requestedLines.map((l, i) => [l.lineId, inherited[i] as string]))
+        const creditIncomeByLine = new Map(requestedLines.map((l) => [l.lineId, l.incomeAccountId]))
         const cnLines = await tx
           .insert(creditNoteLines)
           .values(
@@ -1174,6 +1231,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
                 kind: line.kind,
                 qty: milli / QTY_SCALE,
                 unitPriceHalalas: line.unitPriceHalalas,
+                taxId: creditTaxByLine.get(lineId) as string,
+                incomeAccountId: creditIncomeByLine.get(lineId) ?? null,
                 sort: index,
                 createdBy: principal.userId,
                 updatedBy: principal.userId,
@@ -1382,7 +1441,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             })
           : null
       return {
-        presented: presentCreditNote(principal, noteNow, cnLines, []),
+        presented: presentCreditNote(principal, noteNow, cnLines, [], await moveFactOf(tx, 'credit_note', noteNow.id)),
         submissionId,
         profile,
         id: after.id,
@@ -1398,7 +1457,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         await submitAfterCommit(deps.zatca, request, issued.orgId, issued.submissionId)
         return withTenant(deps.db, principal, async (tx) => {
           const cn = await loadCreditNote(tx, issued.id)
-          return presentCreditNote(principal, cn, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id))
+          return presentCreditNote(principal, cn, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id), await moveFactOf(tx, 'credit_note', cn.id))
         })
       }
       deps.zatca.schedule(issued.orgId, 0)
@@ -1434,7 +1493,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         reason: 'cancelled',
         ...metaOf(request),
       })
-      return presentCreditNote(principal, after, await creditNoteLinesOf(tx, after.id), [])
+      return presentCreditNote(principal, after, await creditNoteLinesOf(tx, after.id), [], await moveFactOf(tx, 'credit_note', after.id))
     })
   })
 
@@ -1490,6 +1549,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         cn,
         await creditNoteLinesOf(tx, cn.id),
         await creditNoteRefundsOf(tx, cn.id),
+        await moveFactOf(tx, 'credit_note', cn.id),
       )
     })
   })
@@ -1524,6 +1584,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         : []
       const lines = await invoiceLinesOf(tx, invoice.id)
       const credited = await creditedByLine(tx, invoice.id)
+      const noteMoves = await moveFactsOf(tx, 'credit_note', noteIds)
       return {
         rows: notes.map((note) =>
           presentCreditNote(
@@ -1531,6 +1592,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             note,
             allLines.filter((l) => l.creditNoteId === note.id),
             allRefunds.filter((r) => r.creditNoteId === note.id),
+            noteMoves.get(note.id),
           ),
         ),
         creditable: {
@@ -1877,6 +1939,11 @@ export async function settleInvoice(
     })
     .where(eq(invoices.id, invoice.id))
     .returning()
+  await syncPaymentState(tx, 'invoice', invoice.id, {
+    totalHalalas: invoice.totalHalalas,
+    paidHalalas: paid,
+    creditAppliedHalalas: invoice.creditAppliedHalalas,
+  })
 
   const [receipt] = await tx
     .insert(receipts)
@@ -2060,6 +2127,11 @@ export async function recordCreditNoteRefund(
     .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
     .returning()
   if (!after) throw conflict('This credit note changed since you loaded it.')
+  await syncPaymentState(tx, 'credit_note', cn.id, {
+    totalHalalas: after.totalHalalas,
+    paidHalalas: after.refundedHalalas,
+    creditAppliedHalalas: after.appliedToReceivableHalalas,
+  })
 
   /* Money leaves through the tender's journal, as a payment arrives. */
   const refundJournal = customerPaymentJournal(input.method)
@@ -2102,6 +2174,7 @@ export async function recordCreditNoteRefund(
       after,
       await creditNoteLinesOf(tx, cn.id),
       await creditNoteRefundsOf(tx, cn.id),
+      await moveFactOf(tx, 'credit_note', cn.id),
     ),
   }
 }
@@ -2316,12 +2389,18 @@ export function presentCreditNote(
   cn: CreditNoteRecord,
   lines: readonly CreditNoteLineRecord[],
   refunds: readonly CreditNoteRefundRecord[],
+  move: MoveFacts = NO_MOVE,
 ) {
   const iso = (value: Date | string | null) => (value ? new Date(value).toISOString() : null)
   return redact(principal, {
     ...meta(cn),
     id: cn.code,
     code: cn.code,
+    /* Finance F1-06: the note's move (`out_refund`) and where its payment
+     * stands; null for a note with no posted entry. */
+    moveId: move.moveId,
+    paymentState: move.paymentState,
+    residualHalalas: move.residualHalalas,
     invoiceId: cn.invoiceId,
     invoiceCode: cn.invoiceCode,
     /* Set instead of the invoice when the note reverses a debit note. */
@@ -2367,6 +2446,8 @@ export function presentCreditNote(
       qty: line.qty,
       unitPriceHalalas: count(line.unitPriceHalalas),
       lineAmountHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
+      taxId: line.taxId ?? null,
+      incomeAccountId: line.incomeAccountId ?? null,
     })),
     refunds: refunds.map(presentRefund),
   })

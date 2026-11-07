@@ -104,7 +104,8 @@ async function patchSettings(body: Record<string, string | null>) {
   return call('PATCH', '/accounting/settings', await harness.token('accountant'), body)
 }
 
-/** A draft invoice (2 × SAR 185 parts + 15% VAT), issued unless told not to. */
+/** A draft invoice (2 × SAR 185 labour + 15% VAT), issued unless told not to. Each line posts on the role of its kind (F1-06),
+ *  so labour keeps these tests on the labour-income role; the VAT line takes its tax's own account. */
 async function invoice(opts: { issue?: boolean } = {}): Promise<{ _id: string; totalHalalas: number }> {
   const owner = await harness.token('owner')
   const created = await call(
@@ -114,7 +115,7 @@ async function invoice(opts: { issue?: boolean } = {}): Promise<{ _id: string; t
     {
       customerName: 'Journal Test Customer',
       dueDate: '2026-12-31',
-      lines: [{ description: 'Brake pads', kind: 'part', qty: 2, unitPriceHalalas: 18_500 }],
+      lines: [{ description: 'Brake service', kind: 'labour', qty: 2, unitPriceHalalas: 18_500 }],
     },
     key('inv'),
   )
@@ -158,17 +159,48 @@ describe('invoice issue resolves its accounts from the settings', () => {
   })
 
   it('refuses a posting whose role is unmapped, naming the role, and posts nothing', async () => {
-    const vat = (await settings()).outputVatAccountId
-    expect((await patchSettings({ outputVatAccountId: null })).statusCode).toBe(200)
+    const labour = (await settings()).incomeLabourAccountId
+    expect((await patchSettings({ incomeLabourAccountId: null })).statusCode).toBe(200)
 
     const draft = await invoice({ issue: false })
     const refused = await call('POST', `/invoices/${draft._id}/issue`, await harness.token('owner'), {})
     expect(refused.statusCode, refused.body).toBe(422)
     const error = (refused.json() as { error: { code: string; message: string } }).error
     expect(error.code).toBe('rule_violated')
-    expect(error.message).toMatch(/No default account is configured for outputVat\./)
+    expect(error.message).toMatch(/No default account is configured for incomeLabour\./)
     expect(await rows(sql`select id from journal_entries where source = 'invoice' and source_id = ${draft._id}`)).toEqual([])
 
+    expect((await patchSettings({ incomeLabourAccountId: labour })).statusCode).toBe(200)
+  })
+
+  it('a tax with no account of its own posts on the outputVat role, and is refused when that role is unmapped', async () => {
+    const owner = await harness.token('owner')
+    const accountant = await harness.token('accountant')
+    const noAccount = await call(
+      'POST',
+      '/accounting/taxes',
+      accountant,
+      { code: `NOACC-${crypto.randomUUID().slice(0, 6)}`, name: 'Fifteen, no account', nameAr: 'خمسة عشر بلا حساب', typeTaxUse: 'sale', amountType: 'percent', amountBps: 1500, treatment: 'standard' },
+      key('tax'),
+    )
+    expect(noAccount.statusCode, noAccount.body).toBe(201)
+    const taxId = (noAccount.json() as { _id: string })._id
+    const lines = [{ description: 'Brake service', kind: 'labour', qty: 2, unitPriceHalalas: 18_500, taxId }]
+
+    const posted = await call('POST', '/invoices', owner, { customerName: 'Journal Test Customer', dueDate: '2026-12-31', lines }, key('inv'))
+    expect(posted.statusCode, posted.body).toBe(201)
+    const issued = await call('POST', `/invoices/${(posted.json() as { _id: string })._id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    const entry = await postedBy('invoice', (issued.json() as { _id: string })._id)
+    expect(entry.accounts.get('2100')?.credit).toBe(5_550)
+
+    const vat = (await settings()).outputVatAccountId
+    expect((await patchSettings({ outputVatAccountId: null })).statusCode).toBe(200)
+    const draft = await call('POST', '/invoices', owner, { customerName: 'Journal Test Customer', dueDate: '2026-12-31', lines }, key('inv'))
+    expect(draft.statusCode, draft.body).toBe(201)
+    const refused = await call('POST', `/invoices/${(draft.json() as { _id: string })._id}/issue`, owner, {})
+    expect(refused.statusCode, refused.body).toBe(422)
+    expect((refused.json() as { error: { message: string } }).error.message).toMatch(/No default account is configured for outputVat\./)
     expect((await patchSettings({ outputVatAccountId: vat })).statusCode).toBe(200)
   })
 })

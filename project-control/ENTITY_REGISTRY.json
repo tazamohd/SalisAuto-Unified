@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 269,
-    "tenantScoped": 258,
-    "branchScoped": 251,
-    "softDelete": 249,
-    "versioned": 251,
-    "audited": 247,
+    "entities": 272,
+    "tenantScoped": 261,
+    "branchScoped": 254,
+    "softDelete": 252,
+    "versioned": 254,
+    "audited": 250,
     "withMoneyColumns": 76,
-    "rlsEnabled": 262,
-    "columns": 4944
+    "rlsEnabled": 265,
+    "columns": 4999
   },
   "entities": [
     {
@@ -340,7 +340,6 @@
         "REL-INVOICE-SUMMARY-ROLLUP-ORG-ID",
         "REL-RECEIPTS-ORG-ID",
         "REL-DEBIT-NOTES-ORG-ID",
-        "REL-DEBIT-NOTE-LINES-ORG-ID",
         "REL-DEBIT-NOTE-PAYMENTS-ORG-ID",
         "REL-PARTS-ORG-ID",
         "REL-PART-BRANCH-STOCK-ORG-ID",
@@ -527,7 +526,8 @@
         "REL-ERASURE-REQUEST-ITEMS-ORG-ID",
         "REL-CONSENT-RECORDS-ORG-ID",
         "REL-PDPL-REQUEST-SETTINGS-ORG-ID",
-        "REL-DATA-SUBJECT-REQUESTS-ORG-ID"
+        "REL-DATA-SUBJECT-REQUESTS-ORG-ID",
+        "REL-TAX-GRIDS-ORG-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -1662,7 +1662,10 @@
         "REL-ERASURE-REQUEST-ITEMS-BRANCH-ID",
         "REL-CONSENT-RECORDS-BRANCH-ID",
         "REL-PDPL-REQUEST-SETTINGS-BRANCH-ID",
-        "REL-DATA-SUBJECT-REQUESTS-BRANCH-ID"
+        "REL-DATA-SUBJECT-REQUESTS-BRANCH-ID",
+        "REL-ACCOUNT-TAXES-BRANCH-ID",
+        "REL-TAX-GRIDS-BRANCH-ID",
+        "REL-ACCOUNT-TAX-GRIDS-BRANCH-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -17366,6 +17369,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "taxId",
+          "column": "tax_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "incomeAccountId",
+          "column": "income_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -17375,6 +17408,14 @@
           "columns": [
             "orgId",
             "invoiceId"
+          ]
+        },
+        {
+          "name": "invoice_lines_tax_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "taxId"
           ]
         },
         {
@@ -17421,6 +17462,54 @@
           ],
           "referencesTable": "invoices",
           "referencesColumn": "id"
+        },
+        {
+          "name": "invoice_lines_tax_fk",
+          "columns": [
+            "orgId",
+            "taxId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountTaxes",
+              "column": "orgId"
+            },
+            {
+              "table": "accountTaxes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tax_id"
+          ],
+          "referencesTable": "account_taxes",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "invoice_lines_income_account_fk",
+          "columns": [
+            "orgId",
+            "incomeAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "income_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -17439,7 +17528,9 @@
         "REL-INVOICE-LINES-ORG-ID",
         "REL-INVOICE-LINES-BRANCH-ID",
         "REL-INVOICE-LINES-INVOICE-ID",
-        "REL-INVOICE-LINES-CANNED-JOB-ID"
+        "REL-INVOICE-LINES-CANNED-JOB-ID",
+        "REL-INVOICE-LINES-TAX-ID",
+        "REL-INVOICE-LINES-INCOME-ACCOUNT-ID"
       ],
       "relationshipsIn": [
         "REL-CREDIT-NOTE-LINES-INVOICE-LINE-ID",
@@ -17785,6 +17876,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
@@ -19228,6 +19320,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "taxId",
+          "column": "tax_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "incomeAccountId",
+          "column": "income_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -19237,6 +19359,14 @@
           "columns": [
             "orgId",
             "creditNoteId"
+          ]
+        },
+        {
+          "name": "credit_note_lines_tax_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "taxId"
           ]
         },
         {
@@ -19319,6 +19449,54 @@
           ],
           "referencesTable": "debit_note_lines",
           "referencesColumn": "id"
+        },
+        {
+          "name": "credit_note_lines_tax_fk",
+          "columns": [
+            "orgId",
+            "taxId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountTaxes",
+              "column": "orgId"
+            },
+            {
+              "table": "accountTaxes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tax_id"
+          ],
+          "referencesTable": "account_taxes",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "credit_note_lines_income_account_fk",
+          "columns": [
+            "orgId",
+            "incomeAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "income_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -19338,7 +19516,9 @@
         "REL-CREDIT-NOTE-LINES-BRANCH-ID",
         "REL-CREDIT-NOTE-LINES-CREDIT-NOTE-ID",
         "REL-CREDIT-NOTE-LINES-INVOICE-LINE-ID",
-        "REL-CREDIT-NOTE-LINES-DEBIT-NOTE-LINE-ID"
+        "REL-CREDIT-NOTE-LINES-DEBIT-NOTE-LINE-ID",
+        "REL-CREDIT-NOTE-LINES-TAX-ID",
+        "REL-CREDIT-NOTE-LINES-INCOME-ACCOUNT-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -20694,6 +20874,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "taxId",
+          "column": "tax_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "incomeAccountId",
+          "column": "income_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -20703,6 +20913,14 @@
           "columns": [
             "orgId",
             "debitNoteId"
+          ]
+        },
+        {
+          "name": "debit_note_lines_tax_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "taxId"
           ]
         },
         {
@@ -20731,7 +20949,56 @@
           "referencesTable": "debit_notes"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "debit_note_lines_tax_fk",
+          "columns": [
+            "orgId",
+            "taxId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountTaxes",
+              "column": "orgId"
+            },
+            {
+              "table": "accountTaxes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tax_id"
+          ],
+          "referencesTable": "account_taxes",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "debit_note_lines_income_account_fk",
+          "columns": [
+            "orgId",
+            "incomeAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "income_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -20747,7 +21014,9 @@
       "relationshipsOut": [
         "REL-DEBIT-NOTE-LINES-ORG-ID",
         "REL-DEBIT-NOTE-LINES-BRANCH-ID",
-        "REL-DEBIT-NOTE-LINES-DEBIT-NOTE-ID"
+        "REL-DEBIT-NOTE-LINES-DEBIT-NOTE-ID",
+        "REL-DEBIT-NOTE-LINES-TAX-ID",
+        "REL-DEBIT-NOTE-LINES-INCOME-ACCOUNT-ID"
       ],
       "relationshipsIn": [
         "REL-CREDIT-NOTE-LINES-ORG-ID",
@@ -27313,6 +27582,9 @@
         "REL-CHART-OF-ACCOUNTS-BRANCH-ID"
       ],
       "relationshipsIn": [
+        "REL-INVOICE-LINES-INCOME-ACCOUNT-ID",
+        "REL-CREDIT-NOTE-LINES-INCOME-ACCOUNT-ID",
+        "REL-DEBIT-NOTE-LINES-INCOME-ACCOUNT-ID",
         "REL-ACCOUNT-JOURNALS-ORG-ID",
         "REL-ACCOUNT-JOURNALS-DEFAULT-ACCOUNT-ID",
         "REL-ACCOUNT-JOURNALS-SUSPENSE-ACCOUNT-ID",
@@ -27347,7 +27619,10 @@
         "REL-JOURNAL-LINES-ACCOUNT-ID",
         "REL-PARTNERS-RECEIVABLE-ACCOUNT-ID",
         "REL-PARTNERS-PAYABLE-ACCOUNT-ID",
-        "REL-BUDGETS-ACCOUNT-ID"
+        "REL-BUDGETS-ACCOUNT-ID",
+        "REL-ACCOUNT-TAXES-ORG-ID",
+        "REL-ACCOUNT-TAXES-ACCOUNT-ID",
+        "REL-ACCOUNT-TAXES-REFUND-ACCOUNT-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -30369,6 +30644,14 @@
             "orgId",
             "accountId"
           ]
+        },
+        {
+          "name": "journal_lines_tax_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "taxId"
+          ]
         }
       ],
       "primaryKey": [
@@ -30430,6 +30713,30 @@
           ],
           "referencesTable": "chart_of_accounts",
           "referencesColumn": "id"
+        },
+        {
+          "name": "journal_lines_tax_fk",
+          "columns": [
+            "orgId",
+            "taxId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountTaxes",
+              "column": "orgId"
+            },
+            {
+              "table": "accountTaxes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tax_id"
+          ],
+          "referencesTable": "account_taxes",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -30451,6 +30758,7 @@
         "REL-JOURNAL-LINES-JOURNAL-ENTRY-ID",
         "REL-JOURNAL-LINES-ACCOUNT-ID",
         "REL-JOURNAL-LINES-PARTNER-ID",
+        "REL-JOURNAL-LINES-TAX-ID",
         "REL-JOURNAL-LINES-PART-ID"
       ],
       "relationshipsIn": [
@@ -93678,6 +93986,1038 @@
       "relationshipsOut": [
         "REL-DATA-SUBJECT-REQUESTS-ORG-ID",
         "REL-DATA-SUBJECT-REQUESTS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-ACCOUNT-TAXES",
+      "property": "accountTaxes",
+      "table": "account_taxes",
+      "description": "Odoo's `account.tax` (finance F1-06, `drizzle/0151`): org-level (`account_taxes_org_level` CHECK, SQL only). `amountBps` is basis points for a `percent` tax and halalas for a `fixed` one. `treatment` is the stored e-invoice category (standard / zero_rated / exempt / out_of_scope). Archived with `active`; deletable only while no line names it.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "typeTaxUse",
+          "column": "type_tax_use",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "amountType",
+          "column": "amount_type",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'percent'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "amountBps",
+          "column": "amount_bps",
+          "type": "bigint",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "treatment",
+          "column": "treatment",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "accountId",
+          "column": "account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "refundAccountId",
+          "column": "refund_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "priceInclude",
+          "column": "price_include",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sequence",
+          "column": "sequence",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odooExternalId",
+          "column": "odoo_external_id",
+          "type": "varchar",
+          "via": null,
+          "length": "128",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "account_taxes_org_code_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "code"
+          ]
+        },
+        {
+          "name": "account_taxes_org_use_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "typeTaxUse"
+          ]
+        },
+        {
+          "name": "account_taxes_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "account_taxes_account_fk",
+          "columns": [
+            "orgId",
+            "accountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_taxes_refund_account_fk",
+          "columns": [
+            "orgId",
+            "refundAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "refund_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "accountTaxes",
+      "relationshipsOut": [
+        "REL-ACCOUNT-TAXES-ORG-ID",
+        "REL-ACCOUNT-TAXES-BRANCH-ID",
+        "REL-ACCOUNT-TAXES-ACCOUNT-ID",
+        "REL-ACCOUNT-TAXES-REFUND-ACCOUNT-ID"
+      ],
+      "relationshipsIn": [
+        "REL-INVOICE-LINES-TAX-ID",
+        "REL-CREDIT-NOTE-LINES-TAX-ID",
+        "REL-DEBIT-NOTE-LINES-ORG-ID",
+        "REL-DEBIT-NOTE-LINES-TAX-ID",
+        "REL-JOURNAL-LINES-TAX-ID",
+        "REL-ACCOUNT-TAX-GRIDS-ORG-ID",
+        "REL-ACCOUNT-TAX-GRIDS-TAX-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-TAX-GRIDS",
+      "property": "taxGrids",
+      "table": "tax_grids",
+      "description": "The boxes of the VAT return a tax reports into (Odoo's tax tags, simplified). Org-level. Read-only through the API.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "kind",
+          "column": "kind",
+          "type": "varchar",
+          "via": null,
+          "length": "8",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sign",
+          "column": "sign",
+          "type": "smallint",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "tax_grids_org_code_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "code"
+          ]
+        },
+        {
+          "name": "tax_grids_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "taxGrids",
+      "relationshipsOut": [
+        "REL-TAX-GRIDS-ORG-ID",
+        "REL-TAX-GRIDS-BRANCH-ID"
+      ],
+      "relationshipsIn": [
+        "REL-ACCOUNT-TAX-GRIDS-GRID-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-ACCOUNT-TAX-GRIDS",
+      "property": "accountTaxGrids",
+      "table": "account_tax_grids",
+      "description": "Which grid a tax reports into on an invoice or a refund, as a base or as a tax amount (Odoo's repartition lines, simplified). Org-level.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "taxId",
+          "column": "tax_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "gridId",
+          "column": "grid_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "appliesTo",
+          "column": "applies_to",
+          "type": "varchar",
+          "via": null,
+          "length": "8",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "kind",
+          "column": "kind",
+          "type": "varchar",
+          "via": null,
+          "length": "8",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "account_tax_grids_unique_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "taxId",
+            "gridId",
+            "appliesTo",
+            "kind"
+          ]
+        },
+        {
+          "name": "account_tax_grids_grid_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "gridId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "account_tax_grids_tax_fk",
+          "columns": [
+            "orgId",
+            "taxId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "accountTaxes",
+              "column": "orgId"
+            },
+            {
+              "table": "accountTaxes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tax_id"
+          ],
+          "referencesTable": "account_taxes",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "account_tax_grids_grid_fk",
+          "columns": [
+            "orgId",
+            "gridId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "taxGrids",
+              "column": "orgId"
+            },
+            {
+              "table": "taxGrids",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "grid_id"
+          ],
+          "referencesTable": "tax_grids",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-ACCOUNT-TAX-GRIDS-ORG-ID",
+        "REL-ACCOUNT-TAX-GRIDS-BRANCH-ID",
+        "REL-ACCOUNT-TAX-GRIDS-TAX-ID",
+        "REL-ACCOUNT-TAX-GRIDS-GRID-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,

@@ -20,7 +20,7 @@
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
-    "hasSuccessState": 82,
+    "hasSuccessState": 83,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -31,10 +31,10 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 64,
+    "crudCreate": 65,
     "crudRead": 223,
-    "crudUpdate": 64,
-    "crudDelete": 40,
+    "crudUpdate": 65,
+    "crudDelete": 41,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 25
@@ -5442,6 +5442,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accountTaxes",
+        "chartOfAccounts",
         "customers"
       ],
       "crud": {
@@ -12882,18 +12884,19 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accountTaxes",
         "accounting/tax/return",
         "invoices"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,

@@ -94,6 +94,24 @@ async function journal(source: string, sourceId: string) {
      where e.source = ${source} and e.source_id = ${sourceId}`)
 }
 
+/** Journal lines summed per account: a document posts one income line per document line (F1-06). */
+function sumByAccount(lines: Array<{ account_code: string; debit_halalas: string; credit_halalas: string }>) {
+  const out: Record<string, { debit: number; credit: number }> = {}
+  for (const l of lines) {
+    const prev = out[l.account_code] ?? { debit: 0, credit: 0 }
+    out[l.account_code] = { debit: prev.debit + Number(l.debit_halalas), credit: prev.credit + Number(l.credit_halalas) }
+  }
+  return out
+}
+
+/** Net income across every 4xxx account (parts, labour and discount lines): what the old single 4000 line carried. */
+function incomeNet(byAccount: Record<string, { debit: number; credit: number }>, side: 'debit' | 'credit') {
+  const other = side === 'debit' ? 'credit' : 'debit'
+  return Object.entries(byAccount)
+    .filter(([code]) => code.startsWith('4'))
+    .reduce((sum, [, v]) => sum + v[side] - v[other], 0)
+}
+
 describe('drafting', () => {
   it('prices the note on the server and references the invoice', async () => {
     const invoice = await issuedInvoice()
@@ -143,10 +161,10 @@ describe('issuing', () => {
     expect(res.json()).toMatchObject({ status: 'issued', zatca: { status: null } })
 
     const lines = await journal('debit_note', draft._id)
-    const byAccount = Object.fromEntries(lines.map((l) => [l.account_code, l]))
-    expect(Number(byAccount['1100']?.debit_halalas)).toBe(draft.totalHalalas)
-    expect(Number(byAccount['4000']?.credit_halalas)).toBe(draft.subtotalHalalas)
-    expect(Number(byAccount['2100']?.credit_halalas)).toBe(draft.taxHalalas)
+    const byAccount = sumByAccount(lines)
+    expect(byAccount['1100']?.debit).toBe(draft.totalHalalas)
+    expect(incomeNet(byAccount, 'credit')).toBe(draft.subtotalHalalas)
+    expect(byAccount['2100']?.credit).toBe(draft.taxHalalas)
     expect(lines.every((l) => l.branch_id === SEED.mainBranchId)).toBe(true)
 
     expect((await call('POST', `/debit-notes/${draft.id}/issue`, owner, {})).statusCode).toBe(409)
@@ -335,10 +353,10 @@ describe('reversal by credit note', () => {
     expect(read.balanceHalalas).toBe(0)
 
     const lines = await journal('credit_note', cn._id)
-    const byAccount = Object.fromEntries(lines.map((l) => [l.account_code, l]))
-    expect(Number(byAccount['4000']?.debit_halalas)).toBe(dn.subtotalHalalas)
-    expect(Number(byAccount['2100']?.debit_halalas)).toBe(dn.taxHalalas)
-    expect(Number(byAccount['1100']?.credit_halalas)).toBe(dn.totalHalalas)
+    const byAccount = sumByAccount(lines)
+    expect(incomeNet(byAccount, 'debit')).toBe(dn.subtotalHalalas)
+    expect(byAccount['2100']?.debit).toBe(dn.taxHalalas)
+    expect(byAccount['1100']?.credit).toBe(dn.totalHalalas)
     expect(byAccount['2300']).toBeUndefined()
 
     const [invAfter] = await rows<Record<string, unknown>>(
@@ -414,9 +432,9 @@ describe('reversal by credit note', () => {
     expect(await debitRow(dn._id)).toEqual({ credited: dn.totalHalalas, applied: outstanding, paid: 10_000, status: 'issued' })
 
     const lines = await journal('credit_note', cn._id)
-    const byAccount = Object.fromEntries(lines.map((l) => [l.account_code, l]))
-    expect(Number(byAccount['1100']?.credit_halalas)).toBe(outstanding)
-    expect(Number(byAccount['2300']?.credit_halalas)).toBe(10_000)
+    const byAccount = sumByAccount(lines)
+    expect(byAccount['1100']?.credit).toBe(outstanding)
+    expect(byAccount['2300']?.credit).toBe(10_000)
 
     expect((await call('POST', `/credit-notes/${cn.id}/refund`, owner, { method: 'Cash' })).statusCode).toBe(400)
     const k = key('r')

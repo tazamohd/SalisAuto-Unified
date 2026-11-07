@@ -31,8 +31,8 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 44 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 22 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 74 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 25 | 201 | 5 | 35 | 0 | 46 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 76 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 27 | 214 | 5 | 35 | 0 | 48 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 42 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 32 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (182 of 1478)
+### Endpoints with no linked test (186 of 1491)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -90,6 +90,10 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/accounting/payment-terms/bulk-update` | accounting:? |
 | GET | `/api/v1/accounting/payment-terms/export` | accounting:? |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
+| GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v |
+| GET | `/api/v1/accounting/taxes/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/taxes/bulk-delete` | accounting:? |
+| POST | `/api/v1/accounting/taxes/bulk-update` | accounting:? |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v |
 | POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e |
@@ -132,12 +136,8 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/fuel-logs/import` | vehicles:c |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v |
 | GET | `/api/v1/insurance-case-events/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-incident-parties/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-incidents/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-providers/:id/history` | insurance:v |
 
-_…and 122 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 126 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (8 of 30)
 

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-PostgreSQL, accessed through Drizzle ORM. 269 tables, 4944 columns, 151 migrations.
+PostgreSQL, accessed through Drizzle ORM. 272 tables, 4999 columns, 152 migrations.
 
 ## Migrations
 
@@ -167,24 +167,25 @@ PostgreSQL, accessed through Drizzle ORM. 269 tables, 4944 columns, 151 migratio
 | `server/drizzle/0148_journals_settings_sequences.sql` | — |
 | `server/drizzle/0149_moves_and_items.sql` | — |
 | `server/drizzle/0150_partners_payment_terms.sql` | — |
+| `server/drizzle/0151_taxes.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 294 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 294 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 297 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 297 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 34 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 294 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 297 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 249 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 252 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 76 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **365 of 791** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 426 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **379 of 808** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 429 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -296,6 +297,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoices` | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices` | `invoices_org_id_key` | yes | orgId, id |
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
+| `invoice_lines` | `invoice_lines_tax_idx` | no | orgId, taxId |
 | `invoice_lines` | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
 | `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
@@ -306,6 +308,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `credit_notes` | `credit_notes_invoice_idx` | no | orgId, invoiceId |
 | `credit_notes` | `credit_notes_debit_note_idx` | no | orgId, debitNoteId |
 | `credit_note_lines` | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
+| `credit_note_lines` | `credit_note_lines_tax_idx` | no | orgId, taxId |
 | `credit_note_lines` | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
 | `credit_note_lines` | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
 | `credit_note_lines` | `credit_note_lines_once_per_debit_line_idx` | yes | creditNoteId, debitNoteLineId |
@@ -317,6 +320,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `debit_notes` | `debit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `debit_notes` | `debit_notes_org_id_id_idx` | yes | orgId, id |
 | `debit_note_lines` | `debit_note_lines_note_idx` | no | orgId, debitNoteId |
+| `debit_note_lines` | `debit_note_lines_tax_idx` | no | orgId, taxId |
 | `debit_note_lines` | `debit_note_lines_org_id_id_idx` | yes | orgId, id |
 | `debit_note_payments` | `debit_note_payments_note_idx` | no | orgId, debitNoteId |
 | `parts` | `parts_org_sku_idx` | yes | orgId, sku |
@@ -361,6 +365,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `journal_lines` | `journal_lines_org_id_key` | yes | orgId, id |
 | `journal_lines` | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines` | `journal_lines_account_idx` | no | orgId, accountId |
+| `journal_lines` | `journal_lines_tax_idx` | no | orgId, taxId |
 | `journal_entry_payment_state` | `journal_entry_payment_state_org_state_idx` | no | orgId, paymentState |
 | `journal_line_reconcile_state` | `journal_line_reconcile_state_org_matching_idx` | no | orgId, matchingNumber |
 | `payment_terms` | `payment_terms_org_name_idx` | yes | orgId, name |
@@ -672,3 +677,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `data_subject_requests` | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
 | `data_subject_requests` | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
 | `data_subject_requests` | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |
+| `account_taxes` | `account_taxes_org_code_idx` | yes | orgId, code |
+| `account_taxes` | `account_taxes_org_use_idx` | no | orgId, typeTaxUse |
+| `account_taxes` | `account_taxes_org_id_key` | yes | orgId, id |
+| `tax_grids` | `tax_grids_org_code_idx` | yes | orgId, code |
+| `tax_grids` | `tax_grids_org_id_key` | yes | orgId, id |
+| `account_tax_grids` | `account_tax_grids_unique_idx` | yes | orgId, taxId, gridId, appliesTo, kind |
+| `account_tax_grids` | `account_tax_grids_grid_idx` | no | orgId, gridId |

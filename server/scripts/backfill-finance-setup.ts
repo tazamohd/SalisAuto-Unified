@@ -35,6 +35,7 @@ export interface BackfillLine {
   journalsCreated: number
   rolesMapped: number
   paymentTermsCreated: number
+  taxesCreated: number
 }
 
 export interface BackfillSummary {
@@ -44,6 +45,7 @@ export interface BackfillSummary {
   journalsCreated: number
   rolesMapped: number
   paymentTermsCreated: number
+  taxesCreated: number
   failed: number
 }
 
@@ -71,6 +73,7 @@ export async function backfillFinanceSetup(
     journalsCreated: 0,
     rolesMapped: 0,
     paymentTermsCreated: 0,
+    taxesCreated: 0,
     failed: 0,
   }
   for (const org of orgs) {
@@ -92,8 +95,9 @@ export async function backfillFinanceSetup(
       summary.journalsCreated += result.journalsCreated
       summary.rolesMapped += result.rolesMapped
       summary.paymentTermsCreated += result.paymentTermsCreated
+      summary.taxesCreated += result.taxesCreated
       log(
-        `org ${org.org_id} ${org.name}: +${result.groupsCreated} groups +${result.accountsCreated} accounts +${result.journalsCreated} journals +${result.rolesMapped} default accounts +${result.paymentTermsCreated} payment terms`,
+        `org ${org.org_id} ${org.name}: +${result.groupsCreated} groups +${result.accountsCreated} accounts +${result.journalsCreated} journals +${result.rolesMapped} default accounts +${result.paymentTermsCreated} payment terms +${result.taxesCreated} taxes`,
       )
     } catch (err) {
       summary.failed += 1
@@ -101,7 +105,7 @@ export async function backfillFinanceSetup(
     }
   }
   log(
-    `total: ${orgs.length} organization(s), +${summary.groupsCreated} groups +${summary.accountsCreated} accounts +${summary.journalsCreated} journals +${summary.rolesMapped} default accounts +${summary.paymentTermsCreated} payment terms, ${summary.failed} failed`,
+    `total: ${orgs.length} organization(s), +${summary.groupsCreated} groups +${summary.accountsCreated} accounts +${summary.journalsCreated} journals +${summary.rolesMapped} default accounts +${summary.paymentTermsCreated} payment terms +${summary.taxesCreated} taxes, ${summary.failed} failed`,
   )
   return summary
 }

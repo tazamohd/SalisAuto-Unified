@@ -19,6 +19,9 @@
  *
  *  Finance F1-05 adds the template's payment terms, skipped by name.
  *
+ *  Finance F1-06 adds the template's taxes and VAT-return grids, skipped by
+ *  code (a tax an accountant edited keeps their edit).
+ *
  *  Concurrent seeds of one organization — two first postings racing through
  *  `resolveAccounts` — are serialised by a transaction-scoped advisory lock on
  *  the organization, so the second sees the first's rows and inserts nothing.
@@ -36,9 +39,12 @@ import {
   accountGroups,
   accountJournals,
   branches,
+  accountTaxGrids,
+  accountTaxes,
   chartOfAccounts,
   companyAccountingSettings,
   paymentTerms,
+  taxGrids,
 } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import {
@@ -47,6 +53,8 @@ import {
   SA_GARAGE_JOURNALS,
   SA_GARAGE_PAYMENT_TERMS,
   SA_GARAGE_ROLE_ACCOUNTS,
+  SA_GARAGE_TAXES,
+  SA_GARAGE_TAX_GRIDS,
 } from './sa-garage'
 
 /** Serialises every seed of one organization inside the caller's transaction. */
@@ -217,6 +225,101 @@ export async function seedPaymentTerms(tx: Tx, input: { orgId: string; userId: s
   return created.length
 }
 
+/** The template's taxes (Odoo `account.tax`, finance F1-06) and the VAT-return
+ *  grids they report into. A tax is skipped when the organization already has a
+ *  live one of that code; its `accountCode` resolves to the organization's
+ *  account (an archived or missing account leaves `account_id` NULL, counted in
+ *  `withoutAccount`). Grids and the tax↔grid rows are created by code too, so a
+ *  re-run completes a half-seeded organization. */
+export async function seedTemplateTaxes(
+  tx: Tx,
+  input: { orgId: string; userId: string | null },
+): Promise<{ created: number; withoutAccount: number }> {
+  const { orgId, userId } = input
+  await lockOrgSetup(tx, orgId)
+  const accountIds = await postableAccountIds(tx, orgId)
+
+  const gridRows = await tx
+    .select({ id: taxGrids.id, code: taxGrids.code })
+    .from(taxGrids)
+    .where(and(eq(taxGrids.orgId, orgId), isNull(taxGrids.deletedAt)))
+  const gridIdByCode = new Map(gridRows.map((g) => [g.code, g.id]))
+  const freshGrids = SA_GARAGE_TAX_GRIDS.filter((g) => !gridIdByCode.has(g.code)).map((g) => {
+    const id = ulid()
+    gridIdByCode.set(g.code, id)
+    return {
+      id,
+      orgId,
+      branchId: null,
+      code: g.code,
+      name: g.name,
+      nameAr: g.nameAr,
+      kind: g.kind,
+      sign: g.sign,
+      createdBy: userId,
+      updatedBy: userId,
+    }
+  })
+  if (freshGrids.length > 0) await tx.insert(taxGrids).values(freshGrids)
+
+  const taxRows = await tx
+    .select({ id: accountTaxes.id, code: accountTaxes.code })
+    .from(accountTaxes)
+    .where(and(eq(accountTaxes.orgId, orgId), isNull(accountTaxes.deletedAt)))
+  const taxIdByCode = new Map(taxRows.map((t) => [t.code, t.id]))
+  let withoutAccount = 0
+  const freshTaxes: (typeof accountTaxes.$inferInsert)[] = []
+  SA_GARAGE_TAXES.forEach((t, index) => {
+    if (taxIdByCode.has(t.code)) return
+    const id = ulid()
+    taxIdByCode.set(t.code, id)
+    const accountId = t.accountCode ? (accountIds.get(t.accountCode) ?? null) : null
+    if (t.accountCode && !accountId) withoutAccount += 1
+    freshTaxes.push({
+      id,
+      orgId,
+      branchId: null,
+      code: t.code,
+      name: t.name,
+      nameAr: t.nameAr,
+      typeTaxUse: t.use,
+      amountType: 'percent',
+      amountBps: t.rateBasisPoints,
+      treatment: t.treatment,
+      accountId,
+      refundAccountId: null,
+      sequence: index,
+      createdBy: userId,
+      updatedBy: userId,
+    })
+  })
+  if (freshTaxes.length > 0) await tx.insert(accountTaxes).values(freshTaxes)
+
+  const links = SA_GARAGE_TAXES.flatMap((t) =>
+    t.grids.flatMap((g) => {
+      const taxId = taxIdByCode.get(t.code)
+      const gridId = gridIdByCode.get(g.gridCode)
+      return taxId && gridId
+        ? [
+            {
+              id: ulid(),
+              orgId,
+              branchId: null,
+              taxId,
+              gridId,
+              appliesTo: g.appliesTo,
+              kind: g.kind,
+              createdBy: userId,
+              updatedBy: userId,
+            },
+          ]
+        : []
+    }),
+  )
+  if (links.length > 0) await tx.insert(accountTaxGrids).values(links).onConflictDoNothing()
+  return { created: freshTaxes.length, withoutAccount }
+}
+
 export async function seedFinanceSetup(
   tx: Tx,
   input: { orgId: string; userId: string | null },
@@ -302,11 +405,14 @@ export async function seedFinanceSetup(
   const journalsCreated = await seedTemplateJournals(tx, { orgId, userId })
   const rolesMapped = await seedAccountingSettings(tx, { orgId, userId })
   const paymentTermsCreated = await seedPaymentTerms(tx, { orgId, userId })
+  const taxes = await seedTemplateTaxes(tx, { orgId, userId })
   return {
     groupsCreated: newGroups.length,
     accountsCreated: missing.length,
     journalsCreated,
     rolesMapped,
     paymentTermsCreated,
+    taxesCreated: taxes.created,
+    taxesWithoutAccount: taxes.withoutAccount,
   }
 }

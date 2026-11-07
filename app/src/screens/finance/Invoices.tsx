@@ -6,6 +6,7 @@ import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@
 import { AdvancedFilters, type ActiveFilter, type FilterGroup } from '@/components/ui/AdvancedFilters'
 import { ExportCenter, type ExportColumn } from '@/components/ui/ExportCenter'
 import { Badge } from '@/components/ui/Badge'
+import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -36,15 +37,23 @@ export const INVOICE_STATUS: Record<string, readonly [string, string]> = {
   cancelled: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
-export function InvoiceStatusBadge({ status }: { status: string }) {
+/** The invoice's lifecycle status and, once it has a move, the move's payment state (F1-06). */
+export function InvoiceStatusBadge({ status, paymentState }: { status: string; paymentState?: string | null }) {
   const { t } = usePreferences()
   const [background, color] = INVOICE_STATUS[status] ?? INVOICE_STATUS.unpaid
   return (
-    <Badge background={background} color={color}>
-      {t(status[0].toUpperCase() + status.slice(1))}
-    </Badge>
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <Badge background={background} color={color}>
+        {t(status[0].toUpperCase() + status.slice(1))}
+      </Badge>
+      <PaymentStateChip state={paymentState} />
+    </span>
   )
 }
+
+/** `paymentState` of an invoice row; the fixture build's rows have none. */
+export const paymentStateOf = (invoice: unknown): string | null =>
+  (invoice as { paymentState?: string | null }).paymentState ?? null
 
 /** The invoice as this screen hands it to the shared actions. */
 function payable(invoice: Invoice): PayableInvoice {
@@ -118,7 +127,7 @@ export function Invoices() {
       header: 'Balance',
       cell: (invoice) => <BalanceCell invoice={invoice} />,
     },
-    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} /> },
+    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} /> },
     {
       header: 'Actions',
       cell: (invoice) => (
@@ -204,7 +213,7 @@ export function Invoices() {
                   <MobileCardHeader
                     title={invoice.id}
                     code
-                    trailing={<InvoiceStatusBadge status={invoice.status} />}
+                    trailing={<InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />}
                   />
                   <MobileCardRow>{invoice.cust}</MobileCardRow>
                   <MobileCardRow label={t('Due Date')}>{t(invoice.due)}</MobileCardRow>
@@ -300,7 +309,7 @@ export function Invoices() {
               <MobileCardHeader
                 title={invoice.id}
                 code
-                trailing={<InvoiceStatusBadge status={invoice.status} />}
+                trailing={<InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />}
               />
               <MobileCardRow>{invoice.cust}</MobileCardRow>
               <MobileCardRow label={t('Due Date')}>{t(invoice.due)}</MobileCardRow>

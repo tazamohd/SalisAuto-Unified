@@ -25,6 +25,7 @@ import * as s from './db/schema'
 import type { Tx } from './db/tenant'
 import { inArray, or } from 'drizzle-orm'
 import { zatcaShareable as zatcaQrVisible } from './zatca/share'
+import { NO_MOVE, moveFactsOf, type MoveFacts } from './accounting/document-postings'
 import {
   count,
   dateGB,
@@ -822,9 +823,23 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['status', 'customerId', 'jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
+    /* Finance F1-06: the invoice's move (`out_invoice`), its payment state and
+     * its residual, from the entry's mutable twin. One query per page; an
+     * invoice with no posted entry has none. */
+    augment: async (tx, rows) => {
+      const facts = await moveFactsOf(
+        tx,
+        'invoice',
+        rows.map((row) => String(row.id)),
+      )
+      return rows.map((row) => ({ ...row, move: facts.get(String(row.id)) ?? NO_MOVE }))
+    },
     present: (row) => ({
       ...meta(row),
       id: row.code,
+      moveId: (row as { move?: MoveFacts }).move?.moveId ?? null,
+      paymentState: (row as { move?: MoveFacts }).move?.paymentState ?? null,
+      residualHalalas: (row as { move?: MoveFacts }).move?.residualHalalas ?? null,
       cust: row.customerName,
       amount: sarString(row.totalHalalas),
       due: dateUS(row.dueDate),
@@ -883,6 +898,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       part: row.partSku ?? '',
       unitPriceHalalas: count(row.unitPriceHalalas),
       invoiceId: row.invoiceId,
+      /* Finance F1-06: the line's tax and income-account override (null = the
+       * defaults). */
+      taxId: row.taxId ?? null,
+      incomeAccountId: row.incomeAccountId ?? null,
     }),
   }),
 
@@ -1386,6 +1405,80 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       lines: row.lines,
       active: row.active,
       odooExternalId: row.odooExternalId ?? '',
+    }),
+  }),
+
+  /* Odoo's `account.tax` (finance F1-06, `drizzle/0151`). Org-level.
+   * Deletable only while no document line or journal line names it (the
+   * writer's `beforeDelete`, 409 in both languages); `active` retires one
+   * otherwise. `accountCode` / `refundAccountCode` are read-only conveniences
+   * so a list needs no second query. */
+  define({
+    key: 'accountTaxes',
+    path: 'accounting/taxes',
+    table: s.accountTaxes,
+    module: 'accounting',
+    entity: 'account_tax',
+    search: ['code', 'name', 'nameAr'],
+    sortable: ['code', 'name', 'sequence', 'createdAt'],
+    filterable: ['active', 'typeTaxUse', 'treatment'],
+    defaultSort: { column: 'sequence', dir: 'asc' },
+    writable: true,
+    deletable: true,
+    augment: async (tx, rows) => {
+      const ids = [
+        ...new Set(rows.flatMap((r) => [r.accountId, r.refundAccountId]).filter((v): v is string => typeof v === 'string')),
+      ]
+      if (ids.length === 0) return rows
+      const accounts = await tx
+        .select({ id: s.chartOfAccounts.id, code: s.chartOfAccounts.code })
+        .from(s.chartOfAccounts)
+        .where(inArray(s.chartOfAccounts.id, ids))
+      const codeById = new Map(accounts.map((a) => [a.id, a.code]))
+      return rows.map((r) => ({
+        ...r,
+        accountCode: r.accountId ? (codeById.get(String(r.accountId)) ?? null) : null,
+        refundAccountCode: r.refundAccountId ? (codeById.get(String(r.refundAccountId)) ?? null) : null,
+      }))
+    },
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      nameAr: row.nameAr ?? null,
+      typeTaxUse: row.typeTaxUse,
+      amountType: row.amountType,
+      amountBps: count(row.amountBps),
+      treatment: row.treatment,
+      accountId: row.accountId ?? null,
+      accountCode: (row as { accountCode?: string | null }).accountCode ?? null,
+      refundAccountId: row.refundAccountId ?? null,
+      refundAccountCode: (row as { refundAccountCode?: string | null }).refundAccountCode ?? null,
+      priceInclude: row.priceInclude,
+      sequence: row.sequence,
+      active: row.active,
+      odooExternalId: row.odooExternalId ?? null,
+    }),
+  }),
+
+  /* The boxes of the VAT return (finance F1-06). Read-only. */
+  define({
+    key: 'taxGrids',
+    path: 'accounting/tax-grids',
+    table: s.taxGrids,
+    module: 'accounting',
+    entity: 'tax_grid',
+    search: ['code', 'name', 'nameAr'],
+    sortable: ['code', 'name', 'createdAt'],
+    filterable: ['kind'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      nameAr: row.nameAr ?? null,
+      kind: row.kind,
+      sign: row.sign,
     }),
   }),
 

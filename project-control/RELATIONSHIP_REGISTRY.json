@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 791,
-    "declared": 365,
-    "inferred": 426,
+    "relationships": 808,
+    "declared": 379,
+    "inferred": 429,
     "orphanReferenceColumns": 117
   },
   "orphanReferences": [
@@ -117,10 +117,6 @@
     {
       "table": "journal_entries",
       "column": "source_id"
-    },
-    {
-      "table": "journal_lines",
-      "column": "tax_id"
     },
     {
       "table": "journal_lines",
@@ -481,6 +477,10 @@
     {
       "table": "data_subject_requests",
       "column": "subject_id"
+    },
+    {
+      "table": "account_taxes",
+      "column": "odoo_external_id"
     }
   ],
   "relationships": [
@@ -2705,6 +2705,36 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
+      "id": "REL-INVOICE-LINES-TAX-ID",
+      "from": "invoice_lines",
+      "fromColumn": "tax_id",
+      "to": "account_taxes",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tax_id) → account_taxes (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-INVOICE-LINES-INCOME-ACCOUNT-ID",
+      "from": "invoice_lines",
+      "fromColumn": "income_account_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, income_account_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
       "id": "REL-PAYMENTS-ORG-ID",
       "from": "payments",
       "fromColumn": "org_id",
@@ -2930,6 +2960,36 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
+      "id": "REL-CREDIT-NOTE-LINES-TAX-ID",
+      "from": "credit_note_lines",
+      "fromColumn": "tax_id",
+      "to": "account_taxes",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tax_id) → account_taxes (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CREDIT-NOTE-LINES-INCOME-ACCOUNT-ID",
+      "from": "credit_note_lines",
+      "fromColumn": "income_account_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, income_account_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
       "id": "REL-CREDIT-NOTE-REFUNDS-ORG-ID",
       "from": "credit_note_refunds",
       "fromColumn": "org_id",
@@ -3068,12 +3128,12 @@
       "id": "REL-DEBIT-NOTE-LINES-ORG-ID",
       "from": "debit_note_lines",
       "fromColumn": "org_id",
-      "to": "organizations",
+      "to": "account_taxes",
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database default (no action)",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, org_id) → account_taxes (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -3107,6 +3167,36 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-DEBIT-NOTE-LINES-TAX-ID",
+      "from": "debit_note_lines",
+      "fromColumn": "tax_id",
+      "to": "account_taxes",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tax_id) → account_taxes (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-DEBIT-NOTE-LINES-INCOME-ACCOUNT-ID",
+      "from": "debit_note_lines",
+      "fromColumn": "income_account_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, income_account_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
       "evidence": "server/src/db/schema.ts"
     },
     {
@@ -4592,6 +4682,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOURNAL-LINES-TAX-ID",
+      "from": "journal_lines",
+      "fromColumn": "tax_id",
+      "to": "account_taxes",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tax_id) → account_taxes (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {
@@ -12347,6 +12452,156 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-TAXES-ORG-ID",
+      "from": "account_taxes",
+      "fromColumn": "org_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, org_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-TAXES-BRANCH-ID",
+      "from": "account_taxes",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-TAXES-ACCOUNT-ID",
+      "from": "account_taxes",
+      "fromColumn": "account_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, account_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-TAXES-REFUND-ACCOUNT-ID",
+      "from": "account_taxes",
+      "fromColumn": "refund_account_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, refund_account_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-TAX-GRIDS-ORG-ID",
+      "from": "tax_grids",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-TAX-GRIDS-BRANCH-ID",
+      "from": "tax_grids",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-TAX-GRIDS-ORG-ID",
+      "from": "account_tax_grids",
+      "fromColumn": "org_id",
+      "to": "account_taxes",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, org_id) → account_taxes (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-TAX-GRIDS-BRANCH-ID",
+      "from": "account_tax_grids",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-TAX-GRIDS-TAX-ID",
+      "from": "account_tax_grids",
+      "fromColumn": "tax_id",
+      "to": "account_taxes",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tax_id) → account_taxes (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-TAX-GRIDS-GRID-ID",
+      "from": "account_tax_grids",
+      "fromColumn": "grid_id",
+      "to": "tax_grids",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, grid_id) → tax_grids (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     }
   ]

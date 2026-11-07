@@ -1966,9 +1966,16 @@ export const invoiceLines = pgTable(
     /** The canned job a line was copied from (CC-07). Null for a hand-typed
      *  line; commission rules keyed on a canned job read it. */
     cannedJobId: varchar('canned_job_id', { length: ULID_LENGTH }),
+    /** F1-06: this line's tax (`account_taxes`); NULL = the organization's
+     *  default sale tax. */
+    taxId: varchar('tax_id', { length: ULID_LENGTH }),
+    /** F1-06: an income account overriding the role of the line's `kind`. */
+    incomeAccountId: varchar('income_account_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byInvoice: index('invoice_lines_invoice_idx').on(t.orgId, t.invoiceId),
+    /* Finance F1-06 (`drizzle/0151`): the lines that name a tax, for the delete rule. */
+    byTax: index('invoice_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     byCannedJob: index('invoice_lines_canned_job_idx').on(t.orgId, t.cannedJobId),
     /* ADR-009 Tier 1 (`drizzle/0137`): an invoice's total is the sum of its
      *  lines; an orphan line is money in no document. */
@@ -1976,6 +1983,16 @@ export const invoiceLines = pgTable(
       name: 'invoice_lines_invoice_fk',
       columns: [t.orgId, t.invoiceId],
       foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
+    taxRef: foreignKey({
+      name: 'invoice_lines_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+    incomeAccountRef: foreignKey({
+      name: 'invoice_lines_income_account_fk',
+      columns: [t.orgId, t.incomeAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
     }).onDelete('restrict'),
   }),
 )
@@ -2121,9 +2138,15 @@ export const creditNoteLines = pgTable(
     qty: quantity('qty').notNull(),
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     sort: integer('sort').notNull().default(0),
+    /** F1-06: this line's tax (`account_taxes`); NULL = the organization's
+     *  default sale tax. */
+    taxId: varchar('tax_id', { length: ULID_LENGTH }),
+    /** F1-06: an income account overriding the role of the line's `kind`. */
+    incomeAccountId: varchar('income_account_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byNote: index('credit_note_lines_note_idx').on(t.orgId, t.creditNoteId),
+    byTax: index('credit_note_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     byInvoiceLine: index('credit_note_lines_invoice_line_idx').on(t.orgId, t.invoiceLineId),
     oncePerNote: uniqueIndex('credit_note_lines_once_per_note_idx')
       .on(t.creditNoteId, t.invoiceLineId)
@@ -2138,6 +2161,16 @@ export const creditNoteLines = pgTable(
       name: 'credit_note_lines_debit_note_line_fk',
       columns: [t.orgId, t.debitNoteLineId],
       foreignColumns: [debitNoteLines.orgId, debitNoteLines.id],
+    }).onDelete('restrict'),
+    taxRef: foreignKey({
+      name: 'credit_note_lines_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+    incomeAccountRef: foreignKey({
+      name: 'credit_note_lines_income_account_fk',
+      columns: [t.orgId, t.incomeAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
     }).onDelete('restrict'),
   }),
 )
@@ -2243,10 +2276,26 @@ export const debitNoteLines = pgTable(
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
+    /** F1-06: this line's tax (`account_taxes`); NULL = the organization's
+     *  default sale tax. */
+    taxId: varchar('tax_id', { length: ULID_LENGTH }),
+    /** F1-06: an income account overriding the role of the line's `kind`. */
+    incomeAccountId: varchar('income_account_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId),
+    byTax: index('debit_note_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     orgAndId: uniqueIndex('debit_note_lines_org_id_id_idx').on(t.orgId, t.id),
+    taxRef: foreignKey({
+      name: 'debit_note_lines_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+    incomeAccountRef: foreignKey({
+      name: 'debit_note_lines_income_account_fk',
+      columns: [t.orgId, t.incomeAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -3132,7 +3181,7 @@ export const journalLines = pgTable(
     /** The line's label (data, not translated). */
     name: varchar('name', { length: 200 }),
     dateMaturity: date('date_maturity'),
-    /** F1-06's tax table; a plain column until it exists. */
+    /** The tax this line belongs to (`account_taxes`, finance F1-06). */
     taxId: varchar('tax_id', { length: ULID_LENGTH }),
     taxBaseLineId: varchar('tax_base_line_id', { length: ULID_LENGTH }),
     analyticDistribution: jsonb('analytic_distribution'),
@@ -3143,6 +3192,7 @@ export const journalLines = pgTable(
     orgScopedId: uniqueIndex('journal_lines_org_id_key').on(t.orgId, t.id),
     byEntry: index('journal_lines_entry_idx').on(t.orgId, t.journalEntryId),
     byAccount: index('journal_lines_account_idx').on(t.orgId, t.accountId),
+    byTax: index('journal_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     /* ADR-009 Tier 1 (`drizzle/0137`): a ledger line outside its entry, or
      *  against no account, unbalances the books. */
     entry: foreignKey({
@@ -3154,6 +3204,11 @@ export const journalLines = pgTable(
       name: 'journal_lines_account_fk',
       columns: [t.orgId, t.accountId],
       foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    tax: foreignKey({
+      name: 'journal_lines_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
     }).onDelete('restrict'),
   }),
 )
@@ -9054,3 +9109,98 @@ export const dataSubjectRequests = pgTable(
 )
 
 /* ── end OC-03 ── */
+
+/** Odoo's `account.tax` (finance F1-06, `drizzle/0151`): org-level
+ *  (`account_taxes_org_level` CHECK, SQL only). `amountBps` is basis points for
+ *  a `percent` tax and halalas for a `fixed` one. `treatment` is the stored
+ *  e-invoice category (standard / zero_rated / exempt / out_of_scope). Archived
+ *  with `active`; deletable only while no line names it. */
+export const accountTaxes = pgTable(
+  'account_taxes',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    /** `sale` · `purchase` · `none` (CHECKed). */
+    typeTaxUse: varchar('type_tax_use', { length: 16 }).notNull(),
+    /** `percent` · `fixed` (CHECKed). */
+    amountType: varchar('amount_type', { length: 16 }).notNull().default('percent'),
+    amountBps: bigint('amount_bps', { mode: 'number' }).notNull(),
+    treatment: varchar('treatment', { length: 16 }).notNull(),
+    accountId: varchar('account_id', { length: ULID_LENGTH }),
+    refundAccountId: varchar('refund_account_id', { length: ULID_LENGTH }),
+    priceInclude: boolean('price_include').notNull().default(false),
+    sequence: integer('sequence').notNull().default(0),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('account_taxes_org_code_idx')
+      .on(t.orgId, t.code)
+      .where(sql`${t.deletedAt} is null`),
+    byUse: index('account_taxes_org_use_idx').on(t.orgId, t.typeTaxUse),
+    orgScopedId: uniqueIndex('account_taxes_org_id_key').on(t.orgId, t.id),
+    account: foreignKey({
+      name: 'account_taxes_account_fk',
+      columns: [t.orgId, t.accountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    refundAccount: foreignKey({
+      name: 'account_taxes_refund_account_fk',
+      columns: [t.orgId, t.refundAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The boxes of the VAT return a tax reports into (Odoo's tax tags,
+ *  simplified). Org-level. Read-only through the API. */
+export const taxGrids = pgTable(
+  'tax_grids',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    /** `base` · `tax` (CHECKed). */
+    kind: varchar('kind', { length: 8 }).notNull(),
+    /** `-1` or `1` (CHECKed). */
+    sign: smallint('sign').notNull().default(1),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('tax_grids_org_code_idx')
+      .on(t.orgId, t.code)
+      .where(sql`${t.deletedAt} is null`),
+    orgScopedId: uniqueIndex('tax_grids_org_id_key').on(t.orgId, t.id),
+  }),
+)
+
+/** Which grid a tax reports into on an invoice or a refund, as a base or as
+ *  a tax amount (Odoo's repartition lines, simplified). Org-level. */
+export const accountTaxGrids = pgTable(
+  'account_tax_grids',
+  {
+    ...tenant,
+    taxId: varchar('tax_id', { length: ULID_LENGTH }).notNull(),
+    gridId: varchar('grid_id', { length: ULID_LENGTH }).notNull(),
+    /** `invoice` · `refund` (CHECKed). */
+    appliesTo: varchar('applies_to', { length: 8 }).notNull(),
+    /** `base` · `tax` (CHECKed). */
+    kind: varchar('kind', { length: 8 }).notNull(),
+  },
+  (t) => ({
+    unique: uniqueIndex('account_tax_grids_unique_idx').on(t.orgId, t.taxId, t.gridId, t.appliesTo, t.kind),
+    byGrid: index('account_tax_grids_grid_idx').on(t.orgId, t.gridId),
+    tax: foreignKey({
+      name: 'account_tax_grids_tax_fk',
+      columns: [t.orgId, t.taxId],
+      foreignColumns: [accountTaxes.orgId, accountTaxes.id],
+    }).onDelete('restrict'),
+    grid: foreignKey({
+      name: 'account_tax_grids_grid_fk',
+      columns: [t.orgId, t.gridId],
+      foreignColumns: [taxGrids.orgId, taxGrids.id],
+    }).onDelete('restrict'),
+  }),
+)

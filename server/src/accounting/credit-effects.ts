@@ -32,6 +32,7 @@ import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from './posting'
 import { documentReceivable, partnerIdFor } from './accounts'
+import { creditNoteLinesForPosting, documentIncomeLines, syncPaymentState } from './document-postings'
 
 type InvoiceRow = typeof invoices.$inferSelect
 type CreditNoteRow = typeof creditNotes.$inferSelect
@@ -89,6 +90,11 @@ export async function applyCreditNoteEffects(
     .where(eq(invoices.id, invoice.id))
     .returning()
   if (!noteAfter || !invoiceAfter) throw new Error('credit effects: the note or its invoice vanished under lock')
+  await syncPaymentState(tx, 'invoice', invoice.id, {
+    totalHalalas: invoiceAfter.totalHalalas,
+    paidHalalas: invoiceAfter.paidHalalas,
+    creditAppliedHalalas: invoiceAfter.creditAppliedHalalas,
+  })
 
   /* The reversal of the invoice's own posting, in proportion: Dr revenue for
    * the net credited and Dr VAT payable for the VAT reversed, against Cr
@@ -116,8 +122,16 @@ export async function applyCreditNoteEffects(
     invoiceDateDue: issuedOn.toISOString().slice(0, 10),
     reversedEntryId: await postedEntryIdOf(tx, 'invoice', invoice.id),
     lines: [
-      { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas, name: `Credit note ${note.code}` },
-      { role: 'outputVat', debitHalalas: note.taxHalalas, name: 'VAT' },
+      /* F1-06: the mirror of the invoice's per-line posting. */
+      ...(await documentIncomeLines(tx, principal, {
+        side: 'refund',
+        lines: await creditNoteLinesForPosting(tx, note.orgId, note.id),
+        subtotalHalalas: note.subtotalHalalas,
+        discountHalalas: note.discountHalalas,
+        taxHalalas: note.taxHalalas,
+        offset: 0,
+        fallbackName: `Credit note ${note.code}`,
+      })),
       {
         ...receivable,
         creditHalalas: settle.appliedHalalas,
@@ -133,6 +147,14 @@ export async function applyCreditNoteEffects(
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },
     ],
+  })
+
+  /* The note's own twin, now that its entry exists: what was applied to the
+   * receivable is settled, the rest stays open until it is refunded. */
+  await syncPaymentState(tx, 'credit_note', note.id, {
+    totalHalalas: noteAfter.totalHalalas,
+    paidHalalas: noteAfter.refundedHalalas,
+    creditAppliedHalalas: noteAfter.appliedToReceivableHalalas,
   })
 
   /* CC-07: the credit note reverses accrued commission in proportion, in the
@@ -213,6 +235,11 @@ export async function applyDebitReversalEffects(
     .where(eq(debitNotes.id, debitNote.id))
     .returning()
   if (!noteAfter || !debitAfter) throw new Error('reversal effects: the note or its debit note vanished under lock')
+  await syncPaymentState(tx, 'debit_note', debitNote.id, {
+    totalHalalas: debitAfter.totalHalalas,
+    paidHalalas: debitAfter.paidHalalas,
+    creditAppliedHalalas: debitAfter.creditAppliedHalalas,
+  })
 
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
   /* F1-05: the partner's id, and the receivable the debit note debited. */
@@ -235,8 +262,16 @@ export async function applyDebitReversalEffects(
     invoiceDateDue: issuedOn.toISOString().slice(0, 10),
     reversedEntryId: await postedEntryIdOf(tx, 'debit_note', debitNote.id),
     lines: [
-      { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas, name: `Credit note ${note.code}` },
-      { role: 'outputVat', debitHalalas: note.taxHalalas, name: 'VAT' },
+      /* F1-06: the mirror of the invoice's per-line posting. */
+      ...(await documentIncomeLines(tx, principal, {
+        side: 'refund',
+        lines: await creditNoteLinesForPosting(tx, note.orgId, note.id),
+        subtotalHalalas: note.subtotalHalalas,
+        discountHalalas: note.discountHalalas,
+        taxHalalas: note.taxHalalas,
+        offset: 0,
+        fallbackName: `Credit note ${note.code}`,
+      })),
       {
         ...receivable,
         creditHalalas: applied,

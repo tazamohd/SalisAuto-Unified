@@ -129,6 +129,18 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
   { conname: 'timesheets_employee_fk', references: 'FOREIGN KEY (org_id, employee_id) REFERENCES employees(org_id, id) ON DELETE RESTRICT' },
   { conname: 'leave_requests_employee_fk', references: 'FOREIGN KEY (org_id, employee_id) REFERENCES employees(org_id, id) ON DELETE RESTRICT' },
   { conname: 'leave_requests_approver_fk', references: 'FOREIGN KEY (org_id, approver_id) REFERENCES users(org_id, id) ON DELETE RESTRICT' },
+  // ── Finance F1-06: taxes (0151) ──
+  { conname: 'account_taxes_account_fk', references: 'FOREIGN KEY (org_id, account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_taxes_refund_account_fk', references: 'FOREIGN KEY (org_id, refund_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_tax_grids_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'account_tax_grids_grid_fk', references: 'FOREIGN KEY (org_id, grid_id) REFERENCES tax_grids(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'journal_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'invoice_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'invoice_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'credit_note_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'credit_note_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'debit_note_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'debit_note_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
 ]
 
 /** The references ADR-009 leaves convention-only **on purpose** — a key on

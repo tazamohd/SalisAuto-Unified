@@ -18,18 +18,18 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 654 |
+| Documents authored by hand | 656 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 269 of 269 |
-| Relationships documented | 791 (365 FK-backed, 426 convention only) |
-| Endpoints documented | 1478 of 1478 |
-| Endpoints with a linked test | 1296 of 1478 |
-| Business rules documented | 123, each naming its enforcing function |
+| Entities documented | 272 of 272 |
+| Relationships documented | 808 (379 FK-backed, 429 convention only) |
+| Endpoints documented | 1491 of 1491 |
+| Endpoints with a linked test | 1305 of 1491 |
+| Business rules documented | 125, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 103 |
 | Screens registered and mapped to a capability | 439 of 439 |
 | Screens wired to the live API | 310 of 439 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 439 |
-| Test suites catalogued | 705 containing 7468 cases |
+| Test suites catalogued | 710 containing 7494 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 2 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-426 of 791 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+429 of 808 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 60 of 103 lifecycles declare their legal transitions
 
@@ -99,7 +99,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 182 endpoints have no test matched to them
+### 4. 186 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
@@ -243,7 +243,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 43 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 28 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 182 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 186 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

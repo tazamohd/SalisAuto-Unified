@@ -31,10 +31,10 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 - [x] B5 `payment_terms` + `computeDueDate` (F1-05)
 
 ### F1-06 · Taxes and invoices as moves
-- [ ] D2 `account_taxes` with grids and accounts
-- [ ] C1 Invoice lines carry tax_id and income account; discount account
-- [ ] C2 Invoices and credit notes as out_invoice / out_refund moves
-- [ ] C3 Shared payment-state chip
+- [x] D2 `account_taxes` with grids and accounts
+- [x] C1 Invoice lines carry tax_id and income account; discount account
+- [x] C2 Invoices and credit notes as out_invoice / out_refund moves
+- [x] C3 Shared payment-state chip
 
 ### F1-07 · Payments, matching, cash/bank journals, on-account
 - [ ] C4 `payments` through outstanding accounts

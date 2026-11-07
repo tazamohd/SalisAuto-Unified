@@ -34,3 +34,4 @@ export * from './technician-kpis'
 /* ── BLK-013 pack W: labour economics (v5.0 WS1) ── */
 export * from './labour'
 /* ── end pack W ── */
+export * from './document-lines'

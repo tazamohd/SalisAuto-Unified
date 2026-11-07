@@ -83,6 +83,10 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  terms, and every customer and supplier gets its partner from the sync
    *  triggers (SEED_COHERENCE_EXTRAS). */
   paymentTerms: [],
+  /** Finance F1-06: no design fixture; the seed opens the template's taxes and
+   *  VAT-return grids (SEED_COHERENCE_EXTRAS). */
+  accountTaxes: [],
+  taxGrids: [],
   partners: [],
   journalEntries: T.JOURNAL_ENTRIES,
   expenses: T.EXPENSES_DATA,

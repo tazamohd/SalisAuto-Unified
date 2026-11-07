@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1478,
-    "generated": 728,
-    "explicit": 750,
+    "endpoints": 1491,
+    "generated": 739,
+    "explicit": 752,
     "unauthenticated": 35,
-    "withPermissionGuard": 1383,
+    "withPermissionGuard": 1396,
     "withOtherNamedGuard": 21,
     "idempotent": 16,
-    "withTests": 1296
+    "withTests": 1305
   },
   "collections": [
     {
@@ -1628,6 +1628,67 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": []
+    },
+    {
+      "key": "accountTaxes",
+      "path": "accounting/taxes",
+      "table": "accountTaxes",
+      "module": "accounting",
+      "entity": "account_tax",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "writable": true,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": []
+    },
+    {
+      "key": "taxGrids",
+      "path": "accounting/tax-grids",
+      "table": "taxGrids",
+      "module": "accounting",
+      "entity": "tax_grid",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "kind"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "writable": false,
       "bespoke": false,
       "deletable": true,
       "contracts": []
@@ -6619,6 +6680,155 @@
       ]
     },
     {
+      "id": "API-TAXGRIDS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/accounting/tax-grids",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — tax_grid.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "tax_grid",
+      "table": "taxGrids",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "kind"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-TAXGRIDS-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/tax-grids/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — tax_grid.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "tax_grid",
+      "table": "taxGrids",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "kind"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ACCOUNTING-TAX-GRIDS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/accounting/tax-grids/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-TAXGRIDS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/accounting/tax-grids/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — tax_grid.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "tax_grid",
+      "table": "taxGrids",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "kind"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-ACCOUNTING-TAX-RETURN",
       "method": "GET",
       "path": "/api/v1/accounting/tax/return",
@@ -6653,6 +6863,377 @@
         "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTTAXES-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/accounting/taxes",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — account_tax.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_tax",
+      "table": "accountTaxes",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTTAXES-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/accounting/taxes",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Create one row — account_tax.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_tax",
+      "table": "accountTaxes",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTTAXES-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/accounting/taxes/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Soft-delete one row — account_tax.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_tax",
+      "table": "accountTaxes",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTTAXES-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/taxes/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — account_tax.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_tax",
+      "table": "accountTaxes",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTTAXES-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/accounting/taxes/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Update one row (optimistic concurrency on version) — account_tax.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_tax",
+      "table": "accountTaxes",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ACCOUNTING-TAXES-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/accounting/taxes/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTTAXES-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/accounting/taxes/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Soft-delete many rows — account_tax.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_tax",
+      "table": "accountTaxes",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTTAXES-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/accounting/taxes/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Apply one patch to many rows — account_tax.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_tax",
+      "table": "accountTaxes",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTTAXES-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/accounting/taxes/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — account_tax.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_tax",
+      "table": "accountTaxes",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "sequence",
+        "createdAt"
+      ],
+      "filterable": [
+        "active",
+        "typeTaxUse",
+        "treatment"
+      ],
+      "defaultSort": {
+        "column": "sequence",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
     {
@@ -14610,7 +15191,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
-        "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS"
+        "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS"
       ]
     },
     {
@@ -14725,6 +15307,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
@@ -32178,6 +32761,7 @@
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
@@ -32236,6 +32820,7 @@
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
@@ -32255,6 +32840,7 @@
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-TAXES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
@@ -32318,6 +32904,7 @@
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
@@ -32546,6 +33133,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
@@ -32886,6 +33474,7 @@
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
@@ -32957,6 +33546,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
@@ -33006,6 +33596,7 @@
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",

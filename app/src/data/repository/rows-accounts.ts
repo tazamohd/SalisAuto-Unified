@@ -65,6 +65,27 @@ export interface PaymentTermRow extends EntityMeta {
   odooExternalId?: string
 }
 
+/** A tax (Odoo `account.tax`), as `GET /accounting/taxes` presents it (finance
+ *  F1-06). No design fixture, so declared here. `amountBps` is basis points for
+ *  a percent tax (1500 = 15 %) and halalas for a fixed one. */
+export interface AccountTaxRow extends EntityMeta {
+  code: string
+  name: string
+  nameAr: string | null
+  typeTaxUse: 'sale' | 'purchase' | 'none'
+  amountType: 'percent' | 'fixed'
+  amountBps: number
+  treatment: 'standard' | 'zero_rated' | 'exempt' | 'out_of_scope'
+  accountId: string | null
+  accountCode: string | null
+  refundAccountId: string | null
+  refundAccountCode: string | null
+  priceInclude: boolean
+  sequence: number
+  active: boolean
+  odooExternalId?: string
+}
+
 /** A partner (Odoo `res.partner`), as `GET /partners` presents it (finance
  *  F1-05): the mirror of one customer or supplier (`customerId` /
  *  `supplierId`) and the accounting fields neither carries. `phone`, `email`,

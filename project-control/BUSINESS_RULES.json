@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 123,
+    "rules": 125,
     "guards": 27,
     "calculations": 3,
     "constants": 17
@@ -141,6 +141,28 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/commissions.ts",
       "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-DOCUMENT-LINES-allocateLineAmounts",
+      "name": "allocateLineAmounts",
+      "domain": "document-lines",
+      "kind": "HELPER",
+      "statement": "Each line's gross amount in halalas (before the header discount), summing exactly to the subtotal `computeInvoiceTotals` reports for the same lines. `subtotalHalalas`, when given, is the figure the document stored; the last line absorbs any difference (a credit note's subtotal is the difference of two cumulative roundings over the invoice's lines, so it can sit a halala from the rounding of its own lines). For an invoice there is none.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/document-lines.ts",
+      "evidence": "packages/contract/src/rules/document-lines.ts"
+    },
+    {
+      "id": "BR-DOCUMENT-LINES-allocateProportionally",
+      "name": "allocateProportionally",
+      "domain": "document-lines",
+      "kind": "HELPER",
+      "statement": "Splits `total` over `weights` in proportion so the parts add up to `total` exactly: each part is the half-up rounding of the cumulative share minus what was given before, as `allocateLineAmounts` does, so no part can go negative however many weights there are. Used to spread a header's tax over the distinct taxes its lines name. All-zero weights put everything on the first part.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/document-lines.ts",
+      "evidence": "packages/contract/src/rules/document-lines.ts"
     },
     {
       "id": "BR-FLEET-canUseContract",
