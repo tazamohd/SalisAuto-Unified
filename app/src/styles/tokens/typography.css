@@ -1,18 +1,36 @@
-/* SALIS AUTO type tokens — Inter UI, Poppins actions/nav, Montserrat display, JetBrains Mono metrics */
+/* SALIS AUTO type tokens — the design system's three families and its scale.
+ *
+ *  Three families, each with one job:
+ *    display  Montserrat     page titles and section titles
+ *    body     Inter          everything else
+ *    mono     JetBrains Mono identifiers and figures — job numbers, plates,
+ *                            VINs, odometers, money. Anything a person reads
+ *                            digit by digit, or compares down a column.
+ *
+ *  Every family carries 'Noto Sans Arabic' behind the latin face: one element
+ *  routinely holds both scripts (an Arabic label with its English sub-label),
+ *  and the fallback has to be in the stack rather than on a wrapper.
+ *
+ *  Actions use the body family. There is no fourth face for buttons and nav:
+ *  the design system ships three, and Inter 600 is what its artboards draw
+ *  controls with.
+ */
 :root{
---font-ui:'Inter','SF Pro','IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;
---font-action:'Poppins','Inter',sans-serif;
---font-display:'Montserrat','Poppins',sans-serif;
---font-mono:'JetBrains Mono','SF Mono',monospace;
-/* Strict scale */
---text-h1-size:30px;--text-h1-weight:700;--text-h1-tracking:-0.03em;--text-h1-leading:1.2;
---text-h2-size:22px;--text-h2-weight:500;--text-h2-tracking:-0.02em;--text-h2-leading:1.3;
---text-h3-size:17px;--text-h3-weight:500;--text-h3-tracking:-0.02em;--text-h3-leading:1.4;
---text-body-size:14px;--text-body-weight:400;--text-body-leading:1.5;
---text-label-size:12px;--text-label-weight:500;--text-label-tracking:0.025em;
---text-caption-size:11px;
---display-lg-size:32px;--display-lg-weight:700;--display-lg-tracking:-0.03em;
---display-md-size:24px;--display-md-weight:600;--display-md-tracking:-0.02em;
---display-sm-size:20px;--display-sm-weight:500;--display-sm-tracking:-0.02em;
---headline-size:20px;--headline-weight:600;--headline-tracking:-0.02em;
+--font-ui:'Inter','Noto Sans Arabic',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+--font-action:var(--font-ui);
+--font-display:'Montserrat','Noto Sans Arabic',system-ui,sans-serif;
+--font-arabic:'Noto Sans Arabic',system-ui,sans-serif;
+--font-mono:'JetBrains Mono',ui-monospace,'SF Mono',monospace;
+/* Strict scale — sizes and leadings are the design system's, not rounded. */
+--text-h1-size:34px;--text-h1-weight:700;--text-h1-tracking:normal;--text-h1-leading:40px;
+--text-h2-size:20px;--text-h2-weight:700;--text-h2-tracking:normal;--text-h2-leading:28px;
+--text-h3-size:17px;--text-h3-weight:600;--text-h3-tracking:normal;--text-h3-leading:24px;
+--text-body-size:15px;--text-body-weight:400;--text-body-leading:24px;
+--text-label-size:14px;--text-label-weight:600;--text-label-tracking:normal;
+--text-caption-size:12px;--text-caption-leading:16px;
+--text-id-size:14px;--text-id-weight:600;--text-id-leading:20px;
+--display-lg-size:34px;--display-lg-weight:700;--display-lg-tracking:normal;
+--display-md-size:20px;--display-md-weight:700;--display-md-tracking:normal;
+--display-sm-size:17px;--display-sm-weight:600;--display-sm-tracking:normal;
+--headline-size:20px;--headline-weight:700;--headline-tracking:normal;
 }

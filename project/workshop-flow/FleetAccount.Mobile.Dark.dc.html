@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Fleet account (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Customers.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">النخبة لتأجير السيارات<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">حساب أسطول · 14 مركبة</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section aria-label="ملخص · Summary" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 12px; color: #97A6B8">المركبات · Vehicles</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: #E6EDF6; text-align: right">14</span><span style="font-size: 11px; color: #97A6B8">11 الرياض · 3 جدة</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 12px; color: #97A6B8">في الورشة · In shop</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: #8CC2FF; text-align: right">3</span><span style="font-size: 11px; color: #97A6B8">1 بانتظار موافقتكم</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 12px; color: #97A6B8">إنفاق هذا الشهر · This month</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: #E6EDF6; text-align: right">13,305.50</span><span style="font-size: 11px; color: #97A6B8">الميزانية 30,000 · 44%</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 12px; color: #97A6B8">تكلفة الكيلومتر · Cost per km</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: #E6EDF6; text-align: right">0.11</span><span style="font-size: 11px; color: #97A6B8">ريال · متوسط 12 شهراً</span></div></section>
+    <section style="display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #3A1F0B; border: 1px solid #6B3A14; border-radius: 12px">
+          <span style="display: flex; justify-content: space-between; color: #FFB27A"><span style="font-size: 14px; font-weight: 700">مستحق · Balance due</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600">18,420.00</span></span>
+          <span style="font-size: 13px">كشف ربيع الآخر · تأخر 8 أيام عن مهلة 30 يوماً</span>
+          <button type="button" onClick="{{ remind }}" style="{{ remindStyle }}">{{ remindLabel }}</button>
+        </section><section style="display: flex; flex-direction: column; padding: 4px 14px 8px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <span style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">مركبات الأسطول <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Fleet vehicles · 8 من 14</span></h2><a href="Vehicles.Mobile.Dark.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 10px 0">عرض الكل · All</a></span>
+          <sc-for list="{{ vehicles }}" as="v" hint-placeholder-count="8">
+            <span style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid #22344B">
+              <span dir="ltr" style="display: inline-flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 6px; border: 2px solid #E6EDF6; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; white-space: nowrap">{{ v.plate }}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ v.veh }}</span><span style="font-size: 12px; color: #97A6B8">{{ v.city }}</span></span>
+              <span style="{{ v.chip }}">{{ v.s }}</span>
+            </span>
+          </sc-for>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">حد الموافقة التلقائية <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Auto-approve up to (SAR, excl. VAT)</span></h2>
+          <span role="radiogroup" aria-label="حد الموافقة · Threshold" dir="ltr" style="display: flex; gap: 6px"><sc-for list="{{ thrs }}" as="t" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ t.on }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></span>
+          <span style="font-size: 12px; color: #97A6B8">{{ thrNote }}</span>
+        </section><section style="display: flex; flex-direction: column; padding: 4px 14px 8px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <span style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">العقد <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Contract · ساري حتى 30 ذو الحجة 1448</span></h2><a href="#" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 10px 0">PDF</a></span>
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid #22344B; font-size: 14px"><span>سعر ساعة العمالة · Labour rate</span><span style="display: flex; flex-direction: column; align-items: flex-end"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">135.00 SAR</span><span style="font-size: 11px; color: #97A6B8">بدل 150 · -10%</span></span></span><span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid #22344B; font-size: 14px"><span>خصم القطع · Parts discount</span><span style="display: flex; flex-direction: column; align-items: flex-end"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">-8%</span><span style="font-size: 11px; color: #97A6B8">على سعر القائمة</span></span></span><span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid #22344B; font-size: 14px"><span>شروط الدفع · Terms</span><span style="display: flex; flex-direction: column; align-items: flex-end"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">30 يوماً</span><span style="font-size: 11px; color: #97A6B8">كشف شهري موحّد</span></span></span><span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid #22344B; font-size: 14px"><span>حد الائتمان · Credit limit</span><span style="display: flex; flex-direction: column; align-items: flex-end"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">50,000.00</span><span style="font-size: 11px; color: #97A6B8">مستخدم 37% · used</span></span></span><span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid #22344B; font-size: 14px"><span>زمن الخدمة · SLA</span><span style="display: flex; flex-direction: column; align-items: flex-end"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">نفس اليوم</span><span style="font-size: 11px; color: #97A6B8">للزيت والإطارات إن وصلت قبل 12 م</span></span></span>
+        </section>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #0F1C2E; border-top: 1px solid #22344B">
+    <a href="{{ planHref }}" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">جدولة صيانة جماعية · Plan maintenance</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { thr: 1500, sent: false }; }
+  renderVals() {
+    const st = this.state, mob = true, sfx = mob ? '.Mobile.Dark.dc.html' : '.Dark.dc.html';
+    const chip = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const V = [
+      ['JED 5512', 'نيسان باترول 2021', 'جدة', 'بانتظار قطع', 'wait'], ['RUH 6631', 'هيونداي إلنترا 2022', 'الرياض', 'بانتظار موافقتكم', 'appr'],
+      ['RUH 8841', 'هيونداي أكسنت 2023', 'الرياض', 'مطالبة تأمين', 'ins'], ['RUH 4410', 'تويوتا كامري 2023', 'الرياض', 'صيانة مستحقة', 'due'],
+      ['RUH 4411', 'تويوتا كامري 2023', 'الرياض', 'صيانة مستحقة', 'due'], ['RUH 7702', 'كيا K5 2022', 'الرياض', 'جاهزة', 'ok'],
+      ['JED 3018', 'تويوتا يارس 2023', 'جدة', 'صيانة مستحقة', 'due'], ['RUH 9120', 'هيونداي توسان 2022', 'الرياض', 'جاهزة', 'ok']
+    ];
+    const K = { wait: chip + 'background: #172A42; color: #E6EDF6', appr: chip + 'background: #3A1F0B; color: #FFB27A', ins: chip + 'background: #0E2D57; color: #8CC2FF', due: chip + 'background: #3A1F0B; color: #FFB27A', ok: chip + 'background: #0A5ED7; color: #FFFFFF' };
+    const vehicles = V.map(([plate, veh, city, s, k]) => ({ plate, veh, city, s, chip: K[k] }));
+    const T = [1000, 1500, 2500, 5000];
+    const thrs = T.map(v => ({ label: v.toLocaleString('en-US'), on: v === st.thr ? 'true' : 'false', pick: () => this.setState({ thr: v }),
+      style: 'flex: 1; height: 44px; border-radius: 8px; font: inherit; font-family: \'JetBrains Mono\', monospace; font-size: 13px; font-weight: 600; ' + (v === st.thr ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B') }));
+    return { vehicles, thrs, thr: st.thr.toLocaleString('en-US'), thrNote: st.thr >= 2500 ? 'تنبيه: الإلنترا (3,450) ستظل تحتاج موافقة' : 'أي عمل أعلى من هذا المبلغ ينتظر موافقة مدير الأسطول',
+      remind: () => this.setState({ sent: true }), remindLabel: st.sent ? '✓ أُرسل كشف الحساب · Statement sent' : 'إرسال كشف الحساب · Send statement',
+      remindStyle: 'align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; ' + (st.sent ? 'border: 1px solid #1C4A85; background: #0E2D57; color: #8CC2FF' : 'border: 1px solid #FFB27A; background: #0F1C2E; color: #FFB27A'),
+      planHref: 'FleetPlan' + sfx, invHref: 'FleetInvoice' + sfx, portalHref: 'FleetPortal.Mobile.Dark.dc.html' };
+  }
+}
+</script>
+</body>
+</html>

@@ -72,3 +72,34 @@ export async function uploadDeliverySignature(jobCardId: string, signature: Blob
   }
   return readJson<DeliverySignoffRow>(response)
 }
+
+/** One row of `GET /service-reminders`, as much of it as the delivery desk
+ *  reads: what the vehicle needs next, due at a mileage, on a date, or both. */
+export interface ServiceReminderRow {
+  id: string
+  vehicleId: string
+  serviceType: string
+  dueKm: number | null
+  dueDate: string | null
+  status: string
+}
+
+/** `GET /service-reminders?vehicleId=` — the vehicle's reminders, `due` first.
+ *  The route evaluates the date half of the rule before it reads, so what it
+ *  returns as due is due. The fixture build has no such route and is refused
+ *  the same way the signature upload is, never answered with an empty list. */
+export async function fetchServiceReminders(vehicleId: string): Promise<readonly ServiceReminderRow[]> {
+  if (!isLive) return Promise.reject(unsupportedError('read service reminders'))
+  let response: Response
+  try {
+    response = await fetch(apiUrl(`service-reminders?vehicleId=${encodeURIComponent(vehicleId)}`), {
+      method: 'GET',
+      headers: authHeaders(),
+      credentials: 'include',
+    })
+  } catch {
+    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+  }
+  const body = await readJson<{ rows?: ServiceReminderRow[] }>(response)
+  return body.rows ?? []
+}

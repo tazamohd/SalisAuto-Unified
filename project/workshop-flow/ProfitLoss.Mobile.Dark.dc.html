@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Profit & loss (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Expenses.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">الأرباح والخسائر<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">P&amp;L · ربيع الآخر</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section aria-label="المؤشرات · Key figures" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">الإيرادات <span style="font-weight: 400; color: #97A6B8; font-size: 12px">· Revenue</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #E6EDF6; text-align: right">{{ rev }}</span><span style="font-size: 12px; color: #97A6B8">عمالة + قطع</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">هامش مجمل الربح <span style="font-weight: 400; color: #97A6B8; font-size: 12px">· Gross margin</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #8CC2FF; text-align: right">{{ gm }}</span><span style="font-size: 12px; color: #97A6B8">هامش القطع {{ partsM }}</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">صافي الربح <span style="font-weight: 400; color: #97A6B8; font-size: 12px">· Net profit</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #E6EDF6; text-align: right">{{ net }}</span><span style="font-size: 12px; color: #97A6B8">{{ delta }}</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">هامش صافي <span style="font-weight: 400; color: #97A6B8; font-size: 12px">· Net margin</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #E6EDF6; text-align: right">{{ nm }}</span><span style="font-size: 12px; color: #97A6B8"></span></div></section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">قائمة الدخل <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Income statement · بدون ضريبة</span></h2>
+          <div role="tablist" aria-label="الشهر · Month" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #172A42; overflow-x: auto"><sc-for list="{{ months }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div><sc-for list="{{ lines }}" as="l" hint-placeholder-count="12"><span style="{{ l.style }}"><span>{{ l.ar }}</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ l.v }}</span></span></sc-for><span style="font-size: 12px; color: #97A6B8">ملخص إداري وليس قوائم مالية مدققة · Management view, not audited statements.</span>
+        </section><section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #0E2D57; border: 1px solid #1C4A85; border-radius: 12px"><span style="font-size: 12px; font-weight: 600; color: #8CC2FF">اقتراح فقط · Suggestion only</span><span style="font-size: 14px">الرواتب 28% من الإيرادات وثابتة بينما الإيراد نما 5%. إشغال 85% بدل 78% يرفع صافي الربح نحو 18,000 شهرياً دون توظيف.</span></section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { m: 'rabi2' }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.Dark.dc.html' : '.Dark.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #0E2D57; color: #8CC2FF', warn: 'background: #3A1F0B; color: #FFB27A', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #172A42; color: #E6EDF6', mute: 'background: #172A42; color: #97A6B8' }[k] || 'background: #172A42; color: #E6EDF6');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0F1C2E; color: #E6EDF6' : 'background: transparent; color: #97A6B8');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #0E2D57; color: #8CC2FF; border: 2px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #0F1C2E' : 'border: 2px solid #97A6B8');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; border: 2px solid #97A6B8');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #22344B');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #0F1C2E';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #22344B; background: #172A42; color: #97A6B8; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const D = { rabi2: [248900, 263800, 171470, [142000, 38000, 9400, 8300, 2900, 11630]], rabi1: [236400, 249800, 164870, [142000, 38000, 10200, 6100, 2900, 9930]] };
+    const [lab, parts, cogs, opex] = D[this.state.m], [plab, pparts, pcogs, popex] = D.rabi1;
+    const rev = lab + parts, gross = rev - cogs, ox = opex.reduce((a, b) => a + b, 0), net = gross - ox;
+    const prev = plab + pparts - pcogs - popex.reduce((a, b) => a + b, 0);
+    const line = (ar, v, strong, neg) => ({ ar, v: (neg ? '(' : '') + fmt(v) + (neg ? ')' : ''), style: 'display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #22344B; font-size: ' + (strong ? '15px; font-weight: 700' : '14px') });
+    const OX = ['الرواتب والبدلات', 'الإيجار', 'الكهرباء والماء', 'التسويق والرسائل', 'البرمجيات', 'أخرى'];
+    const lines = [line('إيراد العمالة', lab), line('إيراد القطع', parts), line('إجمالي الإيرادات · Revenue', rev, true), line('تكلفة القطع المباعة · COGS', cogs, false, true), line('مجمل الربح · Gross profit', gross, true), ...OX.map((a, i) => line(a, opex[i], false, true)), line('صافي الربح · Net profit', net, true)];
+    return { lines, months: mkTabs([['rabi2', 'ربيع الآخر'], ['rabi1', 'ربيع الأول']], this.state.m, 'm'), rev: fmt(rev), gm: Math.round(gross / rev * 100) + '%', net: fmt(net), nm: (Math.round(net / rev * 1000) / 10) + '%',
+      delta: this.state.m === 'rabi2' ? '+' + Math.round((net - prev) / prev * 100) + '% عن ربيع الأول' : 'الشهر الأساس', partsM: Math.round((parts - cogs) / parts * 100) + '%' };
+  }
+}
+</script>
+</body>
+</html>

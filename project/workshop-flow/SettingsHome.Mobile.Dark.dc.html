@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Settings (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Dashboard.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">الإعدادات<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Settings · 3 فروع</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px">
+          <sc-for list="{{ cards }}" as="c" hint-placeholder-count="6"><a href="{{ c.href }}" style="display: flex; flex-direction: column; gap: 6px; padding: 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px; color: #E6EDF6; text-decoration: none"><span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 700">{{ c.ar }}</span><span style="{{ c.chip }}">{{ c.st }}</span></span><span style="font-size: 12px; color: #97A6B8">{{ c.en }}</span><span style="font-size: 13px">{{ c.line }}</span></a></sc-for>
+        </div><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">التكاملات <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Integrations</span></h2>
+          <sc-for list="{{ ints }}" as="i" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid #22344B"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ i.ar }} <span style="font-size: 12px; font-weight: 400; color: #97A6B8">· {{ i.en }}</span></span><span style="font-size: 12px; color: #97A6B8">{{ i.line }}</span></span><button type="button" role="switch" aria-checked="{{ i.on }}" aria-disabled="{{ i.locked }}" aria-label="{{ i.ar }}" onClick="{{ i.flip }}" style="{{ i.tog }}"><span style="{{ i.knob }}"></span></button></span></sc-for>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">الاشتراك <span style="font-size: 12px; font-weight: 400; color: #97A6B8">SALIS AUTO subscription</span></h2>
+          <span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 18px; font-weight: 700">الباقة الاحترافية · Pro</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; font-size: 11px; font-weight: 600">نشط</span></span>
+          <span style="font-size: 13px; color: #97A6B8">3 فروع · 19 مستخدماً من 25 · التجديد 1 رجب 1448</span>
+          <div role="tablist" aria-label="دورة الفوترة · Billing cycle" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #172A42; overflow-x: auto"><sc-for list="{{ cycles }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+          <span style="display: flex; justify-content: space-between; font-size: 14px"><span>القيمة</span><span style="font-weight: 600">{{ price }}</span></span>
+          <span style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">فواتير الاشتراك · Invoices</button><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">ترقية · Upgrade</button></span>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">سجل التغييرات <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Audit log</span></h2>
+          <sc-for list="{{ log }}" as="l" hint-placeholder-count="3"><span style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid #22344B"><span style="font-size: 13px"><span style="font-weight: 600">{{ l.who }}</span> · {{ l.what }}</span><span style="font-size: 12px; color: #97A6B8">{{ l.when }}</span></span></sc-for>
+        </section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tec: false, cycle: 'year' }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.Dark.dc.html' : '.Dark.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #0E2D57; color: #8CC2FF', warn: 'background: #3A1F0B; color: #FFB27A', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #172A42; color: #E6EDF6', mute: 'background: #172A42; color: #97A6B8' }[k] || 'background: #172A42; color: #E6EDF6');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0F1C2E; color: #E6EDF6' : 'background: transparent; color: #97A6B8');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #0E2D57; color: #8CC2FF; border: 2px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #0F1C2E' : 'border: 2px solid #97A6B8');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; border: 2px solid #97A6B8');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #22344B');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #0F1C2E';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #22344B; background: #172A42; color: #97A6B8; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const C = [['Branches', 'الفروع والمنصات', 'Branches &amp; bays', '3 فروع · 14 منصة', 'grey', 'مكتمل', '#'], ['SettingsRoles', 'المستخدمون والصلاحيات', 'Users &amp; roles', '19 مستخدماً · دعوتان معلّقتان', 'warn', 'دعوات', 'SettingsRoles'],
+      ['SettingsZatca', 'الفوترة الإلكترونية', 'ZATCA e-invoicing', 'مرتبط · الشهادة تنتهي بعد 41 يوماً', 'warn', 'تجديد قريب', 'SettingsZatca'], ['Prices', 'قائمة الأسعار', 'Price list &amp; labour rates', 'ساعة العمالة 150 · 1,284 صنفاً', 'grey', 'محدّث', '#'],
+      ['SettingsTemplates', 'قوالب الرسائل', 'Message templates', '12 قالباً · 1 بانتظار اعتماد واتساب', 'tint', 'نشطة', 'SettingsTemplates'], ['Tax', 'الضرائب والعملة', 'Tax &amp; currency', 'ضريبة 15% · ريال · التقويم الهجري والميلادي', 'grey', 'مكتمل', '#']];
+    const cards = C.map(([k, ar, en, line, tone, st2, link]) => ({ ar, en, line, st: st2, chip: chipS(tone), href: link === '#' ? '#' : link + sfx }));
+    const I = [['واتساب للأعمال', 'WhatsApp Business', true, 'رقم 920 · 4,180 رسالة هذا الشهر'], ['مدى وApple Pay', 'Payments gateway', true, 'تسوية يومية T+1'], ['الرسائل النصية', 'SMS', true, 'اسم المرسل SALIS-AUTO'], ['استيراد كشف البنك', 'Bank statement import', true, 'آخر استيراد اليوم 7:00 ص'], ['TecDoc كتالوج القطع', 'Parts catalogue', st.tec, st.tec ? 'جارٍ الربط — أدخل مفتاح الترخيص' : 'غير مرتبط · اختياري']];
+    const ints = I.map(([ar, en, on, line], i) => ({ ar, en, line, on: on ? 'true' : 'false', tog: togS(on), knob: knobS(on), flip: i === 4 ? () => this.setState(s => ({ tec: !s.tec })) : () => {}, locked: i !== 4 ? 'true' : 'false' }));
+    const cycles = mkTabs([['month', 'شهري'], ['year', 'سنوي −15%']], st.cycle, 'cycle');
+    const price = st.cycle === 'year' ? '[السعر السنوي]' : '[السعر الشهري]';
+    const log = [['خالد العمري', 'غيّر سعر ساعة العمالة في فرع الملقا', 'أمس 6:12 م'], ['وليد (مالك)', 'أضاف مستخدماً: تركي المالكي · متدرب', '11 جمادى الأولى'], ['النظام', 'جُدّدت شهادة الربط مع فاتورة للفرع الدمام', '9 جمادى الأولى']].map(([who, what, when]) => ({ who, what, when }));
+    return { cards, ints, cycles, price, log };
+  }
+}
+</script>
+</body>
+</html>

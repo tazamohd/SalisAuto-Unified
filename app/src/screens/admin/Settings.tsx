@@ -8,7 +8,10 @@ import { Input } from '@/components/ui/Input'
 import { Toggle } from '@/components/ui/Toggle'
 import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { SettingsHubAside, SettingsHubCards } from './settings-hub'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { OrganizationProfileSection } from './OrganizationProfile'
 /* ── V5-01: business registration and verification states ── */
@@ -19,14 +22,12 @@ import { useSession } from '@/providers/SessionProvider'
 import {
   orgSettingsApi,
   organizationApi,
-  subscriptionApi,
   type EffectiveOrgSettings,
   type OrgSettingsAdmin,
   type OrgSettingsRow,
   type OrgSettingsValues,
   type OrgTaxProfile,
   type SettingSource,
-  type SubscriptionOverview,
 } from '@/data/repository'
 import {
   FieldError,
@@ -212,8 +213,9 @@ function GeneralForm({
  *    preference. The contact phone is a setting and is editable.
  *  - **Notification preferences.** Email and SMS toggles, recorded but not yet
  *    read by the messaging transport — the screen says so (D3).
- *  - **Plan.** `organizations.plan` via `subscriptionApi`, read-only, linking
- *    to the Subscription screen that owns plan changes.
+ *  - **Plan.** `organizations.plan` via `subscriptionApi`, read-only, in the
+ *    hub's aside (`./settings-hub.tsx`), linking to the Subscription screen
+ *    that owns plan changes.
  *
  *  An org-wide role (owner, superadmin, test) edits the organization defaults.
  *  A branch-scoped role holding `settings:e` (manager) edits only its own
@@ -227,6 +229,7 @@ export function Settings() {
   const toast = useToast()
   const client = useQueryClient()
   const { can, roleMeta } = useSession()
+  const openNav = useMobileNav()
   const canEdit = can('settings', 'e')
   const orgWide = isOrgWideScope(roleMeta.scope)
 
@@ -246,11 +249,6 @@ export function Settings() {
     queryKey: ORG_TAX_PROFILE_KEY,
     queryFn: () => organizationApi!.taxProfile(),
     enabled: organizationApi !== null,
-  })
-  const plan = useQuery<SubscriptionOverview>({
-    queryKey: ['subscription'],
-    queryFn: () => subscriptionApi!.overview(),
-    enabled: subscriptionApi !== null,
   })
 
   const branchId = orgWide ? null : (effective.data?.branchId ?? null)
@@ -275,23 +273,64 @@ export function Settings() {
     }
   }
 
-  const header = isMobile ? (
-    <MobilePageHeader icon="Settings" title={t('Settings')} />
-  ) : (
-    <h1 className="font-display text-[30px] font-black text-heading">{t('Settings')}</h1>
-  )
-  const frame = (children: ReactNode) => (
-    <div
-      className={
-        isMobile
-          ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none'
-          : 'flex max-w-[760px] animate-fade-up flex-col gap-6 motion-reduce:animate-none'
-      }
-    >
-      {header}
-      {children}
-    </div>
-  )
+  /* Design port T10: the SettingsHome hub — category cards over the form,
+   * and integrations, plan and audit log beside it (`./settings-hub.tsx`).
+   * The form below is unchanged; every early return renders inside the hub. */
+  const subtitle = profile.data ? (language === 'ar' && profile.data.nameAr ? profile.data.nameAr : profile.data.name) : undefined
+  const frame = (children: ReactNode) => {
+    if (isMobile) {
+      /* `/settings` is in `OWNS_MOBILE_CHROME`: sub-header, one scroller. */
+      return (
+        <>
+          <MobileSubHeader
+            backTo="/dashboard"
+            title={t('Settings')}
+            subtitle={subtitle}
+            action={
+              openNav ? (
+                <button
+                  type="button"
+                  onClick={openNav}
+                  /* The phone board draws no overflow control; the tablet gate
+                     requires a visible menu button, as on the workshop boards. */
+                  aria-label={t('Open menu')}
+                  className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+                >
+                  <Icon name="MoreHorizontal" size={20} />
+                </button>
+              ) : null
+            }
+          />
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+            <SettingsHubCards />
+            {children}
+            <SettingsHubAside />
+          </div>
+        </>
+      )
+    }
+    return (
+      <div className="mx-auto flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-[14px] text-muted">
+          <Link to="/dashboard" className="text-salis-blue hover:underline">
+            {t('Dashboard')}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="text-heading">
+            {t('Settings')}
+          </span>
+        </nav>
+        <PageHeader icon="Settings" title={t('Settings')} subtitle={subtitle} />
+        <SettingsHubCards />
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">{children}</div>
+          <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+            <SettingsHubAside />
+          </aside>
+        </div>
+      </div>
+    )
+  }
 
   if (orgSettingsApi === null) {
     return frame(
@@ -374,19 +413,6 @@ export function Settings() {
           )}
           <span className="text-[11px] text-muted">{t('Changed under organization administration')}</span>
         </div>
-        {plan.data ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
-            <span className="text-sm text-body">
-              {t('Current plan')}:{' '}
-              <span dir="ltr" className="font-semibold text-heading">
-                {plan.data.plan}
-              </span>
-            </span>
-            <Link to="/subscription" className="text-[13px] font-medium text-salis-blue hover:underline">
-              {t('Manage subscription')}
-            </Link>
-          </div>
-        ) : null}
       </SettingsSection>
 
       <GeneralForm

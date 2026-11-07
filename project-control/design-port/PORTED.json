@@ -1,0 +1,4 @@
+{
+  "note": "Screens built against the workshop-flow artboards in project/workshop-flow/, rather than the older flat bundle in project/. app/scripts/build-registry.mjs reads this and points each listed screen's designSource and designMobileSource at its workshop-flow board; app/scripts/check-design-coverage.mjs then reads the registry, not this file, so listing a screen here does not by itself make it count as done - it still owes its RBAC module, its four states and its four-quadrant sweep. A screen is added here in the commit that ports it, never ahead of it. Names are the canvas's: the Dashboard is 'Main', because its boards are Main.dc.html and Dashboard.Mobile.dc.html.",
+  "screens": ["JobCards", "JobCardDetail", "CheckIn", "Inspection", "Estimate", "SettingsTemplates", "Main", "QualityCheck", "SettingsZatca", "SettingsHome", "LeaveRequests", "Staff", "BankRecon", "Expenses", "Reviews", "Campaigns", "PayrollPrep", "Delivery", "ProfitLoss"]
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Inspection (tablet) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#0A5ED7}
+a,button{transition:background-color .2s ease,border-color .2s ease,filter .2s ease;cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 1180px; height: 820px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: #0B1F3B; color: #FFFFFF">
+    <a href="JobCardDetail.Dark.dc.html" aria-label="رجوع · Back" style="width: 56px; height: 56px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; display: flex; flex-direction: column; font-size: 22px; font-weight: 700">الفحص متعدد النقاط<span style="font-size: 13px; font-weight: 400; color: #AFC0D6">Inspection · المرحلة 2 من 6 · تويوتا كامري 2022</span></h1>
+    <div style="flex: 1"></div>
+    <span dir="ltr" style="padding: 6px 12px; border-radius: 6px; background: #0F1C2E; color: #E6EDF6; font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600">RUH 4821</span>
+    <span style="display: flex; gap: 8px">
+      <span style="padding: 8px 12px; border-radius: 8px; background: #0E2D57; color: #8CC2FF; font-size: 14px; font-weight: 600"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ nOk }}</span> سليم</span>
+      <span style="padding: 8px 12px; border-radius: 8px; background: #172A42; color: #E6EDF6; font-size: 14px; font-weight: 600"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ nMon }}</span> متابعة</span>
+      <span style="padding: 8px 12px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 14px; font-weight: 600"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ nFix }}</span> إصلاح</span>
+    </span>
+  </header>
+
+  <div style="flex: 1; min-height: 0; display: flex">
+    <nav aria-label="أقسام الفحص · Sections" style="flex: 0 0 260px; display: flex; flex-direction: column; gap: 8px; padding: 16px; background: #0F1C2E; border-inline-end: 1px solid #22344B; overflow-y: auto">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+        <button type="button" aria-current="{{ c.cur }}" onClick="{{ c.pick }}" style="{{ c.style }}">
+          <span style="display: flex; flex-direction: column; flex: 1; text-align: right"><span style="font-size: 16px; font-weight: 600">{{ c.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ c.en }}</span></span>
+          <span dir="ltr" style="{{ c.badge }}">{{ c.left }}</span>
+        </button>
+      </sc-for>
+    </nav>
+
+    <main style="flex: 1; min-width: 0; overflow-y: auto; padding: 16px 24px; display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <span style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+            <span style="font-size: 18px; font-weight: 600">{{ r.ar }}</span>
+            <span style="font-size: 13px; color: #97A6B8">{{ r.en }}</span>
+          </span>
+          <span role="radiogroup" aria-label="{{ r.en }}" style="display: flex; gap: 8px">
+            <button type="button" role="radio" aria-checked="{{ r.isOk }}" onClick="{{ r.ok }}" style="{{ r.sOk }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>سليم</button>
+            <button type="button" role="radio" aria-checked="{{ r.isMon }}" onClick="{{ r.mon }}" style="{{ r.sMon }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>متابعة</button>
+            <button type="button" role="radio" aria-checked="{{ r.isFix }}" onClick="{{ r.fix }}" style="{{ r.sFix }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5 M12 17h.01 M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>إصلاح</button>
+            <button type="button" aria-label="{{ r.photoLabel }}" style="width: 64px; height: 64px; border-radius: 12px; border: 1px dashed #22344B; background: #0F1C2E; color: #97A6B8; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></button>
+          </span>
+        </div>
+      </sc-for>
+    </main>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: #0F1C2E; border-top: 1px solid #22344B">
+    <span style="font-size: 14px; color: #97A6B8">يُحفظ تلقائياً · Saved automatically</span>
+    <div style="flex: 1"></div>
+    <button type="button" onClick="{{ next }}" style="height: 64px; padding: 0 24px; border-radius: 12px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 16px; font-weight: 600">القسم التالي · Next section</button>
+    <a href="Estimate.Dark.dc.html" style="display: inline-flex; align-items: center; height: 64px; padding: 0 28px; border-radius: 12px; background: #F97316; color: #1E0D00; font-size: 17px; font-weight: 700; text-decoration: none">إنشاء عرض السعر · Build estimate</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 1, r: { oil: 'ok', cool: 'ok', trans: 'ok', noise: 'mon', fpads: 'fix', rpads: 'mon', discs: 'ok', bfluid: '', tread: 'ok', press: '', align: '', batt: '', head: '', tail: '', airf: 'fix' } };
+  }
+  renderVals() {
+    const R = this.state.r;
+    const defs = [
+      ['المحرك وناقل الحركة', 'Engine & transmission', [['oil', 'مستوى الزيت', 'Oil level'], ['cool', 'سائل التبريد', 'Coolant'], ['trans', 'زيت القير', 'Transmission fluid'], ['noise', 'صوت المحرك', 'Engine noise']]],
+      ['الفرامل والتعليق', 'Brakes & suspension', [['fpads', 'الفحمات الأمامية', 'Front pads · 2 mm'], ['rpads', 'الفحمات الخلفية', 'Rear pads · 3 mm'], ['discs', 'الأقراص', 'Discs'], ['bfluid', 'زيت الفرامل', 'Brake fluid']]],
+      ['الإطارات والعجلات', 'Tyres & wheels', [['tread', 'عمق النقشة', 'Tread depth'], ['press', 'ضغط الهواء', 'Pressure'], ['align', 'ضبط الزوايا', 'Alignment']]],
+      ['الكهرباء والفلاتر', 'Electrical & filters', [['batt', 'البطارية', 'Battery'], ['head', 'الأنوار الأمامية', 'Headlights'], ['tail', 'الأنوار الخلفية', 'Tail lights'], ['airf', 'فلتر الهواء', 'Air filter']]]
+    ];
+    const cat = this.state.cat;
+    const cats = defs.map(([ar, en, items], i) => {
+      const on = i === cat, left = items.filter(([k]) => !R[k]).length;
+      return { ar, en, cur: on ? 'true' : 'false', pick: () => this.setState({ cat: i }), left: left ? String(left) : '✓',
+        style: 'display: flex; align-items: center; gap: 8px; min-height: 72px; padding: 0 14px; border-radius: 12px; font: inherit; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B'),
+        badge: 'min-width: 28px; height: 28px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: \'JetBrains Mono\', monospace; font-size: 13px; font-weight: 600; ' + (left ? 'background: #3A1F0B; color: #FFB27A' : 'background: #0E2D57; color: #8CC2FF') };
+    });
+    const btn = (on, kind) => 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 88px; height: 64px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; ' + (!on ? 'background: #0F1C2E; color: #97A6B8; border: 1px solid #22344B' : kind === 'ok' ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : kind === 'mon' ? 'background: #172A42; color: #E6EDF6; border: 2px solid #97A6B8' : 'background: #F97316; color: #1E0D00; border: 1px solid #F97316');
+    const rows = defs[cat][2].map(([k, ar, en]) => {
+      const v = R[k], set = (x) => () => this.setState(s => ({ r: { ...s.r, [k]: x } }));
+      return { ar, en, photoLabel: 'صورة · Photo: ' + en, ok: set('ok'), mon: set('mon'), fix: set('fix'),
+        isOk: v === 'ok' ? 'true' : 'false', isMon: v === 'mon' ? 'true' : 'false', isFix: v === 'fix' ? 'true' : 'false',
+        sOk: btn(v === 'ok', 'ok'), sMon: btn(v === 'mon', 'mon'), sFix: btn(v === 'fix', 'fix') };
+    });
+    const vals = Object.values(R);
+    return { cats, rows, next: () => this.setState({ cat: (cat + 1) % defs.length }),
+      nOk: String(vals.filter(v => v === 'ok').length), nMon: String(vals.filter(v => v === 'mon').length), nFix: String(vals.filter(v => v === 'fix').length) };
+  }
+}
+</script>
+</body>
+</html>

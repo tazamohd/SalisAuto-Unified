@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Appointments (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 14px; background: #0B1F3B; color: #FFFFFF">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">المواعيد<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Appointments · السبت 13 جمادى الأولى 1448هـ</span></h1>
+      <a href="Arrivals.Mobile.Dark.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #22344B; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">الوصول · Arrivals</a>
+    </div>
+    <div role="tablist" aria-label="اليوم · Day" style="display: flex; gap: 6px">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="5">
+        <button type="button" role="tab" aria-selected="{{ d.sel }}" onClick="{{ d.pick }}" style="{{ d.style }}"><span style="font-size: 12px">{{ d.ar }}</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600">{{ d.g }}</span></button>
+      </sc-for>
+    </div>
+  </header>
+
+  <div style="display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; background: #0F1C2E; border-bottom: 1px solid #22344B">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+      <button type="button" aria-pressed="{{ f.sel }}" onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #0E2D57; border: 1px solid #1C4A85; border-radius: 12px; color: #8CC2FF">
+      <span style="font-size: 12px; font-weight: 600">اقتراح فقط · Suggestion only</span>
+      <span style="font-size: 13px; color: #E6EDF6">منصة 2 فارغة من 1:00 م. عرض موعد أبكر على ناصر الدوسري (4:30 م)؟</span>
+    </section>
+    <sc-for list="{{ items }}" as="a" hint-placeholder-count="6">
+      <div style="display: flex; gap: 10px; align-items: stretch">
+        <span dir="ltr" style="width: 64px; flex-shrink: 0; padding-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: #97A6B8; text-align: right">{{ a.start }}</span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <button type="button" aria-expanded="{{ a.on }}" onClick="{{ a.pick }}" style="{{ a.style }}">
+            <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{ a.title }}</span><span style="font-size: 11px; font-weight: 600; white-space: nowrap">{{ a.st }}</span></span>
+            <span style="font-size: 13px">{{ a.sub }}</span>
+            <span style="font-size: 12px; opacity: 0.85">{{ a.where }} · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ a.time }}</span></span>
+          </button>
+          <sc-if value="{{ a.open }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; margin-top: -4px; background: #0F1C2E; border: 1px solid #22344B; border-top: 0; border-radius: 0 0 10px 10px">
+              <span style="font-size: 13px; color: #97A6B8">{{ a.veh }}</span>
+              <span style="display: flex; gap: 8px">
+                <a href="{{ a.href }}" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: #0A5ED7; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">{{ a.cta }}</a>
+                <a href="{{ a.tel }}" aria-label="اتصال · Call" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #22344B; color: #E6EDF6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></a>
+              </span>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 24px 0; text-align: center; font-size: 14px; color: #97A6B8">لا مواعيد على هذه المنصة · No bookings on this bay</p>
+    </sc-if>
+  </div>
+
+  <div style="padding: 12px 16px; background: #0F1C2E; border-top: 1px solid #22344B">
+    <a href="BookAppointment.Mobile.Dark.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">+ حجز موعد · Book appointment</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { day: 0, bay: -1, sel: 'layla' }; }
+  renderVals() {
+    const K = {
+      run: 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7',
+      conf: 'background: #0E2D57; color: #8CC2FF; border: 1px solid #0A5ED7',
+      unconf: 'background: #3A1F0B; color: #FFB27A; border: 1px dashed #F97316',
+      done: 'background: #172A42; color: #97A6B8; border: 1px solid #22344B',
+      block: 'background: #08121F; color: #97A6B8; border: 2px dashed #22344B'
+    };
+    const ST = { run: 'قيد العمل', conf: 'مؤكد', unconf: 'لم يؤكد', done: 'منتهٍ', block: 'محجوزة' };
+    const appts = [
+      { k: 'patrol', bay: 4, s: 8, d: 10, kind: 'block', title: 'بانتظار القطع', sub: 'إصلاح الفرامل', veh: 'نيسان باترول 2021 · JED 5512', phone: '+966 50 771 0342', href: 'PartsRequest.Mobile.Dark.dc.html', cta: 'متابعة القطع · Track parts' },
+      { k: 'camry', bay: 0, s: 9, d: 5.5, kind: 'run', title: 'أحمد الراشد', sub: 'صيانة دورية + فرامل', veh: 'تويوتا كامري 2022 · RUH 4821', phone: '+966 55 482 1190', href: 'JobCardDetail.Mobile.Dark.dc.html', cta: 'فتح البطاقة · Open job card' },
+      { k: 'ford', bay: 5, s: 9, d: 2, kind: 'done', title: 'سارة المطيري', sub: 'تبديل إطارات', veh: 'فورد إكسبلورر 2022 · RUH 7314', phone: '+966 53 118 6620', href: 'JobCardDetail.Mobile.Dark.dc.html', cta: 'فتح البطاقة · Open job card' },
+      { k: 'sonata', bay: 1, s: 10, d: 3, kind: 'done', title: 'عمر الغامدي', sub: 'تشخيص', veh: 'هيونداي سوناتا 2023 · DMM 8830', phone: '+966 54 220 9871', href: 'JobCardDetail.Mobile.Dark.dc.html', cta: 'فتح البطاقة · Open job card' },
+      { k: 'lexus', bay: 2, s: 11, d: 4, kind: 'run', title: 'محمد حسن', sub: 'فحص شامل · فحص الجودة', veh: 'لكزس ES 350 2020 · RUH 2207', phone: '+966 56 903 4410', href: 'QualityCheck.Mobile.Dark.dc.html', cta: 'فتح فحص الجودة · Open QC' },
+      { k: 'layla', bay: 3, s: 15, d: 1, kind: 'conf', title: 'ليلى السليمان', sub: 'فحص قبل السفر', veh: 'جي إم سي يوكن 2023 · RUH 9035', phone: '+966 50 335 9012', href: 'CheckIn.Mobile.Dark.dc.html', cta: 'استلام المركبة · Check in' },
+      { k: 'fahd', bay: 5, s: 15.75, d: 2.25, kind: 'conf', title: 'فهد القحطاني', sub: 'إصلاح التكييف', veh: 'كيا سبورتاج 2021 · DMM 1420', phone: '+966 55 640 2281', href: 'CheckIn.Mobile.Dark.dc.html', cta: 'استلام المركبة · Check in' },
+      { k: 'nasser', bay: 0, s: 16.5, d: 0.5, kind: 'unconf', title: 'ناصر الدوسري', sub: 'تغيير زيت', veh: 'نيسان باترول 2020 · RUH 6612', phone: '+966 54 877 1306', href: 'Arrivals.Mobile.Dark.dc.html', cta: 'تأكيد الموعد · Confirm' },
+      { k: 'reem', bay: 3, s: 17.25, d: 0.75, kind: 'conf', title: 'ريم العنزي', sub: 'تبديل إطارات', veh: 'مازدا CX-5 2022', phone: '+966 53 640 7781', href: 'CheckIn.Mobile.Dark.dc.html', cta: 'استلام المركبة · Check in' }
+    ];
+    const fmtT = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return ((hh - 1) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (hh < 12 ? ' AM' : ' PM'); };
+    const D = [['اليوم', 'Sat 24'], ['الأحد', 'Sun 25'], ['الاثنين', 'Mon 26'], ['الثلاثاء', 'Tue 27'], ['الأربعاء', 'Wed 28']];
+    const days = D.map(([ar, g], i) => { const on = i === this.state.day; return { ar, g, sel: on ? 'true' : 'false', pick: () => this.setState({ day: i }),
+      style: 'flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 52px; padding: 4px 0; border-radius: 8px; font: inherit; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: transparent; color: #D5DEEA; border: 1px solid #22344B') }; });
+    const F = [[-1, 'الكل · All'], [0, 'منصة 1'], [1, 'منصة 2'], [2, 'منصة 3'], [3, 'منصة 4'], [4, 'منصة 5'], [5, 'منصة 6']];
+    const filters = F.map(([b, label]) => { const on = b === this.state.bay; return { label, sel: on ? 'true' : 'false', pick: () => this.setState({ bay: b }),
+      style: 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B') }; });
+    const later = [
+      { k: 'aziz', bay: 1, s: 9, d: 1.5, kind: 'conf', title: 'عبدالعزيز المالكي', sub: 'صيانة دورية', veh: 'هوندا أكورد 2020', phone: '+966 55 310 4472', href: 'CheckIn.Mobile.Dark.dc.html', cta: 'استلام المركبة · Check in' },
+      { k: 'sultan', bay: 3, s: 10, d: 1.5, kind: 'conf', title: 'سلطان الحربي', sub: 'صيانة دورية', veh: 'هيونداي توسان · RUH 3417', phone: '+966 50 918 2275', href: 'CheckIn.Mobile.Dark.dc.html', cta: 'استلام المركبة · Check in' },
+      { k: 'noura', bay: 5, s: 16, d: 1.5, kind: 'unconf', title: 'نورة الدوسري', sub: 'التكييف', veh: 'كيا K5 2023', phone: '+966 56 772 0915', href: 'Arrivals.Mobile.Dark.dc.html', cta: 'تأكيد الموعد · Confirm' }
+    ];
+    const list = this.state.day === 0 ? appts : this.state.day === 1 ? later : later.slice(0, this.state.day % 2 + 1);
+    const items = list.filter(a => this.state.bay < 0 || a.bay === this.state.bay).map(a => {
+      const open = this.state.sel === a.k;
+      return { title: a.title, sub: a.sub, veh: a.veh, href: a.href, cta: a.cta, tel: 'tel:' + a.phone.replace(/\s/g, ''),
+        st: ST[a.kind], start: fmtT(a.s), time: fmtT(a.s) + '–' + fmtT(a.s + a.d), where: 'منصة ' + (a.bay + 1),
+        on: open ? 'true' : 'false', open, pick: () => this.setState({ sel: open ? '' : a.k }),
+        style: 'width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: ' + (open ? '10px 10px 0 0' : '10px') + '; font: inherit; text-align: right; box-sizing: border-box; ' + K[a.kind] + (a.kind === 'block' ? '' : '') };
+    });
+    return { days, filters, items, empty: items.length === 0 };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Goods receipt GRN-26-00088 — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+input::placeholder{color:#5B6878}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(.96)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#F8FAFD}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="inventory" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6878">
+        <a href="Inventory.dc.html" style="text-decoration: none">المخزون</a><span aria-hidden="true">/</span><a href="PurchaseOrder.dc.html" dir="ltr" style="text-decoration: none; font-family: 'JetBrains Mono', monospace">PO-26-00112</a><span aria-hidden="true">/</span><span style="color: #16202E; font-weight: 600">الاستلام · Receiving</span>
+      </nav>
+      <div style="flex: 1"></div>
+      <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: #5B6878">GRN-26-00088</span>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #0B1F3B">استلام البضاعة</h1>
+        <span style="font-size: 15px; color: #5B6878">Goods receipt · مؤسسة قطع الفيصل · وصلت 3:20 م · arrived 3:20 PM</span>
+      </div>
+
+      <dc-import name="Stepper" current="4" flow="parts" hint-size="100%,96px"></dc-import>
+
+      <sc-if value="{{ received }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 12px; background: #0B1F3B; color: #FFFFFF">
+          <span style="width: 32px; height: 32px; border-radius: 999px; background: #0A5ED7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">تم تحديث المخزون — <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ gotTotal }}</span> قطعة استُلمت</span><span style="font-size: 12px; color: #AFC0D6">Stock updated · shortages follow your back-order / credit choice</span></span>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+          <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px 24px; border-bottom: 1px solid #DCE3EC">
+              <label style="flex: 1 1 320px; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border: 2px solid #0A5ED7; border-radius: 8px; color: #0A5ED7; cursor: text">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M7 8v8 M11 8v8 M15 8v8 M18 8v8"></path></svg>
+                <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">مسح باركود القطعة · Scan part barcode</span>
+                <input placeholder="امسح باركود القطعة لعدّها · Scan a barcode to count it" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 15px; color: #16202E; outline: none">
+              </label>
+              <label style="flex: 0 1 260px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">رقم فاتورة المورد · Supplier invoice #
+                <input value="FA-2026-55841" dir="ltr" style="height: 40px; box-sizing: border-box; padding: 0 10px; border: 1px solid #DCE3EC; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #16202E; text-align: right">
+              </label>
+            </div>
+            <div style="overflow-x: auto">
+              <table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
+                <thead><tr style="background: #F3F6FA; text-align: right">
+                  <th style="padding: 10px 24px; font-weight: 600">القطعة<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Part</span></th>
+                  <th style="padding: 10px 12px; font-weight: 600">الرف<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Put-away bin</span></th>
+                  <th style="padding: 10px 12px; font-weight: 600; text-align: center">المستلم / المطلوب<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Received / ordered</span></th>
+                  <th style="padding: 10px 24px; font-weight: 600">النتيجة<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Result</span></th>
+                </tr></thead>
+                <tbody>
+                  <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
+                    <tr>
+                      <td style="padding: 12px 24px; border-top: 1px solid #DCE3EC"><span style="display: block; font-weight: 600">{{ l.ar }}</span><span style="display: block; font-size: 12px; color: #5B6878">{{ l.en }} · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ l.sku }}</span></span></td>
+                      <td dir="ltr" style="padding: 12px; border-top: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; text-align: right">{{ l.bin }}</td>
+                      <td style="padding: 8px 12px; border-top: 1px solid #DCE3EC">
+                        <span style="display: flex; align-items: center; justify-content: center; gap: 4px">
+                          <button type="button" aria-label="{{ l.decLabel }}" onClick="{{ l.dec }}" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 18px">−</button>
+                          <span dir="ltr" style="min-width: 56px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600">{{ l.got }} / {{ l.ord }}</span>
+                          <button type="button" aria-label="{{ l.incLabel }}" onClick="{{ l.inc }}" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 18px">+</button>
+                        </span>
+                      </td>
+                      <td style="padding: 12px 24px; border-top: 1px solid #DCE3EC"><span style="{{ l.chip }}">{{ l.res }}</span></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <sc-if value="{{ hasShort }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 24px 20px; padding: 12px 16px; border-radius: 8px; background: #FFF0E4; color: #A84A0C">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5 M12 17h.01 M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+                <span style="flex: 1 1 260px; font-size: 14px; font-weight: 600">نقص في الكمية — ماذا نفعل بالباقي؟ <span style="font-weight: 400; font-size: 12px">· Short delivery — what about the rest?</span></span>
+                <div role="radiogroup" style="display: flex; gap: 8px">
+                  <sc-for list="{{ shortOpts }}" as="o" hint-placeholder-count="2">
+                    <button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </section>
+        </div>
+
+        <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+          <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 20px; line-height: 28px; font-weight: 700; color: #0B1F3B">1 · تأكيد الاستلام <span style="font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: #5B6878">· Confirm receipt</span></h2>
+            <span style="font-size: 14px">المستلم: <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ gotTotal }}</span> من <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">14</span> قطعة</span>
+            <button type="button" aria-label="إرفاق صورة فاتورة المورد · Attach invoice photo" style="height: 44px; border-radius: 8px; border: 1px dashed #DCE3EC; background: #FFFFFF; color: #5B6878; font: inherit; font-size: 14px">+ صورة الفاتورة · Invoice photo</button>
+            <sc-if value="{{ notReceived }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ confirm }}" style="min-height: 52px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-size: 15px; font-weight: 600">تأكيد الاستلام وتحديث المخزون · Confirm</button>
+            </sc-if>
+            <sc-if value="{{ received }}" hint-placeholder-val="{{ false }}">
+              <span style="display: inline-flex; align-self: flex-start; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; font-size: 12px; font-weight: 600">تم الاستلام · Received 3:24 PM</span>
+            </sc-if>
+          </section>
+
+          <section style="{{ issueBox }}">
+            <h2 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 20px; line-height: 28px; font-weight: 700; color: #0B1F3B">2 · صرف للبطاقة <span style="font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: #5B6878">· Issue to job</span></h2>
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 8px; background: #F3F6FA">
+              <span style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">فحمات خلفية ×1</span><a href="JobCardDetail.dc.html" dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; text-decoration: none">JC-26-04181</a></span>
+              <span style="font-size: 12px; color: #5B6878">من الرف <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">B-02-02</span> إلى سعيد الزهراني · منصة 1</span>
+            </div>
+            <sc-if value="{{ notReceived }}" hint-placeholder-val="{{ true }}">
+              <button type="button" disabled="" aria-describedby="issue-why" style="min-height: 52px; border-radius: 8px; border: 1px dashed #DCE3EC; background: #F3F6FA; color: #5B6878; font: inherit; font-size: 15px; font-weight: 600; cursor: not-allowed">صرف القطعة · Issue part</button>
+              <span id="issue-why" style="font-size: 12px; color: #5B6878">أكّد الاستلام أولاً · Confirm the receipt first</span>
+            </sc-if>
+            <sc-if value="{{ canIssue }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ issue }}" style="min-height: 52px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-size: 15px; font-weight: 600">صرف القطعة للفني · Issue part</button>
+            </sc-if>
+            <sc-if value="{{ issued }}" hint-placeholder-val="{{ false }}">
+              <span role="status" style="font-size: 14px; font-weight: 600; color: #0A4FB8">✓ صُرفت لسعيد — البطاقة تُحدَّث تلقائياً · Issued, job card updated</span>
+              <a href="JobCardDetail.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; border: 1px solid #0A5ED7; color: #0A5ED7; font-size: 14px; font-weight: 600; text-decoration: none">فتح البطاقة · Open job card</a>
+            </sc-if>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { got: { rp: 4, fp: 6, sp: 3 }, short: 'back', step: 0 }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; ';
+    const defs = [
+      ['rp', 'فحمات فرامل خلفية', 'Rear brake pads', 'BP-RR-221', 'B-02-02', 4],
+      ['fp', 'فحمات فرامل أمامية', 'Front brake pads', 'BP-FR-220', 'B-02-01', 6],
+      ['sp', 'طقم شمعات إشعال', 'Spark plug set ×4', 'SP-SET-04', 'A-02-04', 4]
+    ];
+    const G = this.state.got, locked = this.state.step > 0;
+    const set = (k, d, max) => () => { if (!locked) this.setState(s => ({ got: { ...s.got, [k]: Math.min(max + 2, Math.max(0, s.got[k] + d)) } })); };
+    const lines = defs.map(([k, ar, en, sku, bin, ord]) => {
+      const got = G[k], ok = got === ord, short = got < ord;
+      return { ar, en, sku, bin, ord: String(ord), got: String(got),
+        inc: set(k, 1, ord), dec: set(k, -1, ord), incLabel: 'زيادة ' + en, decLabel: 'إنقاص ' + en,
+        res: ok ? 'مطابق · Matches' : short ? 'ناقص ' + (ord - got) + ' · Short' : 'زيادة ' + (got - ord) + ' · Over',
+        chip: chipBase + (ok ? 'background: #E3EEFD; color: #0A4FB8' : 'background: #FFF0E4; color: #A84A0C') };
+    });
+    const hasShort = defs.some(([k, , , , , ord]) => G[k] < ord);
+    const shortOpts = [['back', 'طلب متأخر · Back-order'], ['credit', 'إشعار دائن · Ask for credit']].map(([k, label]) => {
+      const on = this.state.short === k;
+      return { label, on: on ? 'true' : 'false', pick: () => this.setState({ short: k }),
+        style: 'height: 40px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; ' + (on ? 'background: #FFFFFF; color: #A84A0C; border: 2px solid #F97316' : 'background: transparent; color: #A84A0C; border: 1px solid #F7C9A4') };
+    });
+    const step = this.state.step;
+    return { lines, hasShort, shortOpts,
+      gotTotal: String(G.rp + G.fp + G.sp),
+      received: step >= 1, notReceived: step === 0, canIssue: step === 1, issued: step === 2,
+      confirm: () => this.setState({ step: 1 }), issue: () => this.setState({ step: 2 }),
+      issueBox: 'background: #FFFFFF; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; ' + (step === 1 ? 'border: 2px solid #F97316' : 'border: 1px solid #DCE3EC') };
+  }
+}
+</script>
+</body>
+</html>

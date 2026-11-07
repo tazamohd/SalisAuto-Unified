@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Technician (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="TechBoard.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">سعيد الزهراني<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">فني أول · منصة 1 · يعمل الآن</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section aria-label="هذا الأسبوع · This week" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 12px; color: #97A6B8">ساعات الحضور · Clocked</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: #E6EDF6; text-align: right">{{ clocked }}</span><span style="font-size: 11px; color: #97A6B8">ساعة</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 12px; color: #97A6B8">ساعات مفوترة · Billed</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: #8CC2FF; text-align: right">{{ billed }}</span><span style="font-size: 11px; color: #97A6B8">ساعة</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 12px; color: #97A6B8">الكفاءة · Efficiency</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: #E6EDF6; text-align: right">{{ eff }}</span><span style="font-size: 11px; color: #97A6B8">الهدف 85%</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px"><span style="font-size: 12px; color: #97A6B8">إعادة عمل · Comebacks</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: #E6EDF6; text-align: right">1</span><span style="font-size: 11px; color: #97A6B8">من 19 مهمة · 5%</span></div></section>
+    <section style="display: flex; flex-direction: column; gap: 12px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">الساعات اليومية <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Daily hours</span></h2>
+            <span role="tablist" aria-label="الأسبوع · Week" style="display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: #172A42"><sc-for list="{{ weeks }}" as="w" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ w.sel }}" onClick="{{ w.pick }}" style="{{ w.style }}">{{ w.label }}</button></sc-for></span>
+          </span>
+          <div dir="rtl" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; height: 150px; padding-bottom: 4px; border-bottom: 1px solid #22344B">
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6">
+              <div role="img" aria-label="{{ b.aria }}" style="display: grid; grid-template-columns: 1fr 1fr; gap: 3px; align-items: end; height: 100%"><span style="{{ b.cBar }}"></span><span style="{{ b.bBar }}"></span></div>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; text-align: center">
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6"><span style="display: flex; flex-direction: column; font-size: 11px"><span style="font-weight: 600">{{ b.d }}</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; color: #97A6B8">{{ b.c }} / {{ b.b }}</span></span></sc-for>
+          </div>
+          <span style="display: flex; gap: 16px; font-size: 12px; color: #97A6B8"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #22344B"></span>حضور · Clocked</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #0A5ED7"></span>مفوتر · Billed</span><span>الجمعة إجازة</span></span>
+        </section><section style="display: flex; flex-direction: column; padding: 4px 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 10px 0 4px; font-size: 16px; font-weight: 700">سجل اليوم <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Today’s time log</span></h2>
+          <sc-for list="{{ log }}" as="l" hint-placeholder-count="5">
+            <span style="display: flex; gap: 12px; min-height: 52px; padding: 8px 0; border-top: 1px solid #22344B"><span style="width: 64px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: #97A6B8">{{ l.t }}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ l.a }}</span><sc-if value="{{ l.hasN }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #97A6B8">{{ l.n }}</span></sc-if></span></span>
+          </sc-for>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">المهارات والشهادات <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Skills</span></h2>
+          <span style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #0E2D57; color: #8CC2FF; font-size: 12px; font-weight: 600">فرامل · Brakes</span><span style="display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #0E2D57; color: #8CC2FF; font-size: 12px; font-weight: 600">تعليق · Suspension</span><span style="display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; font-size: 12px; font-weight: 600">تويوتا / لكزس معتمد</span><span style="display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #172A42; color: #E6EDF6; font-size: 12px; font-weight: 600">كهرباء L2</span><span style="display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #172A42; color: #E6EDF6; font-size: 12px; font-weight: 600">تكييف</span></span>
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #22344B; font-size: 13px"><span>شهادة تويوتا للفرامل · Toyota brakes cert.</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #3A1F0B; color: #FFB27A; font-size: 11px; font-weight: 600">تنتهي بعد 40 يوماً</span></span>
+          <span style="display: flex; justify-content: space-between; font-size: 13px"><span>بطاقة مهنية · Professional accreditation</span><span style="color: #97A6B8">سارية حتى 1449</span></span>
+        </section>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #0F1C2E; border-top: 1px solid #22344B">
+    <a href="TechMyJobs.Mobile.Dark.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 8px; border: 1px solid #0A5ED7; color: #8CC2FF; font-size: 15px; font-weight: 600; text-decoration: none">مهامه اليوم · His jobs today</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { wk: 'this' }; }
+  renderVals() {
+    const wk = this.state.wk;
+    const data = { this: [[8.5, 7.5], [8.6, 8.0], [8.4, 7.2], [8.5, 7.9], [4.5, 3.4]], last: [[8.5, 7.0], [8.5, 7.6], [8.0, 7.8], [8.6, 6.9], [8.4, 7.3], [4.0, 3.6]] }[wk];
+    const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+    const max = 9;
+    const bars = days.map((d, i) => { const r = data[i]; const has = !!r; return { d, c: has ? r[0].toFixed(1) : '—', b: has ? r[1].toFixed(1) : '—',
+      cBar: 'width: 100%; border-radius: 4px 4px 0 0; background: #22344B; height: ' + (has ? Math.round(r[0] / max * 120) : 0) + 'px',
+      bBar: 'width: 100%; border-radius: 4px 4px 0 0; background: ' + (wk === 'this' && i === 4 ? '#0BB3FF' : '#0A5ED7') + '; height: ' + (has ? Math.round(r[1] / max * 120) : 0) + 'px',
+      aria: d + ': حضور ' + (has ? r[0] : 0) + ' س، مفوتر ' + (has ? r[1] : 0) + ' س' }; });
+    const clocked = data.reduce((a, r) => a + r[0], 0), billed = data.reduce((a, r) => a + r[1], 0);
+    const weeks = [['this', 'هذا الأسبوع'], ['last', 'الأسبوع الماضي']].map(([k, label]) => ({ label, sel: k === wk ? 'true' : 'false', pick: () => this.setState({ wk: k }),
+      style: 'height: 36px; padding: 0 12px; border-radius: 6px; border: 0; font: inherit; font-size: 13px; font-weight: 600; ' + (k === wk ? 'background: #0F1C2E; color: #E6EDF6' : 'background: transparent; color: #97A6B8') }));
+    const log = [['7:58 ص', 'تسجيل حضور · Clock in', 'جهاز البصمة · المدخل'], ['8:05 ص', 'JC-26-04172 · سوناتا تشخيص', 'سُلّمت لـ يوسف 9:20 ص · 1:15 س'], ['9:25 ص', 'JC-26-04181 · كامري صيانة + فرامل', 'جارٍ الآن · 3:55 س'], ['12:05 م', 'إيقاف مؤقت · صلاة الظهر', '20 دقيقة · غير محتسبة'], ['12:25 م', 'استئناف JC-26-04181', '']];
+    return { bars, weeks, clocked: clocked.toFixed(1), billed: billed.toFixed(1), eff: Math.round(billed / clocked * 100) + '%', log: log.map(([t, a, n]) => ({ t, a, n, hasN: !!n })) };
+  }
+}
+</script>
+</body>
+</html>

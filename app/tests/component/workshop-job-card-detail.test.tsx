@@ -68,23 +68,46 @@ describe('JobCardDetail — Arabic', () => {
 
   it('titles the panels in Arabic, from the design’s own wording', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', language: 'ar' })
-    expect(await screen.findByText('العميل والمركبة')).toBeInTheDocument()
-    expect(screen.getByText('التعيين والجدول')).toBeInTheDocument()
+    // The reskin took its sections from `JobCardDetail.dc.html`, which titles
+    // them itself in both scripts — so these are still the design's own
+    // wording, just a different set of panels. "العميل والمركبة" and
+    // "التعيين والجدول" were the pre-port screen's own headings; the board
+    // puts the vehicle's identifiers in the hero's `dl` and has no
+    // assignment panel, so neither heading exists any more.
+    //
+    // "بنود العمل" is the board's own wording, added to `ar-supplement`.
+    // "العميل" and "النشاط" come from the dictionaries the app already had —
+    // P6's rule, which resolves a chrome label from the existing Arabic rather
+    // than retyping the artboard's. The board writes Activity as "السجل"; the
+    // app's established term is "النشاط" and it is used on every other screen,
+    // so that is what renders.
+    expect(await screen.findByText('بنود العمل')).toBeInTheDocument()
+    expect(screen.getByText('العميل')).toBeInTheDocument()
+    expect(screen.getByText('النشاط')).toBeInTheDocument()
   })
 })
 
 describe('JobCardDetail — mobile at 390', () => {
-  it('replaces the desktop rail with the scrolling stage strip', async () => {
+  it('replaces the desktop rail with the board’s six-segment bar', async () => {
     setViewportWidth(390)
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
 
-    // The mobile composition drops the desktop's Print control and the
-    // 26px header for a 17px bar — it is a different layout, not a narrower one.
+    // The mobile composition drops the desktop's Print control and its 28px
+    // mono header for a navy sub-header — a different layout, not a narrower
+    // one.
     await waitFor(() => expect(screen.queryByRole('button', { name: /Print/ })).toBeNull())
-    const strip = document.querySelector('ol.overflow-x-auto')
-    expect(strip).not.toBeNull()
-    expect(strip?.querySelectorAll('li')).toHaveLength(6)
+
+    // `JobCardDetail.Mobile.dc.html` draws the stage as six bars with the
+    // stage named beside them in words, not as the scrolling strip of dots
+    // this screen used before the port. The bars are `aria-hidden` and the
+    // sentence carries the meaning, which is the board's arrangement and the
+    // better one — so the assertion is on the sentence, and the bars are
+    // checked only for being six and decorative.
+    expect(screen.getByText(/Check-In/)).toBeInTheDocument()
+    const bar = document.querySelector('[aria-hidden="true"].grid-cols-6')
+    expect(bar).not.toBeNull()
+    expect(bar?.children).toHaveLength(6)
   })
 
   it('gives the customer’s phone a tel: link a thumb can use', async () => {

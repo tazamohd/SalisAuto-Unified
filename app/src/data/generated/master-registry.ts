@@ -327,8 +327,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/BankReconciliation.dc.html",
-    "designMobileSource": "project/BankReconciliation.Mobile.dc.html",
+    "designSource": "project/workshop-flow/BankRecon.dc.html",
+    "designMobileSource": "project/workshop-flow/BankRecon.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -443,8 +443,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Campaigns.dc.html",
-    "designMobileSource": "project/Campaigns.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Campaigns.dc.html",
+    "designMobileSource": "project/workshop-flow/Campaigns.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -981,8 +981,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Dashboard.dc.html",
-    "designMobileSource": "project/Dashboard.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Main.dc.html",
+    "designMobileSource": "project/workshop-flow/Dashboard.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -1135,8 +1135,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Expenses.dc.html",
-    "designMobileSource": "project/Expenses.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Expenses.dc.html",
+    "designMobileSource": "project/workshop-flow/Expenses.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -1519,8 +1519,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/JobCardDetail.dc.html",
-    "designMobileSource": "project/JobCardDetail.Mobile.dc.html",
+    "designSource": "project/workshop-flow/JobCardDetail.dc.html",
+    "designMobileSource": "project/workshop-flow/JobCardDetail.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -1538,8 +1538,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
-    "designSource": "project/JobCards.dc.html",
-    "designMobileSource": "project/JobCards.Mobile.dc.html",
+    "designSource": "project/workshop-flow/JobCards.dc.html",
+    "designMobileSource": "project/workshop-flow/JobCards.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -3415,8 +3415,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Settings.dc.html",
-    "designMobileSource": "project/Settings.Mobile.dc.html",
+    "designSource": "project/workshop-flow/SettingsHome.dc.html",
+    "designMobileSource": "project/workshop-flow/SettingsHome.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -3744,8 +3744,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
-    "designSource": "project/Templates.dc.html",
-    "designMobileSource": "project/Templates.Mobile.dc.html",
+    "designSource": "project/workshop-flow/SettingsTemplates.dc.html",
+    "designMobileSource": "project/workshop-flow/SettingsTemplates.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4455,8 +4455,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/WorkshopCheckIn.dc.html",
-    "designMobileSource": "project/WorkshopCheckIn.Mobile.dc.html",
+    "designSource": "project/workshop-flow/CheckIn.dc.html",
+    "designMobileSource": "project/workshop-flow/CheckIn.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4474,8 +4474,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/WorkshopDelivery.dc.html",
-    "designMobileSource": "project/WorkshopDelivery.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Delivery.dc.html",
+    "designMobileSource": "project/workshop-flow/Delivery.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4493,8 +4493,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/WorkshopEstimate.dc.html",
-    "designMobileSource": "project/WorkshopEstimate.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Estimate.dc.html",
+    "designMobileSource": "project/workshop-flow/Estimate.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4512,8 +4512,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/WorkshopInspection.dc.html",
-    "designMobileSource": "project/WorkshopInspection.Mobile.dc.html",
+    "designSource": "project/workshop-flow/Inspection.dc.html",
+    "designMobileSource": "project/workshop-flow/Inspection.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4531,8 +4531,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
-    "designSource": "project/WorkshopQC.dc.html",
-    "designMobileSource": "project/WorkshopQC.Mobile.dc.html",
+    "designSource": "project/workshop-flow/QualityCheck.dc.html",
+    "designMobileSource": "project/workshop-flow/QualityCheck.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -4702,8 +4702,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Reviews.dc.html",
+    "designMobileSource": "project/workshop-flow/Reviews.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/007-Customer-Reviews-Ratings.png"
   },
   {
@@ -6716,8 +6716,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/ProfitLoss.dc.html",
+    "designMobileSource": "project/workshop-flow/ProfitLoss.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/132-Profit-Analysis.png"
   },
   {
@@ -6792,8 +6792,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Staff.dc.html",
+    "designMobileSource": "project/workshop-flow/Staff.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/136-Staff-Directory.png"
   },
   {
@@ -6887,8 +6887,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/PayrollPrep.dc.html",
+    "designMobileSource": "project/workshop-flow/PayrollPrep.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/141-Payroll-Management.png"
   },
   {
@@ -6906,8 +6906,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/LeaveRequests.dc.html",
+    "designMobileSource": "project/workshop-flow/LeaveRequests.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/142-Leave-Requests.png"
   },
   {
@@ -7628,8 +7628,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "DATA_BACKED",
     "flags": [],
     "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/SettingsZatca.dc.html",
+    "designMobileSource": "project/workshop-flow/SettingsZatca.Mobile.dc.html",
     "featureMapSource": "project/spec-shots/183-ZATCA-Settings.png"
   },
   {
