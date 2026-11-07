@@ -42,3 +42,36 @@ there's nothing in it that takes a one-off pair the way the brief assumed.
 I have not started STEP 2 (data model) or STEP 3 (screen build) for any of the 16 boards yet —
 per AGENTS.md, scope stays limited until identity is settled, and three of the nine have open
 questions above that change *which file* gets touched.
+
+
+## WorkshopSetup → `/onboarding` — blocked, needs a human call
+
+`Onboarding.tsx` (the 5-step post-signup wizard: Organization / Branch / Profile /
+Preferences / Complete) is confirmed as the right screen for the WorkshopSetup board. Its own
+docstring says plainly that nothing typed into it is saved — "there is no organization/branch/
+profile-creation endpoint in the API contract, live or not." That's now out of date:
+`server/src/routes/registration.ts` (`GET /registration/form`, `GET /registration`,
+`POST /registration`) is a real, complete backend for exactly this.
+
+**But the schemas don't match.** `registrationSubmit` (`packages/contract/src/entities/
+registration.ts`) is `.strict()` and requires a `representative` object with `identityType`,
+`identityNumber`, `authorization`, `phone`, and `email` — none of which the wizard's Profile
+step (Full Name / Phone / Job Title only) collects. The wizard also has no field for
+`legalEntityType`, `vatRequired` (yes/no), national address, activities or licences — all
+required or conditionally required by the schema.
+
+Two ways to close this gap, and I'm not picking one without you:
+
+1. **Expand the wizard** to actually collect what `registrationSubmit` needs (identity
+   document type + number, authorization type, email, legal entity type, at minimum). This is
+   real new UI, not a wire-up — and risks inventing fields the design canvas never specified
+   for this board. Needs the design inventory checked for whether a later board already
+   covers this (the "representative"/"authorized signatory" step might belong to a
+   platform-side or a separate screen I haven't seen).
+2. **Submit only `submitted_info`-level data today**, if the registration backend has — or
+   could reasonably get — a lighter partial-submission path, and collect the rest later. I
+   haven't found such a path; `POST /registration` takes the whole shape or a 400.
+
+I have not changed `Onboarding.tsx` or any registration file. Confirmed-safe boards
+(CustomerEstimate, SupplierBills, VerifyCode already-live, PartsQuotes, ShiftRoster) are
+unaffected by this and can proceed independently.
