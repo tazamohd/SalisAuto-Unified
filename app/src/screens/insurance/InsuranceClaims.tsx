@@ -88,7 +88,7 @@ export function InsuranceClaims() {
         secondaryActions={
           <Button variant="secondary" onClick={() => navigate('/claims/settlements')}>
             <Icon name="Banknote" size={16} />
-            {t('Claim settlements')}
+            {t('Insurer settlements')}
           </Button>
         }
       />

@@ -3,7 +3,7 @@ import type { ComponentType } from 'react'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
-import { GoodsReceipt } from '@/screens/network/GoodsReceipt'
+import { GoodsReceipt, planReceipt } from '@/screens/network/GoodsReceipt'
 import { PartsQuotes, bestQuotation } from '@/screens/network/PartsQuotes'
 import { PartDetail, suppliersFromLines } from '@/screens/parts/PartDetail'
 import type { ProcurementApi } from '@/screens/network/Procurement'
@@ -238,6 +238,32 @@ describe('GoodsReceipt', () => {
     mountReceipt({ api: null, partRequests: null })
     expect(await screen.findByText('Receiving needs the live server')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Record receipt/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('planReceipt', () => {
+  const line = (id: string, qty: number, receivedQty: number) => poLine({ _id: id, qty, receivedQty })
+  const lines = [line('blank', 5, 0), line('zero', 5, 0), line('frac', 5, 0), line('within', 5, 1), line('over', 5, 4)]
+  const typed: Record<string, string> = { blank: '', zero: '0', frac: '1.5', within: '4', over: '3' }
+
+  it('skips blank and zero, refuses a fraction, books within and approved over', () => {
+    const plan = planReceipt(lines, (l) => typed[l._id]!, true)
+    expect(plan.refused.map((r) => [r.line._id, r.reason])).toEqual([['frac', 'not_whole']])
+    expect(plan.booking).toEqual([
+      { lineId: 'within', qty: 4 },
+      { lineId: 'over', qty: 3 },
+    ])
+    expect(plan.overLines.map((o) => [o.line._id, o.overBy])).toEqual([['over', 2]])
+  })
+
+  it('refuses the over-receipt instead of booking it when the role cannot approve one', () => {
+    const plan = planReceipt(lines, (l) => typed[l._id]!, false)
+    expect(plan.refused.map((r) => [r.line._id, r.reason, r.overBy])).toEqual([
+      ['frac', 'not_whole', undefined],
+      ['over', 'over', 2],
+    ])
+    expect(plan.booking).toEqual([{ lineId: 'within', qty: 4 }])
+    expect(plan.overLines).toEqual([])
   })
 })
 

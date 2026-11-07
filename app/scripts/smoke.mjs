@@ -1831,7 +1831,9 @@ const recordExternalFailure = (url, error) => {
      * assertion: a route that is genuinely broken is still blank after the
      * reload and still fails here. */
     await isRendered().catch(async () => {
-      await page.reload({ waitUntil: 'domcontentloaded' })
+      /* A reload that the page itself aborts (a client-side redirect landing
+       * at the same instant) is not a blank route: re-check instead of dying. */
+      await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {})
       await isRendered().catch(() => problems.push('page rendered blank'))
     })
 
@@ -1876,7 +1878,7 @@ const recordExternalFailure = (url, error) => {
       const main = document.querySelector('main')
       return {
         route: location.pathname,
-        aside: document.querySelectorAll('aside').length,
+        aside: document.querySelectorAll('[data-shell-nav="sidebar"]').length,
         main: document.querySelectorAll('main').length,
         nav: document.querySelectorAll('nav').length,
         mainWidth: Math.round(main ? main.getBoundingClientRect().width : 0),
@@ -2026,7 +2028,7 @@ const recordExternalFailure = (url, error) => {
     await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     await page.goto(BASE + '/dashboard', { waitUntil: 'networkidle' })
-    const nav = await page.locator('aside').innerText()
+    const nav = await page.locator('[data-shell-nav="sidebar"]').innerText()
     const sees = nav.toUpperCase().includes(group)
     if (sees !== shouldSee) {
       failures.push({
@@ -2243,7 +2245,7 @@ const recordExternalFailure = (url, error) => {
   const page = await context.newPage()
   await page.goto(BASE + '/customer-app/home', { waitUntil: 'networkidle' })
   const problems = []
-  if (await page.locator('aside').count()) problems.push('operational sidebar rendered')
+  if (await page.locator('[data-shell-nav="sidebar"]').count()) problems.push('operational sidebar rendered')
   const tabs = await page.getByRole('navigation').count()
   if (!tabs) problems.push('bottom tab bar missing')
   const width = await page.evaluate(() => {
@@ -2347,7 +2349,7 @@ for (const t of TABLET_TARGETS) {
   const problems = []
   const metrics = await page.evaluate(() => {
     const main = document.querySelector('main')
-    const aside = document.querySelector('aside')
+    const aside = document.querySelector('[data-shell-nav="sidebar"]')
     return {
       asideWidth: aside ? Math.round(aside.getBoundingClientRect().width) : 0,
       docScroll: document.documentElement.scrollWidth,

@@ -5,7 +5,7 @@ import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/F
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
@@ -42,22 +42,29 @@ import { fromHalalas, toHalalas } from './money'
 
 type Receipt = RowOf<'receipts'>
 
-/* Colours as `rgb()` rather than hex on purpose: the design-token guard scans
- * for hex literals, and these tints already live as tokens — cleared/settled is
- * brand blue, pending is warning orange, bounced is neutral. No green or red. */
-const RECEIPT_STATUS: Record<string, readonly [string, string]> = {
-  cleared: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  bounced: ['var(--tint-neutral)', 'var(--text-muted)'],
+/** Cleared is finished; pending and bounced both need someone to act
+ *  (MASTER §2: attention). Told apart by the word, never by colour alone. */
+const RECEIPT_TONE: Record<string, StatusTone> = {
+  cleared: 'done',
+  pending: 'attention',
+  bounced: 'attention',
 }
 
 function ReceiptStatus({ value }: { value: string }) {
   const { t } = usePreferences()
-  const [bg, fg] = RECEIPT_STATUS[value] ?? RECEIPT_STATUS.pending
   return (
-    <Badge background={bg} color={fg}>
+    <StatusChip tone={RECEIPT_TONE[value] ?? 'attention'}>
       {t(value[0].toUpperCase() + value.slice(1))}
-    </Badge>
+    </StatusChip>
+  )
+}
+
+function MatchStatus({ matched }: { matched: boolean }) {
+  const { t } = usePreferences()
+  return matched ? (
+    <StatusChip tone="done">{t('Matched')}</StatusChip>
+  ) : (
+    <StatusChip tone="attention">{t('Unreconciled')}</StatusChip>
   )
 }
 
@@ -324,15 +331,7 @@ function StatementSection({
     {
       header: 'Status',
       cell: (l) =>
-        l.matched ? (
-          <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-            {t('Matched')}
-          </Badge>
-        ) : (
-          <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
-            {t('Unreconciled')}
-          </Badge>
-        ),
+        <MatchStatus matched={l.matched} />,
     },
     {
       header: 'Reconcile',
@@ -396,15 +395,7 @@ function StatementSection({
               <MobileCardHeader
                 title={l.description}
                 trailing={
-                  l.matched ? (
-                    <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                      {t('Matched')}
-                    </Badge>
-                  ) : (
-                    <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
-                      {t('Unreconciled')}
-                    </Badge>
-                  )
+                  <MatchStatus matched={l.matched} />
                 }
               />
               <MobileCardRow label={t('Reference')}>

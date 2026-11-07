@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { ListPageHeader } from '@/components/shell/ListPage'
 import { StatRow } from '@/components/shell/FeatureScreen'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -122,7 +122,7 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
       header: 'Name',
       cell: (c) => (
         <span className="flex items-center gap-2">
-          <Icon name={CHANNEL_ICON[c.type] ?? 'Megaphone'} size={15} className="text-salis-blue" />
+          <Icon name={CHANNEL_ICON[c.type] ?? 'Megaphone'} size={15} className="text-blue-ink" />
           {t(c.name)}
         </span>
       ),
@@ -156,11 +156,11 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
               SENDABLE_TYPES.has(c.type) && c.status !== 'completed' ? (
                 <Button
                   size="sm"
-                  variant="subtle"
+                  variant="secondary"
                   onClick={() => (segmentsApi ? setSendTarget(c) : void handleSend(c))}
                   disabled={sendingId === rowId(c)}
                 >
-                  <Icon name="Send" size={13} />
+                  <Icon name="Send" size={13} className="rtl:-scale-x-100" />
                   {sendingId === rowId(c) ? t('Sending...') : t('Send')}
                 </Button>
               ) : null,
@@ -185,11 +185,38 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
     />
   ) : null
 
+  /* The page's one orange action (Campaigns.dc.html): «إنشاء حملة». Sending
+   * stays a per-row secondary, so a list of campaigns never shows a column of
+   * orange buttons. */
+  const header = (
+    <PageHeader
+      title={title}
+      titleEn={title}
+      subtitle="Marketing"
+      primaryAction={
+        can('crm', 'c') ? (
+          <Button variant="primary" onClick={() => setCreating(true)}>
+            <Icon name="Plus" size={16} />
+            {t('Create Campaign')}
+          </Button>
+        ) : null
+      }
+    />
+  )
+  const consentNote = (
+    <p className="m-0 flex items-start gap-2 text-[13px] text-muted">
+      <Icon name="ShieldCheck" size={15} className="mt-0.5 flex-shrink-0 text-blue-ink" />
+      {t('A send to a segment reaches only customers with marketing consent on that channel; the send dialog shows how many that is before you confirm.')}
+    </p>
+  )
+
   if (isMobile) {
     return (
       <>
         {sendModal}
-        <MobilePageHeader icon="Megaphone" title={t(title)} subtitle={t('Marketing')} />
+        <CampaignFormModal open={creating} onClose={() => setCreating(false)} />
+        {header}
+        {consentNote}
         <StatRow stats={[
           { label: 'Reach', value: totals.reach.toLocaleString('en-US'), caption: 'Recipients', highlight: true },
           { label: 'Conversions', value: totals.conversions, caption: 'Booked' },
@@ -218,20 +245,10 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
 
   return (
     <>
-      <ListPageHeader
-        title={t(title)}
-        subtitle={t('Marketing')}
-        actions={
-          can('crm', 'c') ? (
-            <Button size="md" onClick={() => setCreating(true)}>
-              <Icon name="Plus" size={16} />
-              {t('New Campaign')}
-            </Button>
-          ) : null
-        }
-      />
+      {header}
       <CampaignFormModal open={creating} onClose={() => setCreating(false)} />
       {sendModal}
+      {consentNote}
       <StatRow
         stats={[
           { label: 'Reach', value: totals.reach.toLocaleString('en-US'), caption: 'Recipients', highlight: true },
@@ -310,10 +327,27 @@ function LegacyCustomerSegments() {
     { header: 'Last Updated', cell: (s) => s.lastUpdated },
   ]
 
+  const header = (
+    <PageHeader
+      title="Customer Segments"
+      titleEn="Customer Segments"
+      subtitle="CRM"
+      primaryAction={
+        can('crm', 'c') ? (
+          <Button variant="primary" onClick={() => setCreating(true)}>
+            <Icon name="Plus" size={16} />
+            {t('New Segment')}
+          </Button>
+        ) : null
+      }
+    />
+  )
+
   if (isMobile) {
     return (
       <>
-        <MobilePageHeader icon="Users" title={t('Customer Segments')} subtitle={t('CRM')} />
+        {header}
+        <SegmentFormModal open={creating} onClose={() => setCreating(false)} />
         <DataTable
           caption="Customer segments"
           columns={columns}
@@ -337,18 +371,7 @@ function LegacyCustomerSegments() {
 
   return (
     <>
-      <ListPageHeader
-        title={t('Customer Segments')}
-        subtitle={t('CRM')}
-        actions={
-          can('crm', 'c') ? (
-            <Button size="md" onClick={() => setCreating(true)}>
-              <Icon name="Plus" size={16} />
-              {t('New Segment')}
-            </Button>
-          ) : null
-        }
-      />
+      {header}
       <SegmentFormModal open={creating} onClose={() => setCreating(false)} />
       <DataTable
         caption="Customer segments"

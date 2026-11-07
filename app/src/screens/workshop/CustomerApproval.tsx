@@ -4,7 +4,8 @@ import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Badge, StatusBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf, type StatusTone } from '@/components/ui/StatusChip'
+import { MonoId } from '@/components/ui/MonoId'
 import { Button } from '@/components/ui/Button'
 import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -51,10 +52,12 @@ type OtpState =
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
 
-const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = {
-  critical: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)', label: 'Critical' },
-  due: { bg: 'rgba(11,179,255,.13)', fg: 'var(--salis-bright-ink)', label: 'Due now' },
-  advisory: { bg: 'rgba(100,116,139,.13)', fg: 'var(--text-muted)', label: 'Advisory' },
+/** A finding's urgency as a status chip: critical wants attention now, due is
+ *  work in hand, advisory is neutral. Told apart by the label, not the tint. */
+const URGENCY_TINT: Record<string, { tone: StatusTone; label: string }> = {
+  critical: { tone: 'attention', label: 'Critical' },
+  due: { tone: 'progress', label: 'Due now' },
+  advisory: { tone: 'neutral', label: 'Advisory' },
 }
 
 /** Human copy for a verify verdict. Only a wrong code leaves the challenge
@@ -88,19 +91,18 @@ function Header({ estimate }: { estimate?: Estimate }) {
   const { t } = usePreferences()
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-salis-gradient text-white">
+      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-salis-navy text-white">
         <Icon name="Car" size={18} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-display text-[15px] font-extrabold text-heading">SALIS AUTO</p>
-        <p className="truncate text-[11px] text-muted">
+        <p className="font-display text-[15px] font-bold text-heading">SALIS AUTO</p>
+        <p className="truncate text-xs text-muted">
           {estimate ? `${estimate.cust} · ${estimate.veh}` : `${t('Riyadh Main')} · ${t('Service Advisor')}`}
         </p>
       </div>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-tint-blue px-2.5 py-1 font-action text-[11px] font-semibold text-salis-blue">
-        <Icon name="ShieldCheck" size={12} />
+      <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={12} />}>
         {t('Secure link')}
-      </span>
+      </StatusChip>
     </div>
   )
 }
@@ -239,7 +241,7 @@ export function CustomerApproval() {
             <Card className="overflow-hidden p-0">
               <div className="border-0 border-b border-solid border-border p-3.5">
                 <p className="font-display text-[15px] font-bold text-heading">{t('What we found')}</p>
-                <p className="mt-0.5 text-[12px] text-muted">
+                <p className="mt-0.5 text-xs text-muted">
                   {t('The work your advisor recommends, with the reason for each.')}
                 </p>
               </div>
@@ -269,22 +271,20 @@ export function CustomerApproval() {
                             <p className="text-[13.5px] font-semibold text-heading">
                               {rtl ? line.ar || line.item : line.item}
                             </p>
-                            <Badge background={urg.bg} color={urg.fg}>
-                              {t(urg.label)}
-                            </Badge>
+                            <StatusChip tone={urg.tone}>{t(urg.label)}</StatusChip>
                             {line.kind === 'labour' ? (
-                              <span className="rounded-full bg-muted/[.14] px-1.5 py-0.5 font-action text-[10px] font-semibold text-muted">
+                              <span className="rounded-full bg-chip px-2 py-0.5 text-xs font-semibold text-body">
                                 {t('Labour')}
                               </span>
                             ) : null}
                           </div>
-                          {note ? <p className="mt-1 text-[12px] text-muted">{note}</p> : null}
+                          {note ? <p className="mt-1 text-xs text-muted">{note}</p> : null}
                         </div>
                         <div className="flex-shrink-0 text-end">
-                          <p className="text-[11px] text-muted">
+                          <p className="text-xs text-muted">
                             {line.qty} × <Money sar={line.unit} bare className="text-muted" />
                           </p>
-                          <Money sar={line.unit} className="text-[12px] text-heading" />
+                          <Money sar={line.unit} className="text-xs text-heading" />
                         </div>
                       </li>
                     )
@@ -297,7 +297,7 @@ export function CustomerApproval() {
           <div className="flex min-w-0 flex-col gap-3.5">
             <Card className="p-4">
               <p className="mb-3 font-display text-sm font-bold text-heading">{t('Summary')}</p>
-              <p className="rounded-lg bg-inset p-3 text-[11.5px] leading-relaxed text-muted">
+              <p className="rounded-lg bg-inset p-3 text-xs leading-relaxed text-muted">
                 {t(
                   'The subtotal, VAT and total due are computed by the estimate the server issues — never in the browser. This link has no estimate attached, so no total is shown here.'
                 )}
@@ -306,7 +306,7 @@ export function CustomerApproval() {
 
             <Card className="p-4">
               <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Authorise the work')}</p>
-              <p className="text-[11.5px] leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted">
                 {t(
                   'Approving requires a one-time code, a captured e-signature and the linked estimate. This link carries no estimate to sign.'
                 )}
@@ -317,12 +317,12 @@ export function CustomerApproval() {
                   { icon: 'PenTool', label: t('Captured e-signature') },
                   { icon: 'FileCheck', label: t('Linked estimate approval') },
                 ].map((item) => (
-                  <li key={item.label} className="flex items-center gap-2.5 text-[12px] text-body">
+                  <li key={item.label} className="flex items-center gap-2.5 text-xs text-body">
                     <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-inset text-muted">
                       <Icon name={item.icon} size={13} />
                     </span>
                     {item.label}
-                    <span className="ms-auto font-action text-[10px] font-semibold text-muted">
+                    <span className="ms-auto font-action text-xs font-semibold text-muted">
                       {t('Not connected')}
                     </span>
                   </li>
@@ -353,12 +353,12 @@ export function CustomerApproval() {
       {expired ? (
         <div
           role="note"
-          className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-3"
+          className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-3"
         >
           <Icon name="Clock" size={16} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
           <div className="min-w-0">
-            <p className="text-[12.5px] font-bold text-salis-orange-ink">{t('This estimate has expired')}</p>
-            <p className="mt-0.5 text-[12px] text-body">
+            <p className="text-xs font-bold text-salis-orange-ink">{t('This estimate has expired')}</p>
+            <p className="mt-0.5 text-xs text-body">
               {t('It was valid until')}{' '}
               <span>{formatDate(estimate!.validUntil as string, language)}</span>.{' '}
               {t('Ask your advisor for a current estimate before approving.')}
@@ -373,11 +373,9 @@ export function CustomerApproval() {
             <div className="flex items-start justify-between gap-3 border-0 border-b border-solid border-border p-3.5">
               <div>
                 <p className="font-display text-[15px] font-bold text-heading">{t('What we found')}</p>
-                <p className="mt-0.5 text-[12px] text-muted" dir="ltr">
-                  {estimate?.id ?? estimateId}
-                </p>
+                <p className="m-0 mt-0.5"><MonoId id={estimate?.id ?? estimateId ?? ''} /></p>
               </div>
-              {estimate ? <StatusBadge value={estimate.status} label={t(estimate.status)} /> : null}
+              {estimate ? <StatusChip tone={toneOf(estimate.status)}>{t(estimate.status)}</StatusChip> : null}
             </div>
             {estimateQuery.isLoading ? (
               <div className="p-4">
@@ -410,7 +408,7 @@ export function CustomerApproval() {
                       (index ? 'border-0 border-t border-solid border-border' : '')
                     }
                   >
-                    <span className="mt-0.5 flex flex-shrink-0 rounded-lg bg-salis-blue/[.08] p-1.5 text-salis-blue">
+                    <span className="mt-0.5 flex flex-shrink-0 rounded-lg bg-blue-tint p-1.5 text-blue-ink">
                       <Icon name={line.kind === 'labour' ? 'Clock' : 'Package'} size={13} />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -418,16 +416,16 @@ export function CustomerApproval() {
                         {rtl ? line.descriptionAr || line.description : line.description}
                       </p>
                       {line.partSku ? (
-                        <p className="mt-0.5 text-[11px] text-muted" dir="ltr">
+                        <p className="mt-0.5 text-xs text-muted" dir="ltr">
                           {line.partSku}
                         </p>
                       ) : null}
                     </div>
                     <div className="flex-shrink-0 text-end">
-                      <p className="text-[11px] text-muted">
+                      <p className="text-xs text-muted">
                         {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
                       </p>
-                      <Money sar={line.unitPriceHalalas / 100} className="text-[12px] text-heading" />
+                      <Money sar={line.unitPriceHalalas / 100} className="text-xs text-heading" />
                     </div>
                   </li>
                 ))}
@@ -463,19 +461,19 @@ export function CustomerApproval() {
                     <SummaryRow label={t('VAT')} halalas={estimate.taxHalalas ?? 0} muted />
                   </>
                 ) : null}
-                <div className="flex items-baseline justify-between border-t border-border pt-2 text-[15px] font-extrabold text-heading first:border-t-0 first:pt-0">
+                <div className="flex items-baseline justify-between border-t border-border pt-2 text-[15px] font-bold text-heading first:border-t-0 first:pt-0">
                   <span>{t('Total due')}</span>
-                  <Money sar={amount} className="font-extrabold" />
+                  <Money sar={amount} className="font-bold" />
                 </div>
                 {estimate.validUntil && !expired ? (
-                  <p className="mt-1 text-[11px] text-muted">
+                  <p className="mt-1 text-xs text-muted">
                     {t('Valid until')}{' '}
                     <span>{formatDate(estimate.validUntil, language)}</span>
                   </p>
                 ) : null}
               </div>
             ) : (
-              <p className="rounded-lg bg-inset p-3 text-[11.5px] leading-relaxed text-muted">
+              <p className="rounded-lg bg-inset p-3 text-xs leading-relaxed text-muted">
                 {t(
                   "This estimate's details could not be loaded, so no total is shown here. The subtotal, VAT and total due are computed by the estimate the server issues — never in the browser."
                 )}
@@ -490,10 +488,10 @@ export function CustomerApproval() {
             {decided ? (
               <div
                 className={
-                  'mt-2 flex items-center gap-2 rounded-lg p-2.5 text-[12px] font-semibold ' +
+                  'mt-2 flex items-center gap-2 rounded-lg p-2.5 text-xs font-semibold ' +
                   (estimate?.status === 'approved'
-                    ? 'bg-salis-blue/[.08] text-salis-blue'
-                    : 'bg-salis-orange/[.08] text-salis-orange-ink')
+                    ? 'bg-blue-tint text-blue-ink'
+                    : 'bg-orange-tint text-orange-ink')
                 }
               >
                 <Icon name={estimate?.status === 'approved' ? 'CheckCircle' : 'XCircle'} size={14} />
@@ -502,12 +500,12 @@ export function CustomerApproval() {
                   : t('This estimate has already been declined.')}
               </div>
             ) : expired ? (
-              <p className="text-[11.5px] leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted">
                 {t('An expired estimate cannot be signed. Ask your advisor for a current one.')}
               </p>
             ) : otpReady ? (
               <div className="flex flex-col gap-2.5">
-                <p className="text-[11.5px] leading-relaxed text-muted">
+                <p className="text-xs leading-relaxed text-muted">
                   {t('Enter the one-time code we send you to sign off this estimate.')}
                 </p>
 
@@ -531,7 +529,7 @@ export function CustomerApproval() {
                 (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
                   <>
                     {otp.kind === 'sent' ? (
-                      <p className="text-[11.5px] text-muted">
+                      <p className="text-xs text-muted">
                         {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
                       </p>
                     ) : null}
@@ -557,13 +555,13 @@ export function CustomerApproval() {
                 ) : null}
 
                 {otp.kind === 'rejected' ? (
-                  <p role="alert" className="text-[11.5px] text-salis-orange-ink">
+                  <p role="alert" className="text-xs text-salis-orange-ink">
                     {rejectionCopy(otp, t)}
                   </p>
                 ) : null}
 
                 {otp.kind === 'verified' ? (
-                  <div className="flex items-center gap-2 rounded-lg bg-salis-blue/[.08] p-2.5 text-[12px] font-semibold text-salis-blue">
+                  <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
                     <Icon name="CheckCircle" size={14} />
                     {t('Signed and authorised')}
                   </div>
@@ -572,18 +570,18 @@ export function CustomerApproval() {
                 {otp.kind === 'unavailable' ? (
                   <div
                     role="note"
-                    className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5"
+                    className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5"
                   >
                     <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
                     <div className="min-w-0">
-                      <p className="text-[12px] font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
-                      <p className="mt-0.5 text-[11.5px] text-body">{otp.message}</p>
+                      <p className="text-xs font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
+                      <p className="mt-0.5 text-xs text-body">{otp.message}</p>
                     </div>
                   </div>
                 ) : null}
 
                 {otp.kind === 'error' ? (
-                  <p role="alert" className="text-[11.5px] text-salis-orange-ink">{otp.message}</p>
+                  <p role="alert" className="text-xs text-salis-orange-ink">{otp.message}</p>
                 ) : null}
               </div>
             ) : !estimateOtp ? (
@@ -594,14 +592,14 @@ export function CustomerApproval() {
                   <Icon name="Smartphone" size={13} />
                   {t('Send one-time code')}
                 </Button>
-                <p role="note" className="text-[11.5px] leading-relaxed text-muted">
+                <p role="note" className="text-xs leading-relaxed text-muted">
                   {t(
                     'This build has no API configured, so no one-time code can be sent and nothing can be signed. Set VITE_API_URL to sign for real.'
                   )}
                 </p>
               </div>
             ) : (
-              <p className="text-[11.5px] leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted">
                 {t(
                   'Approving requires a one-time code and a captured e-signature. That step is not connected in this build.'
                 )}

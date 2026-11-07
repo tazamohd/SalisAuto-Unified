@@ -241,8 +241,8 @@ export function ClaimSettlement() {
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
-        title="Claim settlements"
-        titleEn="Claim settlements"
+        title="Insurer settlements"
+        titleEn="Insurer settlements"
         subtitle={t('Record the insurer’s payment against an approved claim')}
         primaryAction={isMobile ? undefined : action}
       />

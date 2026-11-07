@@ -82,12 +82,24 @@ export function CustomersList() {
     return <StatusChip tone={tone}>{t(status)}</StatusChip>
   }
 
+  const openCustomer = (r: CustomerRow) =>
+    navigate(`/customer-detail?id=${encodeURIComponent(rowId(r) ?? r.name ?? '')}`)
+
   const columns: Column<CustomerRow>[] = [
     { header: 'Name', cell: (r) => <span className="font-semibold text-heading">{r.name ?? '—'}</span> },
     { header: 'Phone', cell: (r) => <Phone value={r.phone} /> },
     { header: 'Email', cell: (r) => r.email ?? '—', code: true },
     { header: 'Vehicles', cell: (r) => r.vehicleCount ?? '—', code: true, align: 'end' },
+    { header: 'Last visit', cell: (r) => (r.last ? t(r.last) : '—'), kind: 'date' },
     { header: 'Status', cell: statusChip },
+    {
+      header: 'Action',
+      cell: (r) => (
+        <Button variant="secondary" className="min-h-11" onClick={() => openCustomer(r)}>
+          <Bilingual inline en="Open" />
+        </Button>
+      ),
+    },
   ]
 
   const toolbar = (
@@ -143,7 +155,7 @@ export function CustomersList() {
             rowKey={(r, i) => r.name ?? String(i)}
             loading={isLoading}
             toolbar={toolbar}
-            onRowClick={(r) => navigate(`/customer-detail?id=${encodeURIComponent(rowId(r) ?? r.name ?? '')}`)}
+            onRowClick={openCustomer}
             empty={
               <EmptyState
                 icon="Users"

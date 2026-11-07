@@ -79,6 +79,7 @@ export function VehiclesList() {
     { header: 'Owner', cell: (r) => derived(r.owner) },
     { header: 'Year', cell: (r) => derived(r.year), code: true },
     { header: 'Mileage', cell: (r) => derived(r.mileage), code: true },
+    { header: 'Last visit', cell: (r) => (r.last ? t(r.last) : UNKNOWN), kind: 'date' },
     { header: 'Status', cell: (r) => <VehicleStatusBadge value={r.status} /> },
   ]
 

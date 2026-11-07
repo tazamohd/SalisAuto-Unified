@@ -3523,4 +3523,5 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "match the search": "تطابق البحث",
   "Pick the date the document runs out.": "اختر تاريخ انتهاء المستند.",
   "No appointments this week": "لا توجد مواعيد هذا الأسبوع",
+  "Insurer settlements": "تسويات التأمين",
 }

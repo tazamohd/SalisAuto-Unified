@@ -187,6 +187,55 @@ export function GoodsReceipt({
 
 /* ═══════════════════════════════════════════════════════════ receive lines */
 
+/** What one press of «تسجيل الاستلام» would book, before anything is sent.
+ *
+ *  Per line, the typed quantity is one of:
+ *  - blank or 0 → not part of this receipt;
+ *  - not a whole number → refused (`not_whole`);
+ *  - within the outstanding quantity → booked;
+ *  - past the ordered quantity → booked as an over-receipt when the role may
+ *    approve one, refused (`over`) when it may not.
+ *  `checkReceive` is the same rule the purchase-order receive dialog applies;
+ *  the server runs it again and owns the boundary. */
+export function planReceipt(
+  lines: readonly PurchaseOrderLineRow[],
+  typedQty: (line: PurchaseOrderLineRow) => string,
+  mayApproveOver: boolean,
+): {
+  booking: { lineId: string; qty: number }[]
+  overLines: { line: PurchaseOrderLineRow; overBy: number }[]
+  refused: { line: PurchaseOrderLineRow; reason: 'not_whole' | 'invalid' | 'over'; overBy?: number }[]
+} {
+  const booking: { lineId: string; qty: number }[] = []
+  const overLines: { line: PurchaseOrderLineRow; overBy: number }[] = []
+  const refused: { line: PurchaseOrderLineRow; reason: 'not_whole' | 'invalid' | 'over'; overBy?: number }[] = []
+  for (const line of lines) {
+    const raw = typedQty(line).trim()
+    if (raw === '' || raw === '0') continue
+    if (!/^\d+$/.test(raw)) {
+      refused.push({ line, reason: 'not_whole' })
+      continue
+    }
+    const qty = Number(raw)
+    const outcome = checkReceive({ ordered: line.qty, received: line.receivedQty, qty })
+    if (outcome.kind === 'invalid') {
+      refused.push({ line, reason: 'invalid' })
+      continue
+    }
+    if (outcome.kind === 'over') {
+      if (!mayApproveOver) {
+        refused.push({ line, reason: 'over', overBy: outcome.overBy })
+        continue
+      }
+      overLines.push({ line, overBy: outcome.overBy })
+    }
+    booking.push({ lineId: line._id, qty })
+  }
+  return { booking, overLines, refused }
+}
+
+
+
 function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: ProcurementApi }) {
   const { t } = usePreferences()
   const { can, role } = useSession()
@@ -240,36 +289,18 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
 
   async function submit() {
     setFormError(null)
-    const found: ValidationIssue[] = []
-    const booking: { lineId: string; qty: number }[] = []
-    const overLines: { line: PurchaseOrderLineRow; overBy: number }[] = []
-    for (const line of lines) {
-      const raw = valueOf(line).trim()
-      if (raw === '' || raw === '0') continue
-      if (!/^\d+$/.test(raw)) {
-        found.push({ fieldId: qtyFieldId(line), message: `${line.description}: ${t('Quantity must be a whole number of units.')}` })
-        continue
-      }
-      const qty = Number(raw)
-      const outcome = checkReceive({ ordered: line.qty, received: line.receivedQty, qty })
-      if (outcome.kind === 'invalid') {
-        found.push({ fieldId: qtyFieldId(line), message: `${line.description}: ${t(outcome.message)}` })
-        continue
-      }
-      if (outcome.kind === 'over') {
-        if (!mayApproveOver) {
-          found.push({
-            fieldId: qtyFieldId(line),
-            message: `${line.description}: ${t('Over the ordered quantity by')} ${outcome.overBy}. ${t('Over-receipt needs approval by a role with approve authority on procurement.')}`,
-          })
-          continue
-        }
-        overLines.push({ line, overBy: outcome.overBy })
-      }
-      booking.push({ lineId: line._id, qty })
-    }
-    setIssues(found)
-    if (found.length) return
+    const plan = planReceipt(lines, valueOf, mayApproveOver)
+    setIssues(
+      plan.refused.map(({ line, reason, overBy }) => ({
+        fieldId: qtyFieldId(line),
+        message:
+          reason === 'over'
+            ? `${line.description}: ${t('Over the ordered quantity by')} ${overBy}. ${t('Over-receipt needs approval by a role with approve authority on procurement.')}`
+            : `${line.description}: ${t(reason === 'not_whole' ? 'Quantity must be a whole number of units.' : 'Receive a positive whole number of units.')}`,
+      })),
+    )
+    if (plan.refused.length) return
+    const { booking, overLines } = plan
     if (!booking.length) {
       setFormError(t('Enter a quantity on at least one line.'))
       return

@@ -86,7 +86,7 @@ export function AppointmentCalendar() {
   const newAppointment = canCreate ? (
     <Button onClick={() => setBooking(true)}>
       <Icon name="Plus" size={16} />
-      <Bilingual inline en="New Appointment" subClassName="text-current opacity-80" />
+      <Bilingual inline en="New Appointment" ar="حجز موعد" subClassName="text-current opacity-80" />
     </Button>
   ) : undefined
 
@@ -163,7 +163,7 @@ export function AppointmentCalendar() {
         <BottomActionBar>
           <Button size="lg" className="flex-1" onClick={() => setBooking(true)}>
             <Icon name="Plus" size={18} />
-            <Bilingual inline en="New Appointment" subClassName="text-current opacity-80" />
+            <Bilingual inline en="New Appointment" ar="حجز موعد" subClassName="text-current opacity-80" />
           </Button>
         </BottomActionBar>
       ) : null}

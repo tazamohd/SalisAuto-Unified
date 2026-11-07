@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Money, parseSar } from '@/components/ui/Money'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Card } from '@/components/ui/Card'
 import { CountBars } from '@/components/ui/Charts'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
@@ -34,19 +34,19 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 
 type Expense = RowOf<'expenses'>
 
-const STATUS_PALETTE: Record<string, readonly [string, string]> = {
-  approved: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  rejected: ['var(--tint-neutral)', 'var(--text-muted)'],
+/** Approved is finished, pending waits on someone, rejected is closed (MASTER §2). */
+const EXPENSE_TONE: Record<string, StatusTone> = {
+  approved: 'done',
+  pending: 'attention',
+  rejected: 'neutral',
 }
 
 function ExpenseStatus({ value }: { value: string }) {
   const { t } = usePreferences()
-  const [bg, fg] = STATUS_PALETTE[value] ?? STATUS_PALETTE.pending
   return (
-    <Badge background={bg} color={fg}>
+    <StatusChip tone={EXPENSE_TONE[value] ?? 'attention'}>
       {t(value.charAt(0).toUpperCase() + value.slice(1))}
-    </Badge>
+    </StatusChip>
   )
 }
 

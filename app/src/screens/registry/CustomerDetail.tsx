@@ -9,6 +9,7 @@ import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { MonoId } from '@/components/ui/MonoId'
 import { PlateTag } from '@/components/ui/PlateTag'
+import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
@@ -163,10 +164,19 @@ export function CustomerDetail() {
   const memberSince = customer._createdAt ? customer._createdAt.slice(0, 4) : undefined
 
   const canBook = can('appointments', 'c')
+  const canJobCard = can('jobcards', 'c')
+  /* The profile's one orange action is «بطاقة عمل · New job card»: a job card
+   * starts at check-in. Booking is the secondary route to the same visit. */
+  const jobCardButton = (
+    <Button onClick={() => navigate(CHECK_IN_ROUTE)}>
+      <Icon name="Plus" size={16} />
+      <Bilingual inline en="New job card" ar="بطاقة عمل" subClassName="text-current opacity-80" />
+    </Button>
+  )
   const bookButton = (
-    <Button onClick={() => setBooking(true)}>
+    <Button variant="secondary" onClick={() => setBooking(true)}>
       <Icon name="CalendarPlus" size={16} />
-      <Bilingual inline en="Book Appointment" subClassName="text-current opacity-80" />
+      <Bilingual inline en="Book Appointment" />
     </Button>
   )
 
@@ -261,8 +271,9 @@ export function CustomerDetail() {
           ) : undefined
         }
         actions={
-          can('customers', 'e') || can('customers', 'd') || (canBook && !isMobile) ? (
+          can('customers', 'e') || can('customers', 'd') || ((canBook || canJobCard) && !isMobile) ? (
             <>
+              {canJobCard && !isMobile ? jobCardButton : null}
               {canBook && !isMobile ? bookButton : null}
               {can('customers', 'e') ? (
                 <Button variant="secondary" onClick={() => setEditing(true)}>
@@ -350,11 +361,13 @@ export function CustomerDetail() {
         ]}
       />
 
-      {isMobile && canBook ? (
-        <BottomActionBar>
-          <Button size="lg" className="flex-1" onClick={() => setBooking(true)}>
-            <Icon name="CalendarPlus" size={18} />
-            <Bilingual inline en="Book Appointment" subClassName="text-current opacity-80" />
+      {isMobile && canJobCard ? (
+        <BottomActionBar
+          secondary={canBook ? { label: t('Book Appointment'), icon: 'CalendarPlus', onClick: () => setBooking(true) } : undefined}
+        >
+          <Button size="lg" className="flex-1" onClick={() => navigate(CHECK_IN_ROUTE)}>
+            <Icon name="Plus" size={18} />
+            <Bilingual inline en="New job card" ar="بطاقة عمل" subClassName="text-current opacity-80" />
           </Button>
         </BottomActionBar>
       ) : null}
