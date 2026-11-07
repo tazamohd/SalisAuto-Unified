@@ -142,7 +142,10 @@ describe('every way the conversation goes wrong', () => {
   })
 
   it('never puts the API key in an error message', async () => {
-    const typedInKey = 'sk-a-distinctive-wrong-key-9f3b'
+    /* Deliberately not key-shaped: a value that looked like a real secret
+     * would trip the repository's own secret scan on a string that exists to
+     * prove no secret leaks. */
+    const typedInKey = 'wrong-value-typed-into-the-form'
     const failures: string[] = []
     await client({ apiKey: typedInKey }).authenticate().catch((cause: Error) => failures.push(cause.message))
     const uid = 7

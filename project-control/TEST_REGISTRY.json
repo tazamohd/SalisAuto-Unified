@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 669,
-    "cases": 7195,
+    "suites": 672,
+    "cases": 7222,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 352,
       "SECURITY": 327,
-      "UNIT_OR_API": 5466,
+      "UNIT_OR_API": 5493,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -22922,9 +22922,10 @@
       ],
       "cases": [
         "counts a vehicle once however many findings it has, and never counts another tenant",
+        "counts by severity and review state as exact aggregates, not a subtraction",
         "fails closed for a customer token that claims no customer record"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": "GET",
@@ -22934,7 +22935,8 @@
       ],
       "touchesRoles": [
         "owner",
-        "customer"
+        "customer",
+        "advisor"
       ]
     },
     {
@@ -26364,6 +26366,118 @@
         "owner",
         "advisor"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ODOO-CENTER-TEST-TS",
+      "file": "server/tests/odoo-center.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the Odoo integration, end to end"
+      ],
+      "cases": [
+        "is in the catalog with an adapter and the four declared fields",
+        "seals the credential set: stored ciphertext, named fields, no echo",
+        "health check really connects and logs in, and the row goes live",
+        "sync exports issued invoices as drafts into Odoo, idempotently",
+        "a wrong credential fails the check and takes the status with it",
+        "an unreachable server is a failed check with the reason, nothing invented"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/integration-center/odoo",
+          "norm": "integration-center/odoo"
+        },
+        {
+          "method": "PUT",
+          "path": "/integration-center/odoo/credentials",
+          "norm": "integration-center/odoo/credentials"
+        },
+        {
+          "method": "POST",
+          "path": "/integration-center/odoo/health-check",
+          "norm": "integration-center/odoo/health-check"
+        },
+        {
+          "method": "PUT",
+          "path": "/integration-center/odoo/sync",
+          "norm": "integration-center/odoo/sync"
+        },
+        {
+          "method": "POST",
+          "path": "/integration-center/odoo/sync",
+          "norm": "integration-center/odoo/sync"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ODOO-CLIENT-TEST-TS",
+      "file": "server/tests/odoo-client.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the base URL",
+        "the three documented calls",
+        "every way the conversation goes wrong"
+      ],
+      "cases": [
+        "derives /jsonrpc and strips trailing slashes",
+        "refuses something that is not a URL, with a sentence",
+        "refuses a non-http(s) scheme",
+        "reads the server version without a credential",
+        "authenticates and returns the uid Odoo resolved",
+        "execute_kw reaches the model method under the authenticated uid",
+        "a wrong login is OdooAuthenticationFailed, not a result",
+        "an Odoo fault is OdooRpcFailure carrying Odoo’s own reason",
+        "a URL that answers something other than JSON-RPC is named as such",
+        "an unreachable server is ProviderFailure, nothing invented",
+        "never puts the API key in an error message"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/jsonrpc",
+          "norm": "jsonrpc"
+        },
+        {
+          "method": null,
+          "path": "/html/jsonrpc",
+          "norm": "html/jsonrpc"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ODOO-MAPPING-TEST-TS",
+      "file": "server/tests/odoo-mapping.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "money",
+        "idempotency refs",
+        "the partner payload",
+        "the draft invoice payload",
+        "the narration"
+      ],
+      "cases": [
+        "converts integer halalas to a two-place SAR number exactly",
+        "derives the move ref from the invoice code, which is unique per org",
+        "derives the partner ref from the customer id",
+        "carries name, ref and only the contact fields that exist",
+        "is an out_invoice with the ref, the date and the lines in sort order",
+        "sets no tax on any line — the tenant’s own Odoo chart decides VAT",
+        "carries SALIS’s own net, VAT and gross, in both languages, and says the draft must be reviewed",
+        "nets a document-level discount out of the subtotal it reports"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
@@ -34823,9 +34937,10 @@
       "cases": [
         "opens through its link without a login, and stops once revoked",
         "points links at the public page by default, not the staff timeline behind sign-in",
+        "shows only invoices the garage issued, never a draft",
         "refuses a token it does not know, and keeps the staff routes behind a session"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": "POST",
@@ -34853,13 +34968,24 @@
           "norm": "vehicle-history"
         },
         {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${issuedId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
           "method": "GET",
           "path": "/vehicles/01JVHS0000000000000000000A/history-shares",
           "norm": "vehicles/*/history-shares"
         }
       ],
       "touchesRoles": [
-        "manager"
+        "manager",
+        "accountant"
       ]
     },
     {

@@ -68,6 +68,9 @@ export const RULES = [
   // ── gov-access/ — the government and regulated-authority boundary register
   { match: 'gov-access/', action: 'KEEP', target: '17_API_INTEGRATION', why: 'The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section.' },
 
+  // ── integrations/ — per-provider guidance for third parties that are not authorities
+  { match: 'integrations/', action: 'KEEP', target: '17_API_INTEGRATION', why: 'Operator guidance and open questions for third-party (non-authority) connectors — Odoo ERP first — written beside the code that implements them (server/src/integrations/). Living operational record; the authority boundary stays in gov-access/.' },
+
   // ── system/
   { match: 'system/adr/', action: 'KEEP', target: '31_ARCHITECTURE_DECISIONS', why: 'ADRs are immutable by convention; indexed, never rewritten.' },
   { match: 'system/runbooks/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Accurate procedures; indexed from RUNBOOK_INDEX.md.' },
