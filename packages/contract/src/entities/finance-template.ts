@@ -44,6 +44,17 @@ export type FinanceTemplateAccount = z.infer<typeof financeTemplateAccount>
 /** Odoo's journal types that a garage opens with. */
 export const JOURNAL_TYPES = ['sale', 'purchase', 'bank', 'cash', 'general'] as const
 export type JournalType = (typeof JOURNAL_TYPES)[number]
+/** Journal types in both languages (finance F1-09, H2). The wording is the
+ *  contract's own where it already names the thing (`TAX_TYPE_USES` for sales
+ *  and purchases, `ACCOUNT_ROLES` for bank and cash) and the template's MISC
+ *  journal for the general type, as Odoo names it. */
+export const JOURNAL_TYPE_LABELS: readonly { value: JournalType; en: string; ar: string }[] = [
+  { value: 'sale', en: 'Sales', ar: 'المبيعات' },
+  { value: 'purchase', en: 'Purchases', ar: 'المشتريات' },
+  { value: 'bank', en: 'Bank', ar: 'البنك' },
+  { value: 'cash', en: 'Cash', ar: 'النقدية' },
+  { value: 'general', en: 'Miscellaneous Operations', ar: 'العمليات المتنوعة' },
+]
 
 export const financeTemplateJournal = z.object({
   code: z.string().trim().min(1).max(8),

@@ -209,68 +209,106 @@ export async function mirrorSettlementOfEntry(tx: Tx, principal: Principal, entr
     .from(journalEntries)
     .where(eq(journalEntries.id, entryId))
     .limit(1)
-  if (!entry?.sourceId) return
-  const id = entry.sourceId
-  if (entry.source === 'invoice') {
+  if (!entry?.sourceId || !entry.source) return
+  const mirror = Object.hasOwn(SETTLEMENT_MIRRORS, entry.source) ? SETTLEMENT_MIRRORS[entry.source] : undefined
+  if (mirror) await mirror(tx, principal, entry.sourceId, settledHalalas)
+}
+
+/** A document's own money columns, as the mirror reads them. */
+interface DocumentFigures {
+  total: number
+  paid: number
+  creditApplied: number
+  status: string
+}
+
+/** A document whose own `paid` figure and status follow its matches. */
+interface SettledDocument {
+  source: 'invoice' | 'supplier_bill'
+  lifecycle: 'invoice' | 'supplierBill'
+  load(tx: Tx, id: string): Promise<DocumentFigures | null>
+  write(tx: Tx, principal: Principal, id: string, paid: number, status: string): Promise<void>
+  /** The status after a match (`forward`) or an unmatch, from the figures. */
+  statusOf(figures: DocumentFigures, paid: number, forward: boolean): string
+}
+
+const SETTLED_INVOICE: SettledDocument = {
+  source: 'invoice',
+  lifecycle: 'invoice',
+  async load(tx, id) {
     const [doc] = await tx.select().from(invoices).where(eq(invoices.id, id)).for('update').limit(1)
-    if (!doc) return
-    let paid = doc.paidHalalas
-    let status = doc.status
-    if (settledHalalas !== 0) {
-      paid = Math.min(doc.totalHalalas, Math.max(0, doc.paidHalalas + settledHalalas))
-      const settled = paid + doc.creditAppliedHalalas >= doc.totalHalalas
-      if (settledHalalas > 0) {
-        status = settled ? 'paid' : 'partial'
-        assertTransition('invoice', doc.status, status)
-      } else {
-        status = settled ? 'paid' : paid > 0 || doc.creditAppliedHalalas > 0 ? 'partial' : 'unpaid'
-      }
-      if (paid !== doc.paidHalalas || status !== doc.status) {
-        await tx.update(invoices).set({ paidHalalas: paid, status, updatedBy: principal.userId }).where(eq(invoices.id, id))
-      }
-    }
-    await syncPaymentState(tx, 'invoice', id, {
-      totalHalalas: doc.totalHalalas,
-      paidHalalas: paid,
-      creditAppliedHalalas: doc.creditAppliedHalalas,
-    })
-  } else if (entry.source === 'supplier_bill') {
+    return doc ? { total: doc.totalHalalas, paid: doc.paidHalalas, creditApplied: doc.creditAppliedHalalas, status: doc.status } : null
+  },
+  async write(tx, principal, id, paid, status) {
+    await tx.update(invoices).set({ paidHalalas: paid, status, updatedBy: principal.userId }).where(eq(invoices.id, id))
+  },
+  statusOf(doc, paid, forward) {
+    const settled = paid + doc.creditApplied >= doc.total
+    if (forward) return settled ? 'paid' : 'partial'
+    return settled ? 'paid' : paid > 0 || doc.creditApplied > 0 ? 'partial' : 'unpaid'
+  },
+}
+
+const SETTLED_BILL: SettledDocument = {
+  source: 'supplier_bill',
+  lifecycle: 'supplierBill',
+  async load(tx, id) {
     const [doc] = await tx.select().from(supplierBills).where(eq(supplierBills.id, id)).for('update').limit(1)
+    return doc ? { total: doc.grossHalalas, paid: doc.paidHalalas, creditApplied: 0, status: doc.status } : null
+  },
+  async write(tx, principal, id, paid, status) {
+    await tx.update(supplierBills).set({ paidHalalas: paid, status, updatedBy: principal.userId }).where(eq(supplierBills.id, id))
+  },
+  statusOf(doc, paid, forward) {
+    if (forward) return paid >= doc.total ? 'paid' : 'partially_paid'
+    return paid >= doc.total ? 'paid' : paid > 0 ? 'partially_paid' : 'posted'
+  },
+}
+
+function mirrorSettled(kind: SettledDocument) {
+  return async (tx: Tx, principal: Principal, id: string, settledHalalas: number): Promise<void> => {
+    const doc = await kind.load(tx, id)
     if (!doc) return
-    let paid = doc.paidHalalas
+    let paid = doc.paid
     let status = doc.status
     if (settledHalalas !== 0) {
-      paid = Math.min(doc.grossHalalas, Math.max(0, doc.paidHalalas + settledHalalas))
-      if (settledHalalas > 0) {
-        status = paid >= doc.grossHalalas ? 'paid' : 'partially_paid'
-        assertTransition('supplierBill', doc.status, status)
-      } else {
-        status = paid >= doc.grossHalalas ? 'paid' : paid > 0 ? 'partially_paid' : 'posted'
-      }
-      if (paid !== doc.paidHalalas || status !== doc.status) {
-        await tx.update(supplierBills).set({ paidHalalas: paid, status, updatedBy: principal.userId }).where(eq(supplierBills.id, id))
-      }
+      paid = Math.min(doc.total, Math.max(0, doc.paid + settledHalalas))
+      const forward = settledHalalas > 0
+      status = kind.statusOf(doc, paid, forward)
+      if (forward) assertTransition(kind.lifecycle, doc.status, status)
+      if (paid !== doc.paid || status !== doc.status) await kind.write(tx, principal, id, paid, status)
     }
-    await syncPaymentState(tx, 'supplier_bill', id, { totalHalalas: doc.grossHalalas, paidHalalas: paid, creditAppliedHalalas: 0 })
-  } else if (entry.source === 'debit_note') {
-    const [doc] = await tx.select().from(debitNotes).where(eq(debitNotes.id, id)).limit(1)
-    if (doc) {
-      await syncPaymentState(tx, 'debit_note', id, {
-        totalHalalas: doc.totalHalalas,
-        paidHalalas: doc.paidHalalas,
-        creditAppliedHalalas: doc.creditAppliedHalalas,
-      })
-    }
-  } else if (entry.source === 'credit_note') {
-    const [doc] = await tx.select().from(creditNotes).where(eq(creditNotes.id, id)).limit(1)
-    if (doc) {
-      await syncPaymentState(tx, 'credit_note', id, {
-        totalHalalas: doc.totalHalalas,
-        paidHalalas: doc.refundedHalalas,
-        creditAppliedHalalas: doc.appliedToReceivableHalalas,
-      })
-    }
+    await syncPaymentState(tx, kind.source, id, { totalHalalas: doc.total, paidHalalas: paid, creditAppliedHalalas: doc.creditApplied })
   }
+}
+
+/** A note whose payment state is recomputed but whose own columns the wizard
+ *  never writes (its counter routes own them). */
+function resyncOnly(
+  source: 'debit_note' | 'credit_note',
+  load: (tx: Tx, id: string) => Promise<{ totalHalalas: number; paidHalalas: number; creditAppliedHalalas: number } | null>,
+) {
+  return async (tx: Tx, _principal: Principal, id: string): Promise<void> => {
+    const amounts = await load(tx, id)
+    if (amounts) await syncPaymentState(tx, source, id, amounts)
+  }
+}
+
+/** One row per document kind a settlement can land on. A move of any other
+ *  source (a payment, a plain entry) is left alone. */
+const SETTLEMENT_MIRRORS: Record<string, (tx: Tx, principal: Principal, id: string, settledHalalas: number) => Promise<void>> = {
+  invoice: mirrorSettled(SETTLED_INVOICE),
+  supplier_bill: mirrorSettled(SETTLED_BILL),
+  debit_note: resyncOnly('debit_note', async (tx, id) => {
+    const [doc] = await tx.select().from(debitNotes).where(eq(debitNotes.id, id)).limit(1)
+    return doc ? { totalHalalas: doc.totalHalalas, paidHalalas: doc.paidHalalas, creditAppliedHalalas: doc.creditAppliedHalalas } : null
+  }),
+  credit_note: resyncOnly('credit_note', async (tx, id) => {
+    const [doc] = await tx.select().from(creditNotes).where(eq(creditNotes.id, id)).limit(1)
+    return doc
+      ? { totalHalalas: doc.totalHalalas, paidHalalas: doc.refundedHalalas, creditAppliedHalalas: doc.appliedToReceivableHalalas }
+      : null
+  }),
 }
 
 function refuse(code: 'rule_violated' | 'conflict', en: string, ar: string): ApiError {

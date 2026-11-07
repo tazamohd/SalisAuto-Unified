@@ -110,7 +110,7 @@ export interface InvoiceRouteDeps extends RouteDeps {
   }
 }
 /* ── BLK-013 pack S: accounts payable & refunds ── */
-import { creditNoteStatus } from '@salis/contract'
+import { INVOICE_CREDITABLE_STATUSES, creditNoteStatus } from '@salis/contract'
 import { canApprove, ceilingHalalas, granted } from '../security/permissions'
 /* ── end pack S ── */
 
@@ -2217,9 +2217,10 @@ export type CreditNoteRecord = typeof creditNotes.$inferSelect
 export type CreditNoteLineRecord = typeof creditNoteLines.$inferSelect
 type CreditNoteRefundRecord = typeof creditNoteRefunds.$inferSelect
 
-/** The statuses an invoice can be credited from: issued and not already
- *  reversed. A paid invoice can be credited — its credit becomes refundable. */
-const CREDITABLE_STATUSES: readonly string[] = ['unpaid', 'partial', 'overdue', 'paid']
+/** The statuses an invoice can be credited from (`INVOICE_CREDITABLE_STATUSES`,
+ *  the contract): issued and not already reversed. A paid invoice can be
+ *  credited — its credit becomes refundable. */
+const CREDITABLE_STATUSES: readonly string[] = INVOICE_CREDITABLE_STATUSES
 
 function assertCreditable(invoice: InvoiceRow): void {
   if (invoice.status === 'credited') {

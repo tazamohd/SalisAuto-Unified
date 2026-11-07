@@ -150,6 +150,27 @@ export async function documentIncomeLines(
   return out
 }
 
+/** The fields of a stored document line a posting reads. */
+interface StoredDocLine {
+  description: string
+  kind: string
+  qty: number | string
+  unitPriceHalalas: number
+  partSku: string | null
+  taxId: string | null
+  incomeAccountId: string | null
+}
+
+const toPostingLine = (r: StoredDocLine): PostingDocLine => ({
+  description: r.description,
+  kind: r.kind,
+  qty: Number(r.qty),
+  unitPriceHalalas: r.unitPriceHalalas,
+  partSku: r.partSku,
+  taxId: r.taxId,
+  incomeAccountId: r.incomeAccountId,
+})
+
 /** An invoice's lines, as a posting reads them. */
 export async function invoiceLinesForPosting(tx: Tx, orgId: string, invoiceId: string): Promise<PostingDocLine[]> {
   const rows = await tx
@@ -157,15 +178,7 @@ export async function invoiceLinesForPosting(tx: Tx, orgId: string, invoiceId: s
     .from(invoiceLines)
     .where(and(eq(invoiceLines.orgId, orgId), eq(invoiceLines.invoiceId, invoiceId), isNull(invoiceLines.deletedAt)))
     .orderBy(invoiceLines.sort, invoiceLines.id)
-  return rows.map((r) => ({
-    description: r.description,
-    kind: r.kind,
-    qty: Number(r.qty),
-    unitPriceHalalas: r.unitPriceHalalas,
-    partSku: r.partSku,
-    taxId: r.taxId,
-    incomeAccountId: r.incomeAccountId,
-  }))
+  return rows.map(toPostingLine)
 }
 
 /** A debit note's lines, as a posting reads them. */
@@ -177,15 +190,25 @@ export async function debitNoteLinesForPosting(tx: Tx, orgId: string, debitNoteI
       and(eq(debitNoteLines.orgId, orgId), eq(debitNoteLines.debitNoteId, debitNoteId), isNull(debitNoteLines.deletedAt)),
     )
     .orderBy(debitNoteLines.sort, debitNoteLines.id)
-  return rows.map((r) => ({
-    description: r.description,
-    kind: r.kind,
-    qty: Number(r.qty),
-    unitPriceHalalas: r.unitPriceHalalas,
-    partSku: r.partSku,
-    taxId: r.taxId,
-    incomeAccountId: r.incomeAccountId,
-  }))
+  return rows.map(toPostingLine)
+}
+
+type SourceLineFacts = { partSku: string | null; taxId: string | null; incomeAccountId: string | null }
+
+/** The part, tax and income account of the invoice or debit-note lines a
+ *  credit note credits, by line id. */
+async function sourceLineFacts(
+  tx: Tx,
+  orgId: string,
+  table: typeof invoiceLines | typeof debitNoteLines,
+  ids: readonly string[],
+): Promise<[string, SourceLineFacts][]> {
+  if (ids.length === 0) return []
+  const rows = await tx
+    .select({ id: table.id, partSku: table.partSku, taxId: table.taxId, incomeAccountId: table.incomeAccountId })
+    .from(table)
+    .where(and(eq(table.orgId, orgId), inArray(table.id, [...ids])))
+  return rows.map(({ id, ...facts }) => [id, facts])
 }
 
 /** A credit note's lines, as a posting reads them: the note's own tax and
@@ -208,46 +231,18 @@ export async function creditNoteLinesForPosting(tx: Tx, orgId: string, creditNot
       and(eq(creditNoteLines.orgId, orgId), eq(creditNoteLines.creditNoteId, creditNoteId), isNull(creditNoteLines.deletedAt)),
     )
     .orderBy(creditNoteLines.sort, creditNoteLines.id)
-  const invoiceLineIds = rows.flatMap((r) => (r.invoiceLineId ? [r.invoiceLineId] : []))
-  const debitLineIds = rows.flatMap((r) => (r.debitNoteLineId ? [r.debitNoteLineId] : []))
-  const source = new Map<string, { partSku: string | null; taxId: string | null; incomeAccountId: string | null }>()
-  if (invoiceLineIds.length) {
-    for (const s of await tx
-      .select({
-        id: invoiceLines.id,
-        partSku: invoiceLines.partSku,
-        taxId: invoiceLines.taxId,
-        incomeAccountId: invoiceLines.incomeAccountId,
-      })
-      .from(invoiceLines)
-      .where(and(eq(invoiceLines.orgId, orgId), inArray(invoiceLines.id, invoiceLineIds)))) {
-      source.set(s.id, s)
-    }
-  }
-  if (debitLineIds.length) {
-    for (const s of await tx
-      .select({
-        id: debitNoteLines.id,
-        partSku: debitNoteLines.partSku,
-        taxId: debitNoteLines.taxId,
-        incomeAccountId: debitNoteLines.incomeAccountId,
-      })
-      .from(debitNoteLines)
-      .where(and(eq(debitNoteLines.orgId, orgId), inArray(debitNoteLines.id, debitLineIds)))) {
-      source.set(s.id, s)
-    }
-  }
+  const source = new Map<string, SourceLineFacts>([
+    ...(await sourceLineFacts(tx, orgId, invoiceLines, rows.flatMap((r) => (r.invoiceLineId ? [r.invoiceLineId] : [])))),
+    ...(await sourceLineFacts(tx, orgId, debitNoteLines, rows.flatMap((r) => (r.debitNoteLineId ? [r.debitNoteLineId] : [])))),
+  ])
   return rows.map((r) => {
     const from = source.get((r.invoiceLineId ?? r.debitNoteLineId) as string)
-    return {
-      description: r.description,
-      kind: r.kind,
-      qty: Number(r.qty),
-      unitPriceHalalas: r.unitPriceHalalas,
+    return toPostingLine({
+      ...r,
       partSku: from?.partSku ?? null,
       taxId: r.taxId ?? from?.taxId ?? null,
       incomeAccountId: r.incomeAccountId ?? from?.incomeAccountId ?? null,
-    }
+    })
   })
 }
 

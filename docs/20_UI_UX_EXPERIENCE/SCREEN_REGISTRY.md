@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-10-30
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-11-07
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -20,9 +20,9 @@
 | Reference-only | 28 | 439 |
 | Rendered | 439 | 439 |
 | Placeholder | 0 | 439 |
-| Data-backed (live API) | 310 | 439 |
+| Data-backed (live API) | 308 | 439 |
 | Mock-only (design fixtures) | 0 | 439 |
-| No backend collection yet | 0 | 439 |
+| No backend collection yet | 2 | 439 |
 | End-to-end covered | 439 | 439 |
 | Content-asserted (not just routed) | 439 | 439 |
 | Has a loading state | 313 | 439 |
@@ -35,14 +35,14 @@
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **0 of 439 product screens are not yet connected to the API** (0 with no backend collection, 0 on design fixtures), and only 439 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **2 of 439 product screens are not yet connected to the API** (2 with no backend collection, 0 on design fixtures), and only 439 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 30 | 2 | 0 |
-| app | 316 | 285 | 85 |
+| app | 316 | 283 | 85 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 10 | 0 |
 | portal | 9 | 9 | 4 |
@@ -61,7 +61,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-INVENTORY | 11 | 11 | 11 | 11 | 11 | 11 |
 | CAP-PROCUREMENT | 15 | 15 | 15 | 15 | 15 | 15 |
 | CAP-BILLING | 10 | 9 | 9 | 9 | 9 | 10 |
-| CAP-ACCOUNTING | 35 | 34 | 34 | 34 | 34 | 35 |
+| CAP-ACCOUNTING | 35 | 32 | 34 | 34 | 34 | 35 |
 | CAP-HR | 22 | 20 | 20 | 20 | 20 | 22 |
 | CAP-CRM | 30 | 25 | 25 | 25 | 25 | 30 |
 | CAP-REPORTING | 17 | 17 | 17 | 17 | 17 | 17 |

@@ -54,6 +54,8 @@ export * from './tax'
 export * from './payment-method-line'
 export * from './account-payment'
 export * from './partial-reconcile'
+/* -- finance F1-09: trial balance by period and the General Ledger -- */
+export * from './ledger-report'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'

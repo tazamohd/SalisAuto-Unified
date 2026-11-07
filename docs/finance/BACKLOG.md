@@ -49,30 +49,30 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 - [x] G3 `odoo-partners` import entity; screen 09
 
 ### F1-09 · UX shell, roles, core reports, cleanup
-- [ ] H1 Accounting sidebar group, six Odoo tabs
-- [ ] H2 Finance glossary
-- [ ] H3 Job card Delivery & billing panel (screen 01)
-- [ ] H4 `FinanceList` / `FinanceForm` shared components
-- [ ] H6 Real Configuration pages (replace MOCK_CONFIG)
-- [ ] H7 Fix FR-FIN-003 §2.3; supersede E-finance-erp.md
-- [ ] F1 Finance roles in rbac.ts
-- [ ] F2 Trial balance + General Ledger drill-down
+- [x] H1 Accounting sidebar group, six Odoo tabs
+- [x] H2 Finance glossary
+- [x] H3 Job card Delivery & billing panel (screen 01)
+- [x] H4 `FinanceList` / `FinanceForm` shared components
+- [x] H6 Real Configuration pages (replace MOCK_CONFIG)
+- [x] H7 Fix FR-FIN-003 §2.3; supersede E-finance-erp.md
+- [x] F1 Finance roles in rbac.ts
+- [x] F2 Trial balance + General Ledger drill-down
 
 ## Phase 2 — Daily accounting
-- [ ] F2-01 A11, A12 · Manual entries + Journal Items
-- [ ] F2-02 B6, B7, B8, B9 · Partner controls
-- [ ] F2-03 C8, C9, C10, C11, C12 · Bills, statements, aging
-- [ ] F2-04 E1, E2, E3, E4 · Inventory accounting
-- [ ] F2-05 E5, E6 · Expenses + advances
-- [ ] F2-06 D3, D4, D5, D6, D7 · Cash and bank
-- [ ] F2-07 D8, F7 · VAT return + lock dates
-- [ ] F2-08 F3, F4, F5, F6 · Reports + dashboard + analytic + chatter
-- [ ] F2-09 G4, G5, G6, G7 · Migration completion
-- [ ] F2-10 H5 · Purchasing flow
+- [x] F2-01 A11, A12 · Manual entries + Journal Items
+- [x] F2-02 B6, B7, B8, B9 · Partner controls
+- [x] F2-03 C8, C9, C10, C11, C12 · Bills, statements, aging
+- [x] F2-04 E1, E2, E3, E4 · Inventory accounting
+- [x] F2-05 E5, E6 · Expenses + advances
+- [x] F2-06 D3, D4, D5, D6, D7 · Cash and bank
+- [x] F2-07 D8, F7 · VAT return + lock dates
+- [x] F2-08 F3, F4, F5, F6 · Reports + dashboard + analytic + chatter
+- [x] F2-09 G4, G5, G6, G7 · Migration completion
+- [x] F2-10 H5 · Purchasing flow
 
 ## Phase 3 — Full ERP
-- [ ] F3-01 C13, C14 · Payables automation
-- [ ] F3-02 E7, E8, E9 · Payroll accounting
-- [ ] F3-03 E10, E11 · Assets + deferrals
-- [ ] F3-04 D9, F8 · Year-end + zakat
-- [ ] F3-05 F9, G8, G9 · Group + history + live sync
+- [x] F3-01 C13, C14 · Payables automation
+- [x] F3-02 E7, E8, E9 · Payroll accounting
+- [x] F3-03 E10, E11 · Assets + deferrals
+- [x] F3-04 D9, F8 · Year-end + zakat
+- [x] F3-05 F9, G8, G9 · Group + history + live sync

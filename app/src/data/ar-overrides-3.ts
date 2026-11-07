@@ -3600,4 +3600,17 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Odoo columns and where each one goes": "أعمدة أودو ووجهة كل منها",
   "Findings from the dry run": "نتائج التشغيل التجريبي",
   "What to import from Odoo": "ما يُستورد من أودو",
+  // Finance F1-09 — configuration pages, ledger reports, delivery settle choice.
+  "Journals": "دفاتر اليومية",
+  "Taxes": "الضرائب",
+  "Account groups": "مجموعات الحسابات",
+  "Default accounts": "الحسابات الافتراضية",
+  "Payment term lines": "بنود شرط الدفع",
+  "In trial balance": "في ميزان المراجعة",
+  "End of month": "نهاية الشهر",
+  "Not mapped": "غير مربوط",
+  "Figures are your branch’s journal items only; organization opening balances are not included.": "الأرقام لبنود يومية فرعك فقط، ولا تشمل الأرصدة الافتتاحية للمنشأة.",
+  "Default accounts need the live API. Connect the API to see and change them.": "تتطلب الحسابات الافتراضية الاتصال بواجهة API. اتصل بها لعرضها وتعديلها.",
+  "Enter an amount below the balance due.": "أدخل مبلغًا أقل من الرصيد المستحق.",
+  "The payment could not be recorded.": "تعذّر تسجيل الدفعة.",
 }

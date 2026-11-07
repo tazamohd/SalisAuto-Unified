@@ -17,8 +17,8 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
-| no backend | 0 |
-| data backed | 310 |
+| no backend | 2 |
+| data backed | 308 |
 | e2e covered | 439 |
 | content asserted | 439 |
 | rendered without assertion | 0 |

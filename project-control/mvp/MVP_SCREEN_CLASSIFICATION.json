@@ -12,11 +12,11 @@
   },
   "totals": {
     "screens": 439,
-    "endpoints": 1506,
+    "endpoints": 1508,
     "byDeliveryClass": {
       "DONE": 157,
-      "NEEDS OWNERSHIP FIX": 218,
-      "MVP GAP": 5,
+      "NEEDS OWNERSHIP FIX": 216,
+      "MVP GAP": 7,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 7,
       "FUTURE": 24
@@ -65,8 +65,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1506,
-      "attributed": 1506,
+      "total": 1508,
+      "attributed": 1508,
       "ok": true
     },
     "surfaces": [
@@ -5991,9 +5991,9 @@
       "route": "/general-ledger",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
-      "repoStatus": "DATA_BACKED",
-      "dataBacked": true,
-      "deliveryClassification": "NEEDS OWNERSHIP FIX",
+      "repoStatus": "IMPLEMENTED",
+      "dataBacked": false,
+      "deliveryClassification": "MVP GAP",
       "scopeClass": "MVP",
       "slice": "ALL",
       "sliceScope": "MVP_REQUIRED",
@@ -6007,9 +6007,9 @@
       "route": "/trial-balance",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
-      "repoStatus": "DATA_BACKED",
-      "dataBacked": true,
-      "deliveryClassification": "NEEDS OWNERSHIP FIX",
+      "repoStatus": "IMPLEMENTED",
+      "dataBacked": false,
+      "deliveryClassification": "MVP GAP",
       "scopeClass": "MVP",
       "slice": "ALL",
       "sliceScope": "MVP_REQUIRED",

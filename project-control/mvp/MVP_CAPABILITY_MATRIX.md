@@ -7,8 +7,8 @@ Generated: 2026-11-07 from `project-control/MASTER_REGISTRY.json` (generator: `a
 | Classification | Count | Share |
 |---|---:|---:|
 | DONE | 157 | 35.8% |
-| NEEDS OWNERSHIP FIX | 218 | 49.7% |
-| MVP GAP | 5 | 1.1% |
+| NEEDS OWNERSHIP FIX | 216 | 49.2% |
+| MVP GAP | 7 | 1.6% |
 | EXTERNAL DEPENDENCY | 7 | 1.6% |
 | POST-MVP | 28 | 6.4% |
 | FUTURE | 24 | 5.5% |
@@ -30,8 +30,8 @@ Registry status rungs (source of truth, not reclassified silently):
 |---|---:|---|
 | PRODUCTION_READY | 25 | DONE |
 | TESTED | 65 | DONE |
-| DATA_BACKED | 218 | NEEDS OWNERSHIP FIX |
-| IMPLEMENTED | 72 | DONE (auth content) or MVP GAP |
+| DATA_BACKED | 216 | NEEDS OWNERSHIP FIX |
+| IMPLEMENTED | 74 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
 
@@ -43,7 +43,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 | Capability | Slice | Scope | Scope class | Screens | Data-backed | Endpoints |
 |---|---|---|---|---:|---:|---:|
-| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 34 | 229 |
+| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 32 | 231 |
 | CAP-ACCOUNTING | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 | CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 42 |
 | CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 439 of 439 attributed. Endpoints: 1506 of 1506. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 439 of 439 attributed. Endpoints: 1508 of 1508. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

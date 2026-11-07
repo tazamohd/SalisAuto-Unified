@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 439,
     "screensTotal": 439,
-    "endpointsMapped": 1506,
-    "endpointsTotal": 1506
+    "endpointsMapped": 1508,
+    "endpointsTotal": 1508
   },
   "capabilities": [
     {
@@ -1051,7 +1051,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 229,
+      "endpointCount": 231,
       "endpoints": [
         "API-ACCOUNTGROUPS-GET-LIST",
         "API-ACCOUNTGROUPS-POST-LIST",
@@ -1115,9 +1115,11 @@
         "API-ACCOUNTPAYMENTS-GETEXPORT",
         "API-GET-ACCOUNTING-REPORTS-ACCOUNT-ACTIVITY",
         "API-GET-ACCOUNTING-REPORTS-CASH-FLOW",
+        "API-GET-ACCOUNTING-REPORTS-GENERAL-LEDGER",
         "API-GET-ACCOUNTING-REPORTS-NET-INCOME-BY-YEAR",
         "API-GET-ACCOUNTING-REPORTS-STATEMENTS",
         "API-GET-ACCOUNTING-REPORTS-TRIAL-BALANCE",
+        "API-GET-ACCOUNTING-REPORTS-TRIAL-BALANCE-BY-PERIOD",
         "API-GET-ACCOUNTING-SETTINGS",
         "API-PATCH-ACCOUNTING-SETTINGS",
         "API-SUPPLIERBILLS-GET-LIST",
@@ -1321,7 +1323,7 @@
         "F-212",
         "F-238"
       ],
-      "dataBackedScreens": 34,
+      "dataBackedScreens": 32,
       "entities": [
         "accountGroups",
         "chartOfAccounts",

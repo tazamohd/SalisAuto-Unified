@@ -79,6 +79,14 @@ export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly
   credited: [],
 }
 
+/** The statuses an issued invoice can still be paid from (one source for the
+ *  server's Register Payment wizard and the app's modal; finance F1-09). */
+export const INVOICE_PAYABLE_STATUSES: readonly InvoiceStatus[] = ['unpaid', 'partial', 'overdue']
+
+/** The statuses an invoice can be credited from: issued and not already
+ *  reversed. A paid invoice can be credited, and its credit becomes refundable. */
+export const INVOICE_CREDITABLE_STATUSES: readonly InvoiceStatus[] = [...INVOICE_PAYABLE_STATUSES, 'paid']
+
 /** Where a signed document stands with the authority (`invoices.zatca_status`
  *  and `credit_notes.zatca_status`). Null on a document issued without a
  *  Phase-2 CSID (not onboarded: Phase-1 QR only). */

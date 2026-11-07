@@ -12,6 +12,7 @@ import type { Collection } from './types'
 import type { RepairCaseRow } from './rows-repair-cases'
 import type {
   AccountGroupRow,
+  AccountJournalRow,
   AccountPaymentRow,
   AccountRow,
   AccountTaxRow,
@@ -191,6 +192,8 @@ export interface Repository {
   chartOfAccounts: Collection<AccountRow>
   accountGroups: Collection<AccountGroupRow>
   journalEntries: Collection<JournalEntryRow>
+  /* finance F1-03, read on Configuration since F1-09 */
+  accountJournals: Collection<AccountJournalRow>
   /* finance F1-05 */
   paymentTerms: Collection<PaymentTermRow>
   /* finance F1-06 */
@@ -350,6 +353,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   chartOfAccounts: 'accounting/coa',
   accountGroups: 'accounting/account-groups',
   journalEntries: 'accounting/journal-entries',
+  accountJournals: 'accounting/journals',
   /* finance F1-05 */
   paymentTerms: 'accounting/payment-terms',
   /* finance F1-06 */

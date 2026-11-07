@@ -1342,6 +1342,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Data-Backup": "superadmin",
   "Data-Import-Export": "admin",
   "Odoo-Import": "accounting",
+  "Accounting-Config": "accounting",
   "Loyalty-Program": "crm",
   "Customer-Loyalty": "crm",
   "Referral-Program": "crm",

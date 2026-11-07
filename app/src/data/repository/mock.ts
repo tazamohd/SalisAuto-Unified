@@ -3,6 +3,7 @@ import type {
   AccountGroupRow,
   AccountPaymentRow,
   AccountRow,
+  AccountJournalRow,
   AccountTaxRow,
   PartnerRow,
   PaymentMethodLineRow,
@@ -481,6 +482,8 @@ export const mockRepository: Repository = {
   accountGroups: fixture<AccountGroupRow>([]),
   /* finance F1-05: no design fixture for either. */
   paymentTerms: fixture<PaymentTermRow>([]),
+  /* finance F1-09: no design fixture; journals come from the server. */
+  accountJournals: fixture<AccountJournalRow>([]),
   /* finance F1-06: no design fixture; the organization's taxes come from the server. */
   accountTaxes: fixture<AccountTaxRow>([]),
   partners: fixture<PartnerRow>([]),

@@ -10,8 +10,8 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 0,
-    "dataBacked": 310,
+    "noBackend": 2,
+    "dataBacked": 308,
     "e2eCovered": 439,
     "contentAsserted": 439,
     "renderedWithoutAssertion": 0,
@@ -41,8 +41,8 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 72,
-      "DATA_BACKED": 218,
+      "IMPLEMENTED": 74,
+      "DATA_BACKED": 216,
       "TESTED": 65,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 25,
@@ -77,7 +77,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 316,
-      "dataBacked": 285
+      "dataBacked": 283
     },
     "call-center": {
       "total": 2,
@@ -247,7 +247,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 205,
-      "dataBacked": 179
+      "dataBacked": 177
     }
   },
   "byModule": {
@@ -337,7 +337,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 34,
-      "dataBacked": 33
+      "dataBacked": 31
     },
     "execreports": {
       "total": 11,

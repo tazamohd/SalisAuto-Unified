@@ -54,6 +54,23 @@ export type JournalEntryRow = WithMeta<(typeof T.JOURNAL_ENTRIES)[number]> & {
   partnerNameAr?: string | null
 }
 
+/** A journal (Odoo `account.journal`), as `GET /accounting/journals` presents
+ *  it (finance F1-03). No design fixture, so declared here. Read and edited on
+ *  Accounting → Configuration (finance F1-09, H6). */
+export interface AccountJournalRow extends EntityMeta {
+  code: string
+  name: string
+  nameAr: string
+  type: 'sale' | 'purchase' | 'cash' | 'bank' | 'general'
+  defaultAccountId: string | null
+  suspenseAccountId: string | null
+  profitAccountId: string | null
+  lossAccountId: string | null
+  cashBranchId: string | null
+  active: boolean
+  odooExternalId?: string
+}
+
 /** A payment term (Odoo `account.payment.term`), as
  *  `GET /accounting/payment-terms` presents it (finance F1-05). No design
  *  fixture, so declared here. `lines` is the contract's `paymentTermLines`. */

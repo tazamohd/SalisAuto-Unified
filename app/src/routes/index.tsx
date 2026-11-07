@@ -637,6 +637,8 @@ const FLOOR_ROUTES = [
   { name: 'GatePass', path: '/gate-pass' },
   /* Finance F1-08, screen 09: no design or feature-map entry of its own. */
   { name: 'Odoo-Import', path: '/accounting/configuration/import-odoo' },
+  /* Finance F1-09 (H6): the Configuration tab's landing page. */
+  { name: 'Accounting-Config', path: '/accounting/configuration' },
 ] as const
 
 /** The one assistant surface, and the retired routes that redirect to it. */

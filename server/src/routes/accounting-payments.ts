@@ -23,7 +23,13 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { registerPaymentBody, type AccountRole, type RegisterPaymentBody } from '@salis/contract'
+import {
+  INVOICE_PAYABLE_STATUSES,
+  registerPaymentBody,
+  type AccountRole,
+  type InvoiceStatus,
+  type RegisterPaymentBody,
+} from '@salis/contract'
 import { cancelAccountPayment, entryResidualsOf, mirrorSettlementOfEntry, recordAccountPayment } from '../accounting/account-payments'
 import {
   documentPayable,
@@ -52,7 +58,6 @@ function refuse(en: string, ar: string, field?: string): ApiError {
   return new ApiError('rule_violated', en, { messages: { en, ar }, ...(field ? { field } : {}) })
 }
 
-const PAYABLE_INVOICE = ['unpaid', 'partial', 'overdue']
 const PAYABLE_BILL = ['posted', 'partially_paid']
 
 interface OpenDocument {
@@ -73,13 +78,115 @@ async function presentPayment(tx: Tx, principal: Principal, id: string) {
 function samePartner(named: ResolvedPartner | null, found: (ResolvedPartner | null)[], namedId: string | undefined) {
   const ids = new Set(found.map((p) => p?.id ?? ''))
   if (ids.size > 1) {
-    throw refuse('All the documents of one payment must be the same partner’s.', 'يجب أن تكون مستندات الدفعة الواحدة لشريك واحد.')
+    throw refuse(SAME_PARTNER_EN, SAME_PARTNER_AR)
   }
   const fromDocs = found[0] ?? null
   if (namedId && fromDocs && fromDocs.id !== namedId) {
     throw refuse('These documents are not this partner’s.', 'هذه المستندات ليست لهذا الشريك.', 'partnerId')
   }
   return named ?? fromDocs
+}
+
+/** What a wizard payment pays: the documents' open residuals, the partner,
+ *  the line its counterpart posts to and how to match it. */
+interface PaymentSelection {
+  partnerType: 'customer' | 'supplier'
+  partner: ResolvedPartner | null
+  /** The `customers` / `suppliers` id the documents carry, for a line whose
+   *  partner row does not exist yet. */
+  legacyPartnerId: string | null
+  documents: OpenDocument[]
+  counterpart: { accountId: string } | { role: AccountRole }
+  matchAgainst: ((lineId: string) => Promise<void>) | null
+  ref: string | null
+}
+
+const SAME_PARTNER_EN = 'All the documents of one payment must be the same partner’s.'
+const SAME_PARTNER_AR = 'يجب أن تكون مستندات الدفعة الواحدة لشريك واحد.'
+
+/** The open invoices a customer payment pays, locked, oldest id first. */
+async function openInvoices(
+  tx: Tx,
+  principal: Principal,
+  named: ResolvedPartner | null,
+  input: RegisterPaymentBody,
+  invoiceIds: readonly string[],
+): Promise<PaymentSelection> {
+  const rows = await tx
+    .select()
+    .from(invoices)
+    .where(and(inArray(invoices.id, [...invoiceIds]), isNull(invoices.deletedAt)))
+    .orderBy(invoices.id)
+    .for('update')
+  if (rows.length !== invoiceIds.length) throw notFound('Invoice')
+  if (rows.some((r) => !INVOICE_PAYABLE_STATUSES.includes(r.status as InvoiceStatus))) {
+    throw refuse('Only an issued invoice with something left to pay can be paid.', 'لا يُدفع إلا فاتورة صادرة عليها مبلغ مستحق.', 'invoiceIds')
+  }
+  const partners = await Promise.all(rows.map((r) => partnerFor(tx, { orgId: principal.orgId, customerId: r.customerId })))
+  if (new Set(rows.map((r) => r.customerId ?? '')).size > 1) throw refuse(SAME_PARTNER_EN, SAME_PARTNER_AR)
+  const partner = samePartner(named, partners, input.partnerId)
+  const facts = await moveFactsOf(tx, 'invoice', rows.map((r) => r.id))
+  const documents: OpenDocument[] = rows.map((r) => {
+    const twin = facts.get(r.id)
+    const own = r.totalHalalas - r.paidHalalas - r.creditAppliedHalalas
+    return {
+      entryId: twin?.moveId ?? null,
+      residual: twin?.residualHalalas === null || twin?.residualHalalas === undefined ? own : Math.min(own, twin.residualHalalas),
+    }
+  })
+  const entries = documents.flatMap((d) => (d.entryId ? [d.entryId] : []))
+  return {
+    partnerType: 'customer',
+    partner,
+    legacyPartnerId: rows[0]?.customerId ?? null,
+    documents,
+    counterpart: await documentReceivable(tx, principal.orgId, 'invoice', rows[0]!.id),
+    matchAgainst: async (lineId) => {
+      await matchLineAgainstEntries(tx, principal, lineId, entries)
+    },
+    ref: rows.map((r) => r.code).join(', ').slice(0, 200),
+  }
+}
+
+/** The open bills a vendor payment pays, locked, oldest id first. */
+async function openBills(
+  tx: Tx,
+  principal: Principal,
+  named: ResolvedPartner | null,
+  input: RegisterPaymentBody,
+  billIds: readonly string[],
+): Promise<PaymentSelection> {
+  const rows = await tx
+    .select()
+    .from(supplierBills)
+    .where(and(inArray(supplierBills.id, [...billIds]), isNull(supplierBills.deletedAt)))
+    .orderBy(supplierBills.id)
+    .for('update')
+  if (rows.length !== billIds.length) throw notFound('Bill')
+  if (rows.some((r) => !PAYABLE_BILL.includes(r.status))) {
+    throw refuse('Only a posted bill with something left to pay can be paid.', 'لا تُدفع إلا فاتورة مورد مرحّلة عليها مبلغ مستحق.', 'billIds')
+  }
+  if (new Set(rows.map((r) => r.supplierId ?? '')).size > 1) throw refuse(SAME_PARTNER_EN, SAME_PARTNER_AR)
+  const partners = await Promise.all(rows.map((r) => partnerFor(tx, { orgId: principal.orgId, supplierId: r.supplierId })))
+  const partner = samePartner(named, partners, input.partnerId)
+  const documents: OpenDocument[] = []
+  for (const r of rows) {
+    const entryId = await postedEntryIdOf(tx, 'supplier_bill', r.id)
+    const twin = entryId ? (await entryResidualsOf(tx, principal.orgId, [entryId])).get(entryId) : undefined
+    const own = r.grossHalalas - r.paidHalalas
+    documents.push({ entryId, residual: twin === undefined ? own : Math.min(own, twin) })
+  }
+  return {
+    partnerType: 'supplier',
+    partner,
+    legacyPartnerId: rows[0]?.supplierId ?? null,
+    documents,
+    counterpart: await documentPayable(tx, principal.orgId, rows[0]!.supplierId, 'supplier_bill', rows[0]!.id),
+    matchAgainst: async (lineId) => {
+      for (const r of rows) await matchBillPayment(tx, principal, r, lineId)
+    },
+    ref: rows.map((r) => r.code).join(', ').slice(0, 200),
+  }
 }
 
 async function register(tx: Tx, principal: Principal, input: RegisterPaymentBody) {
@@ -89,79 +196,21 @@ async function register(tx: Tx, principal: Principal, input: RegisterPaymentBody
   const invoiceIds = [...new Set(input.invoiceIds ?? [])]
   const billIds = [...new Set(input.billIds ?? [])]
 
-  let partnerType: 'customer' | 'supplier' = input.paymentType === 'inbound' ? 'customer' : 'supplier'
-  let partner: ResolvedPartner | null = named
-  let legacyPartnerId: string | null = null
-  const documents: OpenDocument[] = []
-  let counterpart: { accountId: string } | { role: AccountRole } | null = null
-  let matchAgainst: ((lineId: string) => Promise<void>) | null = null
-  let ref: string | null = null
-
-  if (invoiceIds.length) {
-    partnerType = 'customer'
-    const rows = await tx
-      .select()
-      .from(invoices)
-      .where(and(inArray(invoices.id, invoiceIds), isNull(invoices.deletedAt)))
-      .orderBy(invoices.id)
-      .for('update')
-    if (rows.length !== invoiceIds.length) throw notFound('Invoice')
-    if (rows.some((r) => !PAYABLE_INVOICE.includes(r.status))) {
-      throw refuse('Only an issued invoice with something left to pay can be paid.', 'لا يُدفع إلا فاتورة صادرة عليها مبلغ مستحق.', 'invoiceIds')
-    }
-    const partners = await Promise.all(rows.map((r) => partnerFor(tx, { orgId: principal.orgId, customerId: r.customerId })))
-    if (new Set(rows.map((r) => r.customerId ?? '')).size > 1) {
-      throw refuse('All the documents of one payment must be the same partner’s.', 'يجب أن تكون مستندات الدفعة الواحدة لشريك واحد.')
-    }
-    partner = samePartner(named, partners, input.partnerId)
-    legacyPartnerId = rows[0]?.customerId ?? null
-    const facts = await moveFactsOf(tx, 'invoice', rows.map((r) => r.id))
-    for (const r of rows) {
-      const twin = facts.get(r.id)
-      const own = r.totalHalalas - r.paidHalalas - r.creditAppliedHalalas
-      documents.push({
-        entryId: twin?.moveId ?? null,
-        residual: twin?.residualHalalas === null || twin?.residualHalalas === undefined ? own : Math.min(own, twin.residualHalalas),
-      })
-    }
-    counterpart = await documentReceivable(tx, principal.orgId, 'invoice', rows[0]!.id)
-    ref = rows.map((r) => r.code).join(', ').slice(0, 200)
-    const entries = documents.flatMap((d) => (d.entryId ? [d.entryId] : []))
-    matchAgainst = async (lineId) => {
-      await matchLineAgainstEntries(tx, principal, lineId, entries)
-    }
-  } else if (billIds.length) {
-    partnerType = 'supplier'
-    const rows = await tx
-      .select()
-      .from(supplierBills)
-      .where(and(inArray(supplierBills.id, billIds), isNull(supplierBills.deletedAt)))
-      .orderBy(supplierBills.id)
-      .for('update')
-    if (rows.length !== billIds.length) throw notFound('Bill')
-    if (rows.some((r) => !PAYABLE_BILL.includes(r.status))) {
-      throw refuse('Only a posted bill with something left to pay can be paid.', 'لا تُدفع إلا فاتورة مورد مرحّلة عليها مبلغ مستحق.', 'billIds')
-    }
-    if (new Set(rows.map((r) => r.supplierId ?? '')).size > 1) {
-      throw refuse('All the documents of one payment must be the same partner’s.', 'يجب أن تكون مستندات الدفعة الواحدة لشريك واحد.')
-    }
-    const partners = await Promise.all(rows.map((r) => partnerFor(tx, { orgId: principal.orgId, supplierId: r.supplierId })))
-    partner = samePartner(named, partners, input.partnerId)
-    legacyPartnerId = rows[0]?.supplierId ?? null
-    for (const r of rows) {
-      const entryId = await postedEntryIdOf(tx, 'supplier_bill', r.id)
-      const twin = entryId ? (await entryResidualsOf(tx, principal.orgId, [entryId])).get(entryId) : undefined
-      const own = r.grossHalalas - r.paidHalalas
-      documents.push({ entryId, residual: twin === undefined ? own : Math.min(own, twin) })
-    }
-    counterpart = await documentPayable(tx, principal.orgId, rows[0]!.supplierId, 'supplier_bill', rows[0]!.id)
-    ref = rows.map((r) => r.code).join(', ').slice(0, 200)
-    matchAgainst = async (lineId) => {
-      for (const r of rows) await matchBillPayment(tx, principal, r, lineId)
-    }
-  } else {
-    counterpart = partnerType === 'customer' ? receivableTarget(partner) : payableTarget(partner)
-  }
+  const onAccountType: 'customer' | 'supplier' = input.paymentType === 'inbound' ? 'customer' : 'supplier'
+  const selection: PaymentSelection = invoiceIds.length
+    ? await openInvoices(tx, principal, named, input, invoiceIds)
+    : billIds.length
+      ? await openBills(tx, principal, named, input, billIds)
+      : {
+          partnerType: onAccountType,
+          partner: named,
+          legacyPartnerId: null,
+          documents: [],
+          counterpart: onAccountType === 'customer' ? receivableTarget(named) : payableTarget(named),
+          matchAgainst: null,
+          ref: null,
+        }
+  const { partnerType, partner, legacyPartnerId, documents, counterpart, matchAgainst, ref } = selection
 
   const open = documents.reduce((sum, d) => sum + Math.max(0, d.residual), 0)
   if (documents.length && open <= 0) {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import { PAYMENT_METHOD_LABELS } from '@contract'
+import { INVOICE_PAYABLE_STATUSES, PAYMENT_METHOD_LABELS } from '@contract'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Money } from '@/components/ui/Money'
@@ -32,7 +32,7 @@ interface Registered {
   journalCode?: string | null
 }
 
-const OPEN_STATUSES = new Set(['unpaid', 'partial', 'overdue'])
+const OPEN_STATUSES: ReadonlySet<string> = new Set(INVOICE_PAYABLE_STATUSES)
 const ON_ACCOUNT = ''
 
 /** Register Payment (finance F1-07, Odoo's `account.payment.register`).

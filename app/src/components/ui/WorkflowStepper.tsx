@@ -31,16 +31,20 @@ export type WorkshopStage = (typeof WORKSHOP_STAGES)[number];
 export function WorkflowStepper({
   current,
   stages = WORKSHOP_STAGES,
+  label = "Job stages",
 }: {
   current: WorkshopStage | string;
   stages?: readonly string[];
+  /** The rail's accessible name, an English source string. A finance
+   *  document's status rail (F1-09 `FinanceForm`) names itself "Status". */
+  label?: string;
 }) {
   const { t, tPair } = usePreferences();
   const currentIndex = stages.indexOf(current);
 
   return (
     <nav
-      aria-label={t("Job stages")}
+      aria-label={t(label)}
       className="w-full rounded-lg border border-border bg-card px-6 py-5"
     >
       {/* An ordered list inside the nav, because the stages have an order and

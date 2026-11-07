@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { INVOICE_CREDITABLE_STATUSES } from '@contract'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
@@ -80,7 +81,8 @@ const REASONS: readonly [CreditNoteReasonCode, string][] = [
 
 const REFUND_METHODS = ['Bank transfer', 'Cash', 'Mada', 'Visa', 'Mastercard', 'Cheque'] as const
 
-const CREDITABLE = new Set(['unpaid', 'partial', 'overdue', 'paid'])
+/** The statuses an invoice can be credited from (the contract's list). */
+const CREDITABLE: ReadonlySet<string> = new Set(INVOICE_CREDITABLE_STATUSES)
 
 const sar = (halalas: number) => formatSar(halalas / 100)
 const idOf = (note: CreditNoteListRow) => note._id ?? note.code

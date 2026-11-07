@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 717,
-    "cases": 7566,
+    "suites": 721,
+    "cases": 7604,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
-      "ACCESSIBILITY": 16,
+      "ACCESSIBILITY": 21,
       "E2E": 490,
-      "FINANCIAL_INTEGRITY": 423,
+      "FINANCIAL_INTEGRITY": 444,
       "SECURITY": 327,
-      "UNIT_OR_API": 5602,
+      "UNIT_OR_API": 5614,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -8438,6 +8438,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-FINANCE-CONFIG-PERMISSIONS-TEST-TSX",
+      "file": "app/tests/finance-config-permissions.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "configuration permissions"
+      ],
+      "cases": [
+        "opens a journal read-only for an Auditor: no save, fields disabled",
+        "lets an Accountant edit and save the journal",
+        "offers New tax to an Accountant only",
+        "reads Active or Archived as alternatives: both chips show both journals"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
       "file": "app/tests/finance-integrity.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -8563,8 +8584,8 @@
         "TaxManagement — taxReturn",
         "ReportsAnalytics — trialBalance",
         "FinancialReports — trialBalance, F-008 banner stays visible",
-        "GeneralLedger — trialBalance accounts",
-        "TrialBalance — trialBalance accounts",
+        "GeneralLedger — one account’s journal items",
+        "TrialBalance — by period",
         "BalanceSheet — trialBalance accounts",
         "BalanceSheet — nothing posted",
         "IncomeStatement — nothing posted",
@@ -8583,10 +8604,11 @@
         "live: shows the server trial balance and keeps the imbalance banner",
         "live: reads the server-computed P&L, not a paginated client sum",
         "live: gaps the per-category expense chart instead of a paginated sum",
+        "fixture: names the gap, invents no lines",
+        "live: lists the items with the server running balance, ending on the closing balance",
         "fixture: names the gap, invents no account rows",
-        "live: renders the real chart-of-accounts rows with debit/credit placement",
-        "fixture: names the gap, invents no account rows",
-        "live: renders the server debit/credit columns and the honest imbalance",
+        "live: renders initial, period and end balances from the server",
+        "live: says so when the period does not balance",
         "fixture: names the gap, invents no line items",
         "live: sections are real accounts, and the identity is the server’s own balanceSheet block",
         "live: says no balances are posted instead of three sections of zeros",
@@ -8601,8 +8623,14 @@
         "fixture: honest that saved definitions need a server collection",
         "live: offers the saved-reports panel and drops the gap note"
       ],
-      "caseCount": 26,
-      "touches": [],
+      "caseCount": 27,
+      "touches": [
+        {
+          "method": null,
+          "path": "/general-ledger",
+          "norm": "general-ledger"
+        }
+      ],
       "touchesRoles": [
         "accountant",
         "owner"
@@ -8669,6 +8697,56 @@
         "accountant",
         "callcenter",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-FINANCE-SHELL-F1-09-TEST-TSX",
+      "file": "app/tests/finance-shell-f1-09.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the Accounting sidebar group",
+        "FinanceList",
+        "FinanceForm",
+        "Accounting → Configuration"
+      ],
+      "cases": [
+        "is the six Odoo tabs in order",
+        "keeps receivables, payables, budgets and cost centres inside the tabs on their old routes",
+        "shows the accountant every tab heading, in both languages",
+        "leaves a cashier-only role without the Configuration tab",
+        "searches, filters and groups the rows it is given",
+        "keeps a favourite in this browser and applies it again",
+        "exports only the rows it shows",
+        "lays out the status rail, the smart buttons and the notebook",
+        "is tabs over the configuration records, with the Odoo import one link away"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting/configuration",
+          "norm": "accounting/configuration"
+        },
+        {
+          "method": null,
+          "path": "/trial-balance",
+          "norm": "trial-balance"
+        },
+        {
+          "method": null,
+          "path": "/general-ledger",
+          "norm": "general-ledger"
+        },
+        {
+          "method": null,
+          "path": "/accounting/configuration/import-odoo",
+          "norm": "accounting/configuration/import-odoo"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "frontdesk"
       ]
     },
     {
@@ -10574,7 +10652,8 @@
       "describes": [
         "the Payments screen",
         "the Register Payment wizard",
-        "the delivery desk"
+        "the delivery desk",
+        "the delivery desk settles through Register Payment"
       ],
       "cases": [
         "lists the payments Accounting holds, with their state in words",
@@ -10585,14 +10664,22 @@
         "refuses an on-account payment with no amount before it reaches the server",
         "names the account the invoice is on, and whose",
         "says it in Arabic with the Arabic name",
-        "says nothing of an account for an invoice that is not on one"
+        "says nothing of an account for an invoice that is not on one",
+        "pays the whole balance now, against the invoice",
+        "pays part of the balance, and refuses a part that is the whole",
+        "takes no money on account: the invoice stays open on the customer",
+        "registers a second identical partial payment as a new payment, with its own key",
+        "retries a failed payment under the same key",
+        "keeps each invoice’s choice to itself",
+        "offers no partial payment to a role without accounting:c"
       ],
-      "caseCount": 9,
+      "caseCount": 16,
       "touches": [],
       "touchesRoles": [
         "customer",
         "accountant",
-        "owner"
+        "owner",
+        "frontdesk"
       ]
     },
     {
@@ -25834,6 +25921,121 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
+      "file": "server/tests/ledger-reports.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "General Ledger",
+        "Trial balance by period",
+        "Finance roles"
+      ],
+      "cases": [
+        "ends its running balance on the account balance for every account in the trial balance",
+        "walks the running balance item by item from the opening balance",
+        "moves each account by exactly the entry amounts inside the period, and not before it",
+        "refuses an unknown account and a reversed range",
+        "balances its period columns and its end balances",
+        "puts everything before an early period into the initial balance",
+        "rolls accounts up into their groups at each level",
+        "refuses a bad group level",
+        "refuses a cashier (front desk, Billing) every journal entry and ledger read",
+        "still lets the cashier read the invoices (Billing)",
+        "refuses the service advisor (Billing) the journal entries too",
+        "lets an Auditor read the reports and refuses the wizard"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/reports/trial-balance-by-period${query}",
+          "norm": "accounting/reports/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/reports/general-ledger",
+          "norm": "accounting/reports/general-ledger"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/reports/trial-balance-by-period",
+          "norm": "accounting/reports/trial-balance-by-period"
+        },
+        {
+          "method": null,
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": null,
+          "path": "/accounting/reports/trial-balance-by-period",
+          "norm": "accounting/reports/trial-balance-by-period"
+        },
+        {
+          "method": null,
+          "path": "/accounting/reports/general-ledger",
+          "norm": "accounting/reports/general-ledger"
+        },
+        {
+          "method": null,
+          "path": "/accounting/reports/trial-balance",
+          "norm": "accounting/reports/trial-balance"
+        },
+        {
+          "method": null,
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": null,
+          "path": "/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "frontdesk",
+        "advisor",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
       "file": "server/tests/lifecycle-transitions.test.ts",
       "kind": "UNIT_OR_API",
@@ -36014,6 +36216,42 @@
         "owner",
         "callcenter",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TAXES-EDGE-CASES-TEST-TS",
+      "file": "server/tests/taxes-edge-cases.test.ts",
+      "kind": "ACCESSIBILITY",
+      "surface": "server",
+      "describes": [
+        "several taxes on one document",
+        "a zero-priced first line of a tax",
+        "the default tax of an organization with no taxes",
+        "a tax account named by an empty id"
+      ],
+      "cases": [
+        "posts one tax line per tax on its own base, the header tax split by base",
+        "writes no line for it, and no tax line for a tax whose only line is free",
+        "still balances when the zero line is the first of a tax that has other lines",
+        "seeds the template once and fills every line that names none with VAT15S",
+        "is refused on its field, while an income override left empty keeps the product account"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/taxes",
+          "norm": "accounting/taxes"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
       ]
     },
     {

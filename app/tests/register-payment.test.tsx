@@ -212,3 +212,90 @@ describe('the delivery desk', () => {
     expect(screen.queryByText(/On account/)).not.toBeInTheDocument()
   })
 })
+
+/* Finance F1-09 (H3): the desk's settle choice — pay now, partial pay, on
+ * account — over the F1-07 Register Payment route for a role with
+ * `accounting:c`. */
+describe('the delivery desk settles through Register Payment', () => {
+  it('pays the whole balance now, against the invoice', async () => {
+    registerPayment.mockResolvedValue({})
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(<DeliveryBilling invoices={[invoice({}) as unknown as InvoiceRow]} estimates={[]} />, { role: 'accountant' })
+    expect(screen.queryByRole('radio', { name: 'On account' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Pay now/ }))
+    expect(registerPayment).toHaveBeenCalledTimes(1)
+    const [body, key] = registerPayment.mock.calls[0]!
+    expect(body).toEqual({ paymentType: 'inbound', invoiceIds: ['I1'], method: 'Mada', amountHalalas: 11_500 })
+    expect(typeof key).toBe('string')
+  })
+
+  it('pays part of the balance, and refuses a part that is the whole', async () => {
+    registerPayment.mockResolvedValue({})
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(<DeliveryBilling invoices={[invoice({}) as unknown as InvoiceRow]} estimates={[]} />, { role: 'accountant' })
+    await userEvent.click(screen.getByRole('radio', { name: 'Partial payment' }))
+    const amount = screen.getByLabelText('Partial payment')
+    await userEvent.type(amount, '115')
+    await userEvent.click(screen.getByRole('button', { name: /Partial payment/ }))
+    expect(registerPayment).not.toHaveBeenCalled()
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '40')
+    await userEvent.click(screen.getByRole('button', { name: /Partial payment/ }))
+    expect(registerPayment).toHaveBeenCalledTimes(1)
+    expect(registerPayment.mock.calls[0]![0]).toMatchObject({ invoiceIds: ['I1'], amountHalalas: 4_000 })
+  })
+
+  it('takes no money on account: the invoice stays open on the customer', async () => {
+    const onAccount = invoice({ onAccount: true, onAccountPartnerName: 'Fleet Co', onAccountPartnerNameAr: 'شركة الأسطول' })
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(<DeliveryBilling invoices={[onAccount as unknown as InvoiceRow]} estimates={[]} />, { role: 'accountant' })
+    await userEvent.click(screen.getByRole('radio', { name: 'On account' }))
+    expect(screen.queryByRole('button', { name: /Pay now|Partial payment|Record payment/ })).not.toBeInTheDocument()
+    expect(registerPayment).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent('Fleet Co')
+  })
+
+  it('registers a second identical partial payment as a new payment, with its own key', async () => {
+    registerPayment.mockResolvedValue({})
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(<DeliveryBilling invoices={[invoice({}) as unknown as InvoiceRow]} estimates={[]} />, { role: 'accountant' })
+    await userEvent.click(screen.getByRole('radio', { name: 'Partial payment' }))
+    for (let i = 0; i < 2; i += 1) {
+      await userEvent.type(screen.getByLabelText('Partial payment'), '40')
+      await userEvent.click(screen.getByRole('button', { name: /Partial payment/ }))
+    }
+    expect(registerPayment).toHaveBeenCalledTimes(2)
+    expect(registerPayment.mock.calls[0]![0]).toEqual(registerPayment.mock.calls[1]![0])
+    expect(registerPayment.mock.calls[0]![1]).not.toBe(registerPayment.mock.calls[1]![1])
+  })
+
+  it('retries a failed payment under the same key', async () => {
+    registerPayment.mockRejectedValueOnce(new Error('The server could not be reached. Nothing was saved.')).mockResolvedValue({})
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(<DeliveryBilling invoices={[invoice({}) as unknown as InvoiceRow]} estimates={[]} />, { role: 'accountant' })
+    await userEvent.click(screen.getByRole('button', { name: /Pay now/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Pay now/ }))
+    expect(registerPayment).toHaveBeenCalledTimes(2)
+    expect(registerPayment.mock.calls[0]![1]).toBe(registerPayment.mock.calls[1]![1])
+  })
+
+  it('keeps each invoice’s choice to itself', async () => {
+    const second = invoice({ _id: 'I4', id: 'INV-2026-0904' })
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(
+      <DeliveryBilling invoices={[invoice({}), second] as unknown as InvoiceRow[]} estimates={[]} />,
+      { role: 'accountant' },
+    )
+    const first = screen.getByRole('radiogroup', { name: 'Payment · INV-2026-0901' })
+    await userEvent.click(within(first).getByRole('radio', { name: 'Partial payment' }))
+    expect(screen.getAllByRole('button', { name: /Pay now/ })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /Partial payment/ })).toHaveLength(1)
+  })
+
+  it('offers no partial payment to a role without accounting:c', async () => {
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(<DeliveryBilling invoices={[invoice({}) as unknown as InvoiceRow]} estimates={[]} />, { role: 'frontdesk' })
+    expect(screen.queryByRole('radio', { name: 'Partial payment' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Record payment/ })).toBeInTheDocument()
+  })
+})

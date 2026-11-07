@@ -34,6 +34,7 @@ import {
   debitNoteCreate,
   debitNotePaymentCreate,
   debitNoteReversalCreate,
+  INVOICE_CREDITABLE_STATUSES,
   QTY_SCALE,
   ZATCA_DEBIT_NOTE_TYPE_CODE,
 } from '@salis/contract'
@@ -88,8 +89,8 @@ type DebitNotePaymentRecord = typeof debitNotePayments.$inferSelect
 /** The invoice states a debit note may be raised against: issued, a tax
  *  document (not awaiting clearance or rejected), and not voided or fully
  *  reversed. A paid invoice may take one — that is the case a separate
- *  receivable exists for. */
-const DEBITABLE_STATUSES: readonly string[] = ['unpaid', 'partial', 'overdue', 'paid']
+ *  receivable exists for. The contract's creditable list: the same states. */
+const DEBITABLE_STATUSES: readonly string[] = INVOICE_CREDITABLE_STATUSES
 
 function parse<S extends z.ZodTypeAny>(schema: S, body: unknown, what: string): z.output<S> {
   const parsed = schema.safeParse(body ?? {})

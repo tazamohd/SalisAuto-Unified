@@ -120,61 +120,100 @@ export async function resolveLineTaxIds(
   /* The default is looked up only when a line needs it, and is held to the
    * same rule as a named tax: an organization whose only standard tax was
    * edited to another rate refuses the document rather than mis-posting it. */
-  let fallback: TaxRow | null = null
-  const ids: string[] = []
-  for (const line of lines) {
-    if (line.taxId) {
-      ids.push(line.taxId)
-      continue
-    }
-    if (!fallback) {
-      fallback = await defaultSaleTax(tx, principal)
+  return withDefaultTax(
+    lines.map((l) => l.taxId),
+    async () => {
+      const fallback = await defaultSaleTax(tx, principal)
       const refusal = refusalFor(fallback)
       if (refusal) throw bilingualBadRequest(refusal.en, refusal.ar, 'taxId')
-    }
-    ids.push(fallback.id)
-  }
-  return ids
+      return fallback.id
+    },
+  )
 }
 
-/** Validates income-account overrides: each must be a live, non-archived
- *  account of this organization (400 otherwise). */
-export async function assertIncomeAccounts(
+/** Refuses any named account that is not a live, non-archived account of this
+ *  organization (bilingual 400 on the field that named it). With
+ *  `incomeOnly`, the account must also be an income type. One check for the
+ *  tax accounts (`tax-writers.ts`) and the line income overrides. */
+export async function assertUsableAccounts(
   tx: Tx,
   orgId: string,
-  ids: readonly (string | null | undefined)[],
+  named: readonly { field: string; id: unknown }[],
+  options: { incomeOnly?: boolean } = {},
 ): Promise<void> {
-  const wanted = [...new Set(ids.filter((id): id is string => !!id))]
+  const wanted = named.filter((n): n is { field: string; id: string } => typeof n.id === 'string')
+  /* An empty id names no account: refused as unknown, before the query. */
+  const empty = wanted.find((n) => n.id === '')
+  if (empty) {
+    throw bilingualBadRequest(
+      'No such account in this organization’s chart of accounts.',
+      'لا يوجد حساب بهذا المعرّف في دليل حسابات هذه المنشأة.',
+      empty.field,
+    )
+  }
   if (wanted.length === 0) return
   const rows = await tx
     .select({ id: chartOfAccounts.id, deprecated: chartOfAccounts.deprecated, accountType: chartOfAccounts.accountType })
     .from(chartOfAccounts)
-    .where(and(eq(chartOfAccounts.orgId, orgId), inArray(chartOfAccounts.id, wanted), isNull(chartOfAccounts.deletedAt)))
+    .where(
+      and(
+        eq(chartOfAccounts.orgId, orgId),
+        inArray(chartOfAccounts.id, [...new Set(wanted.map((n) => n.id))]),
+        isNull(chartOfAccounts.deletedAt),
+      ),
+    )
   const byId = new Map(rows.map((r) => [r.id, r]))
-  for (const id of wanted) {
+  for (const { field, id } of wanted) {
     const row = byId.get(id)
     if (!row) {
       throw bilingualBadRequest(
         'No such account in this organization’s chart of accounts.',
         'لا يوجد حساب بهذا المعرّف في دليل حسابات هذه المنشأة.',
-        'incomeAccountId',
+        field,
       )
     }
     if (row.deprecated) {
-      throw bilingualBadRequest(
-        'This account is archived and cannot be used.',
-        'هذا الحساب مؤرشف ولا يمكن استخدامه.',
-        'incomeAccountId',
-      )
+      throw bilingualBadRequest('This account is archived and cannot be used.', 'هذا الحساب مؤرشف ولا يمكن استخدامه.', field)
     }
-    if (!row.accountType.startsWith('income')) {
+    if (options.incomeOnly && !row.accountType.startsWith('income')) {
       throw bilingualBadRequest(
         'The income account of a line must be an income account.',
         'يجب أن يكون حساب إيرادات البند من حسابات الإيرادات.',
-        'incomeAccountId',
+        field,
       )
     }
   }
+}
+
+/** Validates income-account overrides: each must be a live, non-archived
+ *  income account of this organization (400 otherwise). */
+export async function assertIncomeAccounts(
+  tx: Tx,
+  orgId: string,
+  ids: readonly (string | null | undefined)[],
+): Promise<void> {
+  /* A line with no override (null, undefined or '') keeps the product's account. */
+  const named = ids.filter((id): id is string => !!id).map((id) => ({ field: 'incomeAccountId', id }))
+  await assertUsableAccounts(tx, orgId, named, { incomeOnly: true })
+}
+
+/** Each id as given; a missing one takes the default, which is looked up once
+ *  and only when a line needs it. */
+async function withDefaultTax(
+  ids: readonly (string | null | undefined)[],
+  loadDefault: () => Promise<string>,
+): Promise<string[]> {
+  let fallback: string | null = null
+  const out: string[] = []
+  for (const id of ids) {
+    if (id) {
+      out.push(id)
+      continue
+    }
+    fallback ??= await loadDefault()
+    out.push(fallback)
+  }
+  return out
 }
 
 /** What a document's lines need before they are written: every line's tax id
@@ -200,15 +239,5 @@ export async function inheritedLineTaxIds(
   principal: Pick<Principal, 'orgId' | 'userId'>,
   sourceTaxIds: readonly (string | null | undefined)[],
 ): Promise<string[]> {
-  let fallback: string | null = null
-  const out: string[] = []
-  for (const id of sourceTaxIds) {
-    if (id) {
-      out.push(id)
-      continue
-    }
-    fallback ??= (await defaultSaleTax(tx, principal)).id
-    out.push(fallback)
-  }
-  return out
+  return withDefaultTax(sourceTaxIds, async () => (await defaultSaleTax(tx, principal)).id)
 }

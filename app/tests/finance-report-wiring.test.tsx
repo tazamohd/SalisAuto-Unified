@@ -16,6 +16,8 @@ const finance = vi.hoisted(() => ({
   summary: null as Record<string, unknown> | null,
   tax: null as Record<string, unknown> | null,
   tb: null as Record<string, unknown> | null,
+  tbp: null as Record<string, unknown> | null,
+  gl: null as Record<string, unknown> | null,
 }))
 const rows = vi.hoisted(() => ({
   invoices: [] as Record<string, unknown>[],
@@ -47,6 +49,8 @@ vi.mock('@/screens/accounting/useFinanceReports', () => ({
   useInvoicesSummary: () => ({ data: finance.summary, isLoading: false, error: null, refetch: () => undefined }),
   useTaxReturn: () => ({ data: finance.tax, isLoading: false, error: null, refetch: () => undefined }),
   useTrialBalance: () => ({ data: finance.tb, isLoading: false, error: null, refetch: () => undefined }),
+  useTrialBalanceByPeriod: () => ({ data: finance.tbp, isLoading: false, error: null, refetch: () => undefined }),
+  useGeneralLedger: () => ({ data: finance.gl, isLoading: false, error: null, refetch: () => undefined }),
 }))
 
 vi.mock('@/data/useCollection', async () => {
@@ -154,6 +158,8 @@ beforeEach(() => {
   finance.summary = null
   finance.tax = null
   finance.tb = null
+  finance.tbp = null
+  finance.gl = null
   rows.invoices = [serverInvoice()]
   rows.expenses = []
   rows.chartOfAccounts = [
@@ -303,30 +309,68 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
 
 const TRIAL_BALANCE_WITH_ACCOUNTS = { ...TRIAL_BALANCE, accounts: TRIAL_BALANCE_ACCOUNTS }
 
-describe('GeneralLedger — trialBalance accounts', () => {
-  it('fixture: names the gap, invents no account rows', async () => {
+/* Finance F1-09 (F2): the Trial Balance and General Ledger read their own
+ * endpoints, `trial-balance-by-period` and `general-ledger`. Figures below are
+ * one account with a carried-in balance and two posted items, signed debit
+ * minus credit as the server sends them. */
+const TB_PERIOD = {
+  from: '2026-01-01',
+  to: null,
+  groupLevel: 0,
+  branchScoped: false,
+  accounts: [
+    { accountId: 'acc-cash', code: '1001', name: 'Cash in Hand', nameAr: null, accountType: 'asset_cash', groupId: null, initialHalalas: 50_000, debitHalalas: 30_000, creditHalalas: 10_000, endHalalas: 70_000 },
+    { accountId: 'acc-rev', code: '4001', name: 'Service Revenue', nameAr: null, accountType: 'income', groupId: null, initialHalalas: -50_000, debitHalalas: 0, creditHalalas: 20_000, endHalalas: -70_000 },
+  ],
+  groups: [],
+  totals: { initialHalalas: 0, debitHalalas: 30_000, creditHalalas: 30_000, endHalalas: 0 },
+  balanced: true,
+}
+
+const GENERAL_LEDGER = {
+  account: { accountId: 'acc-cash', code: '1001', name: 'Cash in Hand', nameAr: null, accountType: 'asset_cash' },
+  from: '2026-01-01',
+  to: null,
+  openingHalalas: 50_000,
+  debitHalalas: 30_000,
+  creditHalalas: 10_000,
+  closingHalalas: 70_000,
+  accountBalanceHalalas: 70_000,
+  branchScoped: false,
+  lineCount: 2,
+  truncated: false,
+  lines: [
+    { lineId: 'l1', entryId: 'e1', entryCode: 'JE-0001', date: '2026-02-01', journalCode: 'CSH', moveType: 'entry', ref: null, label: 'Counter sale', partnerId: null, matchingNumber: null, debitHalalas: 30_000, creditHalalas: 0, balanceHalalas: 80_000 },
+    { lineId: 'l2', entryId: 'e2', entryCode: 'JE-0002', date: '2026-02-03', journalCode: 'CSH', moveType: 'entry', ref: null, label: 'Bank deposit', partnerId: null, matchingNumber: null, debitHalalas: 0, creditHalalas: 10_000, balanceHalalas: 70_000 },
+  ],
+}
+
+describe('GeneralLedger — one account’s journal items', () => {
+  it('fixture: names the gap, invents no lines', async () => {
     const { GeneralLedger } = await import('@/screens/accounting/GeneralLedger')
     renderScreen(GeneralLedger, { role: 'accountant' })
     expect(screen.getByText('Connect the API')).toBeInTheDocument()
-    expect(screen.getByText(/accounting\/reports\/trial-balance/)).toBeInTheDocument()
-    expect(screen.queryByText('Cash in Hand')).not.toBeInTheDocument()
+    expect(screen.queryByText('Counter sale')).not.toBeInTheDocument()
     expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
   })
 
-  it('live: renders the real chart-of-accounts rows with debit/credit placement', async () => {
+  it('live: lists the items with the server running balance, ending on the closing balance', async () => {
     flags.live = true
-    finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
+    finance.tbp = TB_PERIOD
+    finance.gl = GENERAL_LEDGER
     const { GeneralLedger } = await import('@/screens/accounting/GeneralLedger')
-    renderScreen(GeneralLedger, { role: 'accountant' })
+    renderScreen(GeneralLedger, { role: 'accountant', route: '/general-ledger?accountId=acc-cash' })
     expect(screen.queryByText('Connect the API')).not.toBeInTheDocument()
-    expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
-    expect(screen.getByText('Service Revenue')).toBeInTheDocument()
-    // Server totals, not a client re-sum of the account rows shown.
-    expect(screen.getAllByText('SAR 2,683,500.00').length).toBeGreaterThan(0) // total debit
+    expect(screen.getByText(/accounting\/reports\/general-ledger/)).toBeInTheDocument()
+    expect(screen.getByText('Counter sale')).toBeInTheDocument()
+    expect(screen.getByText('Bank deposit')).toBeInTheDocument()
+    // Running balance after the first item, and the closing balance it ends on.
+    expect(screen.getAllByText('SAR 800.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('SAR 700.00').length).toBeGreaterThan(0)
   })
 })
 
-describe('TrialBalance — trialBalance accounts', () => {
+describe('TrialBalance — by period', () => {
   it('fixture: names the gap, invents no account rows', async () => {
     const { TrialBalance } = await import('@/screens/accounting/TrialBalance')
     renderScreen(TrialBalance, { role: 'accountant' })
@@ -335,12 +379,24 @@ describe('TrialBalance — trialBalance accounts', () => {
     expect(screen.queryByText('Owner Equity')).not.toBeInTheDocument()
   })
 
-  it('live: renders the server debit/credit columns and the honest imbalance', async () => {
+  it('live: renders initial, period and end balances from the server', async () => {
     flags.live = true
-    finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
+    finance.tbp = TB_PERIOD
     const { TrialBalance } = await import('@/screens/accounting/TrialBalance')
     renderScreen(TrialBalance, { role: 'accountant' })
-    expect(screen.getByText('Salaries and Wages')).toBeInTheDocument()
+    expect(screen.getByText(/accounting\/reports\/trial-balance-by-period/)).toBeInTheDocument()
+    expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
+    expect(screen.getAllByText('SAR 500.00').length).toBeGreaterThan(0) // initial
+    expect(
+      screen.queryByText('The trial balance does not balance — total debits do not equal total credits.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('live: says so when the period does not balance', async () => {
+    flags.live = true
+    finance.tbp = { ...TB_PERIOD, balanced: false }
+    const { TrialBalance } = await import('@/screens/accounting/TrialBalance')
+    renderScreen(TrialBalance, { role: 'accountant' })
     expect(
       screen.getByText('The trial balance does not balance — total debits do not equal total credits.'),
     ).toBeInTheDocument()

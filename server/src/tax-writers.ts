@@ -15,37 +15,16 @@ import { and, eq, isNull, ne } from 'drizzle-orm'
 import { accountTaxCreate, accountTaxUpdate } from '@salis/contract'
 import {
   accountTaxes,
-  chartOfAccounts,
   creditNoteLines,
   debitNoteLines,
   invoiceLines,
   journalLines,
 } from './db/schema'
-import type { Tx } from './db/tenant'
 import { conflict } from './http/errors'
-import { bilingualBadRequest } from './accounting/taxes'
+import { assertUsableAccounts } from './accounting/taxes'
 import type { Writer } from './writers'
 
 const bilingualConflict = (en: string, ar: string) => conflict(en, { en, ar })
-
-async function assertLiveAccount(tx: Tx, orgId: string, id: unknown, field: string): Promise<void> {
-  if (typeof id !== 'string') return
-  const [account] = await tx
-    .select({ deprecated: chartOfAccounts.deprecated })
-    .from(chartOfAccounts)
-    .where(and(eq(chartOfAccounts.orgId, orgId), eq(chartOfAccounts.id, id), isNull(chartOfAccounts.deletedAt)))
-    .limit(1)
-  if (!account) {
-    throw bilingualBadRequest(
-      'No such account in this organization’s chart of accounts.',
-      'لا يوجد حساب بهذا المعرّف في دليل حسابات هذه المنشأة.',
-      field,
-    )
-  }
-  if (account.deprecated) {
-    throw bilingualBadRequest('This account is archived and cannot be used.', 'هذا الحساب مؤرشف ولا يمكن استخدامه.', field)
-  }
-}
 
 export const TAX_WRITERS: Record<string, Writer> = {
   accountTaxes: {
@@ -54,8 +33,10 @@ export const TAX_WRITERS: Record<string, Writer> = {
     async toColumns(input, ctx, existing) {
       const { tx, principal } = ctx
       const value: Record<string, unknown> = { ...input, branchId: null }
-      await assertLiveAccount(tx, principal.orgId, value.accountId, 'accountId')
-      await assertLiveAccount(tx, principal.orgId, value.refundAccountId, 'refundAccountId')
+      await assertUsableAccounts(tx, principal.orgId, [
+        { field: 'accountId', id: value.accountId },
+        { field: 'refundAccountId', id: value.refundAccountId },
+      ])
       if (typeof value.code === 'string' && value.code !== existing?.code) {
         const [taken] = await tx
           .select({ id: accountTaxes.id })

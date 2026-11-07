@@ -24,28 +24,39 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 439 | `STATUS.json` |
 | Rendering | 439 of 439 | `STATUS.json` |
-| Wired to the API | 310 of 439 | `STATUS.json` |
+| Wired to the API | 308 of 439 | `STATUS.json` |
 | Reading design fixtures | 0 of 439 | `STATUS.json` |
-| Product screens still to connect | 0 of 439 | `MASTER_REGISTRY.json` |
-| Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
+| Product screens still to connect | 2 of 439 | `MASTER_REGISTRY.json` |
+| Screens with no backend collection (BLK-013) | 2 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
 | End-to-end covered | 439 of 439 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 439 of 439 | `STATUS.json` |
 | Tablet verified | 439 of 439 | `STATUS.json` |
-| API endpoints | 1506 | the route files |
-| Test cases | 7566 | the spec files |
+| API endpoints | 1508 | the route files |
+| Test cases | 7604 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 0 | `BLOCKERS.json` |
+| Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 14 of 14 (measured 2026-10-13) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**0 of 439 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**2 of 439 product screens are still not connected to the API** (2 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
-_None open._
+| ID | Severity | Title | What to do | Owner |
+| --- | --- | --- | --- | --- |
+| BLK-013 | HIGH | 2 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+
+## BLK-013 — per-screen inventory
+
+**2 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
+
+| Screen ID | Name | Route | Surface | Module | Domain | Purpose |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-146 | General-Ledger | `/general-ledger` | app | accounting | featuremap | — |
+| F-148 | Trial-Balance | `/trial-balance` | app | accounting | featuremap | — |
 
 ## Open risks
 

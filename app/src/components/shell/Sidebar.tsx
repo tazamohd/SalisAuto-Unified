@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { isFinanceTerm, useFinanceTerms } from '@/lib/finance-terms'
 
 /** Role-filtered, grouped, collapsible sidebar.
  *
@@ -26,6 +27,7 @@ import { useSession } from '@/providers/SessionProvider'
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { t, tPair, rtl } = usePreferences()
   const { nav, userName, roleLabel, signOut } = useSession()
+  const finance = useFinanceTerms()
   const [collapsed, setCollapsed] = useState<readonly string[]>([])
 
   const toggleGroup = (label: string) =>
@@ -78,34 +80,49 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 />
               </button>
               {open
-                ? group.items.map((item) => {
+                ? group.items.map((item, index) => {
                     const label = tPair(item.label)
+                    /* Finance F1-09 (H1): the Accounting group is cut into the
+                     * six Odoo tabs; a heading opens each run of one section. */
+                    const section =
+                      isFinanceTerm(item.section) && item.section !== group.items[index - 1]?.section
+                        ? finance.pair(item.section)
+                        : null
                     return (
-                      <NavLink
-                        key={item.label}
-                        to={item.route ?? '#'}
-                        onClick={onNavigate}
-                        className={({ isActive }) =>
-                          cn(
-                            'flex min-h-12 items-center gap-3 rounded px-3 py-1.5 no-underline',
-                            'transition-colors duration-200 hover:no-underline',
-                            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright',
-                            isActive
-                              ? 'bg-salis-blue text-white'
-                              : 'bg-transparent text-on-navy-dim hover:bg-navy-raised hover:text-white'
-                          )
-                        }
-                      >
-                        <Icon name={group.icon} size={20} className="flex-shrink-0" />
-                        <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                          <span className="truncate text-label">{label.primary}</span>
-                          {label.secondary ? (
-                            <span className="truncate text-[11px] opacity-80">
-                              {label.secondary}
-                            </span>
-                          ) : null}
-                        </span>
-                      </NavLink>
+                      <Fragment key={item.label}>
+                        {section ? (
+                          <span
+                            data-nav-section={item.section}
+                            className="px-3 pt-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-on-navy-muted"
+                          >
+                            {`${section.primary} · ${section.secondary}`}
+                          </span>
+                        ) : null}
+                        <NavLink
+                          to={item.route ?? '#'}
+                          onClick={onNavigate}
+                          className={({ isActive }) =>
+                            cn(
+                              'flex min-h-12 items-center gap-3 rounded px-3 py-1.5 no-underline',
+                              'transition-colors duration-200 hover:no-underline',
+                              'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright',
+                              isActive
+                                ? 'bg-salis-blue text-white'
+                                : 'bg-transparent text-on-navy-dim hover:bg-navy-raised hover:text-white'
+                            )
+                          }
+                        >
+                          <Icon name={group.icon} size={20} className="flex-shrink-0" />
+                          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                            <span className="truncate text-label">{label.primary}</span>
+                            {label.secondary ? (
+                              <span className="truncate text-[11px] opacity-80">
+                                {label.secondary}
+                              </span>
+                            ) : null}
+                          </span>
+                        </NavLink>
+                      </Fragment>
                     )
                   })
                 : null}
