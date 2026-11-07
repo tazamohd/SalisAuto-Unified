@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-681 spec files containing 7277 test cases.
+681 spec files containing 7278 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 545 | 5529 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 545 | 5530 | Handler behaviour, repository seam, presentation |
 | E2E | 42 | 333 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 29 | 371 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 307 | 4153 |
+| server | 307 | 4154 |
 | app | 320 | 2713 |
 | browser | 54 | 411 |
 
@@ -597,7 +597,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/migrate-guard.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/money-transitions.test.ts` | FINANCIAL_INTEGRITY | 29 | manager, owner, accountant, procurement, hr |
 | `server/tests/move-state-trigger.test.ts` | UNIT_OR_API | 5 | — |
-| `server/tests/moves-and-items.test.ts` | UNIT_OR_API | 5 | owner, accountant |
+| `server/tests/moves-and-items.test.ts` | UNIT_OR_API | 6 | owner, accountant, procurement |
 | `server/tests/mvp-coverage-check.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/net-income-by-year.test.ts` | UNIT_OR_API | 9 | owner, accountant, test, technician, frontdesk, parts |
 | `server/tests/no-hardcoded-account-codes.test.ts` | UNIT_OR_API | 1 | — |

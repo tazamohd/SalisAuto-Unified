@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 681,
-    "cases": 7277,
+    "cases": 7278,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 371,
       "SECURITY": 327,
-      "UNIT_OR_API": 5529,
+      "UNIT_OR_API": 5530,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -26200,6 +26200,7 @@
         "a customer invoice is an out_invoice move",
         "a credit note is an out_refund move naming the entry it reverses",
         "a supplier bill is an in_invoice move",
+        "a vendor bill linked to a received order is owed in full",
         "the presenter shows the new fields"
       ],
       "cases": [
@@ -26207,9 +26208,10 @@
         "a payment is a plain entry whose receivable line starts with its own negative residual",
         "sets reversed_entry_id on the reversal and never on the original",
         "names the supplier, the due date and the payable line’s maturity",
+        "starts its payment-state twin at the whole bill, not just the remainder its own payable line carries",
         "lists moveType, state, partner, dates, paymentState and the residual; legacy rows derive state"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": "POST",
@@ -26257,6 +26259,26 @@
           "norm": "accounting/supplier-bills/*/void"
         },
         {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${po.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
           "method": "GET",
           "path": "/accounting/journal-entries/${move.id}",
           "norm": "accounting/journal-entries/*"
@@ -26269,7 +26291,8 @@
       ],
       "touchesRoles": [
         "owner",
-        "accountant"
+        "accountant",
+        "procurement"
       ]
     },
     {

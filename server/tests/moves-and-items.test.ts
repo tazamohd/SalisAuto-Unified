@@ -232,6 +232,56 @@ describe('a supplier bill is an in_invoice move', () => {
   })
 })
 
+describe('a vendor bill linked to a received order is owed in full', () => {
+  it('starts its payment-state twin at the whole bill, not just the remainder its own payable line carries', async () => {
+    const owner = await harness.token('owner')
+    const procurement = await harness.token('procurement')
+    const accountant = await harness.token('accountant')
+    const supplier = await call('POST', '/procurement/suppliers', owner, { name: 'Moves Linked Parts Co' })
+    expect(supplier.statusCode, supplier.body).toBe(201)
+    const supplierId = (supplier.json() as { _id: string })._id
+
+    const raised = await call('POST', '/procurement/purchase-orders', owner, {
+      supplierId,
+      lines: [{ description: 'Brake pads', qty: 2, unitPriceHalalas: 5_000 }],
+    })
+    expect(raised.statusCode, raised.body).toBe(201)
+    const po = raised.json() as { code: string; _id: string }
+    expect((await call('POST', `/procurement/purchase-orders/${po.code}/approve`, procurement, {})).statusCode).toBe(200)
+    const lines = await call('GET', `/procurement/purchase-orders/${po.code}/lines`, procurement)
+    const lineId = ((lines.json() as { rows: { _id: string }[] }).rows[0]!)._id
+    const received = await call(
+      'POST',
+      `/procurement/purchase-orders/${po.code}/receive`,
+      procurement,
+      { lines: [{ lineId, qty: 2 }] },
+      key('recv'),
+    )
+    expect(received.statusCode, received.body).toBe(200)
+
+    // Net 10,000 is wholly accrued by the receipt; the bill's own entry carries
+    // only the VAT on its payable line.
+    const created = await call('POST', '/accounting/supplier-bills', accountant, {
+      supplierId,
+      purchaseOrderId: po._id,
+      supplierBillNumber: `MVL-${Date.now()}`,
+      billDate: '2025-02-01',
+      dueDate: '2031-03-03',
+      netHalalas: 10_000,
+      vatHalalas: 1_500,
+      supplierVatNumber: '300000000000003',
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    const bill = created.json() as { _id: string }
+    expect((await call('POST', `/accounting/supplier-bills/${bill._id}/post`, owner, {})).statusCode).toBe(200)
+
+    const move = await moveOf('supplier_bill', bill._id)
+    const payable = (await itemsOf(move.id)).find((item) => item.account_code === '2000')!
+    expect(Number(payable.credit_halalas)).toBe(1_500)
+    expect(await paymentStateOf(move.id)).toEqual({ payment_state: 'not_paid', amount_residual_halalas: '11500' })
+  })
+})
+
 describe('the presenter shows the new fields', () => {
   it('lists moveType, state, partner, dates, paymentState and the residual; legacy rows derive state', async () => {
     const invoice = await issueInvoice()
