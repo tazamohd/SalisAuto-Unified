@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-681 spec files containing 7278 test cases.
+684 spec files containing 7299 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 545 | 5530 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 547 | 5541 | Handler behaviour, repository seam, presentation |
 | E2E | 42 | 333 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 29 | 371 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 30 | 381 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 21 | 389 | The shared rule functions both sides depend on |
 | SECURITY | 17 | 327 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 307 | 4154 |
-| app | 320 | 2713 |
+| server | 309 | 4172 |
+| app | 321 | 2716 |
 | browser | 54 | 411 |
 
 ## Suites
@@ -323,6 +323,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/native-deep-link.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/native-pages.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/part-warranty-history.test.tsx` | UNIT_OR_API | 3 | manager |
+| `app/tests/partner-accounting-card.test.tsx` | UNIT_OR_API | 3 | customer, owner, technician |
 | `app/tests/port-design-guards.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
@@ -614,11 +615,13 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/otp-resend-cooldown.test.ts` | UNIT_OR_API | 4 | — |
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 17 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
+| `server/tests/partners.test.ts` | UNIT_OR_API | 8 | customer, supplier, owner, procurement, technician, advisor, accountant |
 | `server/tests/parts-network-accepted-quotation-regression.test.ts` | UNIT_OR_API | 2 | procurement |
 | `server/tests/parts-network-bulk.test.ts` | UNIT_OR_API | 12 | procurement, parts, owner, technician, supplier |
 | `server/tests/parts-network.test.ts` | UNIT_OR_API | 34 | procurement, supplier, technician, parts |
 | `server/tests/payment-acceptance-boundary.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, manager |
 | `server/tests/payment-idempotency.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant, technician |
+| `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 10 | accountant, owner, advisor |
 | `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 17 | accountant, advisor, manager |
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr |
 | `server/tests/pdpl.test.ts` | UNIT_OR_API | 21 | customer, owner, manager, advisor, technician |

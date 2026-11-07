@@ -48,6 +48,7 @@ import {
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { applyDebitReversalEffects } from '../accounting/credit-effects'
 import { postJournalEntry } from '../accounting/posting'
+import { documentReceivable, partnerIdFor } from '../accounting/accounts'
 import { writeAudit } from '../audit/audit'
 import { creditNoteLines, creditNoteRefunds, creditNotes, debitNoteLines, debitNotePayments, debitNotes, organizations } from '../db/schema'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../db/document-sequences'
@@ -545,6 +546,9 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
         /* Collecting turns the receivable into cash; revenue was recognised
          * when the note was posted. Numbered in the INV journal with the
          * note itself, to the cash role it always posted to (finance F1-03). */
+        /* F1-05: credits the receivable the note's own posting debited. */
+        const partnerId = await partnerIdFor(tx, { orgId: dn.orgId, customerId: dn.customerId })
+        const receivable = await documentReceivable(tx, dn.orgId, 'debit_note', dn.id)
         await postJournalEntry(tx, { ...principal, branchId: dn.branchId }, {
           journal: 'INV',
           entryDate: paidOn,
@@ -552,13 +556,13 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
           narration: `Payment received against debit note ${dn.code}`,
           source: 'debit_note_payment',
           sourceId: payment.id,
-          partnerId: dn.customerId,
+          partnerId,
           lines: [
             { role: 'cash', debitHalalas: amount, name: `Payment ${dn.code}` },
             {
-              role: 'receivableIndividual',
+              ...receivable,
               creditHalalas: amount,
-              partnerId: dn.customerId,
+              partnerId,
               name: `Payment ${dn.code}`,
               dateMaturity: paidOn,
             },
@@ -1000,6 +1004,7 @@ export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<Invoi
             .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
             .returning()
           if (!after) throw conflict('This credit note changed since you loaded it.')
+          const refundPartnerId = await partnerIdFor(tx, { orgId: cn.orgId, customerId: cn.customerId })
           await postJournalEntry(tx, { ...principal, branchId: cn.branchId }, {
             journal: 'INV',
             entryDate: paidOn,
@@ -1007,12 +1012,12 @@ export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<Invoi
             narration: `Refund against credit note ${cn.code} (${dn.code})`,
             source: 'credit_note_refund',
             sourceId: refund.id,
-            partnerId: cn.customerId,
+            partnerId: refundPartnerId,
             lines: [
               {
                 role: 'customerRefunds',
                 debitHalalas: amount,
-                partnerId: cn.customerId,
+                partnerId: refundPartnerId,
                 name: `Refund ${cn.code}`,
                 dateMaturity: paidOn,
               },

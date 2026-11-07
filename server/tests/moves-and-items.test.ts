@@ -197,6 +197,10 @@ describe('a supplier bill is an in_invoice move', () => {
     const supplier = await call('POST', '/procurement/suppliers', owner, { name: 'Moves Parts Co' })
     expect(supplier.statusCode, supplier.body).toBe(201)
     const supplierId = (supplier.json() as { _id: string })._id
+    /* Finance F1-05: new postings name the supplier's partner, not the
+     * suppliers row. */
+    const [partner] = await rows<{ id: string }>(sql`select id from partners where supplier_id = ${supplierId}`)
+    const partnerId = partner!.id
     const accountant = await harness.token('accountant')
     const created = await call('POST', '/accounting/supplier-bills', accountant, {
       supplierId,
@@ -213,12 +217,12 @@ describe('a supplier bill is an in_invoice move', () => {
 
     const move = await moveOf('supplier_bill', bill._id)
     expect(move.move_type).toBe('in_invoice')
-    expect(move.partner_id).toBe(supplierId)
+    expect(move.partner_id).toBe(partnerId)
     expect(move.invoice_date).toBe('2025-02-01')
     expect(move.invoice_date_due).toBe('2031-03-03')
     const payable = (await itemsOf(move.id)).find((item) => item.account_code === '2000')!
     expect(payable.date_maturity).toBe('2031-03-03')
-    expect(payable.partner_id).toBe(supplierId)
+    expect(payable.partner_id).toBe(partnerId)
     expect(Number(payable.residual)).toBe(-115_000)
     expect(await paymentStateOf(move.id)).toEqual({ payment_state: 'not_paid', amount_residual_halalas: '115000' })
 
@@ -228,7 +232,7 @@ describe('a supplier bill is an in_invoice move', () => {
     const reversal = await moveOf('supplier_bill_void', bill._id)
     expect(reversal.move_type).toBe('in_refund')
     expect(reversal.reversed_entry_id).toBe(move.id)
-    expect(reversal.partner_id).toBe(supplierId)
+    expect(reversal.partner_id).toBe(partnerId)
   })
 })
 

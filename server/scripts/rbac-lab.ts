@@ -58,12 +58,22 @@ const ABSENT_ID = '01JNOSUCHRECORDATALL000001'
  *  validation, which fails closed on the empty object without writing a row. */
 interface Surface {
   module: ModuleId
+  /** Further modules any one of which also grants the letter on this surface
+   *  (`CollectionDef.alsoModules`, finance F1-05: `partners` is read on
+   *  `customers` or `procurement`). The oracle admits a role granted on
+   *  `module` *or* on one of these, as `requireCollectionPermission` does. */
+  alsoModules?: readonly ModuleId[]
   action: GrantAction
   /** Human label for the report, e.g. `GET /customers`. */
   label: string
   method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   url: string
   body?: unknown
+}
+
+/** `granted()` on the surface's module, or on any of its `alsoModules`. */
+function grantedOn(module: ModuleId, alsoModules: readonly ModuleId[] | undefined, action: GrantAction, role: RoleId): boolean {
+  return granted(module, action, role) || (alsoModules ?? []).some((m) => granted(m, action, role))
 }
 
 /** The verdict for one `(surface × role)` request. */
@@ -131,6 +141,7 @@ function collectionSurfaces(): Surface[] {
     if (c.bespoke) continue
     surfaces.push({
       module: c.module,
+      alsoModules: c.alsoModules,
       action: 'v',
       label: `GET /${c.path}`,
       method: 'GET',
@@ -141,9 +152,10 @@ function collectionSurfaces(): Surface[] {
      * a module with no export grant has nothing to disagree about. Every
      * collection's module does carry `x` today, so this covers them all; the
      * guard keeps the probe honest if a future module drops the grant. */
-    if (ROLE_IDS.some((role) => granted(c.module, 'x', role))) {
+    if (ROLE_IDS.some((role) => grantedOn(c.module, c.alsoModules, 'x', role))) {
       surfaces.push({
         module: c.module,
+        alsoModules: c.alsoModules,
         action: 'x',
         label: `GET /${c.path}/export`,
         method: 'GET',
@@ -153,6 +165,7 @@ function collectionSurfaces(): Surface[] {
     if (!c.writable) continue
     surfaces.push({
       module: c.module,
+      alsoModules: c.alsoModules,
       action: 'c',
       label: `POST /${c.path}`,
       method: 'POST',
@@ -161,6 +174,7 @@ function collectionSurfaces(): Surface[] {
     })
     surfaces.push({
       module: c.module,
+      alsoModules: c.alsoModules,
       action: 'e',
       label: `PATCH /${c.path}/:id`,
       method: 'PATCH',
@@ -174,6 +188,7 @@ function collectionSurfaces(): Surface[] {
     if (c.deletable === false) continue
     surfaces.push({
       module: c.module,
+      alsoModules: c.alsoModules,
       action: 'd',
       label: `DELETE /${c.path}/:id`,
       method: 'DELETE',
@@ -799,7 +814,7 @@ export async function runRbacLab(harness: Harness): Promise<LabReport> {
 
   for (const surface of surfaces) {
     for (const role of ROLE_IDS) {
-      const expected = granted(surface.module, surface.action, role)
+      const expected = grantedOn(surface.module, surface.alsoModules, surface.action, role)
       const injected = await inject(harness, surface, tokens.get(role) as string)
       const gate = gateOutcome(injected)
       cells.push({

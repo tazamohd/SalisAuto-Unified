@@ -79,6 +79,11 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   /** Finance F1-03: no design fixture; the seed opens the template journals
    *  (SEED_COHERENCE_EXTRAS). */
   accountJournals: [],
+  /** Finance F1-05: no design fixture; the seed opens the template's payment
+   *  terms, and every customer and supplier gets its partner from the sync
+   *  triggers (SEED_COHERENCE_EXTRAS). */
+  paymentTerms: [],
+  partners: [],
   journalEntries: T.JOURNAL_ENTRIES,
   expenses: T.EXPENSES_DATA,
   /** No design fixture for either — both report-source tables are new (F-028).

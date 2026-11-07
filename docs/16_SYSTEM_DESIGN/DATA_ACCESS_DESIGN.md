@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 131 collections once. `server/src/routes/collections.ts` generates 714 endpoints from those descriptions — list, export, detail, and for the 67 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 133 collections once. `server/src/routes/collections.ts` generates 728 endpoints from those descriptions — list, export, detail, and for the 69 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 247 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 249 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -106,6 +106,8 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | accountGroups | `/accounting/account-groups` | accounting | yes | 3 | 2 | 1 |
 | accountJournals | `/accounting/journals` | accounting | yes | 3 | 3 | 3 |
 | journalEntries | `/accounting/journal-entries` | accounting | read-only | 3 | 4 | 1 |
+| paymentTerms | `/accounting/payment-terms` | accounting | yes | 2 | 2 | 1 |
+| partners | `/partners` | customers | yes | 7 | 4 | 6 |
 | expenses | `/accounting/expenses` | accounting | read-only | 3 | 4 | 2 |
 | bankStatements | `/bank-statements` | accounting | read-only | 2 | 3 | 2 |
 | savedReports | `/saved-reports` | accounting | yes | 2 | 2 | 1 |

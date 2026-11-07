@@ -1042,6 +1042,13 @@
       "when": 1793355600000,
       "tag": "0148_moves_and_items",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1793359200000,
+      "tag": "0149_partners_payment_terms",
+      "breakpoints": true
     }
   ]
 }

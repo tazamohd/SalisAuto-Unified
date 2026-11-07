@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 372 requirements
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 374 requirements
 
 ## What these requirements are, and what they are not
 
@@ -37,12 +37,12 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | ID | Statement | Capability | Endpoints | Screens | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | FR-WORKSHOP-001 | The system provides workshop operations through 44 screens and 281 API endpoints, gated by the `jobcards`, `appointments`, `estimates` permission modules. | CAP-WORKSHOP | 281 | 44 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-CUSTOMERS-001 | The system provides customer management through 4 screens and 24 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 24 | 4 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-CUSTOMERS-001 | The system provides customer management through 4 screens and 31 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 31 | 4 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-VEHICLES-001 | The system provides vehicle management through 18 screens and 135 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 135 | 18 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 11 screens and 66 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 66 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 15 screens and 38 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 38 | 15 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 10 screens and 58 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 58 | 10 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-ACCOUNTING-001 | The system provides accounting and finance through 35 screens and 192 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 192 | 35 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-ACCOUNTING-001 | The system provides accounting and finance through 35 screens and 201 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 201 | 35 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-HR-001 | The system provides hr and payroll through 22 screens and 130 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 130 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 111 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 111 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 17 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -189,6 +189,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-JOURNAL-LINES | `journal_lines` holds 24 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOURNAL-ENTRY-PAYMENT-STATE | `journal_entry_payment_state` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOURNAL-LINE-RECONCILE-STATE | `journal_line_reconcile_state` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-PAYMENT-TERMS | `payment_terms` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-PARTNERS | `partners` holds 45 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-BUDGETS | `budgets` holds 23 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-SALES-TARGETS | `sales_targets` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-EXPENSES | `expenses` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

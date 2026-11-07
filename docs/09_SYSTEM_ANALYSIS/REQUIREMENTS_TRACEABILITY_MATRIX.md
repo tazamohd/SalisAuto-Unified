@@ -27,12 +27,12 @@ Every link below is derived from a real identifier — a permission module, a ta
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 281 | 12 | 44 | 0 | 108 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 44 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 31 | 9 | 4 | 0 | 46 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 44 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 20 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 72 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 24 | 192 | 5 | 35 | 0 | 44 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 22 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 74 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 25 | 201 | 5 | 35 | 0 | 46 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 41 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 32 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
@@ -70,39 +70,44 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (175 of 1462)
+### Endpoints with no linked test (182 of 1478)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| PATCH | `/api/v1/accounting/account-groups/:id` | accounting:e |
+| PATCH | `/api/v1/accounting/account-groups/:id` | accounting:? |
 | GET | `/api/v1/accounting/account-groups/:id/history` | accounting:v |
-| POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:d |
-| POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:e |
-| GET | `/api/v1/accounting/journals/:id` | accounting:v |
+| POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:? |
+| POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:? |
+| GET | `/api/v1/accounting/journals/:id` | accounting:? |
 | GET | `/api/v1/accounting/journals/:id/history` | accounting:v |
-| POST | `/api/v1/accounting/journals/bulk-update` | accounting:e |
-| GET | `/api/v1/accounting/journals/export` | accounting:x |
+| POST | `/api/v1/accounting/journals/bulk-update` | accounting:? |
+| GET | `/api/v1/accounting/journals/export` | accounting:? |
+| GET | `/api/v1/accounting/payment-terms/:id` | accounting:? |
+| GET | `/api/v1/accounting/payment-terms/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/payment-terms/bulk-delete` | accounting:? |
+| POST | `/api/v1/accounting/payment-terms/bulk-update` | accounting:? |
+| GET | `/api/v1/accounting/payment-terms/export` | accounting:? |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v |
 | POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e |
-| GET | `/api/v1/appointment-series/:id` | appointments:v |
+| GET | `/api/v1/appointment-series/:id` | appointments:? |
 | GET | `/api/v1/appointment-series/:id/history` | appointments:v |
-| GET | `/api/v1/appointment-series/export` | appointments:x |
+| GET | `/api/v1/appointment-series/export` | appointments:? |
 | POST | `/api/v1/auth/2fa/recovery-codes` | — |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — |
 | POST | `/api/v1/auth/biometric/punch-challenge` | — |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v |
-| GET | `/api/v1/checklist-templates` | jobcards:v |
-| DELETE | `/api/v1/checklist-templates/:id` | jobcards:d |
-| GET | `/api/v1/checklist-templates/:id` | jobcards:v |
-| PATCH | `/api/v1/checklist-templates/:id` | jobcards:e |
+| GET | `/api/v1/checklist-templates` | jobcards:? |
+| DELETE | `/api/v1/checklist-templates/:id` | jobcards:? |
+| GET | `/api/v1/checklist-templates/:id` | jobcards:? |
+| PATCH | `/api/v1/checklist-templates/:id` | jobcards:? |
 | GET | `/api/v1/checklist-templates/:id/history` | jobcards:v |
-| POST | `/api/v1/checklist-templates/bulk-delete` | jobcards:d |
-| POST | `/api/v1/checklist-templates/bulk-update` | jobcards:e |
-| GET | `/api/v1/checklist-templates/export` | jobcards:x |
+| POST | `/api/v1/checklist-templates/bulk-delete` | jobcards:? |
+| POST | `/api/v1/checklist-templates/bulk-update` | jobcards:? |
+| GET | `/api/v1/checklist-templates/export` | jobcards:? |
 | GET | `/api/v1/commissions/rules` | hr:v |
 | POST | `/api/v1/commissions/rules` | hr:c |
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e |
@@ -114,16 +119,16 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/document-expiry/sweep` | vehicles:e |
 | GET | `/api/v1/document-templates/:id/history` | admin:v |
 | GET | `/api/v1/documents/:id/history` | admin:v |
-| DELETE | `/api/v1/drivers/:id` | vehicles:d |
+| DELETE | `/api/v1/drivers/:id` | vehicles:? |
 | GET | `/api/v1/drivers/:id/history` | vehicles:v |
-| POST | `/api/v1/drivers/bulk-delete` | vehicles:d |
-| POST | `/api/v1/drivers/bulk-update` | vehicles:e |
+| POST | `/api/v1/drivers/bulk-delete` | vehicles:? |
+| POST | `/api/v1/drivers/bulk-update` | vehicles:? |
 | GET | `/api/v1/emerging-technologies/:id/history` | ai:v |
 | GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v |
 | GET | `/api/v1/franchise/units/:id/history` | admin:v |
 | GET | `/api/v1/fuel-logs/:id/history` | vehicles:v |
-| GET | `/api/v1/fuel-logs/export` | vehicles:x |
+| GET | `/api/v1/fuel-logs/export` | vehicles:? |
 | POST | `/api/v1/fuel-logs/import` | vehicles:c |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v |
 | GET | `/api/v1/insurance-case-events/:id/history` | insurance:v |
@@ -131,13 +136,8 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/insurance-incident-parties/:id/history` | insurance:v |
 | GET | `/api/v1/insurance-incidents/:id/history` | insurance:v |
 | GET | `/api/v1/insurance-providers/:id/history` | insurance:v |
-| GET | `/api/v1/insurance-repair-authorizations/:id/history` | insurance:v |
-| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c |
-| GET | `/api/v1/job-timer/reasons` | timeclock:v |
-| GET | `/api/v1/job-timer/settings` | timeclock:v |
-| GET | `/api/v1/loaner-agreements` | vehicles:v |
 
-_…and 115 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 122 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (8 of 30)
 

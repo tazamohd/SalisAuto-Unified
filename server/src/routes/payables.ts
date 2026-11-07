@@ -63,7 +63,7 @@ import {
   type ApAgingBucket,
 } from '@salis/contract'
 import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
-import { supplierPaymentJournal } from '../accounting/accounts'
+import { documentPayable, partnerIdFor, supplierDocumentPosting, supplierPaymentJournal } from '../accounting/accounts'
 import { postJournalEntry, postOnce, postedEntryIdOf } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
@@ -439,6 +439,16 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
        * cleared by its receipts with no VAT moves nothing, and postOnce posts
        * nothing for it: its 2000 credit already exists. */
       const expensed = after.netHalalas - cleared
+      /* F1-05: the vendor's partner — its id, its own payable account (else
+       * the default payable), and the due date from its payment term (else
+       * the bill's own due date). */
+      const counterparty = await supplierDocumentPosting(
+        tx,
+        after.orgId,
+        after.supplierId,
+        after.billDate,
+        after.dueDate,
+      )
       await postOnce(tx, principal, {
         journal: 'BILL',
         entryDate: after.billDate,
@@ -446,12 +456,10 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
         narration: `Supplier bill ${after.code} (${after.supplierName} ${after.supplierBillNumber})${poCode ? ` against ${poCode}` : ''}`,
         source: 'supplier_bill',
         sourceId: after.id,
-        /* F1-04: a vendor bill. `partnerId` is the `suppliers` id until F1-05
-         * introduces `partners`; the payable line falls due on the bill's due date. */
         moveType: 'in_invoice',
-        partnerId: after.supplierId,
+        partnerId: counterparty.partnerId,
         invoiceDate: after.billDate,
-        invoiceDateDue: after.dueDate,
+        invoiceDateDue: counterparty.dueDate,
         /* The whole bill is what the supplier is owed, even when receipts
          * already accrued part of it on an earlier entry (`cleared`): this
          * entry's payable line carries only the rest, but the payment route
@@ -462,11 +470,11 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           { accountCode: after.expenseAccountCode, debitHalalas: expensed, name: `Bill ${after.code}` },
           { role: 'inputVat', debitHalalas: after.vatHalalas, name: 'VAT' },
           {
-            role: 'payable',
+            ...counterparty.payable,
             creditHalalas: after.vatHalalas + expensed,
-            partnerId: after.supplierId,
+            partnerId: counterparty.partnerId,
             name: `Bill ${after.code}`,
-            dateMaturity: after.dueDate,
+            dateMaturity: counterparty.dueDate,
           },
         ],
       })
@@ -588,6 +596,9 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
            * stopped by the required Idempotency-Key before it gets here.
            * From the cash journal for cash, the bank journal otherwise. */
           const paymentJournal = supplierPaymentJournal(input.method)
+          /* F1-05: debits the payable the bill's own entry credited. */
+          const payable = await documentPayable(tx, bill.orgId, bill.supplierId, 'supplier_bill', bill.id)
+          const partnerId = await partnerIdFor(tx, { orgId: bill.orgId, supplierId: bill.supplierId })
           await postJournalEntry(tx, principal, {
             journal: paymentJournal.journal,
             entryDate: paidOn,
@@ -595,12 +606,12 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
             narration: `Payment to ${bill.supplierName} against ${bill.code}`,
             source: 'supplier_bill_payment',
             sourceId: payment.id,
-            partnerId: bill.supplierId,
+            partnerId,
             lines: [
               {
-                role: 'payable',
+                ...payable,
                 debitHalalas: amount,
-                partnerId: bill.supplierId,
+                partnerId,
                 name: `Payment ${bill.code}`,
                 dateMaturity: paidOn,
               },
@@ -714,7 +725,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           /* F1-04: a vendor credit note naming the bill's own entry as the one
            * it reverses; its lines keep the original's partner. */
           moveType: 'in_refund',
-          partnerId: after.supplierId,
+          partnerId: await partnerIdFor(tx, { orgId: after.orgId, supplierId: after.supplierId }),
           invoiceDate: utcToday(),
           invoiceDateDue: utcToday(),
           reversedEntryId: await postedEntryIdOf(tx, 'supplier_bill', before.id),

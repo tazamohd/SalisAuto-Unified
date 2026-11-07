@@ -24,11 +24,11 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 - [x] A10 Odoo columns on `journal_lines`; `journal_line_reconcile_state`; 0106 untouched
 
 ### F1-05 · Partners and payment terms
-- [ ] B1 `partners` table + backfill, non-null `partner_id` everywhere
-- [ ] B2 Identification, VAT, CR, national address
-- [ ] B3 Customer accounting fields (customer_kind, receivable, credit limit, terms)
-- [ ] B4 Vendor accounting fields
-- [ ] B5 `payment_terms` + `computeDueDate`
+- [x] B1 `partners` table + backfill, non-null `partner_id` everywhere (F1-05: new postings write the partner id; F1-04 rows keep the customer / supplier id and are resolved by the presenter, 0106)
+- [x] B2 Identification, VAT, CR, national address (F1-05)
+- [x] B3 Customer accounting fields (customer_kind, receivable, credit limit, terms) (F1-05)
+- [x] B4 Vendor accounting fields (F1-05)
+- [x] B5 `payment_terms` + `computeDueDate` (F1-05)
 
 ### F1-06 · Taxes and invoices as moves
 - [ ] D2 `account_taxes` with grids and accounts

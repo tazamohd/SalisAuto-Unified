@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 681,
-    "cases": 7278,
+    "suites": 684,
+    "cases": 7299,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
-      "FINANCIAL_INTEGRITY": 371,
+      "FINANCIAL_INTEGRITY": 381,
       "SECURITY": 327,
-      "UNIT_OR_API": 5530,
+      "UNIT_OR_API": 5541,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -8873,6 +8873,27 @@
       "touches": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTNER-ACCOUNTING-CARD-TEST-TSX",
+      "file": "app/tests/partner-accounting-card.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartnerAccountingCard"
+      ],
+      "cases": [
+        "shows the partner’s accounting fields and sends only what changed",
+        "is read-only for a role that cannot edit the customer, and bilingual",
+        "says so when no partner is linked"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
+        "owner",
+        "technician"
       ]
     },
     {
@@ -27160,6 +27181,110 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PARTNERS-TEST-TS",
+      "file": "server/tests/partners.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the 0149 backfill",
+        "the sync triggers",
+        "the partners collection",
+        "journal entries name their partner"
+      ],
+      "cases": [
+        "gives every customer and every supplier exactly one partner",
+        "creates, renames and archives a customer’s partner as the customer changes",
+        "does the same for a supplier, Arabic name included",
+        "is invisible to another organization",
+        "stores identification and the National Address, and refuses a VAT number that fails the 15-digit rule",
+        "refuses an override account of the wrong type and an edit of a mirrored field",
+        "needs the module of each side its kind covers",
+        "resolves a partner id and an F1-04 customer id alike"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/${customer._id}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/customers/${customer._id}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/customers/${customer._id}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/procurement/suppliers/${supplier._id}",
+          "norm": "procurement/suppliers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/partners",
+          "norm": "partners"
+        },
+        {
+          "method": "GET",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/partners",
+          "norm": "partners"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries/${encodeURIComponent(entry!.code)}",
+          "norm": "accounting/journal-entries/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries/JE-LEGACY-PARTNER",
+          "norm": "accounting/journal-entries/JE-LEGACY-PARTNER"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "supplier",
+        "owner",
+        "procurement",
+        "technician",
+        "advisor",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
       "file": "server/tests/parts-network-accepted-quotation-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -27665,6 +27790,104 @@
       "touchesRoles": [
         "accountant",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
+      "file": "server/tests/payment-terms.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the template terms",
+        "the payment-terms collection",
+        "invoice due dates follow the customer’s term",
+        "the receivable follows the partner",
+        "the vendor side"
+      ],
+      "cases": [
+        "are seeded for the organization, bilingual, and a second seed adds none",
+        "refuses invalid lines on POST and PATCH",
+        "refuses to delete a term a partner uses, in both languages",
+        "refuses an unknown or archived term on a partner",
+        "a customer on 30 Days gets invoice_date_due and the receivable date_maturity 30 days out",
+        "with no term, the invoice’s own due date stands",
+        "a corporate customer’s invoice debits the corporate receivable and its payment credits the same account",
+        "insurer and fleet customers post to the corporate receivable too; an individual stays on 1100",
+        "honours the partner’s own receivable account on issue and payment",
+        "a vendor’s term sets the bill’s due date and its payable override is credited, then debited by the payment"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${row.partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/payment-terms/${id}",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/payment-terms/${id}",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${billId}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${billId}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "advisor"
       ]
     },
     {

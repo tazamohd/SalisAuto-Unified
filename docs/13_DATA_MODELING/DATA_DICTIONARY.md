@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4885 in total.
+Every column of every table, 4944 in total.
 
 ## `organizations`
 
@@ -2414,6 +2414,93 @@ The mutable twin of a frozen journal line on a reconcilable account (finance F1-
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `journal_line_reconcile_state_org_matching_idx` | no | orgId, matchingNumber |
+
+## `payment_terms`
+
+Odoo's `account.payment.term`. Org-level (`payment_terms_org_level` CHECK, SQL only). `lines` is the contract's `paymentTermLines`: an array of `{ valueType, valueHalalas?, percent?, days, endOfMonth }` with exactly one balance line; `computeDueDate` reads it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `lines` | jsonb | NOT NULL | — | — | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `payment_terms_org_name_idx` | yes | orgId, name |
+| `payment_terms_org_id_key` | yes | orgId, id |
+
+## `partners`
+
+Odoo's `res.partner`: the one counterparty table. Org-level (`partners_org_level` CHECK, SQL only). Every customer and supplier has exactly one partner (`customerId` / `supplierId`), created and kept in step by the `partners_sync_from_customer` / `_supplier` triggers; the partner owns the accounting fields neither table has. Archived with `active`, never deleted.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `is_company` | boolean | NOT NULL | — | false | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `ref` | varchar(32) | nullable | — | — | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vat_number` | varchar(15) | nullable | — | — | — |
+| `cr_number` | varchar(10) | nullable | — | — | — |
+| `email` | varchar(254) | nullable | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `website` | varchar(254) | nullable | — | — | — |
+| `lang` | varchar(2) | nullable | — | — | — |
+| `building_number` | varchar(4) | nullable | — | — | — |
+| `street` | varchar(200) | nullable | — | — | — |
+| `street_ar` | varchar(200) | nullable | — | — | — |
+| `district` | varchar(200) | nullable | — | — | — |
+| `district_ar` | varchar(200) | nullable | — | — | — |
+| `city` | varchar(200) | nullable | — | — | — |
+| `city_ar` | varchar(200) | nullable | — | — | — |
+| `postal_code` | varchar(5) | nullable | — | — | — |
+| `additional_number` | varchar(4) | nullable | — | — | — |
+| `unit_number` | varchar(16) | nullable | — | — | — |
+| `short_address` | varchar(8) | nullable | — | — | — |
+| `customer_kind` | varchar(16) | NOT NULL | — | 'individual' | — |
+| `receivable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `credit_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `payment_term_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `payable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `supplier_payment_term_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `bank_name` | varchar(200) | nullable | — | — | — |
+| `iban` | varchar(24) | nullable | — | — | — |
+| `customer_rank` | integer | NOT NULL | — | 0 | — |
+| `supplier_rank` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partners_org_id_key` | yes | orgId, id |
+| `partners_org_customer_idx` | yes | orgId, customerId |
+| `partners_org_supplier_idx` | yes | orgId, supplierId |
+| `partners_org_ref_idx` | yes | orgId, ref |
+| `partners_org_kind_idx` | no | orgId, kind |
+| `partners_org_vat_idx` | no | orgId, vatNumber |
 
 ## `budgets`
 

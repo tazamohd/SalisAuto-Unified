@@ -175,6 +175,7 @@ import { STAFF_WRITERS } from './staff-writers'
 /* ── finance F1-01: chart of accounts and account groups ── */
 import { COA_WRITERS } from './coa-writers'
 import { JOURNAL_WRITERS } from './journal-writers'
+import { PARTNER_WRITERS } from './partner-writers'
 
 export interface WriteContext {
   tx: Tx
@@ -1719,6 +1720,8 @@ const RAW_WRITERS: Record<string, Writer> = {
   ...COA_WRITERS,
   /* ── finance F1-03: accountJournals — see `journal-writers.ts`. ── */
   ...JOURNAL_WRITERS,
+  /* ── finance F1-05: partners, paymentTerms — see `partner-writers.ts`. ── */
+  ...PARTNER_WRITERS,
 
 
   /* ── NS7 insurance providers ── A tenant-owned register, writable through

@@ -118,5 +118,7 @@ export const financeSeedResult = z.object({
   /** Default-account roles written into the settings row: all the template
    *  maps for a new row, only the NULL ones for an existing row. */
   rolesMapped: z.number().int().min(0),
+  /** Payment terms created (finance F1-05), skipped by name when present. */
+  paymentTermsCreated: z.number().int().min(0),
 })
 export type FinanceSeedResult = z.infer<typeof financeSeedResult>

@@ -23,7 +23,7 @@ import { averageRating } from '@salis/contract'
 import { LEGACY_JOURNAL_LABEL, moveStateOfStatus } from '@salis/contract'
 import * as s from './db/schema'
 import type { Tx } from './db/tenant'
-import { inArray } from 'drizzle-orm'
+import { inArray, or } from 'drizzle-orm'
 import { zatcaShareable as zatcaQrVisible } from './zatca/share'
 import {
   count,
@@ -61,6 +61,12 @@ export interface CollectionDef {
   table: PgTable
   /** Permission module from `RBAC.md`. */
   module: ModuleId
+  /** Further modules any one of which grants a letter on this collection, as
+   *  `module` does (finance F1-05: a partner is read by whoever reads
+   *  customers *or* suppliers). The generic router passes when the principal
+   *  holds the letter on `module` or on one of these; the writer narrows a
+   *  write to the modules the row's own kind needs. */
+  alsoModules?: readonly ModuleId[]
   /** Name recorded in the audit log. */
   entity: string
   /** Columns `?q=` searches, as `ilike`. */
@@ -104,6 +110,64 @@ const define = <T extends PgTable>(
     present: (row: T['$inferSelect']) => unknown
   },
 ): CollectionDef => def as unknown as CollectionDef
+
+/* ── finance F1-05: partner resolution for presenters ── */
+
+interface PartnerSummary {
+  id: string
+  name: string
+  nameAr: string | null
+}
+
+/** Partners by any id a ledger row may hold for them: the partner's own id,
+ *  or the customer / supplier id F1-04 stored. Under the caller's RLS. */
+async function partnersByAnyId(tx: Tx, keys: readonly string[]): Promise<Map<string, PartnerSummary>> {
+  const byKey = new Map<string, PartnerSummary>()
+  if (keys.length === 0) return byKey
+  const found = await tx
+    .select({
+      id: s.partners.id,
+      name: s.partners.name,
+      nameAr: s.partners.nameAr,
+      customerId: s.partners.customerId,
+      supplierId: s.partners.supplierId,
+    })
+    .from(s.partners)
+    .where(
+      or(
+        inArray(s.partners.id, [...keys]),
+        inArray(s.partners.customerId, [...keys]),
+        inArray(s.partners.supplierId, [...keys]),
+      ),
+    )
+  /* The partner's own id wins over a back-reference (COALESCE order). */
+  for (const p of found) {
+    const summary = { id: p.id, name: p.name, nameAr: p.nameAr }
+    if (p.customerId && !byKey.has(p.customerId)) byKey.set(p.customerId, summary)
+    if (p.supplierId && !byKey.has(p.supplierId)) byKey.set(p.supplierId, summary)
+  }
+  for (const p of found) byKey.set(p.id, { id: p.id, name: p.name, nameAr: p.nameAr })
+  return byKey
+}
+
+const partnerOfRow = (row: object): PartnerSummary | null =>
+  (row as { partner?: PartnerSummary | null }).partner ?? null
+
+/** Adds each customer's / supplier's partner id to its row. */
+async function withPartnerIds(tx: Tx, rows: DbRow[], side: 'customer' | 'supplier'): Promise<DbRow[]> {
+  const ids = rows.map((row) => String(row.id))
+  if (ids.length === 0) return rows
+  const column = side === 'customer' ? s.partners.customerId : s.partners.supplierId
+  const found = await tx
+    .select({ id: s.partners.id, ref: column })
+    .from(s.partners)
+    .where(inArray(column, ids))
+  const byRef = new Map(found.map((p) => [String(p.ref), p.id]))
+  return rows.map((row) => ({ ...row, partnerRowId: byRef.get(String(row.id)) ?? null }))
+}
+
+const partnerIdOfRow = (row: object): string | null =>
+  (row as { partnerRowId?: string | null }).partnerRowId ?? null
 
 export const COLLECTIONS: readonly CollectionDef[] = [
   /* ----------------------------------------------------------------- tenancy */
@@ -173,6 +237,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['type', 'fleetId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     writable: true,
+    /* Finance F1-05: the customer's partner id, one query per page. */
+    augment: (tx, rows) => withPartnerIds(tx, rows, 'customer'),
     present: (row) => ({
       ...meta(row),
       name: row.name,
@@ -186,6 +252,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       /* F-027: exposed so the `customers.fleetId → vehicles.customerId` join a
        * fleet needs to list its vehicles is reachable client-side. */
       fleetId: row.fleetId,
+      partnerId: partnerIdOfRow(row),
     }),
   }),
 
@@ -1251,7 +1318,16 @@ export const COLLECTIONS: readonly CollectionDef[] = [
         .from(s.journalEntryPaymentState)
         .where(inArray(s.journalEntryPaymentState.journalEntryId, ids))
       const byId = new Map(twins.map((twin) => [twin.id, twin]))
-      return rows.map((row) => ({ ...row, twin: byId.get(String(row.id)) ?? null }))
+      /* Finance F1-05: the partner, by its own id (postings from F1-05 on) or
+       * by the customer / supplier id F1-04 stored (resolved through the
+       * partner's back-reference; 0106 forbids rewriting those rows). */
+      const partnerKeys = [...new Set(rows.flatMap((row) => (row.partnerId ? [String(row.partnerId)] : [])))]
+      const partnerByKey = await partnersByAnyId(tx, partnerKeys)
+      return rows.map((row) => ({
+        ...row,
+        twin: byId.get(String(row.id)) ?? null,
+        partner: row.partnerId ? (partnerByKey.get(String(row.partnerId)) ?? null) : null,
+      }))
     },
     present: (row) => ({
       ...meta(row),
@@ -1275,12 +1351,101 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       moveType: row.moveType,
       state: row.state ?? moveStateOfStatus(row.status),
       partnerId: row.partnerId,
+      /* F1-05: the resolved partner (see `augment`). */
+      resolvedPartnerId: partnerOfRow(row)?.id ?? null,
+      partnerName: partnerOfRow(row)?.name ?? null,
+      partnerNameAr: partnerOfRow(row)?.nameAr ?? null,
       invoiceDate: row.invoiceDate,
       invoiceDateDue: row.invoiceDateDue,
       reversedEntryId: row.reversedEntryId,
       paymentState: (row as typeof row & { twin?: { paymentState: string } | null }).twin?.paymentState ?? null,
       amountResidualHalalas:
         (row as typeof row & { twin?: { residual: number } | null }).twin?.residual ?? null,
+    }),
+  }),
+
+  /* Odoo's `account.payment.term` (finance F1-05, `drizzle/0149`).
+   * Org-level. Deletable only while no partner names it (the writer's
+   * `beforeDelete`, 409 in both languages); `active` retires one otherwise. */
+  define({
+    key: 'paymentTerms',
+    path: 'accounting/payment-terms',
+    table: s.paymentTerms,
+    module: 'accounting',
+    entity: 'payment_term',
+    search: ['name', 'nameAr'],
+    sortable: ['name', 'createdAt'],
+    filterable: ['active'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    deletable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      nameAr: row.nameAr ?? '',
+      lines: row.lines,
+      active: row.active,
+      odooExternalId: row.odooExternalId ?? '',
+    }),
+  }),
+
+  /* Odoo's `res.partner` (finance F1-05, `drizzle/0149`): the one
+   * counterparty table, a mirror of each customer and supplier (kept in step
+   * by triggers) plus the accounting fields neither carries. Read on
+   * `customers:v` or `procurement:v` (the supplier directory's module); a
+   * write needs `c` / `e` on the module of each side the partner's kind
+   * covers (`WRITERS.partners`). Archived with `active`, never deleted. */
+  define({
+    key: 'partners',
+    path: 'partners',
+    table: s.partners,
+    module: 'customers',
+    alsoModules: ['procurement'],
+    entity: 'partner',
+    search: ['name', 'nameAr', 'ref', 'vatNumber', 'crNumber', 'phone', 'email'],
+    sortable: ['name', 'ref', 'kind', 'createdAt'],
+    filterable: ['kind', 'active', 'customerKind', 'customerId', 'supplierId', 'isCompany'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    deletable: false,
+    present: (row) => ({
+      ...meta(row),
+      kind: row.kind,
+      isCompany: row.isCompany,
+      name: row.name,
+      nameAr: row.nameAr ?? null,
+      ref: row.ref ?? null,
+      active: row.active,
+      odooExternalId: row.odooExternalId ?? null,
+      customerId: row.customerId,
+      supplierId: row.supplierId,
+      vatNumber: row.vatNumber ?? null,
+      crNumber: row.crNumber ?? null,
+      email: row.email ?? null,
+      phone: row.phone ?? null,
+      website: row.website ?? null,
+      lang: row.lang ?? null,
+      buildingNumber: row.buildingNumber ?? null,
+      street: row.street ?? null,
+      streetAr: row.streetAr ?? null,
+      district: row.district ?? null,
+      districtAr: row.districtAr ?? null,
+      city: row.city ?? null,
+      cityAr: row.cityAr ?? null,
+      postalCode: row.postalCode ?? null,
+      additionalNumber: row.additionalNumber ?? null,
+      unitNumber: row.unitNumber ?? null,
+      shortAddress: row.shortAddress ?? null,
+      customerKind: row.customerKind,
+      receivableAccountId: row.receivableAccountId,
+      creditLimitHalalas: row.creditLimitHalalas == null ? null : count(row.creditLimitHalalas),
+      paymentTermId: row.paymentTermId,
+      payableAccountId: row.payableAccountId,
+      supplierPaymentTermId: row.supplierPaymentTermId,
+      bankName: row.bankName ?? null,
+      iban: row.iban ?? null,
+      customerRank: row.customerRank,
+      supplierRank: row.supplierRank,
     }),
   }),
 
@@ -2939,6 +3104,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
     writable: true,
+    /* Finance F1-05: the supplier's partner id, one query per page. */
+    augment: (tx, rows) => withPartnerIds(tx, rows, 'supplier'),
     present: (row) => ({
       ...meta(row),
       id: row.code,
@@ -2949,6 +3116,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       contactPhone: row.contactPhone ?? null,
       contactEmail: row.contactEmail ?? null,
       status: row.status,
+      partnerId: partnerIdOfRow(row),
     }),
   }),
 
@@ -3923,6 +4091,12 @@ export function collectionByPath(path: string): CollectionDef | undefined {
 export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; rowKeys: readonly string[] }[]>> = {
   parts: [{ ruleField: 'Part cost / margin', rowKeys: ['costHalalas'] }],
   customers: [{ ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] }],
+  /* Finance F1-05: a partner mirrors its customer's phone and e-mail, and
+   * carries the vendor's bank details. */
+  partners: [
+    { ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] },
+    { ruleField: 'Bank account details', rowKeys: ['iban', 'bankName'] },
+  ],
   /* Salary and pay (vertical B). The raw `*Halalas` keys are already swept by
    * `GLOBAL_REDACTIONS` for the `Employee salary` rule; these entries add the
    * *formatted* strings the presenter emits beside them, so a role the rule

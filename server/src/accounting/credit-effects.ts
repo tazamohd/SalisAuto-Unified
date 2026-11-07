@@ -31,6 +31,7 @@ import { creditNotes, debitNotes, invoices } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from './posting'
+import { documentReceivable, partnerIdFor } from './accounts'
 
 type InvoiceRow = typeof invoices.$inferSelect
 type CreditNoteRow = typeof creditNotes.$inferSelect
@@ -95,6 +96,9 @@ export async function applyCreditNoteEffects(
    * Customer Refunds Payable for the part already paid, now owed back. A zero
    * line is dropped by postJournalEntry. Dated at the note's tax point. */
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  /* F1-05: the partner's id, and the receivable the invoice's issue debited. */
+  const partnerId = await partnerIdFor(tx, { orgId: invoice.orgId, customerId: note.customerId ?? invoice.customerId })
+  const receivable = await documentReceivable(tx, invoice.orgId, 'invoice', invoice.id)
   await postJournalEntry(tx, principal, {
     journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
@@ -107,7 +111,7 @@ export async function applyCreditNoteEffects(
      * posted before F1-04 has one too; a legacy invoice with no entry has
      * none). The receivable credit falls due at the tax point. */
     moveType: 'out_refund',
-    partnerId: note.customerId ?? invoice.customerId,
+    partnerId,
     invoiceDate: issuedOn.toISOString().slice(0, 10),
     invoiceDateDue: issuedOn.toISOString().slice(0, 10),
     reversedEntryId: await postedEntryIdOf(tx, 'invoice', invoice.id),
@@ -115,16 +119,16 @@ export async function applyCreditNoteEffects(
       { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas, name: `Credit note ${note.code}` },
       { role: 'outputVat', debitHalalas: note.taxHalalas, name: 'VAT' },
       {
-        role: 'receivableIndividual',
+        ...receivable,
         creditHalalas: settle.appliedHalalas,
-        partnerId: note.customerId ?? invoice.customerId,
+        partnerId,
         name: `Credit note ${note.code}`,
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },
       {
         role: 'customerRefunds',
         creditHalalas: settle.refundableHalalas,
-        partnerId: note.customerId ?? invoice.customerId,
+        partnerId,
         name: `Credit note ${note.code}`,
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },
@@ -211,6 +215,12 @@ export async function applyDebitReversalEffects(
   if (!noteAfter || !debitAfter) throw new Error('reversal effects: the note or its debit note vanished under lock')
 
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  /* F1-05: the partner's id, and the receivable the debit note debited. */
+  const partnerId = await partnerIdFor(tx, {
+    orgId: debitNote.orgId,
+    customerId: note.customerId ?? debitNote.customerId,
+  })
+  const receivable = await documentReceivable(tx, debitNote.orgId, 'debit_note', debitNote.id)
   await postJournalEntry(tx, principal, {
     journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
@@ -220,7 +230,7 @@ export async function applyDebitReversalEffects(
     sourceId: note.id,
     /* F1-04: reverses the debit note's own entry (`out_invoice`). */
     moveType: 'out_refund',
-    partnerId: note.customerId ?? debitNote.customerId,
+    partnerId,
     invoiceDate: issuedOn.toISOString().slice(0, 10),
     invoiceDateDue: issuedOn.toISOString().slice(0, 10),
     reversedEntryId: await postedEntryIdOf(tx, 'debit_note', debitNote.id),
@@ -228,16 +238,16 @@ export async function applyDebitReversalEffects(
       { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas, name: `Credit note ${note.code}` },
       { role: 'outputVat', debitHalalas: note.taxHalalas, name: 'VAT' },
       {
-        role: 'receivableIndividual',
+        ...receivable,
         creditHalalas: applied,
-        partnerId: note.customerId ?? debitNote.customerId,
+        partnerId,
         name: `Credit note ${note.code}`,
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },
       {
         role: 'customerRefunds',
         creditHalalas: refundable,
-        partnerId: note.customerId ?? debitNote.customerId,
+        partnerId,
         name: `Credit note ${note.code}`,
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },

@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 267,
-    "tenantScoped": 256,
-    "branchScoped": 249,
-    "softDelete": 247,
-    "versioned": 249,
-    "audited": 245,
-    "withMoneyColumns": 75,
-    "rlsEnabled": 260,
-    "columns": 4885
+    "entities": 269,
+    "tenantScoped": 258,
+    "branchScoped": 251,
+    "softDelete": 249,
+    "versioned": 251,
+    "audited": 247,
+    "withMoneyColumns": 76,
+    "rlsEnabled": 262,
+    "columns": 4944
   },
   "entities": [
     {
@@ -358,6 +358,7 @@
         "REL-CUSTOMER-FEEDBACK-ORG-ID",
         "REL-CHART-OF-ACCOUNTS-ORG-ID",
         "REL-ACCOUNT-GROUPS-ORG-ID",
+        "REL-PAYMENT-TERMS-ORG-ID",
         "REL-BUDGETS-ORG-ID",
         "REL-SALES-TARGETS-ORG-ID",
         "REL-EXPENSES-ORG-ID",
@@ -1488,6 +1489,8 @@
         "REL-JOURNAL-LINES-BRANCH-ID",
         "REL-JOURNAL-ENTRY-PAYMENT-STATE-BRANCH-ID",
         "REL-JOURNAL-LINE-RECONCILE-STATE-BRANCH-ID",
+        "REL-PAYMENT-TERMS-BRANCH-ID",
+        "REL-PARTNERS-BRANCH-ID",
         "REL-BUDGETS-BRANCH-ID",
         "REL-SALES-TARGETS-BRANCH-ID",
         "REL-EXPENSES-BRANCH-ID",
@@ -5224,6 +5227,8 @@
         "REL-CREDIT-NOTES-CUSTOMER-ID",
         "REL-DEBIT-NOTES-CUSTOMER-ID",
         "REL-CUSTOMER-FEEDBACK-CUSTOMER-ID",
+        "REL-PARTNERS-ORG-ID",
+        "REL-PARTNERS-CUSTOMER-ID",
         "REL-INSURANCE-POLICIES-CUSTOMER-ID",
         "REL-LOAN-CONTRACTS-CUSTOMER-ID",
         "REL-PORTAL-MESSAGES-CUSTOMER-ID",
@@ -5267,6 +5272,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-LOYALTY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-RETENTION-TEST-TS",
@@ -22297,6 +22303,7 @@
         "REL-USERS-SUPPLIER-ID",
         "REL-PURCHASE-ORDERS-SUPPLIER-ID",
         "REL-REORDER-RULES-PREFERRED-SUPPLIER-ID",
+        "REL-PARTNERS-SUPPLIER-ID",
         "REL-PARTS-NETWORK-MEMBERS-ORG-ID",
         "REL-PARTS-NETWORK-MEMBERS-SUPPLIER-ID",
         "REL-CONTRACTS-SUPPLIER-ID",
@@ -27337,6 +27344,8 @@
         "REL-COMPANY-ACCOUNTING-SETTINGS-BANK-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-MADA-CLEARING-ACCOUNT-ID",
         "REL-JOURNAL-LINES-ACCOUNT-ID",
+        "REL-PARTNERS-RECEIVABLE-ACCOUNT-ID",
+        "REL-PARTNERS-PAYABLE-ACCOUNT-ID",
         "REL-BUDGETS-ACCOUNT-ID"
       ],
       "rlsEnabled": true,
@@ -29951,7 +29960,8 @@
       "collection": "journalEntries",
       "relationshipsOut": [
         "REL-JOURNAL-ENTRIES-BRANCH-ID",
-        "REL-JOURNAL-ENTRIES-JOURNAL-ID"
+        "REL-JOURNAL-ENTRIES-JOURNAL-ID",
+        "REL-JOURNAL-ENTRIES-PARTNER-ID"
       ],
       "relationshipsIn": [
         "REL-JOURNAL-LINES-ORG-ID",
@@ -30439,6 +30449,7 @@
         "REL-JOURNAL-LINES-BRANCH-ID",
         "REL-JOURNAL-LINES-JOURNAL-ENTRY-ID",
         "REL-JOURNAL-LINES-ACCOUNT-ID",
+        "REL-JOURNAL-LINES-PARTNER-ID",
         "REL-JOURNAL-LINES-PART-ID"
       ],
       "relationshipsIn": [
@@ -30796,6 +30807,1209 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": []
+    },
+    {
+      "id": "ENT-PAYMENT-TERMS",
+      "property": "paymentTerms",
+      "table": "payment_terms",
+      "description": "Odoo's `account.payment.term`. Org-level (`payment_terms_org_level` CHECK, SQL only). `lines` is the contract's `paymentTermLines`: an array of `{ valueType, valueHalalas?, percent?, days, endOfMonth }` with exactly one balance line; `computeDueDate` reads it.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lines",
+          "column": "lines",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odooExternalId",
+          "column": "odoo_external_id",
+          "type": "varchar",
+          "via": null,
+          "length": "128",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "payment_terms_org_name_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "name"
+          ]
+        },
+        {
+          "name": "payment_terms_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "paymentTerms",
+      "relationshipsOut": [
+        "REL-PAYMENT-TERMS-ORG-ID",
+        "REL-PAYMENT-TERMS-BRANCH-ID"
+      ],
+      "relationshipsIn": [
+        "REL-PARTNERS-PAYMENT-TERM-ID",
+        "REL-PARTNERS-SUPPLIER-PAYMENT-TERM-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": [
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+      ]
+    },
+    {
+      "id": "ENT-PARTNERS",
+      "property": "partners",
+      "table": "partners",
+      "description": "Odoo's `res.partner`: the one counterparty table. Org-level (`partners_org_level` CHECK, SQL only). Every customer and supplier has exactly one partner (`customerId` / `supplierId`), created and kept in step by the `partners_sync_from_customer` / `_supplier` triggers; the partner owns the accounting fields neither table has. Archived with `active`, never deleted.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "kind",
+          "column": "kind",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "isCompany",
+          "column": "is_company",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "ref",
+          "column": "ref",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odooExternalId",
+          "column": "odoo_external_id",
+          "type": "varchar",
+          "via": null,
+          "length": "128",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "supplierId",
+          "column": "supplier_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "vatNumber",
+          "column": "vat_number",
+          "type": "varchar",
+          "via": null,
+          "length": "15",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "crNumber",
+          "column": "cr_number",
+          "type": "varchar",
+          "via": null,
+          "length": "10",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "email",
+          "column": "email",
+          "type": "varchar",
+          "via": null,
+          "length": "254",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "phone",
+          "column": "phone",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "website",
+          "column": "website",
+          "type": "varchar",
+          "via": null,
+          "length": "254",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lang",
+          "column": "lang",
+          "type": "varchar",
+          "via": null,
+          "length": "2",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "buildingNumber",
+          "column": "building_number",
+          "type": "varchar",
+          "via": null,
+          "length": "4",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "street",
+          "column": "street",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "streetAr",
+          "column": "street_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "district",
+          "column": "district",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "districtAr",
+          "column": "district_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "city",
+          "column": "city",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "cityAr",
+          "column": "city_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "postalCode",
+          "column": "postal_code",
+          "type": "varchar",
+          "via": null,
+          "length": "5",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "additionalNumber",
+          "column": "additional_number",
+          "type": "varchar",
+          "via": null,
+          "length": "4",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "unitNumber",
+          "column": "unit_number",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "shortAddress",
+          "column": "short_address",
+          "type": "varchar",
+          "via": null,
+          "length": "8",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerKind",
+          "column": "customer_kind",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'individual'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "receivableAccountId",
+          "column": "receivable_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "creditLimitHalalas",
+          "column": "credit_limit_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "paymentTermId",
+          "column": "payment_term_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "payableAccountId",
+          "column": "payable_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "supplierPaymentTermId",
+          "column": "supplier_payment_term_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "bankName",
+          "column": "bank_name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "iban",
+          "column": "iban",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerRank",
+          "column": "customer_rank",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "supplierRank",
+          "column": "supplier_rank",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "partners_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
+          "name": "partners_org_customer_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "customerId"
+          ]
+        },
+        {
+          "name": "partners_org_supplier_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "supplierId"
+          ]
+        },
+        {
+          "name": "partners_org_ref_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "ref"
+          ]
+        },
+        {
+          "name": "partners_org_kind_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "kind"
+          ]
+        },
+        {
+          "name": "partners_org_vat_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "vatNumber"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "partners_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "partners_supplier_fk",
+          "columns": [
+            "orgId",
+            "supplierId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "suppliers",
+              "column": "orgId"
+            },
+            {
+              "table": "suppliers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "supplier_id"
+          ],
+          "referencesTable": "suppliers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "partners_receivable_account_fk",
+          "columns": [
+            "orgId",
+            "receivableAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "receivable_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "partners_payable_account_fk",
+          "columns": [
+            "orgId",
+            "payableAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "payable_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "partners_payment_term_fk",
+          "columns": [
+            "orgId",
+            "paymentTermId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "paymentTerms",
+              "column": "orgId"
+            },
+            {
+              "table": "paymentTerms",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "payment_term_id"
+          ],
+          "referencesTable": "payment_terms",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "partners_supplier_payment_term_fk",
+          "columns": [
+            "orgId",
+            "supplierPaymentTermId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "paymentTerms",
+              "column": "orgId"
+            },
+            {
+              "table": "paymentTerms",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "supplier_payment_term_id"
+          ],
+          "referencesTable": "payment_terms",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "credit_limit_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [
+        "API-PARTNERS-GET-LIST",
+        "API-PARTNERS-POST-LIST",
+        "API-PARTNERS-GETID",
+        "API-PARTNERS-PATCHID",
+        "API-PARTNERS-POSTBULK-UPDATE",
+        "API-PARTNERS-GETEXPORT"
+      ],
+      "collection": "partners",
+      "relationshipsOut": [
+        "REL-PARTNERS-ORG-ID",
+        "REL-PARTNERS-BRANCH-ID",
+        "REL-PARTNERS-CUSTOMER-ID",
+        "REL-PARTNERS-SUPPLIER-ID",
+        "REL-PARTNERS-RECEIVABLE-ACCOUNT-ID",
+        "REL-PARTNERS-PAYMENT-TERM-ID",
+        "REL-PARTNERS-PAYABLE-ACCOUNT-ID",
+        "REL-PARTNERS-SUPPLIER-PAYMENT-TERM-ID"
+      ],
+      "relationshipsIn": [
+        "REL-JOURNAL-ENTRIES-PARTNER-ID",
+        "REL-JOURNAL-LINES-PARTNER-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": [
+        "TS-APP-TESTS-COMPONENT-PACK-AA-FINANCE-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-BUDGETS",

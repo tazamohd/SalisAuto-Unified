@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 779 relationships in the model, **357 are backed by a database foreign key** and **422 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 791 relationships in the model, **365 are backed by a database foreign key** and **426 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -288,15 +288,27 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOURNAL-SEQUENCES-JOURNAL-ID | `journal_sequences` | `journal_id` | `account_journals` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-JOURNAL-ENTRIES-BRANCH-ID | `journal_entries` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-ENTRIES-JOURNAL-ID | `journal_entries` | `journal_id` | `account_journals` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-JOURNAL-ENTRIES-PARTNER-ID | `journal_entries` | `partner_id` | `partners` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOURNAL-LINES-ORG-ID | `journal_lines` | `org_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-LINES-BRANCH-ID | `journal_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-LINES-JOURNAL-ENTRY-ID | `journal_lines` | `journal_entry_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-LINES-ACCOUNT-ID | `journal_lines` | `account_id` | `chart_of_accounts` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOURNAL-LINES-PARTNER-ID | `journal_lines` | `partner_id` | `partners` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-LINES-PART-ID | `journal_lines` | `part_id` | `parts` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-ENTRY-PAYMENT-STATE-ORG-ID | `journal_entry_payment_state` | `org_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-ENTRY-PAYMENT-STATE-BRANCH-ID | `journal_entry_payment_state` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-LINE-RECONCILE-STATE-ORG-ID | `journal_line_reconcile_state` | `org_id` | `journal_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-LINE-RECONCILE-STATE-BRANCH-ID | `journal_line_reconcile_state` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PAYMENT-TERMS-ORG-ID | `payment_terms` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PAYMENT-TERMS-BRANCH-ID | `payment_terms` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTNERS-ORG-ID | `partners` | `org_id` | `customers` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTNERS-BRANCH-ID | `partners` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTNERS-CUSTOMER-ID | `partners` | `customer_id` | `customers` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-PARTNERS-SUPPLIER-ID | `partners` | `supplier_id` | `suppliers` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-PARTNERS-RECEIVABLE-ACCOUNT-ID | `partners` | `receivable_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-PARTNERS-PAYMENT-TERM-ID | `partners` | `payment_term_id` | `payment_terms` | many-to-one | optional | DECLARED (FK) | no |
+| REL-PARTNERS-PAYABLE-ACCOUNT-ID | `partners` | `payable_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-PARTNERS-SUPPLIER-PAYMENT-TERM-ID | `partners` | `supplier_payment_term_id` | `payment_terms` | many-to-one | optional | DECLARED (FK) | no |
 | REL-BUDGETS-ORG-ID | `budgets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-BUDGETS-BRANCH-ID | `budgets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-BUDGETS-ACCOUNT-ID | `budgets` | `account_id` | `chart_of_accounts` | many-to-one | mandatory | **INFERRED** | no |
@@ -832,10 +844,10 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `account_groups` | `odoo_external_id` |
 | `account_journals` | `odoo_external_id` |
 | `journal_entries` | `source_id` |
-| `journal_entries` | `partner_id` |
-| `journal_lines` | `partner_id` |
 | `journal_lines` | `tax_id` |
 | `journal_lines` | `tax_base_line_id` |
+| `payment_terms` | `odoo_external_id` |
+| `partners` | `odoo_external_id` |
 | `insurance_claims` | `incident_id` |
 | `parts_network_requests` | `member_id` |
 | `parts_network_quotations` | `member_id` |

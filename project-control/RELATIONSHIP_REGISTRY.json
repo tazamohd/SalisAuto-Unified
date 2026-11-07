@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 779,
-    "declared": 357,
-    "inferred": 422,
+    "relationships": 791,
+    "declared": 365,
+    "inferred": 426,
     "orphanReferenceColumns": 117
   },
   "orphanReferences": [
@@ -119,20 +119,20 @@
       "column": "source_id"
     },
     {
-      "table": "journal_entries",
-      "column": "partner_id"
-    },
-    {
-      "table": "journal_lines",
-      "column": "partner_id"
-    },
-    {
       "table": "journal_lines",
       "column": "tax_id"
     },
     {
       "table": "journal_lines",
       "column": "tax_base_line_id"
+    },
+    {
+      "table": "payment_terms",
+      "column": "odoo_external_id"
+    },
+    {
+      "table": "partners",
+      "column": "odoo_external_id"
     },
     {
       "table": "insurance_claims",
@@ -4505,6 +4505,21 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
+      "id": "REL-JOURNAL-ENTRIES-PARTNER-ID",
+      "from": "journal_entries",
+      "fromColumn": "partner_id",
+      "to": "partners",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
       "id": "REL-JOURNAL-LINES-ORG-ID",
       "from": "journal_lines",
       "fromColumn": "org_id",
@@ -4562,6 +4577,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOURNAL-LINES-PARTNER-ID",
+      "from": "journal_lines",
+      "fromColumn": "partner_id",
+      "to": "partners",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
       "evidence": "server/src/db/schema.ts"
     },
     {
@@ -4634,6 +4664,156 @@
       "optionality": "optional",
       "enforcement": "INFERRED",
       "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PAYMENT-TERMS-ORG-ID",
+      "from": "payment_terms",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PAYMENT-TERMS-BRANCH-ID",
+      "from": "payment_terms",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNERS-ORG-ID",
+      "from": "partners",
+      "fromColumn": "org_id",
+      "to": "customers",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, org_id) → customers (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNERS-BRANCH-ID",
+      "from": "partners",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNERS-CUSTOMER-ID",
+      "from": "partners",
+      "fromColumn": "customer_id",
+      "to": "customers",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, customer_id) → customers (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNERS-SUPPLIER-ID",
+      "from": "partners",
+      "fromColumn": "supplier_id",
+      "to": "suppliers",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, supplier_id) → suppliers (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNERS-RECEIVABLE-ACCOUNT-ID",
+      "from": "partners",
+      "fromColumn": "receivable_account_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, receivable_account_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNERS-PAYMENT-TERM-ID",
+      "from": "partners",
+      "fromColumn": "payment_term_id",
+      "to": "payment_terms",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, payment_term_id) → payment_terms (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNERS-PAYABLE-ACCOUNT-ID",
+      "from": "partners",
+      "fromColumn": "payable_account_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, payable_account_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNERS-SUPPLIER-PAYMENT-TERM-ID",
+      "from": "partners",
+      "fromColumn": "supplier_payment_term_id",
+      "to": "payment_terms",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, supplier_payment_term_id) → payment_terms (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,

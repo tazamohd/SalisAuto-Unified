@@ -3051,9 +3051,11 @@ export const journalEntries = pgTable(
      *  documents, `in_invoice` / `in_refund` for purchases. Written once by
      *  `postJournalEntry`; history keeps the default `entry`. */
     moveType: varchar('move_type', { length: 16 }).notNull().default('entry'),
-    /** The counterparty. Until F1-05 creates `partners` this is the `customers`
-     *  id (sales) or the `suppliers` id (purchases); NULL where the posting has
-     *  no stable counterparty id. */
+    /** The counterparty: a `partners` id from finance F1-05 on. Entries posted
+     *  under F1-04 hold the `customers` id (sales) or the `suppliers` id
+     *  (purchases) — 0106 forbids rewriting them — and readers resolve those
+     *  through `partners.customer_id` / `supplier_id`. No foreign key for that
+     *  reason. NULL where the posting has no stable counterparty. */
     partnerId: varchar('partner_id', { length: ULID_LENGTH }),
     /** Odoo's `state` (`draft` / `posted` / `cancel`), derived from `status` by
      *  the `journal_entries_state_sync` trigger. NULL on rows older than 0148. */
@@ -3124,7 +3126,8 @@ export const journalLines = pgTable(
     /* ── finance F1-04 (`drizzle/0148`): Odoo `account.move.line`. Written at
      *  insert by `postJournalEntry`, never updated; the mutable residual and
      *  matching state is `journal_line_reconcile_state`. ── */
-    /** Customer / supplier id until F1-05 adds `partners`. */
+    /** A `partners` id from F1-05 on; a customer / supplier id on lines
+     *  posted under F1-04 (see `journalEntries.partnerId`). */
     partnerId: varchar('partner_id', { length: ULID_LENGTH }),
     /** The line's label (data, not translated). */
     name: varchar('name', { length: 200 }),
@@ -3206,6 +3209,131 @@ export const journalLineReconcileState = pgTable(
       name: 'journal_line_reconcile_state_line_fk',
       columns: [t.orgId, t.journalLineId],
       foreignColumns: [journalLines.orgId, journalLines.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/* ── finance F1-05: partners and payment terms (`drizzle/0149`) ── */
+
+/** Odoo's `account.payment.term`. Org-level (`payment_terms_org_level` CHECK,
+ *  SQL only). `lines` is the contract's `paymentTermLines`: an array of
+ *  `{ valueType, valueHalalas?, percent?, days, endOfMonth }` with exactly one
+ *  balance line; `computeDueDate` reads it. */
+export const paymentTerms = pgTable(
+  'payment_terms',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    lines: jsonb('lines').notNull(),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    namePerOrg: uniqueIndex('payment_terms_org_name_idx')
+      .on(t.orgId, t.name)
+      .where(sql`${t.deletedAt} is null`),
+    orgScopedId: uniqueIndex('payment_terms_org_id_key').on(t.orgId, t.id),
+  }),
+)
+
+/** Odoo's `res.partner`: the one counterparty table. Org-level
+ *  (`partners_org_level` CHECK, SQL only). Every customer and supplier has
+ *  exactly one partner (`customerId` / `supplierId`), created and kept in step
+ *  by the `partners_sync_from_customer` / `_supplier` triggers; the partner
+ *  owns the accounting fields neither table has. Archived with `active`,
+ *  never deleted. */
+export const partners = pgTable(
+  'partners',
+  {
+    ...tenant,
+    /** `customer` · `vendor` · `both` (CHECKed). */
+    kind: varchar('kind', { length: 16 }).notNull(),
+    isCompany: boolean('is_company').notNull().default(false),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    ref: varchar('ref', { length: 32 }),
+    active: boolean('active').notNull().default(true),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    /* B2: identification — stored identifiers, validated by shape only. */
+    vatNumber: varchar('vat_number', { length: 15 }),
+    crNumber: varchar('cr_number', { length: 10 }),
+    email: varchar('email', { length: 254 }),
+    phone: varchar('phone', { length: 32 }),
+    website: varchar('website', { length: 254 }),
+    /** `ar` · `en` (CHECKed). */
+    lang: varchar('lang', { length: 2 }),
+    /* The Saudi National Address. */
+    buildingNumber: varchar('building_number', { length: 4 }),
+    street: varchar('street', { length: 200 }),
+    streetAr: varchar('street_ar', { length: 200 }),
+    district: varchar('district', { length: 200 }),
+    districtAr: varchar('district_ar', { length: 200 }),
+    city: varchar('city', { length: 200 }),
+    cityAr: varchar('city_ar', { length: 200 }),
+    postalCode: varchar('postal_code', { length: 5 }),
+    additionalNumber: varchar('additional_number', { length: 4 }),
+    unitNumber: varchar('unit_number', { length: 16 }),
+    shortAddress: varchar('short_address', { length: 8 }),
+    /* B3: customer accounting. */
+    /** `individual` · `corporate` · `insurer` · `fleet` (CHECKed): which
+     *  receivable role a new invoice posts to. */
+    customerKind: varchar('customer_kind', { length: 16 }).notNull().default('individual'),
+    receivableAccountId: varchar('receivable_account_id', { length: ULID_LENGTH }),
+    creditLimitHalalas: money('credit_limit_halalas'),
+    paymentTermId: varchar('payment_term_id', { length: ULID_LENGTH }),
+    /* B4: vendor accounting. */
+    payableAccountId: varchar('payable_account_id', { length: ULID_LENGTH }),
+    supplierPaymentTermId: varchar('supplier_payment_term_id', { length: ULID_LENGTH }),
+    bankName: varchar('bank_name', { length: 200 }),
+    iban: varchar('iban', { length: 24 }),
+    customerRank: integer('customer_rank').notNull().default(0),
+    supplierRank: integer('supplier_rank').notNull().default(0),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('partners_org_id_key').on(t.orgId, t.id),
+    customerPerOrg: uniqueIndex('partners_org_customer_idx')
+      .on(t.orgId, t.customerId)
+      .where(sql`${t.customerId} is not null`),
+    supplierPerOrg: uniqueIndex('partners_org_supplier_idx')
+      .on(t.orgId, t.supplierId)
+      .where(sql`${t.supplierId} is not null`),
+    refPerOrg: uniqueIndex('partners_org_ref_idx')
+      .on(t.orgId, t.ref)
+      .where(sql`${t.ref} is not null and ${t.deletedAt} is null`),
+    byKind: index('partners_org_kind_idx').on(t.orgId, t.kind),
+    byVat: index('partners_org_vat_idx').on(t.orgId, t.vatNumber),
+    customer: foreignKey({
+      name: 'partners_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    supplier: foreignKey({
+      name: 'partners_supplier_fk',
+      columns: [t.orgId, t.supplierId],
+      foreignColumns: [suppliers.orgId, suppliers.id],
+    }).onDelete('restrict'),
+    receivableAccount: foreignKey({
+      name: 'partners_receivable_account_fk',
+      columns: [t.orgId, t.receivableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    payableAccount: foreignKey({
+      name: 'partners_payable_account_fk',
+      columns: [t.orgId, t.payableAccountId],
+      foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+    paymentTerm: foreignKey({
+      name: 'partners_payment_term_fk',
+      columns: [t.orgId, t.paymentTermId],
+      foreignColumns: [paymentTerms.orgId, paymentTerms.id],
+    }).onDelete('restrict'),
+    supplierPaymentTerm: foreignKey({
+      name: 'partners_supplier_payment_term_fk',
+      columns: [t.orgId, t.supplierPaymentTermId],
+      foreignColumns: [paymentTerms.orgId, paymentTerms.id],
     }).onDelete('restrict'),
   }),
 )

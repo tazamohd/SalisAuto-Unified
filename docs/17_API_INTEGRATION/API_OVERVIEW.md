@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-07
 
-1462 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1478 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**714 of them are generated.** `server/src/registry.ts` describes each of the 131 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 131 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**728 of them are generated.** `server/src/registry.ts` describes each of the 133 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 133 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**748 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**750 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -78,7 +78,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 90 | 58 | 32 | 90 |
+| accounting | 99 | 66 | 33 | 99 |
 | admin | 84 | 24 | 60 | 84 |
 | ai | 26 | 12 | 14 | 26 |
 | aiadmin | 16 | 6 | 10 | 16 |
@@ -89,7 +89,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
 | crm | 92 | 51 | 41 | 92 |
-| customers | 24 | 16 | 8 | 24 |
+| customers | 31 | 22 | 9 | 31 |
 | dashboard | 22 | 17 | 5 | 22 |
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 46 | 17 | 29 | 46 |
