@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 439,
-    "endpoints": 1439,
+    "endpoints": 1442,
     "byDeliveryClass": {
       "DONE": 157,
       "NEEDS OWNERSHIP FIX": 218,
@@ -65,8 +65,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1439,
-      "attributed": 1439,
+      "total": 1442,
+      "attributed": 1442,
       "ok": true
     },
     "surfaces": [
@@ -303,7 +303,7 @@
       "route": "/approval-inbox",
       "domain": "workshop",
       "accountAbilityOwner": "08",
-      "repoStatus": "TESTED",
+      "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
