@@ -3493,6 +3493,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "الاسم النظامي",
   "Legal name on the registration":
     "الاسم النظامي في السجل",
+  "Registration number on the certificate":
+    "رقم السجل كما في الشهادة",
   "Legal name (Arabic)":
     "الاسم النظامي (بالعربية)",
   "Legal form":
