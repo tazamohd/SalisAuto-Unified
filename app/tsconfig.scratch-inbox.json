@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "include": [], "files": ["src/vite-env.d.ts", "src/screens/call-center/Inbox.tsx"] }

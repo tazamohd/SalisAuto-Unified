@@ -1,19 +1,18 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/cn'
-import { BackLink } from '@/components/ui/BackLink'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
-import { Panel } from '@/components/ui/FieldGrid'
-import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
+import { TriStateControl, type InspectionResult } from '@/components/ui/TriStateControl'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
-import { StageNotice, stageBusy, stageLabel } from './StageNotice'
+import { StageNotice, stageBusy } from './StageNotice'
+import { ItemsLeftBadge, StageActions, StageHeader, useIsWorkshopTablet } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { transitionFailureMessage } from './api'
 import { createInspectionFinding, type InspectionSeverity } from './inspection-api'
@@ -51,8 +50,10 @@ const CATEGORIES = [
   },
 ] as const
 
-const FAIL_SEVERITIES: readonly { value: InspectionSeverity; label: string }[] = [
-  { value: 'monitor', label: 'Monitor' },
+/** How bad a "needs repair" is. Monitor is not on this ladder any more: it is
+ *  the result control's own middle option, persisted as the same `monitor`
+ *  severity it always was. */
+const REPAIR_SEVERITIES: readonly { value: InspectionSeverity; label: string }[] = [
   { value: 'attention', label: 'Attention' },
   { value: 'urgent', label: 'Urgent' },
   { value: 'unsafe', label: 'Unsafe' },
@@ -72,6 +73,17 @@ function verdictOf(severity: InspectionSeverity): Verdict {
   return severity === 'ok' ? 'pass' : 'fail'
 }
 
+/** The three-way result the floor sees (MASTER §5): OK is `ok`, Monitor is
+ *  `monitor`, and Needs repair is any rung from `attention` up. The persisted
+ *  ladder is unchanged — this is only how it is drawn. */
+function resultOf(severity: InspectionSeverity): InspectionResult {
+  return severity === 'ok' ? 'ok' : severity === 'monitor' ? 'monitor' : 'repair'
+}
+
+function sectionId(index: number): string {
+  return `inspection-section-${index}`
+}
+
 export function WorkshopInspection() {
   const { t } = usePreferences()
   /* Action-level RBAC (S3-3): recording a finding, editing its severity and
@@ -83,6 +95,7 @@ export function WorkshopInspection() {
   const { can } = useSession()
   const mayInspect = can('jobcards', 'e')
   const isMobile = useIsMobile()
+  const isTablet = useIsWorkshopTablet()
   const toast = useToast()
   const client = useQueryClient()
   const stage = useJobStage()
@@ -204,24 +217,46 @@ export function WorkshopInspection() {
   }
 
   const findingsUnavailable = findingsQuery.isError
+  const saving = pendingKeys.size > 0 || updateFinding.isPending
+  const control = isTablet ? 'lg' : 'md'
+
+  function choose(category: string, item: string, finding: Finding | undefined, next: InspectionResult) {
+    if (next === 'ok') return void setVerdict(category, item, 'pass')
+    if (next === 'monitor') return void setVerdict(category, item, 'fail', 'monitor')
+    // Needs repair keeps a rung already chosen; a fresh one starts at attention.
+    const rung = finding && resultOf(finding.severity) === 'repair' ? finding.severity : 'attention'
+    return void setVerdict(category, item, 'fail', rung)
+  }
+
+  const sections = CATEGORIES.map((category) => {
+    const left = category.items.filter((item) => {
+      const key = keyOf(category.label, item)
+      return !findingByKey.has(key) && !naKeys.has(key)
+    }).length
+    return { category, left }
+  })
 
   return (
-    <div className="flex max-w-[1200px] flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
-
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <PageHeader
-          icon="SearchCheck"
-          title={t('Vehicle Inspection')}
-          subtitle={<span dir="ltr">{stage.job ? `${stage.job.id} · ${stage.job.veh}` : '—'}</span>}
-          compact={isMobile}
-        />
-        <span className="font-mono text-[13px] text-muted">
-          {checked}/{total} {t('checks recorded')}
-        </span>
-      </div>
-
-      <WorkflowStepper current={stage.stageLabel} />
+    <div className="flex flex-col gap-6">
+      <StageHeader
+        stage="Inspection"
+        title="Vehicle Inspection"
+        titleEn="Vehicle Inspection"
+        job={stage.job}
+        meta={
+          <span className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
+              {checked}/{total} {t('checks recorded')}
+            </span>
+            {/* Every result saves the moment it is chosen; this says so, and
+              * says when a save is still in flight. */}
+            <span role="status" className="flex items-center gap-1.5 text-xs text-muted">
+              <Icon name={saving ? 'RefreshCw' : 'Check'} size={14} className="flex-shrink-0 text-link" />
+              {saving ? t('Saving...') : t('Saved automatically as you choose')}
+            </span>
+          </span>
+        }
+      />
 
       <StageNotice stage={stage} />
 
@@ -243,105 +278,156 @@ export function WorkshopInspection() {
         <EmptyState
           icon="SearchCheck"
           title="No findings recorded yet"
-          description="Mark each check below. A Pass or Fail is saved as soon as you choose it."
+          description="Mark each check below. A result is saved as soon as you choose it."
         />
       ) : null}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {CATEGORIES.map((category) => {
-          const done = category.items.filter((item) => {
-            const key = keyOf(category.label, item)
-            return findingByKey.has(key) || naKeys.has(key)
-          }).length
-          return (
-            <Panel
+      <div className="flex flex-wrap items-start gap-6">
+        {/* The section rail (MASTER §11): on the start side, each section with
+          * how many of its items are still to check. Jump links, so every
+          * section stays on the page for a reader scrolling through. */}
+        <nav
+          aria-label={t('Inspection sections')}
+          className={cn(
+            'min-w-0 rounded-xl border border-border bg-card p-2',
+            isMobile ? 'w-full overflow-x-auto' : 'sticky top-4 flex-[1_1_260px] desktop:max-w-[300px]'
+          )}
+        >
+          <ul className={cn('m-0 flex list-none gap-1 p-0', isMobile ? 'flex-row' : 'flex-col')}>
+            {sections.map(({ category, left }, index) => (
+              <li key={category.label} className={isMobile ? 'flex-shrink-0' : undefined}>
+                <a
+                  href={`#${sectionId(index)}`}
+                  onClick={(event) => {
+                    const target = document.getElementById(sectionId(index))
+                    if (!target) return
+                    event.preventDefault()
+                    target.scrollIntoView?.({ block: 'start' })
+                    target.focus()
+                  }}
+                  className={cn(
+                    'flex items-center justify-between gap-3 rounded-lg px-3 text-heading no-underline hover:bg-row-hover',
+                    'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+                    isTablet ? 'min-h-16' : 'min-h-12'
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Icon name={category.icon} size={18} className="flex-shrink-0 text-link" />
+                    <Bilingual en={category.label} size="sm" />
+                  </span>
+                  <ItemsLeftBadge left={left} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          {sections.map(({ category, left }, sectionIndex) => (
+            <section
               key={category.label}
-              icon={category.icon}
-              title={t(category.label)}
-              action={
-                <span className="font-mono text-[11px] font-semibold text-muted">
-                  {done}/{category.items.length}
-                </span>
-              }
+              id={sectionId(sectionIndex)}
+              tabIndex={-1}
+              aria-labelledby={`${sectionId(sectionIndex)}-title`}
+              className="flex min-w-0 flex-col rounded-xl border border-border bg-card focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-salis-blue"
             >
-              <div className="flex flex-col">
+              <div className="flex items-center justify-between gap-3 border-0 border-b border-solid border-border px-5 py-4">
+                <h2
+                  id={`${sectionId(sectionIndex)}-title`}
+                  className="m-0 flex min-w-0 items-center gap-2 font-display text-base text-heading desktop:text-lg"
+                >
+                  <Icon name={category.icon} size={18} className="flex-shrink-0 text-link" />
+                  {t(category.label)}
+                </h2>
+                <span className="flex items-center gap-2">
+                  <span dir="ltr" className="font-mono text-xs font-semibold text-muted">
+                    {category.items.length - left}/{category.items.length}
+                  </span>
+                  <ItemsLeftBadge left={left} />
+                </span>
+              </div>
+              <ul className="m-0 flex list-none flex-col p-0">
                 {category.items.map((item) => {
                   const key = keyOf(category.label, item)
                   const finding = findingByKey.get(key)
-                  const verdict: Verdict | undefined = finding
-                    ? verdictOf(finding.severity)
-                    : naKeys.has(key)
-                      ? 'na'
-                      : undefined
-                  const isFail = verdict === 'fail'
+                  const isNa = !finding && naKeys.has(key)
+                  const result = finding ? resultOf(finding.severity) : null
                   const busy = pendingKeys.has(key) || !stage.mayAdvance
                   const expanded = expandedKeys.has(key)
                   const evidenceMedia = finding?._id ? (mediaByFinding.get(finding._id) ?? []) : []
+                  const groupLabel = `${t(item)} — ${t(category.label)}`
 
                   return (
-                    <div key={item} className="border-b border-border py-2 last:border-b-0">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex-1 text-[13px] text-body">{t(item)}</span>
+                    <li key={item} className="flex flex-col gap-3 border-0 border-b border-solid border-border px-5 py-4 last:border-b-0">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="min-w-[140px] flex-1 text-[15px] font-semibold text-heading">{t(item)}</span>
                         {mayInspect ? (
-                        <div
-                          role="radiogroup"
-                          aria-label={`${t(item)} — ${t(category.label)}`}
-                          className="flex gap-1"
+                          <>
+                            <TriStateControl
+                              label={groupLabel}
+                              value={result}
+                              size={control}
+                              disabled={busy}
+                              onChange={(next) => choose(category.label, item, finding, next)}
+                              className={isMobile ? 'w-full' : 'min-w-0 flex-[1_1_420px]'}
+                            />
+                            <Button
+                              variant="ghost"
+                              size={isTablet ? 'lg' : 'md'}
+                              aria-pressed={isNa}
+                              disabled={busy}
+                              onClick={() => void setVerdict(category.label, item, 'na')}
+                              className={isTablet ? 'min-h-16' : undefined}
+                            >
+                              {t('N/A')}
+                            </Button>
+                          </>
+                        ) : result ? (
+                          <span className="text-sm text-body">{t(result === 'ok' ? 'OK' : result === 'monitor' ? 'Monitor' : 'Needs repair')}</span>
+                        ) : null}
+                        {/* The photo button on every item (MASTER §11). Evidence
+                          * attaches to a recorded finding, so before a result
+                          * is chosen the button says why it waits. */}
+                        <Button
+                          variant="secondary"
+                          size={isTablet ? 'lg' : 'md'}
+                          onClick={() => toggleExpanded(key)}
+                          aria-expanded={finding ? expanded : undefined}
+                          aria-label={t('Notes and evidence')}
+                          title={finding ? undefined : t('Choose a result first, then add photos.')}
+                          disabled={!finding}
+                          className={cn('flex-shrink-0', isTablet ? 'min-h-16 min-w-16' : 'min-w-11 px-3')}
                         >
-                          <VerdictButton
-                            label={t('Pass')}
-                            selected={verdict === 'pass'}
-                            tone="pass"
-                            disabled={busy}
-                            onSelect={() => void setVerdict(category.label, item, 'pass')}
-                          />
-                          <VerdictButton
-                            label={t('Fail')}
-                            selected={isFail}
-                            tone="fail"
-                            disabled={busy}
-                            onSelect={() => void setVerdict(category.label, item, 'fail')}
-                          />
-                          <VerdictButton
-                            label={t('N/A')}
-                            selected={verdict === 'na'}
-                            tone="na"
-                            disabled={busy}
-                            onSelect={() => void setVerdict(category.label, item, 'na')}
-                          />
-                        </div>
-                        ) : null}
-                        {finding ? (
-                          <button
-                            type="button"
-                            onClick={() => toggleExpanded(key)}
-                            aria-expanded={expanded}
-                            aria-label={t('Notes and evidence')}
-                            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded text-muted hover:text-salis-blue"
-                          >
-                            <Icon name={expanded ? 'ChevronUp' : 'ChevronDown'} size={14} />
-                          </button>
-                        ) : null}
+                          <Icon name="Camera" size={isTablet ? 22 : 18} />
+                          {evidenceMedia.length ? (
+                            <span dir="ltr" className="font-mono text-xs">{evidenceMedia.length}</span>
+                          ) : null}
+                        </Button>
                       </div>
 
-                      {isFail && mayInspect ? (
-                        <div className="flex flex-wrap gap-1 pt-1.5 ps-0">
-                          {FAIL_SEVERITIES.map((s) => (
-                            <button
-                              key={s.value}
-                              type="button"
-                              disabled={busy}
-                              onClick={() => void setVerdict(category.label, item, 'fail', s.value)}
-                              className={cn(
-                                'h-[22px] cursor-pointer whitespace-nowrap rounded-[4px] border-none px-2 font-action text-[10px] font-semibold disabled:cursor-not-allowed disabled:opacity-60',
-                                finding?.severity === s.value
-                                  ? SEVERITY_TONE[s.value]
-                                  : 'bg-inset text-muted'
-                              )}
-                            >
-                              {t(s.label)}
-                            </button>
-                          ))}
+                      {result === 'repair' && mayInspect && finding ? (
+                        <div role="group" aria-label={`${t('Severity')} — ${t(item)}`} className="flex flex-wrap gap-2">
+                          {REPAIR_SEVERITIES.map((s) => {
+                            const on = finding.severity === s.value
+                            return (
+                              <button
+                                key={s.value}
+                                type="button"
+                                aria-pressed={on}
+                                disabled={busy}
+                                onClick={() => void setVerdict(category.label, item, 'fail', s.value)}
+                                className={cn(
+                                  'inline-flex cursor-pointer items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold',
+                                  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+                                  'disabled:cursor-not-allowed disabled:opacity-60',
+                                  isTablet ? 'min-h-12' : 'min-h-9',
+                                  on ? SEVERITY_TONE[s.value] : 'border border-border bg-card text-body'
+                                )}
+                              >
+                                {t(s.label)}
+                              </button>
+                            )
+                          })}
                         </div>
                       ) : null}
 
@@ -353,76 +439,50 @@ export function WorkshopInspection() {
                           onSaveNotes={(patch) => void saveNotes(finding, patch)}
                         />
                       ) : null}
-                    </div>
+                    </li>
                   )
                 })}
-              </div>
-            </Panel>
-          )
-        })}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
 
       {mayInspect ? (
-        <Button
-          size="lg"
-          className="w-full max-w-[400px] self-end"
-          onClick={() => void submit()}
-          disabled={stageBusy(stage)}
-        >
-          <Icon name="CheckCircle" size={18} />
-          {t(stageLabel(stage, 'Submit Inspection'))}
-        </Button>
+        <StageActions
+          note={
+            checked < total ? (
+              <span className="flex items-center justify-end gap-1.5">
+                <Icon name="Info" size={14} className="flex-shrink-0 text-link" />
+                {t('Every item needs a result before the inspection can be submitted.')}
+              </span>
+            ) : null
+          }
+          primary={
+            <Button
+              size="lg"
+              className={cn(isMobile ? 'flex-1' : 'min-w-[260px]', isTablet && 'min-h-16')}
+              onClick={() => void submit()}
+              loading={stage.status === 'saving'}
+              disabled={stageBusy(stage) && stage.status !== 'saving'}
+            >
+              <Icon name="CheckCircle" size={18} />
+              <Bilingual en="Submit Inspection" ar="إرسال الفحص" inline />
+            </Button>
+          }
+        />
       ) : null}
     </div>
   )
 }
 
-/** Pass is blue, fail is orange, N/A is slate — the palette has no red or
- *  green, so "fail" reads as the warning colour (README §7). */
-const TONES: Record<'pass' | 'fail' | 'na', string> = {
-  pass: 'bg-salis-blue/[.15] text-salis-blue',
-  fail: 'bg-salis-orange/[.15] text-salis-orange-ink',
-  na: 'bg-tint-neutral text-muted',
-}
-
 /* Brand permits blue and orange only (`check-tokens.mjs`) — severity escalates
- * through weight, not hue, same palette `DeclinedJobs.tsx` uses for its
- * identical ladder. */
+ * through weight, not hue: tint, then tint with a strong border, then the
+ * solid orange with on-orange text. Each also says its name. */
 const SEVERITY_TONE: Record<string, string> = {
-  monitor: 'bg-tint-blue text-salis-blue',
-  attention: 'bg-[rgba(249,115,22,.13)] text-salis-orange-ink',
-  urgent: 'bg-[rgba(249,115,22,.22)] text-salis-orange-hover',
-  unsafe: 'bg-[var(--warning)] text-[var(--warning-fg)]',
-}
-
-function VerdictButton({
-  label,
-  selected,
-  tone,
-  disabled,
-  onSelect,
-}: {
-  label: string
-  selected: boolean
-  tone: 'pass' | 'fail' | 'na'
-  disabled?: boolean
-  onSelect: () => void
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      disabled={disabled}
-      onClick={onSelect}
-      className={cn(
-        'h-[26px] cursor-pointer whitespace-nowrap rounded-[4px] border-none px-2 font-action text-[10px] font-semibold disabled:cursor-not-allowed disabled:opacity-60',
-        selected ? TONES[tone] : 'bg-inset text-muted focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2'
-      )}
-    >
-      {label}
-    </button>
-  )
+  attention: 'border border-orange-tint-border bg-orange-tint text-orange-ink',
+  urgent: 'border-2 border-salis-orange bg-orange-tint text-orange-ink',
+  unsafe: 'border-2 border-salis-orange bg-salis-orange text-on-orange',
 }
 
 /** Internal/customer notes and photo evidence for one finding — collapsed

@@ -11,6 +11,8 @@ import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
+import { Tabs, TabList, Tab, TabPanel } from '@/components/ui/Tabs'
+import { ClientPortalStatement } from './ClientPortalStatement'
 
 /** The customer's invoices, read through the repository seam.
  *
@@ -91,8 +93,14 @@ export function ClientPortalInvoices() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="FileText" title={t('Invoices')} subtitle={t('Invoice and payment history')} />
+      <PageHeader icon="FileText" title={t('Invoices')} titleEn="Invoices" subtitle={t('Invoice and payment history')} />
 
+      <Tabs defaultTab="invoices" variant="pill">
+        <TabList label="Invoice views">
+          <Tab id="invoices">{t('Invoices')}</Tab>
+          <Tab id="statement">{t('Monthly statement')}</Tab>
+        </TabList>
+        <TabPanel id="invoices" className="mt-6 flex flex-col gap-6 outline-none">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
@@ -135,6 +143,11 @@ export function ClientPortalInvoices() {
           )}
         />
       )}
+        </TabPanel>
+        <TabPanel id="statement" className="mt-6 outline-none">
+          <ClientPortalStatement />
+        </TabPanel>
+      </Tabs>
     </div>
   )
 }

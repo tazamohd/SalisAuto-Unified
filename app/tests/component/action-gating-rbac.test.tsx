@@ -207,7 +207,7 @@ describe('WorkshopInspection — action-level RBAC', () => {
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
 
     await screen.findByRole('heading', { name: 'Vehicle Inspection' })
-    expect(screen.getAllByRole('radio', { name: 'Pass' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('radio', { name: /^OK/ }).length).toBeGreaterThan(0)
   })
 
   it('accountant (jobcards:vx, no edit) sees the checklist with no verdict controls and no submit', async () => {
@@ -215,8 +215,8 @@ describe('WorkshopInspection — action-level RBAC', () => {
     renderWithProviders(<WorkshopInspection />, { role: 'accountant' })
 
     await screen.findByRole('heading', { name: 'Vehicle Inspection' })
-    expect(screen.getByText('Engine & Transmission')).toBeInTheDocument()
-    expect(screen.queryAllByRole('radio', { name: 'Pass' })).toHaveLength(0)
+    expect(screen.getByRole('heading', { name: 'Engine & Transmission' })).toBeInTheDocument()
+    expect(screen.queryAllByRole('radio', { name: /^OK/ })).toHaveLength(0)
     expect(screen.queryByRole('button', { name: /Submit Inspection/ })).toBeNull()
   })
 })

@@ -3,7 +3,9 @@ import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { Toggle } from '@/components/ui/Toggle'
 import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } from '@/components/ui/States'
@@ -42,6 +44,18 @@ import {
   isOrgWideScope,
   type SaveOutcome,
 } from './org-settings-shared'
+
+/** The settings hub: where each part of workshop configuration lives. Each
+ *  link is shown only to a role that can open its screen, so the hub never
+ *  offers a door that answers "no access". */
+const SETTINGS_LINKS: readonly { screen: string; route: string; icon: string; en: string; ar: string }[] = [
+  { screen: 'Branches', route: '/branches', icon: 'MapPin', en: 'Branches', ar: 'الفروع' },
+  { screen: 'RolesPermissions', route: '/roles-permissions', icon: 'ShieldCheck', en: 'Roles & Permissions', ar: 'الأدوار والصلاحيات' },
+  { screen: 'Templates', route: '/templates', icon: 'FileText', en: 'Templates', ar: 'القوالب' },
+  { screen: 'ZATCA-Settings', route: '/zatca-settings', icon: 'Receipt', en: 'ZATCA settings', ar: 'إعدادات هيئة الزكاة' },
+  { screen: 'Notification-Settings', route: '/notification-settings', icon: 'Bell', en: 'Notification settings', ar: 'إعدادات الإشعارات' },
+  { screen: 'System-Status', route: '/system-status', icon: 'Activity', en: 'System status', ar: 'حالة النظام' },
+]
 
 type GeneralField = 'contactPhone' | 'notifyEmail' | 'notifySms'
 
@@ -226,7 +240,7 @@ export function Settings() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
-  const { can, roleMeta } = useSession()
+  const { can, canScreen, roleMeta } = useSession()
   const canEdit = can('settings', 'e')
   const orgWide = isOrgWideScope(roleMeta.scope)
 
@@ -278,17 +292,28 @@ export function Settings() {
   const header = isMobile ? (
     <MobilePageHeader icon="Settings" title={t('Settings')} />
   ) : (
-    <h1 className="font-display text-[30px] font-black text-heading">{t('Settings')}</h1>
+    <PageHeader title="Settings" titleEn="Settings" subtitle="Workshop profile, access, documents and system" />
   )
+  const sections = SETTINGS_LINKS.filter((link) => canScreen(link.screen))
   const frame = (children: ReactNode) => (
-    <div
-      className={
-        isMobile
-          ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none'
-          : 'flex max-w-[760px] animate-fade-up flex-col gap-6 motion-reduce:animate-none'
-      }
-    >
+    <div className="flex min-w-0 flex-col gap-6">
       {header}
+      {sections.length > 0 ? (
+        <nav aria-label={t('Settings sections')} className="grid grid-cols-1 gap-3 sm:grid-cols-2 desktop:grid-cols-3">
+          {sections.map((link) => (
+            <Link
+              key={link.route}
+              to={link.route}
+              className="flex min-h-[72px] items-center gap-3 rounded-lg border border-border bg-card p-4 no-underline transition-colors hover:border-salis-blue hover:no-underline motion-reduce:transition-none"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
+                <Icon name={link.icon} size={20} aria-hidden />
+              </span>
+              <Bilingual en={link.en} ar={link.ar} className="text-heading" />
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       {children}
     </div>
   )

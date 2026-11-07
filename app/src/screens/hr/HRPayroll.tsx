@@ -78,8 +78,6 @@ export function HRPayroll() {
     <PageHeader title="HR & Payroll" titleEn="HR & Payroll" subtitle="People, payroll and leave at a glance" />
   )
 
-  if (isMobile)  )
-
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
