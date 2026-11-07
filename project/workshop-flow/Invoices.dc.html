@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Invoices — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+input::placeholder{color:#5B6878}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(.96)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#F8FAFD}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="invoices" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6878">
+        <a href="Main.dc.html" style="text-decoration: none">لوحة التحكم</a><span aria-hidden="true">/</span><span style="color: #16202E; font-weight: 600">الفواتير · Invoices</span>
+      </nav>
+      <div style="flex: 1"></div>
+      <a href="Receivables.dc.html" style="font-size: 14px; font-weight: 600">الذمم المدينة · Receivables</a>
+      <a href="DailyClose.dc.html" style="font-size: 14px; font-weight: 600">إقفال اليوم · Daily close</a>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #0B1F3B">الفواتير</h1>
+          <span style="font-size: 15px; color: #5B6878">Invoices · فواتير إلكترونية متصلة بمنصة فاتورة · E-invoices connected to ZATCA Fatoora</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600">إشعار دائن · Credit note</button>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-size: 14px; font-weight: 600">+ فاتورة جديدة · New invoice</button>
+        </div>
+      </div>
+
+      <section aria-label="المؤشرات · Key figures" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="font-size: 14px; font-weight: 600">فُوتر اليوم <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Invoiced today</span></span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #0B1F3B; text-align: right">18,450.00</span>
+          <span style="font-size: 12px; color: #5B6878">12 فاتورة · ضريبة 2,406.52</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="font-size: 14px; font-weight: 600">حُصّل اليوم <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Collected today</span></span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #0A5ED7; text-align: right">16,903.25</span>
+          <span style="font-size: 12px; color: #5B6878">مدى 71% · نقد 18% · تحويل 11%</span>
+        </div>
+        <a href="Receivables.dc.html" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #FFF0E4; border: 1px solid #F7C9A4; border-radius: 12px; color: #A84A0C; text-decoration: none">
+          <span style="font-size: 14px; font-weight: 600">ذمم مستحقة <span style="font-weight: 400; font-size: 12px">· Outstanding</span></span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; text-align: right">42,780.50</span>
+          <span style="font-size: 12px">منها 8,750.00 متأخرة · 8,750 overdue</span>
+        </a>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="font-size: 14px; font-weight: 600">حالة فاتورة <span style="font-weight: 400; color: #5B6878; font-size: 12px">· ZATCA status</span></span>
+          <span style="font-size: 20px; font-weight: 700; color: #0A4FB8">146 / 147 مُبلّغة</span>
+          <span style="font-size: 12px; color: #A84A0C">1 قيد إعادة المحاولة · 1 retrying</span>
+        </div>
+      </section>
+
+      <div role="tablist" aria-label="تصفية · Filter" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+          <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+        </sc-for>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; display: flex; flex-direction: column">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px 24px; border-bottom: 1px solid #DCE3EC">
+          <label style="flex: 1 1 320px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid #DCE3EC; border-radius: 8px; background: #F3F6FA; color: #5B6878; cursor: text">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3"></path></svg>
+            <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">بحث في الفواتير · Search invoices</span>
+            <input type="search" value="{{ q }}" onInput="{{ onQuery }}" placeholder="رقم الفاتورة، العميل، البطاقة · Invoice #, customer, job #" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: #16202E; outline: none">
+          </label>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px">هذا الشهر · This month
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+        </div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 14px">
+            <thead>
+              <tr style="background: #F3F6FA; text-align: right">
+                <th style="padding: 10px 24px; font-weight: 600; border-bottom: 1px solid #DCE3EC">الفاتورة<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Invoice #</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #DCE3EC">العميل<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Customer</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #DCE3EC">البطاقة<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Job</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #DCE3EC; text-align: left">الإجمالي<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Total</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #DCE3EC; text-align: left">المتبقي<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Balance</span></th>
+                <th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #DCE3EC">الحالة<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">Status</span></th>
+                <th style="padding: 10px 24px; font-weight: 600; border-bottom: 1px solid #DCE3EC">فاتورة<br><span style="font-size: 12px; font-weight: 400; color: #5B6878">ZATCA</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="7">
+                <tr>
+                  <td style="padding: 12px 24px; border-bottom: 1px solid #DCE3EC"><a href="InvoiceDetail.dc.html" dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; text-decoration: none">{{ r.id }}</a><span style="display: block; font-size: 12px; color: #5B6878">{{ r.date }}</span></td>
+                  <td style="padding: 12px; border-bottom: 1px solid #DCE3EC"><span style="display: block; font-weight: 600">{{ r.cust }}</span><span style="{{ r.typeStyle }}">{{ r.type }}</span></td>
+                  <td style="padding: 12px; border-bottom: 1px solid #DCE3EC"><a href="JobCardDetail.dc.html" dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; text-decoration: none">{{ r.job }}</a></td>
+                  <td dir="ltr" style="padding: 12px; border-bottom: 1px solid #DCE3EC; font-family: 'JetBrains Mono', monospace; text-align: left">{{ r.total }}</td>
+                  <td dir="ltr" style="{{ r.balStyle }}">{{ r.bal }}</td>
+                  <td style="padding: 12px; border-bottom: 1px solid #DCE3EC"><span style="{{ r.chip }}">{{ r.st }}</span></td>
+                  <td style="padding: 12px 24px; border-bottom: 1px solid #DCE3EC"><span style="{{ r.zStyle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.zIcon }}"></path></svg>{{ r.z }}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 40px 24px; text-align: center; font-size: 15px; font-weight: 600">لا توجد فواتير مطابقة <span style="display: block; font-size: 13px; font-weight: 400; color: #5B6878">No matching invoices</span></div>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'all', q: '' }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; ';
+    const S = {
+      unpaid: ['غير مدفوعة · Unpaid', chipBase + 'background: #FFF0E4; color: #A84A0C'],
+      partial: ['مدفوعة جزئياً · Partial', chipBase + 'background: #E3EEFD; color: #0A4FB8'],
+      paid: ['مدفوعة · Paid', chipBase + 'background: #0A5ED7; color: #FFFFFF'],
+      overdue: ['متأخرة 12 يوم · Overdue', chipBase + 'background: #F97316; color: #1E0D00'],
+      credit: ['إشعار دائن · Credit note', chipBase + 'background: #E8EEF6; color: #16202E']
+    };
+    const zBase = 'display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; ';
+    const Z = { rep: ['مُبلّغة · Reported', zBase + 'color: #0A4FB8', 'M5 12l5 5L20 7'], clr: ['معتمدة · Cleared', zBase + 'color: #0A4FB8', 'M5 12l5 5L20 7'], retry: ['إعادة محاولة · Retrying', zBase + 'color: #A84A0C', 'M21 12a9 9 0 1 1-3-6.7L21 8 M21 3v5h-5'] };
+    const typ = (b2b) => 'display: inline-flex; margin-top: 2px; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; ' + (b2b ? 'background: #E3EEFD; color: #0A4FB8' : 'background: #E8EEF6; color: #5B6878');
+    const raw = [
+      ['INV-26-02219', '13 جمادى الأولى · 24 Oct', 'أحمد الراشد', false, 'JC-26-04181', 1546.75, 1546.75, 'unpaid', 'rep'],
+      ['INV-26-02218', '13 جمادى الأولى · 24 Oct', 'عمر الغامدي', false, 'JC-26-04183', 480, 0, 'paid', 'rep'],
+      ['INV-26-02217', '13 جمادى الأولى · 24 Oct', 'شركة النخبة لتأجير السيارات', true, 'JC-26-04160', 12420, 6420, 'partial', 'clr'],
+      ['INV-26-02216', '12 جمادى الأولى · 23 Oct', 'ناصر الدوسري', false, 'JC-26-04188', 345, 0, 'paid', 'rep'],
+      ['INV-26-02215', '12 جمادى الأولى · 23 Oct', 'محمد حسن', false, 'JC-26-04184', 895, 895, 'unpaid', 'retry'],
+      ['CN-26-00041', '12 جمادى الأولى · 23 Oct', 'فاطمة الزهراني', false, 'JC-26-04142', -120, 0, 'credit', 'rep'],
+      ['INV-26-02189', '1 جمادى الأولى · 12 Oct', 'مؤسسة الأفق للنقل', true, 'JC-26-04098', 8750, 8750, 'overdue', 'clr']
+    ];
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const tab = this.state.tab, q = this.state.q, needle = q.trim().toLowerCase();
+    const tabs = [['all', 'الكل · All'], ['open', 'غير مسددة · Open'], ['paid', 'مدفوعة · Paid'], ['credit', 'إشعارات دائنة · Credit notes']].map(([k, label]) => {
+      const on = k === tab;
+      return { label, sel: on ? 'true' : 'false', pick: () => this.setState({ tab: k }),
+        style: 'height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; ' + (on ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') };
+    });
+    const rows = raw.filter(r => {
+      const st = r[7];
+      const t = tab === 'all' || (tab === 'open' && ['unpaid', 'partial', 'overdue'].includes(st)) || tab === st;
+      return t && (!needle || [r[0], r[2], r[4]].some(v => v.toLowerCase().includes(needle)));
+    }).map(([id, date, cust, b2b, job, total, bal, st, z]) => ({
+      id, date, cust, job, type: b2b ? 'شركات B2B · ضريبية' : 'أفراد · مبسطة', typeStyle: typ(b2b),
+      total: fmt(total), bal: bal ? fmt(bal) : '—', st: S[st][0], chip: S[st][1], z: Z[z][0], zStyle: Z[z][1], zIcon: Z[z][2],
+      balStyle: 'padding: 12px; border-bottom: 1px solid #DCE3EC; font-family: \'JetBrains Mono\', monospace; font-weight: 600; text-align: left; color: ' + (bal ? '#16202E' : '#5B6878')
+    }));
+    return { tabs, rows, q, empty: rows.length === 0, onQuery: (e) => this.setState({ q: e.target.value }) };
+  }
+}
+</script>
+</body>
+</html>

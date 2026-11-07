@@ -7,14 +7,43 @@ import { renderWithProviders } from '../helpers/render'
  *  position marked; in the design each screen carried its own copy of the list,
  *  which is how they drift apart. */
 
+/** A row's two readings.
+ *
+ *  Each `li` is [numeral, label column, connector], and the label column
+ *  stacks the current language's reading over the other one. Read structurally
+ *  rather than off `textContent`, which is now both readings run together:
+ *  `tPair` gives a chrome label its Arabic second line in an English session
+ *  too, so that the interface is the same in both languages. Before that it
+ *  returned one line in English and these assertions could use the whole cell.
+ */
+function readings(item: Element): { primary: string; secondary: string } {
+  const column = [...item.querySelectorAll(':scope > span')][1]
+  const [primary, secondary] = [...(column?.children ?? [])]
+  return {
+    primary: primary?.textContent?.trim() ?? '',
+    secondary: secondary?.textContent?.trim() ?? '',
+  }
+}
+
 describe('WorkflowStepper', () => {
   it('renders the six stages in order, as an ordered list', () => {
     const { container } = renderWithProviders(<WorkflowStepper current="Estimate" />)
     const items = container.querySelectorAll('ol > li')
     expect(items).toHaveLength(6)
-    expect([...items].map((item) => item.textContent?.replace(/^\d/, '').trim())).toEqual([
-      ...WORKSHOP_STAGES,
-    ])
+    expect([...items].map((item) => readings(item).primary)).toEqual([...WORKSHOP_STAGES])
+  })
+
+  it('gives every stage both readings, in an English session too', () => {
+    const { container } = renderWithProviders(<WorkflowStepper current="Estimate" />)
+    // The product requires the same interface in both languages, so the rail
+    // is two lines either way round: the English label over its Arabic
+    // reading here, the Arabic over the English in an Arabic session.
+    for (const item of container.querySelectorAll('ol > li')) {
+      const { primary, secondary } = readings(item)
+      expect(WORKSHOP_STAGES).toContain(primary)
+      expect(secondary).not.toBe('')
+      expect(secondary).not.toBe(primary)
+    }
   })
 
   it('marks the current stage for assistive tech, and only that one', () => {
@@ -28,12 +57,17 @@ describe('WorkflowStepper', () => {
     const { container } = renderWithProviders(<WorkflowStepper current="Estimate" />)
     const items = [...container.querySelectorAll('ol > li')]
 
-    // Check-In and Inspection are behind: their numerals are replaced by a tick.
-    expect(items[0].textContent).toBe('Check-In')
-    expect(items[1].textContent).toBe('Inspection')
+    // Check-In and Inspection are behind: their numerals are replaced by a
+    // tick, so the row leads with no digit at all.
+    expect(items[0].textContent).not.toMatch(/^\d/)
+    expect(readings(items[0]).primary).toBe('Check-In')
+    expect(items[1].textContent).not.toMatch(/^\d/)
+    expect(readings(items[1]).primary).toBe('Inspection')
     // The current stage and everything after it keep their position number.
-    expect(items[2].textContent).toBe('3Estimate')
-    expect(items[5].textContent).toBe('6Delivery')
+    expect(items[2].textContent).toMatch(/^3/)
+    expect(readings(items[2]).primary).toBe('Estimate')
+    expect(items[5].textContent).toMatch(/^6/)
+    expect(readings(items[5]).primary).toBe('Delivery')
   })
 
   it('walks the whole rail as the job progresses', () => {

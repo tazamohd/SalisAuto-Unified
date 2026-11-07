@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Message templates (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="SettingsHome.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">قوالب الرسائل<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Message templates</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 14px 16px; border-radius: 12px; background: #0E2D57; border: 1px solid #1C4A85; color: #8CC2FF; font-size: 14px; font-weight: 600">✓ {{ doneLine }}</div></sc-if><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">{{ name }} <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Edit</span></h2>
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><div role="tablist" aria-label="اللغة · Language" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #172A42; overflow-x: auto"><sc-for list="{{ langs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div><span style="{{ statusChip }}">{{ status }}</span></span>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">النص · Message<textarea rows="5" dir="{{ dir }}" onInput="{{ onText }}" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #22344B; border-radius: 8px; background: #0F1C2E; font: inherit; font-size: 14px; font-weight: 400; line-height: 1.6; color: #E6EDF6; resize: vertical">{{ text }}</textarea></label>
+          <span style="display: flex; justify-content: space-between; font-size: 12px; color: #97A6B8"><span>المتغيرات المطلوبة · Required variables</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ count }}</span></span>
+          <span dir="ltr" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ vars }}" as="v" hint-placeholder-count="4"><span style="{{ v.style }}; font-family: 'JetBrains Mono', monospace">{{ v.v }}</span></sc-for></span>
+          <sc-if value="{{ hasMissing }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; font-weight: 600; color: #FFB27A">{{ missingLine }}</span></sc-if>
+          <button type="button" onClick="{{ save }}" aria-disabled="{{ blocked }}" style="{{ btnStyle }}; align-self: flex-start">إرسال للاعتماد · Submit for approval</button>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">المعاينة <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Preview</span></h2>
+          <div style="padding: 16px; border-radius: 12px; background: #172A42"><div dir="{{ dir }}" style="max-width: 300px; padding: 10px 12px; border-radius: 12px 12px 4px 12px; background: #0F1C2E; border: 1px solid #22344B; font-size: 14px; line-height: 1.6">{{ preview }}<span style="display: block; margin-top: 4px; font-size: 11px; color: #97A6B8; text-align: left">1:42 م</span></div></div><span style="font-size: 12px; color: #97A6B8">تُرسل فقط لمن وافق على قناة واتساب · Sent only to opted-in customers.</span>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">القوالب <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Templates · واتساب</span></h2>
+          <div role="radiogroup" aria-label="القالب · Template" style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ list }}" as="l" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ l.sel }}" onClick="{{ l.pick }}" style="{{ l.style }}"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ l.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ l.en }}</span></span><span style="{{ l.chip }}">{{ l.st }}</span></button></sc-for></div>
+        </section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { t: 'ready', lang: 'ar', text: {}, saved: false }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.Dark.dc.html' : '.Dark.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #0E2D57; color: #8CC2FF', warn: 'background: #3A1F0B; color: #FFB27A', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #172A42; color: #E6EDF6', mute: 'background: #172A42; color: #97A6B8' }[k] || 'background: #172A42; color: #E6EDF6');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0F1C2E; color: #E6EDF6' : 'background: transparent; color: #97A6B8');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #0E2D57; color: #8CC2FF; border: 2px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #0F1C2E' : 'border: 2px solid #97A6B8');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; border: 2px solid #97A6B8');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #22344B');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #0F1C2E';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #22344B; background: #172A42; color: #97A6B8; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const D = {
+      ready: ['السيارة جاهزة', 'Car ready', 'معتمد', 'blue', { ar: 'مرحباً {customer_name}، سيارتك {vehicle} جاهزة للاستلام من {branch}. الإجمالي {total} ريال. ادفع الآن: {pay_link}', en: 'Hi {customer_name}, your {vehicle} is ready at {branch}. Total {total} SAR. Pay now: {pay_link}' }],
+      approve: ['طلب موافقة', 'Estimate approval', 'معتمد', 'blue', { ar: 'مرحباً {customer_name}، وجد الفني بنداً إضافياً في {vehicle}: {item} بقيمة {amount} ريال. راجعه ووافق من هنا: {link}', en: 'Hi {customer_name}, we found an extra item on your {vehicle}: {item} ({amount} SAR). Review: {link}' }],
+      remind: ['تذكير بالموعد', 'Booking reminder', 'معتمد', 'blue', { ar: 'تذكير: موعدك غداً {time} في {branch} لسيارة {vehicle}. للتأكيد ردّ بـ 1 أو للتغيير ردّ بـ 2.', en: 'Reminder: your booking is tomorrow {time} at {branch} for {vehicle}. Reply 1 to confirm, 2 to change.' }],
+      due: ['صيانة مستحقة', 'Service due', 'بانتظار الاعتماد', 'warn', { ar: '{customer_name}، سيارتك {vehicle} تقترب من صيانة {km} كم. احجز بخصم 10% هذا الأسبوع: {link}', en: '{customer_name}, your {vehicle} is due for its {km} km service. Book with 10% off this week: {link}' }]
+    };
+    const list = Object.entries(D).map(([k, d]) => ({ ar: d[0], en: d[1], st: d[2], chip: chipS(d[3]), sel: k === st.t ? 'true' : 'false', pick: () => this.setState({ t: k, saved: false }), style: radioS(k === st.t) }));
+    const d = D[st.t], key = st.t + '.' + st.lang;
+    const text = key in st.text ? st.text[key] : d[4][st.lang];
+    const vars = (d[4][st.lang].match(/\{[a-z_]+\}/g) || []);
+    const missing = vars.filter(v => !text.includes(v));
+    const vals = { '{customer_name}': 'أحمد', '{vehicle}': 'كامري RUH 4821', '{branch}': 'فرع العليا', '{total}': '1,546.75', '{pay_link}': 'salis.link/p/8Kq2', '{item}': 'فحمات خلفية', '{amount}': '529.00', '{link}': 'salis.link/a/3Xz', '{time}': '9:00 ص', '{km}': '55,000' };
+    const preview = text.replace(/\{[a-z_]+\}/g, m => vals[m] || m);
+    const changed = key in st.text && st.text[key] !== d[4][st.lang];
+    const blocked = !changed || missing.length > 0 || text.length > 1024;
+    return { list, langs: mkTabs([['ar', 'العربية'], ['en', 'English']], st.lang, 'lang'), text, onText: (e) => this.setState(s => ({ text: { ...s.text, [key]: e.target.value }, saved: false })),
+      dir: st.lang === 'ar' ? 'rtl' : 'ltr', preview, count: text.length + ' / 1024', vars: vars.map(v => ({ v, ok: text.includes(v), style: chipS(text.includes(v) ? 'tint' : 'hot') })),
+      hasMissing: missing.length > 0, missingLine: 'متغيرات محذوفة: ' + missing.join('، ') + ' · Required variables missing',
+      blocked: blocked ? 'true' : 'false', btnStyle: ctaS(blocked), save: () => { if (!blocked) this.setState({ saved: true }); }, done: st.saved, doneLine: 'أُرسل التعديل لاعتماد واتساب · عادة خلال ساعة',
+      name: d[0], status: d[2], statusChip: chipS(d[3]) };
+  }
+}
+</script>
+</body>
+</html>

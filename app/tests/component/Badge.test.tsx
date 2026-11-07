@@ -31,21 +31,29 @@ describe('Badge', () => {
     expect(badge.className).toContain('rounded-full')
   })
 
-  it('uses the heavier weight only for the strong variant', () => {
+  // The design system draws one chip: 24px tall, 10px of side padding, 11px
+  // semibold. `strong` changes the fill from a hue's tint to the hue itself,
+  // and nothing else — a second type weight for the same object was a
+  // distinction the artboards never made.
+  it('separates strong from ordinary by its fill, not by its weight', () => {
     const { unmount } = renderWithProviders(
-      <Badge background="#0A5ED7" color="#fff" strong>
+      <Badge background="var(--tint-orange)" color="var(--salis-orange)" strong>
         High
       </Badge>
     )
-    expect(screen.getByText('High').className).toContain('font-semibold')
+    const strong = screen.getByText('High')
+    expect(strong.className).toContain('font-semibold')
+    expect(strong).toHaveStyle({ background: 'var(--salis-orange)' })
     unmount()
 
     renderWithProviders(
-      <Badge background="#0A5ED7" color="#fff">
+      <Badge background="var(--tint-orange)" color="var(--salis-orange)">
         Low
       </Badge>
     )
-    expect(screen.getByText('Low').className).toContain('font-medium')
+    const ordinary = screen.getByText('Low')
+    expect(ordinary.className).toContain('font-semibold')
+    expect(ordinary).toHaveStyle({ background: 'var(--orange-tint)' })
   })
 })
 
@@ -64,8 +72,14 @@ describe('palette-driven badges', () => {
     expect(screen.getByText('maintenance')).toHaveStyle({ color: 'var(--salis-blue-ink)' })
     expect(ST_BADGE.pending[1]).toBe('var(--salis-orange)')
     expect(screen.getByText('pending')).toHaveStyle({ color: 'var(--salis-orange-ink)' })
-    // Priority pills are a solid fill with white text.
-    expect(screen.getByText('high')).toHaveStyle({ color: 'rgb(255, 255, 255)' })
+    // Priority pills are a solid fill. On orange that fill carries the dark
+    // `on-orange` ink, not white: white on the brand orange is 2.8:1 and fails
+    // AA at any size, which is the whole reason the token exists.
+    expect(PR_BADGE.high[0]).toBe('var(--salis-orange)')
+    expect(screen.getByText('high')).toHaveStyle({
+      background: 'var(--salis-orange)',
+      color: 'var(--on-orange)',
+    })
   })
 
   it('humanises a snake_case value and accepts an explicit label', () => {

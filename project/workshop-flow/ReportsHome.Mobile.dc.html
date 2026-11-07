@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Reports (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Dashboard.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">التقارير<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Reports · {{ plabel }}</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <div role="tablist" aria-label="الفترة · Period" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 10px; background: #E8EEF6"><sc-for list="{{ periods }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+    <section aria-label="المؤشرات · Key figures" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">الإيرادات <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Revenue excl. VAT</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #0A5ED7; text-align: right">{{ rev }}</span><span style="font-size: 12px; color: #5B6878"><span style="font-weight: 600; color: #0A4FB8">{{ delta }}</span> {{ deltaLine }}</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">بطاقات العمل <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Jobs</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #0B1F3B; text-align: right">{{ jobs }}</span><span style="font-size: 12px; color: #5B6878">مكتملة ومفوترة</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">متوسط الفاتورة <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Avg ticket</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #0B1F3B; text-align: right">{{ avg }}</span><span style="font-size: 12px; color: #5B6878">ريال</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">الهامش الإجمالي <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Gross margin</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #0B1F3B; text-align: right">{{ margin }}</span><span style="font-size: 12px; color: #5B6878">قطع + عمالة</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">إشغال المنصات <span style="font-weight: 400; color: #5B6878; font-size: 12px">· Bay utilisation</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #0B1F3B; text-align: right">{{ util }}</span><span style="font-size: 12px; color: #5B6878">الهدف 85%</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><span style="font-size: 13px; font-weight: 600">رضا العملاء <span style="font-weight: 400; color: #5B6878; font-size: 12px">· CSAT</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 600; color: #0B1F3B; text-align: right">{{ csat }} / 5</span><span style="font-size: 12px; color: #5B6878">من 128 تقييماً</span></div></section>
+    <section style="display: flex; flex-direction: column; gap: 12px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">الإيرادات اليومية <span style="font-size: 12px; font-weight: 400; color: #5B6878">Revenue · {{ plabel }} · ألف ريال</span></h2><span role="status" style="font-size: 13px; font-weight: 600; color: #0A4FB8">{{ selTxt }}</span></span>
+          <div dir="ltr" style="display: flex; flex-direction: row-reverse; gap: 3px; align-items: flex-end; height: 140px; border-bottom: 1px solid #DCE3EC">
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="13"><button type="button" aria-pressed="{{ b.on }}" aria-label="{{ b.aria }}" onClick="{{ b.pick }}" style="{{ b.col }}"><span style="{{ b.bar }}"></span></button></sc-for>
+          </div>
+          <div dir="ltr" style="display: flex; flex-direction: row-reverse; gap: 3px"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="13"><span style="flex: 1; min-width: 0; text-align: center; font-size: 11px; color: #5B6878; overflow: hidden; white-space: nowrap">{{ b.d }}</span></sc-for></div>
+          <span style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #5B6878"><span style="display: inline-flex; align-items: center; gap: 3px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #0A5ED7"></span>يوم مكتمل</span><span style="display: inline-flex; align-items: center; gap: 3px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #0BB3FF"></span>اليوم حتى 1:40 م</span><span style="display: inline-flex; align-items: center; gap: 3px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #DCE3EC"></span>مغلق</span></span>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 700">مزيج الإيرادات <span style="font-size: 12px; font-weight: 400; color: #5B6878">Revenue mix</span></h2><a href="{{ revHref }}" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 10px 0">التفاصيل · Details</a></span>
+          <sc-for list="{{ mix }}" as="m" hint-placeholder-count="7"><span style="display: grid; grid-template-columns: 84px 1fr 44px; gap: 10px; align-items: center; font-size: 13px"><span style="font-weight: 600">{{ m.ar }}</span><span style="display: block; background: #E8EEF6; border-radius: 999px; overflow: hidden"><span style="{{ m.bar }}"></span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; text-align: right">{{ m.p }}</span></span></sc-for>
+        </section><section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #E3EEFD; border: 1px solid #C4D9F8; border-radius: 12px"><span style="font-size: 12px; font-weight: 600; color: #0A4FB8">اقتراح فقط · Suggestion only</span><span style="font-size: 14px">إشغال المنصات ينخفض بعد 3:00 م أيام الأحد والاثنين (61%). عرض خصم 10% على تغيير الزيت في هذه الأوقات قد يرفع الإشغال دون التأثير على ساعات الذروة.</span></section><section style="display: flex; flex-direction: column; padding: 4px 14px 8px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 10px 0 4px; font-size: 16px; font-weight: 700">مكتبة التقارير <span style="font-size: 12px; font-weight: 400; color: #5B6878">Report library</span></h2>
+          <sc-for list="{{ lib }}" as="l" hint-placeholder-count="6"><a href="{{ l.href }}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; border-top: 1px solid #DCE3EC; color: #16202E; text-decoration: none"><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ l.ar }}</span><span style="font-size: 12px; color: #5B6878">{{ l.en }}</span></span><span aria-hidden="true" style="color: #0A5ED7">←</span></a></sc-for>
+        </section>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC">
+    <a href="{{ exportHref }}" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">تصدير وجدولة · Export</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { p: 'month', sel: -1 }; }
+  renderVals() {
+    const st = this.state, mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const P = {
+      week: { label: 'آخر 7 أيام', bars: [['الأحد', 22.9], ['الاثنين', 19.4], ['الثلاثاء', 18.8], ['الأربعاء', 21.7], ['الخميس', 23.5], ['الجمعة', 0], ['السبت', 11.9]], prev: 112400, jobs: 196, csat: '4.7', util: '79%', margin: '41%' },
+      month: { label: 'جمادى الأولى حتى اليوم', bars: [[1, 17.2], [2, 19.8], [3, 21.4], [4, 18.6], [5, 0], [6, 20.1], [7, 22.9], [8, 19.4], [9, 18.8], [10, 21.7], [11, 23.5], [12, 0], [13, 11.9]], prev: 204300, jobs: 383, csat: '4.7', util: '78%', margin: '41%' },
+      quarter: { label: 'آخر 3 أشهر', bars: [['ربيع الأول', 486.2], ['ربيع الآخر', 512.7], ['جمادى الأولى*', 215.3]], prev: 1189000, jobs: 2140, csat: '4.6', util: '76%', margin: '40%' }
+    }[st.p];
+    const rev = P.bars.reduce((a, b) => a + b[1], 0) * 1000, max = Math.max(...P.bars.map(b => b[1]));
+    const last = P.bars.length - 1;
+    const bars = P.bars.map(([d, v], i) => { const on = st.sel === i; return { d: String(d), v: v ? v.toFixed(1) + 'k' : 'مغلق', on: on ? 'true' : 'false', pick: () => this.setState({ sel: on ? -1 : i }),
+      aria: d + ': ' + (v ? fmt(v * 1000) + ' ريال' : 'مغلق'),
+      bar: 'display: block; width: 100%; border-radius: 4px 4px 0 0; height: ' + (v ? Math.max(4, Math.round(v / max * (mob ? 120 : 180))) : 2) + 'px; background: ' + (!v ? '#DCE3EC' : on ? '#F97316' : i === last && st.p !== 'quarter' ? '#0BB3FF' : '#0A5ED7'),
+      col: 'flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 4px; height: 100%; padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer' }; });
+    const selTxt = st.sel >= 0 && P.bars[st.sel] ? (P.bars[st.sel][1] ? String(P.bars[st.sel][0]) + ' · ' + fmt(P.bars[st.sel][1] * 1000) + ' SAR' : String(P.bars[st.sel][0]) + ' · مغلق (الجمعة)') : 'اضغط على عمود لعرض قيمته · Tap a bar';
+    const delta = Math.round((rev - P.prev) / P.prev * 100);
+    const periods = [['week', 'أسبوع'], ['month', 'شهر'], ['quarter', 'ربع سنة']].map(([k, label]) => ({ label, sel: k === st.p ? 'true' : 'false', pick: () => this.setState({ p: k, sel: -1 }),
+      style: 'height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; ' + (k === st.p ? 'background: #FFFFFF; color: #0B1F3B' : 'background: transparent; color: #5B6878') }));
+    const M = [['صيانة دورية', 32], ['فرامل', 18], ['إطارات', 14], ['سمكرة وتأمين', 12], ['تكييف', 11], ['تشخيص', 9], ['أخرى', 4]];
+    const mix = M.map(([ar, p]) => ({ ar, p: p + '%', amt: fmt(Math.round(rev * p / 100)), bar: 'display: block; height: 12px; border-radius: 999px; background: #0A5ED7; width: ' + Math.round(p / 32 * 100) + '%' }));
+    const L = [['RevenueReport', 'تحليل الإيرادات', 'Revenue analysis'], ['TechnicianProfile', 'إنتاجية الفنيين', 'Technician productivity'], ['Inventory', 'دوران المخزون', 'Parts turnover'], ['Receivables', 'أعمار الذمم', 'Receivables aging'], ['ReportExport', 'ملخص ضريبة القيمة المضافة', 'VAT summary (ZATCA)'], ['Customers', 'الاحتفاظ بالعملاء', 'Customer retention']];
+    const lib = L.map(([f, ar, en]) => ({ ar, en, href: f + sfx }));
+    return { periods, bars, selTxt, mix, lib, plabel: P.label, rev: fmt(rev), jobs: String(P.jobs), avg: fmt(rev / P.jobs), csat: P.csat, util: P.util, margin: P.margin,
+      delta: (delta >= 0 ? '+' : '') + delta + '%', deltaLine: 'مقابل نفس الفترة السابقة · vs previous period', exportHref: 'ReportExport' + sfx, revHref: 'RevenueReport' + sfx };
+  }
+}
+</script>
+</body>
+</html>

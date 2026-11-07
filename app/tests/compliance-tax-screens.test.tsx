@@ -25,6 +25,29 @@ const org = vi.hoisted(() => ({
   missing: false,
 }))
 const finance = vi.hoisted(() => ({ tax: null as Record<string, unknown> | null }))
+/** `GET /zatca/status` and `GET /zatca/submissions`; null is a build with no API. */
+const zatca = vi.hoisted(() => ({
+  status: null as Record<string, unknown> | null,
+  submissions: null as Record<string, unknown> | null,
+  forbidSubmissions: false,
+}))
+
+vi.mock('@/data/repository/apis-zatca', async () => {
+  const { RepositoryError } = await import('@/data/repository/types')
+  return {
+    get zatcaAdminApi() {
+      return zatca.status
+        ? {
+            status: async () => zatca.status,
+            submissions: async () => {
+              if (zatca.forbidSubmissions) throw new RepositoryError('forbidden', 'Forbidden.', { status: 403 })
+              return zatca.submissions ?? { rows: [] }
+            },
+          }
+        : null
+    },
+  }
+})
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
@@ -88,6 +111,9 @@ beforeEach(() => {
   org.fail = false
   org.missing = false
   finance.tax = null
+  zatca.status = null
+  zatca.submissions = null
+  zatca.forbidSubmissions = false
 })
 
 // ── VATSettings ──────────────────────────────────────────────────────────────
@@ -265,7 +291,7 @@ describe('the mobile branch renders the same sourced values', () => {
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })
     expect(await screen.findByText(RECORDED_VAT)).toBeInTheDocument()
-    expect(screen.getByText(/no ZATCA integration is configured/)).toBeInTheDocument()
+    expect(screen.getByText(/e-invoicing status is read from the API/)).toBeInTheDocument()
   })
 
   it('ZakatSettings: the filing registration and the zakat gap, on a phone', async () => {
@@ -290,18 +316,78 @@ describe('ZATCASettings', () => {
     expect(screen.getByText('5.00%')).toBeInTheDocument()
   })
 
-  it('declares the integration gap and drops the fabricated status, phase and sync', async () => {
+  it('drops the fabricated status, phase and sync, and offers no write control', async () => {
     flags.live = true
     org.profile = profile()
+    zatca.status = { mode: 'off', configured: false, missing: [], unit: null, queue: {} }
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })
     await screen.findByText(RECORDED_VAT)
-    expect(screen.getByText(/no ZATCA integration is configured/)).toBeInTheDocument()
+    expect(await screen.findByText(/ZATCA mode is off in this deployment/)).toBeInTheDocument()
+    expect(screen.getByText('No EGS unit has been onboarded for this organization.')).toBeInTheDocument()
     expect(screen.queryByText('Connected')).not.toBeInTheDocument()
     expect(screen.queryByText('Phase 2')).not.toBeInTheDocument()
     expect(screen.queryByText('2026-08-17 14:32')).not.toBeInTheDocument()
-    /* A button that called no endpoint. */
-    expect(screen.queryByRole('button', { name: 'Test Connection' })).not.toBeInTheDocument()
+    /* Renewal, sandbox tests and the old "Test Connection" all write to the
+     * authority; this screen has no button at all. */
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it('live: presents the unit, the certificate expiry and the stored submission status', async () => {
+    flags.live = true
+    org.profile = profile()
+    zatca.status = {
+      mode: 'simulation',
+      configured: true,
+      missing: [],
+      unit: {
+        id: 'u1',
+        status: 'active',
+        environment: 'simulation',
+        commonName: 'EGS-TEST-7',
+        egsSerialNumber: '1-a|2-b|3-c',
+        invoiceType: '1100',
+        seller: {
+          name: 'SALIS AUTO Riyadh',
+          vatNumber: RECORDED_VAT,
+          crNumber: '1010999888',
+          address: { street: 'Olaya St', buildingNumber: '1234', district: 'Olaya', city: 'Riyadh', postalCode: '12211', country: 'SA', additionalNumber: null },
+        },
+        complianceRequestId: 'r1',
+        complianceChecks: { passed: true, at: '2026-10-01T00:00:00.000Z', results: [] },
+        hasComplianceCsid: true,
+        hasProductionCsid: true,
+        certificate: { issuer: 'x', serialNumber: '1', expiresAt: '2099-01-01T00:00:00.000Z' },
+        createdAt: '2026-10-01T00:00:00.000Z',
+        updatedAt: '2026-10-01T00:00:00.000Z',
+        version: 3,
+      },
+      queue: { done: 2, pending: 1 },
+    }
+    zatca.submissions = {
+      rows: [
+        { id: 's1', documentType: 'invoice', documentId: 'DOC-CLEARED-1', mode: 'clearance', status: 'done', attempts: 1, nextAttemptAt: '2026-10-02T00:00:00.000Z', deadlineAt: '2026-10-03T00:00:00.000Z', lastHttpStatus: 200, lastError: null, response: null },
+        { id: 's2', documentType: 'credit_note', documentId: 'DOC-PENDING-2', mode: 'reporting', status: 'pending', attempts: 2, nextAttemptAt: '2026-10-02T00:00:00.000Z', deadlineAt: '2026-10-03T00:00:00.000Z', lastHttpStatus: 503, lastError: 'timeout', response: null },
+      ],
+    }
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+    renderScreen(ZATCASettings, { role: 'owner' })
+    expect(await screen.findByText('DOC-CLEARED-1')).toBeInTheDocument()
+    expect(screen.getByText('Clearance done')).toBeInTheDocument()
+    expect(screen.getAllByText('Pending').length).toBeGreaterThan(1)
+    expect(screen.getByText(/Certificate expires/)).toBeInTheDocument()
+    expect(screen.getByText('Riyadh · Olaya · 1234 Olaya St')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/certified|compliant|approved/i)
+  })
+
+  it('live: a branch-scoped refusal of the queue is named, not retried', async () => {
+    flags.live = true
+    org.profile = profile()
+    zatca.status = { mode: 'sandbox', configured: true, missing: [], unit: null, queue: {} }
+    zatca.forbidSubmissions = true
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+    renderScreen(ZATCASettings, { role: 'accountant' })
+    expect(await screen.findByText(/needs an organization-wide role/)).toBeInTheDocument()
   })
 
   it('drops the fabricated organization TIN entirely — nothing records one', async () => {

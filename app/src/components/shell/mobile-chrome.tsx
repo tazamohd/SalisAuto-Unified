@@ -1,0 +1,153 @@
+import { createContext, useContext, type ReactNode } from 'react'
+
+/** Which routes own their own mobile chrome, and how a screen reaches the nav.
+ *
+ *  THE PROBLEM THIS SOLVES. `AppShell` renders `MobileHeader` — a 56px bar
+ *  with a hamburger, avatar and controls — above every screen below 860px, and
+ *  gives the screen a padded `<main>` that is itself the scroll container. The
+ *  workshop-flow artboards draw mobile differently: the screen's *own* navy
+ *  header is the top of the viewport, the body is the only scrolling region,
+ *  and a tab bar or action bar sits below it, outside the scroll. A screen
+ *  cannot produce that from inside a padded scroller — it would nest a second
+ *  scroller and stack two headers.
+ *
+ *  So a ported screen opts in here, and `AppShell` hands it the whole column:
+ *  no `MobileHeader`, no page padding, no backdrop, `overflow-hidden`, and the
+ *  screen renders `MobileTopHeader` / body / `MobileTabBar` itself.
+ *
+ *  WHY A ROUTE LIST rather than a flag the screen sets. A child telling its
+ *  parent "I own the header" can only do so after it has rendered, so the
+ *  shell would paint its own header first and remove it on the next frame —
+ *  a visible double header on every navigation. The route is known before
+ *  anything renders. The list is the smallest shared edit a ported screen
+ *  needs, and `check-design-coverage` tracks ported screens independently, so
+ *  a screen that is ported and missing from here shows up as a design-review
+ *  finding rather than as silence.
+ *
+ *  WHY THIS DOES NOT WEAKEN THE TABLET GATE. `e2e/tablet.spec.ts` requires a
+ *  visible `button[aria-label]` matching /^open menu$/i on every
+ *  `data-shell="app"` route at a mobile width — 441 routes ratcheted at zero —
+ *  and the design's root header has no hamburger. It does not need one: the
+ *  artboards reach navigation through the tab bar's fourth item, "More", and
+ *  `MobileTabBar`'s `onOpenNav` renders that item as exactly such a button.
+ *  The drawer it opens is the one `AppShell` already owns. So the contract is
+ *  met as written and the gate is untouched — which is the whole reason this
+ *  shape was chosen over editing the spec. A screen that opts in here and does
+ *  not pass `onOpenNav` to its tab bar will fail that gate, correctly.
+ */
+/** A route listed here gets no `MobileHeader` from the shell, so it is added
+ *  only in the commit that gives that screen its own `MobileTopHeader` and
+ *  `MobileTabBar` — never ahead of it. Listed early, the screen would render
+ *  with no header and no way to reach navigation, and would fail the tablet
+ *  gate, correctly. */
+const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
+  '/job-cards', // JobCards.Mobile.dc.html
+  /* JobCardDetail.Mobile.dc.html. A detail screen, so its chrome is
+   * `MobileSubHeader` (back chevron + code) rather than `MobileTopHeader`, and
+   * `MobileActionBar` rather than `MobileTabBar` — which means the tablet
+   * gate's menu button comes from the header's own "More" control instead of a
+   * tab bar's fourth item. Same contract, different part of the design. */
+  '/job-card-detail',
+  /* CheckIn.Mobile.dc.html — a stage screen, same chrome shape as the detail
+   * board: `MobileSubHeader` over one scroller over `MobileActionBar`. Its
+   * board draws no overflow control at all, so the nav opener in the header is
+   * an addition the tablet gate requires rather than a reskin of something
+   * drawn; see the comment at its call site. */
+  '/workshop-check-in',
+  /* Inspection.Mobile.dc.html — the next stage screen, same chrome shape as
+   * the check-in board and the same addition: its phone board draws no
+   * overflow control either, so the nav opener in the header is there for the
+   * tablet gate rather than copied from the design. */
+  '/workshop-inspection',
+  /* Estimate.Mobile.dc.html — stage 3, same chrome shape again. Its board
+   * draws "Send" as the action bar's primary; the send lives in the
+   * customer-approval panel that already owned the channel choice, so the
+   * primary here is the shop's approval and the nav opener in the header is
+   * the same addition the two boards before it needed. */
+  '/workshop-estimate',
+  /* SettingsTemplates.Mobile.dc.html — sub-header, one scroller, action bar;
+   * the nav opener is the same tablet-gate addition. */
+  '/templates',
+  /* Dashboard.Mobile.dc.html — the phone half of the canvas's `Main`. A root
+   * screen, so the same chrome as the job cards: `MobileTopHeader` over one
+   * scroller over `MobileTabBar`, whose "More" is the nav opener. The route
+   * serves every staff role; the ones with no board of their own get the same
+   * column from `RoleMobileFrame` in `Dashboard.tsx`. */
+  '/dashboard',
+  /* QualityCheck.Mobile.dc.html — stage 5, same chrome shape and the same
+   * added nav opener: its phone board draws no overflow control either. */
+  '/workshop-qc',
+  /* SettingsZatca.Mobile.dc.html — sub-header and one scroller; the board has
+   * no action bar, and the nav opener is the same tablet-gate addition. */
+  '/zatca-settings',
+  /* SettingsHome.Mobile.dc.html — sub-header with back, one scroller, no
+   * action bar; the nav opener is the same tablet-gate addition. */
+  '/settings',
+  /* LeaveRequests.Mobile.dc.html — a list screen reached from the staff
+   * directory, so `MobileSubHeader` over one scroller. The board draws no
+   * overflow control, so the header's menu opener is the tablet gate's
+   * addition, as on the check-in and inspection boards. */
+  '/leave-requests',
+  /* PayrollPrep.Mobile.dc.html — the runs list and the opened run in one
+   * scroller under `MobileSubHeader`; no overflow control is drawn, so the
+   * menu opener is the tablet gate's addition. */
+  '/payroll-management',
+  /* Staff.Mobile.dc.html — the people landing: `MobileSubHeader` over one
+   * scroller, with the menu opener added for the tablet gate as above.
+   * `HR-Management` renders the same component, so it owns the chrome too. */
+  '/staff-directory',
+  '/hr-management',
+  /* BankRecon.Mobile.dc.html — section 13, Mini ERP. Same shape: back chevron
+   * and title over one scroller over an action bar; the board draws no
+   * overflow control, so the header's menu button is the tablet gate's. */
+  '/bank-reconciliation',
+  /* Expenses.Mobile.dc.html — same shape; its action bar carries "New
+   * expense" for a role that may create one. */
+  '/expenses',
+  /* Reviews.Mobile.dc.html — `MobileSubHeader` over one scroller. The board
+   * draws no action bar (nothing on it is a single primary action) and no
+   * overflow control; the menu opener is the tablet gate's requirement. */
+  '/customer-reviews-ratings',
+  /* Campaigns.Mobile.dc.html — sub-header over one scroller; the board's one
+   * action sits inside the composer, so there is no action bar. */
+  '/campaigns',
+  /* Delivery.Mobile.dc.html — stage 6, same chrome shape. Its board draws
+   * "Pay & close" as the action bar's primary; payment is recorded in the
+   * invoice card, so the primary is the hand-off itself, and the nav opener
+   * in the header is the same addition every stage board needed. */
+  '/workshop-delivery',
+  /* ProfitLoss.Mobile.dc.html — Profit-Analysis; same shape, the action bar
+   * carrying the export and print the desktop header offers. */
+  '/profit-analysis',
+])
+
+export function ownsMobileChrome(pathname: string): boolean {
+  return OWNS_MOBILE_CHROME.has(pathname)
+}
+
+interface MobileNavValue {
+  /** Opens the shell's navigation drawer — what the tab bar's "More" does. */
+  openNav: () => void
+}
+
+const MobileNavContext = createContext<MobileNavValue | null>(null)
+
+export function MobileNavProvider({
+  openNav,
+  children,
+}: {
+  openNav: () => void
+  children: ReactNode
+}) {
+  return <MobileNavContext.Provider value={{ openNav }}>{children}</MobileNavContext.Provider>
+}
+
+/** The drawer opener, for a screen rendering its own `MobileTabBar`.
+ *
+ *  Returns `undefined` outside an `AppShell` — the customer app, the portals
+ *  and the kiosk have their own shells and no drawer to open — so a screen can
+ *  pass it straight through to `onOpenNav` and get the design's "More" only
+ *  where there is navigation behind it. */
+export function useMobileNav(): (() => void) | undefined {
+  return useContext(MobileNavContext)?.openNav
+}
