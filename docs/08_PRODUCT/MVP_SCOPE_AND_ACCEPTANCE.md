@@ -119,7 +119,7 @@ run is a separate, dated record.
 
 ### 2.5 Screen classification (PENDING OWNER DECISION)
 
-Every one of the 441 registered screens carries one of three words in
+Every one of the 439 registered screens carries one of three words in
 `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`, plus an accountable
 business domain and the agent that owns the work:
 
