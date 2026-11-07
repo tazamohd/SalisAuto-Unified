@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "domains": [
     {
       "id": "workshop",
@@ -374,6 +374,15 @@
       "group": "G6",
       "agent": "10",
       "items": [
+        {
+          "name": "Parts-Catalogue",
+          "route": "/parts-catalogue",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
         {
           "name": "Inventory",
           "route": "/inventory",
@@ -4066,8 +4075,8 @@
     }
   ],
   "totals": {
-    "total": 439,
-    "built": 439,
+    "total": 440,
+    "built": 440,
     "designedMobile": 114
   }
 }
