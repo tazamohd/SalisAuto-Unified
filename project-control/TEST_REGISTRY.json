@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 679,
-    "cases": 7264,
+    "suites": 681,
+    "cases": 7277,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 371,
       "SECURITY": 327,
-      "UNIT_OR_API": 5516,
+      "UNIT_OR_API": 5529,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -24614,7 +24614,8 @@
         "a posted journal entry is frozen",
         "a draft entry is still editable, and still has to balance",
         "the posting path writes its lines before the entry is posted",
-        "the correction path still works"
+        "the correction path still works",
+        "the mutable twins of a posted entry and its lines (drizzle/0148)"
       ],
       "cases": [
         "are row-level BEFORE UPDATE/DELETE on both journal tables",
@@ -24639,9 +24640,12 @@
         "accepts being posted, and is frozen from then on",
         "refuses an unbalanced draft at commit, with 23514",
         "an issued invoice posts a frozen, balanced entry through the ordinary route",
-        "a credit note posts a reversing entry and leaves the original untouched"
+        "a credit note posts a reversing entry and leaves the original untouched",
+        "can be updated — payment state, residual, matching number — while the entry and its lines still refuse",
+        "a posted entry’s state cannot be flipped by an UPDATE",
+        "keep a payment state inside the five Odoo words"
       ],
-      "caseCount": 23,
+      "caseCount": 26,
       "touches": [
         {
           "method": "POST",
@@ -26165,6 +26169,107 @@
         "accountant",
         "procurement",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MOVE-STATE-TRIGGER-TEST-TS",
+      "file": "server/tests/move-state-trigger.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "journal_entries.state mirrors status",
+        "the new trigger does not loosen 0106"
+      ],
+      "cases": [
+        "on INSERT: draft → draft, posted → posted, cancelled and reversed → cancel, anything else → draft",
+        "on the draft → posted transition postJournalEntry makes, and on a later status change of a non-posted row",
+        "cannot be set to something that disagrees with status",
+        "refuses a value outside draft / posted / cancel at the CHECK",
+        "posting still works (draft → lines → posted) and the posted row refuses UPDATE and DELETE, state included"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
+      "file": "server/tests/moves-and-items.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a customer invoice is an out_invoice move",
+        "a credit note is an out_refund move naming the entry it reverses",
+        "a supplier bill is an in_invoice move",
+        "the presenter shows the new fields"
+      ],
+      "cases": [
+        "carries its dates and the receivable line carries its maturity",
+        "a payment is a plain entry whose receivable line starts with its own negative residual",
+        "sets reversed_entry_id on the reversal and never on the original",
+        "names the supplier, the due date and the payable line’s maturity",
+        "lists moveType, state, partner, dates, paymentState and the residual; legacy rows derive state"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${draft._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${bill._id}/void",
+          "norm": "accounting/supplier-bills/*/void"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries/${move.id}",
+          "norm": "accounting/journal-entries/*"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
       ]
     },
     {

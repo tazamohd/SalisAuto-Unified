@@ -64,7 +64,7 @@ import {
 } from '@salis/contract'
 import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
 import { supplierPaymentJournal } from '../accounting/accounts'
-import { postJournalEntry, postOnce } from '../accounting/posting'
+import { postJournalEntry, postOnce, postedEntryIdOf } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
 import { auditLog, purchaseOrders, supplierBillPayments, supplierBills } from '../db/schema'
@@ -446,11 +446,23 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
         narration: `Supplier bill ${after.code} (${after.supplierName} ${after.supplierBillNumber})${poCode ? ` against ${poCode}` : ''}`,
         source: 'supplier_bill',
         sourceId: after.id,
+        /* F1-04: a vendor bill. `partnerId` is the `suppliers` id until F1-05
+         * introduces `partners`; the payable line falls due on the bill's due date. */
+        moveType: 'in_invoice',
+        partnerId: after.supplierId,
+        invoiceDate: after.billDate,
+        invoiceDateDue: after.dueDate,
         lines: [
           /* The account the person chose on the bill — data, not a literal. */
-          { accountCode: after.expenseAccountCode, debitHalalas: expensed },
-          { role: 'inputVat', debitHalalas: after.vatHalalas },
-          { role: 'payable', creditHalalas: after.vatHalalas + expensed },
+          { accountCode: after.expenseAccountCode, debitHalalas: expensed, name: `Bill ${after.code}` },
+          { role: 'inputVat', debitHalalas: after.vatHalalas, name: 'VAT' },
+          {
+            role: 'payable',
+            creditHalalas: after.vatHalalas + expensed,
+            partnerId: after.supplierId,
+            name: `Bill ${after.code}`,
+            dateMaturity: after.dueDate,
+          },
         ],
       })
 
@@ -578,9 +590,16 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
             narration: `Payment to ${bill.supplierName} against ${bill.code}`,
             source: 'supplier_bill_payment',
             sourceId: payment.id,
+            partnerId: bill.supplierId,
             lines: [
-              { role: 'payable', debitHalalas: amount },
-              { role: paymentJournal.role, creditHalalas: amount },
+              {
+                role: 'payable',
+                debitHalalas: amount,
+                partnerId: bill.supplierId,
+                name: `Payment ${bill.code}`,
+                dateMaturity: paidOn,
+              },
+              { role: paymentJournal.role, creditHalalas: amount, name: `Payment ${bill.code}` },
             ],
           })
 
@@ -663,9 +682,15 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
          * are available to the next bill), the input VAT leaves 1400. A bill
          * whose posting moved nothing has nothing to mirror, and postOnce
          * posts nothing. */
-        const posted = await rows<{ account_id: string; debit_halalas: string | number; credit_halalas: string | number }>(
+        const posted = await rows<{
+          account_id: string
+          debit_halalas: string | number
+          credit_halalas: string | number
+          partner_id: string | null
+          date_maturity: string | null
+        }>(
           tx,
-          sql`select l.account_id, l.debit_halalas, l.credit_halalas
+          sql`select l.account_id, l.debit_halalas, l.credit_halalas, l.partner_id, l.date_maturity
                 from journal_lines l
                 join journal_entries e on e.id = l.journal_entry_id
                where e.source = 'supplier_bill'
@@ -681,10 +706,20 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           narration: `Supplier bill ${after.code} voided: ${input.reason}`,
           source: 'supplier_bill_void',
           sourceId: after.id,
+          /* F1-04: a vendor credit note naming the bill's own entry as the one
+           * it reverses; its lines keep the original's partner. */
+          moveType: 'in_refund',
+          partnerId: after.supplierId,
+          invoiceDate: utcToday(),
+          invoiceDateDue: utcToday(),
+          reversedEntryId: await postedEntryIdOf(tx, 'supplier_bill', before.id),
           lines: posted.map((line) => ({
             accountId: line.account_id,
             debitHalalas: Number(line.credit_halalas),
             creditHalalas: Number(line.debit_halalas),
+            partnerId: line.partner_id,
+            name: `Void ${after.code}`,
+            dateMaturity: line.date_maturity ? (line.date_maturity as string | Date).toString().slice(0, 10) : null,
           })),
         })
       }

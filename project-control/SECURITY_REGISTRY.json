@@ -152,6 +152,8 @@
       "job_time_entries",
       "job_timer_settings",
       "journal_entries",
+      "journal_entry_payment_state",
+      "journal_line_reconcile_state",
       "journal_lines",
       "journal_sequences",
       "kb_procedures",
@@ -444,6 +446,8 @@
       "job_time_entries",
       "job_timer_settings",
       "journal_entries",
+      "journal_entry_payment_state",
+      "journal_line_reconcile_state",
       "journal_lines",
       "journal_sequences",
       "kb_procedures",
@@ -8854,6 +8858,78 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "journal_entry_payment_state",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "journal_entry_payment_state",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "journal_entry_payment_state",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "journal_entry_payment_state",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "journal_line_reconcile_state",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "journal_line_reconcile_state",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "journal_line_reconcile_state",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "journal_line_reconcile_state",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0148_moves_and_items.sql"
       }
     ],
     "triggers": [
@@ -10705,6 +10781,24 @@
         "table": "journal_sequences",
         "function": "journal_sequences_monotonic",
         "file": "server/drizzle/0147_journals_settings_sequences.sql"
+      },
+      {
+        "name": "journal_entries_state_sync",
+        "table": "journal_entries",
+        "function": "journal_entry_state_sync",
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "journal_entry_payment_state_touch",
+        "table": "journal_entry_payment_state",
+        "function": "twin_touch_updated_at",
+        "file": "server/drizzle/0148_moves_and_items.sql"
+      },
+      {
+        "name": "journal_line_reconcile_state_touch",
+        "table": "journal_line_reconcile_state",
+        "function": "twin_touch_updated_at",
+        "file": "server/drizzle/0148_moves_and_items.sql"
       }
     ],
     "contextFunctions": [
@@ -10714,9 +10808,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 254,
-      "rlsEnabled": 290,
-      "forced": 290,
+      "tenantScopedTables": 256,
+      "rlsEnabled": 292,
+      "forced": 292,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -10868,7 +10962,8 @@
       "server/drizzle/0144_qc_checklist_result.sql",
       "server/drizzle/0145_vehicle_history_shares_initplan.sql",
       "server/drizzle/0146_coa_odoo_fields.sql",
-      "server/drizzle/0147_journals_settings_sequences.sql"
+      "server/drizzle/0147_journals_settings_sequences.sql",
+      "server/drizzle/0148_moves_and_items.sql"
     ]
   },
   "authenticationSurface": [

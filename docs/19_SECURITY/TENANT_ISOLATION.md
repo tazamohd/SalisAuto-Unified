@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**290 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 254 tenant-scoped tables, **0 lack a policy**.
+**292 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 256 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -953,6 +953,14 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `journal_sequences` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `r_self` | `journal_sequences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `journal_sequences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `journal_entry_payment_state` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `journal_entry_payment_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `journal_entry_payment_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `journal_entry_payment_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `journal_line_reconcile_state` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `journal_line_reconcile_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `journal_line_reconcile_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `journal_line_reconcile_state` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1266,6 +1274,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `account_journals_bump_version` | `account_journals` | `bump_version` | `server/drizzle/0147_journals_settings_sequences.sql` |
 | `company_accounting_settings_bump_version` | `company_accounting_settings` | `bump_version` | `server/drizzle/0147_journals_settings_sequences.sql` |
 | `journal_sequences_monotonic` | `journal_sequences` | `journal_sequences_monotonic` | `server/drizzle/0147_journals_settings_sequences.sql` |
+| `journal_entries_state_sync` | `journal_entries` | `journal_entry_state_sync` | `server/drizzle/0148_moves_and_items.sql` |
+| `journal_entry_payment_state_touch` | `journal_entry_payment_state` | `twin_touch_updated_at` | `server/drizzle/0148_moves_and_items.sql` |
+| `journal_line_reconcile_state_touch` | `journal_line_reconcile_state` | `twin_touch_updated_at` | `server/drizzle/0148_moves_and_items.sql` |
 
 ## Sequence: a request that reads tenant data
 

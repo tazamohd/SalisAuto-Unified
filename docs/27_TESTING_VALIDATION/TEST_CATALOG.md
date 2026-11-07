@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-679 spec files containing 7264 test cases.
+681 spec files containing 7277 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 543 | 5516 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 545 | 5529 | Handler behaviour, repository seam, presentation |
 | E2E | 42 | 333 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 29 | 371 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 305 | 4140 |
+| server | 307 | 4153 |
 | app | 320 | 2713 |
 | browser | 54 | 411 |
 
@@ -576,7 +576,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/journal-sequences.test.ts` | UNIT_OR_API | 5 | test |
 | `server/tests/journal-source-unique.test.ts` | UNIT_OR_API | 6 | — |
 | `server/tests/labour-rules.test.ts` | CONTRACT | 16 | — |
-| `server/tests/ledger-immutability.test.ts` | UNIT_OR_API | 23 | accountant |
+| `server/tests/ledger-immutability.test.ts` | UNIT_OR_API | 26 | accountant |
 | `server/tests/ledger-invariants.test.ts` | UNIT_OR_API | 19 | accountant |
 | `server/tests/ledger-posting.test.ts` | UNIT_OR_API | 7 | accountant, procurement |
 | `server/tests/lifecycle-transitions.test.ts` | UNIT_OR_API | 27 | owner, accountant |
@@ -596,6 +596,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 10 | owner, technician, manager |
 | `server/tests/migrate-guard.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/money-transitions.test.ts` | FINANCIAL_INTEGRITY | 29 | manager, owner, accountant, procurement, hr |
+| `server/tests/move-state-trigger.test.ts` | UNIT_OR_API | 5 | — |
+| `server/tests/moves-and-items.test.ts` | UNIT_OR_API | 5 | owner, accountant |
 | `server/tests/mvp-coverage-check.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/net-income-by-year.test.ts` | UNIT_OR_API | 9 | owner, accountant, test, technician, frontdesk, parts |
 | `server/tests/no-hardcoded-account-codes.test.ts` | UNIT_OR_API | 1 | — |

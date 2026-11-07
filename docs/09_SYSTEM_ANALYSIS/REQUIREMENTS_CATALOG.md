@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 370 requirements
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 372 requirements
 
 ## What these requirements are, and what they are not
 
@@ -185,8 +185,10 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-ACCOUNT-JOURNALS | `account_journals` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-COMPANY-ACCOUNTING-SETTINGS | `company_accounting_settings` holds 35 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOURNAL-SEQUENCES | `journal_sequences` holds 5 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-JOURNAL-ENTRIES | `journal_entries` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-JOURNAL-LINES | `journal_lines` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-JOURNAL-ENTRIES | `journal_entries` holds 25 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-JOURNAL-LINES | `journal_lines` holds 24 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-JOURNAL-ENTRY-PAYMENT-STATE | `journal_entry_payment_state` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-JOURNAL-LINE-RECONCILE-STATE | `journal_line_reconcile_state` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-BUDGETS | `budgets` holds 23 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-SALES-TARGETS | `sales_targets` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-EXPENSES | `expenses` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

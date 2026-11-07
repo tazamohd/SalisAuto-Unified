@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 775,
-    "declared": 356,
-    "inferred": 419,
-    "orphanReferenceColumns": 113
+    "relationships": 779,
+    "declared": 357,
+    "inferred": 422,
+    "orphanReferenceColumns": 117
   },
   "orphanReferences": [
     {
@@ -117,6 +117,22 @@
     {
       "table": "journal_entries",
       "column": "source_id"
+    },
+    {
+      "table": "journal_entries",
+      "column": "partner_id"
+    },
+    {
+      "table": "journal_lines",
+      "column": "partner_id"
+    },
+    {
+      "table": "journal_lines",
+      "column": "tax_id"
+    },
+    {
+      "table": "journal_lines",
+      "column": "tax_base_line_id"
     },
     {
       "table": "insurance_claims",
@@ -4459,21 +4475,6 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
-      "id": "REL-JOURNAL-ENTRIES-ORG-ID",
-      "from": "journal_entries",
-      "fromColumn": "org_id",
-      "to": "account_journals",
-      "toColumn": "id",
-      "cardinality": "many-to-one",
-      "optionality": "mandatory",
-      "enforcement": "DECLARED",
-      "onDelete": "database restrict (composite, tenant-scoped: (org_id, org_id) → account_journals (org_id, id))",
-      "tenantScope": "org_id",
-      "branchScope": "branch_id",
-      "indexed": true,
-      "evidence": "server/src/db/schema.ts"
-    },
-    {
       "id": "REL-JOURNAL-ENTRIES-BRANCH-ID",
       "from": "journal_entries",
       "fromColumn": "branch_id",
@@ -4561,6 +4562,81 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOURNAL-LINES-PART-ID",
+      "from": "journal_lines",
+      "fromColumn": "part_id",
+      "to": "parts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOURNAL-ENTRY-PAYMENT-STATE-ORG-ID",
+      "from": "journal_entry_payment_state",
+      "fromColumn": "org_id",
+      "to": "journal_entries",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, org_id) → journal_entries (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOURNAL-ENTRY-PAYMENT-STATE-BRANCH-ID",
+      "from": "journal_entry_payment_state",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOURNAL-LINE-RECONCILE-STATE-ORG-ID",
+      "from": "journal_line_reconcile_state",
+      "fromColumn": "org_id",
+      "to": "journal_lines",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, org_id) → journal_lines (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOURNAL-LINE-RECONCILE-STATE-BRANCH-ID",
+      "from": "journal_line_reconcile_state",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
       "evidence": "server/src/db/schema.ts"
     },
     {

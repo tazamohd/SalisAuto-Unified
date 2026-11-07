@@ -73,10 +73,27 @@ export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNot
     narration: `Debit note ${note.code} against ${note.invoiceCode}`,
     source: 'debit_note',
     sourceId: note.id,
+    /* F1-04: a debit note is a further customer invoice (Odoo's `out_invoice`).
+     * It has no payment terms of its own, so it falls due on its tax point, as
+     * an Odoo invoice with no payment term does. */
+    moveType: 'out_invoice',
+    partnerId: note.customerId,
+    invoiceDate: issuedOn.toISOString().slice(0, 10),
+    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
     lines: [
-      { role: 'receivableIndividual', debitHalalas: note.totalHalalas },
-      { role: 'incomeLabour', creditHalalas: note.subtotalHalalas - note.discountHalalas },
-      { role: 'outputVat', creditHalalas: note.taxHalalas },
+      {
+        role: 'receivableIndividual',
+        debitHalalas: note.totalHalalas,
+        partnerId: note.customerId,
+        name: `Debit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
+      {
+        role: 'incomeLabour',
+        creditHalalas: note.subtotalHalalas - note.discountHalalas,
+        name: `Debit note ${note.code}`,
+      },
+      { role: 'outputVat', creditHalalas: note.taxHalalas, name: 'VAT' },
     ],
   })
 }
@@ -533,10 +550,24 @@ export class ZatcaService {
           narration: `Invoice ${invoice.code} cleared by ZATCA, issued to ${invoice.customerName}`,
           source: 'invoice',
           sourceId: invoice.id,
+          moveType: 'out_invoice',
+          partnerId: invoice.customerId,
+          invoiceDate: issuedOn.toISOString().slice(0, 10),
+          invoiceDateDue: invoice.dueDate,
           lines: [
-            { role: 'receivableIndividual', debitHalalas: invoice.totalHalalas },
-            { role: 'incomeLabour', creditHalalas: invoice.subtotalHalalas - invoice.discountHalalas },
-            { role: 'outputVat', creditHalalas: invoice.taxHalalas },
+            {
+              role: 'receivableIndividual',
+              debitHalalas: invoice.totalHalalas,
+              partnerId: invoice.customerId,
+              name: `Invoice ${invoice.code}`,
+              dateMaturity: invoice.dueDate,
+            },
+            {
+              role: 'incomeLabour',
+              creditHalalas: invoice.subtotalHalalas - invoice.discountHalalas,
+              name: `Invoice ${invoice.code}`,
+            },
+            { role: 'outputVat', creditHalalas: invoice.taxHalalas, name: 'VAT' },
           ],
         })
       }

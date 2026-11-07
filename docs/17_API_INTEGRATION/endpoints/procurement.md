@@ -43,7 +43,7 @@
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | token | — | — | 1 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:x | token | `requisitions` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/suppliers` | procurement:v | token | `suppliers` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/procurement/suppliers` | procurement:c | token | `suppliers` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/procurement/suppliers` | procurement:c | token | `suppliers` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:d | token | `suppliers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:v | token | `suppliers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:e | token | `suppliers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

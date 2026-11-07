@@ -27,6 +27,7 @@ _No document has been written in this section yet. Until one is, the material li
 | [`docs/finance/packages/F1-02.md`](../finance/packages/F1-02.md) | F1-02 · Saudi garage template + seed at sign-up (A4, A5) | `KEEP` |
 | [`docs/finance/packages/F1-03.md`](../finance/packages/F1-03.md) | F1-03 · Default accounts, journals, sequences (A6, A7, A8) | `KEEP` |
 | [`docs/finance/packages/F1-04.md`](../finance/packages/F1-04.md) | F1-04 · Moves and items (A9, A10) | `KEEP` |
+| [`docs/finance/packages/F1-05.md`](../finance/packages/F1-05.md) | F1-05 · Partners and payment terms (B1, B2, B3, B4, B5) | `KEEP` |
 | [`docs/management/financial-plan.md`](../management/financial-plan.md) | SALIS AUTO -- Financial Plan and Projections | `MOVE` |
 | [`docs/marketing/pricing-guide.md`](../marketing/pricing-guide.md) | SALIS AUTO -- Pricing Guide | `MOVE` |
 | [`docs/marketing/roi-calculator.md`](../marketing/roi-calculator.md) | SALIS AUTO -- ROI Calculator | `MOVE` |

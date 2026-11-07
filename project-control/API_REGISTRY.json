@@ -1601,7 +1601,8 @@
       "bespoke": false,
       "deletable": true,
       "contracts": [
-        "journal.LEGACY_JOURNAL_LABEL"
+        "journal.LEGACY_JOURNAL_LABEL",
+        "move.moveStateOfStatus"
       ]
     },
     {
@@ -5120,7 +5121,8 @@
       "kind": "GENERATED",
       "domain": "accounting",
       "contracts": [
-        "journal.LEGACY_JOURNAL_LABEL"
+        "journal.LEGACY_JOURNAL_LABEL",
+        "move.moveStateOfStatus"
       ],
       "purpose": "List the collection with search, sort, filter and pagination — journal_entry.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -5154,6 +5156,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -5165,7 +5168,8 @@
       "kind": "GENERATED",
       "domain": "accounting",
       "contracts": [
-        "journal.LEGACY_JOURNAL_LABEL"
+        "journal.LEGACY_JOURNAL_LABEL",
+        "move.moveStateOfStatus"
       ],
       "purpose": "Read one row by ULID or business code — journal_entry.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -5198,6 +5202,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -5227,7 +5232,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "journal.LEGACY_JOURNAL_LABEL"
+        "journal.LEGACY_JOURNAL_LABEL",
+        "move.moveStateOfStatus"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -5242,7 +5248,8 @@
       "kind": "GENERATED",
       "domain": "accounting",
       "contracts": [
-        "journal.LEGACY_JOURNAL_LABEL"
+        "journal.LEGACY_JOURNAL_LABEL",
+        "move.moveStateOfStatus"
       ],
       "purpose": "Export the filtered collection as a file — journal_entry.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -5275,6 +5282,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -5901,6 +5909,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
@@ -6121,6 +6130,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
@@ -6160,6 +6170,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
@@ -14314,6 +14325,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -31824,6 +31836,7 @@
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
@@ -32125,6 +32138,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -32327,6 +32341,7 @@
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
@@ -32467,6 +32482,7 @@
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
@@ -43988,6 +44004,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",

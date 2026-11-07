@@ -862,10 +862,22 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           narration: `Goods received against ${order.code}`,
           source: 'goods_receipt',
           sourceId: receiptId,
+          /* A plain entry (Odoo books the receipt as a stock move, not a bill).
+           * `partnerId` is the `suppliers` id until F1-05 when the order
+           * names one; an order with a free-text supplier has none. The
+           * accrued payable matures when the bill arrives, so it carries the
+           * receipt date. */
+          partnerId: order.supplierId,
           lines: [
-            { role: 'inventory', debitHalalas: stockedValueHalalas },
-            { role: 'expense', debitHalalas: unstockedValueHalalas },
-            { role: 'payable', creditHalalas: receiptValue },
+            { role: 'inventory', debitHalalas: stockedValueHalalas, name: `Receipt ${order.code}` },
+            { role: 'expense', debitHalalas: unstockedValueHalalas, name: `Receipt ${order.code}` },
+            {
+              role: 'payable',
+              creditHalalas: receiptValue,
+              partnerId: order.supplierId,
+              name: `Receipt ${order.code}`,
+              dateMaturity: new Date().toISOString().slice(0, 10),
+            },
           ],
         })
       }

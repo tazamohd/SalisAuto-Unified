@@ -20,8 +20,8 @@ Tick a task only when its package is accepted (gates green, verified, committed)
 - [x] A8 Gapless per-journal-per-year sequences; posting callers resolve accounts; no literals
 
 ### F1-04 · Moves and items
-- [ ] A9 Odoo columns on `journal_entries`
-- [ ] A10 Odoo columns on `journal_lines`; `journal_line_reconcile_state`; 0106 untouched
+- [x] A9 Odoo columns on `journal_entries`
+- [x] A10 Odoo columns on `journal_lines`; `journal_line_reconcile_state`; 0106 untouched
 
 ### F1-05 · Partners and payment terms
 - [ ] B1 `partners` table + backfill, non-null `partner_id` everywhere

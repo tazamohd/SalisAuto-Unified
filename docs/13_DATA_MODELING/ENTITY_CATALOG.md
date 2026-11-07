@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-265 tables. 254 are tenant-scoped (carry `org_id`) and 258 have row-level security enabled and forced.
+267 tables. 256 are tenant-scoped (carry `org_id`) and 260 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -100,8 +100,10 @@
 | ENT-ACCOUNT-JOURNALS | `account_journals` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-COMPANY-ACCOUNTING-SETTINGS | `company_accounting_settings` | 35 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOURNAL-SEQUENCES | `journal_sequences` | 5 | yes | no | no | no | no | yes | — | 0 |
-| ENT-JOURNAL-ENTRIES | `journal_entries` | 19 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-JOURNAL-LINES | `journal_lines` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-JOURNAL-ENTRIES | `journal_entries` | 25 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-JOURNAL-LINES | `journal_lines` | 24 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-JOURNAL-ENTRY-PAYMENT-STATE | `journal_entry_payment_state` | 6 | yes | yes | no | no | no | yes | 1 | 0 |
+| ENT-JOURNAL-LINE-RECONCILE-STATE | `journal_line_reconcile_state` | 6 | yes | yes | no | no | no | yes | 1 | 0 |
 | ENT-BUDGETS | `budgets` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SALES-TARGETS | `sales_targets` | 14 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-EXPENSES | `expenses` | 15 | yes | yes | yes | yes | yes | yes | 1 | 3 |
@@ -301,6 +303,8 @@ Not a defect in every case — `dtc_codes` is a reference table and has no tenan
 | `invoice_summary_rollup` | `id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `part_branch_stock` | `id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `journal_sequences` | `id`, `branch_id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
+| `journal_entry_payment_state` | `id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
+| `journal_line_reconcile_state` | `id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `garage_applications` | `branch_id`, `created_by`, `updated_by` |
 | `registration_form_definitions` | `org_id`, `branch_id`, `created_by`, `updated_by`, `deleted_at` |
 | `supplier_applications` | `org_id`, `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |

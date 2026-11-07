@@ -338,9 +338,15 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
         narration: `Insurance claim ${after.claimNumber} settled by the insurer`,
         source: 'insurance_claim_settlement',
         sourceId: after.id,
+        /* The insurer is free text on the claim, so no partner (F1-04). */
         lines: [
-          { role: 'cash', debitHalalas: settled },
-          { role: 'insuranceClaimsReceivable', creditHalalas: settled },
+          { role: 'cash', debitHalalas: settled, name: `Claim ${after.claimNumber}` },
+          {
+            role: 'insuranceClaimsReceivable',
+            creditHalalas: settled,
+            name: `Claim ${after.claimNumber}`,
+            dateMaturity: todayUtc(),
+          },
         ],
       })
 
@@ -418,8 +424,13 @@ async function postClaimApproval(
     source: 'insurance_claim_approval',
     sourceId: claim.id,
     lines: [
-      { role: 'insuranceClaimsReceivable', debitHalalas: amount },
-      { role: 'insuranceSettlementsHeld', creditHalalas: amount },
+      {
+        role: 'insuranceClaimsReceivable',
+        debitHalalas: amount,
+        name: `Claim ${claim.claimNumber}`,
+        dateMaturity: todayUtc(),
+      },
+      { role: 'insuranceSettlementsHeld', creditHalalas: amount, name: `Claim ${claim.claimNumber}` },
     ],
   })
 }

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4859 in total.
+Every column of every table, 4885 in total.
 
 ## `organizations`
 
@@ -2328,9 +2328,16 @@ The general-ledger entry header. A posted entry is append-only in the database (
 | `source` | varchar(32) | nullable | — | — | — |
 | `source_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `journal_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `move_type` | varchar(16) | NOT NULL | — | 'entry' | — |
+| `partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `state` | varchar(8) | nullable | — | — | — |
+| `invoice_date` | date | nullable | — | — | — |
+| `invoice_date_due` | date | nullable | — | — | — |
+| `reversed_entry_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `journal_entries_org_partner_idx` | no | orgId, partnerId |
 | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries_org_journal_date_idx` | no | orgId, journalId, entryDate |
 | `journal_entries_source_idx` | no | orgId, source, sourceId |
@@ -2359,11 +2366,54 @@ The lines that make a journal entry double-entry (DF-001, DF-003). `journal_entr
 | `credit_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `narration` | text | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
+| `partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `name` | varchar(200) | nullable | — | — | — |
+| `date_maturity` | date | nullable | — | — | — |
+| `tax_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `tax_base_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `analytic_distribution` | jsonb | nullable | — | — | — |
+| `part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `quantity` | numeric | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `journal_lines_org_id_key` | yes | orgId, id |
 | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines_account_idx` | no | orgId, accountId |
+
+## `journal_entry_payment_state`
+
+The mutable twin of a frozen invoice / refund entry (finance F1-04, `drizzle/0148`): Odoo keeps `payment_state` and `amount_residual` on the move; here they live beside it because a posted `journal_entries` row refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every entry whose `move_type` is not `entry`; F1-07's matching updates it. No `tenant` spread: it has no id, soft-delete or version of its own.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `journal_entry_id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `payment_state` | varchar(12) | NOT NULL | — | 'not_paid' | — |
+| `amount_residual_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `journal_entry_payment_state_org_state_idx` | no | orgId, paymentState |
+
+## `journal_line_reconcile_state`
+
+The mutable twin of a frozen journal line on a reconcilable account (finance F1-04, `drizzle/0148`): Odoo's `amount_residual` and `matching_number`. Created by `postJournalEntry` with residual = debit − credit; F1-07's matching engine is the only writer after that.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `journal_line_id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `amount_residual_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `matching_number` | varchar(16) | nullable | — | — | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `journal_line_reconcile_state_org_matching_idx` | no | orgId, matchingNumber |
 
 ## `budgets`
 

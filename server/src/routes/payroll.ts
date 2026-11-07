@@ -140,10 +140,11 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): vo
         narration: `Payroll ${after.period} posted`,
         source: 'payroll_run',
         sourceId: after.id,
+        /* One entry per run, not per employee: no single partner (F1-04). */
         lines: [
-          { role: 'salariesExpense', debitHalalas: grossHalalas + allowancesHalalas },
-          { role: 'salariesPayable', creditHalalas: netHalalas },
-          { role: 'payrollDeductions', creditHalalas: deductionsHalalas },
+          { role: 'salariesExpense', debitHalalas: grossHalalas + allowancesHalalas, name: `Payroll ${after.period}` },
+          { role: 'salariesPayable', creditHalalas: netHalalas, name: `Payroll ${after.period}` },
+          { role: 'payrollDeductions', creditHalalas: deductionsHalalas, name: `Payroll ${after.period}` },
         ],
       })
 
