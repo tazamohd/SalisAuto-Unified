@@ -857,76 +857,87 @@ function CustomerAside({
     (j) => j.cust === name && !CLOSED_STAGES.has(j.stage ?? '') && !CLOSED_STATUSES.has(j.st ?? ''),
   )
 
+  const phone = customer.data?.phone
+  const jobLinks: { code: string; vehicle?: string }[] = jobCode
+    ? [{ code: jobCode }]
+    : openJobs.slice(0, 3).flatMap((job) => (job.id ? [{ code: job.id, vehicle: job.veh }] : []))
+
   return (
-    <div className="flex flex-col gap-4">
-      <Card padded dense className="flex flex-col gap-3">
-        <Bilingual en="Customer" as="h2" className="m-0 text-heading" />
-        {customerId ? (
-          customer.isLoading ? (
-            <Loading inline label="Loading…" />
-          ) : (
-            <>
-              <p className="m-0 text-[15px] font-semibold text-heading">{name || '—'}</p>
-              {customer.data?.phone ? (
-                <span dir="ltr" className="self-start font-mono text-sm text-body">
-                  {customer.data.phone}
+    <Card padded dense className="flex flex-col gap-3">
+      <Bilingual en="Context" as="h2" inline className="m-0 text-base font-bold text-heading" />
+      {customerId ? (
+        customer.isLoading ? (
+          <Loading inline label="Loading…" />
+        ) : (
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <Link
+              to={`/customer-detail?name=${encodeURIComponent(name)}`}
+              className="flex min-w-0 flex-col gap-0.5 text-body no-underline hover:underline"
+            >
+              <span className="truncate text-sm font-semibold text-heading">{name || '—'}</span>
+              {phone ? (
+                <span dir="ltr" className="self-start font-mono text-xs text-muted">
+                  {phone}
                 </span>
               ) : null}
-              <Link to={`/customer-detail?name=${encodeURIComponent(name)}`} className="text-sm font-semibold text-link">
-                {t('Open customer')}
-              </Link>
-            </>
-          )
-        ) : (
-          <p className="m-0 text-[13px] text-muted">{t('This record is not linked to a customer.')}</p>
-        )}
-      </Card>
+            </Link>
+            {phone ? (
+              <a
+                href={`tel:${phone.replace(/\s+/g, '')}`}
+                className="inline-flex h-11 items-center gap-2 rounded border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+              >
+                <Icon name="Phone" size={16} />
+                {t('Call')}
+              </a>
+            ) : null}
+          </div>
+        )
+      ) : (
+        <p className="m-0 text-[13px] text-muted">{t('This record is not linked to a customer.')}</p>
+      )}
 
-      <Card padded dense className="flex flex-col gap-3">
-        <Bilingual en="Vehicle" as="h2" className="m-0 text-heading" />
-        {!customerId ? (
-          <p className="m-0 text-[13px] text-muted">—</p>
-        ) : vehicles.isLoading ? (
-          <Loading inline label="Loading…" />
-        ) : vehicles.error ? (
+      {jobLinks.length > 0 ? (
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {jobLinks.map((job) => (
+            <li key={job.code}>
+              <Link
+                to={`/job-card-detail?id=${encodeURIComponent(job.code)}`}
+                className="flex flex-col gap-0.5 rounded-md bg-blue-tint px-3 py-2.5 text-body no-underline hover:brightness-[.96]"
+              >
+                <span dir="ltr" className="self-start font-mono text-[13px] font-semibold text-blue-ink">
+                  {job.code}
+                </span>
+                {job.vehicle ? <span className="text-xs">{job.vehicle}</span> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : jobs.isLoading ? (
+        <Loading inline label="Loading…" />
+      ) : (
+        <p className="m-0 text-[13px] text-muted">{t('No open job card found for this customer.')}</p>
+      )}
+      {!jobCode && jobLinks.length > 0 ? (
+        <p className="m-0 text-xs text-muted">{t('Matched by customer name — confirm before acting.')}</p>
+      ) : null}
+
+      {customerId ? (
+        vehicles.isLoading ? null : vehicles.error ? (
           <p role="alert" className="m-0 text-[13px] text-orange-ink">{t('Could not load the vehicles.')}</p>
         ) : ownVehicles.length === 0 ? (
           <p className="m-0 text-[13px] text-muted">{t('No vehicle on file for this customer.')}</p>
         ) : (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          <ul aria-label={t('Vehicles')} className="m-0 flex list-none flex-col gap-2 p-0">
             {ownVehicles.map((vehicle) => (
               <li key={vehicle._id ?? vehicle.plate} className="flex flex-wrap items-center gap-2">
                 {vehicle.plate ? <PlateTag plate={vehicle.plate} /> : null}
-                <span className="text-sm text-body">{vehicle.make}</span>
+                <span className="text-[13px] text-body">{vehicle.make}</span>
               </li>
             ))}
           </ul>
-        )}
-      </Card>
-
-      <Card padded dense className="flex flex-col gap-3">
-        <Bilingual en="Open job card" as="h2" className="m-0 text-heading" />
-        {jobCode ? (
-          <MonoId id={jobCode} to={`/job-card-detail?id=${encodeURIComponent(jobCode)}`} />
-        ) : jobs.isLoading ? (
-          <Loading inline label="Loading…" />
-        ) : openJobs.length === 0 ? (
-          <p className="m-0 text-[13px] text-muted">{t('No open job card found for this customer.')}</p>
-        ) : (
-          <>
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {openJobs.slice(0, 3).map((job) => (
-                <li key={job._id ?? job.id} className="flex flex-col gap-0.5">
-                  {job.id ? <MonoId id={job.id} to={`/job-card-detail?id=${encodeURIComponent(job.id)}`} /> : null}
-                  <span className="text-[13px] text-muted">{job.veh}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="m-0 text-xs text-muted">{t('Matched by customer name — confirm before acting.')}</p>
-          </>
-        )}
-      </Card>
-    </div>
+        )
+      ) : null}
+    </Card>
   )
 }
 

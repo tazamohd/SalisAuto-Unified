@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { BackLink } from '@/components/ui/BackLink'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -17,7 +17,10 @@ import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import {
+  partRequestsApi,
   procurementInsights,
+  type PartRequestsApi,
+  type PartRequest,
   type ProcurementInsightsApi,
   type PurchaseOrderRow,
   type ReorderStanding,
@@ -26,7 +29,7 @@ import { MAX_PAGE_SIZE, useCollection, useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { type Part, partRef, reservedOf, availableOf } from '../feature/inventory/part-row'
+import { type Part, partRef, reservedOf, costHalalasOf, priceHalalasOf } from '../feature/inventory/part-row'
 import {
   type BranchStockApi,
   type MovementApi,
@@ -36,7 +39,7 @@ import {
 } from '../feature/inventory/transport'
 import { type MovementRow, runningBalances } from '../feature/inventory/ledger'
 import { TYPE_LABEL } from '../feature/inventory/ledger-views'
-import { MOVEMENT_KINDS, MovementModal } from '../feature/inventory/movement-modal'
+import { PartLedgerModal } from '../feature/inventory/part-modals'
 import { StockBadge } from '../feature/inventory/bits'
 import { procurementApi, type ProcurementApi } from '../network/Procurement'
 
@@ -122,14 +125,16 @@ export function PartDetail({
   branchStock: injectedBranchStock,
   insights: injectedInsights,
   procurement: injectedProcurement,
+  partRequests: injectedRequests,
 }: {
   movements?: MovementApi | null
   branchStock?: BranchStockApi | null
   insights?: ProcurementInsightsApi | null
   procurement?: ProcurementApi | null
+  partRequests?: PartRequestsApi | null
 } = {}) {
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const { id = '' } = useParams()
   const client = useQueryClient()
@@ -143,12 +148,31 @@ export function PartDetail({
   )
   const insights = injectedInsights === undefined ? procurementInsights : injectedInsights
   const procurement = injectedProcurement === undefined ? procurementApi() : injectedProcurement
+  const requestsApi = injectedRequests === undefined ? partRequestsApi : injectedRequests
 
   const record = useRecord('parts', id, { naturalKey: (row) => row.sku })
   const part = record.data
-  const [receiving, setReceiving] = useState(false)
+  const [adjusting, setAdjusting] = useState(false)
   const mayEdit = can('inventory', 'e')
   useMobileAppBar({ title: part?.name ?? t('Part detail') })
+  const sku = part?.sku ?? ''
+  const waitingQuery = useQuery({
+    queryKey: ['part-requests', 'open'],
+    queryFn: () => requestsApi!.list(),
+    enabled: Boolean(requestsApi && sku),
+  })
+  const waiting = (waitingQuery.data?.rows ?? []).filter(
+    (row) =>
+      (row.status === 'requested' || row.status === 'approved') && row.partSku?.toUpperCase() === sku.toUpperCase(),
+  )
+  const availabilityQuery = useQuery({
+    queryKey: ['part-detail-availability', sku],
+    queryFn: () => insights!.availability({ q: sku, pageSize: 25 }),
+    enabled: Boolean(insights && sku),
+  })
+  const onOrder = availabilityQuery.data?.onOrderTracked
+    ? (availabilityQuery.data.rows.find((row) => row.sku === sku)?.onOrderQty ?? 0)
+    : null
 
   const back = isMobile ? null : <BackLink to="/inventory" label="Back to Inventory" />
 
@@ -187,24 +211,33 @@ export function PartDetail({
   }
 
   const reserved = reservedOf(part)
-  const available = availableOf(part)
   const low = part.stock <= part.reorder
-  const receiveKind = MOVEMENT_KINDS.find((kind) => kind.id === 'receive') ?? MOVEMENT_KINDS[0]
+  const cost = fieldHidden('Part cost / margin') ? null : costHalalasOf(part)
+  const price = priceHalalasOf(part)
   const blockedReason = !movements
     ? movementUnavailableReason()
     : !mayEdit
       ? t('Read-only — your role can view stock but not record movements.')
       : null
 
-  const primary = (
-    <Button
-      size={isMobile ? 'lg' : 'md'}
-      className={isMobile ? 'flex-1' : undefined}
-      disabled={Boolean(blockedReason)}
-      onClick={() => setReceiving(true)}
+  // The design's one orange action: ask the parts network for this part.
+  const primary = can('network', 'c') ? (
+    <Link
+      to="/parts-network/send-request"
+      className={
+        'inline-flex items-center justify-center gap-2 rounded-md bg-salis-orange px-5 font-semibold text-on-orange no-underline ' +
+        'hover:brightness-[.96] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue ' +
+        (isMobile ? 'h-13 flex-1 text-[15px]' : 'h-11 text-[14px]')
+      }
     >
-      <Icon name="PackageCheck" size={16} />
-      <Bilingual en="Receive Stock" inline />
+      <Icon name="Truck" size={16} />
+      <Bilingual en="Source this part" inline subClassName="text-on-orange" />
+    </Link>
+  ) : null
+  const adjust = (
+    <Button variant="secondary" disabled={Boolean(blockedReason)} onClick={() => setAdjusting(true)}>
+      <Icon name="ArrowLeftRight" size={16} />
+      <Bilingual en="Adjust stock" inline />
     </Button>
   )
 
@@ -221,30 +254,51 @@ export function PartDetail({
           </span>
         }
         compact={isMobile}
-        primaryAction={isMobile ? undefined : primary}
+        primaryAction={isMobile ? undefined : primary ?? undefined}
+        secondaryActions={adjust}
       />
       {blockedReason ? <ReadOnlyNotice message={blockedReason} /> : null}
 
-      <div className="grid grid-cols-2 gap-3 desktop:grid-cols-4">
-        <KpiCard label={t('On hand')} labelEn="On hand" value={part.stock} context={t('Across every branch')} />
+      <div className="grid grid-cols-2 gap-3 desktop:grid-cols-6">
         <KpiCard
-          label={t('Reserved')}
-          labelEn="Reserved"
-          value={reserved === null ? '—' : reserved}
-          context={reserved === null ? t('Not recorded in this dataset') : t('Held for open jobs')}
+          label={t('On hand')}
+          labelEn="On hand"
+          value={part.stock}
+          context={reserved === null ? t('Across every branch') : `${reserved} ${t('reserved')}`}
         />
         <KpiCard
-          label={t('Available')}
-          labelEn="Available"
-          value={available === null ? '—' : available}
-          context={t('On hand less reserved')}
+          label={t('Needed by jobs')}
+          labelEn="Needed by jobs"
+          value={requestsApi && !waitingQuery.isError ? waiting.reduce((sum, row) => sum + row.qty, 0) : '—'}
+          tone={waiting.length ? 'attention' : 'default'}
+          context={requestsApi ? t('Open technician part requests') : t('Read from the live API; not available in this build')}
         />
         <KpiCard
-          label={t('Reorder point')}
-          labelEn="Reorder point"
+          label={t('On order')}
+          labelEn="On order"
+          value={onOrder === null ? '—' : onOrder}
+          context={insights ? t('On open purchase orders') : t('Read from the live API; not available in this build')}
+        />
+        <KpiCard
+          label={t('Reorder at')}
+          labelEn="Reorder at"
           value={part.reorder}
           tone={low ? 'attention' : 'default'}
           context={low ? t('At or below the reorder point') : t('Above the reorder point')}
+        />
+        <KpiCard
+          label={t('Last cost')}
+          labelEn="Last cost"
+          value={cost === null ? '—' : <Money halalas={cost} bare />}
+          context={cost === null ? t('Not shown for your role or not recorded') : 'SAR'}
+        />
+        <KpiCard
+          label={t('Sell price')}
+          labelEn="Sell price"
+          value={<Money halalas={price} bare />}
+          context={
+            cost !== null && price > 0 ? `${t('margin')} ${Math.round(((price - cost) * 100) / price)}%` : 'SAR'
+          }
         />
       </div>
 
@@ -254,22 +308,29 @@ export function PartDetail({
           <MovementsCard part={part} api={movements} />
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          <JobsWaitingCard rows={waiting} live={Boolean(requestsApi)} failed={waitingQuery.isError} onRetry={() => void waitingQuery.refetch()} />
           <ReorderCard part={part} insights={insights} />
           <WarrantyCard part={part} />
           <SuppliersCard part={part} api={procurement} />
         </aside>
       </div>
 
-      {isMobile ? <BottomActionBar>{primary}</BottomActionBar> : null}
+      {isMobile && primary ? (
+        <BottomActionBar
+          secondary={{ label: t('Adjust stock'), icon: 'ArrowLeftRight', onClick: () => setAdjusting(true), disabled: Boolean(blockedReason) }}
+        >
+          {primary}
+        </BottomActionBar>
+      ) : null}
 
-      {receiving && movements ? (
-        <MovementModal
-          kind={receiveKind}
+      {adjusting ? (
+        <PartLedgerModal
           part={part}
           api={movements}
-          onClose={() => setReceiving(false)}
-          onRecorded={() => {
-            setReceiving(false)
+          unavailable={movements ? null : movementUnavailableReason()}
+          mayEdit={mayEdit}
+          onClose={() => {
+            setAdjusting(false)
             void record.refetch()
             void client.invalidateQueries({ queryKey: ['part-detail-movements', partRef(part)] })
             void client.invalidateQueries({ queryKey: ['part-detail-branch-stock', part.sku] })
@@ -416,6 +477,47 @@ function MovementsCard({ part, api }: { part: Part; api: MovementApi | null }) {
             </>
           )}
         />
+      )}
+    </Section>
+  )
+}
+
+/* ═══════════════════════════════════════════════════════════════ jobs waiting */
+
+function JobsWaitingCard({
+  rows,
+  live,
+  failed,
+  onRetry,
+}: {
+  rows: readonly PartRequest[]
+  live: boolean
+  failed: boolean
+  onRetry: () => void
+}) {
+  const { t } = usePreferences()
+  return (
+    <Section icon="Wrench" title="Jobs waiting">
+      {!live ? (
+        <Unavailable message="Part requests need a live server" />
+      ) : failed ? (
+        <ErrorState title={t("Couldn't load the part requests")} onRetry={onRetry} />
+      ) : rows.length === 0 ? (
+        <p className="m-0 text-sm text-muted">{t('No job card is waiting on this part.')}</p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
+          {rows.map((row) => (
+            <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span className="flex min-w-0 flex-col">
+                <MonoId id={row.jobCode} to={`/job-card-detail?id=${encodeURIComponent(row.jobCode)}`} />
+                <span className="truncate text-xs text-muted">
+                  {[row.technicianName, row.vehicle].filter(Boolean).join(' · ')}
+                </span>
+              </span>
+              <span dir="ltr" className="font-mono font-semibold text-heading">×{row.qty}</span>
+            </li>
+          ))}
+        </ul>
       )}
     </Section>
   )

@@ -148,7 +148,7 @@ describe('Inbox', () => {
     expect(await screen.findByText('Your car is ready after 4pm.')).toBeInTheDocument()
     expect(live.chat.thread).toHaveBeenCalledWith(THREAD_ROW.id)
 
-    await user.type(screen.getByLabelText(/Reply/), 'On my way')
+    await user.type(screen.getByLabelText('Message'), 'On my way')
     await user.click(screen.getByRole('button', { name: /Send reply/ }))
     await waitFor(() => expect(live.chat!.reply).toHaveBeenCalledWith(THREAD_ROW.id, 'On my way'))
   })
@@ -174,7 +174,7 @@ describe('Inbox', () => {
     expect(live.portal.messages).toHaveBeenCalledWith(PORTAL_CUSTOMER)
     expect(screen.getByRole('link', { name: 'JC-26-04185' })).toHaveAttribute('href', '/job-card-detail?id=JC-26-04185')
 
-    await user.type(screen.getByLabelText(/Reply/), 'Yes, ready at 5')
+    await user.type(screen.getByLabelText('Message'), 'Yes, ready at 5')
     await user.click(screen.getByRole('button', { name: /Send reply/ }))
     await waitFor(() =>
       expect(live.portal!.reply).toHaveBeenCalledWith({

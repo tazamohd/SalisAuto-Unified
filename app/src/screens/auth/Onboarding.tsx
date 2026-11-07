@@ -21,6 +21,9 @@ const STEPS = [
 
 const CITIES = ['Riyadh', 'Jeddah', 'Dammam', 'Makkah'] as const
 const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const
+const DAY_EN: Record<(typeof DAYS)[number], string> = {
+  Sat: 'Saturday', Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday',
+}
 const DAY_AR: Record<(typeof DAYS)[number], string> = {
   Sat: 'السبت', Sun: 'الأحد', Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة',
 }
@@ -99,6 +102,7 @@ export function Onboarding() {
     closes: '18:00',
     logoName: '',
   })
+  const dayLabel = (d: (typeof DAYS)[number]) => (rtl ? DAY_AR[d] : DAY_EN[d])
   const days = form.days.split(',').filter(Boolean)
   const toggleDay = (d: string) =>
     set('days')((days.includes(d) ? days.filter((x) => x !== d) : [...days, d]).join(','))
@@ -180,7 +184,7 @@ export function Onboarding() {
                       days.includes(d) ? 'border-salis-blue bg-salis-blue text-white' : 'border-border bg-card text-body'
                     )}
                   >
-                    {DAY_AR[d]}
+                    {dayLabel(d)}
                   </button>
                 ))}
               </div>
@@ -206,7 +210,7 @@ export function Onboarding() {
                     ['Branch Name', form.branchName],
                     ['City', t(form.city)],
                     ['Service Bays', form.bays],
-                    ['Working days', days.map((d) => DAY_AR[d as (typeof DAYS)[number]]).join('، ')],
+                    ['Working days', days.map((d) => dayLabel(d as (typeof DAYS)[number])).join(rtl ? '، ' : ', ')],
                     ['Opens', form.opens],
                     ['Closes', form.closes],
                     ['Workshop logo', form.logoName],
