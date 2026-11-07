@@ -49,7 +49,7 @@ That the generated documents in this set were derived from the source files name
 
 ## What is not certified
 
-- That the system is production-ready. See [production readiness](PRODUCTION_READINESS.md): 12 of 15 criteria are met.
+- That the system is production-ready. See [production readiness](PRODUCTION_READINESS.md): 11 of 15 criteria are met.
 - That the test suites pass. This set catalogues what they contain; it does not run them.
 - That the authored documents are accurate. They carry no generator banner and no verification date.
 - That the system satisfies any legal or regulatory obligation.

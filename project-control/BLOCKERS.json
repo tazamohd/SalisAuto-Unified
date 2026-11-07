@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-11-07",
-  "open": 2,
+  "open": 1,
   "blockers": [
     {
       "id": "BLK-006",
@@ -9,14 +9,6 @@
       "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
       "owner": "18",
       "wave": "W3"
-    },
-    {
-      "id": "BLK-013",
-      "severity": "BLOCKER",
-      "title": "2 golden paths fail",
-      "detail": "A journey walked the path and the product could not complete it. \"No critical golden-path failure\" is a release blocker.",
-      "owner": "23",
-      "wave": "W4"
     }
   ]
 }
