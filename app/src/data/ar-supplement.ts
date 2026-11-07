@@ -1368,8 +1368,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Section tabs": "علامات تبويب الأقسام",
 
   // ── screens/accounting/AccountFormModal.tsx ───────────────────────────────────
-  "Parent Code": "الرمز الرئيسي",
-  "Parent account code": "رمز الحساب الرئيسي",
 
   // ── screens/accounting/DepartmentFormModal.tsx ────────────────────────────────
   "Department Name": "اسم القسم",

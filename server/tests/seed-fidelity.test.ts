@@ -74,6 +74,8 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  (SEED_COHERENCE_EXTRAS). */
   feedback: [],
   chartOfAccounts: T.ACCOUNTS_COA,
+  /** Finance F1-01: no design fixture; groups are created by the accountant. */
+  accountGroups: [],
   journalEntries: T.JOURNAL_ENTRIES,
   expenses: T.EXPENSES_DATA,
   /** No design fixture for either — both report-source tables are new (F-028).
@@ -418,6 +420,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * born from the bespoke create route, never the seed. Exercised end to
        * end in tests/canned-jobs.test.ts. */
       if (def.key === 'cannedJobs') continue
+      /* Same reasoning: accountGroups (finance F1-01) starts genuinely empty;
+       * every group is created by an accountant. Exercised end to end in
+       * tests/coa-odoo-model.test.ts. */
+      if (def.key === 'accountGroups') continue
       /* Same reasoning: dashboardWidgets starts genuinely empty, and every
        * row is born from the bespoke upsert route, never the seed.
        * Exercised end to end in tests/dashboard-widgets.test.ts. */

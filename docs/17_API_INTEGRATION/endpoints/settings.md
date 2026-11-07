@@ -10,7 +10,7 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 32 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 32 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@
 | POST | `/api/v1/integration-center/:key/health-check` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| GET | `/api/v1/integrations` | settings:v | token | `integrations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/integrations` | settings:v | token | `integrations` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id` | settings:v | token | `integrations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id/history` | settings:v | token | — | — | 2 | `server/src/routes/history.ts` |
 | GET | `/api/v1/integrations/export` | settings:x | token | `integrations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -43,7 +43,7 @@
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | token | — | — | 2 | `server/src/routes/org-settings.ts` |
 | PATCH | `/api/v1/org-settings/org` | settings:e | token | — | — | 4 | `server/src/routes/org-settings.ts` |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
-| GET | `/api/v1/subscription` | settings:v | token | — | — | 1 | `server/src/routes/subscription.ts` |
+| GET | `/api/v1/subscription` | settings:v | token | — | — | 2 | `server/src/routes/subscription.ts` |
 | POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 2 | `server/src/routes/subscription.ts` |
 | PUT | `/api/v1/time-clock/policy` | settings:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 
