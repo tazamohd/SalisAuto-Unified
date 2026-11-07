@@ -72,10 +72,10 @@ export function ClientPortalAppointments() {
   const countOf = (status: string) => rows.filter((a) => a.status === status).length
 
   const kpis = [
-    { label: t('Upcoming'), value: String(upcoming), icon: 'CalendarCheck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Confirmed'), value: String(countOf('confirmed')), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Awaiting'), value: String(countOf('awaiting')), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('No-show'), value: String(countOf('no-show')), icon: 'XCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Upcoming'), labelEn: 'Upcoming', value: String(upcoming), icon: 'CalendarCheck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Confirmed'), labelEn: 'Confirmed', value: String(countOf('confirmed')), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Awaiting'), labelEn: 'Awaiting', value: String(countOf('awaiting')), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('No-show'), labelEn: 'No-show', value: String(countOf('no-show')), icon: 'XCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const when = (a: Appointment) => (a.scheduledDate ? `${a.scheduledDate} ${t(a.time)}` : a.time)
@@ -92,9 +92,9 @@ export function ClientPortalAppointments() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Calendar" title={t('Appointments')} subtitle={t('Upcoming and past appointments')} />
+      <PageHeader icon="Calendar" title={t('Appointments')} titleEn="Appointments" subtitle={t('Upcoming and past appointments')} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
         ))}

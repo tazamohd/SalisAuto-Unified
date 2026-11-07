@@ -75,10 +75,10 @@ export function ClientPortalInvoices() {
   const overdue = rows.filter((inv) => inv.status === 'overdue').length
 
   const kpis = [
-    { label: t('Total Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Amount Due'), value: UNKNOWN, icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-    { label: t('Total Paid'), value: UNKNOWN, icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Overdue'), value: String(overdue), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Total Invoices'), labelEn: 'Total Invoices', value: total === undefined ? UNKNOWN : String(total), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Amount Due'), labelEn: 'Amount Due', value: UNKNOWN, icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Total Paid'), labelEn: 'Total Paid', value: UNKNOWN, icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Overdue'), labelEn: 'Overdue', value: String(overdue), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const columns: Column<Invoice>[] = [
@@ -101,7 +101,7 @@ export function ClientPortalInvoices() {
           <Tab id="statement">{t('Monthly statement')}</Tab>
         </TabList>
         <TabPanel id="invoices" className="mt-6 flex flex-col gap-6 outline-none">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
         ))}

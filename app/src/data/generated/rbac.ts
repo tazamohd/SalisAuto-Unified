@@ -1257,6 +1257,10 @@ export const SCREEN_MODULE: Record<string, string> = {
   "CRMCalendar": "crm",
   "CallCenter": "callcenter",
   "CallCenter.Logs": "callcenter",
+  // ── Workshop Flow · inbox & reviews ── the Inbox reads chat threads and call
+  // logs (callcenter); its portal channel is read on `crm` and is left out for
+  // a role without it, so the screen gates on callcenter and widens nothing.
+  "Inbox": "callcenter",
   "Reports": "reports",
   "ReportsAnalytics": "reports",
   "ExecutiveReports": "execreports",

@@ -416,7 +416,12 @@ export const SCREEN_ENTRIES = composeScreens({
     'Smart-Parts-Recommender',
     'Smart-Inventory-Forecasting',
   ]),
-  'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), ['CallCenter', 'CallCenter.Logs']),
+  'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), [
+    'CallCenter',
+    'CallCenter.Logs',
+    // ── Workshop Flow · inbox & reviews ── (routed below, in INBOX_ROUTES)
+    'Inbox',
+  ]),
   admin: lazyBarrel(() => import('@/screens/domains/admin'), [
     // ── Workshop Flow · settings & HR ──
     'System-Status',
@@ -652,6 +657,14 @@ const SETTINGS_HR_ROUTES = [
   { name: 'System-Status', path: '/system-status' },
 ] as const
 
+// ── Workshop Flow · inbox & reviews ──
+/** The Inbox (Inbox.dc.html): `/inbox` is the conversation list and
+ *  `/inbox/<channel>:<id>` one conversation, so on a phone the thread is a
+ *  screen of its own and the app bar's back arrow returns to the list. Both
+ *  paths are the one `Inbox` screen behind `RequireAccess`. */
+const INBOX_ROUTES = ['/inbox', '/inbox/:conversation'] as const
+// ── end Workshop Flow · inbox & reviews ──
+
 /** The one assistant surface, and the retired routes that redirect to it. */
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
@@ -794,6 +807,18 @@ export function AppRoutes() {
               key={name}
               path={path}
               element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · inbox & reviews ── */}
+        {INBOX_ROUTES.map((path) => {
+          const InboxScreen = SCREEN_ENTRIES.Inbox?.component
+          return (
+            <Route
+              key={path}
+              path={path}
+              element={<RequireAccess screen="Inbox">{InboxScreen ? <InboxScreen /> : null}</RequireAccess>}
             />
           )
         })}

@@ -61,7 +61,7 @@ export function ClientPortalLiveTracking() {
   if (isError) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service progress')} />
+        <PageHeader icon="Radio" title={t('Live Tracking')} titleEn="Live Tracking" subtitle={t('Real-time service progress')} />
         <ErrorState description={error?.message} onRetry={() => void refetch()} />
         <CustomerWorkCards />
       </div>
@@ -71,7 +71,7 @@ export function ClientPortalLiveTracking() {
   if (active.length === 0) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service progress')} />
+        <PageHeader icon="Radio" title={t('Live Tracking')} titleEn="Live Tracking" subtitle={t('Real-time service progress')} />
         <Card className="p-5">
           <EmptyState icon="Car" title={t('No active service')} description={t('When your vehicle is in the workshop, its progress appears here.')} />
         </Card>
@@ -118,7 +118,7 @@ export function ClientPortalLiveTracking() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service progress')} />
+      <PageHeader icon="Radio" title={t('Live Tracking')} titleEn="Live Tracking" subtitle={t('Real-time service progress')} />
 
       {active.map((job) => {
         const reached = railIndexFor(job.stage)

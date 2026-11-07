@@ -389,7 +389,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
         {t('Skip to main content')}
       </a>
       <header className="sticky top-0 z-20 border-b border-border bg-sidebar pt-safe-top">
-        <div className="mx-auto flex w-full max-w-[960px] items-center gap-1 px-4 py-3 sm:gap-2.5">
+        <div className="mx-auto flex w-full max-w-[1240px] items-center gap-1 px-4 py-3 sm:gap-2.5">
           <NavLink
             to={config.base || '/'}
             end
@@ -537,9 +537,9 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           id="main-content"
           tabIndex={-1}
           className={cn(
-            'w-full flex-1 p-4 outline-none md:p-6',
-            railed ? 'min-w-0' : 'mx-auto max-w-[960px]',
-            tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-6'
+            'w-full flex-1 p-4 outline-none desktop:px-10 desktop:pb-12 desktop:pt-8',
+            railed ? 'min-w-0' : 'mx-auto max-w-[1240px]',
+            tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-12'
           )}
         >
           {children}

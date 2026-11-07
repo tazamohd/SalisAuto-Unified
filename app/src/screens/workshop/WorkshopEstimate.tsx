@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BackLink } from '@/components/ui/BackLink'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { MonoId } from '@/components/ui/MonoId'
 import { Select } from '@/components/ui/Select'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Money, SummaryRow } from '@/components/ui/Money'
-import { Panel } from '@/components/ui/FieldGrid'
-import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
@@ -16,11 +16,12 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
-import { isLive } from '@/data/repository'
+import { approvalLinks, isLive } from '@/data/repository'
 import { fetchCannedJobLines } from './canned-job-api'
 import { CreateEstimatePanel } from './CreateEstimatePanel'
 import { EstimateCustomerPanel } from './EstimateCustomerPanel'
 import { StageNotice } from './StageNotice'
+import { StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { approveEstimate, fetchEstimateLines, replaceEstimateLines, RepositoryError, type EstimateLineRow } from './api'
 
@@ -32,6 +33,7 @@ type Estimate = RowOf<'estimates'> & {
   totalHalalas?: number
   subtotalHalalas?: number
   taxHalalas?: number
+  discountHalalas?: number
   /** When the customer signed it (link or SMS code); null until they do. */
   customerSignedAt?: string | null
 }
@@ -129,6 +131,13 @@ export function WorkshopEstimate() {
   const subtotal = estimate?.subtotalHalalas != null ? estimate.subtotalHalalas / 100 : 0
   const vat = estimate?.taxHalalas != null ? estimate.taxHalalas / 100 : 0
   const grandTotal = estimate?.totalHalalas != null ? estimate.totalHalalas / 100 : 0
+  const discount = estimate?.discountHalalas ? estimate.discountHalalas / 100 : 0
+  const closed = estimate?.status === 'approved' || estimate?.status === 'rejected'
+  /* One orange action per view (MASTER §1.3). While the customer still has to
+   * be asked, «إرسال للعميل» on the approval panel is it and the shop's own
+   * approval steps down to secondary; with no link to send, approval is the
+   * primary again. */
+  const sendIsPrimary = Boolean(estimate) && !closed && can('estimates', 'e') && approvalLinks !== null
 
   const mayApprove = canApprove(grandTotal)
   const limit = roleMeta.limit
@@ -204,28 +213,36 @@ export function WorkshopEstimate() {
     { header: 'Total', cell: (row) => <Money sar={(row.qty * row.unitPriceHalalas) / 100} className="font-semibold" /> },
   ]
 
+  const approveButton = (
+    <Button
+      size="lg"
+      variant={sendIsPrimary ? 'secondary' : 'primary'}
+      onClick={() => void approve()}
+      loading={approving}
+      disabled={!estimate || closed || !stage.chosen}
+      className={isMobile ? (sendIsPrimary ? 'w-full' : 'flex-1') : 'min-w-[220px]'}
+    >
+      <Icon name="CheckCircle" size={18} />
+      {estimate?.status === 'approved' ? t('Approved') : <Bilingual en="Approve Estimate" ar="اعتماد عرض السعر" inline />}
+    </Button>
+  )
+
   return (
-    <div className="flex max-w-[1200px] flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
-
-      <div className="flex items-center gap-3">
-        {!isMobile && (
-          <div className="relative">
-            <div className="absolute inset-0 rounded-xl bg-salis-blue opacity-30 blur-lg" aria-hidden />
-            <div className="relative flex rounded-xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-              <Icon name="Calculator" size={28} />
-            </div>
-          </div>
-        )}
-        <div>
-          <h1 className={`font-display font-black text-heading ${isMobile ? 'text-xl' : 'text-[26px]'}`}>{t('Cost Estimate')}</h1>
-          <p className="mt-0.5 text-sm text-muted" dir="ltr">
-            {stage.job ? `${stage.job.id} · ${stage.job.veh}` : '—'}
-          </p>
-        </div>
-      </div>
-
-      <WorkflowStepper current={stage.stageLabel} />
+    <div className="flex flex-col gap-6">
+      <StageHeader
+        stage="Estimate"
+        title="Cost Estimate"
+        titleEn="Cost Estimate"
+        job={stage.job}
+        meta={
+          estimate ? (
+            <span className="flex flex-wrap items-center gap-2">
+              <MonoId id={estimate.id} to={`/estimate-detail?id=${encodeURIComponent(estimate.id)}`} />
+              <StatusChip tone={toneOf(estimate.status)}>{t(estimate.status)}</StatusChip>
+            </span>
+          ) : null
+        }
+      />
 
       <StageNotice stage={stage} />
 
@@ -233,121 +250,128 @@ export function WorkshopEstimate() {
         <CreateEstimatePanel job={stage.job} />
       ) : null}
 
-      {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <StagePanel icon="Package" title="Parts">
+            <DataTable
+              caption="Parts line items"
+              columns={partsColumns}
+              rows={parts}
+              rowKey={(row) => row.id}
+              loading={linesLoading}
+              empty={lineItemsEmpty}
+              mobileCard={(row) => (
+                <>
+                  <MobileCardHeader
+                    leading={<span className="text-sm text-body">{row.description}</span>}
+                    trailing={<Money sar={(row.qty * row.unitPriceHalalas) / 100} className="text-sm font-semibold text-heading" />}
+                  />
+                  <MobileCardRow label={t('Quantity')} value={String(row.qty)} />
+                  <MobileCardRow label={t('Unit Price')}><Money sar={row.unitPriceHalalas / 100} /></MobileCardRow>
+                </>
+              )}
+            />
+          </StagePanel>
 
-      <Panel icon="Package" title={t('Parts')}>
-        <DataTable
-          caption="Parts line items"
-          columns={partsColumns}
-          rows={parts}
-          rowKey={(row) => row.id}
-          loading={linesLoading}
-          empty={lineItemsEmpty}
-          mobileCard={(row) => (
-            <>
-              <MobileCardHeader
-                leading={<span className="text-[13px] text-body">{row.description}</span>}
-                trailing={<span className="text-[13px] font-semibold text-heading"><Money sar={(row.qty * row.unitPriceHalalas) / 100} /></span>}
-              />
-              <MobileCardRow label={t('Quantity')} value={String(row.qty)} />
-              <MobileCardRow label={t('Unit Price')}><Money sar={row.unitPriceHalalas / 100} /></MobileCardRow>
-            </>
-          )}
-        />
-      </Panel>
+          <StagePanel icon="Wrench" title="Labor">
+            <DataTable
+              caption="Labour line items"
+              columns={labourColumns}
+              rows={labour}
+              rowKey={(row) => row.id}
+              loading={linesLoading}
+              empty={lineItemsEmpty}
+              mobileCard={(row) => (
+                <>
+                  <MobileCardHeader
+                    leading={<span className="text-sm text-body">{row.description}</span>}
+                    trailing={<Money sar={(row.qty * row.unitPriceHalalas) / 100} className="text-sm font-semibold text-heading" />}
+                  />
+                  <MobileCardRow label={t('Hours')} value={row.qty.toFixed(1)} />
+                  <MobileCardRow label={t('Rate')}><span dir="ltr" className="font-mono">{`SAR ${(row.unitPriceHalalas / 100).toFixed(2)}/hr`}</span></MobileCardRow>
+                </>
+              )}
+            />
+          </StagePanel>
 
-      <Panel icon="Wrench" title={t('Labor')}>
-        <DataTable
-          caption="Labour line items"
-          columns={labourColumns}
-          rows={labour}
-          rowKey={(row) => row.id}
-          loading={linesLoading}
-          empty={lineItemsEmpty}
-          mobileCard={(row) => (
-            <>
-              <MobileCardHeader
-                leading={<span className="text-[13px] text-body">{row.description}</span>}
-                trailing={<span className="text-[13px] font-semibold text-heading"><Money sar={(row.qty * row.unitPriceHalalas) / 100} /></span>}
-              />
-              <MobileCardRow label={t('Hours')} value={row.qty.toFixed(1)} />
-              <MobileCardRow label={t('Rate')}><span dir="ltr">{`SAR ${(row.unitPriceHalalas / 100).toFixed(2)}/hr`}</span></MobileCardRow>
-            </>
-          )}
-        />
-      </Panel>
-
-      {mayEditEstimate ? (
-        <Panel icon="PackagePlus" title={t('Apply a Canned Job')}>
-          {cannedJobs.isLoading ? (
-            <p className="text-[13px] text-muted">{t('Loading packages...')}</p>
-          ) : activeCannedJobs.length === 0 ? (
-            <p className="text-[13px] text-muted">
-              {t('No canned jobs yet. Add one from the Canned Jobs catalog.')}
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Select
-                value={selectedCannedJobId}
-                onChange={(e) => setSelectedCannedJobId(e.target.value)}
-                aria-label={t('Canned job')}
-                className="min-w-[220px] flex-1"
-              >
-                <option value="">{t('Choose a package...')}</option>
-                {activeCannedJobs.map((job) => (
-                  <option key={job._id} value={job._id}>
-                    {job.name} · SAR {(job.priceHalalas / 100).toFixed(2)}
-                  </option>
-                ))}
-              </Select>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => void applyCannedJob()}
-                disabled={!selectedCannedJobId || applying}
-              >
-                <Icon name="Plus" size={14} />
-                {applying ? t('Applying...') : t('Apply to Estimate')}
-              </Button>
-            </div>
-          )}
-        </Panel>
-      ) : null}
-
-      <Card className={`flex flex-col gap-2.5 p-6 ${isMobile ? 'w-full' : 'self-end sm:min-w-[360px]'}`}>
-        <SummaryRow label={t('Subtotal')} sar={subtotal} />
-        <SummaryRow label={t('VAT (15%)')} sar={vat} />
-        <div className="flex justify-between border-t border-border pt-2.5 text-lg font-extrabold text-heading">
-          <span>{t('Grand Total')}</span>
-          <Money sar={grandTotal} className="font-extrabold" />
+          {mayEditEstimate ? (
+            <StagePanel icon="PackagePlus" title="Apply a Canned Job">
+              {cannedJobs.isLoading ? (
+                <p className="m-0 text-sm text-muted">{t('Loading packages...')}</p>
+              ) : activeCannedJobs.length === 0 ? (
+                <p className="m-0 text-sm text-muted">
+                  {t('No canned jobs yet. Add one from the Canned Jobs catalog.')}
+                </p>
+              ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                  <Select
+                    value={selectedCannedJobId}
+                    onChange={(e) => setSelectedCannedJobId(e.target.value)}
+                    aria-label={t('Canned job')}
+                    className="min-w-[220px] flex-1"
+                  >
+                    <option value="">{t('Choose a package...')}</option>
+                    {activeCannedJobs.map((job) => (
+                      <option key={job._id} value={job._id}>
+                        {job.name} · SAR {(job.priceHalalas / 100).toFixed(2)}
+                      </option>
+                    ))}
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => void applyCannedJob()}
+                    loading={applying}
+                    disabled={!selectedCannedJobId}
+                  >
+                    <Icon name="Plus" size={14} />
+                    {t('Apply to Estimate')}
+                  </Button>
+                </div>
+              )}
+            </StagePanel>
+          ) : null}
         </div>
-      </Card>
 
-      <div className={`flex gap-3 ${isMobile ? 'flex-col' : 'flex-wrap justify-end'}`}>
-        {/* Sending the link and the counter signature live on the customer
-            approval panel above; this is the shop's own approval. */}
-        <Button
-          size="lg"
-          onClick={() => void approve()}
-          disabled={!estimate || estimate.status === 'approved' || estimate.status === 'rejected' || approving || !stage.chosen}
-          className={isMobile ? 'w-full' : ''}
-        >
-          <Icon name="CheckCircle" size={18} />
-          {estimate?.status === 'approved' ? t('Approved') : approving ? t('Saving...') : t('Approve Estimate')}
-        </Button>
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          {/* The server's own figures (§5b): subtotal, discount and VAT 15 % on
+            * their own lines, then the total — displayed, never re-summed. */}
+          <Card className="flex flex-col gap-3 p-6" data-testid="estimate-totals">
+            <h2 className="m-0 font-display text-base text-heading">
+              <Bilingual en="Estimate total" ar="إجمالي عرض السعر" />
+            </h2>
+            <SummaryRow label={t('Subtotal')} sar={subtotal} />
+            {discount ? <SummaryRow label={t('Discount')} sar={-discount} /> : null}
+            <SummaryRow label={t('VAT (15%)')} sar={vat} />
+            <div className="flex items-baseline justify-between gap-3 border-0 border-t border-solid border-border pt-3 text-heading">
+              <span className="text-base font-bold">{t('Grand Total')}</span>
+              <Money sar={grandTotal} className="text-2xl font-bold" />
+            </div>
+          </Card>
+
+          {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
+        </div>
       </div>
 
       {/* Say up front where the button will actually take them. Discovering
           your ceiling only after pressing Approve is the kind of thing that
           gets worked around. */}
-      {!mayApprove ? (
-        <p className="flex items-center justify-end gap-1.5 text-[13px] text-muted">
-          <Icon name="Info" size={14} className="text-salis-blue" />
-          {limit === 0
-            ? t('Your role cannot approve estimates — this will be sent for sign-off.')
-            : `${t('Above your approval limit')} (${t('Limit')}: SAR ${limit?.toLocaleString('en-US')})`}
-        </p>
-      ) : null}
+      <StageActions
+        note={
+          !mayApprove ? (
+            <p className="m-0 flex items-center justify-end gap-1.5">
+              <Icon name="Info" size={14} className="flex-shrink-0 text-link" />
+              {limit === 0
+                ? t('Your role cannot approve estimates — this will be sent for sign-off.')
+                : `${t('Above your approval limit')} (${t('Limit')}: SAR ${limit?.toLocaleString('en-US')})`}
+            </p>
+          ) : null
+        }
+        /* Sending the link and the counter signature live on the customer
+           approval panel; this is the shop's own approval. */
+        secondary={sendIsPrimary ? approveButton : undefined}
+        primary={sendIsPrimary ? null : approveButton}
+      />
     </div>
   )
 }
