@@ -76,12 +76,11 @@ export function SectionTitle({ title, titleEn, as: Tag = 'h2' }: { title: string
   )
 }
 
-/** A role dashboard's KPI tile — now the design's `KpiCard` (label + English
- *  sub-label, mono value, one context line). The old props are still accepted
- *  so the eleven role dashboards keep their wiring: the gradient orb, its
- *  shadow and the icon tint are gone (master §13: no gradients, no shadows);
- *  an orange icon pair still marks the figure as an attention tile, which is
- *  what the orange pair always meant on these cards. */
+/** A role dashboard's KPI tile — the design's `KpiCard` (label + English
+ *  sub-label, mono value, one context line). The icon pair is kept as the
+ *  role dashboards pass it: an orange pair marks the figure as an attention
+ *  tile, which is what the orange pair always meant on these cards; the
+ *  gradient orb is gone (master §13: no gradients, no shadows). */
 export function MetricCard({
   icon,
   iconTint,
@@ -99,11 +98,6 @@ export function MetricCard({
   labelEn?: string
   value: string
   footer?: ReactNode
-  /** Legacy decoration, no longer drawn. */
-  orbGradient?: string
-  orbIcon?: string
-  orbShadow?: string
-  orb?: ReactNode
   /** Makes the tile the drill-down link to the list behind the figure. */
   to?: string
 }) {
@@ -148,7 +142,7 @@ const HERE_IS_TODAY = 'here is the workshop today.'
 
 /** Morning until noon, afternoon until five, evening after — the shift a
  *  front desk greets. Reads the device clock, which is the branch's. */
-export function greetingFor(hour: number): 'Good morning' | 'Good afternoon' | 'Good evening' {
+function greetingFor(hour: number): 'Good morning' | 'Good afternoon' | 'Good evening' {
   if (hour < 12) return 'Good morning'
   if (hour < 17) return 'Good afternoon'
   return 'Good evening'
