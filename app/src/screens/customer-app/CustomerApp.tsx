@@ -26,6 +26,7 @@ import { useCollection } from '@/data/useCollection'
 import { fromHalalas } from '@/screens/finance/money'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { isDone, isInProgress } from '@/screens/portals/portal-data'
+import { localIsoDate } from '@/screens/call-center/call-log'
 
 /** The eleven customer-app screens. They render inside `CustomerAppShell`,
  *  which supplies the 430px frame, header and bottom tab bar. */
@@ -58,6 +59,28 @@ function AppNote({ children }: { children: ReactNode }) {
   )
 }
 
+/** The booking the home card calls "next": still live (not completed,
+ *  cancelled or a no-show), not in the past, and the earliest by date then start
+ *  time. The collection's default order is start time of day, so a sort is
+ *  needed before the first row means anything. A fixture row without a
+ *  `scheduledDate` cannot be placed in time, so it follows every dated one. */
+export function nextAppointment<T extends { status: string; scheduledDate?: string | null; startMinute?: number }>(
+  rows: readonly T[],
+  today: string = localIsoDate()
+): T | undefined {
+  const live = rows.filter(
+    (row) => !TERMINAL_APPOINTMENT.has(row.status) && (row.scheduledDate == null || row.scheduledDate >= today)
+  )
+  return [...live].sort((a, b) => {
+    if (a.scheduledDate == null || b.scheduledDate == null) {
+      return a.scheduledDate == null ? (b.scheduledDate == null ? 0 : 1) : -1
+    }
+    return a.scheduledDate.localeCompare(b.scheduledDate) || (a.startMinute ?? 0) - (b.startMinute ?? 0)
+  })[0]
+}
+
+const TERMINAL_APPOINTMENT: ReadonlySet<string> = new Set(['completed', 'cancelled', 'no-show'])
+
 // ── Home ────────────────────────────────────────────────────────────────────
 export function CustomerAppHome() {
   const { t, rtl } = usePreferences()
@@ -89,7 +112,7 @@ export function CustomerAppHome() {
   /* Row scope is the server's: the jobs a customer session gets back are
    * already theirs. */
   const activeJob = jobRows.find(isInProgress) ?? jobRows.find((row) => !isDone(row))
-  const next = (appointments.data ?? []).find((a) => a.status === 'confirmed') ?? (appointments.data ?? [])[0]
+  const next = nextAppointment(appointments.data ?? [])
 
   return (
     <>

@@ -5,15 +5,15 @@ import { ExportCenter, type ExportFormat } from '@/components/ui/ExportCenter'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
-import { repository, type CollectionKey } from '@/data/repository'
-import { MAX_PAGE_SIZE } from '@/data/useCollection'
+import { API_URL, ENDPOINTS, getAccessToken, repository, type CollectionKey } from '@/data/repository'
+import { MAX_PAGE_SIZE, RepositoryError } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { downloadCsv, toCsv } from '../accounting/reporting'
+import { downloadCsv, parseCsv, toCsv } from '../accounting/reporting'
 
 /** Report export (ReportExport.dc.html) — pick a finance list, pick its
  *  columns, download it.
  *
- *  The rows are the list the API serves (or the fixtures, without one), and
+ *  The rows are the whole list the API exports (or the fixtures, without one), and
  *  every money value is the display string the server formatted, so the file
  *  carries server figures and no arithmetic made here. CSV only: there is no
  *  Excel or PDF writer in the app, and offering one would be a button that
@@ -77,6 +77,54 @@ const SOURCES: readonly Source[] = [
   },
 ]
 
+/** Every row of the list, not its first page.
+ *
+ *  With an API the rows come from the collection's own `GET …/export` — the
+ *  route that walks the whole scoped set, needs the export (`x`) grant and
+ *  writes the audit row a bulk egress must leave (collections.ts). A single
+ *  `list()` call would hand back one page of at most `MAX_PAGE_SIZE` rows and
+ *  the file would silently stop there. Without an API (the fixture build) the
+ *  fixture collection is walked page by page until a short page ends it. */
+async function everyRow(key: CollectionKey): Promise<readonly Record<string, unknown>[]> {
+  if (API_URL) {
+    const text = await fetchExportCsv(key)
+    const { headers, rows } = parseCsv(text)
+    return rows.map((cells) => Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? ''])))
+  }
+  const collection = repository[key] as unknown as {
+    list: (query: { page: number; pageSize: number }) => Promise<{ rows: readonly Record<string, unknown>[] }>
+  }
+  const gathered: Record<string, unknown>[] = []
+  for (let page = 1; ; page += 1) {
+    const result = await collection.list({ page, pageSize: MAX_PAGE_SIZE })
+    gathered.push(...result.rows)
+    if (result.rows.length < MAX_PAGE_SIZE) return gathered
+  }
+}
+
+async function fetchExportCsv(key: CollectionKey): Promise<string> {
+  const headers = new Headers({ accept: 'text/csv' })
+  const token = getAccessToken()
+  if (token) headers.set('authorization', `Bearer ${token}`)
+  let response: Response
+  try {
+    response = await fetch(`${API_URL.replace(/\/$/, '')}/${ENDPOINTS[key]}/export`, { headers, credentials: 'include' })
+  } catch {
+    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+  }
+  const text = await response.text()
+  if (!response.ok) {
+    let message = `Export failed with status ${response.status}.`
+    try {
+      message = (JSON.parse(text) as { error?: { message?: string } }).error?.message ?? message
+    } catch {
+      /* Not an error envelope; keep the status line. */
+    }
+    throw new RepositoryError(response.status === 403 ? 'forbidden' : 'internal', message, { status: response.status })
+  }
+  return text
+}
+
 export function ReportExport() {
   const { t } = usePreferences()
   const [sourceKey, setSourceKey] = useState<CollectionKey>(SOURCES[0]!.key)
@@ -84,14 +132,11 @@ export function ReportExport() {
 
   async function exportRows(_format: ExportFormat, keys: string[]) {
     if (keys.length === 0) throw new Error(t('Choose at least one column to export.'))
-    const collection = repository[source.key] as unknown as {
-      list: (query: { pageSize: number }) => Promise<{ rows: readonly Record<string, unknown>[] }>
-    }
-    const page = await collection.list({ pageSize: MAX_PAGE_SIZE })
     const fields = source.fields.filter((field) => keys.includes(field.key))
+    const rows = await everyRow(source.key)
     const csv = toCsv(
       fields.map((field) => t(field.label)),
-      page.rows.map((row) => fields.map((field) => row[field.key] ?? '')),
+      rows.map((row) => fields.map((field) => row[field.key] ?? '')),
     )
     if (!downloadCsv(`${source.key}.csv`, csv)) {
       throw new Error(t('This browser could not save the file.'))

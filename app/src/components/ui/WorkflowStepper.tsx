@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
@@ -125,6 +125,11 @@ export interface WorkflowStepperProps {
  *  transition, and `motion-reduce` turns that off. */
 export function WorkflowStepper({ current, stages, flow = 'job', hrefs, className }: WorkflowStepperProps) {
   const { t, rtl } = usePreferences()
+  const [params] = useSearchParams()
+  /* Every job-stage screen reads the card from `?id=` (`useJobStage`), so a
+   * default destination carries the one the reader is on; without it the next
+   * stage would open empty. A caller's own `hrefs` are used verbatim. */
+  const jobId = flow === 'job' && !stages ? params.get('id') : null
   const builtIn = FLOWS[flow]
   const steps = stages
     ? stages.map((key) => {
@@ -149,7 +154,8 @@ export function WorkflowStepper({ current, stages, flow = 'job', hrefs, classNam
           const done = currentIndex >= 0 && index < currentIndex
           const now = index === currentIndex
           const state = done ? 'done' : now ? 'current' : 'future'
-          const href = hrefs?.[step.key] ?? step.href
+          const href =
+            hrefs?.[step.key] ?? (step.href && jobId ? `${step.href}?id=${encodeURIComponent(jobId)}` : step.href)
           // The reading language leads and the other follows in 12 px muted,
           // as every bilingual label in the product does. A custom stage in
           // an English session has no Arabic (`t()` returns the key), so the

@@ -27,9 +27,20 @@ export function ThreadPane({
   conversation: Conversation | undefined
   callRow: CallLogRow | undefined
 }) {
-  if (selected.channel === 'chat') return <ChatThread threadId={selected.id} />
-  if (selected.channel === 'portal') return <PortalThread customerId={selected.id} customerName={conversation?.customerName ?? ''} />
-  return <CallRecord row={callRow} />
+  /* Keyed by the conversation, so switching customers remounts the thread and
+   * its composer: a reply drafted for one customer is never left in the box
+   * with `onSend` now pointing at another. */
+  if (selected.channel === 'chat') return <ChatThread key={`chat:${selected.id}`} threadId={selected.id} />
+  if (selected.channel === 'portal') {
+    return (
+      <PortalThread
+        key={`portal:${selected.id}`}
+        customerId={selected.id}
+        customerName={conversation?.customerName ?? ''}
+      />
+    )
+  }
+  return <CallRecord key={`call:${selected.id}`} row={callRow} />
 }
 
 function ThreadShell({

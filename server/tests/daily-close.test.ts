@@ -39,6 +39,27 @@ beforeAll(async () => {
     // Another branch, same day: never in the main branch's till.
     await pay(SEED.secondBranchId, DAY, 'Cash', 999900)
     await pay(SEED.mainBranchId, OTHER_DAY, 'Cash', 5000)
+    // A cash refund paid out of the main till the same day: 20,000 halalas
+    // leave the drawer, so the expected cash is 184,050 − 20,000.
+    const invoiceId = ulid()
+    await tx.execute(sql`insert into invoices (id, org_id, branch_id, code, customer_name, due_date, status,
+                                              subtotal_halalas, discount_halalas, tax_halalas, total_halalas, issued_at)
+                         values (${invoiceId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'INV-CLOSE-1', 'Till test', ${DAY}, 'paid',
+                                 20000, 0, 0, 20000, ${`${DAY}T08:00:00Z`}::timestamptz)`)
+    const noteId = ulid()
+    await tx.execute(sql`insert into credit_notes (id, org_id, branch_id, code, invoice_id, invoice_code, invoice_issued_at,
+                                                  customer_name, status, reason_code, reason,
+                                                  subtotal_halalas, total_halalas, refundable_halalas, refunded_halalas)
+                         values (${noteId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'CN-CLOSE-1', ${invoiceId}, 'INV-CLOSE-1',
+                                 ${`${DAY}T08:00:00Z`}::timestamptz, 'Till test', 'issued',
+                                 'goodwill', 'Daily close refund netting', 20000, 20000, 20000, 20000)`)
+    await tx.execute(sql`insert into credit_note_refunds (id, org_id, branch_id, credit_note_id, invoice_id, paid_on, method, amount_halalas)
+                         values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${noteId}, ${invoiceId}, ${DAY}, 'Cash', 20000)`)
+    // A refund on another day, and one at the other branch: neither touches this till.
+    await tx.execute(sql`insert into credit_note_refunds (id, org_id, branch_id, credit_note_id, invoice_id, paid_on, method, amount_halalas)
+                         values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${noteId}, ${invoiceId}, ${OTHER_DAY}, 'Cash', 1000)`)
+    await tx.execute(sql`insert into credit_note_refunds (id, org_id, branch_id, credit_note_id, invoice_id, paid_on, method, amount_halalas)
+                         values (${ulid()}, ${SEED.orgId}, ${SEED.secondBranchId}, ${noteId}, ${invoiceId}, ${DAY}, 'Cash', 1000)`)
   })
 }, 120_000)
 
@@ -79,14 +100,14 @@ async function stored(businessDate: string, branchId: string = SEED.mainBranchId
 }
 
 describe('GET /daily-close', () => {
-  it("sums the day's payments per tender for the caller's own branch", async () => {
+  it("sums the day's payments per tender for the caller's own branch, net of same-day refunds", async () => {
     const res = await get(`/daily-close?date=${DAY}`, await harness.token('manager'))
     expect(res.statusCode).toBe(200)
     const body = res.json()
     expect(body.businessDate).toBe(DAY)
     expect(body.branchId).toBe(SEED.mainBranchId)
     expect(body.expected).toEqual({
-      cashHalalas: 184050,
+      cashHalalas: 164050,
       cardHalalas: 100000,
       transferHalalas: 250000,
       otherHalalas: 10000,
@@ -127,9 +148,9 @@ describe('POST /daily-close', () => {
     expect(res.statusCode).toBe(200)
     const [row] = await stored(DAY)
     expect(row).toMatchObject({ status: 'open', note: null, closed_by: null, closed_at: null })
-    expect(Number(row?.expected_cash_halalas)).toBe(184050)
+    expect(Number(row?.expected_cash_halalas)).toBe(164050)
     expect(Number(row?.counted_cash_halalas)).toBe(180000)
-    expect(Number(row?.variance_halalas)).toBe(-4050)
+    expect(Number(row?.variance_halalas)).toBe(15950)
     expect(Number(row?.card_total_halalas)).toBe(100000)
     expect(Number(row?.transfer_total_halalas)).toBe(250000)
   })
@@ -145,16 +166,16 @@ describe('POST /daily-close', () => {
   it('closes once; a replay returns the same answer and a second close is a conflict', async () => {
     const manager = await harness.token('manager')
     const key = freshKey()
-    const body = { action: 'close', businessDate: DAY, countedCashHalalas: 180000, note: 'Change float short' }
+    const body = { action: 'close', businessDate: DAY, countedCashHalalas: 180000, note: 'Change float over' }
     const first = await post(manager, body, key)
     expect(first.statusCode).toBe(200)
-    expect(first.json().close).toMatchObject({ status: 'closed', varianceHalalas: -4050, note: 'Change float short' })
+    expect(first.json().close).toMatchObject({ status: 'closed', varianceHalalas: 15950, note: 'Change float over' })
 
     const replay = await post(manager, body, key)
     expect(replay.statusCode).toBe(200)
     expect(replay.json()).toEqual(first.json())
 
-    const again = await post(manager, { ...body, countedCashHalalas: 184050 })
+    const again = await post(manager, { ...body, countedCashHalalas: 164050 })
     expect(again.statusCode).toBe(409)
 
     const rows = await stored(DAY)
@@ -165,14 +186,15 @@ describe('POST /daily-close', () => {
     expect(Number(rows[0]?.counted_cash_halalas)).toBe(180000)
 
     const read = await get(`/daily-close?date=${DAY}`, manager)
-    expect(read.json().close).toMatchObject({ status: 'closed', expectedCashHalalas: 184050 })
+    expect(read.json().close).toMatchObject({ status: 'closed', expectedCashHalalas: 164050 })
   })
 
   it('closes a balanced day without a note', async () => {
     const res = await post(await harness.token('manager'), {
       action: 'close',
       businessDate: OTHER_DAY,
-      countedCashHalalas: 5000,
+      // 5,000 collected, 1,000 refunded in cash the same day.
+      countedCashHalalas: 4000,
     })
     expect(res.statusCode).toBe(200)
     expect(res.json().close).toMatchObject({ status: 'closed', varianceHalalas: 0, note: null })
@@ -199,7 +221,7 @@ describe('isolation', () => {
   it("lets an org-wide role name a branch, and sums only that branch's payments", async () => {
     const res = await get(`/daily-close?date=${DAY}&branchId=${SEED.secondBranchId}`, await harness.token('owner'))
     expect(res.statusCode).toBe(200)
-    expect(res.json().expected.cashHalalas).toBe(999900)
+    expect(res.json().expected.cashHalalas).toBe(998900)
     expect(res.json().close).toBeNull()
   })
 

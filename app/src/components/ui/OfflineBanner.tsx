@@ -72,7 +72,9 @@ export function OfflineBanner({ pendingCount, className }: { pendingCount?: numb
         >
           <WifiOffGlyph />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-sm font-semibold">{t('No connection — saving on this device')}</span>
+            <span className="text-sm font-semibold">
+              {hasPending ? t('No connection — saving on this device') : t('No connection')}
+            </span>
             <span className="text-xs">
               {hasPending ? (
                 <>
@@ -86,7 +88,7 @@ export function OfflineBanner({ pendingCount, className }: { pendingCount?: numb
                 </>
               ) : (
                 <>
-                  {t('Offline')} · {t('Your work will sync when you reconnect')}
+                  {t('Offline')} · {t('Changes cannot be saved until you reconnect')}
                 </>
               )}
             </span>

@@ -3487,6 +3487,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "No claim has been paid by an insurer yet.": "لم تسدّد أي شركة تأمين مطالبة بعد.",
   "Approved claims appear here until the insurer pays them.": "تظهر المطالبات المعتمدة هنا إلى أن تسدّدها شركة التأمين.",
   // ── Workshop Flow · customer app ──
+  "No connection": "لا يوجد اتصال",
+  "Changes cannot be saved until you reconnect": "لا يمكن حفظ التغييرات حتى يعود الاتصال",
   "Track service": "تتبّع الخدمة",
   "Book service": "حجز موعد",
   "No upcoming appointment": "لا يوجد موعد قادم",
