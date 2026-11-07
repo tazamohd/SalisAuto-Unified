@@ -15,11 +15,13 @@ legal advice, and nothing in the product is either.
 | `IdentityVerifier` port | `server/src/gov/ports/identity-verifier.ts` |
 | `manual` adapter (the only one) | `server/src/gov/adapters/manual-identity-verifier.ts` |
 | Registry (`gov_api` deliberately absent) | `server/src/gov/adapters/registry.ts` |
+| Asynchronous half of the port (`AsyncIdentityVerifier`) | `server/src/gov/ports/identity-verifier.ts` |
+| Callback ordering and replay protection | `server/src/gov/identity-callbacks.ts` |
 | Erasure-request engine | `server/src/retention/erasure-request-service.ts` |
 | Routes, including the refused official check | `server/src/routes/erasure-requests.ts` |
 | Tables | `server/drizzle/0105_erasure_requests.sql` |
 | Screen | `app/src/screens/admin/DataSubjectRequests.tsx` |
-| Tests | `server/tests/erasure-requests.test.ts` |
+| Tests | `server/tests/erasure-requests.test.ts`, `tests/identity-verifier-port.test.ts`, `tests/identity-callbacks.test.ts` |
 
 **The boundary is `POST /erasure-requests/:id/verify-identity-official`.** It
 exists, it is routed, and it answers 503 `external_dependency_unavailable`
@@ -34,6 +36,30 @@ or a licence, compares it with the customer record, and writes down what they
 saw. That is a first-class adapter with its own source value, not a fallback,
 so a request verified that way is distinguishable for ever from one verified
 against an authority.
+
+**The second boundary is the callback.** `manual` answers at the counter, so
+asking and answering are one moment. No authority works that way: a
+Nafath-style check pushes a prompt to the person's phone and answers when they
+approve it. `AsyncIdentityVerifier` is that shape — `startVerification`,
+`getResult`, and the pair `verifySignature` / `readDelivery` — kept as a
+*separate optional* interface, because `manual` has no callback and should not
+stub one out. `asyncIdentityVerifierFor` refuses when no adapter implements it,
+which today is always, and refuses to fall back to `manual`: `manual` has no
+signature to check, so anything reaching it would be accepted on no evidence.
+
+`gov/identity-callbacks.ts` holds the part that is ours rather than the
+provider's, written and tested now so the eventual endpoint is twenty lines:
+resolve the adapter, verify the signature **over the raw bytes**, only then
+parse, then claim the delivery id in `webhook_events` — the same table and the
+same `onConflictDoNothing` claim `routes/payments.ts` uses, where the insert is
+the claim so two concurrent deliveries cannot both win. A replay is
+acknowledged and not re-applied: re-applying an `established` result would
+re-date a verification that already happened, and the note on it is the audit
+trail for an irreversible erasure.
+
+There is deliberately **no route**. A public endpoint accepting callbacks that
+nobody can sign is attack surface for no benefit, and its path and headers are
+the provider's to dictate — see question 8.
 
 ## The questions, most consequential first
 
@@ -177,6 +203,39 @@ So today a request arrives through a channel a human records (`channel`, which
 is why `portal` is a channel value rather than a route). A customer-facing "what
 happened to my request" view is a separate surface with its own access question.
 **Opening these policies is not the way to build it.**
+
+### 8. The callback mechanics — every one of these is the provider's to state
+
+The asynchronous path above is built to our side of the line. None of what
+follows can be written until an authority or an approved intermediary says so,
+and none of it is guessed anywhere in the code:
+
+- **Which header carries the signature, and what exactly is signed** — the raw
+  body, the body plus a timestamp, or some canonical subset. The port takes raw
+  bytes and raw headers precisely so this can be answered later without
+  reshaping anything.
+- **The signing algorithm and key, and how the key rotates** — including
+  whether there is an overlap window where both the old and new key verify.
+  Without one, rotation is an outage.
+- **Whether each delivery carries an id that is stable across retries.** Our
+  replay protection needs one; `webhook_events.event_id` is `varchar(160)` and
+  a longer id is refused rather than truncated, because a shortened id would
+  de-duplicate against the wrong deliveries.
+- **The retry schedule, and what response the provider treats as success.** We
+  answer a replay 200, on the reasoning that a provider told "error" retries
+  for ever — worth confirming that is how theirs behaves.
+- **The acceptable timestamp window** before a delivery should be treated as
+  stale. `IdentityCallbackSignatureInvalid` already has a `stale` reason with
+  nowhere to be raised from until this number exists.
+- **The callback URL we register, and whether it may differ per environment.**
+  We will state the exact path once we know whether more than one is allowed.
+- **Whether the check is asynchronous at all.** The port assumes it is, because
+  that is the general case; a synchronous provider fits inside it, but the
+  reverse would not.
+- **Whether a declined check is distinguishable from an unanswered one.** Our
+  `closed` status carries a reason and is explicitly not a verification; if the
+  provider reports an actual "this is not that person", that is a different
+  thing and we need to know which we are being told.
 
 ## What a reviewer should check first
 
