@@ -43,4 +43,10 @@ export type JournalEntryRow = WithMeta<(typeof T.JOURNAL_ENTRIES)[number]> & {
   journal?: string
   journalAr?: string
   journalId?: string | null
+  /** Finance F1-04 (Odoo `account.move`): `entry`, `out_invoice`, `out_refund`,
+   *  `in_invoice` or `in_refund`; and the payment state of an invoice or refund
+   *  (`not_paid`, `partial`, `in_payment`, `paid`, `reversed`), null for a plain
+   *  entry. Optional because the fixture build's rows predate both. */
+  moveType?: string
+  paymentState?: string | null
 }

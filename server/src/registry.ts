@@ -20,8 +20,10 @@ import { parseWorkflowSteps } from '@salis/contract'
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
 /* finance F1-03 */
-import { LEGACY_JOURNAL_LABEL } from '@salis/contract'
+import { LEGACY_JOURNAL_LABEL, moveStateOfStatus } from '@salis/contract'
 import * as s from './db/schema'
+import type { Tx } from './db/tenant'
+import { inArray } from 'drizzle-orm'
 import { zatcaShareable as zatcaQrVisible } from './zatca/share'
 import {
   count,
@@ -76,6 +78,10 @@ export interface CollectionDef {
    *  design's service picker destructures; everything else presents as an
    *  object. Hence `unknown` rather than a record. */
   present: (row: DbRow) => unknown
+  /** Adds read-only fields held in another table to the rows `listRows` and
+   *  `findOne` return, in one query per page (finance F1-04: the payment-state
+   *  twin of a journal entry). Runs inside the caller's RLS transaction. */
+  augment?: (tx: Tx, rows: DbRow[]) => Promise<DbRow[]>
   /** Collections that take writes through the generic router. Estimates,
    *  invoices and payments are not here: they carry line items, derived money
    *  and idempotency, and have their own routers. */
@@ -1229,6 +1235,24 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['status'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
+    /* Finance F1-04: the payment state and residual live in the entry's
+     * mutable twin (`journal_entry_payment_state`), not on the frozen row. One
+     * query per page; an entry with no twin (a plain entry, or any posted
+     * before 0148) simply has no payment state. */
+    augment: async (tx, rows) => {
+      const ids = rows.map((row) => String(row.id))
+      if (ids.length === 0) return rows
+      const twins = await tx
+        .select({
+          id: s.journalEntryPaymentState.journalEntryId,
+          paymentState: s.journalEntryPaymentState.paymentState,
+          residual: s.journalEntryPaymentState.amountResidualHalalas,
+        })
+        .from(s.journalEntryPaymentState)
+        .where(inArray(s.journalEntryPaymentState.journalEntryId, ids))
+      const byId = new Map(twins.map((twin) => [twin.id, twin]))
+      return rows.map((row) => ({ ...row, twin: byId.get(String(row.id)) ?? null }))
+    },
     present: (row) => ({
       ...meta(row),
       id: row.code,
@@ -1245,6 +1269,18 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       journal: row.journalId ? row.code.split('/')[0] : LEGACY_JOURNAL_LABEL.en,
       journalAr: row.journalId ? row.code.split('/')[0] : LEGACY_JOURNAL_LABEL.ar,
       journalId: row.journalId,
+      /* Finance F1-04 (Odoo `account.move`). `moveType` of an entry posted
+       * before 0148 is the column default `entry`; its `state` is derived from
+       * `status`, as the trigger does for new rows. */
+      moveType: row.moveType,
+      state: row.state ?? moveStateOfStatus(row.status),
+      partnerId: row.partnerId,
+      invoiceDate: row.invoiceDate,
+      invoiceDateDue: row.invoiceDateDue,
+      reversedEntryId: row.reversedEntryId,
+      paymentState: (row as typeof row & { twin?: { paymentState: string } | null }).twin?.paymentState ?? null,
+      amountResidualHalalas:
+        (row as typeof row & { twin?: { residual: number } | null }).twin?.residual ?? null,
     }),
   }),
 

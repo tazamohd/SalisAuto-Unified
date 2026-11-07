@@ -1035,6 +1035,13 @@
       "when": 1793352000000,
       "tag": "0147_journals_settings_sequences",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1793355600000,
+      "tag": "0148_moves_and_items",
+      "breakpoints": true
     }
   ]
 }

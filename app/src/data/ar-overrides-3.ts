@@ -3494,4 +3494,11 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Leave empty for a single prefix.": "اتركه فارغًا لبادئة واحدة.",
   /* finance F1-03: an entry posted before journals existed. */
   "Legacy JE": "قيد قديم",
+  /* finance F1-04: the kind of move and how far it is paid. */
+  "Customer invoice": "فاتورة عميل",
+  "Customer credit note": "إشعار دائن للعميل",
+  "Vendor bill": "فاتورة مورد",
+  "Vendor credit note": "إشعار دائن من المورد",
+  "Not paid": "غير مدفوعة",
+  "In payment": "قيد الدفع",
 }

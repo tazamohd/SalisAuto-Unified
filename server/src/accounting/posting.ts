@@ -17,8 +17,22 @@
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { checkJournalBalanced } from '@salis/contract/rules'
-import { codeInGroupRange, type AccountRole } from '@salis/contract'
-import { accountGroups, chartOfAccounts, journalEntries, journalLines } from '../db/schema'
+import {
+  codeInGroupRange,
+  computeResidual,
+  isInvoiceMoveType,
+  paymentStateOf,
+  type AccountRole,
+  type MoveType,
+} from '@salis/contract'
+import {
+  accountGroups,
+  chartOfAccounts,
+  journalEntries,
+  journalEntryPaymentState,
+  journalLineReconcileState,
+  journalLines,
+} from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
 import { accountForRole, journalFor, resolveAccounts } from './accounts'
@@ -38,6 +52,20 @@ interface PostingAmounts {
   debitHalalas?: number
   creditHalalas?: number
   narration?: string | null
+  /* Odoo `account.move.line` fields (finance F1-04, `drizzle/0148`). Written
+   * once at insert, never updated. */
+  /** The counterparty of an AR / AP line: the `customers` id (sales) or the
+   *  `suppliers` id (purchases) until F1-05 adds `partners`. */
+  partnerId?: string | null
+  /** The line's label, e.g. `Payment INV-2026-0142`. Data, not translated. */
+  name?: string | null
+  /** When the amount falls due (`YYYY-MM-DD`); the payment date for a payment. */
+  dateMaturity?: string | null
+  taxId?: string | null
+  taxBaseLineId?: string | null
+  analyticDistribution?: Record<string, number> | null
+  partId?: string | null
+  quantity?: number | null
 }
 
 /** Which account a line posts to (finance F1-03):
@@ -67,6 +95,16 @@ export interface PostingInput {
   source: string
   sourceId: string
   lines: readonly PostingLine[]
+  /** Odoo's `move_type`; `'entry'` when omitted. An invoice or refund type
+   *  also creates the entry's `journal_entry_payment_state` twin. */
+  moveType?: MoveType
+  /** The counterparty of the whole entry: the `customers` id (sales) or the
+   *  `suppliers` id (purchases) until F1-05 adds `partners`. */
+  partnerId?: string | null
+  invoiceDate?: string | null
+  invoiceDateDue?: string | null
+  /** The entry this one reverses. Set on the reversal only, never on the original. */
+  reversedEntryId?: string | null
 }
 
 /** Posts one balanced journal entry and moves the account balances with it.
@@ -119,6 +157,7 @@ export async function postJournalEntry(
     type: chartOfAccounts.type,
     balanceHalalas: chartOfAccounts.balanceHalalas,
     deprecated: chartOfAccounts.deprecated,
+    reconcile: chartOfAccounts.reconcile,
   }
   /* One statement, ids and codes together, so the row locks are taken in one
    * pass (lock order: chart rows before the journal sequence row). */
@@ -202,6 +241,7 @@ export async function postJournalEntry(
    * while its lines are written and is marked posted last, inside the same
    * transaction: nothing outside it ever observes the draft, and the entry is
    * frozen from the moment it becomes visible as posted. */
+  const moveType: MoveType = input.moveType ?? 'entry'
   const entryId = ulid()
   await tx.insert(journalEntries).values({
     id: entryId,
@@ -217,15 +257,23 @@ export async function postJournalEntry(
     status: 'draft',
     source: input.source,
     sourceId: input.sourceId,
+    moveType,
+    partnerId: input.partnerId ?? null,
+    invoiceDate: input.invoiceDate ?? null,
+    invoiceDateDue: input.invoiceDateDue ?? null,
+    reversedEntryId: input.reversedEntryId ?? null,
     createdBy: principal.userId,
     updatedBy: principal.userId,
   })
 
+  const written = lines.map((line, index) => {
+    const account = accountOf(index)
+    return { line, account, id: ulid(), index }
+  })
   await tx.insert(journalLines).values(
-    lines.map((line, index) => {
-      const account = accountOf(index)
+    written.map(({ line, account, id, index }) => {
       return {
-        id: ulid(),
+        id,
         orgId: principal.orgId,
         branchId: principal.branchId,
         journalEntryId: entryId,
@@ -235,6 +283,14 @@ export async function postJournalEntry(
         creditHalalas: line.creditHalalas,
         narration: line.narration ?? null,
         sort: index,
+        partnerId: line.partnerId ?? null,
+        name: line.name ?? null,
+        dateMaturity: line.dateMaturity ?? null,
+        taxId: line.taxId ?? null,
+        taxBaseLineId: line.taxBaseLineId ?? null,
+        analyticDistribution: line.analyticDistribution ?? null,
+        partId: line.partId ?? null,
+        lineQuantity: line.quantity ?? null,
         createdBy: principal.userId,
         updatedBy: principal.userId,
       }
@@ -248,6 +304,40 @@ export async function postJournalEntry(
     .update(journalEntries)
     .set({ status: 'posted', updatedBy: principal.userId })
     .where(eq(journalEntries.id, entryId))
+
+  /* The twin rows (`drizzle/0148`): the mutable state Odoo keeps on the move
+   * and on its lines, written beside the frozen rows so they never need an
+   * UPDATE. A line on a reconcilable account (receivable, payable) starts
+   * with its whole amount open; an invoice or refund entry starts with its
+   * receivable / payable total open. Matching (F1-07) updates only these. */
+  const reconcilable = written.filter(({ account }) => account.reconcile)
+  if (reconcilable.length) {
+    await tx.insert(journalLineReconcileState).values(
+      reconcilable.map(({ line, id }) => ({
+        orgId: principal.orgId,
+        branchId: principal.branchId,
+        journalLineId: id,
+        amountResidualHalalas: line.debitHalalas - line.creditHalalas,
+      })),
+    )
+  }
+  if (isInvoiceMoveType(moveType)) {
+    const residual = computeResidual(
+      written.map(({ line, account }) => ({
+        accountId: account.id,
+        debitHalalas: line.debitHalalas,
+        creditHalalas: line.creditHalalas,
+      })),
+      new Map(accounts.map((account) => [account.id, { reconcile: account.reconcile }])),
+    )
+    await tx.insert(journalEntryPaymentState).values({
+      orgId: principal.orgId,
+      branchId: principal.branchId,
+      journalEntryId: entryId,
+      paymentState: paymentStateOf(residual, residual),
+      amountResidualHalalas: residual,
+    })
+  }
 
   /* Balances move per account, not per line: two lines against one account in
    * the same entry net off, which is what a bookkeeper would expect. */
@@ -298,6 +388,24 @@ export async function alreadyPosted(
     )
     .limit(1)
   return !!row
+}
+
+/** The id of the posted entry a business document produced, or null when it
+ *  has none yet. Used to name the entry a credit note reverses
+ *  (`reversedEntryId`) — the original is never touched. */
+export async function postedEntryIdOf(tx: Tx, source: string, sourceId: string): Promise<string | null> {
+  const [row] = await tx
+    .select({ id: journalEntries.id })
+    .from(journalEntries)
+    .where(
+      and(
+        eq(journalEntries.source, source),
+        eq(journalEntries.sourceId, sourceId),
+        isNull(journalEntries.deletedAt),
+      ),
+    )
+    .limit(1)
+  return row?.id ?? null
 }
 
 /** Posts `input` unless this (source, sourceId) is already in the ledger.

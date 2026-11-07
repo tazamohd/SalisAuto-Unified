@@ -628,3 +628,70 @@ describe('the correction path still works', () => {
     expect(Number(after!.c)).toBe(Number(before.c))
   })
 })
+
+/* ═══════════════════════════ the twin tables are the mutable half (F1-04) ═══ */
+
+describe('the mutable twins of a posted entry and its lines (drizzle/0148)', () => {
+  /** The payment-state twin of an entry and the reconcile-state twin of one of
+   *  its lines, written on the platform plane. */
+  async function withTwins(): Promise<Entry> {
+    const posted = await entryAt('posted')
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      await tx.execute(sql`
+        insert into journal_entry_payment_state (org_id, journal_entry_id, amount_residual_halalas)
+        values (${org()}, ${posted.entry}, 100)`)
+      await tx.execute(sql`
+        insert into journal_line_reconcile_state (org_id, journal_line_id, amount_residual_halalas)
+        values (${org()}, ${posted.debitLine}, 100)`)
+    })
+    return posted
+  }
+
+  it('can be updated — payment state, residual, matching number — while the entry and its lines still refuse', async () => {
+    const { entry, debitLine } = await withTwins()
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      await tx.execute(sql`
+        update journal_entry_payment_state
+           set payment_state = 'partial', amount_residual_halalas = 40
+         where journal_entry_id = ${entry}`)
+      await tx.execute(sql`
+        update journal_line_reconcile_state
+           set amount_residual_halalas = 0, matching_number = 'A1'
+         where journal_line_id = ${debitLine}`)
+    })
+    const [payment] = await rows<{ payment_state: string; amount_residual_halalas: string }>(
+      sql`select payment_state, amount_residual_halalas from journal_entry_payment_state where journal_entry_id = ${entry}`,
+    )
+    expect(payment).toEqual({ payment_state: 'partial', amount_residual_halalas: '40' })
+    const [item] = await rows<{ amount_residual_halalas: string; matching_number: string }>(
+      sql`select amount_residual_halalas, matching_number from journal_line_reconcile_state where journal_line_id = ${debitLine}`,
+    )
+    expect(item).toEqual({ amount_residual_halalas: '0', matching_number: 'A1' })
+
+    // The frozen rows are exactly as strict as before.
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_entries set ref = 'x' where id = ${entry}`)))?.code).toBe('42501')
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_lines set debit_halalas = 1 where id = ${debitLine}`)))?.code).toBe('42501')
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_lines set partner_id = 'X' where id = ${debitLine}`)))?.code).toBe('42501')
+    expect((await refusedBy((tx) => tx.execute(sql`delete from journal_lines where id = ${debitLine}`)))?.code).toBe('42501')
+  })
+
+  it('a posted entry’s state cannot be flipped by an UPDATE', async () => {
+    const { entry } = await entryAt('posted')
+    expect((await refusedBy((tx) => tx.execute(sql`update journal_entries set state = 'cancel' where id = ${entry}`)))?.code).toBe('42501')
+    const [row] = await rows<{ state: string }>(sql`select state from journal_entries where id = ${entry}`)
+    expect(row!.state).toBe('posted')
+  })
+
+  it('keep a payment state inside the five Odoo words', async () => {
+    const { entry } = await withTwins()
+    let code: string | undefined
+    try {
+      await withAuthPlane(harness.handle.db, async (tx) => {
+        await tx.execute(sql`update journal_entry_payment_state set payment_state = 'settled' where journal_entry_id = ${entry}`)
+      })
+    } catch (error) {
+      code = pgError(error).code
+    }
+    expect(code).toBe('23514')
+  })
+})

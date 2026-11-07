@@ -3046,8 +3046,30 @@ export const journalEntries = pgTable(
      *  NULL for entries posted before journals existed: they keep their
      *  `JE-YYYY-NNNN` code and are shown as "Legacy JE". */
     journalId: varchar('journal_id', { length: ULID_LENGTH }),
+    /** Odoo `account.move.move_type` (finance F1-04, `drizzle/0148`): `entry`
+     *  for a plain journal entry, `out_invoice` / `out_refund` for sales
+     *  documents, `in_invoice` / `in_refund` for purchases. Written once by
+     *  `postJournalEntry`; history keeps the default `entry`. */
+    moveType: varchar('move_type', { length: 16 }).notNull().default('entry'),
+    /** The counterparty. Until F1-05 creates `partners` this is the `customers`
+     *  id (sales) or the `suppliers` id (purchases); NULL where the posting has
+     *  no stable counterparty id. */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
+    /** Odoo's `state` (`draft` / `posted` / `cancel`), derived from `status` by
+     *  the `journal_entries_state_sync` trigger. NULL on rows older than 0148. */
+    state: varchar('state', { length: 8 }),
+    invoiceDate: date('invoice_date'),
+    invoiceDateDue: date('invoice_date_due'),
+    /** Set on the *reversal* entry, naming the entry it reverses; never on the original. */
+    reversedEntryId: varchar('reversed_entry_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    byPartner: index('journal_entries_org_partner_idx').on(t.orgId, t.partnerId),
+    reversed: foreignKey({
+      name: 'journal_entries_reversed_fk',
+      columns: [t.orgId, t.reversedEntryId],
+      foreignColumns: [t.orgId, t.id],
+    }).onDelete('restrict'),
     codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
     byJournal: index('journal_entries_org_journal_date_idx').on(t.orgId, t.journalId, t.entryDate),
     journal: foreignKey({
@@ -3099,8 +3121,23 @@ export const journalLines = pgTable(
     creditHalalas: money('credit_halalas').notNull().default(0),
     narration: text('narration'),
     sort: integer('sort').notNull().default(0),
+    /* ── finance F1-04 (`drizzle/0148`): Odoo `account.move.line`. Written at
+     *  insert by `postJournalEntry`, never updated; the mutable residual and
+     *  matching state is `journal_line_reconcile_state`. ── */
+    /** Customer / supplier id until F1-05 adds `partners`. */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
+    /** The line's label (data, not translated). */
+    name: varchar('name', { length: 200 }),
+    dateMaturity: date('date_maturity'),
+    /** F1-06's tax table; a plain column until it exists. */
+    taxId: varchar('tax_id', { length: ULID_LENGTH }),
+    taxBaseLineId: varchar('tax_base_line_id', { length: ULID_LENGTH }),
+    analyticDistribution: jsonb('analytic_distribution'),
+    partId: varchar('part_id', { length: ULID_LENGTH }),
+    lineQuantity: numeric('quantity', { precision: 14, scale: 3, mode: 'number' }),
   },
   (t) => ({
+    orgScopedId: uniqueIndex('journal_lines_org_id_key').on(t.orgId, t.id),
     byEntry: index('journal_lines_entry_idx').on(t.orgId, t.journalEntryId),
     byAccount: index('journal_lines_account_idx').on(t.orgId, t.accountId),
     /* ADR-009 Tier 1 (`drizzle/0137`): a ledger line outside its entry, or
@@ -3114,6 +3151,61 @@ export const journalLines = pgTable(
       name: 'journal_lines_account_fk',
       columns: [t.orgId, t.accountId],
       foreignColumns: [chartOfAccounts.orgId, chartOfAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The mutable twin of a frozen invoice / refund entry (finance F1-04,
+ *  `drizzle/0148`): Odoo keeps `payment_state` and `amount_residual` on the
+ *  move; here they live beside it because a posted `journal_entries` row
+ *  refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every
+ *  entry whose `move_type` is not `entry`; F1-07's matching updates it. No
+ *  `tenant` spread: it has no id, soft-delete or version of its own. */
+export const journalEntryPaymentState = pgTable(
+  'journal_entry_payment_state',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    /** Copied from the entry so `r_branch` behaves as on `journal_entries`. */
+    branchId: varchar('branch_id', { length: ULID_LENGTH }),
+    journalEntryId: varchar('journal_entry_id', { length: ULID_LENGTH }).primaryKey(),
+    paymentState: varchar('payment_state', { length: 12 }).notNull().default('not_paid'),
+    amountResidualHalalas: money('amount_residual_halalas').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byState: index('journal_entry_payment_state_org_state_idx').on(t.orgId, t.paymentState),
+    entry: foreignKey({
+      name: 'journal_entry_payment_state_entry_fk',
+      columns: [t.orgId, t.journalEntryId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The mutable twin of a frozen journal line on a reconcilable account
+ *  (finance F1-04, `drizzle/0148`): Odoo's `amount_residual` and
+ *  `matching_number`. Created by `postJournalEntry` with residual = debit −
+ *  credit; F1-07's matching engine is the only writer after that. */
+export const journalLineReconcileState = pgTable(
+  'journal_line_reconcile_state',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    branchId: varchar('branch_id', { length: ULID_LENGTH }),
+    journalLineId: varchar('journal_line_id', { length: ULID_LENGTH }).primaryKey(),
+    amountResidualHalalas: money('amount_residual_halalas').notNull(),
+    matchingNumber: varchar('matching_number', { length: 16 }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byMatching: index('journal_line_reconcile_state_org_matching_idx').on(t.orgId, t.matchingNumber),
+    line: foreignKey({
+      name: 'journal_line_reconcile_state_line_fk',
+      columns: [t.orgId, t.journalLineId],
+      foreignColumns: [journalLines.orgId, journalLines.id],
     }).onDelete('restrict'),
   }),
 )

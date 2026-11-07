@@ -30,7 +30,7 @@ import { reverseForCreditNote } from '../commissions'
 import { creditNotes, debitNotes, invoices } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers'
-import { alreadyPosted, postJournalEntry } from './posting'
+import { alreadyPosted, postJournalEntry, postedEntryIdOf } from './posting'
 
 type InvoiceRow = typeof invoices.$inferSelect
 type CreditNoteRow = typeof creditNotes.$inferSelect
@@ -102,11 +102,32 @@ export async function applyCreditNoteEffects(
     narration: `Credit note ${note.code} against ${invoice.code}`,
     source: 'credit_note',
     sourceId: note.id,
+    /* F1-04: a customer credit note (Odoo `out_refund`) naming the invoice's
+     * own entry as the one it reverses, when that entry exists (an invoice
+     * posted before F1-04 has one too; a legacy invoice with no entry has
+     * none). The receivable credit falls due at the tax point. */
+    moveType: 'out_refund',
+    partnerId: note.customerId ?? invoice.customerId,
+    invoiceDate: issuedOn.toISOString().slice(0, 10),
+    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
+    reversedEntryId: await postedEntryIdOf(tx, 'invoice', invoice.id),
     lines: [
-      { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas },
-      { role: 'outputVat', debitHalalas: note.taxHalalas },
-      { role: 'receivableIndividual', creditHalalas: settle.appliedHalalas },
-      { role: 'customerRefunds', creditHalalas: settle.refundableHalalas },
+      { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas, name: `Credit note ${note.code}` },
+      { role: 'outputVat', debitHalalas: note.taxHalalas, name: 'VAT' },
+      {
+        role: 'receivableIndividual',
+        creditHalalas: settle.appliedHalalas,
+        partnerId: note.customerId ?? invoice.customerId,
+        name: `Credit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
+      {
+        role: 'customerRefunds',
+        creditHalalas: settle.refundableHalalas,
+        partnerId: note.customerId ?? invoice.customerId,
+        name: `Credit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
     ],
   })
 
@@ -197,11 +218,29 @@ export async function applyDebitReversalEffects(
     narration: `Credit note ${note.code} reversing debit note ${debitNote.code}`,
     source: 'credit_note',
     sourceId: note.id,
+    /* F1-04: reverses the debit note's own entry (`out_invoice`). */
+    moveType: 'out_refund',
+    partnerId: note.customerId ?? debitNote.customerId,
+    invoiceDate: issuedOn.toISOString().slice(0, 10),
+    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
+    reversedEntryId: await postedEntryIdOf(tx, 'debit_note', debitNote.id),
     lines: [
-      { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas },
-      { role: 'outputVat', debitHalalas: note.taxHalalas },
-      { role: 'receivableIndividual', creditHalalas: applied },
-      { role: 'customerRefunds', creditHalalas: refundable },
+      { role: 'incomeLabour', debitHalalas: note.totalHalalas - note.taxHalalas, name: `Credit note ${note.code}` },
+      { role: 'outputVat', debitHalalas: note.taxHalalas, name: 'VAT' },
+      {
+        role: 'receivableIndividual',
+        creditHalalas: applied,
+        partnerId: note.customerId ?? debitNote.customerId,
+        name: `Credit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
+      {
+        role: 'customerRefunds',
+        creditHalalas: refundable,
+        partnerId: note.customerId ?? debitNote.customerId,
+        name: `Credit note ${note.code}`,
+        dateMaturity: issuedOn.toISOString().slice(0, 10),
+      },
     ],
   })
 

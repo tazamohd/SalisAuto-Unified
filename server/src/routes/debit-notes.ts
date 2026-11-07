@@ -552,9 +552,16 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
           narration: `Payment received against debit note ${dn.code}`,
           source: 'debit_note_payment',
           sourceId: payment.id,
+          partnerId: dn.customerId,
           lines: [
-            { role: 'cash', debitHalalas: amount },
-            { role: 'receivableIndividual', creditHalalas: amount },
+            { role: 'cash', debitHalalas: amount, name: `Payment ${dn.code}` },
+            {
+              role: 'receivableIndividual',
+              creditHalalas: amount,
+              partnerId: dn.customerId,
+              name: `Payment ${dn.code}`,
+              dateMaturity: paidOn,
+            },
           ],
         })
         await writeAudit(tx, {
@@ -1000,9 +1007,16 @@ export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<Invoi
             narration: `Refund against credit note ${cn.code} (${dn.code})`,
             source: 'credit_note_refund',
             sourceId: refund.id,
+            partnerId: cn.customerId,
             lines: [
-              { role: 'customerRefunds', debitHalalas: amount },
-              { role: 'cash', creditHalalas: amount },
+              {
+                role: 'customerRefunds',
+                debitHalalas: amount,
+                partnerId: cn.customerId,
+                name: `Refund ${cn.code}`,
+                dateMaturity: paidOn,
+              },
+              { role: 'cash', creditHalalas: amount, name: `Refund ${cn.code}` },
             ],
           })
           await writeAudit(tx, {

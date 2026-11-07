@@ -156,9 +156,16 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
         narration: `Expense ${after.code} paid`,
         source: 'expense_payment',
         sourceId: after.id,
+        /* An expense's vendor is free text with no stable id, so the entry
+         * names no partner (F1-04); the payable line matures on the payment date. */
         lines: [
-          { role: 'payable', debitHalalas: after.amountHalalas },
-          { role: 'cash', creditHalalas: after.amountHalalas },
+          {
+            role: 'payable',
+            debitHalalas: after.amountHalalas,
+            name: `Expense ${after.code}`,
+            dateMaturity: new Date().toISOString().slice(0, 10),
+          },
+          { role: 'cash', creditHalalas: after.amountHalalas, name: `Expense ${after.code}` },
         ],
       })
 
@@ -194,9 +201,15 @@ async function postExpenseApproval(
     narration: `Expense ${expense.code}: ${expense.category ?? 'uncategorised'} (${expense.vendor ?? 'no vendor'})`,
     source: 'expense_approval',
     sourceId: expense.id,
+    /* No partner: the vendor is free text (F1-04). */
     lines: [
-      { role: 'expense', debitHalalas: expense.amountHalalas },
-      { role: 'payable', creditHalalas: expense.amountHalalas },
+      { role: 'expense', debitHalalas: expense.amountHalalas, name: `Expense ${expense.code}` },
+      {
+        role: 'payable',
+        creditHalalas: expense.amountHalalas,
+        name: `Expense ${expense.code}`,
+        dateMaturity: expense.expenseDate,
+      },
     ],
   })
 }

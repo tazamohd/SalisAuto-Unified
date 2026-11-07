@@ -821,10 +821,23 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           narration: `Invoice ${before.code} issued to ${before.customerName}`,
           source: 'invoice',
           sourceId: after.id,
+          /* F1-04: a customer invoice. `partnerId` is the `customers` id until
+           * F1-05 introduces `partners`; the receivable line falls due on the
+           * invoice's due date. */
+          moveType: 'out_invoice',
+          partnerId: before.customerId,
+          invoiceDate: new Date().toISOString().slice(0, 10),
+          invoiceDateDue: before.dueDate,
           lines: [
-            { role: 'receivableIndividual', debitHalalas: before.totalHalalas },
-            { role: 'incomeLabour', creditHalalas: netHalalas },
-            { role: 'outputVat', creditHalalas: before.taxHalalas },
+            {
+              role: 'receivableIndividual',
+              debitHalalas: before.totalHalalas,
+              partnerId: before.customerId,
+              name: `Invoice ${before.code}`,
+              dateMaturity: before.dueDate,
+            },
+            { role: 'incomeLabour', creditHalalas: netHalalas, name: `Invoice ${before.code}` },
+            { role: 'outputVat', creditHalalas: before.taxHalalas, name: 'VAT' },
           ],
         })
       }
@@ -1898,9 +1911,18 @@ export async function settleInvoice(
         : `Payment received against ${invoice.code}`,
     source: 'payment',
     sourceId: paymentId,
+    /* A payment is a plain entry; its receivable line names the customer and
+     * matures on the payment date. */
+    partnerId: invoice.customerId,
     lines: [
-      { role: paymentJournal.role, debitHalalas: amount },
-      { role: 'receivableIndividual', creditHalalas: amount },
+      { role: paymentJournal.role, debitHalalas: amount, name: `Payment ${invoice.code}` },
+      {
+        role: 'receivableIndividual',
+        creditHalalas: amount,
+        partnerId: invoice.customerId,
+        name: `Payment ${invoice.code}`,
+        dateMaturity: paidOn,
+      },
     ],
   })
 
@@ -2031,9 +2053,16 @@ export async function recordCreditNoteRefund(
     narration: `Refund against credit note ${cn.code} (${invoice.code})`,
     source: 'credit_note_refund',
     sourceId: refund.id,
+    partnerId: invoice.customerId,
     lines: [
-      { role: 'customerRefunds', debitHalalas: amount },
-      { role: refundJournal.role, creditHalalas: amount },
+      {
+        role: 'customerRefunds',
+        debitHalalas: amount,
+        partnerId: invoice.customerId,
+        name: `Refund ${cn.code}`,
+        dateMaturity: paidOn,
+      },
+      { role: refundJournal.role, creditHalalas: amount, name: `Refund ${cn.code}` },
     ],
   })
 
