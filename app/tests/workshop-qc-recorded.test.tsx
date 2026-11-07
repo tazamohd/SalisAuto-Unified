@@ -81,7 +81,7 @@ describe('WorkshopQC recorded', () => {
     const back = screen.getByRole('button', { name: /Return to Repair/ })
     expect(back).toBeDisabled()
 
-    await userEvent.type(screen.getByRole('textbox', { name: /Why does it go back to repair/ }), 'Brake judder on test drive')
+    await userEvent.type(screen.getByRole('textbox', { name: /Notes/ }), 'Brake judder on test drive')
     await userEvent.click(back)
 
     expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {

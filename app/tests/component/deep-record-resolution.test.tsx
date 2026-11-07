@@ -201,7 +201,13 @@ describe('DEF-002: detail screens open the 30th record, not only page 1', () => 
 
   it('WorkshopCheckIn ?id= (useJobStage) acts on job card 30', async () => {
     renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/workshop-check-in?id=DEEP0030' })
-    expect(await screen.findByText(/DEEP0030 · Deep Customer 30/)).toBeInTheDocument()
+    /* The code and the customer were one `PageHeader` subtitle ("DEEP0030 ·
+     * Deep Customer 30") before the port. `CheckIn.dc.html` separates them —
+     * the code sits in the header strip and the customer in the identity
+     * block — so both are asserted, which is what this test is about: the
+     * right record was resolved from `?id=`. */
+    expect(await screen.findByText('DEEP0030')).toBeInTheDocument()
+    expect(screen.getByText(/Deep Customer 30/)).toBeInTheDocument()
   })
 
   it('EstimateDetail ?id= opens estimate 30 by its code', async () => {

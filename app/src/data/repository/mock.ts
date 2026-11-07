@@ -1,4 +1,5 @@
 import type { RepairCaseRow } from './rows-repair-cases'
+import type { AccountGroupRow, AccountRow } from './rows-accounts'
 import * as T from '../generated/tables'
 import type {
   CalibrationEquipmentRow,
@@ -467,7 +468,9 @@ export const mockRepository: Repository = {
    * the prototype. An empty read-only collection is the honest mock; the live
    * API serves the seeded feedback rows. */
   feedback: fixture<FeedbackRow>([]),
-  chartOfAccounts: fixture(T.ACCOUNTS_COA),
+  chartOfAccounts: fixture<AccountRow>(T.ACCOUNTS_COA),
+  /* Finance F1-01: no design fixture — groups are created by the accountant. */
+  accountGroups: fixture<AccountGroupRow>([]),
   journalEntries: fixture(T.JOURNAL_ENTRIES),
   expenses: fixture(T.EXPENSES_DATA),
   /* No design fixture for either report-source table (F-028). An empty

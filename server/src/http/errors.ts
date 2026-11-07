@@ -59,7 +59,10 @@ export const forbidden = (message = 'You do not have permission to do that.') =>
  *  tenant. The two cases are indistinguishable to the caller on purpose. */
 export const notFound = (what = 'Record') => new ApiError('not_found', `${what} not found.`)
 
-export const conflict = (message: string) => new ApiError('conflict', message)
+/** `messages` carries both languages when the refusal is one a user acts on
+ *  (an account the ledger has used cannot be deleted, finance F1-01). */
+export const conflict = (message: string, messages?: { en: string; ar: string }) =>
+  new ApiError('conflict', message, messages ? { messages } : {})
 
 export const versionConflict = (message = 'This record changed since you loaded it.') =>
   new ApiError('version_conflict', message)

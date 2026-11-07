@@ -66,16 +66,13 @@ beforeEach(() => {
  *
  *  Scoped to the card rather than looked up by label text: "In Progress" and
  *  "Overdue" are *also* status badges in the table below, so a bare text query
- *  matches several nodes. A `KpiCard` renders its label in a `span.text-muted`
- *  and its value in the following `p`, so the card is the label span's
- *  grandparent. */
+ *  matches several nodes. `KpiCard` carries its source label in `data-kpi`,
+ *  which is the hook to use — reaching for the label's utility class made
+ *  every restyle of the tile read as a broken assertion. */
 const kpi = (label: string): string => {
-  const labels = Array.from(document.querySelectorAll('span.text-muted')).filter(
-    (node) => node.textContent?.trim() === label,
-  )
-  expect(labels, `exactly one KPI card labelled "${label}"`).toHaveLength(1)
-  const card = labels[0]!.closest('div')?.parentElement
-  return card?.textContent ?? ''
+  const cards = Array.from(document.querySelectorAll(`[data-kpi="${label}"]`))
+  expect(cards, `exactly one KPI card labelled "${label}"`).toHaveLength(1)
+  return cards[0]!.textContent ?? ''
 }
 
 describe('Tasks list', () => {

@@ -1,0 +1,3549 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AppointmentsCalendar.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "Dark — جدول المواعيد · Calendar",
+      "w": 1440,
+      "x": 0,
+      "y": 27100
+    },
+    "AppointmentsCalendar.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — جدول المواعيد · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 28800
+    },
+    "AppointmentsCalendar.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "جدول المواعيد · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 25600
+    },
+    "AppointmentsCalendar.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "جدول المواعيد · Calendar",
+      "w": 1440,
+      "x": 0,
+      "y": 23900
+    },
+    "Approvals.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "Dark — الموافقات · Approvals",
+      "w": 1440,
+      "x": 0,
+      "y": 123342
+    },
+    "Approvals.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الموافقات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 125062
+    },
+    "Approvals.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الموافقات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 121978
+    },
+    "Approvals.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "الموافقات · Approvals",
+      "w": 1440,
+      "x": 0,
+      "y": 120258
+    },
+    "Arrivals.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "Dark — وصول اليوم · Arrivals",
+      "w": 1440,
+      "x": 3040,
+      "y": 27100
+    },
+    "Arrivals.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — وصول اليوم · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 28800
+    },
+    "Arrivals.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "وصول اليوم · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 25600
+    },
+    "Arrivals.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "وصول اليوم · Arrivals",
+      "w": 1440,
+      "x": 3040,
+      "y": 23900
+    },
+    "BankRecon.Dark.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Dark — مطابقة البنك · Bank reconciliation",
+      "w": 1440,
+      "x": 1520,
+      "y": 111426
+    },
+    "BankRecon.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — مطابقة البنك · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 113026
+    },
+    "BankRecon.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "مطابقة البنك · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 110062
+    },
+    "BankRecon.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "مطابقة البنك · Bank reconciliation",
+      "w": 1440,
+      "x": 1520,
+      "y": 108462
+    },
+    "BookAppointment.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "Dark — حجز موعد · Book appointment",
+      "w": 1440,
+      "x": 1520,
+      "y": 27100
+    },
+    "BookAppointment.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — حجز موعد · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 28800
+    },
+    "BookAppointment.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "حجز موعد · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 25600
+    },
+    "BookAppointment.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "حجز موعد · Book appointment",
+      "w": 1440,
+      "x": 1520,
+      "y": 23900
+    },
+    "CallScreen.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — مكالمة واردة · Incoming call",
+      "w": 1440,
+      "x": 1520,
+      "y": 99710
+    },
+    "CallScreen.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — مكالمة واردة · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 101330
+    },
+    "CallScreen.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "مكالمة واردة · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 98346
+    },
+    "CallScreen.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "مكالمة واردة · Incoming call",
+      "w": 1440,
+      "x": 1520,
+      "y": 96726
+    },
+    "Campaigns.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "title": "Dark — الحملات · Campaigns",
+      "w": 1440,
+      "x": 1520,
+      "y": 93692
+    },
+    "Campaigns.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الحملات · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 95362
+    },
+    "Campaigns.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الحملات · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 92328
+    },
+    "Campaigns.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "title": "الحملات · Campaigns",
+      "w": 1440,
+      "x": 1520,
+      "y": 90658
+    },
+    "CheckIn.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "A · Dark — 1 · الاستلام · Check-in",
+      "w": 1440,
+      "x": 4560,
+      "y": 7660
+    },
+    "CheckIn.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A · Dark — الاستلام · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 9360
+    },
+    "CheckIn.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الاستلام · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 1700
+    },
+    "CheckIn.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "1 · الاستلام · Check-in",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "ClaimDetail.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1480,
+      "is_interactive": true,
+      "title": "Dark — رد المؤمِّن · Insurer response",
+      "w": 1440,
+      "x": 3040,
+      "y": 55900
+    },
+    "ClaimDetail.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — رد المؤمِّن · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 57950
+    },
+    "ClaimDetail.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "رد المؤمِّن · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 54450
+    },
+    "ClaimDetail.dc.html": {
+      "expand": "fill",
+      "h": 1480,
+      "is_interactive": true,
+      "title": "رد المؤمِّن · Insurer response",
+      "w": 1440,
+      "x": 3040,
+      "y": 52400
+    },
+    "ClaimSettlement.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — التسويات · Settlements",
+      "w": 1440,
+      "x": 4560,
+      "y": 55900
+    },
+    "ClaimSettlement.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — التسويات · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 57950
+    },
+    "ClaimSettlement.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "التسويات · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 54450
+    },
+    "ClaimSettlement.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "التسويات · Settlements",
+      "w": 1440,
+      "x": 4560,
+      "y": 52400
+    },
+    "ClaimSubmit.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Dark — مطالبة جديدة · New claim",
+      "w": 1440,
+      "x": 1520,
+      "y": 55900
+    },
+    "ClaimSubmit.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — مطالبة جديدة · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 57950
+    },
+    "ClaimSubmit.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "مطالبة جديدة · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 54450
+    },
+    "ClaimSubmit.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "مطالبة جديدة · New claim",
+      "w": 1440,
+      "x": 1520,
+      "y": 52400
+    },
+    "Claims.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "Dark — مطالبات التأمين · Claims",
+      "w": 1440,
+      "x": 0,
+      "y": 55900
+    },
+    "Claims.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — مطالبات التأمين · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 57950
+    },
+    "Claims.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "مطالبات التأمين · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 54450
+    },
+    "Claims.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "مطالبات التأمين · Claims",
+      "w": 1440,
+      "x": 0,
+      "y": 52400
+    },
+    "CustomerBooking.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — حجز موعد · Booking",
+      "w": 390,
+      "x": 1560,
+      "y": 38000
+    },
+    "CustomerBooking.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "حجز موعد · Booking",
+      "w": 390,
+      "x": 1560,
+      "y": 36600
+    },
+    "CustomerEstimate.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — بند إضافي · Approve item",
+      "w": 390,
+      "x": 1040,
+      "y": 38000
+    },
+    "CustomerEstimate.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "بند إضافي · Approve item",
+      "w": 390,
+      "x": 1040,
+      "y": 36600
+    },
+    "CustomerHome.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الرئيسية · Home",
+      "w": 390,
+      "x": 0,
+      "y": 38000
+    },
+    "CustomerHome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الرئيسية · Home",
+      "w": 390,
+      "x": 0,
+      "y": 36600
+    },
+    "CustomerJob.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — تتبع الخدمة · Tracking",
+      "w": 390,
+      "x": 520,
+      "y": 38000
+    },
+    "CustomerJob.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "تتبع الخدمة · Tracking",
+      "w": 390,
+      "x": 520,
+      "y": 36600
+    },
+    "CustomerPay.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الفاتورة والدفع · Pay",
+      "w": 390,
+      "x": 2080,
+      "y": 38000
+    },
+    "CustomerPay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الفاتورة والدفع · Pay",
+      "w": 390,
+      "x": 2080,
+      "y": 36600
+    },
+    "CustomerProfile.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1280,
+      "is_interactive": true,
+      "title": "Dark — ملف العميل · Customer profile",
+      "w": 1440,
+      "x": 1520,
+      "y": 42700
+    },
+    "CustomerProfile.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — ملف العميل · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 44450
+    },
+    "CustomerProfile.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "ملف العميل · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 41250
+    },
+    "CustomerProfile.dc.html": {
+      "expand": "fill",
+      "h": 1280,
+      "is_interactive": true,
+      "title": "ملف العميل · Customer profile",
+      "w": 1440,
+      "x": 1520,
+      "y": 39500
+    },
+    "Customers.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "Dark — العملاء · Customers",
+      "w": 1440,
+      "x": 0,
+      "y": 42700
+    },
+    "Customers.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — العملاء · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 44450
+    },
+    "Customers.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "العملاء · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 41250
+    },
+    "Customers.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "العملاء · Customers",
+      "w": 1440,
+      "x": 0,
+      "y": 39500
+    },
+    "DailyClose.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "Dark — إقفال اليوم · Daily close",
+      "w": 1440,
+      "x": 4560,
+      "y": 20600
+    },
+    "DailyClose.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — إقفال اليوم · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 22400
+    },
+    "DailyClose.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "إقفال اليوم · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 19100
+    },
+    "DailyClose.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "إقفال اليوم · Daily close",
+      "w": 1440,
+      "x": 4560,
+      "y": 17300
+    },
+    "Dashboard.Bento.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "B · Bento command — top nav, modular tiles",
+      "w": 1440,
+      "x": 0,
+      "y": 4400
+    },
+    "Dashboard.Floor.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "C · Workshop floor — tablet-first board",
+      "w": 1440,
+      "x": 1520,
+      "y": 4400
+    },
+    "Dashboard.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A · Dark — لوحة التحكم · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 9360
+    },
+    "Dashboard.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "لوحة التحكم · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 1700
+    },
+    "Dashboard.Night.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "D · Night shift — dark, data-dense",
+      "w": 1440,
+      "x": 3040,
+      "y": 4400
+    },
+    "Delivery.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "A · Dark — 6 · التسليم · Delivery",
+      "w": 1440,
+      "x": 10640,
+      "y": 7660
+    },
+    "Delivery.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A · Dark — التسليم · Mobile",
+      "w": 390,
+      "x": 10640,
+      "y": 9360
+    },
+    "Delivery.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "التسليم · Mobile",
+      "w": 390,
+      "x": 10640,
+      "y": 1700
+    },
+    "Delivery.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "6 · التسليم · Delivery",
+      "w": 1440,
+      "x": 10640,
+      "y": 0
+    },
+    "Estimate.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "A · Dark — 3 · عرض السعر · Estimate",
+      "w": 1440,
+      "x": 7600,
+      "y": 7660
+    },
+    "Estimate.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A · Dark — عرض السعر · Mobile",
+      "w": 390,
+      "x": 7600,
+      "y": 9360
+    },
+    "Estimate.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "عرض السعر · Mobile",
+      "w": 390,
+      "x": 7600,
+      "y": 1700
+    },
+    "Estimate.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "3 · عرض السعر · Estimate",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "Expenses.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "Dark — المصروفات · Expenses",
+      "w": 1440,
+      "x": 0,
+      "y": 111426
+    },
+    "Expenses.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — المصروفات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 113026
+    },
+    "Expenses.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "المصروفات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 110062
+    },
+    "Expenses.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "المصروفات · Expenses",
+      "w": 1440,
+      "x": 0,
+      "y": 108462
+    },
+    "FleetAccount.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1260,
+      "is_interactive": true,
+      "title": "Dark — حساب الأسطول · Fleet account",
+      "w": 1440,
+      "x": 0,
+      "y": 62600
+    },
+    "FleetAccount.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — حساب الأسطول · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 64400
+    },
+    "FleetAccount.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "حساب الأسطول · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 61200
+    },
+    "FleetAccount.dc.html": {
+      "expand": "fill",
+      "h": 1260,
+      "is_interactive": true,
+      "title": "حساب الأسطول · Fleet account",
+      "w": 1440,
+      "x": 0,
+      "y": 59400
+    },
+    "FleetInvoice.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "Dark — الكشف الشهري · Statement",
+      "w": 1440,
+      "x": 3040,
+      "y": 62600
+    },
+    "FleetInvoice.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الكشف الشهري · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 64400
+    },
+    "FleetInvoice.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الكشف الشهري · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 61200
+    },
+    "FleetInvoice.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "الكشف الشهري · Statement",
+      "w": 1440,
+      "x": 3040,
+      "y": 59400
+    },
+    "FleetPlan.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — صيانة جماعية · Bulk maintenance",
+      "w": 1440,
+      "x": 1520,
+      "y": 62600
+    },
+    "FleetPlan.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — صيانة جماعية · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 64400
+    },
+    "FleetPlan.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "صيانة جماعية · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 61200
+    },
+    "FleetPlan.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "صيانة جماعية · Bulk maintenance",
+      "w": 1440,
+      "x": 1520,
+      "y": 59400
+    },
+    "FleetPortal.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — بوابة الأسطول · Client portal",
+      "w": 1440,
+      "x": 4560,
+      "y": 62600
+    },
+    "FleetPortal.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — بوابة الأسطول · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 64400
+    },
+    "FleetPortal.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "بوابة الأسطول · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 61200
+    },
+    "FleetPortal.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "بوابة الأسطول · Client portal",
+      "w": 1440,
+      "x": 4560,
+      "y": 59400
+    },
+    "GoodsReceipt.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "Dark — 4 · الاستلام والصرف · Receive & issue",
+      "w": 1440,
+      "x": 7600,
+      "y": 14000
+    },
+    "GoodsReceipt.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الاستلام والصرف · Mobile",
+      "w": 390,
+      "x": 7600,
+      "y": 15800
+    },
+    "GoodsReceipt.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الاستلام والصرف · Mobile",
+      "w": 390,
+      "x": 7600,
+      "y": 12600
+    },
+    "GoodsReceipt.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "4 · الاستلام والصرف · Receive & issue",
+      "w": 1440,
+      "x": 7600,
+      "y": 10800
+    },
+    "Inbox.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — المحادثات · Inbox",
+      "w": 1440,
+      "x": 0,
+      "y": 99710
+    },
+    "Inbox.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — المحادثات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 101330
+    },
+    "Inbox.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "المحادثات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 98346
+    },
+    "Inbox.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "المحادثات · Inbox",
+      "w": 1440,
+      "x": 0,
+      "y": 96726
+    },
+    "Inspection.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "A · Dark — 2 · الفحص · Inspection",
+      "w": 1440,
+      "x": 6080,
+      "y": 7660
+    },
+    "Inspection.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A · Dark — الفحص · Mobile",
+      "w": 390,
+      "x": 6080,
+      "y": 9360
+    },
+    "Inspection.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الفحص · Mobile",
+      "w": 390,
+      "x": 6080,
+      "y": 1700
+    },
+    "Inspection.Tablet.Dark.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "title": "Dark — الفحص · Tablet",
+      "w": 1180,
+      "x": 4300,
+      "y": 5800
+    },
+    "Inspection.Tablet.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "title": "الفحص · Tablet (glove-friendly)",
+      "w": 1180,
+      "x": 1520,
+      "y": 5800
+    },
+    "Inspection.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "2 · الفحص · Inspection",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "InspectionTemplates.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "title": "Dark — قوالب الفحص · Inspection templates",
+      "w": 1440,
+      "x": 0,
+      "y": 87474
+    },
+    "InspectionTemplates.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — قوالب الفحص · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 89294
+    },
+    "InspectionTemplates.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "قوالب الفحص · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 86110
+    },
+    "InspectionTemplates.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "title": "قوالب الفحص · Inspection templates",
+      "w": 1440,
+      "x": 0,
+      "y": 84290
+    },
+    "Inventory.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "Dark — المخزون · Inventory",
+      "w": 1440,
+      "x": 0,
+      "y": 14000
+    },
+    "Inventory.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — المخزون · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 15800
+    },
+    "Inventory.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "المخزون · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 12600
+    },
+    "Inventory.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "المخزون · Inventory",
+      "w": 1440,
+      "x": 0,
+      "y": 10800
+    },
+    "InvoiceDetail.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "title": "Dark — الفاتورة الضريبية · Tax invoice",
+      "w": 1440,
+      "x": 1520,
+      "y": 20600
+    },
+    "InvoiceDetail.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الفاتورة الضريبية · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 22400
+    },
+    "InvoiceDetail.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الفاتورة الضريبية · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 19100
+    },
+    "InvoiceDetail.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "title": "الفاتورة الضريبية · Tax invoice",
+      "w": 1440,
+      "x": 1520,
+      "y": 17300
+    },
+    "Invoices.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — الفواتير · Invoices",
+      "w": 1440,
+      "x": 0,
+      "y": 20600
+    },
+    "Invoices.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الفواتير · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 22400
+    },
+    "Invoices.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الفواتير · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 19100
+    },
+    "Invoices.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "الفواتير · Invoices",
+      "w": 1440,
+      "x": 0,
+      "y": 17300
+    },
+    "JobCardDetail.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "A · Dark — تفاصيل البطاقة · Job card detail",
+      "w": 1440,
+      "x": 3040,
+      "y": 7660
+    },
+    "JobCardDetail.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A · Dark — تفاصيل البطاقة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 9360
+    },
+    "JobCardDetail.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "تفاصيل البطاقة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 1700
+    },
+    "JobCardDetail.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "تفاصيل بطاقة العمل · Job card detail",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "JobCards.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "A · Dark — بطاقات العمل · Job cards",
+      "w": 1440,
+      "x": 1520,
+      "y": 7660
+    },
+    "JobCards.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A · Dark — بطاقات العمل · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 9360
+    },
+    "JobCards.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "بطاقات العمل · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 1700
+    },
+    "JobCards.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "بطاقات العمل · Job cards",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "LeaveRequests.Dark.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Dark — الإجازات والدوام · Leave & timesheets",
+      "w": 1440,
+      "x": 1520,
+      "y": 117324
+    },
+    "LeaveRequests.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الإجازات والدوام · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 118894
+    },
+    "LeaveRequests.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الإجازات والدوام · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 115960
+    },
+    "LeaveRequests.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "الإجازات والدوام · Leave & timesheets",
+      "w": 1440,
+      "x": 1520,
+      "y": 114390
+    },
+    "Main.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1260,
+      "is_interactive": true,
+      "title": "A · Dark — لوحة التحكم · Dashboard",
+      "w": 1440,
+      "x": 0,
+      "y": 7660
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "لوحة التحكم · Dashboard",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "NewCustomer.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "Dark — عميل جديد · New customer",
+      "w": 1440,
+      "x": 4560,
+      "y": 42700
+    },
+    "NewCustomer.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — عميل جديد · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 44450
+    },
+    "NewCustomer.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "عميل جديد · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 41250
+    },
+    "NewCustomer.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "عميل جديد · New customer",
+      "w": 1440,
+      "x": 4560,
+      "y": 39500
+    },
+    "NotificationSettings.Dark.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Dark — التنبيهات · Notifications",
+      "w": 1440,
+      "x": 1520,
+      "y": 123342
+    },
+    "NotificationSettings.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — التنبيهات · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 125062
+    },
+    "NotificationSettings.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "التنبيهات · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 121978
+    },
+    "NotificationSettings.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "التنبيهات · Notifications",
+      "w": 1440,
+      "x": 1520,
+      "y": 120258
+    },
+    "PartDetail.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "Dark — تفاصيل القطعة · Part detail",
+      "w": 1440,
+      "x": 1520,
+      "y": 14000
+    },
+    "PartDetail.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — تفاصيل القطعة · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 15800
+    },
+    "PartDetail.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "تفاصيل القطعة · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 12600
+    },
+    "PartDetail.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "تفاصيل القطعة · Part detail",
+      "w": 1440,
+      "x": 1520,
+      "y": 10800
+    },
+    "PartsQuotes.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — 2 · عروض الموردين · Supplier quotes",
+      "w": 1440,
+      "x": 4560,
+      "y": 14000
+    },
+    "PartsQuotes.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — عروض الموردين · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 15800
+    },
+    "PartsQuotes.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "عروض الموردين · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 12600
+    },
+    "PartsQuotes.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "2 · عروض الموردين · Supplier quotes",
+      "w": 1440,
+      "x": 4560,
+      "y": 10800
+    },
+    "PartsRequest.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "Dark — 1 · طلب القطعة · Parts request",
+      "w": 1440,
+      "x": 3040,
+      "y": 14000
+    },
+    "PartsRequest.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — طلب القطعة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 15800
+    },
+    "PartsRequest.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "طلب القطعة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 12600
+    },
+    "PartsRequest.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "1 · طلب القطعة · Parts request",
+      "w": 1440,
+      "x": 3040,
+      "y": 10800
+    },
+    "PayrollPrep.Dark.dc.html": {
+      "expand": "fill",
+      "h": 950,
+      "is_interactive": true,
+      "title": "Dark — تحضير الرواتب · Payroll prep",
+      "w": 1440,
+      "x": 3040,
+      "y": 117324
+    },
+    "PayrollPrep.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — تحضير الرواتب · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 118894
+    },
+    "PayrollPrep.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "تحضير الرواتب · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 115960
+    },
+    "PayrollPrep.dc.html": {
+      "expand": "fill",
+      "h": 950,
+      "is_interactive": true,
+      "title": "تحضير الرواتب · Payroll prep",
+      "w": 1440,
+      "x": 3040,
+      "y": 114390
+    },
+    "ProfitLoss.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "Dark — الأرباح والخسائر · Profit & loss",
+      "w": 1440,
+      "x": 3040,
+      "y": 111426
+    },
+    "ProfitLoss.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الأرباح والخسائر · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 113026
+    },
+    "ProfitLoss.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الأرباح والخسائر · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 110062
+    },
+    "ProfitLoss.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "الأرباح والخسائر · Profit & loss",
+      "w": 1440,
+      "x": 3040,
+      "y": 108462
+    },
+    "PurchaseOrder.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "Dark — 3 · أمر الشراء · Purchase order",
+      "w": 1440,
+      "x": 6080,
+      "y": 14000
+    },
+    "PurchaseOrder.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — أمر الشراء · Mobile",
+      "w": 390,
+      "x": 6080,
+      "y": 15800
+    },
+    "PurchaseOrder.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "أمر الشراء · Mobile",
+      "w": 390,
+      "x": 6080,
+      "y": 12600
+    },
+    "PurchaseOrder.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "3 · أمر الشراء · Purchase order",
+      "w": 1440,
+      "x": 6080,
+      "y": 10800
+    },
+    "QualityCheck.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "A · Dark — 5 · فحص الجودة · Quality check",
+      "w": 1440,
+      "x": 9120,
+      "y": 7660
+    },
+    "QualityCheck.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A · Dark — فحص الجودة · Mobile",
+      "w": 390,
+      "x": 9120,
+      "y": 9360
+    },
+    "QualityCheck.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "فحص الجودة · Mobile",
+      "w": 390,
+      "x": 9120,
+      "y": 1700
+    },
+    "QualityCheck.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "5 · فحص الجودة · Quality check",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "QuoteNew.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — عرض سعر سريع · Quick quote",
+      "w": 1440,
+      "x": 1520,
+      "y": 81306
+    },
+    "QuoteNew.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — عرض سعر سريع · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 82926
+    },
+    "QuoteNew.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "عرض سعر سريع · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 79942
+    },
+    "QuoteNew.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "عرض سعر سريع · Quick quote",
+      "w": 1440,
+      "x": 1520,
+      "y": 78322
+    },
+    "Quotes.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — عروض الأسعار · Quotations",
+      "w": 1440,
+      "x": 0,
+      "y": 81306
+    },
+    "Quotes.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — عروض الأسعار · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 82926
+    },
+    "Quotes.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "عروض الأسعار · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 79942
+    },
+    "Quotes.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "عروض الأسعار · Quotations",
+      "w": 1440,
+      "x": 0,
+      "y": 78322
+    },
+    "Receivables.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "Dark — الذمم المدينة · Receivables",
+      "w": 1440,
+      "x": 6080,
+      "y": 20600
+    },
+    "Receivables.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الذمم المدينة · Mobile",
+      "w": 390,
+      "x": 6080,
+      "y": 22400
+    },
+    "Receivables.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الذمم المدينة · Mobile",
+      "w": 390,
+      "x": 6080,
+      "y": 19100
+    },
+    "Receivables.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "الذمم المدينة · Receivables",
+      "w": 1440,
+      "x": 6080,
+      "y": 17300
+    },
+    "RecordPayment.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — تسجيل دفعة · Record payment",
+      "w": 1440,
+      "x": 3040,
+      "y": 20600
+    },
+    "RecordPayment.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — تسجيل دفعة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 22400
+    },
+    "RecordPayment.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "تسجيل دفعة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 19100
+    },
+    "RecordPayment.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "تسجيل دفعة · Record payment",
+      "w": 1440,
+      "x": 3040,
+      "y": 17300
+    },
+    "RepairGuide.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "title": "Dark — دليل الإصلاح · Repair guide",
+      "w": 1440,
+      "x": 1520,
+      "y": 87474
+    },
+    "RepairGuide.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — دليل الإصلاح · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 89294
+    },
+    "RepairGuide.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "دليل الإصلاح · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 86110
+    },
+    "RepairGuide.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "title": "دليل الإصلاح · Repair guide",
+      "w": 1440,
+      "x": 1520,
+      "y": 84290
+    },
+    "ReportExport.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — تصدير وجدولة · Export & schedule",
+      "w": 1440,
+      "x": 3040,
+      "y": 69000
+    },
+    "ReportExport.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — تصدير وجدولة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 70750
+    },
+    "ReportExport.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "تصدير وجدولة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 67600
+    },
+    "ReportExport.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "تصدير وجدولة · Export & schedule",
+      "w": 1440,
+      "x": 3040,
+      "y": 65850
+    },
+    "ReportsHome.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "Dark — التقارير · Reports overview",
+      "w": 1440,
+      "x": 0,
+      "y": 69000
+    },
+    "ReportsHome.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — التقارير · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 70750
+    },
+    "ReportsHome.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "التقارير · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 67600
+    },
+    "ReportsHome.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "التقارير · Reports overview",
+      "w": 1440,
+      "x": 0,
+      "y": 65850
+    },
+    "RevenueReport.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — تحليل الإيرادات · Revenue analysis",
+      "w": 1440,
+      "x": 1520,
+      "y": 69000
+    },
+    "RevenueReport.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — تحليل الإيرادات · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 70750
+    },
+    "RevenueReport.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "تحليل الإيرادات · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 67600
+    },
+    "RevenueReport.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "تحليل الإيرادات · Revenue analysis",
+      "w": 1440,
+      "x": 1520,
+      "y": 65850
+    },
+    "Reviews.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — التقييمات · Reviews",
+      "w": 1440,
+      "x": 0,
+      "y": 93692
+    },
+    "Reviews.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — التقييمات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 95362
+    },
+    "Reviews.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "التقييمات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 92328
+    },
+    "Reviews.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "التقييمات · Reviews",
+      "w": 1440,
+      "x": 0,
+      "y": 90658
+    },
+    "SettingsHome.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "Dark — الإعدادات · Settings",
+      "w": 1440,
+      "x": 0,
+      "y": 75218
+    },
+    "SettingsHome.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الإعدادات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 76958
+    },
+    "SettingsHome.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الإعدادات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 73854
+    },
+    "SettingsHome.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "الإعدادات · Settings",
+      "w": 1440,
+      "x": 0,
+      "y": 72114
+    },
+    "SettingsRoles.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1220,
+      "is_interactive": true,
+      "title": "Dark — الصلاحيات · Roles & permissions",
+      "w": 1440,
+      "x": 1520,
+      "y": 75218
+    },
+    "SettingsRoles.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الصلاحيات · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 76958
+    },
+    "SettingsRoles.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الصلاحيات · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 73854
+    },
+    "SettingsRoles.dc.html": {
+      "expand": "fill",
+      "h": 1220,
+      "is_interactive": true,
+      "title": "الصلاحيات · Roles & permissions",
+      "w": 1440,
+      "x": 1520,
+      "y": 72114
+    },
+    "SettingsTemplates.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — قوالب الرسائل · Templates",
+      "w": 1440,
+      "x": 4560,
+      "y": 75218
+    },
+    "SettingsTemplates.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — قوالب الرسائل · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 76958
+    },
+    "SettingsTemplates.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "قوالب الرسائل · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 73854
+    },
+    "SettingsTemplates.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "قوالب الرسائل · Templates",
+      "w": 1440,
+      "x": 4560,
+      "y": 72114
+    },
+    "SettingsZatca.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — فاتورة · ZATCA",
+      "w": 1440,
+      "x": 3040,
+      "y": 75218
+    },
+    "SettingsZatca.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — فاتورة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 76958
+    },
+    "SettingsZatca.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "فاتورة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 73854
+    },
+    "SettingsZatca.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "فاتورة · ZATCA",
+      "w": 1440,
+      "x": 3040,
+      "y": 72114
+    },
+    "ShiftRoster.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — جدول الورديات · Rota",
+      "w": 1440,
+      "x": 4560,
+      "y": 49200
+    },
+    "ShiftRoster.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — جدول الورديات · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 50950
+    },
+    "ShiftRoster.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "جدول الورديات · Mobile",
+      "w": 390,
+      "x": 4560,
+      "y": 47750
+    },
+    "ShiftRoster.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "جدول الورديات · Rota",
+      "w": 1440,
+      "x": 4560,
+      "y": 46000
+    },
+    "Sidebar.dc.html": {
+      "h": 1400,
+      "title": "Sidebar component",
+      "w": 264,
+      "x": 0,
+      "y": 2944
+    },
+    "SignIn.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — تسجيل الدخول · Sign in",
+      "w": 1440,
+      "x": 0,
+      "y": 33400
+    },
+    "SignIn.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — تسجيل الدخول · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 35000
+    },
+    "SignIn.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "تسجيل الدخول · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 31900
+    },
+    "SignIn.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "تسجيل الدخول · Sign in",
+      "w": 1440,
+      "x": 0,
+      "y": 30300
+    },
+    "Staff.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1050,
+      "is_interactive": true,
+      "title": "Dark — الموظفون · Staff",
+      "w": 1440,
+      "x": 0,
+      "y": 117324
+    },
+    "Staff.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الموظفون · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 118894
+    },
+    "Staff.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الموظفون · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 115960
+    },
+    "Staff.dc.html": {
+      "expand": "fill",
+      "h": 1050,
+      "is_interactive": true,
+      "title": "الموظفون · Staff",
+      "w": 1440,
+      "x": 0,
+      "y": 114390
+    },
+    "States.Dark.dc.html": {
+      "h": 1460,
+      "title": "Dark — حالات الشاشات · Screen states",
+      "w": 1440,
+      "x": 2780,
+      "y": 5800
+    },
+    "States.dc.html": {
+      "h": 1460,
+      "title": "حالات الشاشات · Screen states (loading, empty, error, validation)",
+      "w": 1440,
+      "x": 0,
+      "y": 5800
+    },
+    "Stepper.dc.html": {
+      "h": 104,
+      "title": "Workflow stepper component",
+      "w": 1100,
+      "x": 344,
+      "y": 2944
+    },
+    "SupplierBills.Dark.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Dark — فواتير الموردين · Supplier bills",
+      "w": 1440,
+      "x": 1520,
+      "y": 105578
+    },
+    "SupplierBills.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — فواتير الموردين · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 107098
+    },
+    "SupplierBills.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "فواتير الموردين · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 104214
+    },
+    "SupplierBills.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "فواتير الموردين · Supplier bills",
+      "w": 1440,
+      "x": 1520,
+      "y": 102694
+    },
+    "Suppliers.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — الموردون · Suppliers",
+      "w": 1440,
+      "x": 0,
+      "y": 105578
+    },
+    "Suppliers.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الموردون · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 107098
+    },
+    "Suppliers.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الموردون · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 104214
+    },
+    "Suppliers.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "الموردون · Suppliers",
+      "w": 1440,
+      "x": 0,
+      "y": 102694
+    },
+    "SystemStates.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Dark — حالات النظام · System states",
+      "w": 1440,
+      "x": 0,
+      "y": 129410
+    },
+    "SystemStates.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — حالات النظام · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 131030
+    },
+    "SystemStates.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "حالات النظام · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 128046
+    },
+    "SystemStates.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "حالات النظام · System states",
+      "w": 1440,
+      "x": 0,
+      "y": 126426
+    },
+    "TechBoard.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "Dark — الفنيون والمنصات · Board",
+      "w": 1440,
+      "x": 0,
+      "y": 49200
+    },
+    "TechBoard.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — الفنيون والمنصات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 50950
+    },
+    "TechBoard.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "الفنيون والمنصات · Mobile",
+      "w": 390,
+      "x": 0,
+      "y": 47750
+    },
+    "TechBoard.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "الفنيون والمنصات · Board",
+      "w": 1440,
+      "x": 0,
+      "y": 46000
+    },
+    "TechMyJobs.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "Dark — مهامي · Technician view",
+      "w": 1440,
+      "x": 3040,
+      "y": 49200
+    },
+    "TechMyJobs.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — مهامي · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 50950
+    },
+    "TechMyJobs.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "مهامي · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 47750
+    },
+    "TechMyJobs.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "مهامي · Technician view",
+      "w": 1440,
+      "x": 3040,
+      "y": 46000
+    },
+    "TechnicianProfile.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "Dark — ملف الفني · Technician",
+      "w": 1440,
+      "x": 1520,
+      "y": 49200
+    },
+    "TechnicianProfile.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — ملف الفني · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 50950
+    },
+    "TechnicianProfile.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "ملف الفني · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 47750
+    },
+    "TechnicianProfile.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "ملف الفني · Technician",
+      "w": 1440,
+      "x": 1520,
+      "y": 46000
+    },
+    "VehicleProfile.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "Dark — ملف المركبة · Vehicle profile",
+      "w": 1440,
+      "x": 3040,
+      "y": 42700
+    },
+    "VehicleProfile.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — ملف المركبة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 44450
+    },
+    "VehicleProfile.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "ملف المركبة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 41250
+    },
+    "VehicleProfile.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "ملف المركبة · Vehicle profile",
+      "w": 1440,
+      "x": 3040,
+      "y": 39500
+    },
+    "Vehicles.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "Dark — المركبات · Vehicles",
+      "w": 1440,
+      "x": 6080,
+      "y": 42700
+    },
+    "Vehicles.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — المركبات · Mobile",
+      "w": 390,
+      "x": 6080,
+      "y": 44450
+    },
+    "Vehicles.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "المركبات · Mobile",
+      "w": 390,
+      "x": 6080,
+      "y": 41250
+    },
+    "Vehicles.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "title": "المركبات · Vehicles",
+      "w": 1440,
+      "x": 6080,
+      "y": 39500
+    },
+    "VerifyCode.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — رمز التحقق · Verify code",
+      "w": 1440,
+      "x": 1520,
+      "y": 33400
+    },
+    "VerifyCode.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — رمز التحقق · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 35000
+    },
+    "VerifyCode.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "رمز التحقق · Mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 31900
+    },
+    "VerifyCode.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "رمز التحقق · Verify code",
+      "w": 1440,
+      "x": 1520,
+      "y": 30300
+    },
+    "WorkshopSetup.Dark.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Dark — إعداد الورشة · Workshop setup",
+      "w": 1440,
+      "x": 3040,
+      "y": 33400
+    },
+    "WorkshopSetup.Mobile.Dark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Dark — إعداد الورشة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 35000
+    },
+    "WorkshopSetup.Mobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "إعداد الورشة · Mobile",
+      "w": 390,
+      "x": 3040,
+      "y": 31900
+    },
+    "WorkshopSetup.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "إعداد الورشة · Workshop setup",
+      "w": 1440,
+      "x": 3040,
+      "y": 30300
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-24T13:29:15Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/code/artifact/96e34e3a-793b-485b-bdeb-fc62621ebf8e",
+      "copiedAt": "2026-10-24T13:29:15Z",
+      "namespace": "salis-auto",
+      "title": "SALIS AUTO Design System",
+      "version": "1792847063-afd6"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "tDark",
+    "tDarkMobile",
+    "tDesktop",
+    "tDirections",
+    "tMobile",
+    "tShared",
+    "tStates",
+    "tParts",
+    "tPartsMobile",
+    "tPartsDark",
+    "tPartsDarkMobile",
+    "tFin",
+    "tFinMobile",
+    "tFinDark",
+    "tFinDarkMobile",
+    "tAppt",
+    "tApptMobile",
+    "tApptDark",
+    "tApptDarkMobile",
+    "tAuth",
+    "tAuthMobile",
+    "tAuthDark",
+    "tAuthDarkMobile",
+    "tCust",
+    "tCustDark",
+    "tCrm",
+    "tCrmMobile",
+    "tCrmDark",
+    "tCrmDarkMobile",
+    "tTech",
+    "tTechMobile",
+    "tTechDark",
+    "tTechDarkMobile",
+    "tIns",
+    "tInsMobile",
+    "tInsDark",
+    "tInsDarkMobile",
+    "tFleet",
+    "tFleetMobile",
+    "tFleetDark",
+    "tFleetDarkMobile",
+    "tRep",
+    "tRepMobile",
+    "tRepDark",
+    "tRepDarkMobile",
+    "tSettingsHome",
+    "tSettingsHomeMobile",
+    "tSettingsHomeDark",
+    "tSettingsHomeMobileDark",
+    "tQuotes",
+    "tQuotesMobile",
+    "tQuotesDark",
+    "tQuotesMobileDark",
+    "tInspectionTemplates",
+    "tInspectionTemplatesMobile",
+    "tInspectionTemplatesDark",
+    "tInspectionTemplatesMobileDark",
+    "tReviews",
+    "tReviewsMobile",
+    "tReviewsDark",
+    "tReviewsMobileDark",
+    "tInbox",
+    "tInboxMobile",
+    "tInboxDark",
+    "tInboxMobileDark",
+    "tSuppliers",
+    "tSuppliersMobile",
+    "tSuppliersDark",
+    "tSuppliersMobileDark",
+    "tExpenses",
+    "tExpensesMobile",
+    "tExpensesDark",
+    "tExpensesMobileDark",
+    "tStaff",
+    "tStaffMobile",
+    "tStaffDark",
+    "tStaffMobileDark",
+    "tApprovals",
+    "tApprovalsMobile",
+    "tApprovalsDark",
+    "tApprovalsMobileDark",
+    "tSystemStates",
+    "tSystemStatesMobile",
+    "tSystemStatesDark",
+    "tSystemStatesMobileDark"
+  ],
+  "notes": {
+    "tApprovals": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "الموافقات والتنبيهات · Approvals & notifications — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 119958
+    },
+    "tApprovalsDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "الموافقات والتنبيهات · Approvals & notifications — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 123042
+    },
+    "tApprovalsMobile": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "الموافقات والتنبيهات · Approvals & notifications — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 121678
+    },
+    "tApprovalsMobileDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "الموافقات والتنبيهات · Approvals & notifications — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 124762
+    },
+    "tAppt": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "المواعيد · Appointments — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 23600
+    },
+    "tApptDark": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "المواعيد · Appointments — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 26800
+    },
+    "tApptDarkMobile": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "المواعيد · Appointments — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 28500
+    },
+    "tApptMobile": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "المواعيد · Appointments — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 25300
+    },
+    "tAuth": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "الدخول والتهيئة · Sign-in & onboarding — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 30000
+    },
+    "tAuthDark": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "الدخول والتهيئة · Sign-in & onboarding — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 33100
+    },
+    "tAuthDarkMobile": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "الدخول والتهيئة · Sign-in & onboarding — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 34700
+    },
+    "tAuthMobile": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "الدخول والتهيئة · Sign-in & onboarding — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 31600
+    },
+    "tCrm": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "العملاء والمركبات · Customers & vehicles — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 39200
+    },
+    "tCrmDark": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "العملاء والمركبات · Customers & vehicles — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 42400
+    },
+    "tCrmDarkMobile": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "العملاء والمركبات · Customers & vehicles — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 44150
+    },
+    "tCrmMobile": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "العملاء والمركبات · Customers & vehicles — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 40950
+    },
+    "tCust": {
+      "kind": "title1",
+      "maxW": 2600,
+      "text": "تطبيق العميل · Customer app — Light",
+      "w": 240,
+      "x": 0,
+      "y": 36300
+    },
+    "tCustDark": {
+      "kind": "title1",
+      "maxW": 2600,
+      "text": "تطبيق العميل · Customer app — Dark",
+      "w": 240,
+      "x": 0,
+      "y": 37700
+    },
+    "tDark": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "الوضع الداكن · Dark theme — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 7360
+    },
+    "tDarkMobile": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "الوضع الداكن · Dark theme — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 9060
+    },
+    "tDesktop": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "سطح المكتب · Desktop — Workshop flow",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tDirections": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "اتجاهات التصميم · Design directions — A is the dashboard at the top",
+      "w": 240,
+      "x": 0,
+      "y": 4100
+    },
+    "tExpenses": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "المالية المصغّرة · Mini ERP — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 108162
+    },
+    "tExpensesDark": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "المالية المصغّرة · Mini ERP — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 111126
+    },
+    "tExpensesMobile": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "المالية المصغّرة · Mini ERP — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 109762
+    },
+    "tExpensesMobileDark": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "المالية المصغّرة · Mini ERP — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 112726
+    },
+    "tFin": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "المالية · Finance — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 17000
+    },
+    "tFinDark": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "المالية · Finance — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 20300
+    },
+    "tFinDarkMobile": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "المالية · Finance — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 22100
+    },
+    "tFinMobile": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "المالية · Finance — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 18800
+    },
+    "tFleet": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "حسابات الأساطيل · Fleet accounts — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 59100
+    },
+    "tFleetDark": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "حسابات الأساطيل · Fleet accounts — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 62300
+    },
+    "tFleetDarkMobile": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "حسابات الأساطيل · Fleet accounts — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 64100
+    },
+    "tFleetMobile": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "حسابات الأساطيل · Fleet accounts — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 60900
+    },
+    "tInbox": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "المحادثات ومركز الاتصال · Inbox & call centre — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 96426
+    },
+    "tInboxDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "المحادثات ومركز الاتصال · Inbox & call centre — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 99410
+    },
+    "tInboxMobile": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "المحادثات ومركز الاتصال · Inbox & call centre — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 98046
+    },
+    "tInboxMobileDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "المحادثات ومركز الاتصال · Inbox & call centre — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 101030
+    },
+    "tIns": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "مطالبات التأمين · Insurance repair claims — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 52100
+    },
+    "tInsDark": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "مطالبات التأمين · Insurance repair claims — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 55600
+    },
+    "tInsDarkMobile": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "مطالبات التأمين · Insurance repair claims — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 57650
+    },
+    "tInsMobile": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "مطالبات التأمين · Insurance repair claims — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 54150
+    },
+    "tInspectionTemplates": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "الفحوص وأدلة الإصلاح · Inspections & repair guides — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 83990
+    },
+    "tInspectionTemplatesDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "الفحوص وأدلة الإصلاح · Inspections & repair guides — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 87174
+    },
+    "tInspectionTemplatesMobile": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "الفحوص وأدلة الإصلاح · Inspections & repair guides — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 85810
+    },
+    "tInspectionTemplatesMobileDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "الفحوص وأدلة الإصلاح · Inspections & repair guides — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 88994
+    },
+    "tMobile": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "الجوال · Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 1400
+    },
+    "tParts": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "قطع الغيار والمخزون · Spare parts & inventory — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 10500
+    },
+    "tPartsDark": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "قطع الغيار · Spare parts — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 13700
+    },
+    "tPartsDarkMobile": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "قطع الغيار · Spare parts — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 15500
+    },
+    "tPartsMobile": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "قطع الغيار · Spare parts — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 12300
+    },
+    "tQuotes": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "عروض الأسعار · Quotations — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 78022
+    },
+    "tQuotesDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "عروض الأسعار · Quotations — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 81006
+    },
+    "tQuotesMobile": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "عروض الأسعار · Quotations — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 79642
+    },
+    "tQuotesMobileDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "عروض الأسعار · Quotations — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 82626
+    },
+    "tRep": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "التقارير والتحليلات · Reports & analytics — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 65550
+    },
+    "tRepDark": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "التقارير والتحليلات · Reports & analytics — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 68700
+    },
+    "tRepDarkMobile": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "التقارير والتحليلات · Reports & analytics — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 70450
+    },
+    "tRepMobile": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "التقارير والتحليلات · Reports & analytics — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 67300
+    },
+    "tReviews": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "التقييمات والحملات · Reviews & campaigns — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 90358
+    },
+    "tReviewsDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "التقييمات والحملات · Reviews & campaigns — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 93392
+    },
+    "tReviewsMobile": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "التقييمات والحملات · Reviews & campaigns — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 92028
+    },
+    "tReviewsMobileDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "التقييمات والحملات · Reviews & campaigns — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 95062
+    },
+    "tSettingsHome": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "الإعدادات والإدارة · Settings & admin — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 71814
+    },
+    "tSettingsHomeDark": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "الإعدادات والإدارة · Settings & admin — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 74918
+    },
+    "tSettingsHomeMobile": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "الإعدادات والإدارة · Settings & admin — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 73554
+    },
+    "tSettingsHomeMobileDark": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "الإعدادات والإدارة · Settings & admin — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 76658
+    },
+    "tShared": {
+      "kind": "title1",
+      "maxW": 1440,
+      "text": "مكونات مشتركة · Shared components",
+      "w": 240,
+      "x": 0,
+      "y": 2644
+    },
+    "tStaff": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "الموارد البشرية · People & HR — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 114090
+    },
+    "tStaffDark": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "الموارد البشرية · People & HR — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 117024
+    },
+    "tStaffMobile": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "الموارد البشرية · People & HR — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 115660
+    },
+    "tStaffMobileDark": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "الموارد البشرية · People & HR — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 118594
+    },
+    "tStates": {
+      "kind": "title1",
+      "maxW": 5480,
+      "text": "الحالات والجهاز اللوحي · States & tablet",
+      "w": 240,
+      "x": 0,
+      "y": 5500
+    },
+    "tSuppliers": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "المشتريات والموردون · Purchasing & suppliers — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 102394
+    },
+    "tSuppliersDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "المشتريات والموردون · Purchasing & suppliers — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 105278
+    },
+    "tSuppliersMobile": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "المشتريات والموردون · Purchasing & suppliers — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 103914
+    },
+    "tSuppliersMobileDark": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "المشتريات والموردون · Purchasing & suppliers — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 106798
+    },
+    "tSystemStates": {
+      "kind": "title1",
+      "maxW": 1600,
+      "text": "حالات النظام · System states — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 126126
+    },
+    "tSystemStatesDark": {
+      "kind": "title1",
+      "maxW": 1600,
+      "text": "حالات النظام · System states — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 129110
+    },
+    "tSystemStatesMobile": {
+      "kind": "title1",
+      "maxW": 1600,
+      "text": "حالات النظام · System states — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 127746
+    },
+    "tSystemStatesMobileDark": {
+      "kind": "title1",
+      "maxW": 1600,
+      "text": "حالات النظام · System states — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 130730
+    },
+    "tTech": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "الفنيون والمنصات · Technicians & bays — Desktop",
+      "w": 240,
+      "x": 0,
+      "y": 45700
+    },
+    "tTechDark": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "الفنيون والمنصات · Technicians & bays — Dark desktop",
+      "w": 240,
+      "x": 0,
+      "y": 48900
+    },
+    "tTechDarkMobile": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "الفنيون والمنصات · Technicians & bays — Dark mobile",
+      "w": 240,
+      "x": 0,
+      "y": 50650
+    },
+    "tTechMobile": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "الفنيون والمنصات · Technicians & bays — Mobile",
+      "w": 240,
+      "x": 0,
+      "y": 47450
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "JobCards.dc.html",
+    "JobCardDetail.dc.html",
+    "CheckIn.dc.html",
+    "Inspection.dc.html",
+    "Estimate.dc.html",
+    "QualityCheck.dc.html",
+    "Delivery.dc.html",
+    "Dashboard.Mobile.dc.html",
+    "JobCards.Mobile.dc.html",
+    "JobCardDetail.Mobile.dc.html",
+    "CheckIn.Mobile.dc.html",
+    "Inspection.Mobile.dc.html",
+    "Estimate.Mobile.dc.html",
+    "QualityCheck.Mobile.dc.html",
+    "Delivery.Mobile.dc.html",
+    "Sidebar.dc.html",
+    "Stepper.dc.html",
+    "Dashboard.Bento.dc.html",
+    "Dashboard.Floor.dc.html",
+    "Dashboard.Night.dc.html",
+    "States.dc.html",
+    "Inspection.Tablet.dc.html",
+    "States.Dark.dc.html",
+    "Inspection.Tablet.Dark.dc.html",
+    "Main.Dark.dc.html",
+    "JobCards.Dark.dc.html",
+    "JobCardDetail.Dark.dc.html",
+    "CheckIn.Dark.dc.html",
+    "Inspection.Dark.dc.html",
+    "Estimate.Dark.dc.html",
+    "QualityCheck.Dark.dc.html",
+    "Delivery.Dark.dc.html",
+    "Dashboard.Mobile.Dark.dc.html",
+    "JobCards.Mobile.Dark.dc.html",
+    "JobCardDetail.Mobile.Dark.dc.html",
+    "CheckIn.Mobile.Dark.dc.html",
+    "Inspection.Mobile.Dark.dc.html",
+    "Estimate.Mobile.Dark.dc.html",
+    "QualityCheck.Mobile.Dark.dc.html",
+    "Delivery.Mobile.Dark.dc.html",
+    "Inventory.dc.html",
+    "PartDetail.dc.html",
+    "PartsRequest.dc.html",
+    "PartsQuotes.dc.html",
+    "PurchaseOrder.dc.html",
+    "GoodsReceipt.dc.html",
+    "Inventory.Mobile.dc.html",
+    "PartDetail.Mobile.dc.html",
+    "PartsRequest.Mobile.dc.html",
+    "PartsQuotes.Mobile.dc.html",
+    "PurchaseOrder.Mobile.dc.html",
+    "GoodsReceipt.Mobile.dc.html",
+    "Inventory.Dark.dc.html",
+    "PartDetail.Dark.dc.html",
+    "PartsRequest.Dark.dc.html",
+    "PartsQuotes.Dark.dc.html",
+    "PurchaseOrder.Dark.dc.html",
+    "GoodsReceipt.Dark.dc.html",
+    "Inventory.Mobile.Dark.dc.html",
+    "PartDetail.Mobile.Dark.dc.html",
+    "PartsRequest.Mobile.Dark.dc.html",
+    "PartsQuotes.Mobile.Dark.dc.html",
+    "PurchaseOrder.Mobile.Dark.dc.html",
+    "GoodsReceipt.Mobile.Dark.dc.html",
+    "Invoices.dc.html",
+    "InvoiceDetail.dc.html",
+    "RecordPayment.dc.html",
+    "DailyClose.dc.html",
+    "Receivables.dc.html",
+    "Invoices.Mobile.dc.html",
+    "InvoiceDetail.Mobile.dc.html",
+    "RecordPayment.Mobile.dc.html",
+    "DailyClose.Mobile.dc.html",
+    "Receivables.Mobile.dc.html",
+    "Invoices.Dark.dc.html",
+    "InvoiceDetail.Dark.dc.html",
+    "RecordPayment.Dark.dc.html",
+    "DailyClose.Dark.dc.html",
+    "Receivables.Dark.dc.html",
+    "Invoices.Mobile.Dark.dc.html",
+    "InvoiceDetail.Mobile.Dark.dc.html",
+    "RecordPayment.Mobile.Dark.dc.html",
+    "DailyClose.Mobile.Dark.dc.html",
+    "Receivables.Mobile.Dark.dc.html",
+    "AppointmentsCalendar.dc.html",
+    "BookAppointment.dc.html",
+    "Arrivals.dc.html",
+    "AppointmentsCalendar.Mobile.dc.html",
+    "BookAppointment.Mobile.dc.html",
+    "Arrivals.Mobile.dc.html",
+    "AppointmentsCalendar.Dark.dc.html",
+    "BookAppointment.Dark.dc.html",
+    "Arrivals.Dark.dc.html",
+    "AppointmentsCalendar.Mobile.Dark.dc.html",
+    "BookAppointment.Mobile.Dark.dc.html",
+    "Arrivals.Mobile.Dark.dc.html",
+    "SignIn.dc.html",
+    "VerifyCode.dc.html",
+    "WorkshopSetup.dc.html",
+    "SignIn.Mobile.dc.html",
+    "VerifyCode.Mobile.dc.html",
+    "WorkshopSetup.Mobile.dc.html",
+    "SignIn.Dark.dc.html",
+    "VerifyCode.Dark.dc.html",
+    "WorkshopSetup.Dark.dc.html",
+    "SignIn.Mobile.Dark.dc.html",
+    "VerifyCode.Mobile.Dark.dc.html",
+    "WorkshopSetup.Mobile.Dark.dc.html",
+    "CustomerHome.dc.html",
+    "CustomerJob.dc.html",
+    "CustomerEstimate.dc.html",
+    "CustomerBooking.dc.html",
+    "CustomerPay.dc.html",
+    "CustomerHome.Dark.dc.html",
+    "CustomerJob.Dark.dc.html",
+    "CustomerEstimate.Dark.dc.html",
+    "CustomerBooking.Dark.dc.html",
+    "CustomerPay.Dark.dc.html",
+    "Customers.dc.html",
+    "CustomerProfile.dc.html",
+    "VehicleProfile.dc.html",
+    "NewCustomer.dc.html",
+    "Customers.Mobile.dc.html",
+    "CustomerProfile.Mobile.dc.html",
+    "VehicleProfile.Mobile.dc.html",
+    "NewCustomer.Mobile.dc.html",
+    "Customers.Dark.dc.html",
+    "CustomerProfile.Dark.dc.html",
+    "VehicleProfile.Dark.dc.html",
+    "NewCustomer.Dark.dc.html",
+    "Customers.Mobile.Dark.dc.html",
+    "CustomerProfile.Mobile.Dark.dc.html",
+    "VehicleProfile.Mobile.Dark.dc.html",
+    "NewCustomer.Mobile.Dark.dc.html",
+    "Vehicles.dc.html",
+    "Vehicles.Mobile.dc.html",
+    "Vehicles.Dark.dc.html",
+    "Vehicles.Mobile.Dark.dc.html",
+    "TechBoard.dc.html",
+    "TechnicianProfile.dc.html",
+    "TechMyJobs.dc.html",
+    "ShiftRoster.dc.html",
+    "TechBoard.Mobile.dc.html",
+    "TechnicianProfile.Mobile.dc.html",
+    "TechMyJobs.Mobile.dc.html",
+    "ShiftRoster.Mobile.dc.html",
+    "TechBoard.Dark.dc.html",
+    "TechnicianProfile.Dark.dc.html",
+    "TechMyJobs.Dark.dc.html",
+    "ShiftRoster.Dark.dc.html",
+    "TechBoard.Mobile.Dark.dc.html",
+    "TechnicianProfile.Mobile.Dark.dc.html",
+    "TechMyJobs.Mobile.Dark.dc.html",
+    "ShiftRoster.Mobile.Dark.dc.html",
+    "Claims.dc.html",
+    "ClaimSubmit.dc.html",
+    "ClaimDetail.dc.html",
+    "ClaimSettlement.dc.html",
+    "Claims.Mobile.dc.html",
+    "ClaimSubmit.Mobile.dc.html",
+    "ClaimDetail.Mobile.dc.html",
+    "ClaimSettlement.Mobile.dc.html",
+    "Claims.Dark.dc.html",
+    "ClaimSubmit.Dark.dc.html",
+    "ClaimDetail.Dark.dc.html",
+    "ClaimSettlement.Dark.dc.html",
+    "Claims.Mobile.Dark.dc.html",
+    "ClaimSubmit.Mobile.Dark.dc.html",
+    "ClaimDetail.Mobile.Dark.dc.html",
+    "ClaimSettlement.Mobile.Dark.dc.html",
+    "FleetAccount.dc.html",
+    "FleetPlan.dc.html",
+    "FleetInvoice.dc.html",
+    "FleetPortal.dc.html",
+    "FleetAccount.Mobile.dc.html",
+    "FleetPlan.Mobile.dc.html",
+    "FleetInvoice.Mobile.dc.html",
+    "FleetPortal.Mobile.dc.html",
+    "FleetAccount.Dark.dc.html",
+    "FleetPlan.Dark.dc.html",
+    "FleetInvoice.Dark.dc.html",
+    "FleetPortal.Dark.dc.html",
+    "FleetAccount.Mobile.Dark.dc.html",
+    "FleetPlan.Mobile.Dark.dc.html",
+    "FleetInvoice.Mobile.Dark.dc.html",
+    "FleetPortal.Mobile.Dark.dc.html",
+    "ReportsHome.dc.html",
+    "RevenueReport.dc.html",
+    "ReportExport.dc.html",
+    "ReportsHome.Mobile.dc.html",
+    "RevenueReport.Mobile.dc.html",
+    "ReportExport.Mobile.dc.html",
+    "ReportsHome.Dark.dc.html",
+    "RevenueReport.Dark.dc.html",
+    "ReportExport.Dark.dc.html",
+    "ReportsHome.Mobile.Dark.dc.html",
+    "RevenueReport.Mobile.Dark.dc.html",
+    "ReportExport.Mobile.Dark.dc.html",
+    "SettingsHome.dc.html",
+    "SettingsRoles.dc.html",
+    "SettingsZatca.dc.html",
+    "SettingsTemplates.dc.html",
+    "SettingsHome.Mobile.dc.html",
+    "SettingsRoles.Mobile.dc.html",
+    "SettingsZatca.Mobile.dc.html",
+    "SettingsTemplates.Mobile.dc.html",
+    "SettingsHome.Dark.dc.html",
+    "SettingsRoles.Dark.dc.html",
+    "SettingsZatca.Dark.dc.html",
+    "SettingsTemplates.Dark.dc.html",
+    "SettingsHome.Mobile.Dark.dc.html",
+    "SettingsRoles.Mobile.Dark.dc.html",
+    "SettingsZatca.Mobile.Dark.dc.html",
+    "SettingsTemplates.Mobile.Dark.dc.html",
+    "Quotes.dc.html",
+    "QuoteNew.dc.html",
+    "Quotes.Mobile.dc.html",
+    "QuoteNew.Mobile.dc.html",
+    "Quotes.Dark.dc.html",
+    "QuoteNew.Dark.dc.html",
+    "Quotes.Mobile.Dark.dc.html",
+    "QuoteNew.Mobile.Dark.dc.html",
+    "InspectionTemplates.dc.html",
+    "RepairGuide.dc.html",
+    "InspectionTemplates.Mobile.dc.html",
+    "RepairGuide.Mobile.dc.html",
+    "InspectionTemplates.Dark.dc.html",
+    "RepairGuide.Dark.dc.html",
+    "InspectionTemplates.Mobile.Dark.dc.html",
+    "RepairGuide.Mobile.Dark.dc.html",
+    "Reviews.dc.html",
+    "Campaigns.dc.html",
+    "Reviews.Mobile.dc.html",
+    "Campaigns.Mobile.dc.html",
+    "Reviews.Dark.dc.html",
+    "Campaigns.Dark.dc.html",
+    "Reviews.Mobile.Dark.dc.html",
+    "Campaigns.Mobile.Dark.dc.html",
+    "Inbox.dc.html",
+    "CallScreen.dc.html",
+    "Inbox.Mobile.dc.html",
+    "CallScreen.Mobile.dc.html",
+    "Inbox.Dark.dc.html",
+    "CallScreen.Dark.dc.html",
+    "Inbox.Mobile.Dark.dc.html",
+    "CallScreen.Mobile.Dark.dc.html",
+    "Suppliers.dc.html",
+    "SupplierBills.dc.html",
+    "Suppliers.Mobile.dc.html",
+    "SupplierBills.Mobile.dc.html",
+    "Suppliers.Dark.dc.html",
+    "SupplierBills.Dark.dc.html",
+    "Suppliers.Mobile.Dark.dc.html",
+    "SupplierBills.Mobile.Dark.dc.html",
+    "Expenses.dc.html",
+    "BankRecon.dc.html",
+    "ProfitLoss.dc.html",
+    "Expenses.Mobile.dc.html",
+    "BankRecon.Mobile.dc.html",
+    "ProfitLoss.Mobile.dc.html",
+    "Expenses.Dark.dc.html",
+    "BankRecon.Dark.dc.html",
+    "ProfitLoss.Dark.dc.html",
+    "Expenses.Mobile.Dark.dc.html",
+    "BankRecon.Mobile.Dark.dc.html",
+    "ProfitLoss.Mobile.Dark.dc.html",
+    "Staff.dc.html",
+    "LeaveRequests.dc.html",
+    "PayrollPrep.dc.html",
+    "Staff.Mobile.dc.html",
+    "LeaveRequests.Mobile.dc.html",
+    "PayrollPrep.Mobile.dc.html",
+    "Staff.Dark.dc.html",
+    "LeaveRequests.Dark.dc.html",
+    "PayrollPrep.Dark.dc.html",
+    "Staff.Mobile.Dark.dc.html",
+    "LeaveRequests.Mobile.Dark.dc.html",
+    "PayrollPrep.Mobile.Dark.dc.html",
+    "Approvals.dc.html",
+    "NotificationSettings.dc.html",
+    "Approvals.Mobile.dc.html",
+    "NotificationSettings.Mobile.dc.html",
+    "Approvals.Dark.dc.html",
+    "NotificationSettings.Dark.dc.html",
+    "Approvals.Mobile.Dark.dc.html",
+    "NotificationSettings.Mobile.Dark.dc.html",
+    "SystemStates.dc.html",
+    "SystemStates.Mobile.dc.html",
+    "SystemStates.Dark.dc.html",
+    "SystemStates.Mobile.Dark.dc.html"
+  ],
+  "pages": [],
+  "title": "SALIS AUTO — Workshop Flow"
+}

@@ -22,7 +22,7 @@ import { MAX_PAGE_SIZE, useCollection, useDelete, useEntity, useRecord, type Row
 import { history, RepositoryError, type EntityHistory, type InspectionMediaRow } from '@/data/repository'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { JobCardForm } from './JobCardForm'
-import { railIndexFor, type JobRow } from './stages'
+import { AUDIT_ACTION, railIndexFor, type JobRow } from './stages'
 
 /** A single job card: stage timeline, assigned technician, parts and costs.
  *
@@ -312,15 +312,6 @@ export function JobDetail() {
       </div>
     </div>
   )
-}
-
-/** The audit verbs a job card's trail carries, as people say them. An action
- *  not listed shows as the server names it. */
-const AUDIT_ACTION: Readonly<Record<string, string>> = {
-  create: 'Job card opened',
-  update: 'Job card edited',
-  transition: 'Stage changed',
-  assign: 'Technician assigned',
 }
 
 function CostRow({ label, halalas }: { label: string; halalas?: number }) {

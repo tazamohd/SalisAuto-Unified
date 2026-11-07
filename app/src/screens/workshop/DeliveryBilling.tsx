@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Money } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -18,6 +19,16 @@ import {
   writeFailureMessage,
 } from '@/screens/finance/api'
 import { RecordPaymentModal, paymentBlockedReason, type PayableInvoice } from '@/screens/finance/RecordPaymentModal'
+import type { PaymentMethod } from '@/screens/finance/api'
+
+/** The board's payment-method row, as far as the contract holds it.
+ *
+ *  `Delivery.dc.html` draws four: mada, Apple Pay, cash and bank transfer.
+ *  Three are `paymentMethod` values; Apple Pay is not, so it is omitted rather
+ *  than filed under a method it is not (recorded in WAVE-0). None of these
+ *  takes money online: the desk records money already received at the
+ *  terminal or the counter, and the online port (G-16) has no provider. */
+const DESK_METHODS: readonly PaymentMethod[] = ['Mada', 'Cash', 'Bank transfer']
 
 /** Statuses an issued invoice can still take money in. */
 const PAYABLE = new Set(['unpaid', 'partial', 'overdue'])
@@ -59,6 +70,7 @@ export function DeliveryBilling({
   const [dueDate, setDueDate] = useState(today)
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
+  const [method, setMethod] = useState<PaymentMethod>('Mada')
 
   const mayRaise = isLive && can('invoices', 'c') && can('estimates', 'v')
   const mayIssue = isLive && can('invoices', 'e')
@@ -173,6 +185,23 @@ export function DeliveryBilling({
         </div>
       ) : null}
 
+      {payable.length > 0 && mayPay ? (
+        <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+          <legend className="mb-2.5 p-0 text-label font-semibold text-heading">{t('Payment method')}</legend>
+          <ChipGroup label={t('Payment method')} className="grid grid-cols-3 gap-2">
+            {DESK_METHODS.map((value) => (
+              <Chip
+                key={value}
+                label={t(value)}
+                selected={method === value}
+                onToggle={() => setMethod(value)}
+                className="min-h-14 rounded-lg text-copy font-semibold"
+              />
+            ))}
+          </ChipGroup>
+        </fieldset>
+      ) : null}
+
       {invoices.map((row) => {
         const blocked = paymentBlockedReason(row as PayableInvoice)
         return (
@@ -213,6 +242,7 @@ export function DeliveryBilling({
         <RecordPaymentModal
           invoice={paying}
           open
+          initialMethod={method}
           onClose={() => {
             setPaying(null)
             void refresh()

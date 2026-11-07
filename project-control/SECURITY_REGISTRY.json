@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,6 +9,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "rowLevelSecurity": {
     "rlsTables": [
+      "account_groups",
       "admin_ip_allowlist",
       "ai_agents",
       "ai_messages",
@@ -297,6 +298,7 @@
       "zatca_submissions"
     ],
     "forcedTables": [
+      "account_groups",
       "admin_ip_allowlist",
       "ai_agents",
       "ai_messages",
@@ -8711,6 +8713,51 @@
         "predicate": "(SELECT app_scope()) <> 'external' OR (SELECT app_user()) IN ('public-history','public-history-lookup')",
         "purpose": null,
         "file": "server/drizzle/0145_vehicle_history_shares_initplan.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "job_cards",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR assigned_tech_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user())) OR (assigned_tech_id IS NULL AND updated_by = (SELECT app_user()))",
+        "purpose": null,
+        "file": "server/drizzle/0146_job_cards_release_clause.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "account_groups",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "account_groups",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "account_groups",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "account_groups",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
       }
     ],
     "triggers": [
@@ -10532,6 +10579,18 @@
         "table": "job_line_progress",
         "function": "bump_version",
         "file": "server/drizzle/0143_job_line_progress.sql"
+      },
+      {
+        "name": "chart_of_accounts_sync_class",
+        "table": "chart_of_accounts",
+        "function": "chart_of_accounts_sync_class",
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
+      },
+      {
+        "name": "account_groups_bump_version",
+        "table": "account_groups",
+        "function": "bump_version",
+        "file": "server/drizzle/0147_coa_odoo_fields.sql"
       }
     ],
     "contextFunctions": [
@@ -10541,9 +10600,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 250,
-      "rlsEnabled": 286,
-      "forced": 286,
+      "tenantScopedTables": 251,
+      "rlsEnabled": 287,
+      "forced": 287,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -10693,7 +10752,9 @@
       "server/drizzle/0142_ownership_reference_integrity.sql",
       "server/drizzle/0143_job_line_progress.sql",
       "server/drizzle/0144_qc_checklist_result.sql",
-      "server/drizzle/0145_vehicle_history_shares_initplan.sql"
+      "server/drizzle/0145_vehicle_history_shares_initplan.sql",
+      "server/drizzle/0146_job_cards_release_clause.sql",
+      "server/drizzle/0147_coa_odoo_fields.sql"
     ]
   },
   "authenticationSurface": [
