@@ -13,6 +13,7 @@ import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
+import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { Comments, type Comment } from '@/components/ui/Comments'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
@@ -122,17 +123,21 @@ export function CustomerDetail() {
     [worked, customerName, t]
   )
 
-  const attachments: AttachmentFile[] = useMemo(
-    () =>
-      customerName
-        ? [
-            { id: 'att-1', name: 'national_id.pdf', size: '1.2 MB', type: 'PDF' },
-            { id: 'att-2', name: 'fleet_contract.pdf', size: '3.4 MB', type: 'PDF' },
-            { id: 'att-3', name: 'trade_license.pdf', size: '2.1 MB', type: 'Document' },
-          ]
-        : [],
-    [customerName]
-  )
+  /* The papers actually filed against this customer through Document
+   * Management; nothing is invented when none have been uploaded. */
+  const linkedDocuments = useLinkedDocuments('customer', rowId(customer), can('admin', 'v'))
+
+  const onDownloadDocument = (file: AttachmentFile) => {
+    const row = linkedDocuments.rowById(file.id)
+    if (!row) return
+    void downloadDocument(row).catch((cause: unknown) => {
+      toast.show({
+        title: t('Download failed'),
+        description: cause instanceof Error ? cause.message : String(cause),
+        error: true,
+      })
+    })
+  }
 
   if (customers.isLoading) return <DetailPage title={t('Customers')} loading />
 
@@ -304,8 +309,8 @@ export function CustomerDetail() {
           ) : undefined
         }
         attachments={
-          attachments.length > 0 && !isMobile ? (
-            <Attachments files={attachments} title={t('Documents')} />
+          linkedDocuments.files.length > 0 && !isMobile ? (
+            <Attachments files={linkedDocuments.files} title={t('Documents')} onDownload={onDownloadDocument} />
           ) : undefined
         }
         related={[

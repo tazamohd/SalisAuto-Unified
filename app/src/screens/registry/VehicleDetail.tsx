@@ -12,8 +12,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
 import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
+import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { Comments, type Comment } from '@/components/ui/Comments'
-import { MediaGallery, type MediaItem } from '@/components/ui/MediaGallery'
 import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -153,17 +153,21 @@ export function VehicleDetail() {
     [worked, vehicleOwner, vehicleMake, t]
   )
 
-  const attachments: AttachmentFile[] = useMemo(
-    () =>
-      vehicleMake
-        ? [
-            { id: 'att-1', name: 'registration_card.pdf', size: '1.5 MB', type: 'PDF' },
-            { id: 'att-2', name: 'insurance_policy.pdf', size: '2.8 MB', type: 'PDF' },
-            { id: 'att-3', name: 'vehicle_photo.jpg', size: '4.2 MB', type: 'Image' },
-          ]
-        : [],
-    [vehicleMake]
-  )
+  /* The papers actually filed against this car through Document Management;
+   * nothing is invented when none have been uploaded. */
+  const linkedDocuments = useLinkedDocuments('vehicle', vehicleId, can('admin', 'v'))
+
+  const onDownloadDocument = (file: AttachmentFile) => {
+    const row = linkedDocuments.rowById(file.id)
+    if (!row) return
+    void downloadDocument(row).catch((cause: unknown) => {
+      toast.show({
+        title: t('Download failed'),
+        description: cause instanceof Error ? cause.message : String(cause),
+        error: true,
+      })
+    })
+  }
 
   const comments: Comment[] = useMemo(
     () =>
@@ -176,19 +180,6 @@ export function VehicleDetail() {
           }))
         : [],
     [worked, vehicleOwner, vehicleMake, t]
-  )
-
-  const mediaItems: MediaItem[] = useMemo(
-    () =>
-      vehicleMake
-        ? [
-            { id: 'photo-1', src: '/images/vehicle-front.jpg', alt: t('Front view'), caption: t('Front view') },
-            { id: 'photo-2', src: '/images/vehicle-side.jpg', alt: t('Side view'), caption: t('Side view') },
-            { id: 'photo-3', src: '/images/vehicle-rear.jpg', alt: t('Rear view'), caption: t('Rear view') },
-            { id: 'photo-4', src: '/images/vehicle-interior.jpg', alt: t('Interior'), caption: t('Interior') },
-          ]
-        : [],
-    [vehicleMake, t]
   )
 
   if (vehicles.isLoading) return <DetailPage title={t('All Vehicles')} loading />
@@ -416,18 +407,6 @@ export function VehicleDetail() {
       span: 'full' as const,
       children: <DocumentVerificationPanel subjectKind="vehicle" subjectId={rowId(vehicle)} />,
     },
-    ...(mediaItems.length > 0 && !isMobile
-      ? [
-          {
-            id: 'photos',
-            title: 'Vehicle Photos',
-            icon: 'Camera',
-            on: 'desktop' as const,
-            span: 'full' as const,
-            children: <MediaGallery items={mediaItems} columns={4} />,
-          } satisfies DetailSection,
-        ]
-      : []),
     /* GL-07: the parts fitted to this car, when each one's warranty ends, and
      * the new/old part photos from the job card. Keyed by the vehicle's own
      * id — a fixture row without one has no history to read, so the section is
@@ -535,8 +514,8 @@ export function VehicleDetail() {
           ) : undefined
         }
         attachments={
-          attachments.length > 0 && !isMobile ? (
-            <Attachments files={attachments} title={t('Documents')} />
+          linkedDocuments.files.length > 0 && !isMobile ? (
+            <Attachments files={linkedDocuments.files} title={t('Documents')} onDownload={onDownloadDocument} />
           ) : undefined
         }
         sections={detailSections}
