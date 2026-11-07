@@ -39,15 +39,26 @@ export function ProfileCompletion() {
   const navigate = useNavigate()
   const { role, userName, user, live, updateProfile } = useSession()
   const [name, setName] = useState('')
+  /* Set the moment the person types. The prefill below is programmatic and
+   * must never count as their input: a nonempty-field test would let the
+   * first prefill lock out the later, correct one. */
+  const [dirty, setDirty] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [busy, setBusy] = useState(false)
 
-  /* The session's name arrives after the first render in live mode (the
-   * stored refresh token is still being exchanged), so the prefill follows it
-   * until the person has typed something of their own. */
+  /* Live mode: the account's name arrives after the first render, while the
+   * stored refresh token is still being exchanged, and until it does
+   * `userName` is only the role's label. So the prefill waits for the real
+   * user row and follows it until the person has typed. Demo mode has no
+   * account to save to, so the persona's name is the only name there is. */
   useEffect(() => {
-    setName((current) => (current.trim() ? current : (user?.name ?? userName)))
-  }, [user?.name, userName])
+    if (dirty) return
+    if (live) {
+      if (user?.name) setName(user.name)
+      return
+    }
+    setName(userName)
+  }, [dirty, live, user?.name, userName])
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -101,7 +112,10 @@ export function ProfileCompletion() {
               autoComplete="name"
               placeholder={t('Full Name')}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setDirty(true)
+                setName(e.target.value)
+              }}
               icon={<Icon name="User" size={20} />}
               invalid={!!errors.name}
               aria-describedby={errors.name ? 'pc-name-error' : undefined}
