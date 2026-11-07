@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
-import { Money } from '@/components/ui/Money'
+import { Money, formatHalalas } from '@/components/ui/Money'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { ErrorState } from '@/components/ui/States'
@@ -100,10 +100,7 @@ export function ClaimSettlement() {
     const approved = chosenClaim.amountApprovedHalalas ?? 0
     const agreed = await confirm({
       title: 'Record this settlement?',
-      description: `${chosenClaim.claimNumber} — ${(approved / 100).toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })} SAR. ${t('The insurer paid this claim. The ledger entry is posted now and cannot be undone here.')}`,
+      description: `${chosenClaim.claimNumber} — ${formatHalalas(approved)}. ${t('The insurer paid this claim. The ledger entry is posted now and cannot be undone here.')}`,
       subject: chosenClaim.claimNumber,
       confirmLabel: 'Record settlement',
       cancelLabel: 'Cancel',

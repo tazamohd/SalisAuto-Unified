@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { Modal } from '@/components/ui/Modal'
@@ -65,6 +67,7 @@ type Tab = 'claims' | 'repairs' | 'incidents' | 'providers' | 'policies' | 'loan
 
 export function InsuranceClaims() {
   const { t } = usePreferences()
+  const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('claims')
 
   const tabs: readonly [Tab, string][] = [
@@ -77,13 +80,18 @@ export function InsuranceClaims() {
   ]
 
   return (
-    <div className="flex max-w-[1240px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div>
-        <h1 className="font-display text-2xl font-black text-heading">{t('Insurance & Finance')}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {t('Claims, policies and the auto-loan book')}
-        </p>
-      </div>
+    <div className="flex min-w-0 animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader
+        title="Insurance & Finance"
+        titleEn="Insurance & Finance"
+        subtitle={t('Claims, policies and the auto-loan book')}
+        secondaryActions={
+          <Button variant="secondary" onClick={() => navigate('/claims/settlements')}>
+            <Icon name="Banknote" size={16} />
+            {t('Claim settlements')}
+          </Button>
+        }
+      />
       <ProvenanceNote />
 
       <ChipGroup label={t('Section')}>
@@ -155,21 +163,21 @@ function ClaimsPanel() {
   return (
     <div className="flex flex-col gap-4">
       {productReports && summary.data ? (
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard icon="FileText" value={String(summary.data.count)} label="Claims" />
           <StatCard
             icon="ShieldAlert"
-            value={<Money sar={summary.data.claimedHalalas / 100} bare className="text-lg" />}
+            value={<Money sar={summary.data.claimedHalalas / 100} bare />}
             label="Claimed"
           />
           <StatCard
             icon="CheckCircle"
-            value={<Money sar={summary.data.approvedHalalas / 100} bare className="text-lg" />}
+            value={<Money sar={summary.data.approvedHalalas / 100} bare />}
             label="Approved"
           />
           <StatCard
             icon="Banknote"
-            value={<Money sar={summary.data.paidHalalas / 100} bare className="text-lg" />}
+            value={<Money sar={summary.data.paidHalalas / 100} bare />}
             label="Paid"
           />
         </div>
@@ -228,7 +236,7 @@ function ClaimsPanel() {
                   <p className="mt-1 text-[13px] font-semibold text-heading">
                     <span dir="ltr">{claim.vehicleLabel}</span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted">
+                  <p className="mt-0.5 text-xs text-muted">
                     {t('Policy')}{' '}
                     <span className="font-mono" dir="ltr">
                       {claim.policyNumber}
@@ -237,7 +245,7 @@ function ClaimsPanel() {
                 </div>
                 <div className="min-w-[120px] flex-shrink-0 text-end">
                   <Money sar={claim.amountClaimedHalalas / 100} className="text-sm font-extrabold text-heading" />
-                  <p className="mt-0.5 text-[11px] text-muted">
+                  <p className="mt-0.5 text-xs text-muted">
                     {claim.amountApprovedHalalas != null
                       ? `${t('Approved')} ${formatSar(claim.amountApprovedHalalas / 100)}`
                       : t('Claimed')}
@@ -268,7 +276,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   const { t } = usePreferences()
   return (
     <div className="flex items-start justify-between gap-4 py-1.5">
-      <span className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+      <span className="flex-shrink-0 text-xs font-semibold uppercase tracking-[.04em] text-muted">
         {t(label)}
       </span>
       <span className="min-w-0 text-end text-[13px] text-heading">{children}</span>
@@ -430,7 +438,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
          * leaves the lifecycle controls untouched rather than blocking them. */}
         {isLive && caseQuery.isFetched && !caseQuery.isError && caseSummary ? (
           <div className="flex flex-col gap-2.5 py-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+            <p className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
               {t('Case')}
             </p>
             {caseSummary.whatHappened ? (
@@ -453,7 +461,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
             ) : null}
             {caseSummary.missingItems.length > 0 ? (
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
                   {t('Missing')}
                 </span>
                 <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
@@ -477,7 +485,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
             ) : null}
             {caseSummary.parties.length > 0 ? (
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
                   {t('Parties')}
                 </span>
                 <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
@@ -503,7 +511,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
             ) : null}
             {caseSummary.timeline.length > 0 ? (
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
                   {t('Timeline')}
                 </span>
                 <ul className="m-0 flex list-none flex-col gap-1 p-0">
@@ -568,7 +576,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
                 )}
               </p>
             ) : (
-              <p className="text-[11px] text-muted">
+              <p className="text-xs text-muted">
                 {t(
                   'Approval is checked against your ceiling and the submitter, server-side. An approved amount cannot exceed the claim.',
                 )}
@@ -579,7 +587,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="approved-amount"
-                  className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                  className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
                 >
                   {t('Approved amount (SAR)')}
                 </label>
@@ -594,7 +602,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
                   onChange={(e) => setApprovedInput(e.target.value)}
                 />
                 {!approvedValid ? (
-                  <span className="text-[11px] text-salis-orange-ink">
+                  <span className="text-xs text-salis-orange-ink">
                     {t('Enter an amount between 0 and the claimed figure.')}
                   </span>
                 ) : null}
@@ -604,7 +612,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="reject-reason"
-                className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+                className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
               >
                 {t('Rejection reason')}
               </label>
@@ -642,7 +650,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
           </div>
         ) : isApproved ? (
           <div className="flex flex-col gap-3 pt-3">
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               {t('Approved and awaiting settlement. Paying releases the approved amount.')}
             </p>
             <div className="flex justify-end">
@@ -757,7 +765,7 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
       }
     >
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="claim-policy" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="claim-policy" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Policy')}
         </label>
         <Select
@@ -776,14 +784,14 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
           ))}
         </Select>
         {policyRows.length === 0 ? (
-          <span className="text-[11px] text-muted">
+          <span className="text-xs text-muted">
             {t('No policies are loaded to file against.')}
           </span>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="claim-incident-ref" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="claim-incident-ref" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Incident (optional)')}
         </label>
         <Select
@@ -803,7 +811,7 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
           ))}
         </Select>
         {incidentId && chosenIncident ? (
-          <span className="text-[11px] text-muted">
+          <span className="text-xs text-muted">
             {t('Filing against')}{' '}
             <span className="font-mono" dir="ltr">
               {chosenIncident.incidentNumber}
@@ -812,14 +820,14 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
           </span>
         ) : null}
         {incidentRows.length === 0 ? (
-          <span className="text-[11px] text-muted">
+          <span className="text-xs text-muted">
             {t('No incidents are recorded. File without a link, or record one on the Incidents tab.')}
           </span>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="claim-amount" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="claim-amount" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Amount claimed (SAR)')}
         </label>
         <Input
@@ -835,7 +843,7 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="claim-incident" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="claim-incident" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Incident date')}
         </label>
         <Input
@@ -850,7 +858,7 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="claim-desc" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        <label htmlFor="claim-desc" className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
           {t('Description')}
         </label>
         <Textarea

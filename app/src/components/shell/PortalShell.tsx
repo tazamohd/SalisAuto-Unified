@@ -388,7 +388,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
       >
         {t('Skip to main content')}
       </a>
-      <header className="sticky top-0 z-20 border-b border-border bg-sidebar pt-safe-top">
+      <header className="sticky top-0 z-20 border-b border-border bg-card pt-safe-top">
         <div className="mx-auto flex w-full max-w-[1240px] items-center gap-1 px-4 py-3 sm:gap-2.5">
           <NavLink
             to={config.base || '/'}
@@ -508,7 +508,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           <nav
             aria-label={t(config.title)}
             data-shell-nav="rail"
-            className="hidden w-[232px] flex-shrink-0 flex-col gap-0.5 border-e border-border bg-sidebar p-3 desktop:flex"
+            className="hidden w-[232px] flex-shrink-0 flex-col gap-0.5 border-e border-border bg-card p-3 desktop:flex"
           >
             {nav.map((item) => (
               <NavLink
@@ -554,7 +554,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           aria-label={t(config.title)}
           data-shell-nav="tabs"
           data-hide-on-keyboard
-          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-sidebar pb-safe-bottom ps-safe-start pe-safe-end desktop:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-card pb-safe-bottom ps-safe-start pe-safe-end desktop:hidden"
         >
           {tabs.map((item) => (
             <NavLink
@@ -565,12 +565,12 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
               className={({ isActive }) =>
                 cn(
                   'flex flex-1 flex-col items-center gap-1 py-2.5 no-underline transition-colors hover:no-underline',
-                  isActive ? 'text-salis-blue' : 'text-muted'
+                  isActive ? 'text-link' : 'text-muted'
                 )
               }
             >
               <Icon name={item.icon} size={19} />
-              <span className="font-action text-[10px] font-semibold">{t(item.label)}</span>
+              <span className="font-action text-xs font-semibold">{t(item.label)}</span>
             </NavLink>
           ))}
         </nav>

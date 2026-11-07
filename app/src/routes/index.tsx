@@ -339,8 +339,15 @@ export const SCREEN_ENTRIES = composeScreens({
     'Parts-Network-Dashboard',
     'Parts-Network-My-Requests',
     'Parts-Network-Incoming-Requests',
+    // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
+    'Part-Detail',
+    'Parts-Quotes',
   ]),
-  procurement: lazyBarrel(() => import('@/screens/domains/procurement'), ['PurchaseOrder']),
+  procurement: lazyBarrel(() => import('@/screens/domains/procurement'), [
+    'PurchaseOrder',
+    // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
+    'Goods-Receipt',
+  ]),
   accounting: lazyBarrel(() => import('@/screens/domains/accounting'), [
     'InvoicePreview',
     'TaxManagement',
@@ -378,6 +385,11 @@ export const SCREEN_ENTRIES = composeScreens({
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
+    // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
+    'Quotes',
+    'Quote-New',
+    'Daily-Close',
+    'Report-Export',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
     'Insurance-Claims',
@@ -649,6 +661,19 @@ const FLOOR_ROUTES = [
  *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
 const FLEET_INSURANCE_ROUTES = [{ name: 'Claim-Settlement', path: '/claims/settlements' }] as const
 
+// ── Workshop Flow · finance ──
+/** Finance screens with no feature-map entry of their own, routed like
+ *  FLOOR_ROUTES: a domain screen (`screens/domains/accounting.ts`) behind
+ *  `RequireAccess`. `/quotes/new` is a static segment, so it never matches as
+ *  a quote id. */
+const FINANCE_ROUTES = [
+  { name: 'Quotes', path: '/quotes' },
+  { name: 'Quote-New', path: '/quotes/new' },
+  { name: 'Daily-Close', path: '/daily-close' },
+  { name: 'Report-Export', path: '/report-export' },
+] as const
+// ── end Workshop Flow · finance ──
+
 // ── Workshop Flow · settings & HR ──
 /** Staff screens with no design or feature-map entry of their own, routed like
  *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
@@ -664,6 +689,18 @@ const SETTINGS_HR_ROUTES = [
  *  paths are the one `Inbox` screen behind `RequireAccess`. */
 const INBOX_ROUTES = ['/inbox', '/inbox/:conversation'] as const
 // ── end Workshop Flow · inbox & reviews ──
+
+// ── Workshop Flow · parts ──
+/** The parts flow's record screens (PartDetail, PartsQuotes, GoodsReceipt
+ *  .dc.html): each opens one part, one parts request or one purchase order by
+ *  its path parameter, so none fits the flat `SCREENS` table. Each is a domain
+ *  screen behind `RequireAccess`, like FLOOR_ROUTES. */
+const PARTS_FLOW_ROUTES = [
+  { name: 'Part-Detail', path: '/parts/:id' },
+  { name: 'Parts-Quotes', path: '/parts-quotes/:requestId' },
+  { name: 'Goods-Receipt', path: '/goods-receipt/:poId' },
+] as const
+// ── end Workshop Flow · parts ──
 
 /** The one assistant surface, and the retired routes that redirect to it. */
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
@@ -783,6 +820,30 @@ export function AppRoutes() {
               key={name}
               path={path}
               element={<RequireAccess screen={name}>{Floor ? <Floor /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · parts ── */}
+        {PARTS_FLOW_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* ── Workshop Flow · finance ── */}
+        {FINANCE_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
             />
           )
         })}

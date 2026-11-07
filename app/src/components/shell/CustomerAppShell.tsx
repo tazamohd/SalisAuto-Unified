@@ -35,7 +35,7 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
         >
           {t('Skip to main content')}
         </a>
-        <header className="flex flex-shrink-0 items-center gap-2 bg-sidebar py-2 pt-[calc(0.5rem+var(--safe-top))] ps-[calc(1rem+var(--safe-start))] pe-[calc(0.5rem+var(--safe-end))]">
+        <header className="flex flex-shrink-0 items-center gap-2 bg-salis-navy text-white py-2 pt-[calc(0.5rem+var(--safe-top))] ps-[calc(1rem+var(--safe-start))] pe-[calc(0.5rem+var(--safe-end))]">
           <BrandWordmark size="md" className="flex-1" />
           <DemoBadge compact />
           <button
@@ -76,7 +76,7 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
              web view, which would otherwise leave the bar sitting on top of
              the keyboard instead of at the bottom of the screen. */
           data-hide-on-keyboard
-          className="flex flex-shrink-0 border-t border-border bg-sidebar pb-safe-bottom ps-safe-start pe-safe-end"
+          className="flex flex-shrink-0 border-t border-border bg-card pb-safe-bottom ps-safe-start pe-safe-end"
         >
           {TABS.map((tab) => (
             <NavLink
@@ -88,13 +88,13 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
               onClick={hapticSelection}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 py-2 no-underline transition-colors hover:no-underline motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-salis-bright',
-                  isActive ? 'text-salis-bright' : 'text-white/70'
+                  'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 py-2 no-underline transition-colors hover:no-underline motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright',
+                  isActive ? 'text-link' : 'text-muted'
                 )
               }
             >
               <Icon name={tab.icon} size={19} />
-              <span className="font-action text-[11px] font-semibold">{t(tab.label)}</span>
+              <span className="font-action text-xs font-semibold">{t(tab.label)}</span>
             </NavLink>
           ))}
         </nav>

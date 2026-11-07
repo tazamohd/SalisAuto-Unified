@@ -71,10 +71,10 @@ _None — the registry covers every design file._
 
 ## Screen files no route reaches
 
-- `app/src/screens/network/GoodsReceipt.tsx`
-- `app/src/screens/network/PartsQuotes.tsx`
-- `app/src/screens/network/parts-flow.tsx`
-- `app/src/screens/parts/PartDetail.tsx`
+- `app/src/screens/finance/DailyClose.tsx`
+- `app/src/screens/finance/QuoteNew.tsx`
+- `app/src/screens/finance/Quotes.tsx`
+- `app/src/screens/finance/ReportExport.tsx`
 
 ## Retained as reference, deliberately not routed
 

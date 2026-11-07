@@ -1,1 +1,7 @@
-{ "extends": "./tsconfig.json", "include": [], "files": ["src/vite-env.d.ts", "src/screens/call-center/Inbox.tsx"] }
+{ "extends": "./tsconfig.json", "include": [], "files": ["src/vite-env.d.ts", "src/qrcode.d.ts",
+ "src/screens/call-center/Inbox.tsx","src/screens/call-center/CallCenter.tsx","src/screens/call-center/CallCenterLogs.tsx",
+ "src/screens/support/Chat.tsx","src/screens/support/SupportChatDashboard.tsx","src/screens/crm/CustomerReviews.tsx","src/screens/registry/CustomerFeedback.tsx",
+ "src/screens/crm/campaigns.tsx","src/screens/crm/CampaignFormModal.tsx","src/screens/crm/CampaignSendModal.tsx","src/screens/crm/CustomerSegmentsLive.tsx","src/screens/crm/SegmentFormModal.tsx",
+ "src/screens/marketing/EmailMarketingCampaigns.tsx","src/screens/marketing/MarketingHub.tsx","src/screens/workshop-ops/ServiceTemplates.tsx","src/screens/workshop/CannedJobs.tsx",
+ "src/screens/portals/technician/TechnicianPortalGuides.tsx","src/screens/portals/technician/TechnicianPortalDocumentation.tsx","src/screens/workshop/TechnicianKB.tsx","src/screens/ai/KnowledgeBase.tsx",
+ "src/screens/domains/call-center.ts","src/data/design-nav.ts","src/routes/index.tsx"] }

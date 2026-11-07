@@ -63,11 +63,11 @@ export const hideSplash = (): void => onNative(() => SplashScreen.hide())
 /** The colour immediately under the status bar, read from the design tokens
  *  rather than restated here.
  *
- *  `--surface-sidebar` is what both shells paint their header with — white in
- *  the light theme and the brand navy in the dark one, which is already the
- *  splash and native background in `capacitor.config.ts`. Reading it means a
- *  token change reaches the status bar too, instead of leaving a pair of hex
- *  literals here to drift out of the palette.
+ *  `--surface-sidebar` is the navy the Workshop Flow design paints the
+ *  operational sidebar and the mobile app bar with, in both themes — the same
+ *  navy as the splash and native background in `capacitor.config.ts`. Reading
+ *  it means a token change reaches the status bar too, instead of leaving a
+ *  hex literal here to drift out of the palette.
  *
  *  Returns `null` rather than guessing when the property is missing or is not a
  *  plain hex: the plugin wants `#RRGGBB`, and a bar left at its default colour

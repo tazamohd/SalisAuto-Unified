@@ -95,7 +95,8 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     en: 'More',
     ar: 'المزيد',
     items: [
-      { key: 'quotes', en: 'Quotations', ar: 'عروض الأسعار', icon: 'FileText', route: '/estimates', screen: 'Estimates' },
+      // ── Workshop Flow · finance ── quotes are estimates with no job card (finance/Quotes.tsx)
+      { key: 'quotes', en: 'Quotations', ar: 'عروض الأسعار', icon: 'FileText', route: '/quotes', screen: 'Quotes' },
       // ── Workshop Flow · inbox & reviews ──
       // Inspections opens the inspection templates (InspectionTemplates.dc.html),
       // reviews the reviews screen (Reviews.dc.html), inbox the Inbox.

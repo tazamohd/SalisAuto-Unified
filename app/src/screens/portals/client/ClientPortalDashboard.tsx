@@ -76,7 +76,7 @@ export function ClientPortalDashboard() {
             'A cross-account activity feed (service updates, invoice and message notifications) has no collection this API serves. Nothing is shown here rather than invented activity.',
           )}
         />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted">
           <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
           {t('Connect the API — no data source yet:')}{' '}
           <span dir="ltr" translate="no" className="font-mono text-body">portalActivity</span>

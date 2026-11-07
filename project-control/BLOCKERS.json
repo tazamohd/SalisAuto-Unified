@@ -14,7 +14,7 @@
       "id": "BLK-010",
       "severity": "MEDIUM",
       "title": "4 screen files are unreachable from any route",
-      "detail": "src/screens/network/GoodsReceipt.tsx, src/screens/network/PartsQuotes.tsx, src/screens/network/parts-flow.tsx, src/screens/parts/PartDetail.tsx",
+      "detail": "src/screens/finance/DailyClose.tsx, src/screens/finance/QuoteNew.tsx, src/screens/finance/Quotes.tsx, src/screens/finance/ReportExport.tsx",
       "owner": "02",
       "wave": "W0"
     }

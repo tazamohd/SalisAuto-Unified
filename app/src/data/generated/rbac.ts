@@ -1371,6 +1371,15 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Blocked-Work": "jobcards",
   "GatePass": "jobcards",
   "Floor-Board": "jobcards",
+  // ── Workshop Flow · finance ── quotes are estimates with no job card; the cash-up is a payments record
+  "Quotes": "estimates",
+  "Quote-New": "estimates",
+  "Daily-Close": "payments",
+  "Report-Export": "reports",
+  // ── Workshop Flow · parts ── the three parts-flow record screens (PARTS_FLOW_ROUTES)
+  "Part-Detail": "inventory",
+  "Parts-Quotes": "network",
+  "Goods-Receipt": "procurement",
   // ── Workshop Flow · settings & HR ──
   "Notification-Settings": "settings",
   "System-Status": "settings",

@@ -5,7 +5,11 @@ import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
-import { StatusBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { MonoId } from '@/components/ui/MonoId'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Comments, type Comment } from '@/components/ui/Comments'
@@ -15,6 +19,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useToast } from '@/components/ui/Toast'
 import { CustomerFormModal } from './CustomerForm'
+import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { InvoiceStatusBadge, VehicleStatusBadge } from './badges'
 import { derived, rowId } from './writes'
@@ -59,6 +64,7 @@ export function CustomerDetail() {
   const [params] = useSearchParams()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [booking, setBooking] = useState(false)
 
   const ref = params.get('id') ?? params.get('name') ?? ''
 
@@ -156,6 +162,14 @@ export function CustomerDetail() {
   const id = rowId(customer)
   const memberSince = customer._createdAt ? customer._createdAt.slice(0, 4) : undefined
 
+  const canBook = can('appointments', 'c')
+  const bookButton = (
+    <Button onClick={() => setBooking(true)}>
+      <Icon name="CalendarPlus" size={16} />
+      <Bilingual inline en="Book Appointment" subClassName="text-current opacity-80" />
+    </Button>
+  )
+
   const summary: DetailStat[] = [
     { label: 'Total Jobs', value: worked.length, icon: 'Wrench', on: 'desktop' },
     {
@@ -191,8 +205,9 @@ export function CustomerDetail() {
     icon: isMobile ? undefined : 'Car',
     primary: vehicle.make,
     secondary: (
-      <span dir="ltr">
-        {vehicle.plate} · {vehicle.mileage}
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <PlateTag plate={vehicle.plate} />
+        <span dir="ltr" className="font-mono">{vehicle.mileage}</span>
       </span>
     ),
     badge: <VehicleStatusBadge value={vehicle.status} />,
@@ -201,19 +216,19 @@ export function CustomerDetail() {
   const invoiceRecords: DetailRecord[] = billed.map((invoice) => ({
     id: invoice.id,
     to: `/invoice-detail?id=${encodeURIComponent(invoice.id)}`,
-    primary: <span dir="ltr">{invoice.id}</span>,
+    primary: <MonoId id={invoice.id} />,
     secondary: t(invoice.due),
     meta: <Money sar={parseSar(invoice.amount)} className="text-[13px] font-semibold text-heading" />,
     badge: <InvoiceStatusBadge value={invoice.status} />,
   }))
 
   const historyColumns: Column<Job>[] = [
-    { header: 'Job Card', cell: (job) => job.id, code: true },
+    { header: 'Job Card', cell: (job) => job.id, kind: 'id', to: (job) => `/job-detail?id=${encodeURIComponent(job.id)}` },
     { header: 'Vehicle', cell: (job) => job.veh },
     { header: 'Service', cell: (job) => t(job.svc.replace(/_/g, ' ')) },
     {
       header: 'Status',
-      cell: (job) => <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />,
+      cell: (job) => <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>,
     },
   ]
 
@@ -240,24 +255,25 @@ export function CustomerDetail() {
            the record does carry — takes the slot. */
         status={
           !isMobile && customer.type ? (
-            <span className="rounded-full bg-tint-blue px-2.5 py-1 text-[11px] font-semibold text-salis-blue">
+            <StatusChip tone={customer.type === 'fleet' ? 'progress' : 'neutral'}>
               {t(customer.type === 'fleet' ? 'Fleet Account' : 'Individual')}
-            </span>
+            </StatusChip>
           ) : undefined
         }
         actions={
-          can('customers', 'e') || can('customers', 'd') ? (
+          can('customers', 'e') || can('customers', 'd') || (canBook && !isMobile) ? (
             <>
+              {canBook && !isMobile ? bookButton : null}
               {can('customers', 'e') ? (
-                <Button variant="subtle" onClick={() => setEditing(true)}>
+                <Button variant="secondary" onClick={() => setEditing(true)}>
                   <Icon name="Pencil" size={14} />
-                  {t('Edit')}
+                  <Bilingual inline en="Edit" />
                 </Button>
               ) : null}
               {can('customers', 'd') ? (
-                <Button variant="subtle" onClick={() => setDeleting(true)}>
+                <Button variant="secondary" onClick={() => setDeleting(true)}>
                   <Icon name="Trash2" size={14} />
-                  {t('Delete')}
+                  <Bilingual inline en="Delete" />
                 </Button>
               ) : null}
             </>
@@ -333,6 +349,23 @@ export function CustomerDetail() {
           },
         ]}
       />
+
+      {isMobile && canBook ? (
+        <BottomActionBar>
+          <Button size="lg" className="flex-1" onClick={() => setBooking(true)}>
+            <Icon name="CalendarPlus" size={18} />
+            <Bilingual inline en="Book Appointment" subClassName="text-current opacity-80" />
+          </Button>
+        </BottomActionBar>
+      ) : null}
+
+      {booking ? (
+        <AppointmentForm
+          open
+          onClose={() => setBooking(false)}
+          prefill={{ customerName: customer.name, customerId: id }}
+        />
+      ) : null}
 
       {editing ? (
         <CustomerFormModal open onClose={() => setEditing(false)} customer={customer} />

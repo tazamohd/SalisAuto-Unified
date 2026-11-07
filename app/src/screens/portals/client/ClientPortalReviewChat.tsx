@@ -106,7 +106,7 @@ function Thread({ messages, feedbackId, onSent }: { messages: PortalMessage[]; f
                 (m.authorKind === 'customer' ? 'ms-auto bg-tint-blue text-heading' : 'me-auto bg-inset text-heading')
               }
             >
-              <p className="m-0 text-[11px] font-semibold text-muted">
+              <p className="m-0 text-xs font-semibold text-muted">
                 {m.authorKind === 'staff' ? t('Service desk') : t('You')} · {m.authorName}
               </p>
               <p className="m-0 whitespace-pre-wrap">{m.body}</p>

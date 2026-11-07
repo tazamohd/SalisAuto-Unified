@@ -206,11 +206,15 @@ export function AppointmentForm({
   onClose,
   defaultDate,
   existingRecord,
+  prefill,
 }: {
   open: boolean
   onClose: () => void
   defaultDate?: string
   existingRecord?: Appointment
+  /** A new booking started from a customer's or a vehicle's profile opens
+   *  with who and which car already filled in. Ignored when editing. */
+  prefill?: { customerName?: string; customerId?: string; plate?: string }
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -255,7 +259,9 @@ export function AppointmentForm({
   const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(() =>
     existingRecord?.customerId && existingRecord.cust
       ? { name: existingRecord.cust, id: existingRecord.customerId }
-      : null
+      : !existingRecord && prefill?.customerId && prefill.customerName
+        ? { name: prefill.customerName, id: prefill.customerId }
+        : null
   )
 
   const legacyVehicle = vehicleIsLegacy(existingRecord)
@@ -264,8 +270,8 @@ export function AppointmentForm({
   const form = useZodForm<AppointmentFormValues, AppointmentFormOutput>({
     schema: legacyVehicle ? appointmentFormLenient : appointmentForm,
     initial: {
-      customerName: existingRecord?.cust ?? '',
-      plate: existingRecord?.plate ?? '',
+      customerName: existingRecord?.cust ?? prefill?.customerName ?? '',
+      plate: existingRecord?.plate ?? prefill?.plate ?? '',
       vin: existingRecord?.vin ?? '',
       ...vehicleInitialValues(existingRecord),
       serviceLabel: existingRecord?.svc ?? '',
