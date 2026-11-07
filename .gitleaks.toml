@@ -24,6 +24,22 @@ title = "SALIS AUTO gitleaks config"
 [extend]
 useDefault = true
 
+# Global allowlist: known false positives that live in HISTORY, which the
+# full-history scan reaches even after the tip is clean. Every entry names the
+# exact string, never a pattern wide enough to hide a real key.
+[allowlist]
+description = "Known false positives in committed history"
+regexes = [
+  # A deliberately-WRONG credential fixture that briefly existed in
+  # server/tests/odoo-client.test.ts (PR #234, commits 18624d5..dd178e7): the
+  # test proves a mistyped API key never reaches an error message, and the
+  # fixture's `sk-` shape tripped the generic-api-key rule. It was never a
+  # secret anywhere — the fake Odoo server in the same file is the only thing
+  # that ever saw it — and the tip now uses a value that does not look like
+  # one. This entry exists because the string is in history for good.
+  '''sk-a-distinctive-wrong-key-9f3b''',
+]
+
 [[rules]]
 id = "sql-database-dump"
 description = "Database dump committed to the repository (pg_dump/mysqldump output)"
