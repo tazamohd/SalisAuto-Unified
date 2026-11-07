@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Repair guide (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="TechMyJobs.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">دليل: فحمات أمامية<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">كامري 2018–2024 · 1.2 س</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section role="note" style="display: flex; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #FFF0E4; border: 1px solid #F7C9A4; color: #A84A0C; font-size: 13px; font-weight: 600"><span aria-hidden="true">!</span>لا تضغط دواسة الفرامل والكاليبر مفكوك. افحص زيت الفرامل بعد إرجاع المكبس · Never press the pedal with the caliper off.</section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">الخطوات <span style="font-size: 12px; font-weight: 400; color: #5B6878">Steps · {{ progress }}</span></h2>
+          <span style="display: block; height: 8px; border-radius: 999px; background: #E8EEF6; overflow: hidden"><span style="{{ bar }}"></span></span><sc-for list="{{ steps }}" as="s" hint-placeholder-count="7"><button type="button" aria-pressed="{{ s.on }}" onClick="{{ s.toggle }}" style="{{ s.style }}"><span style="{{ s.dot }}">{{ s.mark }}</span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ s.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ s.en }}</span></span></button></sc-for>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">القيم والأدوات <span style="font-size: 12px; font-weight: 400; color: #5B6878">Specs &amp; tools</span></h2>
+          <span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>مسامير الكاليبر · Caliper bolts</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">[N·m — دليل الصانع]</span></span><span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>صواميل العجلات · Wheel nuts</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">[N·m — دليل الصانع]</span></span><span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>أقل سماكة للقرص · Min. disc</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">[mm — دليل الصانع]</span></span><span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>الوقت المعياري · Standard time</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">1.2 h</span></span><span style="display: flex; justify-content: space-between; gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid #DCE3EC; font-size: 13px"><span>القطعة · Part</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">BP-FR-118</span></span><span style="font-size: 12px; color: #5B6878">مفتاح عزم · أداة ضغط المكبس · شحم الكاليبر</span>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">المكتبة <span style="font-size: 12px; font-weight: 400; color: #5B6878">Library · 214 دليلاً</span></h2>
+          <input value="{{ q }}" onInput="{{ onQ }}" aria-label="بحث · Search" placeholder="ابحث بالعمل أو الطراز" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #DCE3EC; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; color: #16202E"><sc-for list="{{ guides }}" as="g" hint-placeholder-count="4"><a href="#" aria-current="{{ g.cur }}" style="{{ g.style }}; text-decoration: none"><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ g.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ g.fit }}</span></span></a></sc-for><sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5B6878">لا نتائج · No guides</span></sc-if>
+        </section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { done: { s1: true, s2: true }, q: '' }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #E3EEFD; color: #0A4FB8', warn: 'background: #FFF0E4; color: #A84A0C', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #E8EEF6; color: #16202E', mute: 'background: #E8EEF6; color: #5B6878' }[k] || 'background: #E8EEF6; color: #16202E');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #FFFFFF; color: #0B1F3B' : 'background: transparent; color: #5B6878');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #FFFFFF' : 'border: 2px solid #5B6878');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; border: 2px solid #5B6878');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #DCE3EC');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #FFFFFF';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const S = [['s1', 'ارفع السيارة وفك العجلات الأمامية', 'Lift, remove front wheels'], ['s2', 'فك مسامير الكاليبر وعلّقه دون شدّ الخرطوم', 'Unbolt caliper, hang it — don’t stretch the hose'], ['s3', 'أخرج الفحمات وقِس سماكة القرص', 'Remove pads, measure disc thickness'], ['s4', 'اضغط المكبس للداخل وراقب مستوى زيت الفرامل', 'Push piston back, watch fluid level'], ['s5', 'ركّب الفحمات الجديدة مع الشحم على نقاط الانزلاق', 'Fit new pads, grease slide points'], ['s6', 'اربط المسامير بالعزم المحدد', 'Torque bolts to spec'], ['s7', 'اضغط دواسة الفرامل عدة مرات ثم اختبار طريق', 'Pump pedal, then road test']];
+    const steps = S.map(([k, ar, en], i) => { const on = !!st.done[k]; return { n: String(i + 1), ar, en, on: on ? 'true' : 'false', mark: on ? '✓' : String(i + 1), toggle: () => this.setState(s => ({ done: { ...s.done, [k]: !on } })),
+      style: 'display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border-radius: 10px; font: inherit; text-align: right; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 1px solid #C4D9F8' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC'),
+      dot: 'width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF' : 'background: #E8EEF6; color: #16202E') }; });
+    const n = S.filter(s => st.done[s[0]]).length;
+    const G = [['تبديل فحمات الفرامل الأمامية', 'تويوتا كامري 2018–2024'], ['تغيير زيت القير ATF', 'هوندا أكورد 2018–2022'], ['شحن غاز التكييف R1234yf', 'عام · General'], ['تشخيص لمبة المحرك', 'عام · OBD-II']];
+    const q = st.q.trim();
+    const guides = G.filter(g => !q || (g[0] + g[1]).includes(q)).map(([ar, fit], i) => ({ ar, fit, cur: i === 0 && !q ? 'true' : 'false', style: radioS(i === 0 && !q) }));
+    return { steps, progress: n + ' / ' + S.length, bar: 'display: block; height: 8px; border-radius: 999px; background: #0A5ED7; width: ' + Math.round(n / S.length * 100) + '%', guides, q: st.q, onQ: (e) => this.setState({ q: e.target.value }), none: guides.length === 0 };
+  }
+}
+</script>
+</body>
+</html>

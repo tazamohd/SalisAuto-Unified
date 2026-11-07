@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { loadArOverrides } from '@/data/ar-overrides'
+import { CHROME_PAIRS } from '@/data/chrome-pairs'
 import type { Language, Theme } from '@/data/types'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import { localizeLabel } from '@/lib/format'
@@ -36,6 +37,11 @@ interface PreferencesValue {
   /** Translate an English source string. Falls back to the source when a key
    *  has no Arabic yet — never renders an empty label. */
   t: (source: string) => string
+  /** Both readings of one label, for the places the design stacks them: an
+   *  Arabic line with its English underneath, in the sidebar, the stage rail,
+   *  table headers and KPI tiles. `secondary` is omitted when there is only
+   *  one reading to show, so the caller renders one line without a test. */
+  tPair: (source: string) => { primary: string; secondary?: string }
 }
 
 const PreferencesContext = createContext<PreferencesValue | null>(null)
@@ -174,6 +180,20 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const value = useMemo<PreferencesValue>(() => {
     const rtl = language === 'ar'
     const dict = arLookup
+    const translate = (source: string) => {
+      if (!rtl || !dict || typeof source !== 'string') return source
+      // Own keys only: any string can arrive here now, and a bare lookup of
+      // "constructor" would return Object's, not undefined.
+      if (Object.hasOwn(dict, source)) return dict[source]
+      // A date, time or "3 days ago" is a value, not a key: re-render it.
+      const localized = localizeLabel(source, 'ar')
+      if (localized !== source) return localized
+      // A quantity whose unit is a key — "85 tons" — keeps its number.
+      const quantity = QUANTITY.exec(source)
+      if (quantity && Object.hasOwn(dict, quantity[2])) return `${quantity[1]} ${dict[quantity[2]]}`
+      reportMiss(source)
+      return source
+    }
     return {
       theme,
       language,
@@ -185,19 +205,30 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setLanguage,
       toggleLanguage: () => setLanguage(rtl ? 'en' : 'ar'),
       setNotifications,
-      t: (source: string) => {
-        if (!rtl || !dict || typeof source !== 'string') return source
-        // Own keys only: any string can arrive here now, and a bare lookup of
-        // "constructor" would return Object's, not undefined.
-        if (Object.hasOwn(dict, source)) return dict[source]
-        // A date, time or "3 days ago" is a value, not a key: re-render it.
-        const localized = localizeLabel(source, 'ar')
-        if (localized !== source) return localized
-        // A quantity whose unit is a key — "85 tons" — keeps its number.
-        const quantity = QUANTITY.exec(source)
-        if (quantity && Object.hasOwn(dict, quantity[2])) return `${quantity[1]} ${dict[quantity[2]]}`
-        reportMiss(source)
-        return source
+      t: translate,
+      tPair: (source: string) => {
+        // The reading in the other language, whichever way round the session
+        // is. In Arabic that is the dictionary's translation, with the English
+        // source underneath — what this always did. In English it is the
+        // static chrome map: `translate` returns the source unchanged there,
+        // so there was no second reading to show and every two-line label in
+        // the app collapsed to one line, which is not the same interface.
+        //
+        // `secondary` stays absent rather than empty when there is genuinely
+        // no second reading, so a label with no Arabic renders one line
+        // instead of the same word printed twice under itself.
+        const translated = translate(source)
+        const fromChrome = CHROME_PAIRS[source]
+        if (rtl) {
+          // An Arabic session normally has the full dictionary. The chrome map
+          // is the fallback for the window before the lazy chunks resolve, and
+          // for a key the dictionary happens to miss.
+          const arabic = translated !== source ? translated : fromChrome
+          return arabic ? { primary: arabic, secondary: source } : { primary: source }
+        }
+        return fromChrome
+          ? { primary: source, secondary: fromChrome }
+          : { primary: translated }
       },
     }
   }, [theme, language, notifications, arLookup, setTheme, setLanguage, setNotifications])

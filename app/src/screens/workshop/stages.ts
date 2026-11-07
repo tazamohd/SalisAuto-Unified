@@ -118,3 +118,17 @@ export function stageScreenFor(job: { id: string; stage?: string }): { href: str
   const screen = STAGE_SCREEN[stage]
   return screen ? { href: `${screen.route}?id=${encodeURIComponent(job.id)}`, action: screen.action } : null
 }
+
+/** The audit verbs a job card's trail carries, as people say them. An action
+ *  not listed shows as the server names it.
+ *
+ *  Here rather than in one screen because two screens render the same trail —
+ *  `JobDetail`'s activity list and `JobCardDetail`'s activity timeline — and
+ *  the same audit row must not read as two different events depending on which
+ *  one you opened. */
+export const AUDIT_ACTION: Readonly<Record<string, string>> = {
+  create: 'Job card opened',
+  update: 'Job card edited',
+  transition: 'Stage changed',
+  assign: 'Technician assigned',
+}

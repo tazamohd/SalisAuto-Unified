@@ -1,6 +1,21 @@
-/* SALIS AUTO spacing + radius tokens */
+/* SALIS AUTO spacing, radius and control sizes.
+ *
+ *  The design system ships four spacing steps and three radii, and they are
+ *  used positionally rather than by feel: 8 inside a chip, 16 between fields,
+ *  24 for card padding and the gap between sections, 40 for the page gutter.
+ *
+ *  --touch-min is the floor every control sits on, inputs and buttons alike.
+ *  It is 44px because a phone in a workshop is operated with a gloved thumb,
+ *  and it is a token so that a "just this one, it's only a filter" 32px chip
+ *  has to argue with a name.
+ */
 :root{
---space-section:2rem;--space-content:1.5rem;--space-item:1rem;--space-tight:0.5rem;
---radius:0.5rem;--radius-md:0.5rem;--radius-lg:0.75rem;--radius-xl:1rem;--radius-2xl:1.25rem;--radius-full:9999px;
---h-input:44px;--h-btn:44px;--h-btn-sm:36px;--h-btn-lg:48px;--h-topbar:56px;--w-sidebar:280px;
+--space-2:8px;--space-4:16px;--space-6:24px;--space-10:40px;
+--space-tight:8px;--space-item:16px;--space-content:24px;--space-section:40px;
+--radius-sm:8px;
+--radius:8px;--radius-md:8px;--radius-lg:12px;--radius-xl:12px;--radius-2xl:12px;
+--radius-pill:999px;--radius-full:9999px;
+--touch-min:44px;
+--h-input:44px;--h-btn:44px;--h-btn-sm:40px;--h-btn-lg:48px;--h-topbar:56px;
+--w-sidebar:264px;
 }

@@ -5,7 +5,6 @@ import { SCREENS } from '@/data/generated/screens'
 import { SPEC_SCREENS } from '@/data/generated/spec-screens'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { RequireAccess } from './RequireAccess'
-import { PendingScreen } from '@/screens/PendingScreen'
 import {
   composeScreens,
   entryOf,
@@ -43,6 +42,12 @@ function lazyNamed(
 ): ComponentType {
   return lazy(async () => ({ default: (await load())[name] as ComponentType }))
 }
+
+/** Lazy on purpose: `FeatureScreenRoute` already imports it dynamically, and a
+ *  second static import here pinned it into the entry chunk and defeated that. */
+const PendingScreen = lazy(() =>
+  import('@/screens/PendingScreen').then((m) => ({ default: m.PendingScreen }))
+)
 
 type BarrelModule = { SCREENS: DomainScreens }
 

@@ -264,7 +264,11 @@ describe('recording a payment', () => {
     const submit = within(dialog).getByRole('button', { name: /Record payment/ })
 
     await user.click(submit)
-    await waitFor(() => expect(submit).toBeDisabled())
+    // In-flight is `aria-disabled` + `aria-busy`, not the `disabled`
+    // attribute: the States artboard keeps a busy button on its orange fill
+    // and in the tab order. The guarantee this test is about — one call, one
+    // idempotency key — is asserted below and unchanged.
+    await waitFor(() => expect(submit).toHaveAttribute('aria-disabled', 'true'))
     // The impatient second click, while the first is still in flight.
     await user.click(submit)
 

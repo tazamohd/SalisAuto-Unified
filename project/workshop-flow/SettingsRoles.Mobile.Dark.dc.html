@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Roles & permissions (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="SettingsHome.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">المستخدمون والصلاحيات<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Roles &amp; permissions</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 14px 16px; border-radius: 12px; background: #0E2D57; border: 1px solid #1C4A85; color: #8CC2FF; font-size: 14px; font-weight: 600">✓ {{ doneLine }}</div></sc-if><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">صلاحيات {{ roleName }} <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Permissions</span></h2>
+          <sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #97A6B8">المالك يملك كل الصلاحيات ولا يمكن تقييده · The owner always has full access.</span></sc-if>
+          <div style="overflow-x: auto"><table style="width: 100%; min-width: 420px; border-collapse: collapse; font-size: 13px">
+            <thead><tr><th style="text-align: right; padding: 8px 0; font-weight: 600">الوحدة · Module</th><th style="padding: 8px 4px; font-weight: 600">عرض</th><th style="padding: 8px 4px; font-weight: 600">إنشاء</th><th style="padding: 8px 4px; font-weight: 600">تعديل</th><th style="padding: 8px 4px; font-weight: 600">اعتماد</th></tr></thead>
+            <tbody><sc-for list="{{ rows }}" as="r" hint-placeholder-count="10"><tr><td style="padding: 6px 0; border-top: 1px solid #22344B; font-weight: 600">{{ r.ar }}</td><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4"><td style="padding: 4px; border-top: 1px solid #22344B; text-align: center"><button type="button" aria-pressed="{{ c.on }}" aria-label="{{ c.aria }}" onClick="{{ c.flip }}" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: inline-flex; align-items: center; justify-content: center"><span style="{{ c.style }}">{{ c.mark }}</span></button></td></sc-for></tr></sc-for></tbody>
+          </table></div>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">حد الخصم بدون موافقة <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Discount limit</span></h2>
+          <span role="radiogroup" aria-label="حد الخصم · Discount limit" style="display: flex; gap: 6px"><sc-for list="{{ discs }}" as="d" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ d.on }}" onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button></sc-for></span><span style="font-size: 12px; color: #97A6B8">{{ discLine }}</span>
+        </section><div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{ save }}" aria-disabled="{{ changed }}" style="{{ btnStyle }}">حفظ التغييرات · Save</button></div><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">الأدوار <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Roles · 7</span></h2>
+          <div role="radiogroup" aria-label="الدور · Role" style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ roles }}" as="r" hint-placeholder-count="7"><button type="button" role="radio" aria-checked="{{ r.sel }}" onClick="{{ r.pick }}" style="{{ r.style }}"><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ r.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ r.en }}</span></span><span style="font-size: 12px">{{ r.n }}</span></button></sc-for></div><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">+ دور جديد · New role</button>
+        </section><section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #0E2D57; border: 1px solid #1C4A85; border-radius: 12px"><span style="font-size: 12px; font-weight: 600; color: #8CC2FF">اقتراح فقط · Suggestion only</span><span style="font-size: 14px">مستشاران يطلبان اعتماد خصومات 7–8% يومياً تقريباً. رفع الحد إلى 10% يوفّر 11 طلب موافقة أسبوعياً.</span></section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { role: 'adv', perm: {}, saved: false, disc: 5 }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.Dark.dc.html' : '.Dark.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #0E2D57; color: #8CC2FF', warn: 'background: #3A1F0B; color: #FFB27A', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #172A42; color: #E6EDF6', mute: 'background: #172A42; color: #97A6B8' }[k] || 'background: #172A42; color: #E6EDF6');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0F1C2E; color: #E6EDF6' : 'background: transparent; color: #97A6B8');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #0E2D57; color: #8CC2FF; border: 2px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #0F1C2E' : 'border: 2px solid #97A6B8');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; border: 2px solid #97A6B8');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #22344B');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #0F1C2E';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #22344B; background: #172A42; color: #97A6B8; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const R = [['owner', 'المالك', 'Owner', 1], ['mgr', 'مدير الفرع', 'Branch manager', 3], ['adv', 'مستشار خدمة', 'Service advisor', 5], ['tech', 'فني', 'Technician', 6], ['cash', 'أمين صندوق', 'Cashier', 2], ['store', 'أمين مخزن', 'Storekeeper', 1], ['acct', 'محاسب', 'Accountant', 1]];
+    const roles = R.map(([k, ar, en, n]) => ({ ar, en, n: n + ' مستخدم', sel: k === st.role ? 'true' : 'false', pick: () => this.setState({ role: k, perm: {}, saved: false }),
+      style: 'display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px; padding: 6px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (k === st.role ? 'background: #0E2D57; color: #8CC2FF; border: 2px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B') }));
+    const M = [['jobs', 'بطاقات العمل'], ['apt', 'المواعيد'], ['cust', 'العملاء'], ['inv', 'المخزون'], ['po', 'المشتريات'], ['bill', 'الفواتير'], ['disc', 'الخصومات'], ['ins', 'مطالبات التأمين'], ['rep', 'التقارير'], ['set', 'الإعدادات']];
+    const A = ['view', 'create', 'edit', 'approve'];
+    const base = { owner: 'vcea', mgr: 'vcea', adv: { jobs: 'vce', apt: 'vce', cust: 'vce', inv: 'v', po: 'vc', bill: 'vc', disc: 'vc', ins: 'vce', rep: 'v', set: '' }, tech: { jobs: 've', apt: 'v', cust: '', inv: 'v', po: 'c', bill: '', disc: '', ins: 'v', rep: '', set: '' }, cash: { jobs: 'v', apt: 'v', cust: 'v', inv: '', po: '', bill: 'vce', disc: 'v', ins: '', rep: 'v', set: '' }, store: { jobs: 'v', apt: '', cust: '', inv: 'vcea', po: 'vce', bill: '', disc: '', ins: '', rep: 'v', set: '' }, acct: { jobs: 'v', apt: '', cust: 'v', inv: 'v', po: 'va', bill: 'vcea', disc: 'va', ins: 'va', rep: 'v', set: '' } }[st.role];
+    const has = (m, a) => { const key = m + '.' + a; if (key in st.perm) return st.perm[key]; const b = typeof base === 'string' ? base : (base[m] || ''); return b.includes(a[0]); };
+    const locked = st.role === 'owner';
+    const rows = M.map(([m, ar]) => ({ ar, cells: A.map(a => { const on = has(m, a); return { on: on ? 'true' : 'false', mark: on ? '✓' : '', aria: ar + ' · ' + a, style: boxS(on) + '; margin: 0 auto' + (locked ? '; opacity: 0.6' : ''),
+      flip: () => { if (!locked) this.setState(s => ({ perm: { ...s.perm, [m + '.' + a]: !on }, saved: false })); } }; }) }));
+    const changed = Object.keys(st.perm).length > 0;
+    const D = [0, 5, 10, 15];
+    const discs = D.map(v => ({ label: v ? v + '%' : 'لا يوجد', on: v === st.disc ? 'true' : 'false', pick: () => this.setState({ disc: v, perm: { ...st.perm, _d: true }, saved: false }), style: 'flex: 1; height: 44px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; ' + (v === st.disc ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B') }));
+    const roleName = R.find(r => r[0] === st.role)[1];
+    return { roles, rows, roleName, locked, notLocked: !locked, discs, changed: changed ? 'false' : 'true', btnStyle: ctaS(!changed), save: () => { if (changed) this.setState({ saved: true, perm: {} }); },
+      done: st.saved, doneLine: 'حُفظت صلاحيات ' + roleName + ' · تسري عند الدخول التالي', discLine: st.disc ? 'أعلى من ' + st.disc + '% يحتاج موافقة مدير الفرع' : 'كل خصم يحتاج موافقة' };
+  }
+}
+</script>
+</body>
+</html>

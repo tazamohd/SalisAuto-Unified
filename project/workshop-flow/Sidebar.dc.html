@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>SALIS AUTO sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}
+nav a,nav button{transition:background-color .2s ease,color .2s ease}
+nav a:hover{background-color:#10284A!important;color:#FFFFFF!important}
+nav a[aria-current="page"]:hover{background-color:#0A5ED7!important}
+nav :focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+</helmet>
+<nav dir="rtl" aria-label="القائمة الرئيسية · Main menu" style="width: 100%; min-height: 1400px; height: 100%; box-sizing: border-box; background: #0B1F3B; color: #FFFFFF; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px; padding: 24px 16px">
+  <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 0 8px; text-decoration: none; color: #FFFFFF">
+    <span dir="ltr" style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 0.04em; text-align: right">SALIS <span style="color: #0BB3FF">AUTO</span></span>
+    <span style="font-family: 'Noto Sans Arabic', sans-serif; font-size: 13px; color: #AFC0D6">سلس أوتو</span>
+  </a>
+  <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: 8px; border: 1px solid #22344B; background: #10284A; color: #FFFFFF; font: inherit; cursor: pointer; text-align: right">
+    <span style="display: flex; flex-direction: column; flex: 1">
+      <span style="font-size: 14px; font-weight: 600">فرع الرياض — العليا</span>
+      <span style="font-size: 12px; color: #AFC0D6">Riyadh · Olaya branch</span>
+    </span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+  </button>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="padding: 0 12px 6px; font-size: 12px; font-weight: 600; color: #AFC0D6">التشغيل · Operations</span>
+    <sc-for list="{{ ops }}" as="it" hint-placeholder-count="6">
+      <a href="{{ it.href }}" aria-current="{{ it.cur }}" style="{{ it.style }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ it.d }}"></path></svg>
+        <span style="display: flex; flex-direction: column; flex: 1; line-height: 1.25">
+          <span style="font-size: 14px; font-weight: 600">{{ it.ar }}</span>
+          <span style="font-size: 11px; opacity: 0.8">{{ it.en }}</span>
+        </span>
+        <sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span dir="ltr" style="min-width: 24px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #F97316; color: #1E0D00; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ it.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="padding: 0 12px 6px; font-size: 12px; font-weight: 600; color: #AFC0D6">الأعمال · Business</span>
+    <sc-for list="{{ biz }}" as="it" hint-placeholder-count="7">
+      <a href="{{ it.href }}" style="{{ it.style }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ it.d }}"></path></svg>
+        <span style="display: flex; flex-direction: column; flex: 1; line-height: 1.25">
+          <span style="font-size: 14px; font-weight: 600">{{ it.ar }}</span>
+          <span style="font-size: 11px; opacity: 0.8">{{ it.en }}</span>
+        </span>
+      </a>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="padding: 0 12px 6px; font-size: 12px; font-weight: 600; color: #AFC0D6">المزيد · More</span>
+    <sc-for list="{{ more }}" as="it" hint-placeholder-count="7">
+      <a href="{{ it.href }}" aria-current="{{ it.cur }}" style="{{ it.style }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ it.d }}"></path></svg>
+        <span style="display: flex; flex-direction: column; flex: 1; line-height: 1.25">
+          <span style="font-size: 14px; font-weight: 600">{{ it.ar }}</span>
+          <span style="font-size: 11px; opacity: 0.8">{{ it.en }}</span>
+        </span>
+      </a>
+    </sc-for>
+  </div>
+  <div style="flex: 1"></div>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-top: 1px solid #22344B">
+    <span style="width: 40px; height: 40px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0">خع</span>
+    <span style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+      <span style="font-size: 14px; font-weight: 600">خالد العمري</span>
+      <span style="font-size: 12px; color: #AFC0D6">مستشار خدمة · Service advisor</span>
+    </span>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["dashboard","jobs","appointments","customers","fleet","vehicles","inventory","technicians","invoices","insurance","reports","settings","approvals","quotes","inspections","reviews","inbox","suppliers","finance","hr"],"default":"dashboard"},"$preview":{"width":264,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'dashboard';
+    const base = 'display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border-radius: 8px; text-decoration: none; ';
+    const mk = (key, ar, en, href, d, count) => ({
+      ar, en, href, d, count: count || '', hasCount: !!count, cur: key === active ? 'page' : 'false',
+      style: base + (key === active ? 'background: #0A5ED7; color: #FFFFFF' : 'background: transparent; color: #D5DEEA')
+    });
+    return {
+      ops: [
+        mk('dashboard', 'لوحة التحكم', 'Dashboard', 'Main.dc.html', 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z'),
+        mk('jobs', 'بطاقات العمل', 'Job cards', 'JobCards.dc.html', 'M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M9 12h6 M9 16h4', '27'),
+        mk('appointments', 'المواعيد', 'Appointments', 'AppointmentsCalendar.dc.html', 'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4'),
+        mk('approvals', 'الموافقات', 'Approvals', 'Approvals.dc.html', 'M9 11l3 3 8-8 M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9', '6'),
+        mk('technicians', 'الفنيون والمنصات', 'Technicians & bays', 'TechBoard.dc.html', 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z'),
+        mk('inventory', 'المخزون', 'Inventory', 'Inventory.dc.html', 'M21 8l-9-5-9 5 9 5 9-5z M3 8v8l9 5 9-5V8 M12 13v8')
+      ],
+      biz: [
+        mk('customers', 'العملاء', 'Customers', 'Customers.dc.html', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75'),
+        mk('fleet', 'حسابات الأساطيل', 'Fleet accounts', 'FleetAccount.dc.html', 'M2 17v-4l2-4h9l2 4v4z M15 13h5l2 3v1h-7 M5 17v2 M12 17v2 M18 17v2'),
+        mk('vehicles', 'المركبات', 'Vehicles', 'Vehicles.dc.html', 'M3 17v-5l2-5h14l2 5v5z M3 12h18 M7 17v3 M17 17v3'),
+        mk('invoices', 'الفواتير', 'Invoices', 'Invoices.dc.html', 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z M9 8h6 M9 12h6'),
+        mk('insurance', 'مطالبات التأمين', 'Insurance claims', 'Claims.dc.html', 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4'),
+        mk('reports', 'التقارير', 'Reports', 'ReportsHome.dc.html', 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2'),
+        mk('settings', 'الإعدادات', 'Settings', 'SettingsHome.dc.html', 'M4 6h9 M17 6h3 M4 12h3 M11 12h9 M4 18h11 M19 18h1 M15 4v4 M9 10v4 M17 16v4')
+      ],
+      more: [
+        mk('quotes', 'عروض الأسعار', 'Quotations', 'Quotes.dc.html', 'M14 3H6v18h12V7z M14 3v4h4 M9 13h6 M9 17h4'),
+        mk('inspections', 'الفحوص وأدلة الإصلاح', 'Inspections & guides', 'InspectionTemplates.dc.html', 'M9 11l2 2 4-4 M4 4h16v16H4z'),
+        mk('reviews', 'التقييمات والحملات', 'Reviews & campaigns', 'Reviews.dc.html', 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z'),
+        mk('inbox', 'المحادثات', 'Inbox & calls', 'Inbox.dc.html', 'M21 12a9 9 0 0 1-13.4 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z'),
+        mk('suppliers', 'الموردون', 'Suppliers', 'Suppliers.dc.html', 'M3 7h11v10H3z M14 10h4l3 3v4h-7 M7 17v2 M17 17v2'),
+        mk('finance', 'المالية', 'Finance', 'Expenses.dc.html', 'M3 6h18v12H3z M3 10h18 M7 15h4'),
+        mk('hr', 'الموارد البشرية', 'People & HR', 'Staff.dc.html', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

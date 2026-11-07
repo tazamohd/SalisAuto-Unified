@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Export reports — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(.96)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#F8FAFD}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="reports" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6878"><a href="ReportsHome.dc.html" style="text-decoration: none">التقارير</a><span aria-hidden="true">/</span><span style="color: #16202E; font-weight: 600">تصدير وجدولة · Export</span></nav>
+      <div style="flex: 1"></div>
+      
+    </header>
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #0B1F3B">تصدير وجدولة</h1>
+          <span style="font-size: 15px; color: #5B6878">Export &amp; schedule reports</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"></div>
+      </div>
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 16px 20px; border-radius: 12px; background: #E3EEFD; border: 1px solid #C4D9F8; color: #0A4FB8; font-size: 14px; font-weight: 600">✓ {{ doneLine }}</div></sc-if>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><section style="display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 700">1. التقرير <span style="font-size: 12px; font-weight: 400; color: #5B6878">Report</span></h2>
+          <div role="radiogroup" aria-label="التقرير · Report" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px"><sc-for list="{{ reps }}" as="r" hint-placeholder-count="6"><button type="button" role="radio" aria-checked="{{ r.on }}" onClick="{{ r.pick }}" style="{{ r.style }}"><span style="{{ r.dot }}"></span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ r.ar }}</span><span style="font-size: 12px; opacity: 0.85">{{ r.en }}</span></span></button></sc-for></div>
+          <sc-if value="{{ isVat }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #5B6878">يطابق خانات إقرار ضريبة القيمة المضافة · Matches the VAT return boxes — راجعه مع محاسبك قبل التقديم.</span></sc-if>
+        </section></div>
+        <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px"><section style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">2. الصيغة والتوقيت <span style="font-size: 12px; font-weight: 400; color: #5B6878">Format &amp; schedule</span></h2>
+          <span role="radiogroup" aria-label="الصيغة · Format" style="display: flex; gap: 6px"><sc-for list="{{ fmts }}" as="f" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ f.on }}" onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button></sc-for></span>
+          <span role="radiogroup" aria-label="التوقيت · Schedule" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><sc-for list="{{ whens }}" as="w" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ w.on }}" onClick="{{ w.pick }}" style="{{ w.style }}">{{ w.label }}</button></sc-for></span>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">3. المستلمون <span style="font-size: 12px; font-weight: 400; color: #5B6878">Recipients</span></h2>
+          <sc-if value="{{ hasTo }}" hint-placeholder-val="{{ true }}"><span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ to }}" as="t" hint-placeholder-count="1"><span dir="ltr" style="display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 4px 0 12px; border-radius: 999px; background: #E8EEF6; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ t.e }}<button type="button" onClick="{{ t.rm }}" aria-label="{{ t.aria }}" style="width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: #16202E; font: inherit; font-size: 16px">×</button></span></sc-for></span></sc-if>
+          <span style="display: flex; gap: 8px"><input value="{{ email }}" onInput="{{ onEmail }}" type="email" dir="ltr" aria-label="بريد مستلم · Recipient email" placeholder="name@company.sa" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #DCE3EC; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; color: #16202E; flex: 1; min-width: 0; text-align: left"><button type="button" onClick="{{ add }}" aria-disabled="{{ addDis }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">إضافة</button></span>
+        </section>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; color: #5B6878">{{ preview }}</span><sc-if value="{{ hasWhy }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #A84A0C">{{ why }}</span></sc-if><button type="button" onClick="{{ go }}" aria-disabled="{{ blocked }}" style="{{ btnStyle }}">{{ btnLabel }}</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { rep: 'vat', fmt: 'xlsx', when: 'weekly', to: ['finance@itqan-auto.sa'], email: '', done: false }; }
+  renderVals() {
+    const st = this.state;
+    const R = [['sales', 'المبيعات اليومية', 'Daily sales'], ['rev', 'تحليل الإيرادات', 'Revenue analysis'], ['tech', 'إنتاجية الفنيين', 'Technician productivity'], ['parts', 'دوران المخزون', 'Parts turnover'], ['ar', 'أعمار الذمم', 'Receivables aging'], ['vat', 'ملخص ضريبة القيمة المضافة', 'VAT summary for ZATCA filing']];
+    const radio = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const dot = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #FFFFFF' : 'border: 2px solid #5B6878');
+    const reps = R.map(([k, ar, en]) => ({ ar, en, on: k === st.rep ? 'true' : 'false', pick: () => this.setState({ rep: k }), style: radio(k === st.rep), dot: dot(k === st.rep) }));
+    const pill = (on) => 'flex: 1; height: 44px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const fmts = [['xlsx', 'Excel'], ['pdf', 'PDF'], ['csv', 'CSV']].map(([k, label]) => ({ label, on: k === st.fmt ? 'true' : 'false', pick: () => this.setState({ fmt: k }), style: pill(k === st.fmt) }));
+    const W = [['once', 'مرة واحدة الآن'], ['daily', 'يومياً 11 م'], ['weekly', 'أسبوعياً الأحد 8 ص'], ['monthly', 'شهرياً يوم 1']];
+    const whens = W.map(([k, label]) => ({ label, on: k === st.when ? 'true' : 'false', pick: () => this.setState({ when: k }), style: pill(k === st.when) }));
+    const email = st.email.trim(), emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const to = st.to.map(e => ({ e, rm: () => this.setState(s => ({ to: s.to.filter(x => x !== e) })), aria: 'إزالة ' + e }));
+    const sched = st.when !== 'once', blocked = sched && st.to.length === 0;
+    const rep = R.find(r => r[0] === st.rep);
+    return { reps, fmts, whens, to, hasTo: st.to.length > 0, email: st.email, onEmail: (e) => this.setState({ email: e.target.value }),
+      add: () => { if (emailOk && !st.to.includes(email)) this.setState(s => ({ to: [...s.to, email], email: '' })); }, addDis: emailOk ? 'false' : 'true',
+      blocked: blocked ? 'true' : 'false', why: blocked ? 'الجدولة تحتاج مستلماً واحداً على الأقل · Add a recipient' : '', hasWhy: blocked,
+      btnLabel: sched ? 'حفظ الجدولة · Save schedule' : 'تنزيل الآن · Download', preview: rep[1] + ' · ' + st.fmt.toUpperCase() + ' · ' + W.find(w => w[0] === st.when)[1],
+      btnStyle: 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00'),
+      go: () => { if (!blocked) this.setState({ done: true }); }, done: st.done, notDone: !st.done, doneLine: sched ? 'حُفظت الجدولة · أول إرسال الأحد 21 جمادى الأولى 8:00 ص إلى ' + st.to.length + ' مستلم' : 'جارٍ التنزيل · Downloading ' + st.fmt.toUpperCase(),
+      isVat: st.rep === 'vat' };
+  }
+}
+</script>
+</body>
+</html>

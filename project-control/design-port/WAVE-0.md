@@ -1,0 +1,1813 @@
+# Design port — Wave 0 (pre-wave), ledger
+
+The handoff file for the workshop-flow design port. A session picks the work up from here; it
+should not need the conversation that produced it.
+
+- **Design canvas**: https://claude.ai/code/artifact/bfa35329-5e3f-4339-a267-fadac4cf0260
+- **Branch**: `claude/design-implementation-69zk0o`
+- **Already shipped**: PR #232 — the token set and 7 shared components.
+- **The plan for what is left**: **`PLAN.md`**, beside this file. This file is the ledger — what
+  happened. That one is the plan — what remains, how the 69 break down, in what order, and what
+  will bite. Read this first for context, then that one before picking up work.
+
+> **The original plan file is gone, and the replacement is committed.** Earlier revisions of this
+> file pointed at `/root/.claude/plans/pla-it-all-first-magical-parnas.md`. That path lived in a
+> session container that has since been reclaimed and the file was never committed, so it is
+> unrecoverable — do not go looking for it.
+>
+> **Its two lost pieces have since been recovered rather than reconstructed**, in `PLAN.md`: the
+> **21-stream breakdown** turns out to be derivable, because the canvas's own 85 `title1` notes
+> collapse to **20 sections covering all 72 screens**; and the **five-tier structure** is superseded
+> by the four readiness classes that the first three ported screens exposed. Nothing is still owed
+> to the lost file.
+
+## What this effort is
+
+Port 75 designed screens: desktop + mobile compositions, light + dark, Arabic + English,
+front + back. The pilot-then-fan-out shape still holds; the stream list does not survive (above).
+
+**The 75 is now derived, not asserted.** `project/workshop-flow/canvas.json` holds 291 boards,
+which collapse to 80 names once `.Dark`, `.Mobile` and `.Tablet` fold together. Five of those are
+not screens — `States` and `SystemStates` specify primitives, `Sidebar` and `Stepper` are chrome,
+`Main` is the frame — leaving exactly 75. `app/scripts/check-design-coverage.mjs` does this
+arithmetic on every run and fails loudly if it stops coming to 75.
+
+## Pre-wave: eight items. All eight done, P5 split. Plus the matrix, the gate and the agents.
+
+### P1 — Import the artboards — **DONE** (earlier session)
+
+`project/workshop-flow/` holds **291 `.dc.html` artboards**, `canvas.json` and
+`ds/salis-auto/tokens.json`. 4.4 MB. Deliberately a **subdirectory**: `project/` already holds flat
+`Customers.dc.html`, `Invoices.dc.html` etc. from the old bundle under the same names, and
+flattening would have overwritten design sources that `app/scripts/port-design-data.mjs` and the
+registry's `designSource` field still read. **This matters downstream**: a reviewer or builder
+pointed at `project/<Screen>.dc.html` is looking at the *previous* design.
+
+### P4 — Close the gate gap — **DONE** (earlier session)
+
+`check-tokens.mjs` read hex and `rgb()` only, so a forbidden hue written as a Tailwind palette
+class was invisible. Added `FORBIDDEN_CLASS`; findings land in the existing `forbiddenColours`
+counter, so no `BASELINE.json` edit was needed. Found and fixed 5 live violations that had been
+passing CI, two of which hand-grepping for `green-` had missed.
+
+### P7 + the 2×2 sweep matrix — **DONE** — `eef5416`
+
+One change, because the dark-mode gaps are only findable once something runs in dark mode.
+
+`color-scheme` was read in `PreferencesProvider` and `test-setup` and declared nowhere, so it
+computed to `normal` and native chrome — scrollbars, autofill, date pickers, select popups — was
+painted from the OS preference while the page was painted from `.dark`.
+
+**Deviation from this file's own earlier instruction, deliberately.** It said to put
+`color-scheme: light dark` on `:root`. That is wrong: `initialTheme()` resolves a stored preference
+to an explicit theme and `.dark` is the single switch that renders it, so `light dark` hands the
+choice back to the OS and a forced-light session on a dark machine gets dark native controls inside
+a light app. Declared `light` on `:root` and `dark` under `.dark`, keyed to the class.
+
+`DESTRUCTIVE_BUTTON` hovered with `brightness-90` — one multiplier for a token that inverts between
+themes, so it darkened correctly in light and, in dark, pulled a light fill toward the page and read
+as disabled. Replaced with `--salis-orange-ink-hover`, which deepens in light and lightens in dark.
+A background is also something `check-tokens` can see; a filter is not.
+
+**The matrix is why that was invisible.** `default-storage-state.json` seeded `salis-lang` and never
+`salis-theme`, so `initialTheme()` fell through to `prefers-color-scheme` — light, under Playwright
+— and all ~250 blocks were light-English blocks whatever they were named. Nothing in `e2e/` wrote
+`salis-theme` at all. Three of the four quadrants were **never loaded**, not merely under-tested.
+
+Added `light-en` / `dark-en` / `light-ar` / `dark-ar` projects, each seeding both the storage key the
+app reads and the matching `colorScheme`. Scoped by `testMatch`, because four full runs would take
+`a11y-inventory` from 882 checks to 3,528 and `tablet` from 3,497 to ~14,000. `desktop` and `mobile`
+`testIgnore` the same list. `helpers.ts` gained `seedTheme` and `quadrant()` — the inventory sweeps
+call `browser.newContext()` themselves and inherit no `storageState`, so they read the quadrant off
+the project name and seed their own contexts. `e2e/theme-quadrant.spec.ts` asserts what actually
+varies, including that the ink hover moves *away* from the page in whichever theme is rendered
+(directional, not a hex, so a palette revision need not come back here).
+
+### P2 — Mobile shell contract — **DONE** — `435357e`
+
+`MobileTopHeader`, `MobileSubHeader`, `MobileTabBar`, `MobileActionBar`, plus a shared
+`TwoLineTitle` that reads `tPair`. Read from `JobCards.Mobile` and `JobCardDetail.Mobile` and
+cross-checked against `Receivables.Mobile` and `PartsQuotes.Mobile`.
+
+Three things that are not transcription: the tab bar is **white with a top hairline**, not
+`PortalShell`'s navy (that is the customer portal's treatment); the back chevron is **swapped by
+name** (`ChevronRight` in Arabic) because `tailwind.config.js` defines no `rtl:` variant and a
+`rtl:rotate-180` would have silently shipped an arrow pointing the wrong way; and none of the four
+is `fixed` or `sticky`, because in the artboards they sit outside the scroll container.
+
+> **OPEN DECISION — the pilot's first call.** The four parts are **not wired into `AppShell`**.
+> `AppShell` renders `MobileHeader` unconditionally below 860px (`AppShell.tsx:116`), so a screen
+> cannot own its top bar, and the design's root header **has no hamburger** — it reaches navigation
+> through the tab bar's fourth item. `e2e/tablet.spec.ts` requires a visible button labelled
+> "Open menu" on every `data-shell="app"` route at a mobile width, across 441 routes ratcheted at
+> zero. Making the swap therefore means **changing that gate's contract**, which is adjacent to
+> raising a ratchet and is not a call to make without a screen in hand. `MobileTabBar` takes
+> `onOpenNav`, which renders the design's "More" as exactly such a button — that is the likely
+> answer, but it needs deciding, not assuming.
+
+### P8 — The primitives the `States` boards specify — **DONE** — `17de6bc`, `c5b39f6`, `3f34d95`, `c3b1580`
+
+`States.dc.html` has eight sections and `SystemStates.dc.html` four pages; neither is a screen.
+Done in four clusters:
+
+**Loading / empty / error** (`17de6bc`). The skeleton pulse was already in the repo and wired to
+nothing: `tokens/effects.css` carries `@keyframes salis-skeleton` — the artboard's exact curve — and
+no rule referenced it, so every skeleton ran Tailwind's `animate-pulse` at 2s on a cubic-bezier
+where the design says 1.6s ease-in-out. The empty and error discs were wrong three ways each: now
+one shared `StateDisc` at 64px on the **solid** `--blue-tint` / `--orange-tint` rather than the 10 %
+`--tint-*` overlays the error state reached for. `ErrorState` gained the `ref ERR-…` line, optional
+and never invented — it renders only with a real reference off the failed response.
+
+**Form validation and button states** (`c5b39f6`). The summary was a 1px 30 %-opacity border on a
+6 % wash; it is now 2px `--salis-orange` on solid `--orange-tint` with ink text, and it gained a
+**link per rejected field**. `Button` gained `loading`: the artboard's .8s spinner with the width
+held by keeping the label in the layout invisible, and `aria-disabled`/`aria-busy` rather than
+`disabled`, because a busy button keeps its orange fill and its place in the tab order.
+
+**Toast, offline banner, toggle, tabs** (`3f34d95`). The toast is now the drawn thing — navy ground,
+32px blue disc, the bright-blue Undo that was missing, 5s, pausing on hover and focus, bottom-start.
+`OfflineBanner` is its own export and `role="status"`, not `role="alert"`, because a flapping
+connection must not cut across a screen reader repeatedly. `Toggle` went from 44×24 (under the 44px
+minimum in its short dimension) to the drawn 52×32. `Tab` got an explicit `h-10`.
+
+**The confirm dialog** needed nothing: `ConfirmDialog` already had the role, the layout and the
+destructive treatment. But `Button`'s own `destructive` *variant* still hovered to the brighter
+orange — wrong in both themes and flipping the label white→dark mid-hover. Fixed in `c3b1580`. It
+has **no call sites**; `DESTRUCTIVE_BUTTON` is what the app uses.
+
+### P6 — Arabic/English interface parity — **DONE** — `c3b1580`
+
+`src/data/chrome-pairs.ts`, 139 pairs, read by `tPair` before its old behaviour. Every label in
+`generated/nav.ts`, the six workshop stages, the CRM pipeline, and the recurring table headers.
+
+**Every value was resolved from the existing Arabic dictionaries by script**, in the same precedence
+`translate` uses — not retyped and not written fresh. A chrome label with no Arabic anywhere is
+deliberately absent and keeps falling back to one line rather than being handed a guess. All 139
+resolved, so nothing is missing.
+
+**Cost, worth knowing before the next eager import.** It has to be eager — English needs the second
+reading at first paint or every label pops from one line to two — and it moves the entry chunk
+**285.0 → 290.4 kB against a 300 kB budget**. That leaves **9.6 kB of headroom where there were 15**.
+
+### P3 — Tablet treatment — **DONE, after shipping broken** — `c3b1580`, fixed in `92e3c86`
+
+A `tablet:` variant for `(pointer: coarse) and (min-width: 861px)`: `Inspection.Tablet` is 1180×820
+landscape, so it is a desktop *layout* whose tablet-ness is target size, not width. Purely additive
+— `MOBILE_QUERY` and its `desktop:` complement are untouched.
+
+**It did not work as first shipped, and nothing caught it.** `screens: { tablet: { raw: … } }` is
+Tailwind 3 syntax; this is Tailwind 4, where a `screens` value is a width. It compiled to
+`max-width: (pointer: coarse) and (min-width: 861px)` — not a length — the build printed
+"Unexpected token ParenthesisBlock" as a warning nothing reads, and **no `tablet:` rule was emitted
+at all**. `lint:css` only checks logical properties, so every gate stayed green over a variant that
+existed in name only.
+
+Now an `@custom-variant` in `src/styles/index.css`, beside the `dark` one, which is where v4 puts a
+variant of its own. It must be `(@media …)` and not a bare `(…)`: the parenthesised form also
+compiles to nothing, silently. **Verify a variant by building a probe class and reading the output
+CSS**, which is how this was confirmed:
+`@media(pointer:coarse)and (min-width:861px){.tablet\:h-14{…}}`.
+
+### P5 — Routes + RBAC for the 6 net-new screens — **SPLIT: gap list DONE, screens DEFERRED**
+
+`DailyClose`, `GoodsReceipt`, `FleetInvoice`, `FleetPortal`, `PartDetail`, `WorkshopSetup` still do
+not exist at any route.
+
+**The routing half cannot be done in a pre-wave, and this is a finding rather than a shortfall.**
+A PRODUCT screen registered with the `PLACEHOLDER` flag counts against `placeholderRoutes`, and
+`uxRatchet` holds `screensWithoutRbacModule`, `loadingStateMissingOnDataBacked`,
+`errorStateMissingOnDataBacked`, `emptyStateMissingOnDataBacked`, `successStateOwed`, `axeUnswept`,
+`tabletUnverified` and `arabicUnverifiedProduct` all at **zero**. So adding a route for a new screen
+requires an RBAC module, all four states, and axe/tablet/Arabic sweeps — i.e. a **fully built and
+swept screen**. "Scaffold the route now, build the screen later" is not a state this repo permits,
+by design. These six are therefore six of the 75 and belong to a wave, not to the shared layer.
+
+Still true and still needed: each needs a component, a line in its `app/src/screens/domains/<domain>.ts`
+barrel, **a line in `app/src/routes/index.tsx`** (each barrel's names are listed there a second
+time; a barrel entry alone never routes — `AGENTS.md` is wrong about this), a route source, and an
+RBAC module.
+
+**The gap list half is DONE** — `24db47c`, published on `docs/gov-access/REGISTER.md` as AGENTS.md
+requires, with two genuinely new rows:
+
+- **G-17, inbound telephony.** `CallScreen` is titled "Incoming call"; nothing in the tree can make
+  a phone ring. `call_logs` is hand-entered and there is no dialer, routing, call state or
+  recording. Buildable as a log entry, not as a screen-pop. `docs/gov-access/telephony.md`.
+- **G-18, inbound messaging.** `Inbox` draws two-way threads;
+  `server/src/integrations/messaging.ts` is **outbound only** with no webhook path and says so
+  itself. A thread of fixture replies would be a fabricated record of what a customer said.
+  `docs/gov-access/inbound-messaging.md`.
+
+Already registered, with the design-port consumers now recorded: Claims → **G-09/10/11**
+(Najm/Taqdeer/Moroor; no ports written, blocked on GV-01); CustomerPay → **G-16** (port built, no
+provider; Moyasar built but unconfigured). All must surface `GovAccessNotConfigured` → **503** with
+bilingual `error.messages.{en,ar}`.
+
+### The completion gate — **DONE** — `24db47c`
+
+`app/scripts/check-design-coverage.mjs`, the **13th link in `gates`**. Per screen: a registry entry
+whose `designSource` and `designMobileSource` point at a **workshop-flow** board (every screen
+already has *a* `designSource`, so "has one" would have read as finished on day one), no
+`PLACEHOLDER`, an RBAC module, a non-empty `dataSource`, all four states, and all four quadrants.
+
+Quadrant sweeps are mechanical: a screen counts as swept when **`app/e2e/quadrants/<Screen>.spec.ts`
+exists**, and the quadrant projects now run that directory. The gate reads `playwright.config.ts` to
+confirm they still do, and reports everything as unswept rather than quietly passing if that wiring
+is removed.
+
+It ratchets in **its own ledger**, `project-control/design-port/COVERAGE.json` — not
+`BASELINE.json`, which `AGENTS.md` forbids editing. The count may fall and never rise, which is what
+lets it sit in `gates` from the start. **Currently 0 of 75 ported, ledger 75.** Both directions were
+tested: lowering the ledger makes it exit 1 and name the regressed screen.
+
+Lower it with `npm run check-design-coverage -- --update`. `--verbose` lists every screen's gaps.
+
+### The three agent definitions — **DONE** — `24db47c`
+
+`salis-design-review` (read-only; carries the hex→token table, because a reviewer who reports
+`var(--salis-orange)` as a mismatch for `#F97316` generates pure noise, and is told which `project/`
+directory is the *old* bundle), `salis-sweeps` (run-only; told the Chromium path the configs get
+wrong, and that moving a ratchet to make a sweep pass is the one forbidden act), `salis-acceptance`
+(read-only; accepts only against pasted evidence, may not accept conditionally, treats a
+hand-edited ratchet as an automatic reject). `salis`, `salis-gate-keeper` and `salis-db-guard` are
+reused as-is — `salis-gate-keeper.md` was corrected from "twelve links" to thirteen.
+
+## Found on the way, not fixed — each is its own small task
+
+- **`app/src/screens/admin/Profile.tsx` sets `aria-invalid` on its password field with no
+  `aria-describedby`**, so the server's refusal is not programmatically associated with the input. It
+  renders its own control instead of using `Field`, which does wire this. Found by a test assertion;
+  out of scope for P8.
+- **`project-control` generated drift.** `npm run registry` rewrites `MASTER_REGISTRY.json`,
+  `STATUS.json`, `TEST_STATUS.json` and `docs/MASTER_SCOPE_REGISTRY.md` with ~161 lines of churn
+  that reproduces on a clean checkout. Every commit on this branch reverted it deliberately. It is
+  a separate cleanup and it will keep reappearing in `git status` after any `npm run gates`.
+- **`Button`'s `destructive` variant has no call sites** while `DESTRUCTIVE_BUTTON` does the work.
+  Two mechanisms for one treatment; both now correct, but one should probably go.
+- **`DemoBadge` fails colour contrast on every route of every demo build**, serious impact, found by
+  the axe inventory while sweeping Inspection. `e2e/a11y-inventory.spec.ts` reports it on
+  `/workshop-inspection` (as `.py-1`) and on `/job-cards` (as `.bg-tint-orange`) — axe names the same
+  element by whichever selector is unique on that page — and it is on all 441, because every shell
+  mounts the badge once.
+
+  **Not the failure its own comment anticipated,** which is why it survived. That comment reasons
+  about `text-salis-orange-ink on bg-tint-orange`, the brand pairing `e2e/a11y.spec.ts` already
+  documents as failing, and picks `text-heading` to avoid it. The actual failure is the *placement*:
+  `bg-tint-orange` is `rgba(249,115,22,.1)` — translucent — and the badge mounts inside the **navy**
+  sidebar and top bar, so the composited background is navy and `text-heading` (`#0B1F3B`) is navy
+  on navy. Measured on `/workshop-inspection`: colour `rgb(11,31,59)`, background
+  `rgba(249,115,22,0.1)`, parent background `rgb(11,31,59)`.
+
+  So swapping the text token does not fix it — the background is the problem, and it changes with
+  wherever the badge is mounted. The fix is to give the badge an **opaque** fill of its own so its
+  contrast is placement-independent, which is a shell change affecting every route and owes its own
+  four-quadrant sweep. Deliberately not done while porting a screen. **Pre-existing: it is not a
+  regression from any ported screen, and `/job-cards` — ported and accepted earlier — fails it
+  identically.** Note that `a11y-inventory.spec.ts` is not one of the 13 links in `npm run gates`,
+  which is how a serious-impact violation on 441 routes stayed quiet.
+
+## Environment notes worth not rediscovering
+
+- **A fresh session container starts empty.** This session's began with no repo and no
+  `~/.claude/`; the repo had to be re-attached and cloned. Anything not committed is gone — which is
+  how the plan was lost.
+- **A re-attached clone has no remote-tracking ref for this branch, and `git status` lies about it.**
+  `git clone --depth 1` leaves a single-branch refspec, `+refs/heads/main:refs/remotes/origin/main`.
+  Checking this branch out of `FETCH_HEAD` therefore creates no `refs/remotes/origin/claude/…`, and
+  `git push -u` writes the upstream *config* but cannot store the tracking *ref* — so `git status -sb`
+  prints a bare branch name with no ahead/behind, `git log @{u}..HEAD` fails outright with
+  "not stored as a remote-tracking branch", and anything reading those (a stop hook, a status line)
+  reports unpushed commits that are already on the remote. It cost one false alarm here: the hook
+  counted the branch's 10 commits ahead of `main` and called them unpushed while `git ls-remote`
+  showed the remote branch at exactly local `HEAD`.
+  Fix it once per clone, before trusting any push status:
+  ```
+  git config --add remote.origin.fetch \
+    '+refs/heads/claude/design-implementation-69zk0o:refs/remotes/origin/claude/design-implementation-69zk0o'
+  git fetch origin claude/design-implementation-69zk0o
+  ```
+  **Verify a push against `git ls-remote origin <branch>` rather than `git status`** in a clone that
+  has not had this done — `ls-remote` asks the remote and is the only answer that means anything.
+- **`npm install` is needed** in `app/`, `server/` and `packages/contract/`.
+- **Playwright configs point at the wrong Chromium.** All three hardcode `chromium-1194`;
+  `/opt/pw-browsers/chromium` is what exists. `smoke` and `audit-arabic` resolve it themselves, but
+  any `npx playwright test` run needs `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- **`npm run build` refuses without `SALIS_BUILD_KIND`.** Use `SALIS_BUILD_KIND=demo npm run build`
+  locally; `check-bundle` needs a build first.
+- **PostgreSQL 16** is installed; `pg_ctlcluster 16 main start` makes the 294 server specs runnable.
+- **The full `app` suite is 312 files / 6005 tests, ~5½ minutes.** `gates` is ~2 minutes. Budget
+  about 8 minutes per verification cycle and batch related edits into one.
+- **`check-tokens` reads comments.** A token's hex quoted in a doc comment counts as an inline
+  literal against a budget of 3. Name tokens in prose instead; this cost one debugging round.
+
+## Verified state of the branch at the end of the pre-wave
+
+From `app/`, at `24db47c`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden / 0 drift /
+3 inline (baseline untouched), i18n 6688 of 6688, `check-design-coverage` 0 of 75 ported against a
+ledger of 75 · `lint:css` clean · `lint:a11y` clean · `typecheck` clean · `check-bundle` OK at
+290.4 kB of 300 kB · **312 test files, 6005 tests passed**, 1 expected fail.
+
+No ratchet in `BASELINE.json` was raised, and the file was not edited.
+
+## Wave 1 — the Workshop flow pilot, started
+
+### The pilot set is the canvas's own first section, not a guess
+
+`canvas.json` carries 85 `title1` notes that label vertical sections, and the
+boards' `y` places each one. The first section is literally **"سطح المكتب ·
+Desktop — Workshop flow"**, and the screen is identified by its `x` column,
+consistent across the Desktop, Mobile and both Dark sections. The pilot is
+those **8 columns**, in order:
+
+| x | Screen | Boards |
+|---|---|---|
+| 0 | **Main** (the Dashboard) | `Main{,.Dark}` + `Dashboard.Mobile{,.Dark}` |
+| 1520 | **JobCards** | `JobCards{,.Dark,.Mobile,.Mobile.Dark}` |
+| 3040 | **JobCardDetail** | same four |
+| 4560 | **CheckIn** — stage 1 | same four |
+| 6080 | **Inspection** — stage 2 | same four, plus `Inspection.Tablet{,.Dark}` |
+| 7600 | **Estimate** — stage 3 | same four |
+| 9120 | **QualityCheck** — stage 5 | same four |
+| 10640 | **Delivery** — stage 6 | same four |
+
+**Stage 4, Repair, is not in this section.** The rail is six stages
+(`WORKSHOP_STAGES`) but the canvas draws five of them here; `RepairGuide` sits
+in "Inspections & repair guides" instead. So the pilot covers the flow with a
+gap at Repair, which is the canvas's choice and not an omission to fix.
+
+### Done this wave so far
+
+- **The denominator was wrong, and is now 72** — see P-gate below and `e78a1a7`.
+- **P2's open decision is settled** — `e78a1a7`. `AppShell` hands a ported route
+  the whole mobile column via `src/components/shell/mobile-chrome.tsx`, and the
+  tablet gate's contract is **met as written, not changed**: the artboards reach
+  navigation through the tab bar's "More", and `MobileTabBar`'s `onOpenNav`
+  renders that as the `button[aria-label="Open menu"]` the gate looks for. The
+  opt-in set ships empty; each screen adds its route in its own commit.
+- **The registry can now say which design a screen was built from** —
+  `515f9f8`. `project-control/design-port/PORTED.json`, read by
+  `build-registry.mjs`. Deliberately a list and not a filesystem check: P1
+  imported all 291 boards at once, so "a board exists" is true everywhere and
+  would have marked the port finished on day one.
+- **The first screen is ported and the gate has moved** — `JobCards`, both
+  compositions, `39cf86d` / `48d8054` / `648edb8`. The ledger is 71 and
+  `PORTED.json` is no longer empty, so the recipe below is proven rather than
+  proposed.
+- **The second screen is ported** — `JobCardDetail`, both compositions.
+- **The third screen is ported, and the gate was fixed to see it** — `CheckIn`.
+- **The fourth screen is ported, and P3's `tablet:` variant is now proved** —
+  `Inspection`, all three compositions. It is the only screen in the port with
+  tablet boards, so it is the one that could prove the variant; it is measured
+  in the built CSS *and* on a rendered box.
+- **The fifth screen is ported** — `Estimate`, both compositions. The money
+  screen, and the one that needed the least new machinery: every seam it wanted
+  already existed. **Five of 72 done, 3 of the pilot's 8 to go** —
+  `QualityCheck` (T1, claimed), `Delivery` (T2, free) and `Main` (T3, claimed).
+
+### Screens
+
+**JobCards — DONE, both compositions.** Mobile `92e3c86`, desktop `39cf86d`, sweep `48d8054`,
+ledger `648edb8`. `e2e/quadrants/JobCards.spec.ts` is green **32/32** across all four quadrants
+(was 16/16), `/job-cards` is in `OWNS_MOBILE_CHROME`, and JobCards is in `PORTED.json` — **the
+first of 72 to clear the coverage gate**, which now reads 1 of 72 against a ledger of 71.
+
+Three things the mobile board draws that are deliberately absent, because the data does not exist:
+the **plate** and the **total** on each card (`RowOf<'jobs'>` is `{id, cust, veh, svc, st, pr}` —
+no plate, no money), and the header's **"· 27 open"** ("open" is not one of the four statuses the
+data has, so the figure would encode a definition nobody agreed). The filter-pill counts are real,
+derived from the statuses actually present rather than the board's five fixture labels.
+
+#### The desktop board has seven columns, not ten — and five things are owed
+
+The handover rounded this and the rounding mattered. `JobCards.dc.html`'s `colDefs` is **seven**
+columns, and three of the fields that read as missing columns are **sub-lines inside cells**: the
+date under the job number, the phone under the customer, the plate under the vehicle. So the
+unbacked set is two whole columns and two sub-lines, not four columns.
+
+Re-verified by typecheck, not by reading. A probe asking for six keys returned one error each:
+`RowOf<'jobs'>` is exactly `"id" | "cust" | "veh" | "svc" | "st" | "pr" | keyof EntityMeta`, so
+`stage`, `assignedTechId`, `plate`, `phone`, `total` and `promisedAt` are **all** absent.
+
+| Board field | Where it sits | Shipped? |
+|---|---|---|
+| job id | column | **yes** — mono, LTR |
+| date | sub-line under the id | **yes**, as `_createdAt` labelled "Opened" — see below |
+| customer | column | **yes** |
+| phone | sub-line under the customer | **no** — belongs to the customer |
+| vehicle | column | **yes** |
+| plate | chip under the vehicle | **no** — belongs to the vehicle |
+| service | column | **yes** — `ServiceBadge`, deliberately not the board's plain text |
+| status | column | **yes** — `StatusBadge` |
+| technician | column | **no** — not on the row, and an id would need a name lookup |
+| total | column | **no** — belongs to an estimate or invoice |
+
+**Two deliberate deviations from the board, both confirmed by the owner — do not "fix" either.**
+A design reviewer diffing the screen against `JobCards.dc.html` will find both, so they are
+recorded here rather than rediscovered each time:
+
+- **Service renders as a `ServiceBadge`; the board renders it as plain text** (`<td>{{ j.svc }}</td>`,
+  no chip style — only `st` is chipped there). The handover's own column table specified
+  `ServiceBadge`, the mobile half and the pre-port desktop both used it, and dropping it would have
+  been a visual regression for no gain. Owner confirmed 2026-11-02: keep it.
+- **Priority is a column; the board has none** — see below.
+
+**Owner's decision, 2026-11-02: ship what has data, record the rest as owed.** Nothing was
+invented. Five items are owed, and the fifth was found on the way:
+
+1. **technician column** — needs `assignedTechId` on the app's `jobs` row *and* a technician-name
+   lookup. The contract already has the id (below).
+2. **total column** — needs an estimate or invoice join.
+3. **phone sub-line** — needs a customer join.
+4. **plate sub-line** — needs a vehicle join.
+5. **the Export button** — the board draws it and `GET /jobs/export` **already exists** on the
+   server (`routes/collections.ts`, generic per collection, gated on `jobcards:x`, audited). What
+   is missing is on the app side: `Collection` in `app/src/data/repository/types.ts` has no
+   `export` method, so there is nothing to call. Shipping the button would have been a control that
+   does nothing — which is what `screens/finance/Invoices.tsx` does today
+   (`onExport={async () => { /* server-side export */ }}`), and that pattern was deliberately not
+   copied.
+
+**The widening task is smaller than it looks for two of those, and bigger for the rest.** The
+contract's `jobCardRow` is *already* much wider than the app's type admits — it carries `stage`,
+`assignedTechId`, `vehicleBrand/Series/Model/Year`, `odometerKm`, `expectedMinutes`, `etaAt` and
+more. The app's `jobs` collection is typed off the **fixture** shape
+(`WithMeta<(typeof T.JOBS)[number]>` in `repository/collections.ts`), not off the contract, so
+`stage` and `assignedTechId` are a *typing* gap on the client, not missing server work. Plate,
+phone and total are genuinely absent even from the contract and need the joins. A job list joining
+vehicle, customer and invoice is a **read model**, not a wider table — that design question is
+still open and still belongs to its own task.
+
+**The date is `_createdAt` and the screen says so.** Owner's call, and the board's own fixtures
+settle the semantics: they run *backwards* against progress — `Ready` on 23 Oct, `Checked in` on
+24 Oct — which is a check-in date, not a delivery promise. It renders as "Opened ⟨date⟩" through
+`formatDate`, so neither reading is left to the reader. Two things to know: `EntityMeta` makes
+`_createdAt` **optional**, and the mock repository stamps meta on **create only** (`applyMeta` has
+two call sites, both creates) — so the five seeded demo rows carry none and the line is correctly
+absent in a demo build. Against the server it is real, because the contract's `jobCardRow` is
+`appRow(…)`, which merges `entityMeta`.
+
+**Priority is shipped and is not on the board.** The board spent that slot on technician and
+total. `pr` is real data the screen already showed, so matching the board exactly would have
+dropped a working column to gain two that cannot be filled. Six columns ship, not five.
+
+#### What the shell already owned, so the screen did not draw it
+
+Only the **breadcrumb** was added. `AppShell` renders `Topbar` above every desktop route and it
+already carries the 44px notifications button the board draws; page padding, the max width and the
+backdrop are the shell's too. Drawing the board's header strip would have put a second header
+inside a padded one. The breadcrumb had no equivalent anywhere in the app — it is the first one.
+
+**Pagination needed no new component.** `DataTable` already takes a `pagination` prop and
+`Pagination` renders a real "from–to of total" with translated controls, so the board's footer was
+slicing, not building. The board's "of 27" is a fixture; the total is `filtered.length`. Narrowing
+resets to page 1 **and** the page is clamped, because `filtered` can shrink without anyone
+narrowing it.
+
+**`DataTable` gained a `toolbar` slot** — the board puts search and the filter trigger in a padded
+strip with a bottom hairline *inside* the table's own card, not in a card above it, and the
+remaining list boards draw the same strip. The board's two pickers next to the search ("Technician",
+"This week") were not built: one needs technician data the row lacks, the other a date filter. The
+screen keeps its real `AdvancedFilters` panel instead.
+
+**Still descoped, unchanged:** row selection, the navy bulk bar, select-all. The desktop spec
+asserts there is no checkbox in the table, so the descope is pinned rather than remembered.
+
+#### What the quadrant run found
+
+- **`nav [aria-current="page"]` matches two elements, not one.** The sidebar's active link carries
+  it as well — correctly — so the breadcrumb's trailing crumb has to be located as
+  `nav span[aria-current="page"]`. It is a `span` and not a link precisely because it is the page
+  you are already on. This failed strict mode in **all four** quadrants, so it was not a
+  language-specific bug like the first run's `/open menu/i`; it is simply a loose locator, and the
+  desktop's extra `nav` is what exposed it.
+- **`check-a11y` reads comments, exactly as `check-tokens` does.** Quoting the board's own labelled
+  breadcrumb nav inside a comment in `ar-supplement.ts` failed `lint:a11y` as a literal
+  `aria-label`. WAVE-0 already warned about a hex in prose; the same applies to an attribute in
+  prose. Name it in words.
+- The anti-fabrication assertions pass in both scripts: the table's text matches neither a currency
+  nor a Saudi plate pattern. That is the gate for the one class of error no static check can see.
+
+#### Added to the Arabic catalog (JobCards)
+
+One key, `"Breadcrumb"` → `"مسار التنقل"`, in `ar-supplement.ts`. Taken from the artboard, which
+labels that landmark in both scripts — the design's own word, not a fresh translation.
+`ar-coverage.test.ts` holds `AR_SUPPLEMENT`'s orphans at **zero** (a stricter rule than the
+`ar-overrides-*` ratchet), so the key is used by the source that asked for it.
+
+#### A Tailwind utility was compiling to nothing, and one was mine
+
+`bg-salis-blue-bright` on JobCards' active filter pill **emitted no CSS at all** — fixed in
+`25fad69`. `tailwind.config.js` nests the token as `colors.salis.bright`, so the utility is
+`bg-salis-bright`; the longer name matches no key and Tailwind says nothing about it. The count
+chip had no background from `39cf86d` until the fix.
+
+**This is P3's failure mode in utility form, and it is worth a standing habit.** `check-tokens`
+cannot see it — the name holds no hex and no forbidden hue, it is simply not a class — and no other
+gate reads emitted CSS. The only check that works is the one P3's entry already prescribes: build
+and grep `dist/assets/*.css` for the class name.
+
+**Nine more dead call sites remain, all pre-existing and all outside the two ported screens:**
+
+| File | Dead utility |
+|---|---|
+| `components/shell/Sidebar.tsx:49` | `text-salis-blue-bright` |
+| `components/shell/Sidebar.tsx:67,92,134,156` | `outline-salis-blue-bright` |
+| `components/ui/Toast.tsx:138` | `text-salis-blue-bright`, `outline-salis-blue-bright` |
+| `components/ui/Toast.tsx:147` | `ring-salis-blue-bright` |
+| `components/shell/MobileShell.tsx:324` | `ring-salis-blue-bright` |
+
+Two of those are not cosmetic, and one **contradicts this file**: P8's entry records "the
+bright-blue Undo that was missing" as shipped in `3f34d95`. It was never emitted — `Toast`'s Undo
+is not bright blue. The Sidebar wordmark's "AUTO" is not either. Correct the P8 claim when the call
+sites are fixed; it is a one-token change each (`salis-blue-bright` → `salis-bright`) and its own
+commit.
+
+### Screens — JobCardDetail
+
+**JobCardDetail — DONE, both compositions.** The pilot's second screen, against
+`JobCardDetail.dc.html` and `JobCardDetail.Mobile.dc.html`.
+
+**The data situation was far better than JobCards', and most of the board is real.** What looked
+like the hard parts turned out to exist:
+
+- **Work items** — `GET /jobs/:id/work-lines` has an app-side client already
+  (`screens/workshop/api.ts`, `fetchWorkLines`), used by `TechnicianRepairPanel`. So the board's
+  list, and its "N of M done", are the live state of the card's approved estimate lines. Read-only
+  here; the technician's repair panel owns the toggle.
+- **The "Suggestion only" callout** — `inspectionFindings` carries `jobCardId`, `item`/`itemAr`,
+  `severity` and `estimateLineId`. A finding whose `estimateLineId` is null is on nobody's
+  estimate, which is exactly what the board's wording claims: proposed, not approved. Real.
+- **The activity timeline** — `history.job(jobRef)` is a server computation over the audit log
+  carrying action, actor, role, time and reason. `JobDetail` already rendered it; the verbs moved
+  to `stages.ts` as `AUDIT_ACTION` so one audit row cannot read as two different events depending
+  on which screen opened it.
+- **Plate, VIN, odometer, technician, the customer's phone, the estimate-approval chip and
+  subtotal/VAT/total** were all already resolved by the pre-port screen.
+
+**What the boards draw that the data cannot fill** — nothing invented, all owed:
+
+| Board element | Why not |
+|---|---|
+| **Bay** (the hero's "Tech · Bay") | No column on `job_cards`. The cell carries the technician's specialty instead, which the record holds. |
+| **A promised delivery time** | There is no `promisedAt`. See the decision below. |
+| **Hours per work item** ("1.0 h") | `jobWorkLine` carries no duration. `expectedMinutes` is one figure for the whole card. |
+| **A third work-item state** | The board chips Done / In progress / Not started; `done` is a boolean, so two states ship. |
+| **The parts/labour split** in totals | `invoices` exposes subtotal, tax and total. Splitting in the browser is a frontend financial calculation, which Part 5b forbids outright. Work lines carry `kind` but no prices, so grouping them yields no money either. |
+| **The free-form technician note** (the board's write box) | No `job_notes` table and no endpoint anywhere. See the decision below. |
+| **"via WhatsApp 11:42 AM"** under the approval | Inbound messaging does not exist (G-18), so neither the channel nor the time of a customer's reply is recorded. |
+| **"Request parts"** | `PartsRequest` is one of the 72 and has no route; `/technician-portal-parts` is the technician portal's own screen, not a shop-side destination. |
+| **"Update customer" / "Message customer"** | No app-side messaging client. Both would be controls that do nothing. |
+| **The mobile header's "More" overflow** | No record menu behind it — and the route needs a navigation opener. See below. |
+
+**Three decisions taken by the owner, 2026-11-02:**
+
+1. **The "Promised" cell renders CC-08's `etaAt`, labelled "Expected done".** `etaAt` is a finish
+   estimate the job-timer routes derive from `expectedMinutes` — real, already rendered by
+   `FloorBoard` and the client portal under that same label, which is why no new Arabic was needed.
+   It is *not* a commitment given to a customer, so it is not called "Promised": that would be the
+   same error as JobCards' creation-date-as-delivery-date. `etaPaused` reads as paused rather than
+   showing a stale time, and a row with no `etaAt` reads "No estimate yet".
+2. **The technician-notes card shows the per-line notes that exist, read-only.** A technician
+   records a note against a work line as they complete it — `note`, `doneBy`, `doneAt` — which is a
+   real note with a real author and a real time. The board's write box is absent rather than wired
+   to nothing. The free-form card-level note is owed.
+3. **The activity timeline is composed from real stamps.** In practice it renders the audit trail;
+   that seam is **live-only and deliberately has no fixture** (the repository's own comment says a
+   mocked history would be the fake-completion it refuses), so in a demo build `history` is `null`
+   and the card falls back to the stamps the record itself carries — card created, estimate
+   approved, each line completed. Both paths are events the server wrote. Neither is synthesised
+   from the row's current stage, which is what `VehicleDetail` does for its "service history" and
+   what this deliberately does not.
+
+**Kept though the boards do not draw them**, by the Priority precedent — dropping working features
+to match an artboard loses data to gain nothing: the service chip in the hero, `AssignmentOfferPanel`
+(CC-03), `PartWarrantyPanel`, the billed-parts list and `CloseJobCardButton`.
+
+#### The mobile half now owns its chrome, and the tablet gate's contract still holds
+
+`/job-card-detail` joins `OWNS_MOBILE_CHROME`. Before this the shell's `MobileHeader` and the
+screen's own navy bar were **both** on screen at a phone width — the exact defect that opt-in
+exists to remove.
+
+It is a *detail* screen, so its chrome is `MobileSubHeader` (back chevron + the code) and
+`MobileActionBar`, not `MobileTopHeader` and `MobileTabBar`. That matters for the tablet gate:
+there is no tab bar, so the "Open menu" button the gate requires on all 441 `data-shell="app"`
+routes comes from **the header's own "More" control**, which the board draws and which has no
+record menu behind it. Same reasoning as `MobileTabBar`'s "More" on the root screens — the
+design's overflow affordance is the navigation entry point, named for what it opens. The gate's
+contract is met as written, not changed.
+
+#### JobCards' rows pointed at the wrong screen
+
+**Found while porting this, and fixed on the owner's call.** Both of JobCards' compositions
+navigated to `/job-detail` — screen `JobDetail`, which has **no workshop-flow board**, is **not one
+of the 72**, and comes from the older flat bundle. `JobCards.dc.html` links its row to
+`JobCardDetail.dc.html`. So the designed detail screen was unreachable from the list designed to
+open it, and the port would have shipped behind a door nobody opens.
+
+Both call sites now go through one `JOB_CARD_ROUTE` helper in `JobCards.tsx`. No test depended on
+the old destination; the component tests render `JobDetail` directly at its own route, which still
+answers.
+
+**Still owed: two screens render one job card.** `JobDetail` (366 lines) and `JobCardDetail` both
+show a job card, with different features — `JobDetail` has inspection evidence, attachments and
+delete, which the ported screen does not. Which one survives is undecided and is its own cleanup;
+this only fixed which one the board's row points at.
+
+#### Structural changes the reskin forced
+
+- **The screen is two files now.** `check-ux-ratchet` holds `sourceFilesOver1000Loc` at **zero**
+  and the two compositions plus their panels came to **1,097 lines**. The screen keeps the data
+  resolution and the two layouts (409 lines); `job-card-detail-parts.tsx` holds everything either
+  layout renders (737). The ratchet was not raised — this is what it is for, and
+  `towing-shared.tsx` is the existing precedent for a sibling parts module.
+- **Three tests were updated**, each because the reskin intentionally changed structure and each
+  keeping the test's stated intent:
+  - `tests/workshop-next-step.test.tsx` asserted the literal text "Next step". The stage action is
+    the board's primary CTA now and sits in the hero (and in the phone's action bar), so the test
+    asserts the button and the navigation — which is what its own docstring says it is about.
+  - `workshop-job-card-detail.test.tsx` asserted the Arabic panel titles "العميل والمركبة" and
+    "التعيين والجدول". Those were the pre-port screen's own headings; the board puts the vehicle's
+    identifiers in the hero's `dl` and has no assignment panel, so neither exists. It now asserts
+    "بنود العمل", "العميل" and "النشاط".
+  - The same file asserted the mobile stage strip as `ol.overflow-x-auto` with six `li`. The board
+    draws six `aria-hidden` bars with the stage named beside them in words, which is the better
+    arrangement — six coloured bars are nothing to a screen reader — so the test asserts the
+    sentence and that the bars are six and decorative.
+
+#### Two more silent-nothing traps, both caught by existing guards
+
+- **`Icon name="Ellipsis"` renders nothing.** The generated registry exposes lucide's `Ellipsis`
+  under the key `MoreHorizontal` (`MoreHorizontal: Ellipsis`), and the board's vertical variant is
+  not in the registry at all. `src/components/ui/icon-registry.test.ts` catches this by name and
+  did — worth knowing because the failure is invisible in the browser.
+- **An uncovered `t()` key fails `check-i18n`,** so an empty state's description cannot be written
+  freely. The work-items empty state ships with its covered title alone rather than a description
+  translated by guess.
+
+#### Added to the Arabic catalog (JobCardDetail)
+
+Six keys in `ar-supplement.ts`, every one lifted from the artboards, which write both scripts side
+by side: `Work items` → بنود العمل · `Suggestion only` → اقتراح فقط · `Add to estimate` →
+إضافة لعرض السعر · `Technician notes` → ملاحظات الفني · `Not started` → لم يبدأ ·
+`Vehicle received` → تم استلام المركبة.
+
+Nothing was translated by guess. Where the board's Arabic and the app's established term differ —
+the board writes Activity as "السجل" and Totals as "الملخص المالي", the dictionaries say "النشاط"
+and "الإجماليات" — **the dictionary wins**, which is P6's rule: a chrome label is resolved from the
+existing Arabic rather than retyped from an artboard, so one term does not read two ways across the
+app.
+
+### Screens — CheckIn
+
+**CheckIn — DONE, both compositions.** Stage 1, against `CheckIn.dc.html` and
+`CheckIn.Mobile.dc.html`. The screen is registered as **`WorkshopCheckIn`**, which is why the
+coverage gate had to be fixed first.
+
+#### The gate could not resolve six of the pilot's eight screens
+
+**Found here and fixed in `d25aa8c`.** The gate matches a board to a registry entry by name, and
+only `JobCards` and `JobCardDetail` have names that match. It reported the other six as
+`no registry entry`, which reads as "not built yet" and was not that at all:
+
+| Canvas board | Registry entry |
+|---|---|
+| `CheckIn` | `WorkshopCheckIn` |
+| `Inspection` | `WorkshopInspection` |
+| `Estimate` | `WorkshopEstimate` |
+| `QualityCheck` | `WorkshopQC` |
+| `Delivery` | `WorkshopDelivery` |
+| `RepairGuide` | `AR-Repair-Guide` (to confirm when it is ported) |
+
+`STEM_ALIAS` could not express this. It folds two *canvas stems* into one screen and doubles as a
+registry lookup only because the Dashboard's second stem (`Dashboard`) happens to also be its
+registry name — a coincidence that does not generalise, and using it here would have meant
+declaring a stem no board is named after. So each script now carries an explicit map in the
+direction it asks about: `REGISTRY_ALIAS` in `check-design-coverage.mjs` ("which registry entry is
+this board's?") and an entry in `build-registry.mjs`'s existing `CANVAS_NAME` ("which board is this
+entry's?"). Both are seeded with `CheckIn → WorkshopCheckIn` only, and an entry is added as the
+port reaches each screen.
+
+**Deliberately explicit rather than a `Workshop` prefix rule**: `KioskCheckIn` is also a check-in
+screen and is not this one. It maps names and nothing else — the screen still has to earn its row.
+The denominator is untouched at 72, because the alias is read when a registry entry is looked up
+and not when the canvas is collapsed.
+
+**The thing to carry forward: this gate had only ever been exercised on the two screens whose names
+line up.** Expect to add an alias entry with each of the next five, and `PORTED.json` keeps the
+canvas's name (`CheckIn`, not `WorkshopCheckIn`).
+
+#### Most of the form was already real
+
+The walkaround photos through `inspectionFindings`/`inspectionMedia`, the garage's own
+`requirePhoto` / `conditionLog` policy blocking completion, the policy-gated add-on packages from
+`cannedJobs`, and the transition itself were all already there. The reskin is the board's layout
+plus two additions.
+
+**Completing check-in now writes the two fields that have columns.** `odometerKm` and `complaint`
+are on the contract's `jobCardRow` and `jobCardUpdate`, and the screen was collecting both and
+putting them only into the transition's audit reason — free text capped at 500 characters. They are
+PATCHed onto the card now, which is what the board's fields imply and what `JobCardDetail`'s hero
+and the odometer-rollback check already read. Owner's call. An empty or non-numeric reading sends
+nothing rather than `0`, and a failed PATCH aborts before the transition rather than advancing the
+stage with the record unwritten. Fuel, belongings and accepted add-ons have no columns anywhere and
+still travel in the reason.
+
+**The technician picker is real, and it corrects this file** — see the Decisions correction below.
+`POST /jobs/:id/assign` sets `assignedTechId` *and* files the offer. Only technicians the server can
+address by id are offered: the collection is typed off a fixture whose rows are
+`{name, specialty, jobs, rating}` with **no id**, so the id is the row's `_id` — present on a live
+read, absent on a seeded demo row. A row without one is not offered rather than offered and refused,
+which is why the Assignment panel shows its empty state in a demo build.
+
+#### What the boards draw that the data cannot hold
+
+| Board element | Why not |
+|---|---|
+| **Bay** | No column. Same as the detail board. |
+| **Promised time** | No `promisedAt` — and here it is an *input*, so shipping it would accept a time and drop it. |
+| **"Save draft" / "Save"** | Nothing persists a partial check-in; the only write is completing it. |
+| **"Customer signed the arrival condition"** | No check-in signature is stored anywhere; `deliverySignoff` is the handover at the other end of the flow. |
+| **Six named photo tiles + "4 of 6 required"** | `inspectionMedia` carries no angle, so a photo cannot claim to be the dash rather than the interior. The walkaround strip is the real record and the policy is still enforced against it. |
+| **The visible-damage diagram** | Nothing stores diagram coordinates. `inspectionMedia.annotations` marks up a *photo*, which `InspectionEvidence` already draws inside the walkaround strip, so damage is recorded there. |
+| **An editable plate** | The board makes it the one editable identity field; the plate belongs to the vehicle record and nothing here writes one. |
+| **Any way to reach navigation on the phone** | The board draws none at all — see below. |
+
+#### Two deliberate improvements on the boards
+
+- **The fuel gauge is a radiogroup of five**, not the board's row of `aria-pressed` buttons. It is
+  one choice of five, which is what `role="radio"` says and what a screen reader navigates with
+  arrows. The ends read `Empty` / `Full` rather than the board's `E` / `F`: those are glyphs on a
+  dial, and a bare "E" on an Arabic page says nothing. Both words were already in the dictionaries.
+- **The subtitle is the card's own `_createdAt`,** not the clock. A check-in screen reopened
+  tomorrow must not relabel yesterday's arrival as today's.
+
+#### The phone board draws no nav opener, so one was added
+
+`/workshop-check-in` joins `OWNS_MOBILE_CHROME` with `MobileSubHeader` over one scroller over
+`MobileActionBar`. Unlike `JobCardDetail.Mobile`, whose "More" control could be repurposed, **this
+board draws no overflow control at all** — so the navigation opener in its header is an addition
+rather than a reskin of something drawn. `e2e/tablet.spec.ts` requires a visible "Open menu" button
+on every `data-shell="app"` route at a mobile width, 441 routes ratcheted at zero, and a stage
+screen is one of them. The artboards simply do not show how this screen reaches navigation; the
+shell's drawer is the answer the rest of the app already uses. Verified: 66 tablet-gate tests pass
+across the three ported routes on every portrait and landscape viewport.
+
+`StageSegments` moved to `stage-chrome.tsx` now that a second board asks for it — `JobCardDetail`
+puts the bar inside a card, `CheckIn` in a strip of its own, so only the bar is shared. Always
+`aria-hidden`; both boards name the stage in words beside it.
+
+#### Added to the Arabic catalog (CheckIn)
+
+Four keys, all lifted from the boards: `Vehicle & customer` → المركبة والعميل ·
+`Condition on arrival` → حالة المركبة عند الاستلام · `Auto-filled from vehicle history` →
+عُبّئت تلقائياً من سجل المركبة · `Last recorded` → آخر قراءة مسجلة.
+
+Everything else was already covered and is reused rather than retyped (P6) — including
+`Vehicle Check-In`, whose stored Arabic (استلام المركبة) is already the desktop board's own h1.
+
+### Screens — Inspection
+
+**Inspection — DONE, all three compositions.** Stage 2, against `Inspection.dc.html`,
+`Inspection.Mobile.dc.html` and `Inspection.Tablet.dc.html`. Registered as
+**`WorkshopInspection`** at `/workshop-inspection`; `Inspection ↔ WorkshopInspection` added to
+both alias maps in the same change. Six boards — the **only** screen in the port with tablet
+ones.
+
+#### P3's `tablet:` variant is now proved, not assumed
+
+**It works, and it is measured in two places.** The variant had shipped compiling to nothing once
+(`screens: { tablet: { raw: … } }` is Tailwind 3; this is Tailwind 4) with every gate green over
+it, so "does the tablet treatment render" was treated as a claim to prove:
+
+1. **In the built CSS.** A probe class was built and grepped before any of the screen was written,
+   then the screen's own utilities were checked the same way after it. The shipped
+   `dist/assets/index-*.css` carries
+   `@media(pointer:coarse)and (min-width:861px){.tablet\:h-10{…}.tablet\:h-16{…}.tablet\:min-h-14{…}.tablet\:w-16{…}.tablet\:gap-2{…}.tablet\:rounded-xl{…}.tablet\:text-label{…}.tablet\:text-copy{…}}`
+   — real rules inside the right query. **A `grep` of `src/` would have proved nothing**, which is
+   the whole lesson of the first failure.
+2. **On a rendered box.** `e2e/quadrants/Inspection.spec.ts` emulates a touch device at the tablet
+   board's own 1180×820, asserts
+   `matchMedia('(pointer: coarse) and (min-width: 861px)').matches` is true **first** — without
+   that the height check would pass for the wrong reason, since a 44px target is correct on a
+   mouse — and then measures a row's choice button at ≥60px against the desktop's 44.
+
+**The tablet board is one composition, not a third layout, and `src/styles/index.css` already said
+so.** Its own comment reads "tablet-ness is target size rather than width: 56px back, 64px choice,
+photo and CTA". The board is 1180×820 *landscape* — a desktop layout — so the desktop tree carries
+the variant and the targets grow. What the tablet board draws and this does not: its own navy
+header (the shell owns the header above every desktop route) and its 260px
+one-section-at-a-time rail (the desktop grid already shows all six categories at once, so the rail
+would be a second way to reach the same rows).
+
+#### The row control: three buttons over five stored rungs
+
+The ladder is `ok | monitor | attention | urgent | unsafe`. All six boards draw **three** buttons —
+سليم · OK, متابعة · Monitor, يحتاج إصلاح · Needs repair. Shipped so the third button records the
+first repair rung and opens the escalation chips, which keeps `urgent` and `unsafe` recordable
+instead of dropping two rungs to match a button count.
+
+**The old local-only `N/A` mark is gone.** The boards draw no fourth button, and the pre-port
+screen's own comment conceded it "clears if the page reloads" — a state the server has no record of
+either way. Completion now means every point has a finding.
+
+#### The checklist is deliberately NOT the boards'
+
+The boards draw **four** categories over **fifteen** points; the screen keeps the app's **six** over
+**twenty-two**. Two reasons, and the first is data integrity rather than taste:
+
+- **A finding joins its checklist point by its `category` and `item` strings** — that is what
+  `findingByKey` matches on. Renaming a point orphans every finding already recorded against the
+  old name, and the screen would then present work a technician had already done as still owed.
+  The boards split the brake pads front/rear, which is exactly such a rename.
+- The boards drop the shock absorbers, the fluids and the body walk entirely. Adopting that narrows
+  what an inspection covers, which is a product decision and not a reskin — the same reasoning as
+  JobCards' priority column.
+
+Consequence worth recording: a finding whose `category`/`item` is not in `CATEGORIES` is invisible
+on this screen. That was already true before the port and is **owed**.
+
+#### What the boards draw that the data cannot hold
+
+| Board element | Why not |
+|---|---|
+| **The result panel's measurement list** — front pads 2 mm, rear pads 3 mm, tread 5.5 mm, battery 12.5 V · 82% | `inspectionFindingRow` carries **no reading and no unit**. Confirmed against the contract, not inferred: the row is category/item/severity/notes/`estimateLineId`/review-gate columns and nothing numeric. A figure on a workshop's own record of a customer's brakes is the one class of error no static gate catches. |
+| **The "OBD codes · None" line** | `ObdReadingRow` is `{deviceId, deviceCode, dtc, desc, severity, source, cleared, at, mock}` — **keyed by device, with no link to a job card or a vehicle**. So "no fault codes" would be an assertion about a customer's car made from nothing. |
+| **The card-level add-photo tiles** (desktop aside, phone action bar, 52px) | A photo is uploaded against a finding — `POST /inspection-findings/:id/media` — so neither tile has one in hand. The per-row control opens the panel that does, which is also what the tablet board's per-row photo target becomes. |
+| **The tablet board's "Saved automatically" / "Next section" footer** | The first is true and unremarkable (each verdict is a request); the second navigates a rail this composition does not have. |
+
+#### Two things the boards asked for that turned out to be real
+
+- **The plate**, in the desktop header beside the vehicle. Read off the `vehicles` row the card's
+  customer and vehicle resolve to — `make === job.veh && owner === job.cust`, the same lookup
+  `JobCardDetail` uses — and simply absent when it does not answer.
+- **The technician's name**, in the subtitle. `useEntity('technicians', job.assignedTechId)`. Absent
+  on a demo build, where no card is assigned, which is the honest reading rather than a gap.
+
+> **A quadrant assertion was wrong, not the screen, and the difference matters.** The spec first
+> forbade a Saudi-plate pattern anywhere in `main`, copying `JobCards.spec.ts`. It failed in all
+> four quadrants — because `VEHICLES[0]` genuinely carries `RUH 4821` for this card's customer and
+> vehicle, so the plate on screen is data that answered. JobCards' rule is right *there* (its
+> `RowOf<'jobs'>` has no plate at all and the list draws no vehicle record) and wrong here.
+> Forbidding it would have pinned the screen to showing less than it holds. The spec now pins the
+> plate to the header's own structure instead, and the anti-fabrication test checks for a
+> measurement, a voltage, a percentage and a currency — the things that really cannot exist.
+
+#### `categoryAr` / `itemAr` are left unwritten, on purpose
+
+`inspectionFindingCreateBody` accepts both, and the boards supply Arabic for fifteen of the
+twenty-two points — so writing them looks free. It is not: there is no client-side accessor that
+returns the Arabic reading regardless of session language. `translate()` returns the source
+unchanged in an English session and `tPair` falls back to `CHROME_PAIRS`, so the screen would stamp
+Arabic on a finding recorded in an Arabic session and leave it null for the same point recorded in
+English. **A bilingual checklist template belongs in the contract or the server, not resolved per
+session in a browser.** Owed.
+
+Related, and the reason no new pairs were added: the two-line item labels render through `tPair`, so
+an Arabic session gets both scripts and an English session gets one line for any point not in
+`CHROME_PAIRS`. Adding ~28 pairs would fix that and is **not free** — `CHROME_PAIRS` is eager, and
+the entry bundle has 5.4 kB of headroom (PLAN §8). That is a budget decision, not a typo.
+
+#### Added to the Arabic catalog (Inspection)
+
+**One key**, lifted from `Inspection.dc.html`, which writes it in both scripts:
+`Photos are shared with the customer in the estimate` → تُرسل الصور للعميل مع عرض السعر.
+
+Everything else the screen needs was **already covered and is reused rather than retyped** (P6) —
+the three verdicts, `Result`, `Evidence`, `Multi-point inspection`, `Build estimate`, `Technician`,
+`Repair`, `Severity`, `No photos yet`. `check-i18n` named exactly three gaps on the first run and
+two of them were closed by reaching for the dictionary's wording instead of the board's: the empty
+photo line became the existing `No photos yet`, and the thumbnail needed no alt string at all once
+it followed `InspectionEvidence`'s shape.
+
+**One existing supplement string was reworded**, which the orphan test caught immediately:
+`Mark each check below. A Pass or Fail is saved as soon as you choose it.` no longer describes a
+three-way control. The two verdict words came out of both scripts and the frame around them is
+unchanged — «ناجح» أو «فاشل» removed, النتيجة kept, which is the board's own word for Result. No new
+vocabulary.
+
+#### Two traps this screen hit that are not in the list above
+
+- **A media `url` is a server endpoint, not a file.** The evidence thumbnails first rendered
+  `<img src={row.url}>`, which is a broken image: the row's `url` is
+  `GET /inspection-media/:id/file` and needs the session's bearer token.
+  `useAuthenticatedMediaUrl` is what `InspectionEvidence` already uses, and the fix was to follow
+  it. Nothing static catches this — it typechecks, and in a demo build there is no media to notice.
+- **A count assembled from several spans is not findable as one string.**
+  `getByText('0/22 checks recorded')` passed before the port and cannot now, because the result
+  panel wraps the two numbers in `dir="ltr"` mono spans. The test reads the panel's `textContent`
+  instead, which keeps its intent and survives the next layout change.
+
+#### The phone board, again, draws no nav opener
+
+`/workshop-inspection` joins `OWNS_MOBILE_CHROME` with `MobileSubHeader` over one scroller over
+`MobileActionBar`. Like `CheckIn.Mobile` and unlike `JobCardDetail.Mobile`, **this board draws no
+overflow control at all**, so the menu button in its header is an addition the tablet gate requires
+rather than a reskin of something drawn. 16 tablet-gate tests pass for the route on every portrait
+and landscape viewport.
+
+The phone board's three counters sit in the stage strip, so the Result panel is not repeated there;
+the Evidence panel is, because the card's photos are worth the same line they get on the desktop
+board.
+
+### Screens — Estimate
+
+**Estimate — DONE, both compositions.** Stage 3, against `Estimate.dc.html` and
+`Estimate.Mobile.dc.html`. Registered as **`WorkshopEstimate`** at `/workshop-estimate`, module
+`estimates` rather than `jobcards`; `Estimate ↔ WorkshopEstimate` added to both alias maps in the
+same change. Four boards, so two compositions — `Inspection` was the only screen in the port with
+tablet ones.
+
+#### The rule that shaped this screen is that the browser decides no money
+
+Subtotal, VAT and total are the server's own figures off the `estimates` row —
+`subtotalHalalas`, `taxHalalas`, `totalHalalas`, whose contract comment says they are "summed from
+the lines by the server so a screen shows a split it never computed". A per-row amount in the
+tables is a display-only `qty × unit`, which is what every other line-item table in the app shows
+and is not a money decision.
+
+**The boards compute everything in the browser**, which is what made reading them carefully
+necessary rather than optional: `renderVals` sums the parts, sums the labour, multiplies the VAT at
+15 % and totals it. Three of those four figures are reachable from the row; the fourth is not, and
+that is the omission below.
+
+#### The third group turned out to be real, and better than expected
+
+`موصى به من الفحص · Recommended from inspection` is **this card's findings with no
+`estimateLineId`** — proposed, on nobody's estimate, which is exactly what the board's "customer
+optional" tag claims. It is the same concept as `JobCardDetail`'s "Suggestion only" callout.
+
+**And pricing one onto the estimate is a single atomic server action.**
+`POST /inspection-findings/:id/advisor-release` takes the advisor's wording, kind and price,
+appends the line to the estimate **and** sets the finding's `estimateLineId`, in one route. So the
+group's control opens **`FindingReviewModal`**, which already exists, is already tested, and already
+scopes its estimate picker to `finding.jobCardId` and to open statuses. No new write path, nothing
+non-atomic, and no client two-step that could leave a priced line unlinked or a finding pointing at
+nothing.
+
+**The group shows no amount, though, and the boards do.** A finding has no price until the advisor
+sets one, and setting it *is* the release — so a figure beside an unreleased finding would be
+invented. Nor can the boards' quantity and rate be shown even after release: the release records
+one price, not a quantity times a rate.
+
+> **Worth the habit it reinforces: read the sibling screens before declaring anything missing.**
+> The release route, `FindingReviewModal`, `fetchEstimateLines`, `replaceEstimateLines`,
+> `EstimateCustomerPanel`, `CreateEstimatePanel` and `/estimate-print` all already existed. The
+> screen that looked like it needed the most new machinery needed none.
+
+#### What the boards draw that the data cannot hold
+
+| Board element | Why not |
+|---|---|
+| **The per-line "Incl." checkbox** — the boards' whole interaction model | `estimateLine` carries **no included flag**, and `PATCH /estimates/:id` **replaces the whole set**. So unticking could only mean deleting the line, losing its description, quantity and price — which is not what a box you can tick again promises. The accepted-subset shape that does exist, `estimateApproveBody.acceptedLineIds`, belongs to the **customer's** approval, not the advisor's draft. And the totals are the server's, so an unticked line could not move them anyway. |
+| **"+ Add line"**, per group | No per-line create route. The two write paths that do exist both ship: a canned job's lines through the full-replace PATCH, and a finding priced and released by the server. |
+| **The summary's Parts and Labour subtotals** | The row carries `subtotal`, `tax`, `discount` and `total` and **no per-kind split**, so producing one means summing line amounts by `kind` in the browser — a frontend financial calculation, forbidden outright. **Same finding as the job-card board's parts/labour split**, now hit twice. |
+| **"Valid until 31 Oct 2026"** and its Hijri reading | `validUntil` is accepted on `estimateCreate` but is **not a field on `estimateRow`**, so it cannot be read back — and a validity date is exactly the figure not to guess on a priced document. |
+| **"Includes 6-month labour warranty"** | No warranty term is recorded against an estimate. A screen is not the place to promise one. |
+| **The three-channel radiogroup** (WhatsApp / SMS / Print) | Two are real and `EstimateCustomerPanel` already owns them, with the provider's own refusals surfaced in words. **Print is not a messaging channel** but the print view, so it ships as the boards' own separate preview control rather than a third radio that would send nothing. |
+
+#### A decision deferred to the repository rather than overturned
+
+With no estimate linked the summary reads **zero**. An earlier version of this screen showed a
+sentence instead, on the reasoning that a zero total is a claim about a document that does not
+exist. `tests/unit/derivations.test.ts` had already settled it the other way, in a docstring that
+argues the case: *"the honest, reachable behaviour here is the empty state and a zero total — not
+fabricated numbers."* Zero is the sum of no lines. **The recorded decision won and the change was
+reverted** — worth knowing because the test reads as a pin on the old screen's arithmetic and is
+actually a decision about honesty.
+
+The board's label for that row is **"Total"**, so that is what it says; it read "Grand Total"
+before.
+
+#### Kept though neither board draws them
+
+By the Priority precedent — dropping working features to match an artboard loses data to gain
+nothing: the **canned-job picker** (the one working path that adds priced lines to an estimate), the
+shop's own **Approve** with its role ceiling and its "where this will actually take you" notice, and
+**`CreateEstimatePanel`**.
+
+#### The phone board's primary is "Send", and the send did not move
+
+`/workshop-estimate` joins `OWNS_MOBILE_CHROME` with `MobileSubHeader` over one scroller over
+`MobileActionBar`, and the header's menu button is the same addition the check-in and inspection
+boards needed. The board's action-bar primary is **"Send via WhatsApp"**. The send stays in
+`EstimateCustomerPanel` in the scroller, because that is where the channel choice and the provider's
+refusals already live and a second send button would be two mechanisms for one act. The primary is
+the **shop's approval** — a real control with a role ceiling that neither board draws — and the
+board's own **PDF** control is the secondary beside it.
+
+#### Added to the Arabic catalog (Estimate)
+
+**One key**, lifted from `Estimate.dc.html`, which writes it in both scripts and keeps the format's
+name in Latin: `Preview PDF` → معاينة PDF.
+
+**Three other gaps closed by reaching for the dictionary instead**, which is the cheaper habit and
+the one P6 asks for:
+
+- the line-load failure reuses the existing `Couldn't load this` rather than a new sentence;
+- the hidden-contact line follows `JobCardDetail` exactly — the dash, with the reason in a `title`
+  attribute whose wording is already covered — rather than spelling out a sentence;
+- the new empty state ships its **covered title alone** (`No findings`), the precedent the
+  work-items empty state set, rather than a description translated by guess.
+
+The table captions keep `Parts line items` and `Labour line items`, which the dictionary already
+carries and which say what the table is; the orphan test caught it the moment the reskin dropped
+them for the bare group names.
+
+#### A gap in the i18n gate, found here
+
+**`check-i18n`'s text-prop scan only sees the FIRST scanned prop on a tag.** `scanTextProps`'
+regex is non-greedy over `(?:[^<>]|=>)*?` and `matchAll` resumes after the whole match, so on
+
+```
+<EmptyState icon="…" title="…" description="…" />
+```
+
+`title` is checked and `description` is **not** — even though `description` is in the gate's own
+prop list. An untranslated description therefore ships English into an Arabic session with every
+gate green. Found because a description written here passed while its sibling title failed.
+Narrowing it is its own small task; until then, treat a second text prop on a tag as unchecked.
+### Screens — People & HR (T8: LeaveRequests, Staff, PayrollPrep)
+
+**LeaveRequests — DONE** (`Leave-Requests`, `/leave-requests`; boards `LeaveRequests{,.Mobile}.dc.html`,
+"Leave & timesheets"). Mapping confirmed by route and component. Both compositions ported
+(desktop breadcrumb + title + request section; phone `MobileSubHeader` over one scroller,
+`/leave-requests` in `OWNS_MOBILE_CHROME` in the same commit). Approve moved onto the card
+(one tap); Reject opens the sheet because the server needs a reason. Spec green 4x, tablet
+gate green for the route.
+
+Two build-script edits were needed and are shared: the alias pair
+(`LeaveRequests`/`Leave-Requests`) in both maps, and `build-registry.mjs`'s feature-map branch,
+which hardcoded `designSource: null` and so could never record a port for any feature-map screen
+(it now uses the same `isPorted`/`flowBoard` the design branch does).
+
+What the board draws and the data cannot hold (omitted, never stubbed):
+- **The week's timesheets panel and "Approve all".** `useCollection('timesheets')` is one page of
+  rows (25 by default) and the only aggregate, `/hr/reports/timesheet-summary`, is all-time with no
+  date range — a weekly per-technician total would be summed from a partial page or mislabelled.
+  Needs a dated server aggregate and a bulk approve: server work, not a reskin. **Owner decision.**
+- **The overtime column** (here and on PayrollPrep): no stored overtime figure and no rule for one.
+- **"Coverage Sunday 4 of 6 technicians"**: nothing joins a leave request to a roster.
+- **"Medical report attached"**: a leave request holds no attachment.
+- **The hourly "permission" type**: `leaveRequests.type` is annual / sick / unpaid / other, in days.
+
+Verification limit, stated plainly: the e2e build is the demo build, the HR fixtures are empty on
+purpose (a leave request names an employee), so the quadrant spec measures the chrome and the
+"no data source" state, not rows. Row rendering and the decision are pinned by
+`tests/hr-leave-requests.test.tsx`, which supplies rows (adapted: the decision is now on the card).
+
+**PayrollPrep — DONE** (`Payroll-Management`, `/payroll-management`; boards `PayrollPrep{,.Mobile}.dc.html`,
+"Payroll prep"). Mapping confirmed by route and component; alias pair `PayrollPrep`/`Payroll-Management` in
+both maps. Ported as a **reskin** (the orchestrator's layout decision, for the owner to confirm or reverse):
+the runs list stays; opening a run lays its lines table and a totals panel out **inline**, as the board
+draws one run, instead of the old modal; create run, add line, post ("Approve payroll" on the board is
+Post run) and the commission rules / statement all stay reachable. Phone: `MobileSubHeader` over one
+scroller, `/payroll-management` in `OWNS_MOBILE_CHROME` in the same commit. Money is the server's
+(`Pay`), never summed in the client. A draft run has no totals (frozen at post), so the panel says so
+rather than drawing zeros. Spec green 4x, tablet gate green for the route.
+
+What the board draws and the data cannot hold (omitted, never stubbed):
+- **WPS file export** — a labour-system output; G-04 gap, no port yet (`server/src/gov/ports/labour-systems.ts`, PLANNED).
+- **GOSI footnote** — needs each employee's scheme and a nationality column `employees` lacks; G-04 gap.
+- **Overtime column** and the **"timesheet not yet approved" blocker + Approve** — no stored overtime figure, and a payroll line does not link to a timesheet.
+- **Hijri period and payout date** — a run holds a Gregorian `YYYY-MM` only.
+- **"+ N other employees" roll-up** — every line is listed; the board's 6-row cut is fixture shape.
+
+Owner decisions open: the layout (inline, above) to confirm or reverse; WPS export in scope before the port exists.
+Verification limit: the e2e build is the demo build with no API, so the spec measures chrome and the
+"no data source" state; run, line, totals and post behaviour are pinned by `tests/hr-payroll-management.test.tsx`.
+
+### Screens — Main (the dashboard), the last of section 1
+
+**Ported 2026-11-03 (T3)**, both compositions: `Main.dc.html` → the desktop, `Dashboard.Mobile.dc.html`
+→ the phone. Registry entry `Dashboard`, route `/dashboard`. `Main → Dashboard` added to
+`REGISTRY_ALIAS`; the reverse was already in `CANVAS_NAME`. `PLAN.md` §2's `Main → Dashboard-Main`
+row was wrong and is corrected there.
+
+**Which dashboard.** `/dashboard` dispatches on role. The board is the owner's ("here is the
+workshop today"), so it replaces `OperationalDashboard` — the branch owner, superadmin and test
+reach — which is deleted. The ten other role dashboards keep their content and have no board.
+Because `/dashboard` is now in `OWNS_MOBILE_CHROME` for every role, those ten render on a phone
+inside `RoleMobileFrame` (`Dashboard.tsx`): the same navy header, one scroller and the workshop tab
+bar, with the Cards / Check-in tabs shown only to a role holding `jobcards:v` / `jobcards:c`.
+
+**Every count is a server aggregate**, never the 25-row page `useCollection('jobs')` returns:
+open / in repair / ready and the six pipeline steps from `GET /reports/workshop` `jobs.byStage`;
+awaiting approval from `GET /estimates?status=sent` `page.total`; today's revenue from
+`GET /invoices/summary` (`invoicedHalalas`, VAT-inclusive); bays from `GET /workshop/bays/board`.
+In a build with no API those read as a dash and one note says why (asserted in `Main.spec.ts`).
+The active job-card list and today's appointments are lists, read from `jobs` and
+`appointments?scheduledDate=<today>&sort=startMinute`.
+
+**What the boards draw that the data cannot hold — omitted, not stubbed. Owner questions:**
+1. **Daily revenue target** and its progress bar ("84% of 22,000 SAR") — nothing stores a target.
+   Should a garage set one (an org decision), or does the tile stay a plain figure?
+2. **"Oldest 3 h ago"** under awaiting approval — an estimate carries no sent-at time.
+3. **"4 customers notified"** under ready for delivery — no read joins a job card to the
+   notifications sent about it.
+4. **Plate** in the active list — a job row has none (same gap JobCards recorded).
+5. **The suggestion card** — "3 vehicles left with no next service booked" + a WhatsApp reminder.
+   No read serves that list; sending would go through the outbound `MessagingTransport`. Wanted?
+6. **The Hijri date** beside the Gregorian — the app prints Gregorian only (`dateLocale`,
+   docs/I18N_RTL.md). Is a Hijri line wanted on this one screen?
+7. **The branch name** in the phone header ("Olaya branch") — the session has a `branchId`, not a
+   name the header can read without another request; the header says "Dashboard" instead.
+
+**Additions the gates need, not drawn:** the phone header's search opens the shell's
+`GlobalSearchPalette` and its bell goes to `/notification-center` (both drawn as icons, both
+wired to what the desktop `Topbar` already does); the tab bar's "More" is the nav opener.
+Demo fixtures carry no `stage`, so every active row reads "Check-In" in a demo build — the rail's
+honest reading of a card with no stage, as `railLabelFor` documents.
+
+**`Dashboard-Main` (`/dashboard-main`) is a duplicate.** It is `DashboardMain.tsx`, self-described
+as an "alternate dashboard view", with no board, and it sums revenue from the page of jobs it holds
+(`parseSar(job.total)`) — the client-side total §A10 forbids. Recommendation: retire it (redirect to
+`/dashboard`). **Not deleted** — that is the owner's call.
+
+**Verified:** `Main.spec.ts` 24/24 across `light-en`, `dark-en`, `light-ar`, `dark-ar`;
+`tablet.spec.ts --grep /dashboard` 64/64; every new utility grepped in the built CSS — which caught
+`bg-surface`, a name no config key matches, replaced by `bg-inset` / `bg-row-hover`.
+
+### Screens — QualityCheck
+
+Ported by T1 onto `WorkshopQC` at `/workshop-qc`, both compositions, against
+`project/workshop-flow/QualityCheck{,.Dark,.Mobile,.Mobile.Dark}.dc.html` — **not** the older
+`project/QualityCheck.dc.html`. The two dark boards differ from their light pair only in colour, so
+two compositions cover four boards. `QualityCheck ↔ WorkshopQC` is in both alias maps.
+
+#### What the boards draw that the data cannot hold
+
+- **The road-test tiles — distance (6.4 km) and odometer-after (48,216 km).** No column holds a
+  road-test distance, and the only odometer a job card carries is the check-in reading; a reading
+  after the drive would be a number made up. Omitted. The quadrant spec asserts no `km` figure
+  appears. **Owner question:** should a QC attempt record a road-test distance and an odometer
+  reading after the drive? That is a column on `quality_control` and a field on `qcResultBody`.
+- **The boards' seven points** (warning lights, service-reminder reset, old parts bagged …). The
+  server records a QC attempt against the garage's checklist by `key` and refuses any key not on it
+  (`server/src/routes/qc-results.ts`), so the screen keeps the garage's list — `workshop.qcChecklist`,
+  or the standard six. A garage that wants the boards' points sets them in that decision. Not a gap
+  in the data; a deliberate non-adoption, same reasoning as Inspection's checklist.
+- **Each row's second line in the other script.** The app speaks one language at a time; the label
+  is the garage's `labelAr` in Arabic where it gave one, else the dictionary's.
+- **The reviewer's job title** («مشرف الورشة»). The subtitle names the signed-in user and their
+  role, which is who `POST /jobs/:id/qc-result` records as `inspectedBy`.
+
+#### What the boards draw that turned out to be real
+
+- **The notes box** is the QC attempt's own `notes` (`qcResultBody.notes`): sent with a pass, and
+  required as the reason on a return — the server refuses a return without one. The old screen had
+  a separate "why does it go back" field; there is now one box, as the boards draw, with a hint line
+  saying a return needs it. The Return button stays disabled until it holds text.
+- **The verdict chip** (Ready for delivery / Items remaining), the count and the progress bar are
+  all derived from the ticks; the bar is a real `progressbar` with translated `aria-label`.
+- **The vehicle and plate in the header**, read off the `vehicles` row the way Inspection does;
+  absent when the lookup does not answer.
+
+#### Kept although the boards do not draw them
+
+The segregation-of-duties notice, the server-computed audit trail, the work summary and the
+assigned technician. They are real controls and real reads on the QC step; dropping them to match a
+board would lose the only client-side surface of the SOD rule. They sit under the aside on the
+desktop and under the notes on the phone. The `repair → qc` hand-over button also stays (the boards
+draw only the `qc` stage's two moves).
+
+A failed checklist read no longer falls back to the standard six on a live build — a garage with its
+own list would have been shown points the server then refuses. It shows `ErrorState` with a retry.
+
+#### Found on the way
+
+- **`text-title` compiles to nothing.** The font-size scale has `title-xl`, `title-md` and
+  `title-sm` but no bare `title`, and the built CSS has no `.text-title` rule. Three sites use it,
+  all in `inspection-parts.tsx`: two `h2`, which the base `h2` rule rescues, and one `span` in
+  the Result counters, which it does not. **Fixed in a follow-up:** the headings now use `text-title-md` and the counter `text-[24px] leading-8`, the board's 24px, both checked in the built CSS. `estimate-parts.tsx` used it four more times and is fixed the same way (three headings to `text-title-md`; the summary total to the board's 24px). No `text-title` remains in `src/`. This screen uses
+  `text-title-md`. A fifth instance of the silent-utility trap.
+- `build-registry`'s state detector reads each screen file on its own, so moving every
+  `EmptyState` into a `*-parts.tsx` file reads as `emptyStateMissingOnDataBacked` rising to 1. The
+  work-summary panel, which owns the screen's reachable empty state, stays in `WorkshopQC.tsx`.
+
+#### Added to the Arabic catalog (QualityCheck)
+
+Two keys lifted from `QualityCheck.dc.html`, which writes them in both scripts — `QC progress` →
+تقدم فحص الجودة and `Items remaining` → بنود متبقية — and one hint, `Required to return the car to
+repair.` → مطلوبة لإعادة السيارة إلى الإصلاح. Everything else was reused (P6): the title is the
+existing `Quality Check` → فحص الجودة, which is also the stepper's word, rather than `Quality
+check` → ضبط الجودة, so the screen uses one term for itself.
+
+#### The phone board draws no nav opener either
+
+`/workshop-qc` joins `OWNS_MOBILE_CHROME` in the same commit that gives it `MobileSubHeader` over
+one scroller over `MobileActionBar` (Return as the secondary action, Approve as the primary). The
+menu button in the header is the tablet gate's requirement, not a reskin. 16 tablet-gate tests pass
+for the route.
+**Staff — DONE** (`Staff-Directory`, `/staff-directory`, also `/hr-management`; boards `Staff{,.Mobile}.dc.html`).
+**Mapping corrected from the brief:** `Staff` is **not** `Staff-Scheduling`. The board draws a directory — a
+person, a role, a nationality chip, a document line — and no roster, shift or schedule anywhere; the
+screen that serves a directory is `StaffDirectory`, which is registered under both `Staff-Directory`
+and `HR-Management`. The alias pair is `Staff`/`Staff-Directory`. `Staff-Scheduling` remains
+unported and has no board. Because one component serves both routes, `/hr-management` is in
+`OWNS_MOBILE_CHROME` too, or it would render two headers on a phone. The list no longer draws the
+salary column (the board does not); the detail sheet still does, with the locked placeholder for a
+redacted role. The header stat cards ("this page" counts) went with the redesign — they were
+page-of-25 counts under a name that read as totals.
+
+What the board draws and the data cannot hold (omitted, never stubbed), all of it **G-04 / GV-03**:
+- **Nationality chip, the Saudization panel, its Qiwa range, "GOSI: 19 registered".** `EmployeeRow` has
+  no nationality, and the rest is a statement from a labour system. Port `PLANNED` at
+  `server/src/gov/ports/labour-systems.ts`. Nothing rendered, approximated or stubbed.
+- **Per-person document line, the "documents expiring in 45 days" panel, "Create renewal tasks".** No
+  iqama or work-permit record exists (GV-03 would add the iqama).
+- **Branch** in "role · branch": employees carry a department, shown instead.
+- **The "suggestion only" hiring note**: it is computed from Saudization.
+
+### Screens — BankRecon (T7, section 13)
+
+`BankRecon{,.Mobile}.dc.html` → `BankReconciliation` at `/bank-reconciliation`. Mapping confirmed
+by reading: the screen already served `bankStatements` lines and the one reconciling write
+(`POST /bank-statements/:id/match`), which is the board's "Needs your decision" list. Alias pair in
+both maps; `/bank-reconciliation` joined `OWNS_MOBILE_CHROME`; parts split into
+`bank-recon-parts.tsx`; spec `e2e/quadrants/BankRecon.spec.ts` green 24/24 across the four
+quadrants; `tablet.spec.ts --grep bank-reconciliation` 16/16. Ledger 68 → 67.
+
+What the board draws that the data cannot hold — omitted, not stubbed:
+- **The "unmatched difference" total.** A sum of the open lines' money; the server returns no such
+  figure, and adding halalas up in the browser to fill the box is what the money rule forbids.
+- **The per-line hint** ("matches yesterday's mada collection?") and the **suggestion card**. No
+  server source proposes a match; drawing one would be an invented assertion about money.
+- **Split, other income, create a fee expense, ignore.** The server holds one write — match a line
+  to a receipt or to none. That is the one decision offered (receipt picker + Reconcile).
+- **"Matched automatically".** The server records that a line is matched, not by whom or what, so
+  the count reads "Matched".
+- **"Imported 7:00 AM" and the masked account number.** A statement line carries an `account`
+  string and a date, no import stamp and no mask; the card shows the account string and the
+  min–max date of its lines, one card per account the lines name.
+- **"Ready to close the period".** No period-close exists; the card says every line is matched and
+  claims nothing further.
+
+Kept although the boards do not draw it: the book side (receipts, its three counts, the date
+filter, export and print) — the receipt picker draws from it, and two e2e specs pin it. On the
+phone, export and print sit in a `MobileActionBar` the board does not draw, so a phone loses
+nothing the old screen had.
+
+Pre-existing, not from this screen: `e2e/a11y.spec.ts` on `/bank-reconciliation` fails one
+serious colour-contrast node, `.border-salis-orange` — the DemoBadge defect recorded in
+`ebfd1fd`. Measured identical with this change stashed.
+
+### Screens — Expenses (T7, section 13)
+
+`Expenses{,.Mobile}.dc.html` → `Expenses` at `/expenses` (the `Expenses` export of
+`screens/accounting/Accounting.tsx`). Same name in the registry, so no alias pair. Mapping
+confirmed by reading: the screen lists the `expenses` collection and opens the expense form.
+`/expenses` joined `OWNS_MOBILE_CHROME`; spec `e2e/quadrants/Expenses.spec.ts` green 24/24 as the
+accountant (the role holding `accounting:c`); tablet grep 16/16; `accounting.spec.ts`,
+`accounting-reconciliation.spec.ts` and `navigation.spec.ts` 112/112. Ledger 67 → 66.
+
+What the board draws that the data cannot hold — omitted, not stubbed:
+- **The inline form's cost centre, reclaimable-VAT switch, supplier VAT number and receipt photo.**
+  An expense row holds code, date, category, vendor, amount and status (`server/src/db/schema.ts`)
+  and nothing else; `routes/expenses.ts` says outright an expense carries one gross figure and no
+  VAT.
+- **The VAT amount under the switch.** The board derives it in the browser from the gross
+  (`amount / 1.15 × 0.15`). That is a money computation the client must not make.
+- **"Last month by category" and its 212,230.00 total.** No server source sums expenses by
+  category; adding the rows up in the browser is forbidden.
+- **The success line with a new expense code** (`EXP-26-0418`). The existing form toasts instead.
+- **The board's inline form itself.** "New expense" is a card that opens the existing
+  `ExpenseFormModal`, which records the columns an expense does hold.
+
+Found on the way, **not fixed** (pre-existing, outside this task): **the server has no create route
+for expenses.** `routes/expenses.ts` builds approve and pay only ("Creating expenses and rejecting
+them are not built here"), and the generic router keeps the collection read-only. So the existing
+form's `useCreate('expenses')` can only succeed on the fixtures; on a live build it has nowhere to
+write. The card is drawn for `accounting:c` exactly as the old header button was. Building the
+create route is its own task: a contract entity, a route and an RLS-checked write.
+
+### Screens — ProfitLoss (T7, section 13)
+
+`ProfitLoss{,.Mobile}.dc.html` → `Profit-Analysis` at `/profit-analysis`
+(`screens/bi/ProfitAnalysis.tsx`, `GET /bi/reports/profit`). **The owner settled the mapping on
+2026-11-04**, after this section had recorded three candidates (`Profit-Analysis`, `Loss-Account`,
+`Income-Statement`); the other two keep their own screens and are untouched. Alias pair in both
+maps; `/profit-analysis` joined `OWNS_MOBILE_CHROME`; spec `e2e/quadrants/ProfitLoss.spec.ts`
+green 24/24; tablet grep 16/16. Ledger lowered by one. Section 13 reads 3 of 3.
+
+Drawn from the report, every figure the server's: the key-figures row (revenue, expense, net
+profit, net margin from `marginBps`), and the income statement — revenue accounts, the report's
+`revenueHalalas`, expense accounts in brackets, the report's `expenseHalalas`, then
+`netIncomeHalalas`. Nothing is summed in the browser. Kept below them, though the boards do not draw
+them: by month, by branch, share of revenue, revenue by service type. Export writes the accounts as
+the server returned them. The demo build has no BI API, so there the screen names the endpoint and
+shows no money; the live composition is covered by `tests/component/pack-aa-bi.test.tsx`.
+
+What the board draws that the data cannot hold — omitted, not stubbed:
+- **Gross margin, COGS and gross profit.** The report has revenue and expense classes only, with
+  no cost-of-sales subtotal. The expense total stands in the key-figures slot the board gives
+  gross margin.
+- **Labour revenue / parts revenue, and the parts margin.** The split exists only as whatever
+  revenue accounts the chart holds; the statement lists those accounts as they are.
+- **"+N% on last month".** That would be a ratio computed in the browser from two months'
+  figures.
+- **The month switcher.** The endpoint filters by year, so the existing year picker stays.
+- **The branch in the subtitle.** The report is organisation-wide, with a by-branch table below.
+- **The suggestion card**, which has no source.
+
+### Screens — Delivery
+
+`Delivery{,.Mobile}.dc.html` → `WorkshopDelivery` at `/workshop-delivery`, both compositions (T2,
+2026-11-03). Alias pair added to both maps. The screen's panels moved to `delivery-parts.tsx`; the
+screen file holds the state, the save path and the two compositions. The money path is unchanged:
+`DeliveryBilling` still raises and issues through `POST /estimates/:id/invoice` and
+`POST /invoices/:id/issue` and records through `POST /invoices/:id/payments` (G-06, G-16 rows
+updated).
+
+#### What the boards draw that the data cannot hold
+
+- **Apple Pay** in the payment-method row. Not a `paymentMethod` value. The row renders the three
+  the board names that are (Mada, Cash, Bank transfer) and only when an issued invoice has a
+  balance and the role may record a payment; the choice pre-fills `RecordPaymentModal`'s method.
+  *Owner question: should Apple Pay at the terminal be recorded as Mada/Visa, or become a method?*
+- **Four of the six handover checks.** The board draws notified, work explained, old parts handed
+  over, belongings returned, final walk-around, keys handed over. `DeliverySignoffChecklist`
+  stores notified, keys, documents ready, invoice attached, cleaned, QC. The stored six stay, in
+  the board's layout: a ticked box that saves nothing is a false record on a hand-off document.
+  *Owner question: replace the stored set with the board's (a contract + migration change), or
+  keep it?*
+- **"WhatsApp reminder 2 weeks before"** toggle. No scheduler exists and a reminder is only sent
+  by its send route when someone acts, so a timed-message promise would be false. Omitted.
+- **"E-invoice with QR"** line. The invoice row exposes no clearance fact to the desk and G-06
+  forbids a new invoice field. Omitted.
+- **Signature pad in place.** The pad and its upload live on `/workshop-signature`; the card shows
+  the captured signature or links there.
+- **"Take payment & close"** as one control. Payment is recorded in the invoice card; the primary
+  is **Complete Delivery** (save checklist + reading on the signed sign-off, move the card on),
+  named for what it does. Not an online charge (G-16 has no provider).
+- **Hijri "Ramadan 1448" next-service date.** The date is shown through `formatDate`, which is
+  Hijri in Arabic only where the platform's locale makes it so.
+
+#### What turned out to be real
+
+- **Next service.** `GET /service-reminders?vehicleId=` already existed with no app reader. Added
+  `fetchServiceReminders` in `delivery-api.ts`; the card shows the first `due`, else `pending`,
+  reminder's km and date. Live API only, `vehicles:v` only, once the vehicle record resolves (the
+  `WorkshopEstimate` customer-name lookup, which adds `vehicles` to the screen's collections in
+  `MASTER_REGISTRY.json`). The fixture build has no such route, so the card is not rendered there.
+- **Kept, not on either board:** the odometer-out reading with its rollback override (CC-04) and
+  the QR gate pass (MM-09), in the aside under the signature.
+
+#### Added to the Arabic catalog (Delivery)
+
+Eight keys in `ar-supplement.ts`, Arabic from the board where it writes one: amount due incl.
+VAT, handover checklist, next service, "or by", and the next-service card's loading, error and
+empty copy.
+What the board draws that the data cannot hold — omitted, not stubbed:
+- **Gross margin, COGS and gross profit.** The report has revenue and expense classes only, with
+  no cost-of-sales subtotal. The expense total stands in the key-figures slot the board gives
+  gross margin.
+- **Labour revenue / parts revenue, and the parts margin.** The split exists only as whatever
+  revenue accounts the chart holds; the statement lists those accounts as they are.
+- **"+N% on last month".** That would be a ratio computed in the browser from two months'
+  figures.
+- **The month switcher.** The endpoint filters by year, so the existing year picker stays.
+- **The branch in the subtitle.** The report is organisation-wide, with a by-branch table below.
+- **The suggestion card**, which has no source.
+
+### Decisions taken
+
+- **JobCards' bulk-actions bar is descoped** — owner's call, 2026-11-01. The board draws row
+  selection, a navy bulk bar and "إسناد فني · Assign technician". **Shipped that way**, and
+  `e2e/quadrants/JobCards.spec.ts` asserts no checkbox exists in the table, so the descope is
+  enforced rather than remembered.
+
+  > **CORRECTION, 2026-11-02 — the reason recorded here was wrong.** This entry said "nothing
+  > creates an assignment offer — no insert of `jobAssignments` anywhere in `server/src/`". It
+  > does. `POST /jobs/:id/assign` (`routes/workshop.ts`) requires `jobcards:e`, sets the card's
+  > `assignedTechId`, and calls `offerAssignment()` in `routes/job-assignment.ts`, which inserts
+  > the offer — superseding any live one through the partial unique index on
+  > `(org_id, job_card_id) where superseded_at is null`. `job-assignment.ts` says so in its own
+  > header; only the three routes it *defines* are read-only, and the entry read that file's route
+  > list as the whole story.
+  >
+  > Found while porting CheckIn, whose board has a technician picker — which is now built on that
+  > endpoint and works. **The descope stands as the owner's decision**, but it no longer rests on a
+  > missing endpoint, and "an offer-creating endpoint is a separate task" has come off the owed
+  > list. Anyone revisiting the bulk bar needs a per-row loop over an endpoint that exists, plus a
+  > decision about what bulk-superseding several offers at once should mean.
+
+- **JobCards' desktop columns: ship what has data** — owner's call, 2026-11-02. Of the board's
+  seven columns and three cell sub-lines, the two unbacked columns (technician, total) and the two
+  unbacked sub-lines (phone, plate) are **omitted and recorded as owed**, rather than widening the
+  `jobs` collection first. The date sub-line ships as `_createdAt` labelled "Opened". **Priority
+  ships although the board has no column for it**, because `pr` is real and the screen already
+  showed it. Full table and the five owed items under *Screens* above.
+
+### Findings that change the work
+- **`Inspection` has tablet boards** (`Inspection.Tablet{,.Dark}`) and is the
+  only screen in the port that does. That is what P3's `tablet:` variant exists
+  for, and it makes Inspection the screen that proves it.
+- **A quadrant spec must never query by a label.** Every aria-label in this app
+  is a translated string, so `/open menu/i` and `/clear filters/i` passed in
+  `light-en` and failed in both `-ar` quadrants on the matrix's first run —
+  exactly the class of bug three unswept quadrants were hiding. Locate things
+  by role, by structure, or by a stable attribute like `data-shell-nav`.
+  `e2e/tablet.spec.ts` can match English labels only because it seeds English.
+- **Do not count scrollers to find a stray one.** CSS computes the other axis
+  of a non-visible overflow to `auto`, so the deliberately `overflow-x-auto`
+  filter rail reads as a vertical scroller. Assert the specific thing — that
+  `main` does not scroll.
+
+### The per-screen recipe, now that the rails exist
+
+For each of the 8: reskin both compositions against the four boards · add the
+route to `OWNS_MOBILE_CHROME` in the same commit that gives it its mobile chrome
+· add `app/e2e/quadrants/<Screen>.spec.ts` · add the screen to `PORTED.json` ·
+run `npm run check-design-coverage -- --verbose` and watch its row clear · lower
+the ledger with `--update`. `salis-design-review`, `salis-sweeps` and
+`salis-acceptance` are the tiers that then sign it off.
+
+## Verified state of the branch, with five screens in
+
+Measured from `app/` at `58a83e6`: `gates` exit 0 — thirteen links, `check-tokens` 0 forbidden /
+0 drift / 3 inline (baseline untouched), `check-ux-ratchet` OK with `sourceFilesOver1000Loc` still
+**0**, i18n **6,698 of 6,698**, `check-design-coverage` **5 of 72 ported against a ledger of 67** ·
+`lint:css` clean · `lint:a11y` clean · `typecheck` clean · **312 test files, 6,006 tests passed,
+0 failed** · `check-bundle` OK, entry **294.7 kB of 300 kB** (Estimate added 0.1 kB).
+
+> **This branch now has several sessions pushing to it.** `Estimate` was rebased twice before it
+> landed — once onto an icon-registry fix and two doc commits, once onto four task claims. Both
+> rebases were clean and the full pass was re-run on the new base rather than assumed, which is the
+> point: **verify after a rebase, because the base is not what you measured against.** Push with
+> `git push` and rebase on rejection; never force.
+
+> **The suite no longer carries an expected failure.** Earlier revisions of this section recorded
+> "6005 passed, 1 expected fail"; the marker was the stale RBAC-actions constant PLAN §9.4 fixed,
+> and the count is now a clean 6,006 of 6,006. Do not reintroduce the phrase.
+
+Sweeps, run with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`:
+
+- `e2e/quadrants/` — **156 passed** across all four quadrants: JobCards 32, JobCardDetail 28,
+  CheckIn 28, Inspection 40, **Estimate 28**.
+- `e2e/tablet.spec.ts`, filtered to the five routes this wave changed — **98 passed**:
+  `/job-cards`, `/job-card-detail`, `/workshop-check-in`, `/workshop-inspection` and
+  `/workshop-estimate` on every portrait and landscape tablet viewport, plus the rotation and
+  shell-width tests.
+
+**On running the tablet gate.** The whole sweep is **7,090 tests** and does not finish in a
+reasonable time; two attempts here ran past twenty minutes without completing. Each route is its own
+test (`${domain} ${path} fits the viewport and lays out for its width`), so
+`--grep "<route>"` runs exactly the routes a change can affect, which is the proportionate check.
+Also worth knowing: the Playwright config serves `dist/` through `vite preview`, so **a stale build
+is silently tested** — rebuild with `SALIS_BUILD_KIND=demo npm run build` before any e2e run that is
+meant to verify a source change. The first tablet attempt here was testing a build that predated the
+screen it was supposed to verify.
+
+No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered only by
+`check-design-coverage -- --update`.
+
+## Screens — Reviews (T9)
+
+Ported onto the existing `CustomerReviews` (`/customer-reviews-ratings`, a feature-map entry, so `Customer-Reviews-Ratings` ↔ `Reviews` went into both alias maps and `build-registry.mjs` now gives a ported feature-map entry its board). Phone composition: `MobileSubHeader` + one scroller, in `OWNS_MOBILE_CHROME`; the board draws no action bar, so none was added.
+
+**The board draws, and nothing can serve (omitted, not stubbed):**
+- Suggested reply with Send / Edit, and the "Replied" mark — no reply is stored (`repliesTracked: false`); a reply path would need a table, a route and an outbound channel (G-18 is the inbound side).
+- "Assign call" on the low-rating card and its "assigned to branch manager" status — no task links to a review. The card shows the newest low review among the loaded rows instead, with no promise of routing.
+- "72 % of customers rated" and "last 90 days" — no source. The overall figure is all-time, from the server summary.
+- The "Suggestion only" card ("waiting mentioned in 7 of 10") — an analysis nobody runs.
+- The "Needs reply" filter (and its count) — follows from the reply gap; filters are All and Low (≤3).
+- Vehicle name beside the job card id — the row holds `jobCardId` only.
+
+## Screens — Campaigns (T9)
+
+`/campaigns` only: the new `campaigns-board.tsx` renders when `Campaigns` has no `channel`; the email, SMS and WhatsApp wrappers keep their tables (they have boards of their own). Name matches the registry, so no alias pair. Phone: `MobileSubHeader` + one scroller in `OWNS_MOBILE_CHROME`; the board's one action lives inside the composer, so no action bar.
+
+**Consent.** The composer reads, per saved segment and per channel, the server's consented count (`GET /crm/customer-segments/:id` → `live.reachable`, the one rule in `server/src/crm/segments.ts`). Send is offered only with a segment whose count on the campaign's own channel is above zero; otherwise the button is `aria-disabled` and the reason is written beside it. A build with no API shows no count and no send. "Handled by the provider" is not offered from here. Nothing on the screen writes the consent log. Pinned in `tests/component/campaigns-board-consent.test.tsx`.
+
+**The board draws, and nothing can serve (omitted, not stubbed):**
+- Scheduling ("Sunday 9 am", "custom") — `POST /crm/campaigns/:id/send` only sends now.
+- Revenue, opt-in rate and opt-out tiles, and per-campaign revenue — no column holds revenue and no consent aggregate exists. Tiles are reach, open rate, click rate, conversions instead.
+- On/off switches on "automated campaigns" — a campaign row has no automation flag. The list shows status, reach, conversions and spend.
+- Multi-select audience pills ("service due", "Toyota owners"…) with a made-up overlap formula — an audience is one saved segment, whose count is the server's.
+- Template link (SettingsTemplates) and the SMS cost estimate — no template reference on a campaign; no price.
+- Anything about replies — G-18, no inbound path.
+
+**Design review and sweeps, 2026-11-04 (Reviews and Campaigns).** Omissions the first lists missed:
+- Campaigns: the board's blue "done" confirmation banner ("scheduled for N customers") — the send reports through the existing toast instead.
+- Campaigns: the WhatsApp / SMS channel tabs — the channel is inferred from the chosen campaign (email campaigns are not sendable from here).
+- Campaigns: the PDPL notice line naming the law — the reason line states the behaviour ("only customers who agreed…") without citing it; what the notice must say is counsel's.
+- Both, phone: an "Open menu" button in the sub-header that the boards do not draw — added because the tablet gate requires one on every app-shell route.
+
+Sweep findings that are **not** these screens' defects:
+- axe `color-contrast` at 1280 on both routes (`.bg-tint-orange` on `/campaigns`, `.border-salis-orange` on `/customer-reviews-ratings`) is the shell's `DemoBadge`, the defect recorded under *DemoBadge fails colour contrast* above and in `ebfd1fd`; axe names the same element by whichever selector is unique on the page. Phone width passes. Not fixed here — it belongs to the shell, on all 441 routes.
+- `audit-arabic` reports 110 English strings on both routes, identical to `/job-cards` (an earlier port). They are the sidebar's deliberate Arabic-over-English pairs (`tPair` in `app/src/components/shell/Sidebar.tsx`, "Every item carries both readings of its label"): the audit counts the secondary English line as untranslated. Affects every route, no screen content is in the list, and the untranslated `t()` key count is 0. Not fixed — either the audit should ignore the sidebar's secondary line or the pairing should change, and that is a shell decision.
+- Design review: a blocked Send on Campaigns looked live (fixed: it now takes the board's grey while blocked and not sending); remaining cosmetic differences (desktop column ratio, KPI sizing, headings not written as Arabic/English pairs, no loading state on the Reviews summary or the Campaigns KPIs) are open.
+
+## Next action
+
+**T4 (entry-bundle attribution) — done 2026-11-03.** Entry was 290.4 kB at `24db47c`, 294.7 kB at tip `272d759`
+(+4.3 kB, not 4.2), now **292.8 kB of 300** (79.8 kB gzip) after making `PendingScreen` lazy in `routes/index.tsx`
+(-1.9 kB; the build's dynamic-import warning is gone). Attribution by module list of the entry chunk (sourcemap builds
+at both commits): the drift is the **mobile shell** — new `components/shell/mobile-chrome.tsx` (+5.2 kB source),
+`MobileShell.tsx` (+2.1 kB), `AppShell.tsx` (+1.6 kB), `icon-registry.ts` (+26 B) = +8.9 kB source ≈ +4.3 kB minified,
+from the JobCards/JobCardDetail/CheckIn/Inspection/Estimate ports. `PendingScreen` was NOT part of the drift (same size
+at both commits); it was only a separate 1.9 kB that the double import pinned in. The mobile chrome is first-paint
+code (`MobileNavProvider` wraps every shell), so it is not safely lazy. **`check-bundle` is already run by CI**
+(`.github/workflows/ci.yml`, "Bundle budgets") — it is only absent from local `npm run gates`. Gate placement is put to
+the owner in the T4 report (three costed options); not decided here. Remaining large entry modules if more room is
+needed: `data/generated/rbac.ts` 62 kB source, `SessionProvider.tsx` 41 kB, `generated/spec-screens.ts` 38 kB.
+
+**T3 (`Main` → `Dashboard`) is done;** see *Screens — Main* above. Section 1 reads 8 of 8 once the sibling ports of `QualityCheck` and `Delivery` are also in (`Estimate` landed first; ledger 66 with both in).
+
+**T1 done 2026-11-03: `QualityCheck` → `WorkshopQC` is ported, both compositions** — see *Screens — QualityCheck* above for the owner question (should a QC attempt record a road-test distance and an odometer-after?) and what was kept. The ledger dropped by one with it.
+**T2 done 2026-11-03: `Delivery` → `WorkshopDelivery` is ported, both compositions** — see *Screens — Delivery* above for the two owner questions (Apple Pay as a payment method; the stored handover checklist versus the board's six) and what was omitted. The ledger dropped by one with it.
+> **T8 claimed (2026-11-03):** a session has taken `LeaveRequests` (`/leave-requests`), `Staff` (`/staff-scheduling`) and, last, `PayrollPrep` (`/payroll-management`) — section 14, People & HR. Do not start them.
+> **T8 PayrollPrep claimed (2026-11-04):** a follow-on session has taken `PayrollPrep` (`/payroll-management`), as a reskin (runs list, create run, add line, post and commissions stay reachable). Do not start it.
+
+**Claimed 2026-11-03: T5 (settle class C's fifteen screen identities, decision table only) is taken by a session on this branch.**
+
+**T6 done 2026-11-03 (outcome needs_human): the decision pack for the sixteen net-new screens is `NET-NEW-SCREENS-DECISION.md`; the question is with the owner and class D is not to be started until it is answered.**
+
+**T5 done 2026-11-03 — class C settled by reading, see `PLAN.md` §2 *Class C — resolved*.** Of the
+fifteen: 4 are reskins (`Approvals → ApprovalInbox`, `FleetAccount → FleetContract`,
+`Receivables → Accounts-Receivable`, `TechBoard → Service-Bay-Dashboard`, all four now in both alias
+maps — inert in `build-registry.mjs` until ported); 5 are carve-outs of an existing modal or drawer
+into their own route, counted in class B (`BookAppointment`, `ClaimDetail`, `ClaimSubmit`,
+`NewCustomer`, `RecordPayment`); 3 are net-new, class D (`FleetPlan`, `NotificationSettings`,
+`ReportExport`); 3 need the owner (`CustomerPay`, `InspectionTemplates`, `SettingsRoles`). **The
+class A row `Inbox → ApprovalInbox` was wrong**: `Inbox` draws WhatsApp/app/call/email
+conversations and no approval at all; it is now the fourth owner question (reskin `Chat` with
+platform threads only, or hold for G-18). Re-reconciled: 5 ported + 35 A + 9 B + 4 C + 19 D = 72,
+owed 67 = ledger 67. **T6 should take the three new class D names.** Ported nothing; the coverage
+ledger did not move (`Approvals` now reports its design sources owed instead of "no registry
+entry").
+
+**T5 addendum: class D re-read for T6's nine flagged boards** (*Class D re-read* in `PLAN.md` §2). Seven are
+not net-new. A, with alias pairs now in both maps: `CustomerJob → CustomerApp.ServiceTracking`,
+`PartsQuotes → PartsNetwork.Quotations`, `RevenueReport → SalesReports`, `ShiftRoster → Staff-Scheduling`,
+`SupplierBills → Accounts-Payable`. B: `Arrivals → Reception-Queue` and `CustomerEstimate → EstimateApproval`
+(both routed but **missing from `MASTER_REGISTRY.json`**), `VerifyCode → OTPVerification`,
+`WorkshopSetup → Onboarding`. **A second class A row was wrong:** `Staff` is the employee directory, so it is
+now `Staff → Staff-Directory`, and `Staff-Scheduling` belongs to `ShiftRoster`. Final split: 5 ported + 40 A +
+13 B + 4 C + 10 D = 72. **`NET-NEW-SCREENS-DECISION.md` (T6) still lists sixteen and should be cut to these
+ten** by whoever acts on it. This session did not edit T6's file.
+
+**Claimed 2026-11-03: T6 (decision pack for the sixteen net-new screens, documents only) is taken by a session on this branch.**
+
+**Claimed 2026-11-03: T10 (section 9 — `SettingsHome` → `Settings`, `SettingsTemplates` → `Templates`, `SettingsZatca` → `ZATCA-Settings`; plus the PLAN.md §4.5 section-18 correction) is taken by a session on this branch. `SettingsRoles` is left for T5.**
+
+**Claimed 2026-11-03: T7 (section 13, Mini ERP — `BankRecon` → `BankReconciliation`, `Expenses`, `ProfitLoss` → `Profit-Analysis`) is taken by a session on this branch.**
+
+**The plan for everything below is `PLAN.md`.** It was written 2026-11-03 from a review of this
+branch, and it supersedes this section's sequencing: the 69 are not one kind of work (≈34 are
+reskin-only, 4 need a gap filled, 15 need an identity decision, ≈16 do not exist at all), the
+streams are the canvas's own 20 sections, and the sharpest risk is the entry bundle at 292.8 kB of
+300 kB (after T4) with `check-bundle` outside the local gate chain (CI does run it).
+
+**JobCards, JobCardDetail, CheckIn, Inspection and Estimate are done** — five of the 72, ledger 67.
+`Inspection` carries three compositions; the other four carry two each.
+
+**Of the pilot's eight, three remain**: `QualityCheck` (T1) and `Main` (T3) are claimed above;
+~~**`Delivery` (T2) is free**~~ — done, see *Screens — Delivery*. `BRIEFS-next-10.md` carries its
+brief.
+
+**`Estimate` is next** — the canvas's `x = 7600` column and stage 3, class A, confirmed by route as
+`WorkshopEstimate`. Expect to add `Estimate ↔ WorkshopEstimate` to both alias maps before its row
+can clear. **Read `HANDOVER-Estimate.md`**, beside this file, which is the standalone handover for
+it.
+
+**P3's variant is settled and needs no further proof.** `Inspection` was the only screen in the port
+with tablet boards, so no later screen can exercise `tablet:` from its own design — if one wants
+bigger touch targets it is now adding them to a variant known to compile, not testing the variant.
+The two measurements are recorded under *Screens — Inspection* above.
+
+**The historical handover below is kept for the RLS and server-suite findings, which are still
+live.** Its "next screen" is done.
+
+**`HANDOVER-Inspection.md` — still worth reading for §1–3.** It is the standalone handover for the next session and it
+leads with the two things this section cannot tell you: the **two owner decisions** left open by
+`server/drizzle/0146` (a technician who declines a job can take it straight back, and `updated_by`
+not being scope-stamped), and the RLS finding behind it — including that MVP-10 §10.2's recommended
+per-command-policy fix is a **measured dead end**, so nobody rebuilds it. It also carries the two
+server-suite traps that each read as a code regression: a superuser `DATABASE_URL` silently bypasses
+RLS and surfaces as ~41 isolation failures, and the harness's fixed database name means two suite
+runs tear each other down.
+
+~~**`Inspection` is next**~~ — **done**, see *Screens — Inspection* above. It was the only screen in
+the port with tablet boards, and P3's `tablet:` variant is now proved in the built CSS and on a
+rendered box rather than assumed.
+
+### What the first two screens teach, for the next six
+
+**On reading the design:**
+
+- **Read the board's own render block and its `renderVals`, not a summary of it.** JobCards'
+  handover described ten columns; the board has seven plus three cell sub-lines, and the difference
+  changed what "ship the columns that have data" meant. JobCardDetail's board turned out to be
+  *mostly* buildable where the summary implied otherwise.
+- **The board's fixtures carry evidence about semantics.** JobCards' dates run backwards against
+  progress, which is what settled them as check-in dates rather than delivery promises. Read the
+  fixture values, not just the labels.
+
+**On finding the data before declaring it missing:**
+
+- **Check the contract, then the repository, then `screens/<domain>/api.ts`.** Three near-misses so
+  far: `jobCardRow` is far wider than `RowOf<'jobs'>` (the collection is typed off the *fixture*
+  shape); `fetchWorkLines` already existed in `screens/workshop/api.ts` when the collections map
+  showed nothing; and `history.job()` was found only by reading a sibling screen. A field absent
+  from `useCollection` is not a field absent from the app.
+- **A seam may be live-only by design.** The audit trail has no fixture deliberately. Check for that
+  before treating an empty demo as a bug.
+
+**On the two silent-nothing traps — neither has a gate:**
+
+- **A Tailwind utility that matches no config key emits nothing**, with no warning. Verify an
+  unfamiliar colour or variant name by building and grepping `dist/assets/*.css`. This has now bitten
+  twice: P3's `tablet:` variant and `bg-salis-blue-bright`.
+- **An icon name the generated registry does not key renders nothing.**
+  `src/components/ui/icon-registry.test.ts` is the only thing that catches it; lucide's own names are
+  not always the registry's (`Ellipsis` is keyed `MoreHorizontal`).
+
+**On the gates themselves:**
+
+- **`check-ux-ratchet` holds `sourceFilesOver1000Loc` at zero.** A screen with two full compositions
+  will reach it; split the panels into a sibling `*-parts.tsx` rather than raising anything.
+- **`check-a11y` and `check-tokens` both read comments.** A quoted `aria-label` or hex in prose
+  fails them.
+- **An uncovered `t()` key fails `check-i18n`,** so new copy needs real Arabic. Take it from the
+  artboard, which writes both scripts — but where the app's dictionary already has a term, the
+  dictionary wins (P6).
+- **`e2e/tablet.spec.ts` seeds English and matches `/^open menu$/i`;** a quadrant spec must never
+  match a label at all. Both are true at once and they pull in opposite directions.
+
+**Owed across the port** (each its own task, none blocking a screen):
+
+- The jobs read model behind technician / plate / phone / total on the list.
+- An `export` method on the repository's `Collection` interface (the server route exists).
+- A `job_notes` table, route and collection, for the detail board's free-form note.
+- `PartsRequest` has no route, so "Request parts" has no destination.
+- The nine dead `salis-blue-bright` call sites, and the P8 claim they falsify.
+- **Two screens render one job card** — `JobDetail` and `JobCardDetail`. Which survives is undecided.
+- **A per-angle label on `inspectionMedia`**, for the check-in board's six named photo tiles.
+- **A damage-mark store** (coordinates against a car diagram), for the check-in board's
+  visible-damage panel. Photo annotations are a different thing and already exist.
+- **No store for**: bay, a promised delivery time, a check-in signature, or a draft check-in. Four
+  separate small decisions, all of which several boards draw.
+- **A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
+  inspection board's pad thickness, tread depth and battery voltage. Three boards draw them and no
+  column holds one.
+- **A job-card or vehicle link on OBD readings.** `ObdReadingRow` is keyed by `deviceId`, so no
+  screen can say whether *this car* has fault codes. The inspection board's "OBD codes" line is
+  absent for that reason.
+- **A bilingual checklist template**, so `categoryAr`/`itemAr` can be written on a finding. The
+  fields exist and the boards supply the Arabic; what is missing is a source the *client* can read
+  regardless of session language — see *Screens — Inspection* for why doing it in the browser would
+  stamp Arabic on some findings and not others.
+- **Findings outside the checklist are invisible.** The inspection screen matches a finding to a
+  point by `category`+`item`, so a row recorded under any other name does not render anywhere. True
+  before the port; now written down.
+- **~28 `CHROME_PAIRS` entries** for the inspection checklist's categories and items, which would
+  give an English session the two-line labels the boards draw. Blocked on the entry bundle's 5.3 kB
+  of headroom, not on the words.
+- **A per-kind money split on `estimates`**, for the estimate board's Parts and Labour subtotals.
+  The row carries subtotal, tax, discount and total only, and summing by `kind` in the browser is
+  the frontend financial calculation Part 5b forbids. **Two boards now want this** — the job-card
+  board's totals panel and the estimate board's summary — so it is one server-side figure that
+  would close both.
+- **`validUntil` on `estimateRow`.** It is accepted on `estimateCreate` and cannot be read back, so
+  the estimate board's validity line cannot be shown at all. One field.
+- **An included flag on `estimateLine`**, for the estimate board's per-line "Incl." checkbox, which
+  is that board's whole interaction model. Needs the flag *and* a patch shape narrower than the
+  current full-replace, so a line can be excluded without being destroyed.
+- **No store for** a warranty term on an estimate, which its board states in words.
+- **`check-i18n`'s text-prop scan sees only the first scanned prop on a tag**, so a `description`
+  after a `title` is unchecked and can ship English into an Arabic session with every gate green.
+  A gate defect, not a screen one; found while porting Estimate.
+
+~~An offer-creating endpoint, before any bulk-assign bar.~~ **Not owed** — `POST /jobs/:id/assign`
+does this and always did. See the correction under *Decisions taken*.
+
+**A standing lesson from three screens: this ledger's own claims need re-checking before they are
+built on.** Two have now proved wrong — "nothing creates an assignment offer" (it does) and P8's
+bright-blue Undo (never emitted). Both were written in good faith from a partial read, and both
+would have sent the next session down a wrong path. Re-verify a blocking claim against the code
+before accepting it, the way the handover's typecheck probe was meant to be re-run rather than
+quoted.
+
+The exit artefact is still the calibrated stream brief for the remaining streams, and it matters
+more than usual: the 21-stream breakdown died with the plan file and has to be rebuilt from what
+these 8 teach.
+
+---
+
+## Section 9, Settings & admin — T10 reading, before any reskin (2026-11-03)
+
+**State: read and inventoried; no screen reskinned yet.** This session's commit and push were
+refused by the environment's permission layer, so the claim above could not be published and
+the port was stopped before code, to avoid a duplicate nobody could see. Everything below is from
+reading the boards (markup and `renderVals`) against the code.
+
+**Where the three screens live.** `Settings` → `app/src/screens/admin/Settings.tsx` (408 lines,
+`lazyNamed` in `routes/index.tsx`); `Templates` → `app/src/screens/admin/Templates.tsx` (237,
+`admin` barrel); `ZATCA-Settings` → `app/src/screens/compliance/ZATCASettings.tsx` (189,
+`compliance` barrel; registry `designSource: null`). None is in either alias map yet; each needs
+`SettingsHome↔Settings`, `SettingsTemplates↔Templates`, `SettingsZatca↔ZATCA-Settings` in
+`REGISTRY_ALIAS` and `CANVAS_NAME`.
+
+### `SettingsTemplates → Templates` — mapping confirmed, with a narrower board — **PORTED**
+Ported both compositions (ledger 66). The gaps below are omitted from the screen, not stubbed.
+The board is a WhatsApp/SMS message-template editor: template list, per-language text, required
+variables, a phone-bubble preview, "Submit for approval". `Templates` is the only screen in the
+app holding SMS/WhatsApp templates with placeholders (`documentTemplates`,
+`packages/contract/src/entities/document-template.ts`) and a preview, so the identity holds; the
+board is the message-kind subset of it (the screen also carries estimate/invoice/job-card
+documents, which the board does not draw and the reskin must keep). Board draws, data cannot hold:
+- **WhatsApp template approval** — "Submit for approval", `معتمد` / `بانتظار الاعتماد` chips, "sent
+  for WhatsApp approval, usually within an hour". Our status is `draft | active | archived`; no
+  provider-side template approval exists (`server/src/integrations/messaging.ts` is send-only).
+  Omit; a third-party port question, not invented.
+- **One template = an AR/EN pair.** Ours is one locale per row; the board's language tabs would
+  have to switch between two rows linked by nothing. Omit the pairing or ask the owner.
+- **"Required variables"** — the board treats every placeholder in the default text as
+  required. We have a per-kind *allowlist* (`TEMPLATE_PLACEHOLDERS`), not a required set. Omit.
+- **1,024-character counter** — a WhatsApp limit; ours is `TEMPLATE_BODY_MAX = 20_000`. Omit.
+- **Placeholder syntax** — board `{customer_name}`, ours `{{customer.name}}`; render ours.
+- **Preview fixtures** (`أحمد`, `كامري RUH 4821`) — use the contract's labelled
+  `TEMPLATE_SAMPLE_VALUES` instead.
+- **Opt-in line** ("sent only to opted-in customers") — true only if dispatch reads
+  `server/src/notify/customer-preferences.ts`; verify before showing.
+
+### `SettingsHome → Settings` — the board is a hub, the screen is a form — **PORTED**
+Ported both compositions as a hub over the unchanged form (ledger lowered by one). Cards live in
+`app/src/screens/admin/settings-hub.tsx`; every line on them is read, and where a role cannot
+read the source the card still links but states no figure. Served: **Branches & bays** (page
+totals of `branches` and `serviceBays`), **E-invoicing** (`GET /zatca/status` mode and whether a
+unit exists, `admin:v` only), **Message templates** (`documentTemplates` total), **Tax** (the VAT
+rate from `organizationApi.taxProfile()`, else the contract constant). Aside, read-only, each
+linking to its owning screen: **Integrations** (integration-center entries that have an adapter,
+with their real status badge), **Subscription** (`subscriptionApi` plan name — moved here from
+the workshop-profile card), **Audit log** (`GET /audit-log?limit=3`). Omitted, not stubbed:
+- **Users & roles card** — its target `SettingsRoles` is class C, unsettled by T5.
+- **Price list & labour rates card** — still no source located.
+- **Per-card status chips** (مكتمل / دعوات / تجديد قريب / محدّث / نشطة) — no field holds them.
+- **Currency and Hijri/Gregorian line** on the tax card — not a recorded setting.
+- **Pending-invitations count, "1 awaiting WhatsApp approval", certificate-days on the card.**
+- **Integration toggles**, the TecDoc licence-key flow and usage lines ("4,180 messages this
+  month", "T+1 settlement", "last import 7:00") — status only, from integration-center.
+- **Subscription price, monthly/yearly −15% tabs, seat count, renewal date, "Invoices",
+  "Upgrade"** — the board itself prints price placeholders; pricing is an owner question.
+- **Audit log wording** — rows show the stored actor, `action entity` verbatim and date, not the
+  board's prose sentences.
+- The sub-header's subtitle is the organization's name; the board's "3 branches" count sits on
+  the Branches card instead.
+The board draws a settings hub: six category cards with status lines, an integrations list with
+toggles, a subscription card, an audit-log list. `Settings.tsx` today is the general form
+(contact phone, odometer tolerance, notifications, workshop profile, business registration). A
+reskin is a hub *above* the existing form, not a restyle of it. Inventory:
+- Cards: Branches (`Branches` screen; bay count needs checking), Users & roles (links to
+  `SettingsRoles`, class C — link to the existing roles screen only once T5 settles it), ZATCA
+  (from `GET /zatca/status`, below), Price list & labour rates (no source located yet — omit until
+  found), Message templates (count from `documentTemplates`; "1 awaiting WhatsApp approval" has
+  no source), Tax & currency (`organizationApi.taxProfile()`).
+- Integrations: `packages/contract/src/entities/integration-center.ts` +
+  `server/src/routes/integration-center.ts` carry a real `not_connected | needs_credentials |
+  sandbox | live` status — show that, read-only. The board's toggles (and its TecDoc licence-key
+  flow) are not ours to fake; counts like "4,180 messages this month" need a source or go.
+- Subscription: `subscriptionApi` exists. The board itself prints `[السعر الشهري]` /
+  `[السعر السنوي]` placeholders, so no price is drawn to copy; the monthly/yearly −15% tabs and
+  "Upgrade" need an owner answer on pricing.
+- Audit log: `GET /audit-log` (`server/src/routes/audit-log.ts`) exists.
+
+### `SettingsZatca → ZATCA-Settings` — touches G-06; read-only only — **PORTED**
+Ported both compositions, read-only (ledger lowered by one). Contract entity `zatca-admin.ts` first, then the
+client `app/src/data/repository/apis-zatca.ts` (two GETs, not re-exported into the entry chunk),
+then the screen; the stale header comment is rewritten. No server code changed. Omitted and not
+stubbed: "Renew now", "Send sandbox test", the seller "Edit" button (a link to `/settings` for
+`admin:e` stands in, since the organization row is edited there), the ICV counter, the fifth
+"automatic submission" step (no stored field says submission is running; the queue counts are
+shown instead), the "Suggestion only" retry advisory and its 24-hour sentence (a pending row
+shows its attempts and its stored `deadlineAt` instead), the board's invoice numbers (the
+submissions response carries `documentId`, not the document code — shown as is; a code would
+need a server join), and any expiry warning threshold (only an expired certificate is flagged;
+otherwise the days left are stated). Finished rows read "Clearance done" / "Reporting done"
+(`اكتمل التخليص` / `اكتمل الإبلاغ`), never `معتمد`. An accountant (the screen's `accounting`
+gate) without `admin:v` sees a named refusal for the status; a branch-scoped role sees one for
+the queue.
+The board draws an onboarding stepper (CSR → compliance CSID → compliance checks 6/6 →
+production CSID with expiry → automatic submission), "Renew now", latest submissions with
+clearance/reporting status, "Send sandbox test", seller details, an ICV counter and a retry
+advisory. Findings:
+- **`ZATCASettings.tsx`'s header comment is stale against the server.** It says "there is no
+  ZATCA integration in this deployment"; `server/src/routes/zatca.ts` serves
+  `GET /zatca/status` (`admin:v`: `mode`, `configured`, `missing`, the EGS unit's `status`,
+  `environment`, compliance checks, CSID presence, certificate `expiresAt`, queue counts) and
+  `GET /zatca/submissions` (`invoices:v`, org-wide only). **No app client calls either.** A
+  read-only stepper and submissions list can be built from these after a contract entity for the
+  response is added (contract first, per AGENTS.md).
+- **Omit "Renew now" and "Send sandbox test".** Both drive `POST /zatca/onboarding/*`, which
+  talks to Fatoora and changes onboarding/submission state; T10 forbids changing submission
+  behaviour from this screen.
+- **Status wording.** Show the stored per-document status and the `mode`/`environment` exactly;
+  never a certification, approval or compliance claim (VERIFIED_CLAIMS.md §5). The board's
+  `مُعتمدة (Clearance)` must not be rendered next to "ZATCA" in a way
+  `check-verified-claims.mjs`'s `/معتمد[^\n]{0,20}ZATCA/` would ban if the string reached a
+  public dictionary; prefer the stored status name ("cleared", "reported").
+- **The retry advisory** ("simplified invoices must be reported within 24 hours") is a regulatory
+  statement; render only `deadlineAt` from the submission row, not the sentence.
+- **ICV counter** — not located in what was read; omit until a source is found.

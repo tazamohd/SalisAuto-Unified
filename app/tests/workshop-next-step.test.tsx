@@ -46,8 +46,14 @@ describe('JobCardDetail next step', () => {
       { route: '/job-card-detail?id=A3F8B2C1', role: 'manager' },
     )
 
-    expect(await screen.findByText('Next step')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /Continue check-in/ }))
+    // The action is the board's primary CTA now and sits in the hero rather
+    // than in a "Next step" card of its own — `JobCardDetail.dc.html` puts it
+    // opposite the job code, and the phone puts it in the action bar. The
+    // label is still the stage's own, from `STAGE_SCREEN`, so what this test
+    // is really about — a card leads to the screen where its stage is worked —
+    // is asserted on the button and the navigation, not on the old wrapper's
+    // heading.
+    await userEvent.click(await screen.findByRole('button', { name: /Continue check-in/ }))
     expect(await screen.findByText('at /workshop-check-in?id=A3F8B2C1')).toBeInTheDocument()
   })
 })

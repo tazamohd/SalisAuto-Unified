@@ -240,6 +240,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Clear to not configured": "مسح والعودة إلى غير مُهيّأ",
   "Collection rate target": "المستهدف لنسبة التحصيل",
   "Commercial registration number": "رقم السجل التجاري",
+  "Commercial registration number on this registration": "رقم السجل التجاري في هذا التسجيل",
   "Could not export": "تعذّر التصدير",
   "Could not read the organization profile": "تعذّرت قراءة ملف المنظمة",
   "Could not read the settings": "تعذّرت قراءة الإعدادات",
@@ -272,6 +273,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "None of the organization’s settings is governed by a module your role can view.": "لا يخضع أي من إعدادات المنظمة لوحدة يستطيع دورك عرضها.",
   "Not configured: screens that depend on this say so instead of assuming a value.": "غير مُهيّأ: الشاشات التي تعتمد عليه توضّح ذلك بدل افتراض قيمة.",
   "Not valid JSON.": "صيغة JSON غير صالحة.",
+  "Organization commercial registration number": "رقم السجل التجاري للمنظمة",
+  "Organization VAT registration number": "رقم التسجيل الضريبي للمنظمة",
   "Organization name (Arabic)": "اسم المنظمة (بالعربية)",
   "Organization name": "اسم المنظمة",
   "Organization profile saved": "حُفظ ملف المنظمة",
@@ -303,6 +306,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The time zone weekday and hour reports are read in.": "المنطقة الزمنية التي تُقرأ بها تقارير أيام الأسبوع والساعات.",
   "The time zone work dates and clock times are recorded in.": "المنطقة الزمنية التي تُسجَّل بها تواريخ العمل وأوقات الحضور.",
   "This screen reads live records only. Connect the API to see them; nothing is invented in the meantime.": "تقرأ هذه الشاشة السجلات الحية فقط. اربط الواجهة البرمجية لعرضها؛ لا يُختلق شيء في الأثناء.",
+  "VAT registration number on this registration": "رقم التسجيل الضريبي في هذا التسجيل",
   "View only: changing this needs edit permission on": "للعرض فقط: تغيير هذا يتطلب صلاحية التعديل على",
   "Whole number": "عدد صحيح",
   "Workshop time zone": "المنطقة الزمنية للورشة",
@@ -3380,7 +3384,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The items quality control checks on every car, each with a key, an English label and an Arabic label.":
     "البنود التي يفحصها مراقب الجودة في كل سيارة، لكل منها مفتاح واسم بالإنجليزية واسم بالعربية.",
   "Could not record the quality check": "تعذّر تسجيل فحص الجودة",
-  "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
   "Final Inspection": "الفحص النهائي",
   "A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.":
     "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",
