@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
-    "hasSuccessState": 81,
+    "hasSuccessState": 84,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -31,16 +31,18 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 64,
+    "crudCreate": 67,
     "crudRead": 222,
-    "crudUpdate": 63,
-    "crudDelete": 40,
+    "crudUpdate": 65,
+    "crudDelete": 42,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 0,
+    "orphanScreenFiles": 1,
     "productionReady": 25
   },
   "unregisteredDesigns": [],
-  "orphanScreenFiles": [],
+  "orphanScreenFiles": [
+    "src/screens/network/parts-flow.tsx"
+  ],
   "entries": [
     {
       "screenId": "D-AccountLocked",
@@ -2223,6 +2225,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "vehicles"
       ],
       "crud": {
@@ -2296,6 +2299,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointments",
+        "jobs",
         "vehicles"
       ],
       "crud": {
@@ -2443,6 +2448,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "loanContracts",
         "vehicles"
       ],
@@ -4538,7 +4544,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -4547,7 +4553,7 @@
         "vehicles"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": false,
         "delete": false
@@ -16571,17 +16577,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "customers"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -17462,17 +17468,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "vehicles"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,

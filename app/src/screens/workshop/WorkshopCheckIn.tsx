@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { decodeVin } from '@contract'
 import { Icon } from '@/components/ui/Icon'
@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
 import { vehicleBrandByName } from '@/data/vehicle-catalog'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { checkInPolicyApi } from '@/data/repository'
@@ -45,6 +46,7 @@ const ODOMETER_PATTERN = /^\d{1,7}$/
 export function WorkshopCheckIn() {
   const { t } = usePreferences()
   const { fieldHidden } = useSession()
+  const isMobile = useIsMobile()
   const stage = useJobStage()
   /* The job names its customer and vehicle rather than linking them, so both
    * are searched on the server by the customer's name, at the page-size
@@ -360,7 +362,7 @@ export function WorkshopCheckIn() {
         primary={
           <Button
             size="lg"
-            className={isMobileWidth ? 'flex-1' : 'min-w-[240px]'}
+            className={isMobile ? 'flex-1' : 'min-w-[240px]'}
             onClick={() => void complete()}
             loading={stage.status === 'saving'}
             disabled={!stage.job || !stage.mayAdvance || policyBlock !== null}

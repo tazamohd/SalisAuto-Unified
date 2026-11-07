@@ -10,7 +10,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import type { RoleId } from '@/data/types'
-import type { ReactNode } from 'react'
+import { Children, type ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
 import { OperationalDashboard } from './dashboard/OperationalDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
@@ -90,10 +90,12 @@ export function greetingFor(hour: number): 'Good morning' | 'Good afternoon' | '
 
 /** The KPI row of a role dashboard: `KpiGrid`, 4-up on a desktop and the
  *  mobile design's 2 × 2 grid on a phone (Dashboard.Mobile.dc.html). */
-function MetricGrid({ children }: { className?: string; children: ReactNode }) {
+function MetricGrid({ children }: { children: ReactNode }) {
   const isMobile = useIsMobile()
+  // Three-figure roles fill the row instead of leaving a fourth hole.
+  const threeUp = Children.count(children) === 3
   return (
-    <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
+    <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : threeUp ? 'xl:grid-cols-3' : undefined}>
       {children}
     </KpiGrid>
   )
@@ -121,12 +123,13 @@ function ManagerDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <MetricGrid>
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
           iconColor="var(--salis-blue-bright)"
           label={t('Active Jobs')}
+          labelEn="Active Jobs"
           value={String(activeJobs)}
         />
         <MetricCard
@@ -134,6 +137,7 @@ function ManagerDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
+          labelEn="Scheduled Appointments"
           value={String(appointmentCount)}
         />
         <MetricCard
@@ -141,6 +145,7 @@ function ManagerDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Technicians')}
+          labelEn="Technicians"
           value={String(technicianCount)}
         />
         <MetricCard
@@ -148,12 +153,14 @@ function ManagerDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Estimates Awaiting Approval')}
+          labelEn="Estimates Awaiting Approval"
           value={String(pendingEstimates)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Active Job Cards')}
+        titleEn="Active Job Cards"
         viewAllHref="/job-cards"
         rows={jobRows.slice(0, 6)}
         emptyLabel={t('No job cards yet')}
@@ -196,12 +203,13 @@ function AdvisorDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <MetricGrid>
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
           iconColor="var(--salis-blue-bright)"
           label={t('Active Job Cards')}
+          labelEn="Active Job Cards"
           value={String(activeJobs)}
         />
         <MetricCard
@@ -209,6 +217,7 @@ function AdvisorDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Pending Estimates')}
+          labelEn="Pending Estimates"
           value={String(pendingEstimates.length)}
         />
         <MetricCard
@@ -216,6 +225,7 @@ function AdvisorDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
+          labelEn="Scheduled Appointments"
           value={String(appointmentCount)}
         />
         <MetricCard
@@ -223,12 +233,14 @@ function AdvisorDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Declined — Needs Follow-up')}
+          labelEn="Declined — Needs Follow-up"
           value={String(followUps)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Pending Estimates')}
+        titleEn="Pending Estimates"
         viewAllHref="/estimates"
         rows={pendingEstimates}
         emptyLabel={t('No estimates awaiting a decision')}
@@ -273,12 +285,13 @@ function TechnicianDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-3">
+      <MetricGrid>
         <MetricCard
           icon="ClipboardList"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('My Jobs')}
+          labelEn="My Jobs"
           value={String(jobs.length)}
         />
         <MetricCard
@@ -286,6 +299,7 @@ function TechnicianDashboard() {
           iconTint="var(--tint-bright)"
           iconColor="var(--salis-blue-bright)"
           label={t('In Progress')}
+          labelEn="In Progress"
           value={String(inProgress)}
         />
         <MetricCard
@@ -293,12 +307,14 @@ function TechnicianDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Completed')}
+          labelEn="Completed"
           value={String(completed)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('My Jobs')}
+        titleEn="My Jobs"
         viewAllHref="/technician-portal"
         rows={jobs}
         emptyLabel={t('No jobs assigned')}
@@ -338,12 +354,13 @@ function QCDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-3">
+      <MetricGrid>
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('In Progress')}
+          labelEn="In Progress"
           value={String(inProgress.length)}
         />
         <MetricCard
@@ -351,6 +368,7 @@ function QCDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Completed')}
+          labelEn="Completed"
           value={String(completed)}
         />
         <MetricCard
@@ -358,12 +376,14 @@ function QCDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Total Active')}
+          labelEn="Total Active"
           value={String(active)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Jobs In Progress')}
+        titleEn="Jobs In Progress"
         viewAllHref="/job-cards"
         rows={inProgress}
         emptyLabel={t('Nothing in progress')}
@@ -402,12 +422,13 @@ function PartsDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-3">
+      <MetricGrid>
         <MetricCard
           icon="AlertTriangle"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Low Stock Items')}
+          labelEn="Low Stock Items"
           value={String(lowStock.length)}
         />
         <MetricCard
@@ -415,6 +436,7 @@ function PartsDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Total Parts')}
+          labelEn="Total Parts"
           value={String(parts.length)}
         />
         <MetricCard
@@ -422,12 +444,14 @@ function PartsDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Purchase Orders In Transit')}
+          labelEn="Purchase Orders In Transit"
           value={String(openOrders)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Low Stock')}
+        titleEn="Low Stock"
         viewAllHref="/inventory"
         rows={lowStock}
         emptyLabel={t('Nothing below its reorder level')}
@@ -467,12 +491,13 @@ function AccountantDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-3">
+      <MetricGrid>
         <MetricCard
           icon="DollarSign"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Total Revenue')}
+          labelEn="Total Revenue"
           value={revenue.value}
           footer={revenue.footer}
         />
@@ -481,6 +506,7 @@ function AccountantDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Outstanding Invoices')}
+          labelEn="Outstanding Invoices"
           value={String(outstanding.length)}
         />
         <MetricCard
@@ -488,12 +514,14 @@ function AccountantDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Overdue')}
+          labelEn="Overdue"
           value={String(overdue)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Outstanding Invoices')}
+        titleEn="Outstanding Invoices"
         viewAllHref="/invoices"
         rows={outstanding}
         emptyLabel={t('Nothing outstanding')}
@@ -536,12 +564,13 @@ function HRDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-3">
+      <MetricGrid>
         <MetricCard
           icon="Users"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Headcount')}
+          labelEn="Headcount"
           value={headcount !== undefined ? String(headcount) : '—'}
         />
         <MetricCard
@@ -549,6 +578,7 @@ function HRDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Pending Leave Requests')}
+          labelEn="Pending Leave Requests"
           value={pendingCount !== undefined ? String(pendingCount) : '—'}
         />
         <MetricCard
@@ -556,12 +586,14 @@ function HRDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Departments')}
+          labelEn="Departments"
           value={String(departmentCount)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Pending Leave Requests')}
+        titleEn="Pending Leave Requests"
         viewAllHref="/hr-payroll"
         rows={pendingRequests}
         emptyLabel={t('No leave requests awaiting a decision')}
@@ -601,12 +633,13 @@ function FrontdeskDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-3">
+      <MetricGrid>
         <MetricCard
           icon="Calendar"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
+          labelEn="Scheduled Appointments"
           value={String(appointmentRows.length)}
         />
         <MetricCard
@@ -614,6 +647,7 @@ function FrontdeskDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Awaiting Check-In')}
+          labelEn="Awaiting Check-In"
           value={String(pendingCheckIns)}
         />
         <MetricCard
@@ -621,12 +655,14 @@ function FrontdeskDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Customers')}
+          labelEn="Customers"
           value={customerCount !== undefined ? String(customerCount) : '—'}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Appointments')}
+        titleEn="Appointments"
         viewAllHref="/appointments"
         rows={appointmentRows}
         emptyLabel={t('No appointments scheduled')}
@@ -667,12 +703,13 @@ function CallCenterDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-3">
+      <MetricGrid>
         <MetricCard
           icon="Target"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('New Leads')}
+          labelEn="New Leads"
           value={String(newLeads.length)}
         />
         <MetricCard
@@ -680,6 +717,7 @@ function CallCenterDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Total Leads')}
+          labelEn="Total Leads"
           value={String(leadRows.length)}
         />
         <MetricCard
@@ -687,12 +725,14 @@ function CallCenterDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Open Opportunities')}
+          labelEn="Open Opportunities"
           value={String(opportunityCount)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('New Leads')}
+        titleEn="New Leads"
         viewAllHref="/lead-pipeline"
         rows={newLeads}
         emptyLabel={t('No new leads')}
@@ -735,12 +775,13 @@ function ProcurementDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-3">
+      <MetricGrid>
         <MetricCard
           icon="FileText"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Open Requisitions')}
+          labelEn="Open Requisitions"
           value={String(openRequisitions.length)}
         />
         <MetricCard
@@ -748,6 +789,7 @@ function ProcurementDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Purchase Orders In Transit')}
+          labelEn="Purchase Orders In Transit"
           value={String(pendingOrders)}
         />
         <MetricCard
@@ -755,12 +797,14 @@ function ProcurementDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Suppliers')}
+          labelEn="Suppliers"
           value={String(supplierCount)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Open Requisitions')}
+        titleEn="Open Requisitions"
         viewAllHref="/parts-network"
         rows={openRequisitions}
         emptyLabel={t('No requisitions awaiting action')}

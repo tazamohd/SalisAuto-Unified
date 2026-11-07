@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { BrandLogo } from '@/components/shell/BrandLogo'
+import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** The bordered card most auth screens sit inside — logo or icon chip, title,
  *  optional description, then content. */
@@ -9,6 +10,7 @@ export function AuthCard({
   logo,
   icon,
   title,
+  titleEn,
   description,
   children,
   center,
@@ -20,6 +22,9 @@ export function AuthCard({
   /** lucide name for a circular tinted icon chip instead of the wordmark. */
   icon?: string
   title: ReactNode
+  /** The English line under an Arabic title (MASTER §3). Shown in an Arabic
+   *  session only, where it would not echo the title. */
+  titleEn?: string
   description?: ReactNode
   children?: ReactNode
   /** Centre-align the body (used by the code-entry screens). */
@@ -27,6 +32,7 @@ export function AuthCard({
   footer?: ReactNode
   className?: string
 }) {
+  const { rtl } = usePreferences()
   return (
     <div
       className={cn(
@@ -45,6 +51,11 @@ export function AuthCard({
           </span>
         ) : null}
         <h2 className="m-0 text-center font-display text-xl font-bold leading-7 text-heading">{title}</h2>
+        {titleEn && rtl ? (
+          <p lang="en" className="m-0 text-center text-xs leading-4 text-muted">
+            {titleEn}
+          </p>
+        ) : null}
         {description ? (
           <p className="m-0 text-center text-sm leading-5 text-muted">{description}</p>
         ) : null}

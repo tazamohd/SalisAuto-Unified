@@ -1,5 +1,14 @@
 {
-  "generatedAt": "2026-10-23",
-  "open": 0,
-  "blockers": []
+  "generatedAt": "2026-11-07",
+  "open": 1,
+  "blockers": [
+    {
+      "id": "BLK-010",
+      "severity": "MEDIUM",
+      "title": "1 screen files are unreachable from any route",
+      "detail": "src/screens/network/parts-flow.tsx",
+      "owner": "02",
+      "wave": "W0"
+    }
+  ]
 }
