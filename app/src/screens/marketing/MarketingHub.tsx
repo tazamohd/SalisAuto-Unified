@@ -6,7 +6,7 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -133,10 +133,10 @@ export function MarketingHub() {
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Megaphone" title={t('Marketing Hub')} subtitle={t('Campaign overview')} />
+        <PageHeader title="Marketing Hub" titleEn="Marketing Hub" subtitle="Campaign overview" />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
-            <Card key={k.label} className="rounded-xl p-3 shadow-sm">
+            <Card key={k.label} className="rounded-lg p-3">
               <div className="flex items-center gap-2">
                 <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
                 <span className="text-[11px] font-medium text-muted">{k.label}</span>
@@ -152,7 +152,7 @@ export function MarketingHub() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Megaphone" title={t('Marketing Hub')} subtitle={t('Campaign overview and performance')} />
+      <PageHeader title="Marketing Hub" titleEn="Marketing Hub" subtitle="Campaign overview and performance" />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (

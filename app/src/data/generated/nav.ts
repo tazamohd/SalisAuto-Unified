@@ -183,6 +183,18 @@ export const NAV: readonly NavGroup[] = [
         "route": "/payments"
       },
       {
+        "label": "Daily close",
+        "key": "daily-close",
+        "screen": "Daily-Close",
+        "route": "/daily-close"
+      },
+      {
+        "label": "Quotations",
+        "key": "quotes",
+        "screen": "Quotes",
+        "route": "/quotes"
+      },
+      {
         "label": "Reports",
         "key": "reports",
         "screen": "Reports",

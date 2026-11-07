@@ -6,7 +6,7 @@ import { BackLink } from '@/components/ui/BackLink'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { Money, SummaryRow, VatLine } from '@/components/ui/Money'
+import { Money, SummaryRow } from '@/components/ui/Money'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { DatePill } from '@/components/ui/DatePill'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -338,7 +338,9 @@ export function InvoiceDetail() {
                 {money.discountHalalas > 0 ? (
                   <SummaryRow label={t('Discount')} halalas={-money.discountHalalas} />
                 ) : null}
-                <VatLine vatHalalas={money.taxHalalas} className="text-[13px]" />
+                {/* Its own line (MASTER §9), in the `SAR …` form the finance
+                    screens and their tests pin (see `Money`). */}
+                <SummaryRow label={t('VAT 15%')} halalas={money.taxHalalas} />
               </>
             ) : (
               <p className="text-xs text-muted">

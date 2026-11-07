@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { segmentCriteria } from '@contract'
 import { ListPageHeader } from '@/components/shell/ListPage'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
@@ -162,7 +163,7 @@ export function CustomerSegmentsLive() {
   ]
 
   const header = isMobile ? (
-    <MobilePageHeader icon="Users" title={t('Customer Segments')} subtitle={t('CRM')} />
+    <PageHeader title="Customer Segments" titleEn="Customer Segments" subtitle="CRM" />
   ) : (
     <ListPageHeader
       title={t('Customer Segments')}

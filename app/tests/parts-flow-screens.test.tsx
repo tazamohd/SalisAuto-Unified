@@ -383,7 +383,8 @@ describe('PartsQuotes', () => {
     const request = await seedRequest('Front pads — offline')
     await seedQuote(request._id as string, { memberName: 'Offline Member' })
     mountQuotes(request.code, { api: null, insights: null })
-    expect(await screen.findByText('Offline Member')).toBeInTheDocument()
+    const table = await screen.findByRole('table', { name: /Supplier quotations for this request/ })
+    expect(await within(table).findByText('Offline Member')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Accept & Order/ })).toBeDisabled()
     expect(screen.getByText(/needs a live connection/)).toBeInTheDocument()
   })
@@ -432,17 +433,19 @@ function mountPart(sku: string, props: Parameters<typeof PartDetail>[0], role: R
 
 describe('PartDetail', () => {
   it('reads the fixture part by SKU with its stock figures', async () => {
-    mountPart('BP-FR-220', { movements: null, branchStock: null, insights: null, procurement: null })
+    mountPart('BP-FR-220', { movements: null, branchStock: null, insights: null, procurement: null, partRequests: null })
     expect(await screen.findByRole('heading', { level: 1, name: 'Brake Pads (Front)' })).toBeInTheDocument()
     expect(screen.getAllByText('BP-FR-220').length).toBeGreaterThan(0)
     expect(screen.getByRole('group', { name: /On hand/ })).toBeInTheDocument()
     // No API: each live-only card says so instead of a zero.
     expect(screen.getByText(/Branch stock is read from the live API/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Receive Stock/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Adjust stock/ })).toBeDisabled()
+    // The one orange action asks the parts network for the part.
+    expect(screen.getByRole('link', { name: /Source this part/ })).toHaveAttribute('href', '/parts-network/send-request')
   })
 
   it('lists movements newest first with the balance each one left', async () => {
-    mountPart('BP-FR-220', { movements: fakeMovements(), branchStock: null, insights: null, procurement: null })
+    mountPart('BP-FR-220', { movements: fakeMovements(), branchStock: null, insights: null, procurement: null, partRequests: null })
     const table = await screen.findByRole('table', { name: /Stock movements for this part/ })
     await within(table).findByText('+50')
     const rows = within(table).getAllByRole('row')
@@ -451,25 +454,38 @@ describe('PartDetail', () => {
     expect(rows[2]).toHaveTextContent('+50')
   })
 
-  it('opens the receive form as its one orange action', async () => {
+  it('opens the stock ledger dialog from Adjust stock', async () => {
     const user = userEvent.setup()
-    mountPart('BP-FR-220', { movements: fakeMovements(), branchStock: null, insights: null, procurement: null })
-    const receive = await screen.findByRole('button', { name: /Receive Stock/ })
-    expect(receive).toBeEnabled()
-    await user.click(receive)
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    mountPart('BP-FR-220', { movements: fakeMovements(), branchStock: null, insights: null, procurement: null, partRequests: null })
+    const adjust = await screen.findByRole('button', { name: /Adjust stock/ })
+    expect(adjust).toBeEnabled()
+    await user.click(adjust)
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('button', { name: /Receive Stock/ })).toBeInTheDocument()
+  })
+
+  it('counts the units job cards are waiting for from open part requests', async () => {
+    const requests = fakeRequests([
+      partRequest({ status: 'requested', qty: 2 }),
+      partRequest({ id: 'pr-2', status: 'approved', qty: 1 }),
+      partRequest({ id: 'pr-3', status: 'issued', qty: 5 }),
+      partRequest({ id: 'pr-4', partSku: 'OF-TY-118', qty: 9 }),
+    ])
+    mountPart('BP-FR-220', { movements: null, branchStock: null, insights: null, procurement: null, partRequests: requests })
+    const needed = await screen.findByRole('group', { name: /Needed by jobs/ })
+    await waitFor(() => expect(within(needed).getByText('3')).toBeInTheDocument())
   })
 
   it('derives suppliers from purchase-order lines that carry the SKU', async () => {
     const api = fakeProcurement([poLine()], [poRow(), poRow({ id: 'PO-2026-0091', code: 'PO-2026-0091', status: 'draft' })])
-    mountPart('BP-FR-220', { movements: null, branchStock: null, insights: null, procurement: api })
+    mountPart('BP-FR-220', { movements: null, branchStock: null, insights: null, procurement: api, partRequests: null })
     expect(await screen.findByText('United Auto Parts Co.')).toBeInTheDocument()
     // The draft order is not a purchase, so only one lines request is made.
     expect(api.purchaseOrderLines).toHaveBeenCalledTimes(1)
   })
 
   it('shows not found for an unknown SKU', async () => {
-    mountPart('NO-SUCH-SKU', { movements: null, branchStock: null, insights: null, procurement: null })
+    mountPart('NO-SUCH-SKU', { movements: null, branchStock: null, insights: null, procurement: null, partRequests: null })
     expect(await screen.findByText('Part not found')).toBeInTheDocument()
   })
 
@@ -478,7 +494,7 @@ describe('PartDetail', () => {
     movements.list = vi.fn(async () => {
       throw new RepositoryError('internal', 'boom', { status: 500 })
     })
-    mountPart('BP-FR-220', { movements, branchStock: null, insights: null, procurement: null })
+    mountPart('BP-FR-220', { movements, branchStock: null, insights: null, procurement: null, partRequests: null })
     expect(await screen.findByText("Couldn't load the movements")).toBeInTheDocument()
   })
 
