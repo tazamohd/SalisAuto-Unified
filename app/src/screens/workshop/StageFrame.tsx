@@ -131,7 +131,8 @@ export function StageHeader({
 
 /** The stage's action row: secondary actions inline, and the one orange
  *  primary — on a phone in the fixed `BottomActionBar` (52 px), on a desk at
- *  the row's end. `tablet` raises the bar's controls to the 64 px floor size. */
+ *  the row's end. A tablet screen sizes its own buttons to the 64 px floor
+ *  size (MASTER §11) through their `className`. */
 export function StageActions({
   primary,
   secondary,

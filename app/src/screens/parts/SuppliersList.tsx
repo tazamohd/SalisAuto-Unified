@@ -100,7 +100,7 @@ export function SuppliersList() {
         <Input inputSize="sm" placeholder={t('Search suppliers...')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
-            <Card key={k.label} className="rounded-xl p-3 shadow-sm">
+            <Card key={k.label} className="p-3">
               <div className="flex items-center gap-2">
                 <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
                 <span className="text-[11px] font-medium text-muted">{k.label}</span>

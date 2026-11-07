@@ -201,7 +201,10 @@ describe('DEF-002: detail screens open the 30th record, not only page 1', () => 
 
   it('WorkshopCheckIn ?id= (useJobStage) acts on job card 30', async () => {
     renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/workshop-check-in?id=DEEP0030' })
-    expect(await screen.findByText(/DEEP0030 · Deep Customer 30/)).toBeInTheDocument()
+    // The job ID is its own mono link to the card in the stage header; the
+    // customer's name sits beside it and again in the customer panel.
+    expect(await screen.findByRole('link', { name: 'DEEP0030' })).toHaveAttribute('href', '/job-card-detail?id=DEEP0030')
+    expect(screen.getAllByText('Deep Customer 30').length).toBeGreaterThan(0)
   })
 
   it('EstimateDetail ?id= opens estimate 30 by its code', async () => {

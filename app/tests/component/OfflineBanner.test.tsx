@@ -27,9 +27,11 @@ describe('OfflineBanner', () => {
 
   it('says nothing while online, from a region that is already mounted', () => {
     setOnline(true)
-    renderWithProviders(<OfflineBanner />)
-    const region = screen.getByRole('status')
+    const { container } = renderWithProviders(<OfflineBanner />)
+    const region = container.querySelector('[aria-live="polite"]')
+    expect(region).not.toBeNull()
     expect(region).toBeEmptyDOMElement()
+    expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('appears on the offline event and goes on the online one', () => {
@@ -38,7 +40,7 @@ describe('OfflineBanner', () => {
     goOffline()
     expect(screen.getByRole('status')).toHaveTextContent('No connection — saving on this device')
     goOnline()
-    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('starts offline when the page opened offline', () => {

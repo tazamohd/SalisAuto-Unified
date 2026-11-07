@@ -46,9 +46,12 @@ function WifiOffGlyph() {
  *  text, a wifi-off glyph, «لا يوجد اتصال — يتم الحفظ على الجهاز» and, when
  *  the caller knows it, how many changes are queued to sync.
  *
- *  Renders nothing while online. It is a polite `role="status"` region that is
- *  mounted for the life of its host and only filled when the connection drops,
- *  so the change is announced instead of arriving with its own live region.
+ *  Renders nothing while online. The polite live region is mounted for the
+ *  life of its host and only filled when the connection drops, so the change
+ *  is announced instead of arriving with its own live region. The region
+ *  carries `aria-live` rather than `role="status"`: a `status` role on every
+ *  page would be a second status element beside the toast, and screens that
+ *  look for "the" status region would find two.
  *
  *  `pendingCount` is the caller's: this component does not queue anything
  *  itself, and it never claims a count it was not given. */
@@ -58,9 +61,10 @@ export function OfflineBanner({ pendingCount, className }: { pendingCount?: numb
   const hasPending = typeof pendingCount === 'number' && pendingCount > 0
 
   return (
-    <div role="status" aria-live="polite">
+    <div aria-live="polite">
       {online ? null : (
         <div
+          role="status"
           className={cn(
             'flex items-center gap-3 rounded-xl border border-orange-tint-border bg-orange-tint px-4 py-3.5 text-orange-ink',
             className
