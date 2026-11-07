@@ -36,6 +36,11 @@ export const AGGREGATE_GAP = {
    *  exists in the chart of accounts, no dividends table exists, and the ledger
    *  has no period closes, so no endpoint can return a retained-earnings
    *  balance and this one does not pretend to (F-160). */
+  /** Draft invoices, draft supplier bills and unapproved expenses dated in one
+   *  month, as counts and halalas. `GET /invoices/summary` has a draft row but
+   *  filters by creation time with an exclusive last day, and has no bill or
+   *  expense side, so it cannot answer "unposted in this month". */
+  unposted: 'GET /accounting/periods/:period/unposted (draft invoices, draft supplier bills and unapproved expenses dated in the month)',
   netIncome: 'GET /accounting/reports/net-income-by-year (revenue less expense per fiscal year, posted entries only)',
 } as const
 

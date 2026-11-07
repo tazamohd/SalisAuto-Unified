@@ -1517,6 +1517,7 @@ const EXPECTED_TEXT = {
   '/driver-detail': "DriverDetail",
   '/fuel-log': "Fuel Log",
   '/vehicle-cost-report': "Vehicle Cost Report",
+  '/close-the-month': "Close the month",
   '/brand-identity': "Brand Identity",
   '/privacy-requests': "Privacy Requests",
   '/client-portal-privacy-requests': "Client Portal Privacy Requests",

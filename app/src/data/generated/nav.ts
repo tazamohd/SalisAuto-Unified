@@ -199,6 +199,12 @@ export const NAV: readonly NavGroup[] = [
         "key": "vehicle-cost-report",
         "screen": "Vehicle-Cost-Report",
         "route": "/vehicle-cost-report"
+      },
+      {
+        "label": "Close the Month",
+        "key": "close-the-month",
+        "screen": "Close-The-Month",
+        "route": "/close-the-month"
       }
     ]
   },

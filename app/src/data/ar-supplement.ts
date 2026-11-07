@@ -4693,5 +4693,56 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Net profit": "صافي الربح",
   "Total revenue": "إجمالي الإيرادات",
   "Management view, not audited statements.": "ملخص إداري وليس قوائم مالية مدققة.",
-
+  // ── Finance parity Phase 4C · Close the month ─────────────────────────────
+  // CloseTheMonth.tsx. Two sentences the Arabic must keep exactly as the English
+  // says them: that the bank queue has no month filter (so it is not shown as
+  // the month's), and that no step blocks the lock (the ledger has no such rule).
+  "Close the month": "إقفال الشهر",
+  "Month to close": "الشهر المراد إقفاله",
+  "What is unposted": "ما لم يُرحَّل",
+  "What is unreconciled": "ما لم تتم تسويته",
+  "What is unpaid": "ما لم يُسدَّد",
+  "VAT due": "ضريبة القيمة المضافة المستحقة",
+  "Not served yet": "غير متاح بعد",
+  "Needs the live API": "يتطلب الاتصال بالخادم",
+  "Could not be read": "تعذّرت القراءة",
+  "Reading…": "جارٍ القراءة…",
+  "Reading this step…": "جارٍ قراءة هذه الخطوة…",
+  "Computed by the server": "محسوبة من الخادم",
+  "Draft invoices, draft supplier bills and unapproved expenses dated in the month.":
+    "الفواتير المسودة وفواتير الموردين المسودة والمصروفات غير المعتمدة المؤرخة ضمن الشهر.",
+  "The server has no count of documents that are still drafts for one month, and adding up a page of invoices here would give a total for that page and not for the month. Check the invoice and bill lists for drafts until this is served:":
+    "لا يوفّر الخادم عدد المستندات التي ما زالت مسودات لشهر واحد، وجمع صفحة من الفواتير هنا سيعطي مجموع تلك الصفحة لا مجموع الشهر. راجع قوائم الفواتير والمشتريات بحثاً عن المسودات إلى أن يتوفر ذلك:",
+  "Every bank statement line still open, whatever its date — the queue has no month filter.":
+    "كل بند في كشف الحساب البنكي ما زال مفتوحاً مهما كان تاريخه — فقائمة المطابقة لا تُصفّى بالشهر.",
+  "This step reads the bank match queue, which needs the live API.":
+    "تقرأ هذه الخطوة قائمة المطابقة البنكية، وتتطلب الاتصال بالخادم.",
+  "The bank match queue could not be read.": "تعذّرت قراءة قائمة المطابقة البنكية.",
+  "Open lines": "البنود المفتوحة",
+  "Money in, not yet matched": "أموال واردة لم تُطابَق بعد",
+  "Money out, not yet matched": "أموال صادرة لم تُطابَق بعد",
+  "Nothing left to match": "لا شيء متبقٍ للمطابقة",
+  "Open invoices and open supplier bills, aged as at the last day of the month.":
+    "الفواتير المفتوحة وفواتير الموردين المفتوحة، بأعمارها في آخر يوم من الشهر.",
+  "This step reads the aging report, which needs the live API.":
+    "تقرأ هذه الخطوة تقرير الأعمار، وتتطلب الاتصال بالخادم.",
+  "Owed to you": "مستحق لك",
+  "You owe": "مستحق عليك",
+  "Overdue items": "بنود متأخرة",
+  "Nothing overdue": "لا شيء متأخر",
+  "Output VAT charged less input VAT on posted supplier bills, for the month.":
+    "ضريبة المخرجات المحصّلة مطروحاً منها ضريبة المدخلات على فواتير الموردين المرحّلة، عن الشهر.",
+  "This step reads the VAT return, which needs the live API.":
+    "تقرأ هذه الخطوة الإقرار الضريبي، وتتطلب الاتصال بالخادم.",
+  "The VAT return could not be read.": "تعذّرت قراءة الإقرار الضريبي.",
+  "Input VAT not recorded": "ضريبة المدخلات غير مسجّلة",
+  "This month is closed.": "هذا الشهر مُقفل.",
+  "To reopen it, use the periods list on the Accounting screen; a reopening needs a reason.":
+    "لإعادة فتحه استخدم قائمة الفترات في شاشة المحاسبة؛ وإعادة الفتح تتطلب سبباً.",
+  "Nothing above stops you: an item in dispute is a reason to note, not to wait.":
+    "لا شيء مما سبق يمنعك: البند المتنازع عليه سبب لتدوين ملاحظة لا للانتظار.",
+  "Closing a month needs accounting authority, which your role does not hold.":
+    "يتطلب إقفال الشهر صلاحية محاسبية لا يملكها دورك.",
+  "Closing a month reads the ledger periods and the finance reports, which need the live API.":
+    "يقرأ إقفال الشهر فترات الدفتر والتقارير المالية، وتتطلب الاتصال بالخادم.",
 }

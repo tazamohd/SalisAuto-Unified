@@ -1366,6 +1366,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Blocked-Work": "jobcards",
   "GatePass": "jobcards",
   "Floor-Board": "jobcards",
+  "Close-The-Month": "accounting",
   "Reception-Queue": "appointments",
   "Computer-Vision-QC": "jobcards",
   "Vehicle-Checklist": "jobcards",

@@ -350,6 +350,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'InvoicePreview',
     'TaxManagement',
     'BankReconciliation',
+    'Close-The-Month',
     'Reports',
     'ReportsAnalytics',
     'SalesReports',
@@ -636,6 +637,10 @@ const FLOOR_ROUTES = [
   { name: 'GatePass', path: '/gate-pass' },
 ] as const
 
+/** Finance parity Phase 4C: "Close the month" has no design or feature-map
+ *  entry, so, like the floor screens, it is routed by name here. */
+const FINANCE_ROUTES = [{ name: 'Close-The-Month', path: '/close-the-month' }] as const
+
 /** The one assistant surface, and the retired routes that redirect to it. */
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
@@ -747,7 +752,7 @@ export function AppRoutes() {
             unknown, expired or spent one renders its own honest state. */}
         <Route path="/estimate-approval" element={<EstimateApproval />} />
 
-        {FLOOR_ROUTES.map(({ name, path }) => {
+        {[...FLOOR_ROUTES, ...FINANCE_ROUTES].map(({ name, path }) => {
           const Floor = SCREEN_ENTRIES[name]?.component
           return (
             <Route

@@ -49,6 +49,7 @@ import { AccountingIntegration } from '../accounting/AccountingIntegration'
 import { WarrantyManagement } from '../accounting/WarrantyManagement'
 import { ContractManagement } from '../accounting/ContractManagement'
 import { AccountingConfig } from '../accounting/AccountingConfig'
+import { CloseTheMonth } from '../accounting/CloseTheMonth'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { RefundManagement } from '../accounting/RefundManagement'
 /* ── end pack S ── */
@@ -57,6 +58,7 @@ export const SCREENS: DomainScreens = {
   InvoicePreview,
   TaxManagement,
   BankReconciliation,
+  'Close-The-Month': CloseTheMonth,
   Reports,
   ReportsAnalytics,
   SalesReports,
