@@ -577,7 +577,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Inactive Customers": "العملاء غير النشطين",
   "New Customers (30d)": "العملاء الجدد (30 يومًا)",
   "Customer records": "سجلات العملاء",
-  "Latest job cards": "أحدث بطاقات العمل",
   "Recent jobs": "الأعمال الأخيرة",
   "Total registered": "إجمالي المسجلين",
   "Upcoming appointments": "المواعيد القادمة",
