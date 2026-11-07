@@ -4,6 +4,7 @@ import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { TriStateControl, type InspectionResult } from '@/components/ui/TriStateControl'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -219,6 +220,8 @@ export function WorkshopInspection() {
   const findingsUnavailable = findingsQuery.isError
   const saving = pendingKeys.size > 0 || updateFinding.isPending
   const control = isTablet ? 'lg' : 'md'
+  const tally = { ok: 0, monitor: 0, repair: 0 }
+  for (const finding of findings) tally[resultOf(finding.severity)] += 1
 
   function choose(category: string, item: string, finding: Finding | undefined, next: InspectionResult) {
     if (next === 'ok') {
@@ -252,6 +255,17 @@ export function WorkshopInspection() {
             <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
               {checked}/{total} {t('checks recorded')}
             </span>
+            {/* The result tally the design carries beside the title: sound,
+              * to watch, to repair — each chip says its word. */}
+            <StatusChip tone="done">
+              <span dir="ltr" className="font-mono">{tally.ok}</span> <Bilingual en="OK" ar="سليم" inline subClassName="text-white" />
+            </StatusChip>
+            <StatusChip tone="progress">
+              <span dir="ltr" className="font-mono">{tally.monitor}</span> <Bilingual en="Monitor" ar="متابعة" inline />
+            </StatusChip>
+            <StatusChip tone="attention">
+              <span dir="ltr" className="font-mono">{tally.repair}</span> <Bilingual en="Needs repair" ar="يحتاج إصلاح" inline />
+            </StatusChip>
             {/* Every result saves the moment it is chosen; this says so, and
               * says when a save is still in flight. */}
             <span role="status" className="flex items-center gap-1.5 text-xs text-muted">
@@ -471,7 +485,7 @@ export function WorkshopInspection() {
               disabled={stageBusy(stage) && stage.status !== 'saving'}
             >
               <Icon name="CheckCircle" size={18} />
-              <Bilingual en="Submit Inspection" ar="إرسال الفحص" inline />
+              <Bilingual en="Submit Inspection" ar="إنشاء عرض السعر" inline />
             </Button>
           }
         />

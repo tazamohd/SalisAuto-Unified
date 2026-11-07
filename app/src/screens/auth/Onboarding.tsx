@@ -15,10 +15,21 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 const STEPS = [
   { key: 'workshop', en: 'Workshop', ar: 'الورشة', icon: 'Building2' },
   { key: 'branch', en: 'Branch and bays', ar: 'الفرع والمنصات', icon: 'MapPin' },
-  { key: 'hours', en: 'Working hours', ar: 'ساعات العمل', icon: 'Clock' },
-  { key: 'logo', en: 'Logo', ar: 'الشعار', icon: 'Image' },
+  { key: 'hours', en: 'Working days and hours', ar: 'أيام وساعات العمل', icon: 'Clock' },
   { key: 'review', en: 'Review', ar: 'المراجعة', icon: 'CheckCircle' },
 ] as const
+
+const CITIES = ['Riyadh', 'Jeddah', 'Dammam', 'Makkah'] as const
+const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const
+const DAY_AR: Record<(typeof DAYS)[number], string> = {
+  Sat: 'السبت', Sun: 'الأحد', Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة',
+}
+
+/** Format checks the design states under each field. They test shape only —
+ *  whether a registration exists is the registry's answer, not this screen's. */
+const crError = (v: string) => (v !== '' && !/^\d{10}$/.test(v) ? 'The commercial registration is 10 digits.' : null)
+const vatError = (v: string) =>
+  v !== '' && !/^3\d{13}3$/.test(v) ? 'The VAT number is 15 digits, starting and ending with 3.' : null
 
 /** The stepper from the design: done = blue circle with a check, current =
  *  orange circle with `aria-current="step"`, future = chip circle with its
@@ -77,15 +88,20 @@ export function Onboarding() {
   const [step, setStep] = useState(0)
   const [form, setForm] = useState({
     name: '',
+    nameEn: '',
     commercialRegistration: '',
     vatNumber: '',
     branchName: '',
-    city: '',
-    bays: '',
+    city: 'Riyadh',
+    bays: '4',
+    days: 'Sat,Sun,Mon,Tue,Wed,Thu' as string,
     opens: '08:00',
     closes: '18:00',
     logoName: '',
   })
+  const days = form.days.split(',').filter(Boolean)
+  const toggleDay = (d: string) =>
+    set('days')((days.includes(d) ? days.filter((x) => x !== d) : [...days, d]).join(','))
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }))
 
   const last = step === STEPS.length - 1
@@ -114,14 +130,27 @@ export function Onboarding() {
 
           {current.key === 'workshop' ? (
             <div className="flex flex-col gap-4">
-              <Field label={t('Organization Name')} htmlFor="ob-name">
-                <Input id="ob-name" value={form.name} onChange={(e) => set('name')(e.target.value)} />
+              <Field label={`${t('Trade name')} — ${t('Arabic')}`} htmlFor="ob-name">
+                <Input id="ob-name" dir="rtl" value={form.name} onChange={(e) => set('name')(e.target.value)} />
               </Field>
-              <Field label={t('Commercial Registration')} htmlFor="ob-cr">
-                <Input id="ob-cr" dir="ltr" value={form.commercialRegistration} onChange={(e) => set('commercialRegistration')(e.target.value)} />
+              <Field label={`${t('Trade name')} — ${t('English')}`} htmlFor="ob-name-en">
+                <Input id="ob-name-en" dir="ltr" value={form.nameEn} onChange={(e) => set('nameEn')(e.target.value)} />
+              </Field>
+              <Field label={t('Commercial Registration')} htmlFor="ob-cr" hint={t('10 digits')}>
+                <Input id="ob-cr" dir="ltr" inputMode="numeric" invalid={Boolean(crError(form.commercialRegistration))} value={form.commercialRegistration} onChange={(e) => set('commercialRegistration')(e.target.value)} />
+                {crError(form.commercialRegistration) ? <p role="alert" className="m-0 text-xs text-orange-ink">{t(crError(form.commercialRegistration) as string)}</p> : null}
               </Field>
               <Field label={t('VAT Number')} htmlFor="ob-vat" hint={t('VAT is charged at 15% on every invoice.')}>
-                <Input id="ob-vat" dir="ltr" inputMode="numeric" value={form.vatNumber} onChange={(e) => set('vatNumber')(e.target.value)} />
+                <Input id="ob-vat" dir="ltr" inputMode="numeric" invalid={Boolean(vatError(form.vatNumber))} value={form.vatNumber} onChange={(e) => set('vatNumber')(e.target.value)} />
+                {vatError(form.vatNumber) ? <p role="alert" className="m-0 text-xs text-orange-ink">{t(vatError(form.vatNumber) as string)}</p> : null}
+              </Field>
+              <Field label={t('City')} htmlFor="ob-city">
+                <select id="ob-city" value={form.city} onChange={(e) => set('city')(e.target.value)} className="h-11 rounded border border-border bg-inset px-3 text-sm text-heading">
+                  {CITIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
+                </select>
+              </Field>
+              <Field label={t('Workshop logo')} htmlFor="ob-logo" hint={t('PNG or SVG. It appears on quotes and invoices.')}>
+                <Input id="ob-logo" type="file" accept="image/png,image/svg+xml" onChange={(e) => set('logoName')(e.target.files?.[0]?.name ?? '')} />
               </Field>
             </div>
           ) : null}
@@ -131,9 +160,6 @@ export function Onboarding() {
               <Field label={t('Branch Name')} htmlFor="ob-branch">
                 <Input id="ob-branch" value={form.branchName} onChange={(e) => set('branchName')(e.target.value)} />
               </Field>
-              <Field label={t('City')} htmlFor="ob-city">
-                <Input id="ob-city" value={form.city} onChange={(e) => set('city')(e.target.value)} />
-              </Field>
               <Field label={t('Service Bays')} htmlFor="ob-bays" hint={t('How many cars can be worked on at once.')}>
                 <Input id="ob-bays" type="number" min={1} dir="ltr" value={form.bays} onChange={(e) => set('bays')(e.target.value)} />
               </Field>
@@ -141,31 +167,31 @@ export function Onboarding() {
           ) : null}
 
           {current.key === 'hours' ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-4">
+              <div role="group" aria-label={t('Working days')} className="flex flex-wrap gap-2">
+                {DAYS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={days.includes(d)}
+                    onClick={() => toggleDay(d)}
+                    className={cn(
+                      'h-11 min-w-[72px] rounded-lg border px-3 text-sm font-semibold',
+                      days.includes(d) ? 'border-salis-blue bg-salis-blue text-white' : 'border-border bg-card text-body'
+                    )}
+                  >
+                    {DAY_AR[d]}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={t('Opens')} htmlFor="ob-opens">
                 <Input id="ob-opens" type="time" dir="ltr" value={form.opens} onChange={(e) => set('opens')(e.target.value)} />
               </Field>
               <Field label={t('Closes')} htmlFor="ob-closes">
                 <Input id="ob-closes" type="time" dir="ltr" value={form.closes} onChange={(e) => set('closes')(e.target.value)} />
               </Field>
-            </div>
-          ) : null}
-
-          {current.key === 'logo' ? (
-            <div className="flex flex-col gap-3">
-              <Field label={t('Workshop logo')} htmlFor="ob-logo" hint={t('PNG or SVG. It appears on quotes and invoices.')}>
-                <Input
-                  id="ob-logo"
-                  type="file"
-                  accept="image/png,image/svg+xml"
-                  onChange={(e) => set('logoName')(e.target.files?.[0]?.name ?? '')}
-                />
-              </Field>
-              {form.logoName ? (
-                <p className="m-0 text-sm text-body">
-                  {t('Chosen file')}: <span dir="ltr" className="font-mono">{form.logoName}</span>
-                </p>
-              ) : null}
+              </div>
             </div>
           ) : null}
 
@@ -174,12 +200,13 @@ export function Onboarding() {
               <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
                 {(
                   [
-                    ['Organization Name', form.name],
+                    ['Trade name', `${form.name} ${form.nameEn}`.trim()],
                     ['Commercial Registration', form.commercialRegistration],
                     ['VAT Number', form.vatNumber],
                     ['Branch Name', form.branchName],
-                    ['City', form.city],
+                    ['City', t(form.city)],
                     ['Service Bays', form.bays],
+                    ['Working days', days.map((d) => DAY_AR[d as (typeof DAYS)[number]]).join('، ')],
                     ['Opens', form.opens],
                     ['Closes', form.closes],
                     ['Workshop logo', form.logoName],

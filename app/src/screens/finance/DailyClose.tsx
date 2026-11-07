@@ -274,22 +274,22 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
     <>
       <KpiGrid label="The day's payments">
         <KpiCard
-          label={t('Expected cash')}
-          labelEn="Expected cash"
+          label={t('Expected in the drawer')}
+          labelEn="Expected in the drawer"
           icon="Banknote"
           value={<Money halalas={expected} bare />}
           context={t('SAR, from cash payments')}
         />
         <KpiCard
-          label={t('Card')}
-          labelEn="Card"
+          label={t('mada and cards')}
+          labelEn="mada and cards"
           icon="CreditCard"
           value={<Money halalas={cardTotal} bare />}
           context={t('SAR, Mada, Visa and Mastercard')}
         />
         <KpiCard
-          label={t('Transfer')}
-          labelEn="Transfer"
+          label={t('Transfers')}
+          labelEn="Transfers"
           icon="Landmark"
           value={<Money halalas={transferTotal} bare />}
           context={t('SAR, bank transfers')}
@@ -363,7 +363,7 @@ function DailyCloseBody({ view }: { view: DailyCloseView }) {
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={NOTE_FIELD}>
-                <Bilingual en="Note" size="sm" />
+                <Bilingual en="Variance reason (required)" size="sm" />
               </label>
               <Textarea
                 id={NOTE_FIELD}

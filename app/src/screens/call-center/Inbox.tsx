@@ -211,9 +211,15 @@ export function Inbox() {
   const current = selected ? conversations.find((c) => c.key === selected.key) : undefined
   const open = (key: string) => navigate(`${INBOX_ROUTE}/${encodeURIComponent(key)}`)
 
+  const position = selected ? conversations.findIndex((c) => c.key === selected.key) : -1
   useMobileAppBar({
     title: selected && isMobile ? current?.customerName ?? t('Conversation') : undefined,
-    caption: selected && isMobile ? t(CHANNEL_LABEL[selected.channel]) : undefined,
+    caption:
+      selected && isMobile
+        ? position >= 0
+          ? `${t(CHANNEL_LABEL[selected.channel])} · ${t('Conversation')} ${position + 1} ${t('of')} ${conversations.length}`
+          : t(CHANNEL_LABEL[selected.channel])
+        : undefined,
   })
 
   const channels: { id: ChannelFilter; label: string; count?: number }[] = [
@@ -230,8 +236,10 @@ export function Inbox() {
     <PageHeader
       title="Inbox"
       titleEn="Inbox"
+      breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Inbox' }]}
       subtitle={
         <>
+          {t('Chat, the customer portal and calls in one place')} ·{' '}
           <span dir="ltr" className="font-mono">{conversations.length}</span> {t('conversations')} ·{' '}
           <span dir="ltr" className="font-mono">{waiting}</span> {t('waiting on us')}
         </>
@@ -310,10 +318,14 @@ export function Inbox() {
         ) : null}
       </div>
       <InboundNote />
-      <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-[1_1_280px]">{list}</div>
-        <div className="min-w-0 flex-[999_1_480px]">{thread}</div>
-        {aside ? <div className="min-w-0 flex-[1_1_280px]">{aside}</div> : null}
+      {/* Inbox.dc.html: the thread leads; the side column holds the context
+          card above the conversation list. */}
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="min-w-0 flex-[999_1_520px]">{thread}</div>
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+          {aside}
+          {list}
+        </div>
       </div>
       <FollowUps />
     </div>
@@ -497,12 +509,16 @@ function MessageList({
     return <p className="m-0 text-sm text-muted">{t('No messages in this conversation yet.')}</p>
   }
   return (
-    <ol aria-label={t('Messages')} className="m-0 flex max-h-[480px] list-none flex-col gap-3 overflow-y-auto p-0">
+    <ol
+      role="log"
+      aria-label={t('Messages')}
+      className="m-0 flex max-h-[480px] min-h-[260px] list-none flex-col gap-2 overflow-y-auto rounded-lg bg-page p-3"
+    >
       {messages.map((message) => (
         <li
           key={message.id}
           className={cn(
-            'flex max-w-[85%] flex-col gap-1 rounded-lg border px-4 py-3',
+            'flex max-w-[78%] flex-col gap-1 rounded-lg border px-3 py-2.5',
             message.mine ? 'self-end border-blue-tint-border bg-blue-tint' : 'self-start border-border bg-card',
           )}
         >
@@ -519,7 +535,8 @@ function MessageList({
   )
 }
 
-/** The reply box. Its Send is the view's one orange action. */
+/** The reply box. Send is blue-filled as Inbox.dc.html draws it: a reply is
+ *  routine work, and the Inbox keeps orange for the unread/awaiting marks. */
 function Composer({
   onSend,
   disabledReason,
@@ -542,11 +559,25 @@ function Composer({
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor="inbox-reply" className="text-sm font-semibold text-heading">
-        <Bilingual en="Reply" inline />
+        <Bilingual en="Message" inline />
       </label>
-      <Textarea id="inbox-reply" value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={4000} />
-      <div className="flex justify-end">
-        <Button variant="primary" loading={busy} disabled={!body.trim()} onClick={() => void send()}>
+      <div className="flex items-end gap-2">
+        <Textarea
+          id="inbox-reply"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          rows={2}
+          maxLength={4000}
+          placeholder={t('Write a reply…')}
+          className="min-w-0 flex-1"
+        />
+        <Button
+          variant="secondary"
+          loading={busy}
+          disabled={!body.trim()}
+          onClick={() => void send()}
+          className="h-12 border-salis-blue bg-salis-blue text-white hover:border-salis-blue hover:bg-salis-blue hover:brightness-[.96] disabled:border-border disabled:bg-chip disabled:text-muted"
+        >
           <Icon name="Send" size={16} className="rtl:-scale-x-100" />
           {t('Send reply')}
         </Button>

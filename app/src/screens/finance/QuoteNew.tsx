@@ -133,17 +133,17 @@ export function QuoteNew() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="New quote"
-        titleEn="New quote"
+        title="Quick quote"
+        titleEn="Quick quote"
         subtitle="A price for the customer before the car is checked in"
-        breadcrumb={[{ label: t('Quotes'), to: '/quotes' }, { label: t('New quote') }]}
+        breadcrumb={[{ label: t('Quotations'), to: '/quotes' }, { label: t('Quick quote') }]}
       />
       <ValidationSummary issues={issues} />
 
       <div className="flex flex-wrap gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           <Card padded className="flex flex-col gap-4">
-            <Bilingual en="Customer and vehicle" as="h2" className="font-display text-xl font-bold text-heading" />
+            <Bilingual en="Customer" as="h2" className="font-display text-xl font-bold text-heading" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label htmlFor="quote-customer" className="flex flex-col gap-1.5">
                 <Bilingual en="Customer name" size="sm" />
@@ -161,7 +161,7 @@ export function QuoteNew() {
           </Card>
 
           <Card padded className="flex flex-col gap-4">
-            <Bilingual en="Lines" as="h2" className="font-display text-xl font-bold text-heading" />
+            <Bilingual en="Items" as="h2" className="font-display text-xl font-bold text-heading" />
             {lines.map((line, index) => (
               <fieldset key={line.key} className="m-0 grid grid-cols-1 gap-3 rounded-lg border border-border p-4 sm:grid-cols-[minmax(0,1fr)_140px_100px_140px_auto]">
                 <legend className="px-1 text-xs text-muted">
@@ -222,7 +222,7 @@ export function QuoteNew() {
               <span className="text-xs text-muted">{t('Provisional')}</span>
             </div>
             <div className="flex items-baseline justify-between gap-3 text-sm text-body">
-              <span>{t('Subtotal')}</span>
+              <span>{t('Before VAT')}</span>
               <Money halalas={preview.subtotalHalalas} className="font-semibold text-heading" />
             </div>
             <VatLine vatHalalas={preview.taxHalalas} />

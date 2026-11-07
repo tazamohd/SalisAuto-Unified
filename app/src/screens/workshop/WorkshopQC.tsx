@@ -330,7 +330,13 @@ export function WorkshopQC() {
           icon="ClipboardCheck"
           title="QC Checklist"
           className="flex-[999_1_560px]"
-          action={<ItemsLeftBadge left={qcItems.length - answered} />}
+          action={
+            complete ? (
+              <StatusChip tone="done">{t('Ready for Delivery')}</StatusChip>
+            ) : (
+              <ItemsLeftBadge left={qcItems.length - answered} />
+            )
+          }
         >
           <ul className="m-0 flex list-none flex-col p-0">
             {qcItems.map((item) => {
@@ -450,7 +456,7 @@ export function WorkshopQC() {
               disabled={stageBusy(stage) || !returnReason.trim()}
             >
               <Icon name="RotateCcw" size={18} />
-              <Bilingual en="Return to Repair" ar="إرجاع للإصلاح" inline />
+              <Bilingual en="Return to Repair" ar="إعادة للإصلاح" inline />
             </Button>
           ) : null
         }
@@ -475,7 +481,7 @@ export function WorkshopQC() {
               disabled={sodConflict || !atQc || !mayPass || (stageBusy(stage) && stage.status !== 'saving')}
             >
               <Icon name="CheckCircle" size={18} />
-              <Bilingual en="Approve QC" ar="اعتماد الجودة" inline />
+              <Bilingual en="Approve QC" ar="اعتماد الجودة والانتقال للتسليم" inline />
             </Button>
           )
         }

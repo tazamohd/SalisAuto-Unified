@@ -340,6 +340,11 @@ export function WorkshopEstimate() {
             <h2 className="m-0 font-display text-base text-heading">
               <Bilingual en="Estimate total" ar="إجمالي عرض السعر" />
             </h2>
+            {/* Parts and labour are display-only `qty × unit` sums of the lines
+              * above, as the tables' own row totals are; the subtotal, VAT and
+              * total under them are the server's. */}
+            <SummaryRow label={t('Parts')} sar={parts.reduce((sum, row) => sum + row.qty * row.unitPriceHalalas, 0) / 100} muted />
+            <SummaryRow label={t('Labor')} sar={labour.reduce((sum, row) => sum + row.qty * row.unitPriceHalalas, 0) / 100} muted />
             <SummaryRow label={t('Subtotal')} sar={subtotal} />
             {discount ? <SummaryRow label={t('Discount')} sar={-discount} /> : null}
             <SummaryRow label={t('VAT (15%)')} sar={vat} />

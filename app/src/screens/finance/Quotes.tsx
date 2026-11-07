@@ -83,6 +83,11 @@ export function Quotes() {
     ? open.reduce((sum, row) => sum + (row.totalHalalas ?? 0), 0)
     : null
 
+  /* Of the quotes the customer has decided — accepted, declined or let
+   * lapse. Open quotes are not counted either way. */
+  const decided = (counts.approved ?? 0) + (counts.rejected ?? 0) + (counts.expired ?? 0)
+  const winRate = decided > 0 ? Math.round(((counts.approved ?? 0) / decided) * 100) : null
+
   const needle = query.trim().toLowerCase()
   const visible = quotes.filter(
     (row) =>
@@ -112,15 +117,21 @@ export function Quotes() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Quotes"
-        titleEn="Quotes"
-        subtitle="Prices given before the car is checked in"
-        breadcrumb={[{ label: t('Finance'), to: '/payments' }, { label: t('Quotes') }]}
+        title="Quotations"
+        titleEn="Quotations"
+        subtitle="For enquiries before a job card is opened"
+        breadcrumb={[{ label: t('Finance'), to: '/payments' }, { label: t('Quotations') }]}
         primaryAction={isMobile ? undefined : newQuote}
       />
 
       <KpiGrid label="Quote summary">
-        <KpiCard label={t('Open quotes')} labelEn="Open quotes" value={open.length} context={t('Draft or sent')} />
+        <KpiCard label={t('Open')} labelEn="Open" value={open.length} context={t('Draft or sent')} />
+        <KpiCard
+          label={t('Win rate')}
+          labelEn="Win rate"
+          value={winRate === null ? '—' : `${winRate}%`}
+          context={t('Accepted, of the quotes decided')}
+        />
         <KpiCard
           label={t('Open value')}
           labelEn="Open value"
@@ -134,7 +145,6 @@ export function Quotes() {
           value={counts.sent ?? 0}
           context={t('Sent, not yet answered')}
         />
-        <KpiCard label={t('Accepted')} labelEn="Accepted" value={counts.approved ?? 0} context={t('Approved quotes')} />
       </KpiGrid>
 
       <FilterChips

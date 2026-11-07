@@ -199,6 +199,7 @@ export function OTPVerification() {
             {cooldown > 0 ? `${t('Resend Code')} (${cooldown}s)` : t('Resend Code')}
           </Button>
         </p>
+        <p className="mt-3 text-xs text-muted">{t('We never ask for this code by phone.')}</p>
       </AuthCard>
     </AuthLayout>
   )

@@ -163,7 +163,7 @@ export function WorkshopCheckIn() {
   }
 
 
-  const primaryLabel = <Bilingual en="Complete Check-In" ar="حفظ ومتابعة" inline />
+  const primaryLabel = <Bilingual en="Complete Check-In" ar="إتمام الاستلام وبدء الفحص" inline />
 
   return (
     <div className="flex flex-col gap-6">

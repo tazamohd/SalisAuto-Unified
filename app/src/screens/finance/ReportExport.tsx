@@ -101,10 +101,10 @@ export function ReportExport() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Export a report"
-        titleEn="Export a report"
+        title="Export reports"
+        titleEn="Export reports"
         subtitle="Download a finance list as CSV"
-        breadcrumb={[{ label: t('Reports'), to: '/reports' }, { label: t('Export a report') }]}
+        breadcrumb={[{ label: t('Reports'), to: '/reports' }, { label: t('Export reports') }]}
       />
 
       <div className="flex flex-wrap gap-6">
