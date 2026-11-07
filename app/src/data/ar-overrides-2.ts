@@ -952,7 +952,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Tire condition": "حالة الإطارات",
   "Title": "العنوان",
   "To date": "إلى تاريخ",
-  "Today is": "اليوم هو",
   "Today overview": "نظرة عامة على اليوم",
   "Today's Schedule": "جدول اليوم",
   "Today's assignments and utilization": "مهام اليوم ونسبة الاستخدام",
