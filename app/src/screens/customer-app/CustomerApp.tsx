@@ -182,7 +182,7 @@ export function CustomerAppHome() {
       <AppActionBar>
         <Button variant="primary" size="lg" className="flex-1" onClick={() => navigate('/customer-portal/booking')}>
           <Icon name="CalendarPlus" size={18} />
-          <Bilingual en="Book service" ar="حجز موعد" inline />
+          <Bilingual en="Book service" ar="حجز موعد" inline subClassName="text-on-orange" />
         </Button>
       </AppActionBar>
     </>
