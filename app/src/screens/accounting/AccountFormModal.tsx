@@ -48,6 +48,7 @@ import {
   type RowOf,
 } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { ACCOUNT_CODE_MESSAGE, ACCOUNT_CODE_RE } from '@/screens/accounting/ledger-api'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '@/screens/registry/writes'
 
 type Account = RowOf<'chartOfAccounts'>
@@ -62,12 +63,8 @@ const ACCOUNT_TYPES = [
   { value: 'Expense', label: 'Expense' },
 ] as const
 
-/** `accountCode` in the contract: 3 to 8 digits. A chart whose keys are prose
- *  cannot be sorted into a trial balance. */
-const CODE = z
-  .string()
-  .trim()
-  .regex(/^\d{3,8}$/, 'An account code is 3 to 8 digits, for example 1100.')
+/** The contract's own account-code rule, from `ledger-api.ts`. */
+const CODE = z.string().trim().regex(ACCOUNT_CODE_RE, ACCOUNT_CODE_MESSAGE)
 
 const createForm = z
   .object({

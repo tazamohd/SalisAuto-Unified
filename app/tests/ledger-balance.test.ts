@@ -12,8 +12,16 @@
  *  form left to the server's refusal.
  */
 import { describe, expect, it } from 'vitest'
-import { checkBalanced, halalasOf, totalsOf, type DraftLine } from '@/screens/accounting/ledger-api'
+import {
+  ACCOUNT_CODE_MESSAGE,
+  ACCOUNT_CODE_RE,
+  checkBalanced,
+  halalasOf,
+  totalsOf,
+  type DraftLine,
+} from '@/screens/accounting/ledger-api'
 import { checkJournalBalanced } from '../../packages/contract/src/rules/money'
+import { accountCode } from '../../packages/contract/src/entities/ledger'
 
 /** Cases at the edges the rule actually turns on: too few lines, equal, off by
  *  one halala, off by a lot, zero on both sides, and a many-line entry that
@@ -124,5 +132,42 @@ describe('the running total under the form', () => {
     expect(totalsOf([line({ accountCode: '6000', debit: '100' })]).failure).toBe(
       'A journal entry needs at least two lines.',
     )
+  })
+})
+
+/** The account-code rule, against the contract's own `accountCode`.
+ *
+ *  This pairing is the one Phase 1 left unpinned, and it drifted: the form kept
+ *  `^\\d{3,8}$` while the contract was widened to accept subledger and
+ *  letter-bearing codes, so the server accepted codes the form refused. The
+ *  cases below are the ones that distinguish the two rules, not a restatement
+ *  of the regex. */
+describe('the account code the form accepts is the code the contract accepts', () => {
+  const CODES = [
+    '1100',           // the ordinary case
+    '1100.01',        // a subledger code — refused by the old form rule
+    '4000-A',         // a letter suffix — refused by the old form rule
+    'IMM-0A1B2C3D',   // the shape real fixtures already hold
+    '11',             // the short bound
+    '1',              // one character, below the bound
+    '',               // empty
+    '.1100',          // must start alphanumeric
+    '-1100',          // must start alphanumeric
+    '1100 01',        // a space is not allowed
+    '1100/01',        // nor a slash
+    'a'.repeat(24),   // the long bound
+    'a'.repeat(25),   // one past it
+  ]
+
+  for (const code of CODES) {
+    it(`agrees on ${JSON.stringify(code)}`, () => {
+      expect(ACCOUNT_CODE_RE.test(code)).toBe(accountCode.safeParse(code).success)
+    })
+  }
+
+  it('carries the contract\'s own wording, so the two refusals read alike', () => {
+    const refusal = accountCode.safeParse('1100 01')
+    expect(refusal.success).toBe(false)
+    if (!refusal.success) expect(refusal.error.issues[0].message).toBe(ACCOUNT_CODE_MESSAGE)
   })
 })

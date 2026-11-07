@@ -70,6 +70,21 @@ export const ledger = {
  *  and say why they cannot submit, rather than disappearing. */
 export const ledgerWritable = Boolean(ledgerApi) && isLive
 
+/** Transcribed from `accountCode` in
+ *  `packages/contract/src/entities/ledger.ts`: 2 to 24 characters of digits,
+ *  letters, dots and hyphens, starting alphanumeric.
+ *
+ *  It is deliberately NOT digits-only. The form carried `^\\d{3,8}$` until the
+ *  contract was widened for subledger codes (`1100.01`) and the letter-bearing
+ *  codes real tenants already hold, and the two then disagreed for three
+ *  commits: the server and `drizzle/0147` accepted a code this form refused.
+ *  `ledger-balance.test.ts` now pins them together, which is the only reason a
+ *  second copy of the rule is safe to keep. */
+export const ACCOUNT_CODE_RE = /^[0-9A-Za-z][0-9A-Za-z.-]{1,23}$/
+
+export const ACCOUNT_CODE_MESSAGE =
+  'An account code is 2 to 24 characters: digits, letters, dots and hyphens, for example 1100 or 1100.01.'
+
 /** Transcribed from `checkJournalBalanced` in
  *  `packages/contract/src/rules/money.ts` — see the header. Same two rules, in
  *  the same order, returning the same two sentences, so the message the form

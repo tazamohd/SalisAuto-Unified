@@ -4663,10 +4663,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // "42 / 45 مطابقة"); "Matched" itself keeps the dictionary's "متطابق".
   "Needs your decision": "بحاجة لقرارك",
   "Unmatched lines": "بنود غير مطابقة",
-  "No unmatched lines": "لا توجد بنود غير مطابقة",
-  "Every imported line is matched to the books.": "كل بنود الكشف المستوردة مطابقة مع الدفاتر.",
   "Every line is matched": "اكتملت المطابقة",
-  "Matched with no receipt": "مطابَق دون سند قبض",
   "Statement period": "فترة الكشف",
   "matched": "مطابقة",
 
