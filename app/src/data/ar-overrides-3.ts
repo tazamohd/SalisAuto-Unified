@@ -3518,6 +3518,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Your role cannot book appointments": "صلاحيتك لا تتيح حجز المواعيد",
   "appointments will be created, one per vehicle, a slot apart.": "موعدًا سيُنشأ، موعد لكل مركبة وبفارق فترة واحدة.",
   // ── Workshop Flow · customers ──
+  "Last visit": "آخر زيارة",
   "match the search": "تطابق البحث",
   "Pick the date the document runs out.": "اختر تاريخ انتهاء المستند.",
   "No appointments this week": "لا توجد مواعيد هذا الأسبوع",

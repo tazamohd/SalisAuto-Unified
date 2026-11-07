@@ -336,7 +336,7 @@ export function WorkshopDelivery() {
                 aria-invalid={odometerInvalid || undefined}
                 aria-describedby="odometer-out-help"
                 className="font-mono"
-                trailing={<span dir="ltr" className="font-mono text-xs font-semibold text-muted">km</span>}
+                trailing={<span dir="ltr" translate="no" className="font-mono text-xs font-semibold text-muted">km</span>}
               />
               {odometerInvalid ? (
                 <span id="odometer-out-help" className="flex items-center gap-1.5 text-xs font-semibold text-orange-ink">

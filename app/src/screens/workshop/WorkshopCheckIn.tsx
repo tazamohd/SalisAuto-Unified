@@ -240,7 +240,7 @@ export function WorkshopCheckIn() {
                   invalid={submitted && Boolean(odometerError)}
                   aria-invalid={(submitted && Boolean(odometerError)) || undefined}
                   aria-describedby="odometer-help"
-                  trailing={<span dir="ltr" className="font-mono text-xs font-semibold text-muted">km</span>}
+                  trailing={<span dir="ltr" translate="no" className="font-mono text-xs font-semibold text-muted">km</span>}
                   className="font-mono"
                 />
                 {submitted && odometerError ? (
