@@ -49,8 +49,11 @@ describe('Templates', () => {
     })
     const { Templates } = await import('@/screens/admin/Templates')
     renderWithProviders(<Templates />, { role: 'owner' })
-    expect(await screen.findByText('Ready for pickup')).toBeInTheDocument()
-    expect(screen.getByText('customer.name, vehicle.plate')).toBeInTheDocument()
+    /* Once in the list, once as the open template's heading (SettingsTemplates board). */
+    expect(await screen.findAllByText('Ready for pickup')).toHaveLength(2)
+    expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('Ready for pickup')
+    expect(screen.getByText('customer.name')).toBeInTheDocument()
+    expect(screen.getByText('vehicle.plate')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /New template/ })).toBeInTheDocument()
   })
 

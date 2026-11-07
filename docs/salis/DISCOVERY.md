@@ -33,7 +33,7 @@ The search was case-insensitive across the whole tree, including `legacy/`, `pla
 | `server/src`, `app/src`, `packages/`, root `Dockerfile`, `docker-compose.yml`, `server/Dockerfile`, `.github/`, `deploy/`, `nginx.conf`, `vercel.json` | **No bypass flag.** `server/tests/env.test.ts:36` asserts that `AUTH_BYPASS=true` is dropped by `loadEnv`. | — |
 | `legacy/salis-gms/server/auth.ts:168-185` | `AUTH_BYPASS=true` turns `isAuthenticated` into `next()`. It throws only when `NODE_ENV=production`. | Legacy only. CI typechecks and tests it (`ci.yml:905`). Neither compose file nor the root Dockerfile builds or deploys it. |
 | `legacy/salis-gms/server/demo-config.ts:160-165`, `legacy/salis-gms/docker-compose.yml:33` (`DEMO_MODE: "true"`) | Anonymous `POST /api/demo/login`. | Legacy only. `docs/unification/MIGRATION_MAP.md:66` records it as DROP, never ported. |
-| `audits/fixes/server/middleware/auth.ts` | Reference patch. It honours `AUTH_BYPASS` outside production. | Not wired. `audits/` has no server source. |
+| `audits/fixes/server/middleware/auth.ts` | Reference patch. It honoured `AUTH_BYPASS` outside production. | Never wired. **Deleted 2026-10-31** with the rest of `audits/fixes/`; still readable in git history. |
 | `audits/.replit:48` | `AUTH_BYPASS = "true"` under `[userenv.development]`. | Inert, since nothing in `audits/` reads it. **Removed by this PR**, so the repo no longer ships a bypass default. |
 
 ## 2. Content-Security-Policy and Permissions-Policy

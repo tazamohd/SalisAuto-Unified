@@ -28,7 +28,7 @@ code. Nothing here has been confirmed with TecAlliance.
   vehicle applicability, the lookup log, and catalogue references on a part.
 - `packages/contract/src/entities/parts-catalog.ts` — the shapes; the catalog
   entry and `TECDOC_CREDENTIAL_KEYS` live in `integration-center.ts`.
-- `server/drizzle/0146_parts_catalog.sql` — `parts_catalog_lookups` and
+- `server/drizzle/0148_parts_catalog.sql` — `parts_catalog_lookups` and
   `part_catalog_references`.
 - `app/src/screens/parts/PartsCatalogue.tsx` — the screen (`/parts-catalogue`),
   which shows the status, the refusal in the server's words, the lookup log

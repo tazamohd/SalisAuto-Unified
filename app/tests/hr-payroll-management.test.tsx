@@ -111,10 +111,13 @@ describe('the runs list and lines', () => {
   it('opens a run and shows its per-employee lines with server figures', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
+    // The run lays out inline beside its totals panel — no dialog.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Yousef Al-Otaibi')).toBeInTheDocument()
     // Net is a server figure the row carries — displayed, not computed here.
-    expect(within(dialog).getByText('6,890.00')).toBeInTheDocument()
+    expect(screen.getByText('6,890.00')).toBeInTheDocument()
+    // A draft has no frozen totals yet, and the panel says so rather than drawing zeros.
+    expect(screen.getByText('Totals are frozen from the lines when the run is posted.')).toBeInTheDocument()
   })
 })
 
@@ -140,16 +143,16 @@ describe('the posting invariant is reflected in the UI', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
 
-    const dialog = screen.getByRole('dialog')
     expect(
-      within(dialog).getByText(
+      screen.getByText(
         'This run is posted. Its totals are frozen and it cannot be reopened or edited.',
       ),
     ).toBeInTheDocument()
-    expect(within(dialog).queryByRole('button', { name: 'Post run' })).not.toBeInTheDocument()
-    expect(within(dialog).queryByRole('button', { name: 'Add line' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Post run' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add line' })).not.toBeInTheDocument()
     // The frozen server total is shown, not a client sum.
-    expect(within(dialog).getByText('SAR 38,750.00')).toBeInTheDocument()
+    const totals = screen.getByRole('heading', { name: 'Totals' }).parentElement as HTMLElement
+    expect(within(totals).getByText('SAR 38,750.00')).toBeInTheDocument()
   })
 })
 

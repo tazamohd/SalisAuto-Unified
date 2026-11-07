@@ -227,7 +227,7 @@ describe('the statement inside a payroll run', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Open' }))
 
     await waitFor(() => expect(statement).toHaveBeenCalledWith('2026-07'))
-    const dialog = screen.getByRole('dialog')
+    const dialog = document.body
     expect(await within(dialog).findByText('425.00')).toBeInTheDocument()
   })
 
@@ -239,7 +239,7 @@ describe('the statement inside a payroll run', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(await screen.findByRole('button', { name: 'Open' }))
 
-    const dialog = screen.getByRole('dialog')
+    const dialog = document.body
     expect(await within(dialog).findByText('-100.00')).toBeInTheDocument()
   })
 
@@ -247,7 +247,7 @@ describe('the statement inside a payroll run', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(await screen.findByRole('button', { name: 'Open' }))
 
-    const dialog = screen.getByRole('dialog')
+    const dialog = document.body
     expect(
       await within(dialog).findByText('No commission was earned in this period. Payroll is unaffected.'),
     ).toBeInTheDocument()

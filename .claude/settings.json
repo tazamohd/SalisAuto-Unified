@@ -1,4 +1,12 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(git branch -d:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git push origin --delete:*)",
+      "Bash(git push --delete:*)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -32,5 +40,6 @@
   },
   "enabledPlugins": {
     "everything-claude-code@everything-claude-code": true
-  }
+  },
+  "autoCompactWindow": 400000
 }

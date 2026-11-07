@@ -24,7 +24,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 440 | `STATUS.json` |
 | Rendering | 440 of 440 | `STATUS.json` |
-| Wired to the API | 311 of 440 | `STATUS.json` |
+| Wired to the API | 312 of 440 | `STATUS.json` |
 | Reading design fixtures | 0 of 440 | `STATUS.json` |
 | Product screens still to connect | 0 of 440 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
@@ -32,8 +32,8 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 440 of 440 | `STATUS.json` |
 | Tablet verified | 440 of 440 | `STATUS.json` |
-| API endpoints | 1446 | the route files |
-| Test cases | 7223 | the spec files |
+| API endpoints | 1460 | the route files |
+| Test cases | 7430 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 0 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |

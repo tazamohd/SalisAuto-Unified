@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4815 in total.
+Every column of every table, 4838 in total.
 
 ## `organizations`
 
@@ -2171,11 +2171,47 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 | `balance_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `children_count` | integer | NOT NULL | — | 0 | — |
 | `parent_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `account_type` | varchar(32) | NOT NULL | — | — | — |
+| `reconcile` | boolean | NOT NULL | — | false | — |
+| `currency` | varchar(3) | nullable | — | — | — |
+| `deprecated` | boolean | NOT NULL | — | false | — |
+| `note` | text | nullable | — | — | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+| `group_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `coa_org_code_idx` | yes | orgId, code |
+| `coa_org_group_idx` | no | orgId, groupId |
 | `chart_of_accounts_org_id_key` | yes | orgId, id |
+
+## `account_groups`
+
+Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code_prefix_start` | varchar(24) | NOT NULL | — | — | — |
+| `code_prefix_end` | varchar(24) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `parent_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_groups_org_range_idx` | yes | orgId, codePrefixStart, codePrefixEnd |
+| `account_groups_org_parent_idx` | no | orgId, parentId |
 
 ## `journal_entries`
 
@@ -3507,7 +3543,7 @@ The audit trail behind an integration's status (V5-03, drizzle/0106). Append-onl
 
 ## `parts_catalog_lookups`
 
-The parts-catalogue lookup log (TecDoc, `drizzle/0146`). One row per question a workshop asked the catalogue — a search by article, OE or trade number, or the articles for one of its vehicles — with how many articles came back and from which transport. `mock` is on the row because the only transport this build ships is the mock, and a log that could not say so would read like a catalogue had been consulted. `articles` is a bounded cache of the answer: the requirements ask for responses to be cached to spare the subscription, so a repeated question within `expires_at` is served from here. The row outlives the cache; a purge nulls `articles` and `expires_at` and keeps the record of the ask. No credential and no provider error body is ever stored here.
+The parts-catalogue lookup log (TecDoc, `drizzle/0148`). One row per question a workshop asked the catalogue — a search by article, OE or trade number, or the articles for one of its vehicles — with how many articles came back and from which transport. `mock` is on the row because the only transport this build ships is the mock, and a log that could not say so would read like a catalogue had been consulted. `articles` is a bounded cache of the answer: the requirements ask for responses to be cached to spare the subscription, so a repeated question within `expires_at` is served from here. The row outlives the cache; a purge nulls `articles` and `expires_at` and keeps the record of the ask. No credential and no provider error body is ever stored here.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3540,7 +3576,7 @@ The parts-catalogue lookup log (TecDoc, `drizzle/0146`). One row per question a 
 
 ## `part_catalog_references`
 
-Catalogue references on a stock part (TecDoc, `drizzle/0146`). A brand's article number and the OE numbers it replaces, recorded against one of the workshop's own `parts` rows. A parts clerk types these in today (`source = 'manual'`); a catalogue answer saves them tomorrow (`catalog`, with the provider's `article_id`). Either way they are the workshop's data and need no subscription to read or write. The normalised article number is what the partial unique index compares, so "34 11 6 794 300" and "34116794300" cannot both be live on one part; the typed form is kept for display.
+Catalogue references on a stock part (TecDoc, `drizzle/0148`). A brand's article number and the OE numbers it replaces, recorded against one of the workshop's own `parts` rows. A parts clerk types these in today (`source = 'manual'`); a catalogue answer saves them tomorrow (`catalog`, with the provider's `article_id`). Either way they are the workshop's data and need no subscription to read or write. The normalised article number is what the partial unique index compares, so "34 11 6 794 300" and "34116794300" cannot both be live on one part; the typed form is kept for display.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

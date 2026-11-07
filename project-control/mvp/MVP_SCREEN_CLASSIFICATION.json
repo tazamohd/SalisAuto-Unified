@@ -12,10 +12,10 @@
   },
   "totals": {
     "screens": 440,
-    "endpoints": 1446,
+    "endpoints": 1460,
     "byDeliveryClass": {
-      "DONE": 157,
-      "NEEDS OWNERSHIP FIX": 219,
+      "DONE": 156,
+      "NEEDS OWNERSHIP FIX": 220,
       "MVP GAP": 5,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 7,
@@ -65,8 +65,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1446,
-      "attributed": 1446,
+      "total": 1460,
+      "attributed": 1460,
       "ok": true
     },
     "surfaces": [
@@ -2131,9 +2131,9 @@
       "route": "/profile-completion",
       "domain": "auth",
       "accountAbilityOwner": "06",
-      "repoStatus": "IMPLEMENTED",
-      "dataBacked": false,
-      "deliveryClassification": "DONE",
+      "repoStatus": "DATA_BACKED",
+      "dataBacked": true,
+      "deliveryClassification": "NEEDS OWNERSHIP FIX",
       "scopeClass": "MVP",
       "slice": "AUTH",
       "sliceScope": "MVP_REQUIRED",

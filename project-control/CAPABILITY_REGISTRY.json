@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 440,
     "screensTotal": 440,
-    "endpointsMapped": 1446,
-    "endpointsTotal": 1446
+    "endpointsMapped": 1460,
+    "endpointsTotal": 1460
   },
   "capabilities": [
     {
@@ -1051,11 +1051,25 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 169,
+      "endpointCount": 183,
       "endpoints": [
+        "API-ACCOUNTGROUPS-GET-LIST",
+        "API-ACCOUNTGROUPS-POST-LIST",
+        "API-ACCOUNTGROUPS-DELETEID",
+        "API-ACCOUNTGROUPS-GETID",
+        "API-ACCOUNTGROUPS-PATCHID",
+        "API-GET-ACCOUNTING-ACCOUNT-GROUPS-ID-HISTORY",
+        "API-ACCOUNTGROUPS-POSTBULK-DELETE",
+        "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
+        "API-ACCOUNTGROUPS-GETEXPORT",
         "API-CHARTOFACCOUNTS-GET-LIST",
+        "API-CHARTOFACCOUNTS-POST-LIST",
+        "API-CHARTOFACCOUNTS-DELETEID",
         "API-CHARTOFACCOUNTS-GETID",
+        "API-CHARTOFACCOUNTS-PATCHID",
         "API-GET-ACCOUNTING-COA-ID-HISTORY",
+        "API-CHARTOFACCOUNTS-POSTBULK-DELETE",
+        "API-CHARTOFACCOUNTS-POSTBULK-UPDATE",
         "API-CHARTOFACCOUNTS-GETEXPORT",
         "API-EXPENSES-GET-LIST",
         "API-EXPENSES-GETID",
@@ -1263,6 +1277,7 @@
       ],
       "dataBackedScreens": 34,
       "entities": [
+        "accountGroups",
         "chartOfAccounts",
         "expenses",
         "journalEntries",
@@ -2512,7 +2527,7 @@
         "D-Welcome",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 2,
+      "dataBackedScreens": 3,
       "entities": [],
       "rules": [],
       "roles": [],

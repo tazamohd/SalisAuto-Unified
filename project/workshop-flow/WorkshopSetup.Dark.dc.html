@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Workshop setup (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#08121F;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(1.12)}
+a:active,button:active{filter:brightness(.92)}
+input:focus,select:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 100vh; display: flex; flex-direction: column; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 40px; background: #0B1F3B; color: #FFFFFF">
+    <span dir="ltr" style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em">SALIS <span style="color: #0BB3FF">AUTO</span></span>
+    <span style="display: flex; align-items: center; gap: 16px; font-size: 13px; color: #AFC0D6">تُحفظ تلقائياً · Saved automatically
+      <a href="SignIn.Dark.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #22344B; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">حفظ وخروج · Save &amp; exit</a>
+    </span>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; width: 100%; max-width: 1120px; margin: 0 auto; padding: 40px 32px 56px; box-sizing: border-box">
+    <nav aria-label="خطوات الإعداد · Setup steps" style="flex: 0 0 260px; display: flex; flex-direction: column; gap: 4px">
+      <span style="padding: 0 12px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 20px; font-weight: 700; color: #E6EDF6">إعداد الورشة</span><span style="font-size: 13px; color: #97A6B8">Workshop setup · ~10 min</span></span>
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+        <button type="button" aria-current="{{ s.cur }}" onClick="{{ s.go }}" style="{{ s.style }}">
+          <span style="{{ s.dot }}">{{ s.mark }}</span>
+          <span style="display: flex; flex-direction: column; text-align: right"><span style="font-size: 14px; font-weight: 600">{{ s.ar }}</span><span style="font-size: 12px; opacity: 0.8">{{ s.en }}</span></span>
+        </button>
+      </sc-for>
+    </nav>
+
+    <main style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 28px 32px 0">
+        <span style="font-size: 13px; font-weight: 600; color: #8CC2FF">الخطوة <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ stepNo }}</span> من 4 · Step {{ stepNo }} of 4</span>
+        <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #E6EDF6">{{ heading }}</h1>
+        <span style="font-size: 14px; color: #97A6B8">{{ sub }}</span>
+      </div>
+
+      <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 24px 32px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">اسم النشاط (عربي) <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Trade name — Arabic</span>
+            <input value="{{ nameAr }}" onInput="{{ onNameAr }}" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #0F1C2E; font: inherit; font-size: 15px; color: #E6EDF6">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">اسم النشاط (إنجليزي) <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Trade name — English</span>
+            <input value="{{ nameEn }}" onInput="{{ onNameEn }}" dir="ltr" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #0F1C2E; font: inherit; font-size: 15px; color: #E6EDF6; text-align: left">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">رقم السجل التجاري <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Commercial registration (CR) · 10 digits</span>
+            <input value="{{ cr }}" onInput="{{ onCr }}" dir="ltr" inputmode="numeric" aria-invalid="{{ crInvalid }}" aria-describedby="cr-msg" style="{{ crStyle }}">
+            <span id="cr-msg" style="{{ crMsgStyle }}">{{ crMsg }}</span>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">الرقم الضريبي <span style="font-size: 12px; font-weight: 400; color: #97A6B8">VAT number · 15 digits, starts and ends with 3</span>
+            <input value="{{ vat }}" onInput="{{ onVat }}" dir="ltr" inputmode="numeric" aria-invalid="{{ vatInvalid }}" aria-describedby="vat-msg" style="{{ vatStyle }}">
+            <span id="vat-msg" style="{{ vatMsgStyle }}">{{ vatMsg }}</span>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">المدينة <span style="font-size: 12px; font-weight: 400; color: #97A6B8">City</span>
+            <select style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #0F1C2E; font: inherit; font-size: 15px; color: #E6EDF6"><option>الرياض · Riyadh</option><option>جدة · Jeddah</option><option>الدمام · Dammam</option><option>مكة المكرمة · Makkah</option></select>
+          </label>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">شعار الورشة <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Logo (optional) — shown on invoices</span>
+            <button type="button" style="height: 48px; border-radius: 8px; border: 1px dashed #22344B; background: #08121F; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600">رفع صورة · Upload PNG / SVG</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 24px; padding: 24px 32px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; max-width: 420px">اسم الفرع <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Branch name</span>
+            <input value="الرياض — العليا" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #0F1C2E; font: inherit; font-size: 15px; color: #E6EDF6">
+          </label>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 14px; font-weight: 600">عدد المنصات <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Service bays</span></span>
+            <span style="display: flex; align-items: center; gap: 12px">
+              <button type="button" onClick="{{ bayDown }}" aria-label="إنقاص · Fewer" style="width: 48px; height: 48px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 22px; font-weight: 600">−</button>
+              <span dir="ltr" aria-live="polite" style="min-width: 48px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600">{{ bays }}</span>
+              <button type="button" onClick="{{ bayUp }}" aria-label="زيادة · More" style="width: 48px; height: 48px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 22px; font-weight: 600">+</button>
+            </span>
+            <span style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{ bayChips }}" as="b" hint-placeholder-count="6"><span style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; background: #172A42; font-size: 13px; font-weight: 600">{{ b }}</span></sc-for>
+            </span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 14px; font-weight: 600">أيام العمل <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Working days · 8:00 ص – 6:00 م</span></span>
+            <span style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><button type="button" aria-pressed="{{ d.on }}" onClick="{{ d.toggle }}" style="{{ d.style }}">{{ d.ar }}</button></sc-for>
+            </span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px 32px">
+          <sc-for list="{{ team }}" as="m" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; align-items: center">
+              <input value="{{ m.name }}" aria-label="الاسم · Name" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #0F1C2E; font: inherit; font-size: 15px; color: #E6EDF6">
+              <input value="{{ m.phone }}" aria-label="الجوال · Mobile" dir="ltr" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #0F1C2E; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #E6EDF6">
+              <select aria-label="الدور · Role" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; background: #0F1C2E; font: inherit; font-size: 14px; color: #E6EDF6"><option>{{ m.role }}</option><option>مستشار خدمة · Advisor</option><option>فني · Technician</option><option>أمين صندوق · Cashier</option><option>مدير الفرع · Manager</option></select>
+              <button type="button" onClick="{{ m.remove }}" aria-label="{{ m.removeLabel }}" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 18px">×</button>
+            </div>
+          </sc-for>
+          <button type="button" onClick="{{ addMember }}" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px dashed #0A5ED7; background: #0F1C2E; color: #8CC2FF; font: inherit; font-size: 14px; font-weight: 600">+ إضافة عضو · Add member</button>
+          <span style="font-size: 13px; color: #97A6B8">يصل كل عضو رابط دعوة عبر واتساب. يمكنك تخطي هذه الخطوة · Each member gets a WhatsApp invite. You can skip this.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px 32px">
+          <sc-for list="{{ summary }}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid #22344B; border-radius: 10px">
+              <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px">✓</span>
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ r.k }}</span><span style="font-size: 13px; color: #97A6B8">{{ r.v }}</span></span>
+            </div>
+          </sc-for>
+          <section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #0E2D57; border: 1px solid #1C4A85; border-radius: 10px">
+            <span style="font-size: 12px; font-weight: 600; color: #8CC2FF">اقتراح فقط · Suggestion only</span>
+            <span style="font-size: 14px">استورد قائمة العملاء والمركبات من ملف Excel لتظهر عند الحجز والاستلام · Import customers &amp; vehicles from Excel.</span>
+          </section>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; padding: 20px 32px; border-top: 1px solid #22344B">
+        <sc-if value="{{ canBack }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ back }}" style="height: 48px; padding: 0 20px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 15px; font-weight: 600">السابق · Back</button>
+        </sc-if>
+        <span style="flex: 1; font-size: 13px; color: #FFB27A">{{ why }}</span>
+        <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ next }}" style="height: 48px; padding: 0 16px; border-radius: 8px; border: 0; background: transparent; color: #8CC2FF; font: inherit; font-size: 14px; font-weight: 600">تخطي · Skip</button>
+        </sc-if>
+        <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ next }}" aria-disabled="{{ blocked }}" style="{{ nextStyle }}">{{ nextLabel }}</button>
+        </sc-if>
+        <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+          <a href="Main.Dark.dc.html" style="display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">ابدأ العمل · Open dashboard</a>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 1, nameAr: 'ورشة الإتقان لصيانة السيارات', nameEn: 'Al-Itqan Auto Service', cr: '1010948', vat: '31045872360000', bays: 6, off: { fri: true },
+    team: [['t1', 'سعيد الزهراني', '+966 55 210 4471', 'فني · Technician'], ['t2', 'نواف الحربي', '+966 50 664 1182', 'فني · Technician'], ['t3', 'منى العتيبي', '+966 53 901 2740', 'أمين صندوق · Cashier']] }; }
+  renderVals() {
+    const st = this.state, step = st.step;
+    const cr = st.cr.replace(/\D/g, ''), vat = st.vat.replace(/\D/g, '');
+    const crOk = /^\d{10}$/.test(cr), vatOk = /^3\d{13}3$/.test(vat);
+    const crBad = cr.length > 10, vatBad = vat.length > 15 || (vat.length > 0 && vat[0] !== '3') || (vat.length === 15 && !vatOk);
+    const s1ok = st.nameAr.trim().length > 1 && crOk && vatOk;
+    const inp = (bad) => 'height: 48px; box-sizing: border-box; padding: 0 12px; border: ' + (bad ? '2px solid #F97316' : '1px solid #22344B') + '; border-radius: 8px; background: #0F1C2E; font-family: \'JetBrains Mono\', monospace; font-size: 16px; letter-spacing: 0.04em; color: #E6EDF6; text-align: left';
+    const msgS = (bad, ok) => 'font-size: 12px; font-weight: 500; color: ' + (bad ? '#FFB27A' : ok ? '#8CC2FF' : '#97A6B8');
+    const S = [['بيانات النشاط', 'Business details'], ['الفرع والمنصات', 'Branch & bays'], ['الفريق', 'Team'], ['جاهز', 'Ready']];
+    const steps = S.map(([ar, en], i) => { const n = i + 1, cur = n === step, done = n < step;
+      return { ar, en, mark: done ? '✓' : String(n), cur: cur ? 'step' : 'false', go: () => { if (n <= step) this.setState({ step: n }); },
+        style: 'display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 8px; font: inherit; ' + (cur ? 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B' : 'border: 1px solid transparent; background: transparent; color: ' + (done ? '#E6EDF6' : '#97A6B8')) + (n > step ? '; cursor: default' : ''),
+        dot: 'width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: \'JetBrains Mono\', monospace; font-size: 14px; font-weight: 600; ' + (done ? 'background: #0A5ED7; color: #FFFFFF' : cur ? 'background: #F97316; color: #1E0D00' : 'background: #172A42; color: #97A6B8') }; });
+    const D = [['sat', 'السبت'], ['sun', 'الأحد'], ['mon', 'الاثنين'], ['tue', 'الثلاثاء'], ['wed', 'الأربعاء'], ['thu', 'الخميس'], ['fri', 'الجمعة']];
+    const days = D.map(([k, ar]) => { const on = !st.off[k]; return { ar, on: on ? 'true' : 'false', toggle: () => this.setState(s => ({ off: { ...s.off, [k]: on } })),
+      style: 'height: 44px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #97A6B8; border: 1px dashed #22344B') }; });
+    const openDays = D.filter(([k]) => !st.off[k]).length;
+    const team = st.team.map(([k, name, phone, role]) => ({ name, phone, role, removeLabel: 'حذف ' + name + ' · Remove', remove: () => this.setState(s => ({ team: s.team.filter(t => t[0] !== k) })) }));
+    const blocked = (step === 1 && !s1ok) || (step === 2 && openDays === 0);
+    const why = step === 1 && !s1ok ? (!crOk ? 'أكمل رقم السجل التجاري · Complete the CR number' : !vatOk ? 'أكمل الرقم الضريبي · Complete the VAT number' : 'أدخل اسم النشاط · Enter trade name') : step === 2 && openDays === 0 ? 'اختر يوم عمل واحداً على الأقل · Pick at least one day' : '';
+    const H = { 1: ['بيانات النشاط', 'تظهر على الفواتير الضريبية · Printed on your tax invoices'], 2: ['الفرع والمنصات', 'نستخدمها في جدول المواعيد · Used by the appointment calendar'], 3: ['دعوة الفريق', 'أضف الفنيين والمستشارين · Invite technicians and advisors'], 4: ['ورشتك جاهزة', 'راجع الإعداد ثم ابدأ · Review, then start'] };
+    return { steps, stepNo: String(step), heading: H[step][0], sub: H[step][1], s1: step === 1, s2: step === 2, s3: step === 3, s4: step === 4, notLast: step < 4, canBack: step > 1,
+      nameAr: st.nameAr, nameEn: st.nameEn, onNameAr: (e) => this.setState({ nameAr: e.target.value }), onNameEn: (e) => this.setState({ nameEn: e.target.value }),
+      cr: st.cr, onCr: (e) => this.setState({ cr: e.target.value }), crStyle: inp(crBad), crInvalid: crBad ? 'true' : 'false', crMsgStyle: msgS(crBad, crOk),
+      crMsg: crOk ? '✓ صحيح · Valid' : crBad ? 'أكثر من 10 أرقام · Too long' : cr.length + ' / 10',
+      vat: st.vat, onVat: (e) => this.setState({ vat: e.target.value }), vatStyle: inp(vatBad), vatInvalid: vatBad ? 'true' : 'false', vatMsgStyle: msgS(vatBad, vatOk),
+      vatMsg: vatOk ? '✓ صحيح · Valid' : vatBad ? 'يجب أن يبدأ وينتهي بالرقم 3 · Must start and end with 3' : vat.length + ' / 15',
+      bays: String(st.bays), bayUp: () => this.setState(s => ({ bays: Math.min(20, s.bays + 1) })), bayDown: () => this.setState(s => ({ bays: Math.max(1, s.bays - 1) })),
+      bayChips: Array.from({ length: st.bays }, (_, i) => 'منصة ' + (i + 1)), days, team,
+      addMember: () => this.setState(s => ({ team: [...s.team, ['n' + Date.now(), '', '+966 ', 'فني · Technician']] })),
+      summary: [{ k: st.nameAr || '—', v: 'CR ' + cr + ' · VAT ' + vat }, { k: 'فرع الرياض — العليا', v: st.bays + ' منصات · ' + openDays + ' أيام عمل' }, { k: 'الفريق · Team', v: st.team.length + ' دعوات واتساب ستُرسل · invites queued' }, { k: 'الفوترة الإلكترونية · ZATCA', v: 'جاهز للربط بعد الإعداد · Connect from Settings' }],
+      blocked: blocked ? 'true' : 'false', why, nextLabel: step === 3 ? 'إرسال الدعوات · Send invites' : 'التالي · Next',
+      nextStyle: 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #22344B; background: #172A42; color: #97A6B8; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00'),
+      next: () => { if (!blocked) this.setState(s => ({ step: Math.min(4, s.step + 1) })); }, back: () => this.setState(s => ({ step: Math.max(1, s.step - 1) })) };
+  }
+}
+</script>
+</body>
+</html>

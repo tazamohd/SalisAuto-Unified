@@ -161,7 +161,7 @@ export function ImportCenter({
       {phase === 'done' && result ? (
         <div className="space-y-4">
           <div className="flex items-center gap-3 rounded-lg border border-border px-4 py-3">
-            <Icon name="CheckCircle" size={20} className="text-emerald-500" />
+            <Icon name="CheckCircle" size={20} className="text-salis-blue-ink" />
             <div>
               <p className="text-sm font-semibold text-heading">{t('Import complete')}</p>
               <p className="text-xs text-muted">
@@ -197,7 +197,7 @@ export function ImportCenter({
       ) : null}
 
       {error ? (
-        <div className="mt-3 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/30 dark:text-red-400">
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-orange-tint-border bg-orange-tint px-3 py-2 text-xs text-salis-orange-ink">
           <Icon name="AlertCircle" size={14} />
           {error}
         </div>
