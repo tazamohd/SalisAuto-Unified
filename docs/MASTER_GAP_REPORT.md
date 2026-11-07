@@ -8,7 +8,8 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-
+| BLK-009 | MEDIUM | 1 designs are not in the registry | 02 | W0 |
+| BLK-010 | MEDIUM | 56 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -66,11 +67,66 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 
 ## Designs not in the registry
 
-_None — the registry covers every design file._
+- `project/PublicPortal.Marketplace.dc.html`
 
 ## Screen files no route reaches
 
-_None._
+- `app/src/screens/admin/SettingsShell.tsx`
+- `app/src/screens/admin/useSystemIntegrations.ts`
+- `app/src/screens/ai/AIAutomation.tsx`
+- `app/src/screens/ai/AIChatbot.tsx`
+- `app/src/screens/ai/AIChatbotAssistant.tsx`
+- `app/src/screens/ai/AIServiceAdvisor.tsx`
+- `app/src/screens/ai/SmartPartsRecommendations.tsx`
+- `app/src/screens/auth/AuthFormField.tsx`
+- `app/src/screens/auth/firstRun.ts`
+- `app/src/screens/auth/OneTimeCodeInput.tsx`
+- `app/src/screens/feature/FeatureLayouts.tsx`
+- `app/src/screens/feature/layouts.ts`
+- `app/src/screens/hr/StaffGap.tsx`
+- `app/src/screens/inventory/AddPartModal.tsx`
+- `app/src/screens/inventory/InventoryBits.tsx`
+- `app/src/screens/inventory/InventoryReportPanels.tsx`
+- `app/src/screens/inventory/InventoryReportTable.tsx`
+- `app/src/screens/inventory/InventoryScreen.tsx`
+- `app/src/screens/inventory/ledger.ts`
+- `app/src/screens/inventory/movementApi.ts`
+- `app/src/screens/inventory/MovementDrawer.tsx`
+- `app/src/screens/inventory/MovementHistory.tsx`
+- `app/src/screens/inventory/movementKinds.ts`
+- `app/src/screens/inventory/MovementModal.tsx`
+- `app/src/screens/inventory/partFields.ts`
+- `app/src/screens/inventory/PartsTable.tsx`
+- `app/src/screens/inventory/PricingTab.tsx`
+- `app/src/screens/inventory/RecordMovementModal.tsx`
+- `app/src/screens/inventory/ReservationModal.tsx`
+- `app/src/screens/parts/PartsNetworkDashboardSpec.tsx`
+- `app/src/screens/parts/PartsNetworkIncomingRequests.tsx`
+- `app/src/screens/parts/PartsNetworkMyRequests.tsx`
+- `app/src/screens/public/Marketplace.tsx`
+- `app/src/screens/public/sections/CtaBanner.tsx`
+- `app/src/screens/public/sections/Hero.tsx`
+- `app/src/screens/public/sections/HowItWorks.tsx`
+- `app/src/screens/public/sections/LeadField.tsx`
+- `app/src/screens/public/sections/LeadOutcome.tsx`
+- `app/src/screens/public/sections/PartnerLogos.tsx`
+- `app/src/screens/public/sections/Testimonials.tsx`
+- `app/src/screens/public/sections/TrustBand.tsx`
+- `app/src/screens/public/sections/ValueProposition.tsx`
+- `app/src/screens/registry/Customers.tsx`
+- `app/src/screens/registry/registryShared.tsx`
+- `app/src/screens/registry/Vehicles.tsx`
+- `app/src/screens/workshop/ScheduleTimeline.tsx`
+- `app/src/screens/workshop/StageFrame.tsx`
+- `app/src/screens/workshop/useStageDraft.ts`
+- `app/src/screens/workshop/vehicle-catalog/american.ts`
+- `app/src/screens/workshop/vehicle-catalog/german.ts`
+- `app/src/screens/workshop/vehicle-catalog/index.ts`
+- `app/src/screens/workshop/vehicle-catalog/japanese.ts`
+- `app/src/screens/workshop/vehicle-catalog/korean.ts`
+- `app/src/screens/workshop/vehicle-catalog/other.ts`
+- `app/src/screens/workshop/vehicle-catalog/types.ts`
+- `app/src/screens/workshop/VehiclePicker.tsx`
 
 ## Retained as reference, deliberately not routed
 

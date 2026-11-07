@@ -14,7 +14,7 @@
 
 # PRINCE2 register views
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-27
 
 ## How PRINCE2 is applied here
 

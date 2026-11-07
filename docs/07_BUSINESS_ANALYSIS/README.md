@@ -9,7 +9,7 @@
 
 # Business analysis
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-27
 
 Capability map, stakeholders, business requirements, business rules.
 

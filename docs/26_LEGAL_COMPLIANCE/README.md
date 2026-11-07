@@ -9,7 +9,7 @@
 
 # Legal and compliance
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-27
 
 ZATCA, VAT, privacy, retention — system requirements, not legal advice.
 

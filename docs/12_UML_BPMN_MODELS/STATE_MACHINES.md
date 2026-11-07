@@ -8,7 +8,7 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Sources as of:** 2026-10-27
 
 ## What is and is not declared
 

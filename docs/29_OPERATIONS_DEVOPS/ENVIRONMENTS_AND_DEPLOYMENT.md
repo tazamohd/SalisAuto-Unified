@@ -50,13 +50,16 @@ Defined once in `app/security-headers.mjs` and propagated to three places that c
 | --- | --- |
 | `npm run gen:headers` (in `app/`) | Rewrites the three deploy files from the module |
 | `npm run check-headers` | Fails when any of them has drifted; runs inside `npm run gates` |
+| `npm run check-production-delivery` | Refuses a fixture-mode bundle marked as the production delivery, and checks the configured API origin against the shipped `connect-src`; runs first inside `npm run build` |
 
 The eight headers are Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Strict-Transport-Security, Permissions-Policy, Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy.
 
 Two CSP facts an operator needs:
 
 - `script-src` is `'self'` plus `https://cdnjs.cloudflare.com`, the single exception being three.js loaded at runtime for the WebGL scenes behind the public landing page. That is the directive that stops an injected script, so it is the one to keep narrow.
-- `connect-src` is `'self'` **only**. In any deployment where `VITE_API_BASE_URL` points at a different origin and nginx does not proxy the API, that origin must be added to `connect-src` in `app/security-headers.mjs` and the deploy files regenerated, or every API call the app makes is blocked by the browser. This is the most likely first-deployment failure in the repository.
+- `connect-src` is `'self'` plus, when one is configured, the API origin — and it is **derived**, not hand-edited. `app/security-headers.mjs` reads `VITE_API_URL` (the only variable the app itself reads; `VITE_API_BASE_URL` feeds `src/data/auth.ts` alone and no screen imports it) and `connectSources()` turns it into a single origin: scheme, host and port, never the path. With `VITE_API_URL` unset the result is `'self'`, byte-identical to what the committed deploy configs carry, so fixture builds and same-origin deployments are unchanged. The operator's step is therefore to regenerate with the variable set — `cd app && VITE_API_URL=… npm run gen:headers` — and commit the four deploy files; `npm run check-headers` reports the drift if they are not.
+
+  This used to be a manual edit announced by a comment, and it was the most likely first-deployment failure in the repository: a deployment that forgot it served an app whose every request the browser blocked, which looks exactly like an outage and is not one. `app/scripts/check-production-delivery.mjs` now refuses that build outright (§9).
 
 The API sets its own, stricter header set separately via `@fastify/helmet` in `server/src/app.ts`.
 
@@ -107,7 +110,7 @@ On pull requests to `main`: runs app typecheck, app unit tests, app build, serve
 
 | Environment | Defined by | Notes |
 | --- | --- | --- |
-| Local development (frontend) | `app/package.json` `dev` on Vite port 5173; `app/.env.example` | Runs entirely on design-bundle fixtures unless `VITE_API_BASE_URL` is set |
+| Local development (frontend) | `app/package.json` `dev` on Vite port 5173; `app/.env.example` | Runs entirely on design-bundle fixtures unless `VITE_API_URL` is set |
 | Local preview | `app/vite.config.ts` `preview` on 4173, serving the real security headers | The E2E and axe suites run here; `playwright.config.ts` owns its own `webServer` |
 | Local development (API) | `server/package.json` `dev` (`tsx watch src/index.ts`); `server/.env.example`; default port 3001 | Requires `DATABASE_URL`; `JWT_SECRET` is optional in development and mandatory outside it |
 | CI | `ci.yml`, including a `postgres:16` service container with a two-role setup | Ephemeral, per run |
@@ -140,7 +143,9 @@ Three of these default to refusing rather than pretending: `OTP_TRANSPORT` defau
 
 ### 7.3 Frontend
 
-`VITE_API_BASE_URL` (unset means the app runs on fixtures), `VITE_BASE_PATH` (set by the Pages workflow), `VITE_API_URL`.
+`VITE_API_URL` (unset means the app runs on fixtures — it is the one variable that chooses the mode, and the one `connect-src` is derived from), `VITE_BASE_PATH` (set by the Pages workflow), `VITE_API_BASE_URL` (feeds `src/data/auth.ts` only; no screen imports it, so setting it alone does nothing).
+
+One build-time variable is not read by the bundle at all: **`SALIS_PRODUCTION_DELIVERY`**. Set it to `1` in the deployment that produces the production artifact and nowhere else. Unset — every demo, test and local build, including the Pages mirror and the preview the E2E suite drives — `check-production-delivery` reports the mode and passes. Set with no `VITE_API_URL`, the build **fails** rather than publish the in-memory fixture repository as the product. Which delivery path is production is the owner's decision, recorded in §6.1 and §6.2; the flag only enforces it once made.
 
 ### 7.4 CI and deployment secret names
 
@@ -170,6 +175,7 @@ These are the commands an operator or reviewer runs; all are real scripts in the
 | Command | Where | What it does |
 | --- | --- | --- |
 | `npm run gates` | `app/` | registry, expand-assertions, check-no-fake, check-tokens, check-i18n, check-a11y, check-headers |
+| `npm run check-production-delivery` | `app/` | `scripts/check-production-delivery.mjs` — refuses a build marked `SALIS_PRODUCTION_DELIVERY=1` that has no `VITE_API_URL` (it would publish the fixture repository as the product), and refuses one whose API origin the shipped `connect-src` does not allow (the browser would block every request). Runs first inside `npm run build`, so a pipeline cannot skip it |
 | `npm run certify` | `app/` | registry, then check-no-fake and check-tokens in `--strict` mode |
 | `npm run smoke` | `app/` | `scripts/smoke.mjs` — routes, behaviour, mobile and brand guard |
 | `npm run golden` | `app/` | `scripts/golden-paths.mjs`; `--ratchet` compares against `project-control/BASELINE.json` |

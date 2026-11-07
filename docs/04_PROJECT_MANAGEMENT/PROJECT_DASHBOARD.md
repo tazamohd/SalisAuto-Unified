@@ -33,11 +33,11 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Arabic verified | 441 of 441 | `STATUS.json` |
 | Tablet verified | 441 of 441 | `STATUS.json` |
 | API endpoints | 1426 | the route files |
-| Test cases | 7106 | the spec files |
+| Test cases | 7113 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 0 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
-| Release gates passing | 10 of 14 | `RELEASE_GATES.json` |
+| Release gates passing | 4 of 14 | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
@@ -67,20 +67,20 @@ _None open._
 | --- | --- | --- |
 | RB-01 — No P0 defect open | pass | No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across pro |
 | RB-02 — No P1 defect open | pass | No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across pr |
-| RB-03 — No critical golden-path failure | pass | project-control\GOLDEN_PATHS.json reports all 23 golden paths PASSING. |
-| RB-04 — No cross-tenant access in the RBAC lab | **FAIL** | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 4 of 37 mapped assertion(s) failed: tests/rbac-lab.test.ts › RBAC persona lab (§50) probed a real, non-trivial matrix of surface |
-| RB-05 — No unauthorized financial operation | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test. |
-| RB-06 — No financial calculation corruption | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.tes |
-| RB-07 — No inventory corruption | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement. |
-| RB-08 — No authentication bypass | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 54 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/secu |
+| RB-03 — No critical golden-path failure | _uncheckable_ | project-control\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release 3bb4435306757beb693fe2b56691f30975f2968c, this checkout is 5cee2b7b638687ef920887c00d53b2d36b03ac80. A gr |
+| RB-04 — No cross-tenant access in the RBAC lab | _uncheckable_ | The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputF |
+| RB-05 — No unauthorized financial operation | _uncheckable_ | The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputF |
+| RB-06 — No financial calculation corruption | _uncheckable_ | The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputF |
+| RB-07 — No inventory corruption | _uncheckable_ | The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputF |
+| RB-08 — No authentication bypass | _uncheckable_ | The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputF |
 | RB-09 — No critical security vulnerability | **FAIL** | `npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 3 high, 3 moderate, 0 low; server: 0 critical, 2 high, 8 moderate, 1 low; packages/contract: 0 critical, 1 high, 0 moderate, 0 low. 2 blocking |
-| RB-10 — No exposed secret (three chat-exposed PATs rotated) | **FAIL** | built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (8192 files, 159.1 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, goo |
-| RB-11 — No major data loss path | **FAIL** | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole |
-| RB-12 — Backup restore drill passed | pass | Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-05T14:25:47.447Z (20 days ago) against salis@localhost:5445/salis_drill_scale, 221 tables row counts equal, FORCE RLS on every tenant table, app role sa |
+| RB-10 — No exposed secret (three chat-exposed PATs rotated) | **FAIL** | built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (9484 files, 241 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, googl |
+| RB-11 — No major data loss path | **FAIL** | The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputF |
+| RB-12 — Backup restore drill passed | pass | Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-05T14:25:47.447Z (22 days ago) against salis@localhost:5445/salis_drill_scale, 221 tables row counts equal, FORCE RLS on every tenant table, app role sa |
 | RB-13 — No broken critical mobile workflow | pass | All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control\GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phon |
-| RB-14 — Invoice and payment workflows intact | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.t |
+| RB-14 — Invoice and payment workflows intact | _uncheckable_ | The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputF |
 
-
+**7 gates are uncheckable**, which is not the same as passing. A gate with no artefact to check against cannot be evidence for a release decision, and treating it as a pass is how a gate becomes ceremony.
 
 ## Delivery waves
 

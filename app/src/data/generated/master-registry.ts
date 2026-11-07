@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-10-23'
+export const REGISTRY_GENERATED_AT = '2026-10-27'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -267,7 +267,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/AuditLog.dc.html",
@@ -615,7 +615,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
+    "status": "TESTED",
     "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Home.dc.html",
@@ -2277,7 +2277,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/Profile.dc.html",
@@ -3414,7 +3414,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/Settings.dc.html",
@@ -4435,7 +4435,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "ai",
     "owner": "15",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/WorkflowBuilder.dc.html",
@@ -5822,7 +5822,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
+    "status": "TESTED",
     "flags": [],
     "inNav": false,
     "designSource": null,
@@ -6373,7 +6373,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
+    "status": "TESTED",
     "flags": [],
     "inNav": false,
     "designSource": null,

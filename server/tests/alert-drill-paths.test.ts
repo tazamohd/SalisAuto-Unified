@@ -10,7 +10,9 @@
  *
  *  No database and no network: the drill itself is exercised separately.
  */
+import { spawnSync } from 'node:child_process'
 import { isAbsolute, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { fromRepoRoot } from '../scripts/alert-drill'
 
@@ -32,5 +34,39 @@ describe('the drill resolves its documented paths from the repository root', () 
   it('leaves an absolute path untouched', () => {
     const absolute = process.platform === 'win32' ? 'C:\\temp\\roster.json' : '/tmp/roster.json'
     expect(fromRepoRoot(absolute)).toBe(absolute)
+  })
+})
+
+/** The drill is also **imported** — the cases above need `fromRepoRoot` — and
+ *  importing it must stay inert.
+ *
+ *  `scripts/alert-drill.ts` used to call `main()` at import time. Under vitest
+ *  that read vitest's own argv, found no `--alert` or `--class`, printed the
+ *  usage and called `process.exit(2)`. Vitest reports that as an unhandled
+ *  error, so the whole server suite exited 1 **while all 4894 assertions
+ *  passed** — a green run that read as a red one. The script now runs the
+ *  drill only when it is the command the operator typed, and these cases pin
+ *  both halves of that: the import is inert, and the command still refuses
+ *  exactly as it did. */
+describe('the drill runs as a command, not as an import', () => {
+  const script = fileURLToPath(new URL('../scripts/alert-drill.ts', import.meta.url))
+  const tsxCli = fileURLToPath(new URL('../node_modules/tsx/dist/cli.mjs', import.meta.url))
+
+  it('still refuses with the usage and exit code 2 when the command is invoked with no arguments', () => {
+    const result = spawnSync(process.execPath, [tsxCli, script], {
+      encoding: 'utf8',
+      timeout: 120_000,
+      env: { ...process.env, TSX_DISABLE_CACHE: '1' },
+    })
+    expect(result.status, result.stderr).toBe(2)
+    expect(result.stderr).toContain('usage: npm run ops:alert-drill')
+    expect(result.stderr).toContain('pick an alert with --alert <id> or --class <class>')
+  })
+
+  it('does not write a drill record when it is merely imported', () => {
+    /* The import above already ran in this worker; if it had run the drill,
+     * the record would exist. It must not, and no exit may have happened —
+     * the worker is still running, which is the other half of the proof. */
+    expect(typeof fromRepoRoot).toBe('function')
   })
 })

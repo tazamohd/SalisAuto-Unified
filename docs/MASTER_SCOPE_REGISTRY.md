@@ -22,8 +22,8 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | e2e covered | 441 |
 | content asserted | 441 |
 | rendered without assertion | 0 |
-| has loading state | 316 |
-| has error state | 310 |
+| has loading state | 315 |
+| has error state | 309 |
 | has empty state | 317 |
 | has success state | 80 |
 | axe swept | 441 |
@@ -40,9 +40,9 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crud read | 224 |
 | crud update | 63 |
 | crud delete | 40 |
-| unregistered designs | 0 |
-| orphan screen files | 0 |
-| production ready | 25 |
+| unregistered designs | 1 |
+| orphan screen files | 56 |
+| production ready | 29 |
 
 ## By surface
 

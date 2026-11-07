@@ -8,7 +8,7 @@
 
 # CRM ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-27 · 5 tables
 
 ### CRM
 

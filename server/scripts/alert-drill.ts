@@ -252,12 +252,33 @@ async function main(): Promise<number> {
   }
 }
 
-main().then(
-  (code) => {
-    process.exit(code)
-  },
-  (error) => {
-    process.stderr.write(`ops:alert-drill: ${error instanceof Error ? error.message : String(error)}\n`)
-    process.exit(1)
-  },
-)
+/** True only when this file is the process's entry point.
+ *
+ *  The drill is also **imported** — `tests/alert-drill-paths.test.ts` needs
+ *  `fromRepoRoot` — and running `main()` on import read vitest's argv, found
+ *  no `--alert` or `--class`, printed the usage and called `process.exit(2)`.
+ *  Vitest reports that as an unhandled error, so the whole server suite exited
+ *  1 while all 4894 assertions passed. A module that is imported must not
+ *  decide the process's fate, so the drill runs only when it is the command
+ *  the operator typed. */
+function isCommandLineEntry(): boolean {
+  const entry = process.argv[1]
+  if (!entry) return false
+  try {
+    return resolve(fileURLToPath(import.meta.url)) === resolve(entry)
+  } catch {
+    return false
+  }
+}
+
+if (isCommandLineEntry()) {
+  main().then(
+    (code) => {
+      process.exit(code)
+    },
+    (error) => {
+      process.stderr.write(`ops:alert-drill: ${error instanceof Error ? error.message : String(error)}\n`)
+      process.exit(1)
+    },
+  )
+}

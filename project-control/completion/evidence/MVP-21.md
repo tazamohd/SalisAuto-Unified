@@ -13,11 +13,13 @@ the boundaries hold where they were exercised, and *"recovery works on selected 
 storage"* is **not demonstrated** — it needs an operator, a chosen storage target and a real
 restore, which is exactly what MVP-24 exists to do.
 
-**Release SHA:** `3bb4435306757beb693fe2b56691f30975f2968c` — *"chore(staging): land multi-session
-working-tree snapshot"*, the current tip of `mvp-06/staging-config`. Everything this task changed is
-**uncommitted in the working tree** (68 paths are modified or untracked across all lanes when this
-file was written; this task owns 7 of them, this file included). No CI ran for this SHA: DEF-091
-(P2, open) still kills every GitHub Actions workflow with `startup_failure`.
+**Release SHA:** this task started at `3bb4435306757beb693fe2b56691f30975f2968c` — *"chore(staging):
+land multi-session working-tree snapshot"*. **While it was running, the orchestrator landed the
+working tree again**, first as `5cee2b7b638687ef920887c00d53b2d36b03ac80` ("… land PRIORITY-01
+verification lane and multi-session working tree") and then as further task commits; **the seven
+files this task changed are committed in `5cee2b7b6`** (verified with `git log -1 -- <path>` on each).
+This agent staged, committed and pushed nothing. No CI ran for any of these SHAs: DEF-091 (P2, open)
+still kills every GitHub Actions workflow with `startup_failure`.
 
 **Environment:** Windows 10.0.26300, PowerShell 5.1, Node v24.20.0, npm 11.19.0, OneDrive-synced
 working tree. **PostgreSQL was not reachable**: the suite's global setup refused with

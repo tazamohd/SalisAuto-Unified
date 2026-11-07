@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-27
 
-650 spec files containing 7106 test cases.
+652 spec files containing 7113 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 519 | 5399 | Handler behaviour, repository seam, presentation |
-| E2E | 41 | 330 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 520 | 5403 | Handler behaviour, repository seam, presentation |
+| E2E | 42 | 333 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 26 | 347 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 21 | 388 | The shared rule functions both sides depend on |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 297 | 4081 |
+| server | 298 | 4085 |
 | app | 300 | 2617 |
-| browser | 53 | 408 |
+| browser | 54 | 411 |
 
 ## Suites
 
@@ -58,6 +58,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/employee-onboarding.spec.ts` | E2E | 12 | owner |
 | `app/e2e/estimates.spec.ts` | E2E | 6 | owner |
 | `app/e2e/existing-customer-service.spec.ts` | E2E | 7 | owner |
+| `app/e2e/find-a-garage-tiles.spec.ts` | E2E | 3 | owner |
 | `app/e2e/fleet-contract.spec.ts` | E2E | 8 | owner |
 | `app/e2e/icons.spec.ts` | E2E | 5 | — |
 | `app/e2e/insurance-claim.spec.ts` | E2E | 8 | owner, customer |
@@ -408,6 +409,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/ai-recommend.test.ts` | UNIT_OR_API | 9 | owner, advisor, technician, customer |
 | `server/tests/ai-safety-evals.test.ts` | UNIT_OR_API | 18 | owner, manager |
 | `server/tests/ai-usage-summary.test.ts` | UNIT_OR_API | 6 | owner, advisor, technician |
+| `server/tests/alert-drill-paths.test.ts` | UNIT_OR_API | 3 | — |
 | `server/tests/api.test.ts` | UNIT_OR_API | 45 | frontdesk, technician, owner, manager, accountant, advisor, parts, customer |
 | `server/tests/appointment-bay-clash.test.ts` | UNIT_OR_API | 3 | advisor |
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
@@ -570,7 +572,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 10 | owner, technician, manager |
 | `server/tests/migrate-guard.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/money-transitions.test.ts` | FINANCIAL_INTEGRITY | 29 | manager, owner, accountant, procurement, hr |
-| `server/tests/monitoring-alerting.test.ts` | UNIT_OR_API | 19 | — |
+| `server/tests/monitoring-alerting.test.ts` | UNIT_OR_API | 20 | — |
 | `server/tests/mvp-coverage-check.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/net-income-by-year.test.ts` | UNIT_OR_API | 9 | owner, accountant, test, technician, frontdesk, parts |
 | `server/tests/notifications.test.ts` | UNIT_OR_API | 12 | advisor, test, technician, customer |

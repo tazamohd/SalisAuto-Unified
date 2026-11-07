@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 650,
-    "cases": 7106,
+    "suites": 652,
+    "cases": 7113,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
-      "E2E": 330,
+      "E2E": 333,
       "FINANCIAL_INTEGRITY": 347,
       "SECURITY": 327,
-      "UNIT_OR_API": 5399,
+      "UNIT_OR_API": 5403,
       "CONTRACT": 388,
       "DATA_FIDELITY": 18
     }
@@ -881,6 +881,29 @@
           "method": null,
           "path": "/customer-feedback",
           "norm": "customer-feedback"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-FIND-A-GARAGE-TILES-SPEC-TS",
+      "file": "app/e2e/find-a-garage-tiles.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a blocked tile host raises the translated notice and names the URLs that failed",
+        "the notice is translated when the session is Arabic",
+        "an unreachable tile host does not stop the directory from listing garages"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/find-a-garage",
+          "norm": "find-a-garage"
         }
       ],
       "touchesRoles": [
@@ -12472,6 +12495,29 @@
         "advisor",
         "technician"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ALERT-DRILL-PATHS-TEST-TS",
+      "file": "server/tests/alert-drill-paths.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the drill resolves its documented paths from the repository root"
+      ],
+      "cases": [
+        "turns the documented roster path into an absolute path under deploy/monitoring",
+        "resolves the default record path under project-control at the repository root",
+        "leaves an absolute path untouched"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/tmp/roster.json",
+          "norm": "tmp/roster.json"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-API-TEST-TS",
@@ -25166,6 +25212,7 @@
         "gives every entry a severity, a responder role and a bilingual summary",
         "carries an expression only where a signal can express it",
         "refuses an unknown alert id rather than inventing one",
+        "accounts for every alert route in ON_CALL §5, as a rule or as a named check",
         "contains every catalogue expression verbatim",
         "carries no alert the catalogue does not know about",
         "labels every rule with a class, a severity and the responder rung",
@@ -25182,7 +25229,7 @@
         "lists the whole catalogue so the reader can see what is watched",
         "is bilingual and marks a drill in the subject"
       ],
-      "caseCount": 19,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,

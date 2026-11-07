@@ -8,7 +8,7 @@
 
 # BILLING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-25 · 4 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-27 · 4 tables
 
 ### BILLING
 

@@ -28,10 +28,12 @@ result.
 | 4. "Observe agreed hyper-care and record incidents and exit decision" | The daily note, incident record and exit record (§7) | The on-call rota, the incident calls, and the owner's exit signature **[H]** |
 | Acceptance: "production evidence proves real API/data mode, supported journeys, alerts and backup ownership" | The definition of the evidence and where it lands (§5) | The evidence itself, produced in production during and after the cutover |
 
-The dependency named in the brief (MVP-29) has **no evidence file** on this tree and no file anywhere
-in the repository mentions it (see `project-control/completion/evidence/MVP-30.md` §1). Whatever it
-delivered could not be read, so this pack assumes nothing from it and checks the runbook's inputs
-directly.
+The dependency named in the brief (MVP-29) **now exists**: `project-control/completion/evidence/MVP-29.md`
+was written on 2026-10-27 and records the assembled go/no-go pack, the fourteen gates and the nine
+criteria against this tree. When this pack was first prepared, neither the file nor any mention of
+MVP-29 existed; that is no longer true. The pack still checks the runbook's inputs directly rather
+than relying on the dependency's conclusions, and the refresh block at the end of §2 records what
+changed after 2026-10-25.
 
 ---
 
@@ -68,7 +70,7 @@ release*, not when nobody has contradicted it.
 | **E-02** | `VITE_API_URL` set for the production build | `app/.env.example` documents it as the only variable the app reads and keeps it **commented out**; no build configuration in the tree sets it. The deployed bundle is therefore a fixture-mode build (`GO_LIVE_RUNBOOK.md` §1). | **NOT DONE** |
 | **E-03** | The red tests in the certification report triaged: fixed, or recorded as DEF with a severity | Server `npm run typecheck` today: **exit 2, three errors** — two in the uncommitted `server/src/ops/backup/offhost.ts` (another lane's in-flight file) and one in the orphaned untracked `server/tests/obd-live-bridge.test.ts` (`liveObdBridge` is not exported). App and server suite results are quoted in `MVP-30.md` §5 with whatever they produced. DEF-091 means nothing verifies this automatically. | **NOT DONE** |
 | **E-04** | A fresh `node project-control/release-gates.mjs` at the go-live commit, server suite as a non-superuser role | Cannot be produced until the release SHA exists; the last run is 12 days older than the migration tip. | **NOT DONE** |
-| **E-05** | Off-host backup copy and a scheduled backup or PITR on the database host | `BACKUP_RESTORE_DRILL.md` §7: nothing in the repository ships backups off-host, encrypts them at rest or schedules them. A backup subsystem is being written in the working tree (`server/src/ops/backup/{run,offhost,archive,crypto,policy,status}.ts`, untracked) — but it has **no npm script, no test, and its own `policy.ts` cites `docs/29_OPERATIONS_DEVOPS/BACKUP_SCHEDULE.md`, which does not exist**. It is not wired and must not be counted. | **NOT DONE** |
+| **E-05** | Off-host backup copy and a scheduled backup or PITR on the database host | `BACKUP_RESTORE_DRILL.md` §7: nothing in the repository ships backups off-host, encrypts them at rest or schedules them. The backup subsystem now exists and is runnable — `server/src/ops/backup/{run,offhost,archive,crypto,policy,status}.ts`, `server/scripts/backup-scheduled.ts`, the `npm run ops:backup` entry in `server/package.json`, and its suites — but **no host runs it**, no `BACKUP_*` variable is set anywhere, and no off-host bucket or lifecycle is configured. (The 2026-10-25 text here said "no npm script, no test"; both are now false.) | **NOT DONE** — code and command exist; scheduling, credentials and an off-host destination do not |
 
 ### 2.3 The environment the cutover targets
 
@@ -233,7 +235,7 @@ scope evidence, not execution evidence.
 | Would count | What exists on 2026-10-25 |
 |---|---|
 | A named owner for backups and restores, recorded in the cutover log | Nobody is named |
-| A schedule with retention and an off-host destination, actually running (E-05), plus one restore of a backup it produced | Nothing schedules backups (`BACKUP_RESTORE_DRILL.md` §7). The untracked `server/src/ops/backup/` is unwired, untested, and cites a `BACKUP_SCHEDULE.md` that does not exist |
+| A schedule with retention and an off-host destination, actually running (E-05), plus one restore of a backup it produced | Nothing schedules backups (`BACKUP_RESTORE_DRILL.md` §7). The backup module and its `npm run ops:backup` entry now exist and are tested, but no host runs the timer and no `BACKUP_*` destination or key is configured anywhere |
 | `BACKUP_RESTORE_DRILL.json` with `source` = the production database, `passed: true`, `rlsForced` and `rlsEnforced` true, within 30 days | The record's `source` is `salis@localhost:5445/salis_drill_scale`, dated 2026-10-05 |
 | Measured RTO/RPO from that drill, next to the 4 h / 1 h targets | The local drill measured 35.7 s end to end on 1.72 GB / 2.99 M rows — a tooling measurement, not a production RTO |
 | The pre-migrate dump of the cutover itself, copied off-host, with its sha256 in the log | No cutover has run |

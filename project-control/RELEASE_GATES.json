@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25T15:24:44.201Z",
+  "generatedAt": "2026-10-27T16:20:06.470Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -8,9 +8,9 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 10,
-    "FAIL": 4,
-    "UNCHECKABLE": 0
+    "PASS": 4,
+    "FAIL": 3,
+    "UNCHECKABLE": 7
   },
   "certifiable": false,
   "gates": [
@@ -31,44 +31,44 @@
     {
       "id": "RB-03",
       "title": "No critical golden-path failure",
-      "status": "PASS",
-      "evidence": "project-control\\GOLDEN_PATHS.json reports all 23 golden paths PASSING.",
-      "checkedBy": "golden-path runner"
+      "status": "UNCHECKABLE",
+      "evidence": "project-control\\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release 3bb4435306757beb693fe2b56691f30975f2968c, this checkout is 5cee2b7b638687ef920887c00d53b2d36b03ac80. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
+      "checkedBy": "golden-path record provenance"
     },
     {
       "id": "RB-04",
       "title": "No cross-tenant access in the RBAC lab",
-      "status": "FAIL",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 4 of 37 mapped assertion(s) failed: tests/rbac-lab.test.ts › RBAC persona lab (§50) probed a real, non-trivial matrix of surfaces (skipped); tests/rbac-lab.test.ts › RBAC persona lab (§50) finds no cell where the server disagrees with the matrix (skipped); tests/rbac-lab.test.ts › RBAC persona lab (§50) kept the deliberately-ungated surfaces open (and their scope guards closed) (skipped); tests/rbac-lab.test.ts › RBAC persona lab (§50) ran every tenant-isolation / IDOR check and none leaked (skipped).",
-      "checkedBy": "server-suite"
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-05",
       "title": "No unauthorized financial operation",
-      "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 4749/4822 passed, 29 failed, 44 skipped in 7079.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
-      "checkedBy": "server-suite"
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-06",
       "title": "No financial calculation corruption",
-      "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts); whole run 4749/4822 passed, 29 failed, 44 skipped in 7079.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Scope note: this proves the arithmetic engine and the money endpoints — totals derived from lines rather than trusted from the client, tax on the discounted net, one rounding at the total, payment never exceeding the balance, no double-billing under a repeated Idempotency-Key, and only one of two simultaneous payments taking the last of a balance. FINDINGS.json F-008 (RESOLVED) covered the balance-sheet identity (assets = liabilities + equity), which tests/finance-reports.test.ts now asserts holds exactly (differenceHalalas 0, balanced true). The full five-account-type trial balance still legitimately doesn't tie — this fixture carries no period-close entries, so its residual equals exactly the period's unclosed net income, which the same test asserts honestly rather than forcing to zero. That is expected seed behaviour, not a calculation defect.",
-      "checkedBy": "server-suite"
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-07",
       "title": "No inventory corruption",
-      "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement.test.ts, tests/rules.test.ts); whole run 4749/4822 passed, 29 failed, 44 skipped in 7079.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
-      "checkedBy": "server-suite"
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-08",
       "title": "No authentication bypass",
-      "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 54 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/security.test.ts); whole run 4749/4822 passed, 29 failed, 44 skipped in 7079.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
-      "checkedBy": "server-suite"
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-09",
@@ -81,21 +81,21 @@
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
       "status": "FAIL",
-      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (8192 files, 159.1 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 2 finding(s): docs\\_WRITING\\02_full_topics\\10_integrations.md:265 [stripe-live-key], docs\\_WRITING\\03_wave1_expansion\\New folder\\01_cicd_pipeline.md:442 [private-key-block] (locations only; no matched text is recorded). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation of the three chat-exposed PATs is not recorded as done: no blocker is open; RISK_REGISTER.json R-03 \"Three GitHub PATs were pasted in chat\" is status=mitigated.",
+      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (9484 files, 241 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 2 finding(s): docs\\_WRITING\\02_full_topics\\10_integrations.md:265 [stripe-live-key], docs\\_WRITING\\03_wave1_expansion\\New folder\\01_cicd_pipeline.md:442 [private-key-block] (locations only; no matched text is recorded). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation of the three chat-exposed PATs is not recorded as done: no blocker is open; RISK_REGISTER.json R-03 \"Three GitHub PATs were pasted in chat\" is status=mitigated.",
       "checkedBy": "secret-scan + tracker"
     },
     {
       "id": "RB-11",
       "title": "No major data loss path",
       "status": "FAIL",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 4749/4822 passed, 29 failed, 44 skipped in 7079.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Schema scan of server/drizzle (140 migrations): 374 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 409 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (140 migrations): 374 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 409 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
       "checkedBy": "server-suite + schema-scan"
     },
     {
       "id": "RB-12",
       "title": "Backup restore drill passed",
       "status": "PASS",
-      "evidence": "Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-05T14:25:47.447Z (20 days ago) against salis@localhost:5445/salis_drill_scale, 221 tables row counts equal, FORCE RLS on every tenant table, app role salis_app saw 0 cross-tenant rows, journal intact, 35692 ms. The record names the database drilled: a drill of a CI or seed database proves the procedure, not production restorability.",
+      "evidence": "Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-05T14:25:47.447Z (22 days ago) against salis@localhost:5445/salis_drill_scale, 221 tables row counts equal, FORCE RLS on every tenant table, app role salis_app saw 0 cross-tenant rows, journal intact, 35692 ms. The record names the database drilled: a drill of a CI or seed database proves the procedure, not production restorability.",
       "checkedBy": "drill record (server/scripts/backup-restore-drill.ts)"
     },
     {
@@ -108,32 +108,21 @@
     {
       "id": "RB-14",
       "title": "Invoice and payment workflows intact",
-      "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 4749/4822 passed, 29 failed, 44 skipped in 7079.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. The screens are wired to those endpoints and not to fixtures: 5 of 5 core invoice/payment product screens are dataBacked in MASTER_REGISTRY.json (D-InvoiceCreate /invoice-create dataBacked=true; D-InvoiceDetail /invoice-detail dataBacked=true; D-InvoicePreview /invoice-preview dataBacked=true; D-Invoices /invoices dataBacked=true; D-Payments /payments dataBacked=true). Scope: this proves the workflow end to end at the API — draft to issue, issue locked against edit and against a second issue, payment refused above the balance and against an unissued or cancelled invoice, duplicate submissions collapsed by Idempotency-Key, and two simultaneous payments racing for the last of a balance where only one wins — and confirms the screens read it. A browser has also driven it end to end: the \"New customer to paid invoice\" golden path is PASSING in project-control\\GOLDEN_PATHS.json.",
-      "checkedBy": "server-suite + registry + golden-path runner"
+      "status": "UNCHECKABLE",
+      "evidence": "The server suite did not run, so this gate was not decided. could not verify the application role: could not reach PostgreSQL to read pg_roles:  Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "checkedBy": "server-suite (not run)"
     }
   ],
   "runs": {
     "database": {
       "provisioned": false,
-      "note": null
+      "note": "DATABASE_URL is set but the database does not answer, and docker is not available to start a disposable PostgreSQL"
     },
     "serverSuite": {
-      "ran": true,
+      "ran": false,
       "command": "node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)",
-      "files": 292,
-      "total": 4822,
-      "passed": 4749,
-      "failed": 29,
-      "skipped": 44,
-      "durationSeconds": 7079.5,
-      "exitCode": 1,
-      "rowLevelSecurity": {
-        "applicationRole": "salis_app",
-        "superuser": false,
-        "bypassRls": false,
-        "note": "A superuser or BYPASSRLS role would pass every isolation assertion vacuously; the run is refused if either is true."
-      }
+      "reason": "could not verify the application role: could not reach PostgreSQL to read pg_roles: ",
+      "skipped": false
     },
     "npmAudit": [
       {
@@ -243,7 +232,7 @@
       "tool": "built-in prefix rules (gitleaks is not installed here)",
       "command": "node project-control/release-gates.mjs — internal scanner",
       "scope": "working tree only, not git history",
-      "filesScanned": 8192,
+      "filesScanned": 9484,
       "findings": [
         {
           "file": "docs\\_WRITING\\02_full_topics\\10_integrations.md",
@@ -315,12 +304,6 @@
       "openFindings": [],
       "openLedger": [
         {
-          "id": "DEF-012",
-          "severity": "P3",
-          "title": "At production-like volume the main list and summary endpoints scan whole tables: one user waits 0.5–1.7 s per page, and twenty concurrent users wait 8–38 s (customers, vehicles, estimates, invoices, invoices/summary, appointments)",
-          "source": "DEFECTS.json"
-        },
-        {
           "id": "DEF-013",
           "severity": "P3",
           "title": "Wrong Arabic translations on user-facing labels: \"Welcome\" → «ماذا حدث» (\"what happened\"), \"Decline\" → «انخفاض» (\"decrease\"), \"Title\" (job title) → «العنوان» (\"address/heading\"), \"Auto Financing\" → «التمويل التلقائي للسيارات» (\"automatic financing\")",
@@ -342,6 +325,12 @@
           "id": "DEF-093",
           "severity": "P2",
           "title": "zod ^3.25 (a direct dependency in app, server and packages/contract) carries GHSA-mrhx-c7xc-m3w5 (high): zod can exhaust memory validating oversized constrained collections; the fixed release 4.6.6 is the zod 4 major, which no workspace has migrated to",
+          "source": "DEFECTS.json"
+        },
+        {
+          "id": "DEF-094",
+          "severity": "P2",
+          "title": "drizzle journal when-timestamps are not monotonic: a migration dated before the applied tip is silently skipped by migrate()/db:migrate:deploy on any database that is not freshly built",
           "source": "DEFECTS.json"
         }
       ],
@@ -392,7 +381,7 @@
       "ranAt": "2026-10-05T14:25:47.447Z",
       "passed": true,
       "source": "salis@localhost:5445/salis_drill_scale",
-      "ageDays": 20
+      "ageDays": 22
     },
     "mobile": {
       "mobileSuite": {

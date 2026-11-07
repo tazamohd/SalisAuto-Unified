@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-25
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-27
 
 ## Position
 

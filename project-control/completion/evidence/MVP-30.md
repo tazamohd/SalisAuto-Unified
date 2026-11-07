@@ -8,14 +8,18 @@ signature. None of those was invented. No production environment exists on this 
 deployed or migrated, no government or payment endpoint was called, and no "verified", "live" or "exit"
 result was manufactured.
 
-**Release SHA: `211a37cfea2e99df2ae6a17c6b76c044d44e8aa4`**, branch `mvp-06/staging-config`. The working
-tree carries other lanes' uncommitted work — 439 paths when this file was written (367 tracked
-modifications, 72 untracked), and the count moved during the task (426 → 439). **No SHA on this tree is a
-release candidate**: choosing and freezing one is the first item in the pack's §8 and is not an agent's
-decision.
+**Release SHA when prepared: `211a37cfea2e99df2ae6a17c6b76c044d44e8aa4`**, branch `mvp-06/staging-config`. The working
+tree carried other lanes' work — 439 paths when this file was written (367 tracked modifications, 72
+untracked), and the count moved during the task (426 → 439). **Re-read on 2026-10-27:** the orchestrator
+has since landed the tree (`5cee2b7b6`, then `19204a868`), MVP-29's evidence file now exists, and a
+local release-gates run at that tree was produced (§5). **No SHA here is declared a release candidate**:
+choosing and freezing one remains the first item in the pack's §8 and is not an agent's decision.
 **Environment:** Windows 10.0.26300, PowerShell 5.1, Node v24.20.0, Arab Standard Time. PostgreSQL 16 was
 reachable on 2026-10-25 evening (the server suite was executing when it was killed) and **not** reachable
-on 2026-10-26 morning at the suite's configured `localhost:55432`.
+on 2026-10-26 morning at the suite's configured `localhost:55432`. **On 2026-10-27 a throwaway PostgreSQL
+16 cluster created for this verification answered on `127.0.0.1:55432`** — superuser `postgres` for the
+migrations, non-superuser `salis_app` for the API — which is what allowed the suite and gate run in §5;
+it is not the project's staging database and it was stopped after the run.
 **Fixture/live mode:** **fixture only.** No production instance exists; the deployed app is a fixture
 build (`GO_LIVE_RUNBOOK.md` §1). No external endpoint of any kind was contacted by this task.
 **Recorded:** prepared 2026-10-25, checks concluded 2026-10-26, +0300.
@@ -26,7 +30,7 @@ build (`GO_LIVE_RUNBOOK.md` §1). No external endpoint of any kind was contacted
 
 | Dependency | What the queue claims | What is actually on the tree | Consequence for this task |
 |---|---|---|---|
-| **MVP-29** | prerequisite | **No `project-control/completion/evidence/MVP-29.md` exists, and no file in the working tree mentions MVP-29 at all** (searched with ripgrep across the tree, excluding `node_modules` and `.git`; the same search finds no `C055`). Whatever it delivered cannot be read from here. What a final pre-cutover task would have left is absent: `GO_LIVE_RUNBOOK.md` still declares itself "**unexecuted (no production cutover has taken place)**", there is no rehearsal log, no UAT exit report, and `project-control/LOAD_TEST.json` still reads `verdict: FAIL`. | The dependency is **unproven**. This task therefore assumed nothing from it and verified the runbook's go/no-go inputs directly (pack §2). If MVP-29 produced work on another branch or outside the repository, the orchestrator must attach it before the go/no-go meeting. |
+| **MVP-29** | prerequisite | **The file now exists**: `project-control/completion/evidence/MVP-29.md` was written on 2026-10-27 (it did not exist when this pack was prepared on 2026-10-25, and the search recorded in the original row was correct at that time). It now records the fourteen gates, the nine criteria and the unknowns against this tree. | The dependency is **available but still not signed**: its go/no-go record is blank on purpose, four release gates fail and the nine criteria are mostly NOT MET. MVP-30 therefore still assumes nothing from it and keeps the pack's own snapshot (§2), refreshed in §2.4. |
 | **MVP-18** (payments) | earlier lane | Its evidence records NEEDS_HUMAN: no merchant credential, no authorised-operator run, the counter-only alternative tested but not owner-approved. Re-verified this task: nothing changed. | Cutover smoke check **S-07** (issue and reverse a SAR 1.00 invoice) and any card-payment step cannot be passed today; the pack forbids recording them as passed. |
 | **MVP-17** (ZATCA) | earlier lane | Its evidence records NEEDS_HUMAN: no adviser opinion, no recorded mode, no organisation onboarded. | Smoke check **S-09** can only be executed in the `off` mode, and the pack records that as a launch state, not a pass. |
 
