@@ -6,6 +6,7 @@ import {
   STAGE_GATE_DECISIONS,
   checkStageGates,
   checkStageTransition,
+  mayCloseJobByHand,
   type StageGatePolicy,
 } from '../src/rules/workshop'
 
@@ -106,5 +107,13 @@ describe('repair → estimate', () => {
   it('is a legal edge, for work found mid-repair', () => {
     expect(JOB_STAGE_TRANSITIONS.repair).toContain('estimate')
     expect(checkStageTransition('repair', 'estimate')).toBeNull()
+  })
+})
+
+describe('closing a job card by hand', () => {
+  it('is for advisors, managers and the owner — not the QC inspector or the technician', () => {
+    expect(['owner', 'manager', 'advisor'].every((role) => mayCloseJobByHand(role as 'owner'))).toBe(true)
+    expect(mayCloseJobByHand('qc')).toBe(false)
+    expect(mayCloseJobByHand('technician')).toBe(false)
   })
 })

@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-10-30
 
 The API surface, per domain, generated from the routers.
 
@@ -90,6 +90,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/mojaz-inspection-records.md`](../gov-access/mojaz-inspection-records.md) | Mojaz — periodic technical inspection records | `KEEP` |
 | [`docs/gov-access/moroor-traffic-records.md`](../gov-access/moroor-traffic-records.md) | Moroor (General Department of Traffic) — traffic records and report references | `KEEP` |
 | [`docs/gov-access/najm-accident-reports.md`](../gov-access/najm-accident-reports.md) | Najm — accident reports and liability determination | `KEEP` |
+| [`docs/gov-access/online-payment.md`](../gov-access/online-payment.md) | Online payment of an invoice balance | `KEEP` |
 | [`docs/gov-access/part-warranty.md`](../gov-access/part-warranty.md) | Part warranties and supplier/OEM claims: open questions (GL-07) | `KEEP` |
 | [`docs/gov-access/payment-acceptance.md`](../gov-access/payment-acceptance.md) | Payment acceptance — decision pack, operator run and evidence | `KEEP` |
 | [`docs/gov-access/pdpl-attendance-location.md`](../gov-access/pdpl-attendance-location.md) | PDPL and the attendance punch (CC-05) | `KEEP` |

@@ -5,9 +5,20 @@ import { PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { KpiCard, TONES } from '@/components/ui/KpiCard'
+import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
+import { useCollection } from '@/data/useCollection'
+import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 
-type Job = RowOf<'jobs'>
+type Job = JobRow
+
+/** Stages a technician is working in. A job that is booked, awaiting delivery
+ *  or closed is assigned to them but not "active". */
+const ACTIVE_STAGES = new Set(['inspection', 'estimate', 'repair', 'qc'])
+
+/** Position on the six-stage workshop rail, as a percentage — the job's own
+ *  stage, not an estimate. */
+const progressOf = (job: Job) => Math.round(((railIndexFor(job.stage) + 1) / WORKSHOP_STAGES.length) * 100)
 
 /** My Jobs — a technician's own work queue, `TechnicianPortal.MyJobs.dc.html`.
  *
@@ -21,11 +32,21 @@ type Job = RowOf<'jobs'>
  *  service/priority/status/stage only), so this shows exactly those fields,
  *  the same set `workshop/JobCards.tsx` shows the front desk. Opening a row
  *  goes to `TechnicianPortal.JobDetail`, which is where the real stage
- *  actions — start repair, mark complete, hand to QC — already live. */
+ *  actions — start repair, mark complete, hand to QC — already live.
+ *
+ *  This is the technician's one job list. `/technician-app-jobs` (the same
+ *  columns minus Customer) and `/technician-mobile` (active-job count, assigned
+ *  count and a per-job stage progress bar) were retired into it and redirect
+ *  here; the counts and the Progress column are what the mobile dashboard
+ *  offered that this list lacked. Its "Time Clock: Not connected" tile is not
+ *  carried over — the time clock is its own screen. */
 export function TechnicianPortalMyJobs() {
   const { t } = usePreferences()
   const navigate = useNavigate()
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
+  const { data, isLoading, isError, error, refetch } = useCollection('jobs')
+  const jobs = (data ?? []) as readonly JobRow[]
+
+  const active = jobs.filter((j) => ACTIVE_STAGES.has(j.stage ?? ''))
 
   const open = (job: Job) => navigate(`/technician-portal/job-detail?id=${encodeURIComponent(job.id)}`)
 
@@ -42,11 +63,19 @@ export function TechnicianPortalMyJobs() {
       header: t('Status'),
       cell: (j) => <StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />,
     },
+    { header: t('Progress'), cell: (j) => `${progressOf(j)}%` },
   ]
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Clipboard" title={t('My Jobs')} subtitle={t('Assigned work orders and status')} />
+
+      {!isError && !isLoading && jobs.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <KpiCard label={t('Active Jobs')} value={String(active.length)} icon="Wrench" bg={TONES.blue.bg} fg={TONES.blue.fg} />
+          <KpiCard label={t('Assigned Jobs')} value={String(jobs.length)} icon="Clipboard" bg={TONES.blue.bg} fg={TONES.blue.fg} />
+        </div>
+      )}
 
       {isError ? (
         <ErrorState title={t("Couldn't load this")} description={error?.message} onRetry={() => void refetch()} />
@@ -75,6 +104,7 @@ export function TechnicianPortalMyJobs() {
               <MobileCardRow label={t('Vehicle')}>{j.veh}</MobileCardRow>
               <MobileCardRow label={t('Customer')}>{j.cust}</MobileCardRow>
               <MobileCardRow label={t('Priority')}><PriorityBadge value={j.pr} label={t(j.pr)} /></MobileCardRow>
+              <MobileCardRow label={t('Progress')} value={`${progressOf(j)}%`} />
             </>
           )}
         />

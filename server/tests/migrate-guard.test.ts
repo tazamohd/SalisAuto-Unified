@@ -28,6 +28,7 @@ describe('migrate --reset in production', () => {
      * so `loadEnv()` would throw on that instead and this test would again be
      * passing on the wrong refusal. */
     vi.stubEnv('APPROVAL_LINK_URL_BASE', 'https://portal.example.sa/estimate-approval')
+    vi.stubEnv('VEHICLE_HISTORY_URL_BASE', 'https://portal.example.sa/shared-vehicle-history')
     await expect(runMigrations({ reset: true })).rejects.toThrow(/refuses to run with NODE_ENV=production/)
   })
 })

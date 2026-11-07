@@ -11,7 +11,9 @@
  *   2. **Who pays.** A job card and an invoice raised for a vehicle without a
  *      customer named are billed to the responsible payer recorded here — the
  *      `responsible_payer` party, or the `legal_owner` when none is set — and
- *      the payer wins over the owner. A caller that names a customer keeps it.
+ *      the payer wins over the owner. A vehicle with neither role bills its
+ *      owner of record (`vehicles.customer_id`), unless an owner or payer role
+ *      was recorded and has ended. A caller that names a customer keeps it.
  *   3. **The owner backfill keeps existing owners.** The 0090 migration turns a
  *      `vehicles.customer_id` into a `legal_owner` party without touching the
  *      vehicle, and a re-run adds nothing.
@@ -294,6 +296,81 @@ describe('the responsible payer flows to the job card and the invoice', () => {
     )
     const stored = await dbRows(sql`select customer_id from job_cards where id = ${job._id as string}`)
     expect(stored[0]?.customer_id).toBe(customerB.id)
+  })
+
+  it('bills the owner of record when the vehicle has no payer or owner role', async () => {
+    /* `POST /vehicles` writes no party row, so a car registered after 0109's
+     * backfill names its owner only on `vehicles.customer_id`. */
+    const vehicle = await newVehicle('VPX 5105', customerA.id)
+    expect(await listParties(vehicle)).toHaveLength(0)
+
+    const job = await created(
+      await req('POST', '/jobs', owner, {
+        customerName: 'placeholder',
+        vehicleId: vehicle,
+        vehicleLabel: 'Honda Accord 2023',
+        service: 'maintenance',
+      }),
+    )
+    const stored = await dbRows(sql`select customer_id, customer_name from job_cards where id = ${job._id as string}`)
+    expect(stored[0]).toMatchObject({ customer_id: customerA.id, customer_name: customerA.name })
+
+    const invoice = await created(
+      await req('POST', '/invoices', owner, {
+        customerName: 'placeholder',
+        vehicleId: vehicle,
+        dueDate: '2031-01-31',
+        lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 10000 }],
+      }),
+    )
+    const inv = await dbRows(sql`select customer_id, customer_name from invoices where id = ${invoice._id as string}`)
+    expect(inv[0]).toMatchObject({ customer_id: customerA.id, customer_name: customerA.name })
+  })
+
+  it('a recorded payer still wins over the owner of record', async () => {
+    const vehicle = await newVehicle('VPX 5205', customerA.id)
+    await created(await addParty({ vehicleId: vehicle, role: 'responsible_payer', partyType: 'customer', partyId: customerB.id }))
+    const job = await created(
+      await req('POST', '/jobs', owner, {
+        customerName: 'placeholder',
+        vehicleId: vehicle,
+        vehicleLabel: 'Honda Accord 2023',
+        service: 'maintenance',
+      }),
+    )
+    const stored = await dbRows(sql`select customer_id from job_cards where id = ${job._id as string}`)
+    expect(stored[0]?.customer_id).toBe(customerB.id)
+  })
+
+  it('an ended owner role is not overridden by the owner of record', async () => {
+    const vehicle = await newVehicle('VPX 5305', customerA.id)
+    await created(
+      await addParty({ vehicleId: vehicle, role: 'legal_owner', partyType: 'customer', partyId: customerA.id, active: false }),
+    )
+    const job = await created(
+      await req('POST', '/jobs', owner, {
+        customerName: 'placeholder',
+        vehicleId: vehicle,
+        vehicleLabel: 'Honda Accord 2023',
+        service: 'maintenance',
+      }),
+    )
+    const stored = await dbRows(sql`select customer_id, customer_name from job_cards where id = ${job._id as string}`)
+    expect(stored[0]).toMatchObject({ customer_id: null, customer_name: 'placeholder' })
+  })
+
+  it('a vehicle with no owner of record leaves the card as sent', async () => {
+    const vehicle = await newVehicle('VPX 5405')
+    const job = await created(
+      await req('POST', '/jobs', owner, {
+        customerName: 'placeholder',
+        vehicleId: vehicle,
+        vehicleLabel: 'Honda Accord 2023',
+        service: 'maintenance',
+      }),
+    )
+    const stored = await dbRows(sql`select customer_id, customer_name from job_cards where id = ${job._id as string}`)
+    expect(stored[0]).toMatchObject({ customer_id: null, customer_name: 'placeholder' })
   })
 
   it('a named customer is never overridden', async () => {

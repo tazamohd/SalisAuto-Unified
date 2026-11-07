@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-30
 
-1428 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1439 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **695 of them are generated.** `server/src/registry.ts` describes each of the 129 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 129 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**733 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**744 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -61,6 +61,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | POST | `/api/v1/public/customers/resend-otp` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/public/estimates/:token` | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/quote` | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/request-otp` | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/sign` | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | `server/src/routes/public-approval.ts` |
@@ -97,12 +98,12 @@ Everything reachable without a token, in full. This list is short on purpose and
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 66 | 38 | 28 | 66 |
 | invoices | 37 | 6 | 31 | 37 |
-| jobcards | 200 | 120 | 80 | 195 |
+| jobcards | 206 | 120 | 86 | 201 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 21 | 6 | 15 | 21 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 60 | 0 | 60 | 0 |
-| portalcustomer | 26 | 0 | 26 | 26 |
+| platform | 62 | 0 | 62 | 0 |
+| portalcustomer | 29 | 0 | 29 | 29 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 5 | 0 | 5 | 5 |
 | procurement | 38 | 17 | 21 | 37 |
