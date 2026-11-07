@@ -24,6 +24,7 @@ import {
   FleetUtilisationSla,
   FleetVersionHistory,
 } from './FleetContractExtras'
+import { FleetBulkMaintenance } from './FleetBulkMaintenance'
 import { fetchFleetMetrics, fetchFleetVersions } from '../crm/api'
 
 /** Fleet Contract detail — `FleetContract.dc.html` and `.Mobile.dc.html`, on
@@ -89,6 +90,7 @@ export function FleetContract() {
   const { can } = useSession()
   const [params] = useSearchParams()
   const [renewing, setRenewing] = useState(false)
+  const [tab, setTab] = useState('overview')
   const [proposing, setProposing] = useState(false)
   const [deciding, setDeciding] = useState<{ id: string; versionNo: number } | null>(null)
   const ref = params.get('id') ?? params.get('name') ?? ''
@@ -181,6 +183,7 @@ export function FleetContract() {
 
   const contractSection: DetailSection = {
     id: 'contract',
+    tab: 'overview',
     title: 'Contract Details',
     icon: 'FileText',
     span: 'half',
@@ -235,6 +238,7 @@ export function FleetContract() {
   /* The three panels of the contract's extras. */
   const tiersSection: DetailSection = {
     id: 'pricing',
+    tab: 'overview',
     title: 'Price List',
     icon: 'Coins',
     span: 'half',
@@ -245,6 +249,7 @@ export function FleetContract() {
 
   const slaSection: DetailSection = {
     id: 'sla',
+    tab: 'overview',
     title: 'Utilisation & SLA',
     icon: 'Gauge',
     span: 'half',
@@ -253,6 +258,7 @@ export function FleetContract() {
 
   const historySection: DetailSection = {
     id: 'history',
+    tab: 'overview',
     title: 'Contract History',
     icon: 'History',
     span: 'full',
@@ -266,6 +272,25 @@ export function FleetContract() {
       />
     ),
   }
+
+  const bulkSection: DetailSection = {
+    id: 'bulk',
+    tab: 'bulk',
+    title: 'Bulk maintenance',
+    icon: 'Wrench',
+    span: 'full',
+    children: (
+      <FleetBulkMaintenance
+        vehicles={assigned}
+        loading={customers.isLoading || vehicles.isLoading}
+        canBook={can('appointments', 'c')}
+      />
+    ),
+  }
+
+  /* One orange per view: Renew is the contract view's primary, and the bulk
+   * view's own «حجز» is orange instead — so Renew steps down while it shows. */
+  const renewVariant = tab === 'bulk' ? 'secondary' : 'primary'
 
   return (
     <>
@@ -282,7 +307,7 @@ export function FleetContract() {
                 <Icon name="ScrollText" size={14} />
                 {t('Propose a revision')}
               </Button>
-              <Button onClick={() => setRenewing(true)}>
+              <Button variant={renewVariant} onClick={() => setRenewing(true)}>
                 <Icon name="RefreshCw" size={14} />
                 {t('Renew Contract')}
               </Button>
@@ -290,10 +315,16 @@ export function FleetContract() {
           ) : undefined
         }
         summary={summary}
-        sections={[contractSection, tiersSection, slaSection, historySection]}
+        tabs={[
+          { id: 'overview', label: 'Contract', icon: 'FileText' },
+          { id: 'bulk', label: 'Bulk maintenance', icon: 'Wrench' },
+        ]}
+        onTabChange={setTab}
+        sections={[contractSection, tiersSection, slaSection, historySection, bulkSection]}
         related={[
           {
             id: 'vehicles',
+            tab: 'overview',
             title: 'Assigned Vehicles',
             icon: 'Car',
             span: 'half',
@@ -308,6 +339,7 @@ export function FleetContract() {
           },
           {
             id: 'history',
+            tab: 'overview',
             title: 'Service History',
             icon: 'History',
             span: 'full',

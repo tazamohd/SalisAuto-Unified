@@ -246,8 +246,10 @@ export function EstimateApproval() {
           <OtpFlow token={token} onReady={setChallengeId} />
 
           <Button
+            variant="primary"
             size="lg"
             className="w-full"
+            loading={outcome.kind === 'submitting'}
             disabled={!approveReady || outcome.kind === 'submitting'}
             onClick={() => handleSign('approve')}
           >
@@ -272,22 +274,20 @@ export function EstimateApproval() {
 
           <div className="grid grid-cols-2 gap-2">
             <Button
-              variant="outline"
+              variant="secondary"
               size="md"
               disabled={!signatureReady || !challengeId || outcome.kind === 'submitting'}
               onClick={() => {
                 setChangesOpen(true)
                 setDeclineOpen(false)
               }}
-              className="border-salis-blue/40 text-salis-blue hover:bg-salis-blue/[.07]"
             >
               <Icon name="MessageSquare" size={13} />
               {t('Request changes')}
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               size="md"
-              className="border-salis-orange/40 text-orange-ink hover:bg-salis-orange/[.07]"
               disabled={!signatureReady || !challengeId || outcome.kind === 'submitting'}
               onClick={() => {
                 setDeclineOpen(true)
@@ -328,8 +328,8 @@ export function EstimateApproval() {
               />
               <Button
                 size="md"
-                variant="outline"
-                className="w-full border-salis-orange/40 text-orange-ink hover:bg-salis-orange/[.07]"
+                variant="secondary"
+                className="w-full"
                 disabled={
                   declineCode === null ||
                   declineReason.trim().length === 0 ||
@@ -363,8 +363,8 @@ export function EstimateApproval() {
               />
               <Button
                 size="md"
-                variant="outline"
-                className="w-full border-salis-blue/40 text-salis-blue hover:bg-salis-blue/[.07]"
+                variant="secondary"
+                className="w-full"
                 disabled={changesReason.trim().length === 0 || outcome.kind === 'submitting'}
                 onClick={() => handleSign('request_changes')}
               >

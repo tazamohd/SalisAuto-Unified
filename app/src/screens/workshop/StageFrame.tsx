@@ -37,12 +37,20 @@ export function useIsWorkshopTablet(): boolean {
  *  make and owner). Same query key, so a screen that runs it too shares the
  *  one request. A vehicle with no register entry shows no plate tag rather
  *  than a dash dressed as one. */
-function JobIdentity({ job, screenStage }: { job: JobRow; screenStage: WorkshopStage }) {
+function JobIdentity({
+  job,
+  screenStage,
+  showPlate,
+}: {
+  job: JobRow
+  screenStage: WorkshopStage
+  showPlate: boolean
+}) {
   const { t } = usePreferences()
   const vehicles = useCollection(
     'vehicles',
     { q: job.cust ?? '', pageSize: MAX_PAGE_SIZE },
-    { enabled: Boolean(job.cust) },
+    { enabled: showPlate && Boolean(job.cust) },
   )
   const vehicle = (vehicles.data ?? []).find((row) => row.make === job.veh && row.owner === job.cust)
   const cardStage = railLabelFor(job.stage)
@@ -50,7 +58,7 @@ function JobIdentity({ job, screenStage }: { job: JobRow; screenStage: WorkshopS
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-body" data-testid="stage-job-identity">
       <MonoId id={job.id} to={`/job-card-detail?id=${encodeURIComponent(job.id)}`} />
-      {vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : null}
+      {showPlate && vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : null}
       <span className="min-w-0 truncate font-semibold text-heading">{job.veh}</span>
       {job.cust ? <span className="min-w-0 truncate text-muted">{job.cust}</span> : null}
       {/* The rail marks the screen's own stage; when the card itself stands
@@ -83,6 +91,7 @@ export function StageHeader({
   titleEn,
   job,
   meta,
+  showPlate = true,
   className,
 }: {
   stage: WorkshopStage
@@ -93,6 +102,8 @@ export function StageHeader({
   job: JobRow | undefined
   /** End-of-header slot: a progress count, an autosave note. */
   meta?: ReactNode
+  /** False where the screen's own vehicle panel already shows the plate. */
+  showPlate?: boolean
   className?: string
 }) {
   const { t, rtl } = usePreferences()
@@ -112,7 +123,7 @@ export function StageHeader({
       <PageHeader title={title} titleEn={titleEn} compact={isMobile}>
         {meta}
       </PageHeader>
-      {job ? <JobIdentity job={job} screenStage={stage} /> : null}
+      {job ? <JobIdentity job={job} screenStage={stage} showPlate={showPlate} /> : null}
       {isMobile ? null : <WorkflowStepper current={stage} />}
     </div>
   )

@@ -62,12 +62,14 @@ export function Dashboard() {
  *  width — the phone gets the 24/32 title, the navy app bar above it is the
  *  shell's. */
 export function RoleHeader({ primaryAction }: { primaryAction?: ReactNode }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { userName } = useSession()
   const greeting = greetingFor(new Date().getHours())
+  // The Arabic comma in an Arabic title; the name itself is record data.
+  const comma = rtl ? '،' : ','
   return (
     <PageHeader
-      title={userName ? `${t(greeting)}${t(',')} ${userName}` : t(greeting)}
+      title={userName ? `${t(greeting)}${comma} ${userName}` : t(greeting)}
       titleEn={userName ? `${greeting}, ${userName} — ${HERE_IS_TODAY}` : HERE_IS_TODAY}
       primaryAction={primaryAction}
     >

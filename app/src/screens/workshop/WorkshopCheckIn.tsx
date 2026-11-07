@@ -1,26 +1,35 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BackLink } from '@/components/ui/BackLink'
+import { decodeVin } from '@contract'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { useIsMobile } from '@/lib/useMediaQuery'
+import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
+import { vehicleBrandByName } from '@/data/vehicle-catalog'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { checkInPolicyApi } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
-import { StageNotice, stageBusy, stageLabel } from './StageNotice'
+import { StageNotice, stageBusy } from './StageNotice'
+import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
 const FUEL_LEVELS = ['1/4', '1/2', '3/4', 'Full'] as const
 const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
+
+/** The odometer as typed: empty (not read), or a whole number of kilometres.
+ *  The server owns the rollback rule (CC-04) — a reading below the vehicle's
+ *  highest earlier one is refused there and the refusal arrives through
+ *  `StageNotice`; this only catches what can never be a reading. */
+const ODOMETER_PATTERN = /^\d{1,7}$/
 
 /** Stage 1 of the workshop loop — receive the vehicle and open the job card.
  *
@@ -36,7 +45,6 @@ const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GP
 export function WorkshopCheckIn() {
   const { t } = usePreferences()
   const { fieldHidden } = useSession()
-  const isMobile = useIsMobile()
   const stage = useJobStage()
   /* The job names its customer and vehicle rather than linking them, so both
    * are searched on the server by the customer's name, at the page-size
@@ -81,6 +89,17 @@ export function WorkshopCheckIn() {
   const [issues, setIssues] = useState('')
   const [belongings, setBelongings] = useState<readonly string[]>([])
   const [addOns, setAddOns] = useState<readonly string[]>([])
+  /* Validation waits for the submit that earns it (MASTER §6): the summary and
+   * the inline message appear once «حفظ ومتابعة» is pressed, then follow the
+   * field as it is corrected. */
+  const [submitted, setSubmitted] = useState(false)
+  const odometerError =
+    odometer.trim() && !ODOMETER_PATTERN.test(odometer.trim())
+      ? t('Enter the odometer as a whole number of kilometres, digits only.')
+      : null
+  const issuesList: ValidationIssue[] = submitted && odometerError
+    ? [{ fieldId: 'odometer', message: `${t('Odometer Reading')}: ${odometerError}` }]
+    : []
 
   const isLoading = stage.loading || customers.isLoading || vehicles.isLoading
   const loadError = customers.error || vehicles.error
@@ -92,6 +111,10 @@ export function WorkshopCheckIn() {
   const job = stage.job
   const customer = (customers.data ?? []).find((row) => row.name === job?.cust)
   const vehicle = (vehicles.data ?? []).find((row) => row.make === job?.veh && row.owner === job?.cust)
+  const decoded = vehicle?.vin ? decodeVin(vehicle.vin) : null
+  const decodedOk = decoded !== null && decoded.problems.length === 0
+  const decodedBrand = decodedOk && decoded.make ? (vehicleBrandByName(decoded.make)?.name ?? decoded.make) : null
+  const decodedYear = decodedOk ? decoded.modelYear : null
 
   const findings = (walkaround.data ?? []) as readonly RowOf<'inspectionFindings'>[]
   const media = (walkaroundMedia.data ?? []) as readonly RowOf<'inspectionMedia'>[]
@@ -123,6 +146,8 @@ export function WorkshopCheckIn() {
       : null
 
   async function complete() {
+    setSubmitted(true)
+    if (odometerError) return
     const noted = [
       odometer.trim() ? `odometer ${odometer.trim()}` : '',
       `fuel ${fuel}`,
@@ -136,40 +161,29 @@ export function WorkshopCheckIn() {
   }
 
 
+  const primaryLabel = <Bilingual en="Complete Check-In" ar="حفظ ومتابعة" inline />
+
   return (
-    <div className="flex max-w-[1200px] flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
-
-      <PageHeader
-        icon="ClipboardCheck"
-        title={t('Vehicle Check-In')}
-        subtitle={<span dir="ltr">{job ? `${job.id} · ${job.cust}` : '—'}</span>}
-        compact={isMobile}
-      />
-
-      <WorkflowStepper current={stage.stageLabel} />
+    <div className="flex flex-col gap-6">
+      <StageHeader stage="Check-In" title="Vehicle Check-In" titleEn="Vehicle Check-In" job={job} showPlate={false} />
 
       <StageNotice stage={stage} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-5">
-          <Panel icon="User" title={t('Customer Information')}>
-            <FieldGrid>
-              <ReadField label={t('Name')} value={job?.cust ?? '—'} emphasis />
-              <ReadField
-                label={t('Phone')}
-                value={customer?.phone ?? '—'}
-                code
-                emphasis
-                redacted={hideContact}
-              />
-              <ReadField
-                label={t('Email')}
-                value={customer?.email ?? '—'}
-                redacted={hideContact}
-              />
-              <ReadField label={t('Total Visits')} value={customer?.vehicles ?? '—'} />
-            </FieldGrid>
+      {issuesList.length ? <ValidationSummary issues={issuesList} /> : null}
+
+      <div className="flex flex-wrap gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <StagePanel
+            icon="User"
+            title="Customer Information"
+            action={job && !customer ? <StatusChip tone="neutral">{t('Walk-in')}</StatusChip> : null}
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <InfoField label={t('Name')} value={job?.cust ?? '—'} />
+              <InfoField label={t('Phone')} value={customer?.phone ?? '—'} code redacted={hideContact} />
+              <InfoField label={t('Email')} value={customer?.email ?? '—'} code redacted={hideContact} />
+              <InfoField label={t('Total Visits')} value={customer?.vehicles ?? '—'} code />
+            </div>
             {/* The job names its customer rather than linking one, so a name
               * with no exact match on file is a real case — said here rather
               * than left as a row of dashes (BLK-013 pack U). */}
@@ -180,19 +194,24 @@ export function WorkshopCheckIn() {
                 description={t('No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.')}
               />
             ) : null}
-          </Panel>
+          </StagePanel>
 
-          <Panel icon="Car" title={t('Vehicle Information')}>
-            <FieldGrid>
-              <ReadField label={t('Make & Model')} value={job?.veh ?? '—'} emphasis />
-              <ReadField label={t('Plate')} value={vehicle?.plate ?? '—'} code emphasis />
-              <ReadField label={t('Status')} value={t(vehicle?.status ?? '—')} />
-              <ReadField
-                label="VIN"
-                value={vehicle?.vin ?? '—'}
-                code
-              />
-            </FieldGrid>
+          <StagePanel icon="Car" title="Vehicle Information">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <InfoField label={t('Make & Model')} value={job?.veh ?? '—'} />
+              <InfoField label={t('Plate')} value={vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : '—'} />
+              <InfoField label="VIN" value={vehicle?.vin ?? '—'} code />
+              <InfoField label={t('Status')} value={t(vehicle?.status ?? '—')} />
+              {/* Read from the VIN itself by the contract's offline decoder:
+                * the manufacturer from its first three characters, the model
+                * year from the tenth. Blue tint says the system filled it. */}
+              {decodedBrand ? (
+                <InfoField label={t('Brand')} value={t(decodedBrand)} autoFilled hint={t('Filled from the VIN')} />
+              ) : null}
+              {decodedYear ? (
+                <InfoField label={t('Model Year')} value={String(decodedYear)} code autoFilled hint={t('Filled from the VIN')} />
+              ) : null}
+            </div>
             {job && !vehicle ? (
               <EmptyState
                 icon="Car"
@@ -200,52 +219,56 @@ export function WorkshopCheckIn() {
                 description={t('No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead.')}
               />
             ) : null}
-          </Panel>
+          </StagePanel>
         </div>
 
-        <div className="flex flex-col gap-5">
-          <Panel icon="ClipboardList" title={t('Check-In Details')}>
-            <div className="flex flex-col gap-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1">
-                  <label
-                    htmlFor="odometer"
-                    className="font-action text-[11px] font-medium text-heading"
-                  >
-                    {t('Odometer Reading')}
-                  </label>
-                  <Input
-                    id="odometer"
-                    value={odometer}
-                    onChange={(e) => setOdometer(e.target.value)}
-                    dir="ltr"
-                    inputMode="numeric"
-                    inputSize="sm"
-                    className="font-mono"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span className="font-action text-[11px] font-medium text-heading">
-                    {t('Fuel Level')}
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          <StagePanel icon="ClipboardList" title="Check-In Details">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="odometer" className="text-sm font-semibold text-heading">
+                  {t('Odometer Reading')}
+                </label>
+                <Input
+                  id="odometer"
+                  value={odometer}
+                  onChange={(e) => setOdometer(e.target.value)}
+                  dir="ltr"
+                  inputMode="numeric"
+                  invalid={submitted && Boolean(odometerError)}
+                  aria-invalid={(submitted && Boolean(odometerError)) || undefined}
+                  aria-describedby="odometer-help"
+                  trailing={<span dir="ltr" className="font-mono text-xs font-semibold text-muted">km</span>}
+                  className="font-mono"
+                />
+                {submitted && odometerError ? (
+                  <span id="odometer-help" className="flex items-center gap-1.5 text-xs font-semibold text-orange-ink">
+                    <Icon name="AlertTriangle" size={14} className="flex-shrink-0" />
+                    {odometerError}
                   </span>
-                  <ChipGroup label={t('Fuel Level')} className="h-10">
-                    {FUEL_LEVELS.map((level) => (
-                      <Chip
-                        key={level}
-                        label={t(level)}
-                        selected={fuel === level}
-                        onToggle={() => setFuel(level)}
-                      />
-                    ))}
-                  </ChipGroup>
-                </div>
+                ) : (
+                  <span id="odometer-help" className="text-xs text-muted">
+                    {t('Whole kilometres as the dash shows them. A reading below the last one is refused unless a supervisor explains it.')}
+                  </span>
+                )}
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="issues"
-                  className="font-action text-[11px] font-medium text-heading"
-                >
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-semibold text-heading">{t('Fuel Level')}</span>
+                <ChipGroup label={t('Fuel Level')}>
+                  {FUEL_LEVELS.map((level) => (
+                    <Chip
+                      key={level}
+                      label={t(level)}
+                      selected={fuel === level}
+                      onToggle={() => setFuel(level)}
+                    />
+                  ))}
+                </ChipGroup>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="issues" className="text-sm font-semibold text-heading">
                   {t('Reported Issues')}
                 </label>
                 <Textarea
@@ -253,15 +276,15 @@ export function WorkshopCheckIn() {
                   rows={3}
                   value={issues}
                   onChange={(e) => setIssues(e.target.value)}
-                  placeholder={t('Describe reported issues...')}
-                  className="text-[13px]"
+                  aria-describedby="issues-help"
                 />
+                <span id="issues-help" className="text-xs text-muted">
+                  {t("The customer's own words. They travel with the job card to the inspection.")}
+                </span>
               </div>
 
-              <div className="flex flex-col gap-1">
-                <span className="font-action text-[11px] font-medium text-heading">
-                  {t('Personal Belongings')}
-                </span>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-semibold text-heading">{t('Personal Belongings')}</span>
                 <ChipGroup label={t('Personal Belongings')} multi>
                   {BELONGINGS.map((item) => (
                     <Chip
@@ -280,18 +303,15 @@ export function WorkshopCheckIn() {
                   ))}
                 </ChipGroup>
               </div>
-
-              <div className="flex flex-col gap-1">
-                <span className="font-action text-[11px] font-medium text-heading">
-                  {t('Exterior Condition')}
-                </span>
-                <WalkaroundPhotos jobRef={job?._id ?? job?.id ?? ''} disabled={stageBusy(stage)} />
-              </div>
             </div>
-          </Panel>
+          </StagePanel>
+
+          <StagePanel icon="Camera" title="Exterior Condition">
+            <WalkaroundPhotos jobRef={job?._id ?? job?.id ?? ''} disabled={stageBusy(stage)} />
+          </StagePanel>
 
           {offerAddOns ? (
-            <Panel icon="Sparkles" title={t('Add-On Suggestions')}>
+            <StagePanel icon="Sparkles" title="Add-On Suggestions">
               {addOnPackages.length === 0 ? (
                 <EmptyState
                   icon="PackageSearch"
@@ -300,7 +320,7 @@ export function WorkshopCheckIn() {
                 />
               ) : (
                 <div className="flex flex-col gap-2">
-                  <p className="text-[12px] text-muted">
+                  <p className="m-0 text-xs text-muted">
                     {t('Offer these to the customer and mark what they accepted. The advisor prices them on the estimate.')}
                   </p>
                   <ChipGroup label={t('Add-On Suggestions')} multi>
@@ -322,26 +342,34 @@ export function WorkshopCheckIn() {
                   </ChipGroup>
                 </div>
               )}
-            </Panel>
+            </StagePanel>
           ) : null}
-
-          {policyBlock ? (
-            <p role="alert" className="font-action text-sm text-salis-orange-ink">
-              {policyBlock}
-            </p>
-          ) : null}
-
-          <Button
-            size="lg"
-            className="w-full"
-            onClick={() => void complete()}
-            disabled={stageBusy(stage) || policyBlock !== null}
-          >
-            <Icon name="Check" size={18} />
-            {t(stageLabel(stage, 'Complete Check-In'))}
-          </Button>
         </div>
       </div>
+
+      {/* Disabled with its reason beside it (MASTER §6): the workshop's own
+        * check-in policy, served by the server. */}
+      {policyBlock ? (
+        <Card tint="orange" role="alert" className="flex items-start gap-2 p-4 text-sm font-semibold text-orange-ink">
+          <Icon name="AlertTriangle" size={18} className="flex-shrink-0" />
+          {policyBlock}
+        </Card>
+      ) : null}
+
+      <StageActions
+        primary={
+          <Button
+            size="lg"
+            className={isMobileWidth ? 'flex-1' : 'min-w-[240px]'}
+            onClick={() => void complete()}
+            loading={stage.status === 'saving'}
+            disabled={!stage.job || !stage.mayAdvance || policyBlock !== null}
+          >
+            <Icon name="Check" size={18} />
+            {primaryLabel}
+          </Button>
+        }
+      />
     </div>
   )
 }

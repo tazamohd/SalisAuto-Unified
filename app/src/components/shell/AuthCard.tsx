@@ -30,7 +30,7 @@ export function AuthCard({
   return (
     <div
       className={cn(
-        'rounded-lg border border-border bg-card p-6 shadow-lg',
+        'rounded-lg border border-border bg-card p-6 desktop:p-8',
         center && 'text-center',
         className
       )}
@@ -44,9 +44,9 @@ export function AuthCard({
             <Icon name={icon} size={26} />
           </span>
         ) : null}
-        <h2 className="text-center font-display text-xl font-bold text-heading">{title}</h2>
+        <h2 className="m-0 text-center font-display text-xl font-bold leading-7 text-heading">{title}</h2>
         {description ? (
-          <p className="text-center font-action text-[13px] text-muted">{description}</p>
+          <p className="m-0 text-center text-sm leading-5 text-muted">{description}</p>
         ) : null}
       </div>
       {children}
@@ -69,7 +69,7 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="font-action text-xs font-medium text-heading">
+      <label htmlFor={htmlFor} className="text-sm font-semibold leading-5 text-heading">
         {label}
       </label>
       {children}

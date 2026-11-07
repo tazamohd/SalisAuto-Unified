@@ -2006,7 +2006,7 @@ export const payments = pgTable(
 )
 
 // ── Workshop Flow · finance ──
-/** The branch's end-of-day cash-up (`drizzle/0147`). One row per branch per
+/** The branch's end-of-day cash-up (`drizzle/0146`). One row per branch per
  *  business day. The expected figures are summed from `payments` by the route
  *  inside the transaction that writes the row, never sent by a client; the
  *  variance is `counted − expected` and the only signed money here. `closed`

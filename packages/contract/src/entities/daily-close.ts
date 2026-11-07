@@ -1,4 +1,4 @@
-/** The branch's end-of-day cash-up (Workshop Flow · finance, `drizzle/0147`).
+/** The branch's end-of-day cash-up (Workshop Flow · finance, `drizzle/0146`).
  *
  *  One record per branch per business day. The expected totals are never sent
  *  by a client: `GET /daily-close` sums the day's `payments` for the branch by
