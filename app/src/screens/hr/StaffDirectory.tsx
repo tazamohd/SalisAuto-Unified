@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
@@ -90,6 +91,7 @@ export function StaffDirectory() {
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
+        secondaryActions={<><Link to="/leave-requests" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Leave Requests')}</Link><Link to="/payroll-management" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Payroll Management')}</Link></>}
         title="Staff Directory"
         titleEn="Staff Directory"
         subtitle="Employees, departments and status"

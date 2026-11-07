@@ -140,24 +140,24 @@ const EXPECTED_TEXT = {
   '/account-locked': "AccountLocked",
   '/advanced-settings': "AdvancedSettings",
   '/aianalytics': "AIAnalytics",
-  '/aiassistant': "AIAssistant",
-  '/appointment-calendar': "AppointmentCalendar",
+  '/aiassistant': "This screen needs the live API",
+  '/appointment-calendar': "Calendar",
   '/approval-inbox': "ApprovalInbox",
   '/audit-log': "AuditLog",
   '/automation-rules': "AutomationRules",
   '/backup': "Backup",
   '/bank-reconciliation': "BankReconciliation",
   '/branches': "Branches",
-  '/call-center': "CallCenter",
+  '/call-center': "Agent Console",
   '/call-center/logs': "CallCenter · Logs",
   '/cookie-policy': "CookiePolicy",
   '/crmcalendar': "CRMCalendar",
   '/customer-app/appointments': "CustomerApp · Appointments",
   '/customer-app/insurance': "CustomerApp · Insurance",
   '/customer-app/loans': "CustomerApp · Loans",
-  '/customer-approval': "CustomerApproval",
+  '/customer-approval': "What we found",
   '/customer-detail': "CustomerDetail",
-  '/customer-feedback': "CustomerFeedback",
+  '/customer-feedback': "Service Feedback",
   '/customer-portal': "CustomerPortal",
   '/customer-portal/booking': "CustomerPortal · Booking",
   '/custom-reports': "CustomReports",
@@ -223,7 +223,7 @@ const EXPECTED_TEXT = {
   '/workshop-tasks': "WorkshopTasks",
   '/ai-assistant': "AI Assistant",
   '/ai-analytics': "AI Analytics",
-  '/ai-automation': "AI Automation",
+  '/ai-automation': "Automation Rules",
   '/ai-scheduling': "AI Scheduling",
   '/air-quality-monitoring': "Air Quality Monitoring",
   '/analytics': "Analytics",
@@ -267,7 +267,7 @@ const EXPECTED_TEXT = {
   '/customer-analytics': "Customer Analytics",
   '/customer-communication': "Customer Communication",
   '/customer-database': "Customer Database",
-  '/customer-feedback': "Customer Feedback",
+  '/customer-feedback': "Service Feedback",
   '/customer-lifetime-value': "Customer Lifetime Value",
   '/customer-loyalty': "Customer Loyalty",
   '/customer-portal/orders': "Customer Portal · Orders",
@@ -1301,7 +1301,7 @@ const EXPECTED_TEXT = {
   '/native/android': "Native · Android",
   '/native/i-os': "Native · iOS",
   '/notification-center': "NotificationCenter",
-  '/obddiagnostics': "OBDDiagnostics",
+  '/obddiagnostics': "OBD-II Live Diagnostics",
   '/oemintegrations': "OEMIntegrations",
   '/organizations': "Organizations",
   '/organization-selection': "OrganizationSelection",
@@ -1348,7 +1348,7 @@ const EXPECTED_TEXT = {
   '/social-login': "SocialLogin",
   '/ssologin': "SSOLogin",
   '/supplier-portal/orders': "SupplierPortal · Orders",
-  '/system-integrations': "SystemIntegrations",
+  '/system-integrations': "Integration Center",
   '/technician-kb': "TechnicianKB",
   '/technician-portal/job-detail': "TechnicianPortal · JobDetail",
   '/templates': "Templates",
@@ -1930,6 +1930,8 @@ const recordExternalFailure = (url, error) => {
       problems.push('PLACEHOLDER flag disagrees with the capability status')
     }
 
+    /* Expected text must be on the page itself: the Workshop Flow sidebar no
+     * longer lists every screen, so a route's own heading is what proves it. */
     const expected = EXPECTED_TEXT[entry.route]
     if (expected && !rendered.pending && !rendered.text.includes(expected)) {
       // Feature-map screens render the same generic content for every route —
@@ -2019,9 +2021,11 @@ const recordExternalFailure = (url, error) => {
 
 // A technician must not see Accounting; an owner must.
 {
+  /* The Workshop Flow sidebar has three groups and no ACCOUNTING heading; the
+   * role-gated item every owner sees and no technician does is Invoices. */
   for (const [role, group, shouldSee] of [
-    ['technician', 'ACCOUNTING', false],
-    ['owner', 'ACCOUNTING', true],
+    ['technician', 'INVOICES', false],
+    ['owner', 'INVOICES', true],
   ]) {
     const context = await newContext(browser)
     await context.addInitScript((r) => window.localStorage.setItem('salis-role', r), role)

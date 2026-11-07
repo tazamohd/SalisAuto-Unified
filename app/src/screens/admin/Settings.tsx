@@ -53,6 +53,9 @@ const SETTINGS_LINKS: readonly { screen: string; route: string; icon: string; en
   { screen: 'RolesPermissions', route: '/roles-permissions', icon: 'ShieldCheck', en: 'Roles & Permissions', ar: 'الأدوار والصلاحيات' },
   { screen: 'Templates', route: '/templates', icon: 'FileText', en: 'Templates', ar: 'القوالب' },
   { screen: 'ZATCA-Settings', route: '/zatca-settings', icon: 'Receipt', en: 'ZATCA settings', ar: 'إعدادات هيئة الزكاة' },
+  { screen: 'SystemIntegrations', route: '/system-integrations', icon: 'Plug', en: 'Integrations', ar: 'التكاملات' },
+  { screen: 'Subscription', route: '/subscription', icon: 'CreditCard', en: 'Subscription', ar: 'الاشتراك' },
+  { screen: 'AuditLog', route: '/audit-log', icon: 'ScrollText', en: 'Audit log', ar: 'سجل التغييرات' },
   { screen: 'Notification-Settings', route: '/notification-settings', icon: 'Bell', en: 'Notification settings', ar: 'إعدادات الإشعارات' },
   { screen: 'System-Status', route: '/system-status', icon: 'Activity', en: 'System status', ar: 'حالة النظام' },
 ]

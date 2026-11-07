@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
@@ -57,6 +58,7 @@ export function LeaveRequests() {
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
+        secondaryActions={<><Link to="/timesheet-management" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Timesheets')}</Link><Link to="/payroll-management" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Payroll Management')}</Link></>}
         title="Leave Requests"
         titleEn="Leave Requests"
         subtitle={

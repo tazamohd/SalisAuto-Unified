@@ -576,8 +576,11 @@ export function CallCenter() {
 
   const callerPanel = (
     <Card tint={customer ? 'blue' : undefined} className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="PhoneIncoming" title="Caller" />
+      <SectionTitle icon="PhoneIncoming" title="Incoming call" />
       <div className="grid gap-3">
+        <p className="m-0 text-xs text-muted">
+          {t('No telephony is integrated, so the call is the one you are on: type the number and confirm the customer.')}
+        </p>
         {phoneQuery ? (
           <span dir="ltr" className="self-start font-mono text-[26px] font-semibold leading-8 text-heading">
             {phoneQuery}
@@ -587,8 +590,14 @@ export function CallCenter() {
         )}
         {customer ? (
           <div className="grid gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[15px] font-semibold text-heading">{customer.label}</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                aria-hidden
+                className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-base font-bold text-white"
+              >
+                {initials(customer.label)}
+              </span>
+              <span className="text-lg font-bold text-heading">{customer.label}</span>
               <StatusChip tone="progress">{t('Matched')}</StatusChip>
             </div>
             <div className="grid gap-1">
@@ -620,9 +629,15 @@ export function CallCenter() {
             </div>
           </div>
         ) : null}
-        <div className="grid gap-2">
-          <Bilingual en="Quick Actions" size="sm" className="text-muted" />
-          <div className="flex flex-wrap gap-2">
+      </div>
+    </Card>
+  )
+
+  /* Quick actions as the artboard's aside card: real navigation only. */
+  const quickActions = (
+    <Card className={isMobile ? 'p-4' : 'p-5'}>
+      <SectionTitle icon="ListChecks" title="Quick Actions" />
+                  <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => navigate('/customers')}>
               <Icon name="UserPlus" size={15} />
               {t('New customer')}
@@ -640,8 +655,6 @@ export function CallCenter() {
               {t('View call logs')}
             </Button>
           </div>
-        </div>
-      </div>
     </Card>
   )
 
@@ -665,15 +678,30 @@ export function CallCenter() {
         ))}
       </div>
 
+      {/* CallScreen.dc.html: the call and its notes lead; quick actions and
+          the follow-up queue sit in the aside. */}
       <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
           {callerPanel}
+          {logForm}
+        </div>
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          {quickActions}
           {queue}
         </div>
-        <div className="min-w-0 flex-[999_1_560px]">{logForm}</div>
       </div>
     </div>
   )
+}
+
+/** Up to two initials for the caller's avatar (CallScreen.dc.html). */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
 }
 
 function SectionTitle({ icon, title }: { icon: string; title: string }) {

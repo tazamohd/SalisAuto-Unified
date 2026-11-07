@@ -22,7 +22,8 @@ export function MonoId({ id, to, className }: { id: string; to?: string; classNa
       dir="ltr"
       className={cn(
         base,
-        'rounded-sm text-link no-underline hover:underline',
+        // A 44 px hit area (master §8), kept inline so table cells stay dense.
+        'inline-flex min-h-11 items-center rounded-sm text-link no-underline hover:underline',
         'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
       )}
     >

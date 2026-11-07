@@ -46,7 +46,7 @@ describe('FloorBoard', () => {
   it('hides the check-in action from a role that cannot open a job card', async () => {
     renderScreen(FloorBoard, { role: 'technician' })
 
-    await screen.findByText('Floor Board')
+    await screen.findByRole('heading', { level: 1, name: 'Floor Board' })
     expect(screen.queryByRole('button', { name: /Check in a vehicle/ })).toBeNull()
   })
 })

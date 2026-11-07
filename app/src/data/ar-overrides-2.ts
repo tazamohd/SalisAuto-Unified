@@ -3351,4 +3351,14 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "ZATCA tax invoices, VAT 15% on every line": "فواتير ضريبية متوافقة مع زاتكا، ضريبة 15% على كل بند",
   "mada and cards": "مدى والبطاقات",
   "payments": "دفعات",
+  // ── Workshop Flow · settings & HR ──
+  "Trade name": "اسم النشاط",
+  "10 digits": "10 أرقام",
+  "The commercial registration is 10 digits.": "السجل التجاري مكوّن من 10 أرقام.",
+  "The VAT number is 15 digits, starting and ending with 3.": "الرقم الضريبي 15 رقماً، يبدأ وينتهي بالرقم 3.",
+  "Working days": "أيام العمل",
+  "We never ask for this code by phone.": "لن نطلب منك هذا الرمز عبر الهاتف أبداً.",
+  "WhatsApp and email: not available": "واتساب والبريد: غير متاحَين",
+  "Quiet hours": "أوقات الهدوء",
+  "Quiet hours are not available. Turn a category off to stop its notices.": "أوقات الهدوء غير متاحة. أوقف الفئة لإيقاف إشعاراتها.",
 }

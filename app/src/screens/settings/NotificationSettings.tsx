@@ -157,6 +157,7 @@ export function NotificationSettings() {
                     <Bilingual en={label} ar={meta?.ar} />
                     {meta ? <span className="text-xs leading-4 text-muted">{t(meta.hint)}</span> : null}
                   </div>
+                  <span className="hidden text-xs text-muted desktop:inline">{t('WhatsApp and email: not available')}</span>
                   <StatusChip tone={row.push ? 'progress' : 'neutral'}>{t(row.push ? 'On' : 'Off')}</StatusChip>
                   <Toggle
                     on={row.push}
@@ -179,6 +180,16 @@ export function NotificationSettings() {
             <p className="m-0 text-sm text-muted">
               {t('Email and SMS notices are not available. Push is the only channel this system sends on.')}
             </p>
+          </div>
+        </div>
+      </Card>
+
+      <Card dense>
+        <div className="flex items-start gap-3">
+          <Icon name="Moon" size={20} className="mt-0.5 shrink-0 text-muted" aria-hidden />
+          <div className="flex min-w-0 flex-col gap-1">
+            <Bilingual en="Quiet hours" ar="أوقات الهدوء" />
+            <p className="m-0 text-sm text-muted">{t('Quiet hours are not available. Turn a category off to stop its notices.')}</p>
           </div>
         </div>
       </Card>

@@ -1,0 +1,116 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { setViewportWidth } from '@/test-setup'
+import { renderScreen } from './helpers/render'
+
+/** `Quotes` and `QuoteNew` (finance/) — quotes are estimates with no job card.
+ *
+ *  The list is `GET /estimates` filtered to rows without a `jobCardId`, so an
+ *  estimate raised on a job card stays on that card and never shows here. A
+ *  new quote is `POST /estimates` with no `jobCardId`; the totals beside the
+ *  lines are a provisional preview, the saved figures the server's.
+ */
+const { list, create } = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn() }))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...actual,
+    repository: {
+      ...actual.repository,
+      estimates: { ...actual.repository.estimates, list, create },
+    },
+  }
+})
+
+const { Quotes } = await import('@/screens/finance/Quotes')
+const { QuoteNew } = await import('@/screens/finance/QuoteNew')
+
+const page = (rows: unknown[]) => ({ rows, page: { page: 1, pageSize: 200, total: rows.length, totalPages: 1 } })
+
+function estimate(id: string, status: string, extra: Record<string, unknown> = {}) {
+  return { id, _id: `01${id.replace(/\W/g, '')}`, cust: `Customer ${id}`, veh: 'Honda Accord 2019', amount: 'SAR 1,150', status, jobCardId: null, totalHalalas: 115000, ...extra }
+}
+
+beforeEach(() => {
+  setViewportWidth(1280)
+  list.mockReset()
+  create.mockReset()
+  list.mockResolvedValue(
+    page([
+      estimate('EST-26-00412', 'sent'),
+      estimate('EST-26-00413', 'approved'),
+      estimate('EST-26-00414', 'rejected'),
+      estimate('EST-26-00415', 'draft', { jobCardId: '01JOBCARD0000000000000000A' }),
+    ]),
+  )
+})
+
+describe('Quotes', () => {
+  it('lists the estimates with no job card, each linked to its estimate', async () => {
+    renderScreen(Quotes, { role: 'advisor' })
+
+    const link = await screen.findByRole('link', { name: 'EST-26-00412' })
+    expect(link).toHaveAttribute('href', `/estimate-detail?id=01EST2600412`)
+    expect(screen.getByText('EST-26-00413')).toBeInTheDocument()
+    // On a job card: an estimate, not a quote.
+    expect(screen.queryByText('EST-26-00415')).toBeNull()
+  })
+
+  it('works the win rate out of the decided quotes only', async () => {
+    renderScreen(Quotes, { role: 'advisor' })
+
+    const tile = await screen.findByRole('group', { name: 'Win rate' })
+    // One accepted, one declined; the sent quote is still open.
+    await waitFor(() => expect(tile).toHaveTextContent('50%'))
+  })
+
+  it('offers a new quote only to a role that can create estimates', async () => {
+    const { unmount } = renderScreen(Quotes, { role: 'advisor' })
+    expect(await screen.findByRole('button', { name: /New quote/ })).toBeInTheDocument()
+    unmount()
+
+    renderScreen(Quotes, { role: 'frontdesk' })
+    await screen.findByText('EST-26-00412')
+    expect(screen.queryByRole('button', { name: /New quote/ })).toBeNull()
+  })
+})
+
+describe('QuoteNew', () => {
+  it('names every missing field before sending anything', async () => {
+    const user = userEvent.setup()
+    renderScreen(QuoteNew, { role: 'advisor' })
+
+    await user.click(screen.getByRole('button', { name: 'Save quote' }))
+    expect(await screen.findAllByText('Enter the customer name.')).not.toHaveLength(0)
+    expect(screen.getAllByText(/Describe the work or part/).length).toBeGreaterThan(0)
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('saves a quote with no job card, in halalas, and shows VAT on its own line', async () => {
+    create.mockResolvedValue({ id: 'EST-26-00420', _id: '01EST2600420' })
+    const user = userEvent.setup()
+    renderScreen(QuoteNew, { role: 'advisor' })
+
+    await user.type(screen.getByLabelText(/Customer name/), 'Faisal Al-Qahtani')
+    await user.type(screen.getByLabelText(/^Vehicle/), 'Honda Accord 2019')
+    await user.type(screen.getByLabelText(/Description/), 'Oil change')
+    await user.type(screen.getByLabelText(/Unit price/), '250')
+
+    // 250.00 + 15% = 287.50, a provisional preview.
+    expect(screen.getByText('VAT 15%')).toBeInTheDocument()
+    expect(screen.getByText('37.50 SAR')).toBeInTheDocument()
+    expect(screen.getByText('287.50 SAR')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save quote' }))
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1))
+    const input = create.mock.calls[0]![0] as Record<string, unknown>
+    expect(input).toEqual({
+      customerName: 'Faisal Al-Qahtani',
+      vehicleLabel: 'Honda Accord 2019',
+      lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 25000 }],
+    })
+    expect(input).not.toHaveProperty('jobCardId')
+  })
+})

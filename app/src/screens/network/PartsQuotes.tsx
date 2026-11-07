@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -227,7 +227,6 @@ export function PartsQuotes({
       titleEn="Supplier quotes"
       back={{ to: '/parts-network/requests', label: 'Back to parts requests' }}
       hrefs={partsFlowHrefs({ requestId: requestRow?.code ?? requestId })}
-      primaryAction={primary}
       identity={
         requestRow ? (
           <>
@@ -313,52 +312,105 @@ export function PartsQuotes({
         />
       </div>
 
+      <div className="flex flex-wrap gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col">
       <Card padded className="flex flex-col gap-4">
-        <CardHeader icon="Scale" title={<Bilingual en="Compare quotations" inline />} />
-        {quotations.isError ? (
-          <ErrorState title={t("Couldn't load the quotations")} onRetry={() => void quotations.refetch()} />
-        ) : (
-          <DataTable
-            caption="Supplier quotations for this request"
-            columns={columns}
-            rows={rows}
-            rowKey={(q) => rowId(q) ?? q.code}
-            loading={quotations.isLoading}
-            minWidth={880}
-            empty={
-              <EmptyState
-                icon="FileText"
-                title="No quotations yet"
-                description="Quotes appear here once a member answers one of your requests."
+            <CardHeader icon="Scale" title={<Bilingual en="Compare quotations" inline />} />
+            {quotations.isError ? (
+              <ErrorState title={t("Couldn't load the quotations")} onRetry={() => void quotations.refetch()} />
+            ) : (
+              <DataTable
+                caption="Supplier quotations for this request"
+                columns={columns}
+                rows={rows}
+                rowKey={(q) => rowId(q) ?? q.code}
+                loading={quotations.isLoading}
+                minWidth={880}
+                empty={
+                  <EmptyState
+                    icon="FileText"
+                    title="No quotations yet"
+                    description="Quotes appear here once a member answers one of your requests."
+                  />
+                }
+                mobileCard={(q) => (
+                  <>
+                    <MobileCardHeader
+                      leading={chooser(q)}
+                      title={q.memberName}
+                      trailing={<NetworkBadge dictionary="quotationStatus" value={q.status} />}
+                    />
+                    <MobileCardRow label="Unit price">
+                      <Money halalas={q.unitPriceHalalas} />
+                    </MobileCardRow>
+                    <MobileCardRow label="Lead time">
+                      {q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`}
+                    </MobileCardRow>
+                    <MobileCardRow label="Condition">
+                      <NetworkBadge dictionary="condition" value={q.condition} />
+                    </MobileCardRow>
+                    <MobileCardRow label="Warranty">
+                      {q.warrantyMonths == null ? t('None stated') : `${q.warrantyMonths} ${t('months')}`}
+                    </MobileCardRow>
+                  </>
+                )}
               />
-            }
-            mobileCard={(q) => (
-              <>
-                <MobileCardHeader
-                  leading={chooser(q)}
-                  title={q.memberName}
-                  trailing={<NetworkBadge dictionary="quotationStatus" value={q.status} />}
-                />
-                <MobileCardRow label="Unit price">
-                  <Money halalas={q.unitPriceHalalas} />
-                </MobileCardRow>
-                <MobileCardRow label="Lead time">
-                  {q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`}
-                </MobileCardRow>
-                <MobileCardRow label="Condition">
-                  <NetworkBadge dictionary="condition" value={q.condition} />
-                </MobileCardRow>
-                <MobileCardRow label="Warranty">
-                  {q.warrantyMonths == null ? t('None stated') : `${q.warrantyMonths} ${t('months')}`}
-                </MobileCardRow>
-              </>
             )}
-          />
-        )}
-        {blockedReason && rows.length ? <ReadOnlyNotice message={blockedReason} /> : null}
-      </Card>
+              </Card>
+        </div>
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col">
+          <SelectedQuote quotation={selected} qty={qty} primary={isMobile ? null : primary} blockedReason={blockedReason} />
+        </aside>
+      </div>
 
       {isMobile ? <BottomActionBar>{primary}</BottomActionBar> : null}
     </>
+  )
+}
+
+/** «العرض المختار · Selected»: the quotation the orange action will accept,
+ *  and what it costs before VAT. VAT and the order total are the server's,
+ *  computed when the order is raised, so they are not previewed here. */
+function SelectedQuote({
+  quotation,
+  qty,
+  primary,
+  blockedReason,
+}: {
+  quotation: Quotation | null
+  qty: number
+  primary: ReactNode
+  blockedReason: string | null
+}) {
+  const { t } = usePreferences()
+  return (
+    <Card padded className="flex flex-col gap-4">
+      <CardHeader icon="Check" title={<Bilingual en="Selected" inline />} />
+      {quotation ? (
+        <dl className="m-0 flex flex-col gap-2 text-sm">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-muted">{t('Supplier')}</dt>
+            <dd className="m-0 font-semibold text-heading">{quotation.memberName}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-muted">{t('Unit price')}</dt>
+            <dd className="m-0">
+              <Money halalas={quotation.unitPriceHalalas} /> <span dir="ltr" className="font-mono text-muted">× {qty}</span>
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3 border-t border-border pt-2">
+            <dt className="font-semibold text-heading">{t('Subtotal before VAT')}</dt>
+            <dd className="m-0">
+              <Money halalas={quotation.unitPriceHalalas * qty} className="font-semibold text-heading" />
+            </dd>
+          </div>
+          <p className="m-0 text-xs text-muted">{t('VAT 15% is added by the server when the order is raised.')}</p>
+        </dl>
+      ) : (
+        <p className="m-0 text-sm text-muted">{t('Choose a pending quotation to accept.')}</p>
+      )}
+      {blockedReason ? <ReadOnlyNotice message={blockedReason} /> : null}
+      {primary}
+    </Card>
   )
 }
