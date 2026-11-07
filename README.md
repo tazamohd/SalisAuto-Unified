@@ -16,6 +16,14 @@ Every factual document under `docs/` is generated from the implementation — th
 
 Layout: `app/` is the React SPA (packaged for iOS and Android with Capacitor), `server/` the Fastify API and PostgreSQL migrations, `packages/contract/` the schemas, permission matrix and business rules both sides share, `project-control/` the machine-readable registries, and `tools/docs/` the documentation toolchain.
 
+## Running it locally
+
+```
+docker compose up --build        # then open http://localhost:3000
+```
+
+Without a Docker daemon, `tools/dev/local-up.sh` brings up the same stack on the host — a local PostgreSQL 16 cluster, the API on `:3001`, the Vite dev server on `:5173` — installing dependencies, applying the migrations and seeding the demo tenant on first run. Either way the demo login is `owner@salisauto.sa` / `Salis-Demo-2026`. Both are development-only: every credential in them is a public local default.
+
 ## Monorepo layout (consolidated from 19 tazamohd repositories, last synced 2026-09-20)
 
 | Path | Origin | What it is |
