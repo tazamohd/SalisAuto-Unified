@@ -11,7 +11,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { can } from '@/data/rbac'
-import { queryKeys, useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, queryKeys, useCollection } from '@/data/useCollection'
 import { RepositoryError, type InspectionFindingReviewStatus, type InspectionFindingRow } from '@/data/repository'
 import { toHalalas } from '@/screens/finance/money'
 import { DATE_TIME, formatDate } from '@/lib/format'
@@ -234,14 +234,18 @@ function SupervisorForm({ findingId, busy, run }: { findingId: string; busy: boo
 
 function AdvisorReleaseForm({ finding, busy, run }: { finding: InspectionFindingRow; busy: boolean; run: Run }) {
   const { t } = usePreferences()
-  const { data: estimates = [] } = useCollection('estimates')
-  /* Only this job's estimates that can still take a line. */
+  /* The server narrows to this job's estimates, so the picker is complete
+   * however many estimates the workshop holds; a job has a handful at most,
+   * well inside one page. */
+  const { data: estimates = [] } = useCollection('estimates', {
+    filter: { jobCardId: finding.jobCardId },
+    pageSize: MAX_PAGE_SIZE,
+    sort: 'createdAt:desc',
+  })
+  /* Only the ones that can still take a line. */
   const open = useMemo(
-    () =>
-      estimates.filter(
-        (e) => e.jobCardId === finding.jobCardId && (e.status === 'draft' || e.status === 'sent') && e._id,
-      ),
-    [estimates, finding.jobCardId],
+    () => estimates.filter((e) => (e.status === 'draft' || e.status === 'sent') && e._id),
+    [estimates],
   )
   const [estimateId, setEstimateId] = useState('')
   const [wording, setWording] = useState(finding.customerNote ?? '')

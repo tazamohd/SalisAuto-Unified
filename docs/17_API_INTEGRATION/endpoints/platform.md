@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 60 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-30 · 62 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,12 +60,14 @@
 | GET | `/api/v1/platform/registrations/:id` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
-| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
+| GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | token | — | — | 2 | `server/src/routes/gate-pass.ts` |
+| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 7 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/quote` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 3 | `server/src/routes/public.ts` |
-| GET | `/api/v1/public/vehicle-history/:token` | — | public | — | — | — | `server/src/routes/public-vehicle-history.ts` |
+| GET | `/api/v1/public/vehicle-history/:token` | — | public | — | — | 1 | `server/src/routes/public-vehicle-history.ts` |
 | GET | `/api/v1/public/waiting-room/:token` | — | public | — | — | 1 | `server/src/routes/public-waiting-room.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 3 | `server/src/routes/security.ts` |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | public | — | — | 2 | `server/src/routes/messaging.ts` |

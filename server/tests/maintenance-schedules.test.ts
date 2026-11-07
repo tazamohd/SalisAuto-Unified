@@ -16,6 +16,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { addDaysIso } from '@salis/contract'
+import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
+import { calendarDay } from '../src/routes/maintenance-schedules'
 import { EVENT_TITLES } from '../src/notify/events'
 import { asPlatform, call, SEED, startKit, type Kit } from './crm-loyalty-kit'
 
@@ -25,7 +27,10 @@ let technician: string
 let customer: string
 let neighbour: string
 
-const today = new Date().toISOString().slice(0, 10)
+/* The garage's own day, not UTC's: the routes read it through `orgTimeZone`
+ * (`calendarDay`), so after 21:00 UTC a UTC date here is already yesterday in
+ * Riyadh and "today" would land in the past. */
+const today = calendarDay(DEFAULT_ORG_TIMEZONE)
 
 beforeAll(async () => {
   kit = await startKit()

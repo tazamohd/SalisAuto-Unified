@@ -54,6 +54,9 @@ const production = {
    * Left unset, every test below would throw on this guard instead of the one
    * it names. */
   APPROVAL_LINK_URL_BASE: 'https://portal.example.sa/estimate-approval',
+  /* Likewise the vehicle-history share link base (asserted in
+   * `email-delivery-boundary.test.ts`). */
+  VEHICLE_HISTORY_URL_BASE: 'https://portal.example.sa/shared-vehicle-history',
 }
 
 describe('JWT_SECRET strength in production', () => {

@@ -16,6 +16,7 @@ import { railLabelFor, type JobRow } from './stages'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
+import { AssignTechnicianControl } from './AssignTechnician'
 /* ── end CC-03 ── */
 import {
   ActivityCard,
@@ -291,6 +292,7 @@ function DesktopLayout({
           {/* CC-03: the offer behind the technician named in the hero —
               accepted, rejected, or waiting on an answer the office owes. */}
           <AssignmentOfferPanel jobRef={job._id ?? job.id} />
+          <AssignTechnicianControl job={job} currentName={technician?.name} />
         </aside>
       </div>
     </div>
@@ -393,6 +395,7 @@ function MobileLayout({
 
         {/* CC-03: the same offer the desktop aside shows. */}
         <AssignmentOfferPanel jobRef={job._id ?? job.id} />
+        <AssignTechnicianControl job={job} currentName={technician?.name} />
 
         <CustomerCard
           job={job}

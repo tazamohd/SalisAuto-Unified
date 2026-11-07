@@ -268,8 +268,13 @@ const PUBLIC_PATHS = new Set([
  *  validates the token and answers 404 for one it cannot find.
  *
  *  The waiting-room board (CC-10) is the same arrangement: a display token,
- *  hashed in `waiting_room_displays`, revocable, 404 when unknown or revoked. */
-const PUBLIC_PREFIXES = ['/api/v1/public/estimates/', '/api/v1/public/waiting-room/']
+ *  hashed in `waiting_room_displays`, revocable, 404 when unknown or revoked.
+ *
+ *  The shared vehicle service history (Brief 4) is the same again: a 256-bit
+ *  share token, hashed in `vehicle_history_shares`, revocable and expiring,
+ *  resolved by the route under its own lookup principal. Without it here the
+ *  page every share link opens answered 401 to the customer it was sent to. */
+const PUBLIC_PREFIXES = ['/api/v1/public/estimates/', '/api/v1/public/waiting-room/', '/api/v1/public/vehicle-history/']
 
 const API_PREFIX = '/api/v1'
 

@@ -91,6 +91,9 @@ PUBLIC_LEAD_ORG_ID=00000000000000000000000000
 CORS_ORIGINS=
 # Base of the customer estimate-approval links (the default is localhost).
 APPROVAL_LINK_URL_BASE=https://<staging-app-origin>/estimate-approval
+# Base of vehicle-history share links: the public page /shared-vehicle-history
+# on the app's domain (production refuses the localhost default).
+VEHICLE_HISTORY_URL_BASE=https://<staging-app-origin>/shared-vehicle-history
 
 # --- optional ----------------------------------------------------------------
 # LOG_LEVEL=info

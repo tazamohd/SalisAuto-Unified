@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
 import { VehicleInspections } from '@/screens/workshop/VehicleInspections'
 import { repository, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
@@ -55,6 +55,42 @@ describe('VehicleInspections (fixture build)', () => {
 
     await waitFor(() => {
       expect(screen.getAllByText('Unsafe').length).toBeGreaterThan(0)
+    })
+  })
+
+  describe('Vehicles Inspected tile', () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    it('counts a vehicle once however many findings it has, across the whole log', async () => {
+      const finding = (n: number, jobCardId: string) => ({
+        _id: `F${n}`,
+        jobCardId,
+        category: 'Brakes',
+        categoryAr: null,
+        item: `Item ${n}`,
+        itemAr: null,
+        severity: 'ok',
+        reviewStatus: 'recorded',
+        createdAt: `2026-01-0${n}T00:00:00Z`,
+      })
+      const all = [finding(1, 'JOB1'), finding(2, 'JOB1'), finding(3, 'JOB2')]
+      const job = (id: string, veh: string) => ({ _id: id, id, veh })
+      vi.spyOn(repository.inspectionFindings, 'list').mockImplementation(async (query = {}) => {
+        const rows = all.filter((r) => Object.entries(query.filter ?? {}).every(([k, v]) => String((r as Record<string, unknown>)[k]) === String(v)))
+        const size = query.pageSize ?? rows.length
+        return { rows: rows.slice(0, size) as never[], page: { page: 1, pageSize: size, total: rows.length, totalPages: 1 } }
+      })
+      vi.spyOn(repository.jobs, 'list').mockImplementation(async () => {
+        const rows = [job('JOB1', 'Camry'), job('JOB2', 'Hilux')]
+        return { rows: rows as never[], page: { page: 1, pageSize: 25, total: 2, totalPages: 1 } }
+      })
+
+      renderWithProviders(<VehicleInspections />, { role: 'technician' })
+
+      /* Three findings on two vehicles: the tile reads 2, not 3 and not the
+       * page's job count. */
+      const tile = (await screen.findByText('Vehicles Inspected')).parentElement?.parentElement as HTMLElement
+      await waitFor(() => expect(within(tile).getByText('2')).toBeInTheDocument())
     })
   })
 })

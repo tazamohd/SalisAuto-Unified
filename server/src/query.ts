@@ -127,6 +127,17 @@ export async function listRows(
       throw badRequest(`"${field}" cannot be filtered on this collection.`, field)
     }
     const col = column(def, field)
+    if (field === 'id') {
+      /* `filter[id]=a,b,c` is "exactly these rows" — how a screen labels the
+       * rows on its visible page without reading the whole collection. Capped
+       * at the page-size ceiling so it cannot become an unbounded IN list. */
+      const ids = String(value).split(',').map((id) => id.trim()).filter(Boolean)
+      if (ids.length === 0 || ids.length > 200) {
+        throw badRequest('filter[id] takes between 1 and 200 comma-separated ids.', 'id')
+      }
+      conditions.push(inArray(col, ids))
+      continue
+    }
     conditions.push(eq(col, coerce(col, value as string | number | boolean)))
   }
 

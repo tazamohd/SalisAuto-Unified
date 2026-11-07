@@ -335,7 +335,12 @@ guardedEmit('rbac.ts', rbacBody, rbacRegressions)
  *  Declared ahead of the `parseScreenMap()` call below — as a `const` after
  *  it, the call died in the temporal dead zone and the script could not run
  *  at all (S2-5 found it; broken since the Batch 8 commit). */
-const RETIRED_SCREENS = new Set(['AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor'])
+const RETIRED_SCREENS = new Set([
+  'AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor',
+  // Folded into Technician-Portal-My-Jobs; /technician-mobile and
+  // /technician-app-jobs redirect there.
+  'Technician-Mobile', 'Technician-App-Jobs',
+])
 
 // The design's hrefs are `.dc.html` filenames. Rewrite them to router paths via
 // the screen registry parsed from SCREEN_MAP.md below.

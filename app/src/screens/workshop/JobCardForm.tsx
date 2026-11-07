@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { z } from 'zod'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
@@ -15,7 +15,8 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
+import { useCreate, useEntity, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
+import { useServerSearch } from '@/data/useServerSearch'
 import { RepositoryError, isLive } from '@/data/repository'
 import type { JobRow } from './stages'
 import { isOdometerRollback } from './odometer-rollback'
@@ -130,16 +131,23 @@ export function JobCardForm({
   const update = useUpdate('jobs')
   const remove = useDelete('jobs')
   const editing = Boolean(job)
-  const registered = useCollection('vehicles', undefined, { enabled: open && !job })
+  /* The register can hold far more vehicles than one page, so the picker asks
+   * the server for what is typed (newest first while the box is empty) rather
+   * than listing a fixed page. */
+  const [vehicleTerm, setVehicleTerm] = useState('')
+  const registered = useServerSearch('vehicles', vehicleTerm, { enabled: open && !job })
+  /* A vehicle the counter already chose (the reception hand-off) may not be
+   * among the newest matches; fetch it so the picker can name it. */
+  const prefilled = useEntity('vehicles', open && !job ? prefill?.vehicleId : undefined)
+  /* Every option this form has offered, so the chosen vehicle keeps its label
+   * after the search that found it has been replaced by another. */
+  const knownVehicles = useRef(new Map<string, string>())
   /* Set when the server refused a check-in reading lower than the vehicle's
    * highest recorded one. */
   const [rollback, setRollback] = useState(false)
-  const vehicleOptions = [
-    { value: '', label: 'Not in the vehicle register' },
-    ...(registered.data ?? []).flatMap((row) =>
-      row._id ? [{ value: row._id, label: `${row.plate} · ${row.make}` }] : []
-    ),
-  ]
+  for (const row of [...registered.rows, ...(prefilled.data ? [prefilled.data] : [])]) {
+    if (row._id) knownVehicles.current.set(row._id, `${row.plate} · ${row.make}`)
+  }
 
   const legacyVehicle = vehicleIsLegacy(job)
 
@@ -211,6 +219,17 @@ export function JobCardForm({
       if (!editing) navigate(`/job-card-detail?id=${encodeURIComponent(saved.id)}`)
     },
   })
+
+  const chosenVehicle = typeof form.values.vehicleId === 'string' ? form.values.vehicleId : ''
+  const vehicleOptions = [
+    { value: '', label: 'Not in the vehicle register' },
+    ...registered.rows.flatMap((row) =>
+      row._id ? [{ value: row._id, label: `${row.plate} · ${row.make}` }] : []
+    ),
+    ...(chosenVehicle && !registered.rows.some((row) => row._id === chosenVehicle) && knownVehicles.current.has(chosenVehicle)
+      ? [{ value: chosenVehicle, label: knownVehicles.current.get(chosenVehicle) ?? chosenVehicle }]
+      : []),
+  ]
 
   const { confirmDiscard } = useUnsavedChangesGuard(open && form.dirty)
 
@@ -324,8 +343,10 @@ export function JobCardForm({
           <Field
             name="vehicleId"
             label="Registered vehicle"
-            kind="select"
+            kind="searchselect"
             options={vehicleOptions}
+            onSearch={setVehicleTerm}
+            searching={registered.searching}
             hint="Pick the vehicle on file so its odometer history is kept."
           />
         )}

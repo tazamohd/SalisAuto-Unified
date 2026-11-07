@@ -347,7 +347,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'job_card',
     search: ['code', 'customerName', 'vehicleLabel'],
     sortable: ['code', 'customerName', 'status', 'priority', 'createdAt'],
-    filterable: ['status', 'stage', 'priority', 'service', 'assignedTechId'],
+    filterable: ['id', 'status', 'stage', 'priority', 'service', 'assignedTechId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
     writable: true,

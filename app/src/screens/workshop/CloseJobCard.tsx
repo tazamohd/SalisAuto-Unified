@@ -7,10 +7,11 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { rules } from '@contract'
 import { transitionFailureMessage, transitionJob } from './api'
 import type { JobRow } from './stages'
 
-/** Workshop flow phase 6: a manager closes the card by hand.
+/** Workshop flow phase 6: an advisor or a manager closes the card by hand.
  *
  *  The card closes by itself once its invoices are paid and the delivery is
  *  signed off (D-218); this is for the manager who signs it off themselves.
@@ -19,19 +20,20 @@ import type { JobRow } from './stages'
  *  is missing, and that refusal is shown here as the server worded it. */
 export function CloseJobCardButton({ job }: { job: JobRow }) {
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
   const [closing, setClosing] = useState(false)
   const [refusal, setRefusal] = useState<string | null>(null)
 
-  if (!isLive || !can('jobcards', 'a')) return null
+  // The server's rule: `jobcards:a`, and an advisor, manager or owner.
+  if (!isLive || !can('jobcards', 'a') || !rules.mayCloseJobByHand(role)) return null
 
   async function close() {
     setClosing(true)
     setRefusal(null)
     try {
-      await transitionJob(job._id ?? job.id, 'closed', 'closed by a manager')
+      await transitionJob(job._id ?? job.id, 'closed', 'closed by hand')
       toast.show({ title: t('Job card closed'), description: job.id })
       await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
     } catch (cause) {
