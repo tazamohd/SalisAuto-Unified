@@ -213,7 +213,7 @@ export const EMERGING_ENTERPRISE_DEFS: readonly FeatureDef[] = [
       { label: 'Active Contracts', value: 0, caption: 'Deployed', highlight: true },
       { label: 'Executed', value: 0, caption: 'This month', tone: 'info' },
       { label: 'Pending Approval', value: 0, caption: 'Awaiting sign-off', tone: 'warning' },
-      { label: 'Total Value', value: 'SAR 0.00', caption: 'Under contract' },
+      { label: 'Total Value', value: '0.00 SAR', caption: 'Under contract' },
     ],
     sections: [
       {

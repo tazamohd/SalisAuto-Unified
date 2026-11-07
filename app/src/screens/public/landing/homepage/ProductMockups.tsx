@@ -92,7 +92,7 @@ function InvoiceMock({ t }: { t: T }) {
             {t('ZATCA Phase 2')}
           </span>
           <span dir="ltr" className="font-mono text-[11px] text-muted">
-            SAR 2,679.50
+            2,679.50 SAR
           </span>
         </div>
         <div className="flex flex-col gap-1.5 border-t border-border pt-2">
@@ -117,9 +117,9 @@ function InvoiceMock({ t }: { t: T }) {
 
 function PermissionsMock({ t }: { t: T }) {
   const rows = [
-    { role: t('Branch Manager'), ceiling: 'SAR 50,000' },
-    { role: t('Accountant'), ceiling: 'SAR 25,000' },
-    { role: t('Service Advisor'), ceiling: 'SAR 5,000' },
+    { role: t('Branch Manager'), ceiling: '50,000 SAR' },
+    { role: t('Accountant'), ceiling: '25,000 SAR' },
+    { role: t('Service Advisor'), ceiling: '5,000 SAR' },
     { role: t('Technician'), ceiling: t('Approves nothing') },
   ]
   return (

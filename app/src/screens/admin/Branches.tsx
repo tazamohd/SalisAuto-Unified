@@ -37,10 +37,10 @@ const ICON_BG: Record<string, [string, string]> = {
 }
 
 const FIXTURE_BRANCHES: FixtureBranch[] = [
-  { name: 'Riyadh Main', city: 'Riyadh · Al-Olaya', staff: '12', bays: '6', revenue: 'SAR 485K', revPct: 85, status: 'active', tone: 'blue' },
-  { name: 'Riyadh North', city: 'Riyadh · Al-Nakheel', staff: '8', bays: '4', revenue: 'SAR 312K', revPct: 65, status: 'active', tone: 'sky' },
-  { name: 'Jeddah Branch', city: 'Jeddah · Al-Safa', staff: '10', bays: '5', revenue: 'SAR 398K', revPct: 72, status: 'active', tone: 'navy' },
-  { name: 'Dammam Branch', city: 'Dammam · Al-Faisaliah', staff: '6', bays: '3', revenue: 'SAR 180K', revPct: 40, status: 'setup', tone: 'orange' },
+  { name: 'Riyadh Main', city: 'Riyadh · Al-Olaya', staff: '12', bays: '6', revenue: '485K SAR', revPct: 85, status: 'active', tone: 'blue' },
+  { name: 'Riyadh North', city: 'Riyadh · Al-Nakheel', staff: '8', bays: '4', revenue: '312K SAR', revPct: 65, status: 'active', tone: 'sky' },
+  { name: 'Jeddah Branch', city: 'Jeddah · Al-Safa', staff: '10', bays: '5', revenue: '398K SAR', revPct: 72, status: 'active', tone: 'navy' },
+  { name: 'Dammam Branch', city: 'Dammam · Al-Faisaliah', staff: '6', bays: '3', revenue: '180K SAR', revPct: 40, status: 'setup', tone: 'orange' },
 ]
 
 export function Branches() {

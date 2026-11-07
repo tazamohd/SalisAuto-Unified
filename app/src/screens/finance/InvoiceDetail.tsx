@@ -338,8 +338,8 @@ export function InvoiceDetail() {
                 {money.discountHalalas > 0 ? (
                   <SummaryRow label={t('Discount')} halalas={-money.discountHalalas} />
                 ) : null}
-                {/* Its own line (MASTER §9), in the `SAR …` form the finance
-                    screens and their tests pin (see `Money`). */}
+                {/* Its own line (MASTER §9), in the same `… SAR` form as every
+                    other amount (see `Money`). */}
                 <SummaryRow label={t('VAT 15%')} halalas={money.taxHalalas} />
               </>
             ) : (

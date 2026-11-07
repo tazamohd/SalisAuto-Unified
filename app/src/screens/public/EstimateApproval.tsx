@@ -23,7 +23,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Money } from '@/components/ui/Money'
+import { Money, formatSar as formatRiyals } from '@/components/ui/Money'
 import { Tabs, Tab, TabList, TabPanel } from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { SignaturePad } from '@/components/ui/SignaturePad'
@@ -879,8 +879,5 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
 /* --------------------------------------------------------- helpers */
 
 function formatSar(halalas: number): string {
-  return `SAR ${(halalas / 100).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`
+  return formatRiyals(halalas / 100)
 }

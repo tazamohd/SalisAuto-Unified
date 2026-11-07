@@ -70,7 +70,7 @@ function serverInvoice(over: Record<string, unknown> = {}) {
     _version: 1,
     id: 'INV-2026-0142',
     cust: 'Ahmed Al-Rashid',
-    amount: 'SAR 1,840',
+    amount: '1,840 SAR',
     due: 'Jul 28, 2026',
     status: 'unpaid',
     subtotalHalalas: 160_000,
@@ -103,8 +103,8 @@ describe('the invoice register', () => {
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'accountant' })
 
-    expect(screen.getByText('SAR 1,840.00')).toBeInTheDocument()
-    expect(screen.getByText('SAR 1,340.00')).toBeInTheDocument()
+    expect(screen.getByText('1,840.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('1,340.00 SAR')).toBeInTheDocument()
   })
 
   it('offers the row actions the design drew and never wired', async () => {
@@ -170,7 +170,7 @@ describe('recording a payment', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('INV-2026-0142 · Ahmed Al-Rashid')).toBeInTheDocument()
     // The balance banner, and the amount field pre-filled with the same figure.
-    expect(within(dialog).getAllByText('SAR 1,340.00').length).toBeGreaterThan(0)
+    expect(within(dialog).getAllByText('1,340.00 SAR').length).toBeGreaterThan(0)
   })
 
   it('defaults the amount to the outstanding balance, which is the common case', async () => {
@@ -248,7 +248,7 @@ describe('recording a payment', () => {
 
     // Twice over: the dialog's own heading, and the toast behind it.
     expect((await screen.findAllByText('Payment recorded')).length).toBeGreaterThan(0)
-    expect(screen.getByText('SAR 999.99')).toBeInTheDocument()
+    expect(screen.getByText('999.99 SAR')).toBeInTheDocument()
   })
 
   it('takes a duplicate submission only once, and with the same key', async () => {
@@ -323,11 +323,11 @@ describe('recording a payment', () => {
 })
 
 describe('recording a payment in Arabic', () => {
-  it('renders the page RTL and keeps the amount LTR, prefix and all', async () => {
+  it('renders the page RTL and keeps the amount LTR, currency and all', async () => {
     await openPaymentDialog('accountant', 'ar')
     const dialog = await screen.findByRole('dialog')
     expect(document.documentElement.dir).toBe('rtl')
-    const amount = within(dialog).getAllByText(/^SAR /)[0]
+    const amount = within(dialog).getAllByText(/ SAR$/)[0]
     expect(amount).toHaveAttribute('dir', 'ltr')
     expect(amount.className).toContain('font-mono')
   })
@@ -344,15 +344,15 @@ describe('the invoice detail page', () => {
     renderWithProviders(<InvoiceDetail />, { role: 'accountant' })
 
     const totals = screen.getByText('Subtotal').parentElement?.parentElement as HTMLElement
-    expect(within(totals).getByText('SAR 1,600.00')).toBeInTheDocument()
-    expect(within(totals).getByText('SAR 240.00')).toBeInTheDocument()
-    expect(within(totals).getByText('SAR 1,840.00')).toBeInTheDocument()
-    expect(within(totals).getByText('SAR 1,340.00')).toBeInTheDocument()
+    expect(within(totals).getByText('1,600.00 SAR')).toBeInTheDocument()
+    expect(within(totals).getByText('240.00 SAR')).toBeInTheDocument()
+    expect(within(totals).getByText('1,840.00 SAR')).toBeInTheDocument()
+    expect(within(totals).getByText('1,340.00 SAR')).toBeInTheDocument()
   })
 
   it('says so when the lines do not add up to the subtotal the server holds', async () => {
-    // The seeded invoice has exactly this shape: a header claiming SAR 1,600
-    // net over lines totalling SAR 1,450.
+    // The seeded invoice has exactly this shape: a header claiming 1,600 SAR
+    // net over lines totalling 1,450 SAR.
     rows.invoiceLines = [
       { desc: 'Brake pads', ar: '', kind: 'part', qty: 1, unit: 1450, unitPriceHalalas: 145_000, part: 'BP-1' },
     ]
@@ -361,8 +361,8 @@ describe('the invoice detail page', () => {
 
     const notice = screen.getByRole('status')
     expect(notice).toHaveTextContent('These lines total')
-    expect(notice).toHaveTextContent('SAR 1,450.00')
-    expect(notice).toHaveTextContent('SAR 1,600.00')
+    expect(notice).toHaveTextContent('1,450.00 SAR')
+    expect(notice).toHaveTextContent('1,600.00 SAR')
   })
 
   it('stays quiet when the lines and the server agree', async () => {
@@ -479,7 +479,7 @@ describe('creating an invoice', () => {
     expect(
       await screen.findByText(/The preview and the server disagree about this invoice/)
     ).toBeInTheDocument()
-    expect(screen.getByText('SAR 9,999.99')).toBeInTheDocument()
+    expect(screen.getByText('9,999.99 SAR')).toBeInTheDocument()
   })
 
   it('does not offer the screen at all to a role that cannot raise an invoice', async () => {
@@ -580,7 +580,7 @@ describe('the lifecycle actions', () => {
   })
 
   it('warns that the amount is above the role’s ceiling, and still lets the server decide', async () => {
-    // An accountant's ceiling is SAR 25,000; this draft is SAR 40,000.
+    // An accountant's ceiling is 25,000 SAR; this draft is 40,000 SAR.
     rows.invoices = [
       serverInvoice({ status: 'draft', totalHalalas: 4_000_000, paidHalalas: 0, balanceHalalas: 4_000_000 }),
     ]
@@ -615,8 +615,8 @@ describe('the collections view', () => {
 
     // Outstanding is the balance, not the invoice; collected includes the part
     // payment the old screen threw away.
-    expect(screen.getByText('SAR 1,340.00')).toBeInTheDocument()
-    expect(screen.getByText('SAR 1,120.00')).toBeInTheDocument()
+    expect(screen.getByText('1,340.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('1,120.00 SAR')).toBeInTheDocument()
   })
 
   it('leaves a cancelled invoice out of what is owed, keeping what was taken', async () => {
@@ -626,8 +626,8 @@ describe('the collections view', () => {
     const { Payments } = await import('@/screens/finance/Payments')
     renderScreen(Payments, { role: 'accountant' })
 
-    expect(screen.getByText('SAR 0.00')).toBeInTheDocument()
-    expect(screen.getByText('SAR 400.00')).toBeInTheDocument()
+    expect(screen.getByText('0.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('400.00 SAR')).toBeInTheDocument()
   })
 
   it('renders the designed card list at 390px rather than a squeezed table', async () => {

@@ -47,7 +47,7 @@ function reqRow(over: Partial<RequisitionRow> = {}): RequisitionRow {
     priority: 'normal',
     status: 'submitted',
     neededBy: null,
-    amount: 'SAR 1,850',
+    amount: '1,850 SAR',
     estimatedTotalHalalas: 185_000,
     notes: null,
     submittedBy: 'user-someone',
@@ -80,10 +80,10 @@ function poRow(over: Partial<PurchaseOrderRow> = {}): PurchaseOrderRow {
     supplierName: 'United Auto Parts Co.',
     requisitionId: null,
     status: 'draft',
-    amount: 'SAR 5,554.50',
+    amount: '5,554.50 SAR',
     subtotalHalalas: 483_000,
     taxHalalas: 72_450,
-    totalHalalas: 555_450, // SAR 5,554.50 — within the 20k procurement ceiling
+    totalHalalas: 555_450, // 5,554.50 SAR — within the 20k procurement ceiling
     orderedAt: null,
     expectedAt: null,
     submittedBy: 'user-someone',
@@ -362,10 +362,10 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     const qty = Math.max(part.reorder - part.stock, 1)
     const unit = Math.round(parseSar(part.price) * 100)
     const totals = poTotals([{ qty, unitPriceHalalas: unit }])
-    const expected = `SAR ${(totals.totalHalalas / 100).toLocaleString('en-US', {
+    const expected = `${(totals.totalHalalas / 100).toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    })}`
+    })} SAR`
     await waitFor(() => expect(screen.getAllByText(expected).length).toBeGreaterThan(0))
   })
 
@@ -466,7 +466,7 @@ describe('PurchaseOrder — approval, the ceiling and SOD enforced by the server
     api.approvePurchaseOrder = vi.fn(async () => {
       throw new RepositoryError(
         'approval_required',
-        'SAR 28,000.00 is above your SAR 20,000 approval ceiling on procurement.'
+        '28,000.00 SAR is above your 20,000 SAR approval ceiling on procurement.'
       )
     })
     const user = userEvent.setup()
@@ -476,7 +476,7 @@ describe('PurchaseOrder — approval, the ceiling and SOD enforced by the server
     await user.click(screen.getByRole('button', { name: /^Approve$/ }))
     await user.click(topDialog().getByRole('button', { name: /^Approve$/ }))
 
-    expect(await screen.findByText(/above your SAR 20,000 approval ceiling/)).toBeInTheDocument()
+    expect(await screen.findByText(/above your 20,000 SAR approval ceiling/)).toBeInTheDocument()
   })
 
   it('surfaces the server self-approval refusal (segregation of duties)', async () => {

@@ -28,7 +28,7 @@ test.describe('Accounting screens', () => {
     await gotoReady(page, '/financial-reports')
     const text = await bodyText(page)
     expect(text).toContain('Profit & Loss')
-    expect(text).toMatch(/SAR [\d,]+\.\d\d/)
+    expect(text).toMatch(/[\d,]+\.\d\d SAR/)
   })
 
   test('financial statements loads', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
-import { Money } from '@/components/ui/Money'
+import { Money, moneyText } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { usePagedCollection } from '@/data/useCollection'
@@ -131,7 +131,7 @@ export function CustomerAppOrders() {
               typeof estimate.totalHalalas === 'number' ? (
                 <Money sar={fromHalalas(estimate.totalHalalas)} />
               ) : (
-                estimate.amount
+                moneyText(estimate.amount ?? '')
               )
             }
             trailing={<EstimateStatusBadge value={estimate.status} />}

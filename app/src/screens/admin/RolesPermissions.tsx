@@ -139,7 +139,7 @@ export function RolesPermissions() {
           ? t('Unlimited')
           : selectedRole.limit === 0
             ? t('No approval rights')
-            : `SAR ${selectedRole.limit.toLocaleString('en-US')}`,
+            : `${selectedRole.limit.toLocaleString('en-US')} SAR`,
       color: selectedRole.limit === 0 ? 'var(--text-muted)' : 'var(--salis-bright-ink)',
     },
     {

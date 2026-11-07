@@ -233,7 +233,7 @@ export function FinancialReports() {
               { label: 'Liabilities', value: totals.liabilities },
               { label: 'Equity', value: totals.equity },
             ]}
-            centerValue={formatSar(totals.assets).replace('SAR ', '')}
+            centerValue={formatSar(totals.assets, { bare: true })}
             centerLabel="Assets"
           />
         </Section>
@@ -282,7 +282,7 @@ export function FinancialReports() {
             { label: 'Liabilities', value: totals.liabilities },
             { label: 'Equity', value: totals.equity },
           ]}
-          centerValue={formatSar(totals.assets).replace('SAR ', '')}
+          centerValue={formatSar(totals.assets, { bare: true })}
           centerLabel="Assets"
         />
         {/* Assets must equal liabilities plus equity. Saying so where it fails

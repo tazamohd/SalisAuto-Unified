@@ -39,7 +39,7 @@ describe('JobCardDetail — desktop', () => {
   it('says the job card is not invoiced instead of showing a total it never got', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
     expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
-    // The design's SAR 1,546.75 was a constant. Nothing may render it from air.
+    // The design's 1,546.75 SAR was a constant. Nothing may render it from air.
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 

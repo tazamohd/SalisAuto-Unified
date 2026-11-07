@@ -209,7 +209,7 @@ export function WorkshopEstimate() {
   const labourColumns: Column<EstimateLineRow>[] = [
     { header: 'Description', cell: (row) => row.description },
     { header: 'Hours', cell: (row) => row.qty.toFixed(1) },
-    { header: 'Rate', cell: (row) => <span dir="ltr" className="font-mono">{`SAR ${(row.unitPriceHalalas / 100).toFixed(2)}/hr`}</span> },
+    { header: 'Rate', cell: (row) => <span dir="ltr" className="font-mono">{`${(row.unitPriceHalalas / 100).toFixed(2)} SAR/hr`}</span> },
     { header: 'Total', cell: (row) => <Money sar={(row.qty * row.unitPriceHalalas) / 100} className="font-semibold" /> },
   ]
 
@@ -288,7 +288,7 @@ export function WorkshopEstimate() {
                     trailing={<Money sar={(row.qty * row.unitPriceHalalas) / 100} className="text-sm font-semibold text-heading" />}
                   />
                   <MobileCardRow label={t('Hours')} value={row.qty.toFixed(1)} />
-                  <MobileCardRow label={t('Rate')}><span dir="ltr" className="font-mono">{`SAR ${(row.unitPriceHalalas / 100).toFixed(2)}/hr`}</span></MobileCardRow>
+                  <MobileCardRow label={t('Rate')}><span dir="ltr" className="font-mono">{`${(row.unitPriceHalalas / 100).toFixed(2)} SAR/hr`}</span></MobileCardRow>
                 </>
               )}
             />
@@ -313,7 +313,7 @@ export function WorkshopEstimate() {
                     <option value="">{t('Choose a package...')}</option>
                     {activeCannedJobs.map((job) => (
                       <option key={job._id} value={job._id}>
-                        {job.name} · SAR {(job.priceHalalas / 100).toFixed(2)}
+                        {job.name} · {(job.priceHalalas / 100).toFixed(2)} SAR
                       </option>
                     ))}
                   </Select>
@@ -368,7 +368,7 @@ export function WorkshopEstimate() {
               <Icon name="Info" size={14} className="flex-shrink-0 text-link" />
               {limit === 0
                 ? t('Your role cannot approve estimates — this will be sent for sign-off.')
-                : `${t('Above your approval limit')} (${t('Limit')}: SAR ${limit?.toLocaleString('en-US')})`}
+                : `${t('Above your approval limit')} (${t('Limit')}: ${limit?.toLocaleString('en-US')} SAR)`}
             </p>
           ) : null
         }

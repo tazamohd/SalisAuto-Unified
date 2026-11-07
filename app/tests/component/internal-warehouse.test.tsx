@@ -37,7 +37,7 @@ async function addStock(part: {
     sku: part.sku,
     stock: part.stock,
     reorder: 5,
-    price: 'SAR 100',
+    price: '100 SAR',
     zoneCode: part.zoneCode,
   } as unknown as PartInput)
   const id = (created as PartRow & { _id?: string })._id

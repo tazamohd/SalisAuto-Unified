@@ -140,7 +140,7 @@ export function SegmentFormModal({
       <Form form={form}>
         <FormErrorSummary />
         <Field name="name" label="Name" required placeholder={t('High-value fleet customers')} />
-        <Field name="rules" label="Rules" kind="textarea" placeholder={t('Total Spent > SAR 10,000')} />
+        <Field name="rules" label="Rules" kind="textarea" placeholder={t('Total Spent > 10,000 SAR')} />
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={busy}>
           {t(editing ? 'Save Changes' : 'Create Segment')}
         </button>

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 
 /** Referral Program (BLK-013 wave 2, pack AG). Graduated from a FeatureDef of
- *  literal zeros ("Converted", "Rewards Paid · SAR 0.00") onto
+ *  literal zeros ("Converted", "Rewards Paid · 0.00 SAR") onto
  *  `GET /crm/referrals`. The counts are the server's; a conversion rate and a
  *  money value for rewards are named as unmeasured, not shown. */
 
@@ -51,7 +51,7 @@ describe('ReferralProgram', () => {
     const { ReferralProgram } = await import('@/screens/marketing/ReferralProgram')
     const { container } = renderWithProviders(<ReferralProgram />, { role: 'advisor' })
     expect(await screen.findByText('The referral program needs the live API')).toBeInTheDocument()
-    expect(container.textContent).not.toContain('SAR 0.00')
+    expect(container.textContent).not.toMatch(/(?<![\d,.])0\.00 SAR/)
   })
 
   it('live: shows the server’s counts and names conversion as unmeasured', async () => {

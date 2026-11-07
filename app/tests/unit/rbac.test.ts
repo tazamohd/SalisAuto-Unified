@@ -750,10 +750,10 @@ describe('approval ceilings', () => {
     }
   })
 
-  it("holds an advisor to SAR 5,000 — the estimate screen's escalation case", () => {
+  it("holds an advisor to 5,000 SAR — the estimate screen's escalation case", () => {
     expect(canApprove('advisor', 5_000)).toBe(true)
     expect(canApprove('advisor', 5_000.01)).toBe(false)
-    // The rebuilt estimate totals SAR 1,546.75, which an advisor may approve
+    // The rebuilt estimate totals 1,546.75 SAR, which an advisor may approve
     // and a technician may not, whatever the amount.
     expect(canApprove('advisor', 1_546.75)).toBe(true)
     expect(canApprove('technician', 1_546.75)).toBe(false)

@@ -2077,12 +2077,12 @@ const recordExternalFailure = (url, error) => {
   const page = await context.newPage()
   await page.goto(BASE + '/invoice-create', { waitUntil: 'networkidle' })
   const before = await page.locator('body').innerText()
-  if (!before.includes('SAR 2,116.00')) {
-    failures.push({ route: 'invoice totals', problems: ['initial total was not SAR 2,116.00'] })
+  if (!before.includes('2,116.00 SAR')) {
+    failures.push({ route: 'invoice totals', problems: ['initial total was not 2,116.00 SAR'] })
   } else {
     await page.getByRole('button', { name: /Remove/ }).first().click()
     const after = await page.locator('body').innerText()
-    if (after.includes('SAR 2,116.00')) {
+    if (after.includes('2,116.00 SAR')) {
       failures.push({ route: 'invoice totals', problems: ['total did not change after removing a line'] })
     } else {
       console.log('  ok  invoice total recomputes when a line is removed')
@@ -2180,7 +2180,7 @@ const recordExternalFailure = (url, error) => {
   const revenueRow = ledger.split('\n').findIndex((l) => l.includes('Revenue'))
   await page.goto(BASE + '/financial-reports', { waitUntil: 'networkidle' })
   const report = await page.locator('body').innerText()
-  if (revenueRow < 0 || !/SAR [\d,]+\.\d\d/.test(report)) {
+  if (revenueRow < 0 || !/[\d,]+\.\d\d SAR/.test(report)) {
     failures.push({ route: 'report totals', problems: ['no formatted SAR figure on the report'] })
   } else {
     console.log('  ok  financial report renders ledger-derived SAR totals')
@@ -2197,7 +2197,7 @@ const recordExternalFailure = (url, error) => {
   await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/executive-reports', { waitUntil: 'networkidle' })
-  const ownerSees = /SAR [\d,]+\.\d\d/.test(await page.locator('body').innerText())
+  const ownerSees = /[\d,]+\.\d\d SAR/.test(await page.locator('body').innerText())
   await context.close()
 
   const ctx2 = await newContext(browser)
@@ -2228,8 +2228,8 @@ const recordExternalFailure = (url, error) => {
   await page.goto(BASE + '/opportunities', { waitUntil: 'networkidle' })
   const nums = (await page.locator('body').innerText())
     .split('\n')
-    .filter((l) => /SAR [\d,]+\.\d\d/.test(l))
-    .map((l) => Number((l.match(/SAR ([\d,]+\.\d\d)/) || [])[1]?.replace(/,/g, '')))
+    .filter((l) => /[\d,]+\.\d\d SAR/.test(l))
+    .map((l) => Number((l.match(/([\d,]+\.\d\d) SAR/) || [])[1]?.replace(/,/g, '')))
     .filter((n) => Number.isFinite(n))
   const gross = Math.max(...nums)
   if (!(nums.length > 1 && gross > 0)) {

@@ -6,15 +6,13 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  Two inputs, deliberately not one:
  *
  *  - `halalas` — the wire format. Money is stored as integer halalas
- *    (`SAR 18.40` is `1840`), and an amount that arrives that way is formatted
+ *    (`18.40 SAR` is `1840`), and an amount that arrives that way is formatted
  *    with integer arithmetic, so no float ever touches it. Rendered per the
  *    Workshop Flow master (§9): `1,546.75 SAR`.
  *  - `sar` — a value already in riyals, which is what the ~500 existing call
- *    sites pass. Rendered by `formatSar`, the handoff convention
- *    `SAR 1,546.75` that `tests/unit/money.test.ts` and some 280 screen
- *    assertions pin. Moving those to the master's suffix form is one edit to
- *    `formatSar` plus those assertions; it is a product decision, not a side
- *    effect of a component restyle, so it is not made here.
+ *    sites pass. Rendered by `formatSar` in the same suffix form,
+ *    `1,546.75 SAR`, so every money figure in the app reads one way and
+ *    matches the shapes `packages/contract` and the server emit.
  *
  *  Always LTR: an Arabic page would otherwise let the bidi algorithm move the
  *  currency to the wrong end of the number. */
@@ -81,9 +79,9 @@ export function formatSar(
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })
-  const settled = amount === '-0.00' ? '0.00' : amount
-  const prefixed = bare ? settled : `SAR ${settled}`
-  return parens && sar < 0 ? `(${prefixed})` : prefixed
+  const settled = /^-0(\.0+)?$/.test(amount) ? amount.slice(1) : amount
+  const labelled = bare ? settled : `${settled} SAR`
+  return parens && sar < 0 ? `(${labelled})` : labelled
 }
 
 /** Label + SAR amount on one row, used in invoice/estimate/delivery summaries.
@@ -108,10 +106,12 @@ export function SummaryRow({
   )
 }
 
-/** Parses the design's pre-formatted strings ("SAR 1,840") back to a number.
+/** Parses a pre-formatted money string back to a number.
  *
- *  The mock tables store money as display strings; the real API will return
- *  numbers. Screens call this so they can format consistently now and drop it
+ *  Accepts both currency positions — the design data's prefix (`"SAR 1,840"`)
+ *  and the app's suffix (`"1,840 SAR"`) — and a bare `"1,840"`, because the
+ *  mock tables and older wire strings still carry the prefix while everything
+ *  the app formats itself carries the suffix. The real API returns numbers. Screens call this so they can format consistently now and drop it
  *  the day the field becomes numeric. */
 export function parseSar(value: string): number {
   /* A ledger writes a negative in brackets: "(1,200)" is −1,200. The brackets
@@ -123,4 +123,16 @@ export function parseSar(value: string): number {
   const parsed = Number.parseFloat(digits)
   if (!Number.isFinite(parsed)) return 0
   return bracketed ? -Math.abs(parsed) : parsed
+}
+
+/** A money string someone else already formatted, in the app's suffix form.
+ *
+ *  The design fixtures and older wire strings carry the prefix (`"SAR 1,840"`);
+ *  this moves the currency after the amount (`"1,840 SAR"`) and changes
+ *  nothing else — no re-rounding, no added decimals — so the figure the source
+ *  wrote is the figure shown. A string already in suffix form, or one that is
+ *  not a SAR amount at all, is returned as it came. */
+export function moneyText(value: string): string {
+  const match = /^\s*SAR\s+(.+?)\s*$/i.exec(value)
+  return match ? `${match[1]} SAR` : value
 }

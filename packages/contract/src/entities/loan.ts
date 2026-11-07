@@ -44,7 +44,7 @@ export const loanContractRow = appRow({
   contractNumber: z.string(),
   borrower: z.string(),
   customerId: ulid.nullable(),
-  /** `"SAR 60,000"` — formatted from `principalHalalas` at the boundary. */
+  /** `"60,000 SAR"` — formatted from `principalHalalas` at the boundary. */
   principal: z.string(),
   principalHalalas: z.number().int().min(0),
   /** Annual interest rate in basis points (600 = 6.00%). */

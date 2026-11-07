@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
-import { Money } from '@/components/ui/Money'
+import { Money, moneyText } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
@@ -50,7 +50,7 @@ function Total({ row }: { row: QuoteRow }) {
     <Money halalas={row.totalHalalas} className="font-semibold" />
   ) : (
     <span dir="ltr" className="font-mono font-semibold">
-      {row.amount}
+      {moneyText(row.amount)}
     </span>
   )
 }

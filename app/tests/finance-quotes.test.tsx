@@ -30,7 +30,7 @@ const { QuoteNew } = await import('@/screens/finance/QuoteNew')
 const page = (rows: unknown[]) => ({ rows, page: { page: 1, pageSize: 200, total: rows.length, totalPages: 1 } })
 
 function estimate(id: string, status: string, extra: Record<string, unknown> = {}) {
-  return { id, _id: `01${id.replace(/\W/g, '')}`, cust: `Customer ${id}`, veh: 'Honda Accord 2019', amount: 'SAR 1,150', status, jobCardId: null, totalHalalas: 115000, ...extra }
+  return { id, _id: `01${id.replace(/\W/g, '')}`, cust: `Customer ${id}`, veh: 'Honda Accord 2019', amount: '1,150 SAR', status, jobCardId: null, totalHalalas: 115000, ...extra }
 }
 
 beforeEach(() => {

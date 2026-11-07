@@ -14,6 +14,7 @@ import { Select } from '@/components/ui/Select'
 import { isLive, type CollectionKey } from '@/data/repository'
 import { DateRangeFilter, ExportPrintActions, ServerScopeNote } from '../ReportControls'
 import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
+import { moneyText } from '@/components/ui/Money'
 
 /* ═══════════════════════════════════════ CustomReports — builder ═════════ */
 
@@ -208,7 +209,7 @@ export function CustomReports() {
                 <MobileCardHeader title={String(row[source.fields[0]?.key] ?? '')} />
                 {activeFields.slice(1, 4).map((field) => (
                   <MobileCardRow key={field.key} label={t(field.label)}>
-                    {t(String(row[field.key] ?? ''))}
+                    {renderCell(row[field.key], t, field.code)}
                   </MobileCardRow>
                 ))}
               </>
@@ -465,16 +466,17 @@ function SavedReportsPanel({
   )
 }
 
-/** A builder cell. A money value the server already formatted (`"SAR 1,840"`)
+/** A builder cell. A money value the server already formatted (`"1,840 SAR"`,
+ *  or the fixtures' older `"SAR 1,840"`, shown in the suffix form either way)
  *  is pinned LTR and monospaced like every amount in the app; a Latin
  *  identifier the same; everything else is text a reader should read in their
  *  language — a status such as "unpaid", or a date — so it goes through `t()`. */
 function renderCell(value: unknown, t: (source: string) => string, code?: boolean) {
   const text = value == null || value === '' ? '—' : String(value)
-  if (/^SAR\s/.test(text)) {
+  if (/^SAR\s|\sSAR$/.test(text)) {
     return (
       <span dir="ltr" className="font-mono">
-        {text}
+        {moneyText(text)}
       </span>
     )
   }

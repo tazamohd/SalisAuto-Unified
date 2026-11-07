@@ -92,7 +92,7 @@ export function CreateEstimatePanel({ job }: { job: JobRow }) {
             <option value="">{t('No package — type the first line below')}</option>
             {active.map((row) => (
               <option key={row._id} value={row._id}>
-                {row.name} · SAR {(row.priceHalalas / 100).toFixed(2)}
+                {row.name} · {(row.priceHalalas / 100).toFixed(2)} SAR
               </option>
             ))}
           </Select>

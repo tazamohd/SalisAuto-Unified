@@ -109,7 +109,7 @@ beforeEach(() => {
       name: `Deep Customer ${pad(n)}`,
       phone: `+966 50 000 00${pad(n)}`,
       vehicles: 1,
-      spent: 'SAR 100',
+      spent: '100 SAR',
       last: '1 week ago',
     })),
     jobs: range.map((n) => ({
@@ -129,7 +129,7 @@ beforeEach(() => {
       id: `EST-D0${pad(n)}`,
       cust: `Deep Customer ${pad(n)}`,
       veh: `Deep Make ${pad(n)}`,
-      amount: 'SAR 1,000',
+      amount: '1,000 SAR',
       status: 'draft',
     })),
     vehicles: range.map((n) => ({
@@ -146,7 +146,7 @@ beforeEach(() => {
     leads: range.map((n) => ({
       name: `Deep Lead ${pad(n)}`,
       company: 'Deep Co',
-      value: 'SAR 1,000',
+      value: '1,000 SAR',
       source: 'Website',
       stage: 'new',
       date: 'Jul 20, 2026',

@@ -114,7 +114,7 @@ export const employeeRow = appRow({
   departmentId: ulid.nullable(),
   hireDate: z.string(),
   status: employmentStatus,
-  /** `"SAR 8,500"` — formatted from `salaryHalalas` at the boundary. */
+  /** `"8,500 SAR"` — formatted from `salaryHalalas` at the boundary. */
   salary: z.string().nullable(),
   /** Sensitive: nulled on the wire for a role the `Employee salary` rule hides
    *  it from. Nullable so a redacted payload still validates. */

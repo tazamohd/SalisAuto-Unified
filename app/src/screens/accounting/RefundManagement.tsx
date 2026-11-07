@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, formatSar, parseSar, moneyText } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
@@ -427,7 +427,7 @@ function NewCreditNoteDialog({ onClose }: { onClose: () => void }) {
           <option value="">{t('Select an issued invoice')}</option>
           {creditable.map((inv) => (
             <option key={inv._id ?? inv.id} value={inv._id ?? inv.id}>
-              {inv.id} — {inv.cust} ({inv.amount})
+              {inv.id} — {inv.cust} ({moneyText(inv.amount)})
             </option>
           ))}
         </Select>

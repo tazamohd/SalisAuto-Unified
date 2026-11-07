@@ -318,7 +318,7 @@ describe('field kinds', () => {
     const user = userEvent.setup()
     renderWithProviders(<KindsForm />)
     await user.type(screen.getByLabelText('Amount'), '1234.5')
-    expect(await screen.findByText('SAR 1,234.50')).toBeInTheDocument()
+    expect(await screen.findByText('1,234.50 SAR')).toBeInTheDocument()
   })
 
   it('offers a placeholder option so a select cannot look pre-answered', () => {

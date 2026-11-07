@@ -66,7 +66,7 @@ test('the owner sets a KPI target in SAR and it is stored in halalas', async ({ 
   const card = page.locator('[data-setting="kpi.monthlyRevenueTargetHalalas"]')
   await card.getByLabel('Monthly revenue target').fill('125000.50')
   await card.getByRole('button', { name: 'Save' }).click()
-  await expect(card.getByText('SAR 125,000.5')).toBeVisible()
+  await expect(card.getByText('125,000.5 SAR')).toBeVisible()
 
   const token = await apiToken(page, 'owner@salisauto.sa')
   const rows = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows

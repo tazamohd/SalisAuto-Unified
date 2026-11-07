@@ -13,6 +13,7 @@ import { useRevenueMetric } from './dashboard/kpis'
 import { OperationalDashboard } from './dashboard/OperationalDashboard'
 import { MiniList, MetricCard, RoleHeader } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
+import { moneyText } from '@/components/ui/Money'
 
 /** Every internal staff role reaches this route (`PERMS.dashboard`); customer
  *  and supplier land on their own portal instead and never do. What each of
@@ -217,7 +218,7 @@ function AdvisorDashboard() {
                 {est.cust} · {est.veh}
               </p>
               <p className="font-mono text-xs text-muted">
-                {est.id} · {est.amount}
+                {est.id} · {moneyText(est.amount)}
               </p>
             </div>
             <StatusChip tone={toneOf(est.status)}>{t(est.status)}</StatusChip>
@@ -496,7 +497,7 @@ function AccountantDashboard() {
             <div className="min-w-0">
               <p className="m-0 truncate text-sm font-semibold text-heading">{inv.cust}</p>
               <p className="font-mono text-xs text-muted">
-                {inv.id} · {inv.amount}
+                {inv.id} · {moneyText(inv.amount)}
               </p>
             </div>
             <StatusChip tone={toneOf(inv.status)}>{t(inv.status)}</StatusChip>
@@ -710,7 +711,7 @@ function CallCenterDashboard() {
                 {lead.company} · {t(lead.source)}
               </p>
             </div>
-            <span className="font-mono text-xs text-muted">{lead.value}</span>
+            <span dir="ltr" className="font-mono text-xs text-muted">{moneyText(lead.value)}</span>
           </div>
         )}
       />

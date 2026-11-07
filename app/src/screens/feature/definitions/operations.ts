@@ -15,7 +15,7 @@ export const OPERATIONS_DEFS: readonly FeatureDef[] = [
     stats: [
       { label: 'Active Jobs', value: 0, caption: 'In progress', highlight: true },
       { label: 'Pending Approvals', value: 0, caption: 'Awaiting action', tone: 'warning' },
-      { label: "Today's Revenue", value: 'SAR 0.00', caption: 'Invoiced', tone: 'info' },
+      { label: "Today's Revenue", value: '0.00 SAR', caption: 'Invoiced', tone: 'info' },
       { label: 'Customer Satisfaction', value: '0%', caption: 'This month' },
     ],
     sections: [
@@ -40,7 +40,7 @@ export const OPERATIONS_DEFS: readonly FeatureDef[] = [
     stats: [
       { label: 'Total Jobs', value: 0, caption: 'This month', highlight: true },
       { label: 'Completed', value: 0, caption: 'Closed jobs', tone: 'info' },
-      { label: 'Revenue', value: 'SAR 0.00', caption: 'This month' },
+      { label: 'Revenue', value: '0.00 SAR', caption: 'This month' },
       { label: 'Utilisation', value: '0%', caption: 'Bay occupancy' },
     ],
     sections: [
@@ -259,7 +259,7 @@ export const OPERATIONS_DEFS: readonly FeatureDef[] = [
       { label: 'Active Rules', value: 0, caption: 'Enabled', highlight: true },
       { label: 'Orders Created', value: 0, caption: 'This month', tone: 'info' },
       { label: 'Below Threshold', value: 0, caption: 'Parts triggering soon', tone: 'warning' },
-      { label: 'Savings', value: 'SAR 0.00', caption: 'Vs manual ordering' },
+      { label: 'Savings', value: '0.00 SAR', caption: 'Vs manual ordering' },
     ],
     sections: [
       {
@@ -301,7 +301,7 @@ export const OPERATIONS_DEFS: readonly FeatureDef[] = [
     stats: [
       { label: 'Open Orders', value: 0, caption: 'In progress', highlight: true },
       { label: 'Pending Approval', value: 0, caption: 'Awaiting sign-off', tone: 'warning' },
-      { label: 'This Month', value: 'SAR 0.00', caption: 'Order value', tone: 'info' },
+      { label: 'This Month', value: '0.00 SAR', caption: 'Order value', tone: 'info' },
       { label: 'Overdue', value: 0, caption: 'Past delivery date' },
     ],
     sections: [

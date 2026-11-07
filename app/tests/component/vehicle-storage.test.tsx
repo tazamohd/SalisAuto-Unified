@@ -54,7 +54,7 @@ describe('VehicleStorage', () => {
     renderWithProviders(<VehicleStorage />, { role: 'frontdesk' })
     expect((await screen.findAllByText('Lexus LX · RUH 1122')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('On release').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('SAR 25.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('25.00 SAR').length).toBeGreaterThan(0)
   })
 
   it('live build: the server’s totals, in SAR, and stated as not invoiced', async () => {
@@ -75,8 +75,8 @@ describe('VehicleStorage', () => {
     }
     const { VehicleStorage } = await import('@/screens/workshop-ops/VehicleStorage')
     renderWithProviders(<VehicleStorage />, { role: 'frontdesk' })
-    expect(await screen.findByText('SAR 12,345.00')).toBeInTheDocument()
-    expect(screen.getByText('SAR 98,765.00')).toBeInTheDocument()
+    expect(await screen.findByText('12,345.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('98,765.00 SAR')).toBeInTheDocument()
     expect(screen.getByText(/not invoiced yet/)).toBeInTheDocument()
   })
 

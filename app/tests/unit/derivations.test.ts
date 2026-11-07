@@ -204,7 +204,7 @@ describe('ledger balance', () => {
     expect(debit).toBeCloseTo(credit, 2)
 
     const banner = screen.getByText('Ledger is balanced').parentElement as HTMLElement
-    const figures = (banner.textContent ?? '').match(/SAR [\d,]+\.\d\d/g) ?? []
+    const figures = (banner.textContent ?? '').match(/[\d,]+\.\d\d SAR/g) ?? []
     expect(figures).toHaveLength(2)
     expect(parseSar(figures[0])).toBeCloseTo(debit, 2)
     expect(parseSar(figures[1])).toBeCloseTo(credit, 2)
@@ -234,7 +234,7 @@ describe('ledger balance', () => {
   it('F-008 fixed: the seeded balance sheet balances, and shows no warning', async () => {
     // Was a DEFECT: the design's account balances were written to look
     // plausible, not to satisfy Assets = Liabilities + Equity — out by
-    // SAR 257,050. Fixed at the source (project/gms-data.js's Owner's Equity
+    // 257,050 SAR. Fixed at the source (project/gms-data.js's Owner's Equity
     // row); this pins the balanced state so a future edit that reintroduces
     // an imbalance fails here instead of shipping silently.
     renderScreen(FinancialReports, { role: 'accountant' })

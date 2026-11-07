@@ -3806,7 +3806,7 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
   /* Salary and pay (vertical B). The raw `*Halalas` keys are already swept by
    * `GLOBAL_REDACTIONS` for the `Employee salary` rule; these entries add the
    * *formatted* strings the presenter emits beside them, so a role the rule
-   * hides pay from receives neither the number nor `"SAR 8,500"` on the wire —
+   * hides pay from receives neither the number nor `"8,500 SAR"` on the wire —
    * redacting one without the other would leak the value in the string. */
   employees: [{ ruleField: 'Employee salary', rowKeys: ['salary'] }],
   payrollRuns: [

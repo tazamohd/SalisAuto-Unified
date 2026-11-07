@@ -440,9 +440,24 @@ if (missing.length) throw new Error(`gms-data.js is missing: ${missing.join(', '
 // Emitted without `as const`: literal-typed rows would make every mock value
 // part of the type, so `job.svc` would be `"maintenance" | "repair" | ...`
 // instead of `string` — a shape the real API could never satisfy.
+/** The design bundle writes money as `SAR 1,840`; the product displays
+ *  `1,840 SAR` (MASTER §9), and the server's seed-fidelity tests compare its
+ *  presented rows with these fixtures byte for byte. So the fixtures carry the
+ *  display form: a leading `SAR ` on an amount (optionally `K`/`M`-abbreviated)
+ *  moves behind it, anywhere inside the string, and nothing else is touched. */
+const MONEY_PREFIX = /\bSAR (-?\d[\d,]*(?:\.\d+)?[KM]?)\b/g
+const displayMoney = (value) =>
+  typeof value === 'string'
+    ? value.replace(MONEY_PREFIX, '$1 SAR')
+    : Array.isArray(value)
+      ? value.map(displayMoney)
+      : value && typeof value === 'object'
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, displayMoney(v)]))
+        : value
+
 guardedEmit(
   'tables.ts',
-  TABLES.map((t) => `export const ${t} = ${lit(D[t])}\n`).join('\n'),
+  TABLES.map((t) => `export const ${t} = ${lit(displayMoney(D[t]))}\n`).join('\n'),
   tablesRegressions
 )
 

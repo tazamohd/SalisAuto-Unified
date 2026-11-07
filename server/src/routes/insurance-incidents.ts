@@ -431,7 +431,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
         `Fault: ${claim.faultStatus}.`,
         claim.totalLossFlag ? 'Flagged total loss.' : null,
         claim.amountApprovedHalalas != null
-          ? `Approved SAR ${(claim.amountApprovedHalalas / 100).toFixed(2)}.`
+          ? `Approved ${(claim.amountApprovedHalalas / 100).toFixed(2)} SAR.`
           : 'No approved amount yet — estimate ≠ confirmed.',
       ]
         .filter(Boolean)
@@ -584,7 +584,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
         claimId: claim.id,
         incidentId: claim.incidentId,
         eventType: 'repair_authorized',
-        summary: `Repair authorized to SAR ${(input.authorizedHalalas / 100).toFixed(2)}.`,
+        summary: `Repair authorized to ${(input.authorizedHalalas / 100).toFixed(2)} SAR.`,
         source: 'insurer',
         actorRole: principal.role,
         externalRef: input.externalRef ?? null,
@@ -679,7 +679,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
         claimId: claim.id,
         incidentId: claim.incidentId,
         eventType: 'supplement_submitted',
-        summary: `Supplement ${row.supplementNumber} submitted for SAR ${(input.amountHalalas / 100).toFixed(2)}.`,
+        summary: `Supplement ${row.supplementNumber} submitted for ${(input.amountHalalas / 100).toFixed(2)} SAR.`,
         source: 'staff',
         actorRole: principal.role,
       })

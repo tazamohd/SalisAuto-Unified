@@ -489,7 +489,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Import from CSV": "استيراد من ملف CSV",
   "What to import": "ما الذي تريد استيراده",
   "Accepted columns:": "الأعمدة المقبولة:",
-  "Money is in halalas (SAR 18.40 is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
+  "Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
   "Check file (dry run)": "فحص الملف (تشغيل تجريبي)",
   "Selected file:": "الملف المحدد:",
   "Import is enabled only after a dry run of the same file finds no problems. It is all-or-nothing: if any row fails, nothing is imported.": "يُتاح الاستيراد فقط بعد أن يخلو التشغيل التجريبي للملف نفسه من المشكلات. وهو كل شيء أو لا شيء: إذا فشل أي صف لا يُستورد شيء.",
