@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "totals": {
     "capabilities": 439,
     "product": 380,
@@ -18,7 +18,7 @@
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
-    "hasSuccessState": 81,
+    "hasSuccessState": 82,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -31,7 +31,7 @@
     "goldenPathsUnwritten": 0,
     "crudCreate": 64,
     "crudRead": 222,
-    "crudUpdate": 63,
+    "crudUpdate": 64,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,

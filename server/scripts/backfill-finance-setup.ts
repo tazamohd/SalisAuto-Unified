@@ -1,5 +1,6 @@
 /** Gives every live organization the Saudi garage chart of accounts (F1-02),
- *  its journals and its default-account settings (F1-03).
+ *  its journals and its default-account settings (F1-03) and its payment terms
+ *  (F1-05, skipped by name).
  *
  *      npm run db:backfill-finance
  *
@@ -33,6 +34,7 @@ export interface BackfillLine {
   accountsCreated: number
   journalsCreated: number
   rolesMapped: number
+  paymentTermsCreated: number
 }
 
 export interface BackfillSummary {
@@ -41,6 +43,7 @@ export interface BackfillSummary {
   accountsCreated: number
   journalsCreated: number
   rolesMapped: number
+  paymentTermsCreated: number
   failed: number
 }
 
@@ -67,6 +70,7 @@ export async function backfillFinanceSetup(
     accountsCreated: 0,
     journalsCreated: 0,
     rolesMapped: 0,
+    paymentTermsCreated: 0,
     failed: 0,
   }
   for (const org of orgs) {
@@ -87,8 +91,9 @@ export async function backfillFinanceSetup(
       summary.accountsCreated += result.accountsCreated
       summary.journalsCreated += result.journalsCreated
       summary.rolesMapped += result.rolesMapped
+      summary.paymentTermsCreated += result.paymentTermsCreated
       log(
-        `org ${org.org_id} ${org.name}: +${result.groupsCreated} groups +${result.accountsCreated} accounts +${result.journalsCreated} journals +${result.rolesMapped} default accounts`,
+        `org ${org.org_id} ${org.name}: +${result.groupsCreated} groups +${result.accountsCreated} accounts +${result.journalsCreated} journals +${result.rolesMapped} default accounts +${result.paymentTermsCreated} payment terms`,
       )
     } catch (err) {
       summary.failed += 1
@@ -96,7 +101,7 @@ export async function backfillFinanceSetup(
     }
   }
   log(
-    `total: ${orgs.length} organization(s), +${summary.groupsCreated} groups +${summary.accountsCreated} accounts +${summary.journalsCreated} journals +${summary.rolesMapped} default accounts, ${summary.failed} failed`,
+    `total: ${orgs.length} organization(s), +${summary.groupsCreated} groups +${summary.accountsCreated} accounts +${summary.journalsCreated} journals +${summary.rolesMapped} default accounts +${summary.paymentTermsCreated} payment terms, ${summary.failed} failed`,
   )
   return summary
 }

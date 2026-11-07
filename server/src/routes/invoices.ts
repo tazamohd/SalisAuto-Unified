@@ -42,7 +42,12 @@ import {
 } from '@salis/contract/rules'
 import { z } from 'zod'
 import { alreadyPosted, postJournalEntry } from '../accounting/posting'
-import { customerPaymentJournal } from '../accounting/accounts'
+import {
+  customerDocumentPosting,
+  customerPaymentJournal,
+  documentReceivable,
+  partnerIdFor,
+} from '../accounting/accounts'
 import { applyCreditNoteEffects } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import {
@@ -814,27 +819,35 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
        * clears it (`zatca/service.ts`). */
       if (after.status === 'unpaid' && !(await alreadyPosted(tx, 'invoice', after.id))) {
         const netHalalas = before.subtotalHalalas - before.discountHalalas
+        const invoiceDate = new Date().toISOString().slice(0, 10)
+        /* F1-05: the customer's partner. Its payment term sets the due date
+         * (else the invoice's own, else today), and its kind or its own
+         * receivable account decides which receivable is debited. */
+        const counterparty = await customerDocumentPosting(
+          tx,
+          before.orgId,
+          before.customerId,
+          invoiceDate,
+          before.dueDate,
+        )
         await postJournalEntry(tx, principal, {
           journal: 'INV',
-          entryDate: new Date().toISOString().slice(0, 10),
+          entryDate: invoiceDate,
           ref: before.code,
           narration: `Invoice ${before.code} issued to ${before.customerName}`,
           source: 'invoice',
           sourceId: after.id,
-          /* F1-04: a customer invoice. `partnerId` is the `customers` id until
-           * F1-05 introduces `partners`; the receivable line falls due on the
-           * invoice's due date. */
           moveType: 'out_invoice',
-          partnerId: before.customerId,
-          invoiceDate: new Date().toISOString().slice(0, 10),
-          invoiceDateDue: before.dueDate,
+          partnerId: counterparty.partnerId,
+          invoiceDate,
+          invoiceDateDue: counterparty.dueDate,
           lines: [
             {
-              role: 'receivableIndividual',
+              ...counterparty.receivable,
               debitHalalas: before.totalHalalas,
-              partnerId: before.customerId,
+              partnerId: counterparty.partnerId,
               name: `Invoice ${before.code}`,
-              dateMaturity: before.dueDate,
+              dateMaturity: counterparty.dueDate,
             },
             { role: 'incomeLabour', creditHalalas: netHalalas, name: `Invoice ${before.code}` },
             { role: 'outputVat', creditHalalas: before.taxHalalas, name: 'VAT' },
@@ -1901,6 +1914,10 @@ export async function settleInvoice(
    * MADA for cards, BNK1 for a transfer or cheque — and to that journal's
    * account role (`customerPaymentJournal`). */
   const paymentJournal = customerPaymentJournal(input.method)
+  /* F1-05: the payment credits the receivable the invoice's issue debited
+   * (individual, corporate or the partner's own), never today's kind. */
+  const receivable = await documentReceivable(tx, invoice.orgId, 'invoice', invoice.id)
+  const paymentPartnerId = await partnerIdFor(tx, { orgId: invoice.orgId, customerId: invoice.customerId })
   await postJournalEntry(tx, principal, {
     journal: paymentJournal.journal,
     entryDate: paidOn,
@@ -1913,13 +1930,13 @@ export async function settleInvoice(
     sourceId: paymentId,
     /* A payment is a plain entry; its receivable line names the customer and
      * matures on the payment date. */
-    partnerId: invoice.customerId,
+    partnerId: paymentPartnerId,
     lines: [
       { role: paymentJournal.role, debitHalalas: amount, name: `Payment ${invoice.code}` },
       {
-        role: 'receivableIndividual',
+        ...receivable,
         creditHalalas: amount,
-        partnerId: invoice.customerId,
+        partnerId: paymentPartnerId,
         name: `Payment ${invoice.code}`,
         dateMaturity: paidOn,
       },
@@ -2046,6 +2063,7 @@ export async function recordCreditNoteRefund(
 
   /* Money leaves through the tender's journal, as a payment arrives. */
   const refundJournal = customerPaymentJournal(input.method)
+  const refundPartnerId = await partnerIdFor(tx, { orgId: invoice.orgId, customerId: invoice.customerId })
   await postJournalEntry(tx, principal, {
     journal: refundJournal.journal,
     entryDate: paidOn,
@@ -2053,12 +2071,12 @@ export async function recordCreditNoteRefund(
     narration: `Refund against credit note ${cn.code} (${invoice.code})`,
     source: 'credit_note_refund',
     sourceId: refund.id,
-    partnerId: invoice.customerId,
+    partnerId: refundPartnerId,
     lines: [
       {
         role: 'customerRefunds',
         debitHalalas: amount,
-        partnerId: invoice.customerId,
+        partnerId: refundPartnerId,
         name: `Refund ${cn.code}`,
         dateMaturity: paidOn,
       },

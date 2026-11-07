@@ -767,6 +767,8 @@ export interface SupplierRow extends EntityMeta {
   contactPhone: string | null
   contactEmail: string | null
   status: 'active' | 'inactive'
+  /** The supplier's partner (finance F1-05). */
+  partnerId?: string | null
 }
 
 /** A requisition, as `GET /procurement/requisitions` presents it (F-022). No
@@ -884,6 +886,8 @@ export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
   email?: string | null
   type?: 'individual' | 'fleet'
   totalSpentHalalas?: number
+  /** The customer's partner (finance F1-05). */
+  partnerId?: string | null
 }
 
 /** `costHalalas` is redacted (null) for a role the margin field rule hides it

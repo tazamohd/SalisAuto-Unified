@@ -54,8 +54,9 @@ interface PostingAmounts {
   narration?: string | null
   /* Odoo `account.move.line` fields (finance F1-04, `drizzle/0148`). Written
    * once at insert, never updated. */
-  /** The counterparty of an AR / AP line: the `customers` id (sales) or the
-   *  `suppliers` id (purchases) until F1-05 adds `partners`. */
+  /** The counterparty of an AR / AP line: the `partners` id (finance F1-05).
+   *  Lines posted before F1-05 hold the `customers` / `suppliers` id, which
+   *  readers resolve through `partners.customer_id` / `supplier_id`. */
   partnerId?: string | null
   /** The line's label, e.g. `Payment INV-2026-0142`. Data, not translated. */
   name?: string | null
@@ -98,8 +99,8 @@ export interface PostingInput {
   /** Odoo's `move_type`; `'entry'` when omitted. An invoice or refund type
    *  also creates the entry's `journal_entry_payment_state` twin. */
   moveType?: MoveType
-  /** The counterparty of the whole entry: the `customers` id (sales) or the
-   *  `suppliers` id (purchases) until F1-05 adds `partners`. */
+  /** The counterparty of the whole entry: the `partners` id (finance F1-05;
+   *  see the line field above for entries posted before it). */
   partnerId?: string | null
   invoiceDate?: string | null
   invoiceDateDue?: string | null

@@ -32,6 +32,7 @@ import { and, asc, eq, lte, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyBaseLogger } from 'fastify'
 import { alreadyPosted, postJournalEntry } from '../accounting/posting'
+import { customerDocumentPosting, documentReceivable, partnerIdFor } from '../accounting/accounts'
 import { applyCreditNoteEffects, applyDebitReversalEffects } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
@@ -66,6 +67,13 @@ export type ZatcaDocumentType = 'invoice' | 'credit_note' | 'debit_note'
  *  the additional charge. Dated at the note's tax point. */
 export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNoteRow): Promise<void> {
   const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  /* F1-05: the additional charge sits on the same receivable as the invoice
+   * it adjusts (so the corporate customer's balance stays on one account);
+   * a note with no posted invoice behind it follows the partner's kind. */
+  const partnerId = await partnerIdFor(tx, { orgId: note.orgId, customerId: note.customerId })
+  const receivable =
+    (note.invoiceId ? await settledReceivableOrNull(tx, note.orgId, note.invoiceId) : null) ??
+    (await customerDocumentPosting(tx, note.orgId, note.customerId, issuedOn.toISOString().slice(0, 10), null)).receivable
   await postJournalEntry(tx, principal, {
     journal: 'INV',
     entryDate: issuedOn.toISOString().slice(0, 10),
@@ -77,14 +85,14 @@ export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNot
      * It has no payment terms of its own, so it falls due on its tax point, as
      * an Odoo invoice with no payment term does. */
     moveType: 'out_invoice',
-    partnerId: note.customerId,
+    partnerId,
     invoiceDate: issuedOn.toISOString().slice(0, 10),
     invoiceDateDue: issuedOn.toISOString().slice(0, 10),
     lines: [
       {
-        role: 'receivableIndividual',
+        ...receivable,
         debitHalalas: note.totalHalalas,
-        partnerId: note.customerId,
+        partnerId,
         name: `Debit note ${note.code}`,
         dateMaturity: issuedOn.toISOString().slice(0, 10),
       },
@@ -96,6 +104,12 @@ export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNot
       { role: 'outputVat', creditHalalas: note.taxHalalas, name: 'VAT' },
     ],
   })
+}
+
+/** The receivable account an invoice's posted entry debited, or null. */
+async function settledReceivableOrNull(tx: Tx, orgId: string, invoiceId: string): Promise<{ accountId: string } | null> {
+  const target = await documentReceivable(tx, orgId, 'invoice', invoiceId)
+  return 'accountId' in target ? target : null
 }
 
 /** The actor the queue writes as. Not a user: a fixed id that reads as the
@@ -543,24 +557,33 @@ export class ZatcaService {
         /* On the invoice's branch (branch reports would otherwise lose B2B
          * revenue) and dated at its tax point, as a B2C invoice's is. */
         const issuedOn = invoice.issuedAt ? new Date(invoice.issuedAt) : settledAt
+        const invoiceDate = issuedOn.toISOString().slice(0, 10)
+        /* F1-05: as on issue — the partner's term, kind and own receivable. */
+        const counterparty = await customerDocumentPosting(
+          tx,
+          invoice.orgId,
+          invoice.customerId,
+          invoiceDate,
+          invoice.dueDate,
+        )
         await postJournalEntry(tx, { ...principal, branchId: invoice.branchId }, {
           journal: 'INV',
-          entryDate: issuedOn.toISOString().slice(0, 10),
+          entryDate: invoiceDate,
           ref: invoice.code,
           narration: `Invoice ${invoice.code} cleared by ZATCA, issued to ${invoice.customerName}`,
           source: 'invoice',
           sourceId: invoice.id,
           moveType: 'out_invoice',
-          partnerId: invoice.customerId,
-          invoiceDate: issuedOn.toISOString().slice(0, 10),
-          invoiceDateDue: invoice.dueDate,
+          partnerId: counterparty.partnerId,
+          invoiceDate,
+          invoiceDateDue: counterparty.dueDate,
           lines: [
             {
-              role: 'receivableIndividual',
+              ...counterparty.receivable,
               debitHalalas: invoice.totalHalalas,
-              partnerId: invoice.customerId,
+              partnerId: counterparty.partnerId,
               name: `Invoice ${invoice.code}`,
-              dateMaturity: invoice.dueDate,
+              dateMaturity: counterparty.dueDate,
             },
             {
               role: 'incomeLabour',

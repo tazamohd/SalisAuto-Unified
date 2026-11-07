@@ -17,6 +17,8 @@
  *  its NULL roles filled — a role an accountant mapped elsewhere keeps their
  *  choice. A role whose template account is missing or archived stays NULL.
  *
+ *  Finance F1-05 adds the template's payment terms, skipped by name.
+ *
  *  Concurrent seeds of one organization — two first postings racing through
  *  `resolveAccounts` — are serialised by a transaction-scoped advisory lock on
  *  the organization, so the second sees the first's rows and inserts nothing.
@@ -30,9 +32,22 @@ import {
   narrowestCoveringGroup,
   type FinanceSeedResult,
 } from '@salis/contract'
-import { accountGroups, accountJournals, branches, chartOfAccounts, companyAccountingSettings } from '../../db/schema'
+import {
+  accountGroups,
+  accountJournals,
+  branches,
+  chartOfAccounts,
+  companyAccountingSettings,
+  paymentTerms,
+} from '../../db/schema'
 import type { Tx } from '../../db/tenant'
-import { SA_GARAGE_ACCOUNTS, SA_GARAGE_GROUPS, SA_GARAGE_JOURNALS, SA_GARAGE_ROLE_ACCOUNTS } from './sa-garage'
+import {
+  SA_GARAGE_ACCOUNTS,
+  SA_GARAGE_GROUPS,
+  SA_GARAGE_JOURNALS,
+  SA_GARAGE_PAYMENT_TERMS,
+  SA_GARAGE_ROLE_ACCOUNTS,
+} from './sa-garage'
 
 /** Serialises every seed of one organization inside the caller's transaction. */
 async function lockOrgSetup(tx: Tx, orgId: string): Promise<void> {
@@ -171,6 +186,37 @@ export async function seedAccountingSettings(tx: Tx, input: { orgId: string; use
   return mapped
 }
 
+/** The template's payment terms (Odoo `account.payment.term`, finance F1-05):
+ *  each one balance line due `netDays` after the invoice date, at the month's
+ *  end when `endOfMonth`. A term is skipped when the organization already has
+ *  a live term of that name — one it renamed keeps its own. Returns the number
+ *  created. */
+export async function seedPaymentTerms(tx: Tx, input: { orgId: string; userId: string | null }): Promise<number> {
+  const { orgId, userId } = input
+  await lockOrgSetup(tx, orgId)
+  const taken = new Set(
+    (
+      await tx
+        .select({ name: paymentTerms.name })
+        .from(paymentTerms)
+        .where(and(eq(paymentTerms.orgId, orgId), isNull(paymentTerms.deletedAt)))
+    ).map((t) => t.name),
+  )
+  const fresh = SA_GARAGE_PAYMENT_TERMS.filter((t) => !taken.has(t.name)).map((t) => ({
+    id: ulid(),
+    orgId,
+    branchId: null,
+    name: t.name,
+    nameAr: t.nameAr,
+    lines: [{ valueType: 'balance', days: t.netDays, endOfMonth: t.endOfMonth }],
+    createdBy: userId,
+    updatedBy: userId,
+  }))
+  if (fresh.length === 0) return 0
+  const created = await tx.insert(paymentTerms).values(fresh).onConflictDoNothing().returning({ id: paymentTerms.id })
+  return created.length
+}
+
 export async function seedFinanceSetup(
   tx: Tx,
   input: { orgId: string; userId: string | null },
@@ -255,5 +301,12 @@ export async function seedFinanceSetup(
   }
   const journalsCreated = await seedTemplateJournals(tx, { orgId, userId })
   const rolesMapped = await seedAccountingSettings(tx, { orgId, userId })
-  return { groupsCreated: newGroups.length, accountsCreated: missing.length, journalsCreated, rolesMapped }
+  const paymentTermsCreated = await seedPaymentTerms(tx, { orgId, userId })
+  return {
+    groupsCreated: newGroups.length,
+    accountsCreated: missing.length,
+    journalsCreated,
+    rolesMapped,
+    paymentTermsCreated,
+  }
 }

@@ -28,7 +28,7 @@ import * as T from '../../app/src/data/generated/tables'
 import { createDb } from '../src/db/client'
 import * as s from '../src/db/schema'
 import { seedAccountType } from './seed-chart'
-import { seedTemplateJournals } from '../src/accounting/templates/seed-finance-setup'
+import { seedPaymentTerms, seedTemplateJournals } from '../src/accounting/templates/seed-finance-setup'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import { parseDisplayDate, parseKilometres } from '../src/present'
 import type { Tx } from '../src/db/tenant'
@@ -109,6 +109,13 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
    *  template's journals — INV, BILL, BNK1, MADA, MISC and one cash journal
    *  per branch (CSH1 Riyadh Main, CSH2 Jeddah). */
   accountJournals: 7,
+  /** Finance F1-05: the template's six payment terms (Immediate, 15/30/60/90
+   *  days, end of month). */
+  paymentTerms: 6,
+  /** Finance F1-05: one partner per customer and per supplier, made by the
+   *  `customers` / `suppliers` sync triggers as the seed inserts them — the
+   *  fixture's customers and the two seeded suppliers. */
+  partners: T.CUSTOMERS.length + 2,
   /** Bank statement lines the design's reconciliation screen had nothing to
    *  match against — the bank side is new (F-028). */
   bankStatements: 5,
@@ -2329,6 +2336,10 @@ export async function seedAll(tx: Tx): Promise<void> {
    * role. */
   await seedTemplateJournals(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
   await seedTemplateJournals(tx, { orgId: SEED.otherOrgId, userId: null })
+  /* Finance F1-05: the template's payment terms, so a customer or supplier
+   * can be given one before the organization's first posting. */
+  await seedPaymentTerms(tx, { orgId: SEED.orgId, userId: SEED.systemUserId })
+  await seedPaymentTerms(tx, { orgId: SEED.otherOrgId, userId: null })
 
   /* Link the portal logins to the customer they are. This runs after `seed()`
    * because the `customers` rows do not exist until it has, and a portal login

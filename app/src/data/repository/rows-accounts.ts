@@ -49,4 +49,61 @@ export type JournalEntryRow = WithMeta<(typeof T.JOURNAL_ENTRIES)[number]> & {
    *  entry. Optional because the fixture build's rows predate both. */
   moveType?: string
   paymentState?: string | null
+  /** Finance F1-05: the counterparty, resolved to its partner. */
+  partnerName?: string | null
+  partnerNameAr?: string | null
+}
+
+/** A payment term (Odoo `account.payment.term`), as
+ *  `GET /accounting/payment-terms` presents it (finance F1-05). No design
+ *  fixture, so declared here. `lines` is the contract's `paymentTermLines`. */
+export interface PaymentTermRow extends EntityMeta {
+  name: string
+  nameAr: string
+  lines: { valueType: 'balance' | 'percent' | 'fixed'; valueHalalas?: number; percent?: number; days: number; endOfMonth: boolean }[]
+  active: boolean
+  odooExternalId?: string
+}
+
+/** A partner (Odoo `res.partner`), as `GET /partners` presents it (finance
+ *  F1-05): the mirror of one customer or supplier (`customerId` /
+ *  `supplierId`) and the accounting fields neither carries. `phone`, `email`,
+ *  `iban` and `bankName` arrive null for a role the field rules hide them
+ *  from. */
+export interface PartnerRow extends EntityMeta {
+  kind: 'customer' | 'vendor' | 'both'
+  isCompany: boolean
+  name: string
+  nameAr: string | null
+  ref: string | null
+  active: boolean
+  customerId: string | null
+  supplierId: string | null
+  vatNumber: string | null
+  crNumber: string | null
+  email: string | null
+  phone: string | null
+  website: string | null
+  lang: 'ar' | 'en' | null
+  buildingNumber: string | null
+  street: string | null
+  streetAr: string | null
+  district: string | null
+  districtAr: string | null
+  city: string | null
+  cityAr: string | null
+  postalCode: string | null
+  additionalNumber: string | null
+  unitNumber: string | null
+  shortAddress: string | null
+  customerKind: 'individual' | 'corporate' | 'insurer' | 'fleet'
+  receivableAccountId: string | null
+  creditLimitHalalas: number | null
+  paymentTermId: string | null
+  payableAccountId: string | null
+  supplierPaymentTermId: string | null
+  bankName: string | null
+  iban: string | null
+  customerRank: number
+  supplierRank: number
 }

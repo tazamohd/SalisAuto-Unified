@@ -18,6 +18,7 @@ import { CustomerFormModal } from './CustomerForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { InvoiceStatusBadge, VehicleStatusBadge } from './badges'
 import { derived, rowId } from './writes'
+import { PartnerAccountingCard } from './PartnerAccountingCard'
 
 /** Customer 360 — `CustomerDetail.dc.html` and `.Mobile.dc.html`.
  *
@@ -311,6 +312,14 @@ export function CustomerDetail() {
           },
         ]}
         sections={[
+          /* Finance F1-05: the customer's partner — identification, National
+           * Address, receivable, payment term and credit limit. */
+          {
+            id: 'accounting',
+            title: 'Accounting',
+            icon: 'Landmark',
+            children: <PartnerAccountingCard partnerId={customer.partnerId} side="customer" />,
+          },
           {
             id: 'history',
             title: 'Service History',

@@ -25,7 +25,7 @@ import { badRequest, forbidden, notFound, versionConflict } from '../http/errors
 import { metaOf, parseListQuery, principalOf } from '../http/context'
 import { findOne, listRows } from '../query'
 import { COLLECTIONS, REDACTIONS, type CollectionDef } from '../registry'
-import { redact, requirePermission } from '../security/permissions'
+import { hasPermission, redact, requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
 import { WRITERS, type Writer } from '../writers'
 
@@ -182,6 +182,27 @@ function expectedVersion(headerValue: unknown, body: unknown): number | null {
   return null
 }
 
+/** `requirePermission` on the collection's module, or — for a collection that
+ *  names `alsoModules` — on the first of those the principal holds the letter
+ *  on (finance F1-05: partners are read on customers *or* procurement). The
+ *  refusal names `def.module` when none grants it. */
+export function requireCollectionPermission(
+  principal: Principal,
+  def: CollectionDef,
+  action: Parameters<typeof requirePermission>[2],
+): void {
+  const holder = def.alsoModules?.find((module) => hasPermission(principal, module, action))
+  requirePermission(principal, holder ?? def.module, action)
+}
+
+/** A written row, with the read-only fields `augment` adds on a read, so the
+ *  create / update response has the shape `GET` returns. */
+async function augmentOne(tx: Tx, def: CollectionDef, row: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (!def.augment) return row
+  const [augmented] = await def.augment(tx, [row])
+  return augmented ?? row
+}
+
 export function registerCollectionRoutes(app: FastifyInstance, deps: RouteDeps): void {
   for (const def of COLLECTIONS) {
     /* Bespoke routers own their path entirely (see `CollectionDef.bespoke`).
@@ -198,11 +219,11 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   app.get(base, async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, def.module, 'v')
+    requireCollectionPermission(principal, def, 'v')
     const query = parseListQuery(request.query)
     /* Soft-deleted rows are visible to whoever may delete, not to whoever may
      * export — same six-letter correction as the DELETE route below. */
-    if (query.includeDeleted) requirePermission(principal, def.module, 'd')
+    if (query.includeDeleted) requireCollectionPermission(principal, def, 'd')
 
     return withTenant(deps.db, principal, async (tx) => {
       const result = await listRows(tx, def, query)
@@ -250,11 +271,11 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
  *  throws before the transaction opens, and nothing was disclosed. */
   app.get(`${base}/export`, async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, def.module, 'x')
+    requireCollectionPermission(principal, def, 'x')
     const query = parseListQuery(request.query)
     /* Soft-deleted rows in an export need the delete grant too, mirroring the
      * list route — an export is not a back door around that check. */
-    if (query.includeDeleted) requirePermission(principal, def.module, 'd')
+    if (query.includeDeleted) requireCollectionPermission(principal, def, 'd')
 
     const { rows, truncated, total, totalIsLowerBound } = await withTenant(deps.db, principal, async (tx) => {
       /* Gather the *whole* scoped set, not a single page. `listRows` is paged
@@ -367,7 +388,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   app.get(`${base}/:id`, async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, def.module, 'v')
+    requireCollectionPermission(principal, def, 'v')
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
       const row = await findOne(tx, def, id)
@@ -401,7 +422,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   app.post(base, async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, def.module, 'c')
+    requireCollectionPermission(principal, def, 'c')
     blockedWhileImpersonating(principal)
     rejectServerOwnedKeys(request.body)
     const parsed = parseOr422(writer.create, request.body)
@@ -432,7 +453,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         after: row,
         ...metaOf(request),
       })
-      return presentRow(def, principal, row)
+      return presentRow(def, principal, await augmentOne(tx, def, row))
     })
 
     reply.code(201)
@@ -441,7 +462,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   app.patch(`${base}/:id`, async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, def.module, 'e')
+    requireCollectionPermission(principal, def, 'e')
     blockedWhileImpersonating(principal)
     rejectServerOwnedKeys(request.body)
     const parsed = parseOr422(writer.update, request.body)
@@ -467,13 +488,13 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         after,
         ...metaOf(request),
       })
-      return presentRow(def, principal, after)
+      return presentRow(def, principal, await augmentOne(tx, def, after))
     })
   })
 
   app.post(`${base}/bulk-update`, async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, def.module, 'e')
+    requireCollectionPermission(principal, def, 'e')
     blockedWhileImpersonating(principal)
     const body = bulkUpdateBody.safeParse(request.body)
     if (!body.success) throw badRequest('Expected { ids: [...], patch: {...} }.')
@@ -519,7 +540,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
      * here granted delete to every role holding view-and-export — accountant on
      * job cards, estimates, inventory and the audit log, technician on the
      * technician portal, customer on the customer portal. */
-    requirePermission(principal, def.module, 'd')
+    requireCollectionPermission(principal, def, 'd')
     /* OC-07: no deletes while acting as somebody else, on any collection. */
     assertNotImpersonating(principal, 'delete')
     const { id } = request.params as { id: string }
@@ -544,7 +565,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   app.post(`${base}/bulk-delete`, async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, def.module, 'd')
+    requireCollectionPermission(principal, def, 'd')
     assertNotImpersonating(principal, 'delete')
     const body = bulkDeleteBody.safeParse(request.body)
     if (!body.success) throw badRequest('Expected { ids: [...] }.')
