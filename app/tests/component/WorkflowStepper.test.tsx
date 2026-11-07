@@ -39,11 +39,11 @@ describe('WorkflowStepper', () => {
   it('announces each step in the board’s bilingual form, with its state', () => {
     const { container } = renderWithProviders(<WorkflowStepper current="Estimate" />)
     expect(steps(container).map((link) => link.getAttribute('aria-label'))).toEqual([
-      'المرحلة 1 من 6: الاستلام · Step 1 of 6: Check-in — مكتملة · done',
+      'المرحلة 1 من 6: الاستلام · Step 1 of 6: Check-In — مكتملة · done',
       'المرحلة 2 من 6: الفحص · Step 2 of 6: Inspection — مكتملة · done',
       'المرحلة 3 من 6: عرض السعر · Step 3 of 6: Estimate — الحالية · current',
       'المرحلة 4 من 6: الإصلاح · Step 4 of 6: Repair',
-      'المرحلة 5 من 6: فحص الجودة · Step 5 of 6: Quality check',
+      'المرحلة 5 من 6: فحص الجودة · Step 5 of 6: Quality Check',
       'المرحلة 6 من 6: التسليم · Step 6 of 6: Delivery',
     ])
   })
@@ -52,7 +52,7 @@ describe('WorkflowStepper', () => {
     const { container } = renderWithProviders(<WorkflowStepper current="Quality Check" />)
     const current = container.querySelectorAll('[aria-current="step"]')
     expect(current).toHaveLength(1)
-    expect(current[0]).toHaveAccessibleName(/Step 5 of 6: Quality check — الحالية · current$/)
+    expect(current[0]).toHaveAccessibleName(/Step 5 of 6: Quality Check — الحالية · current$/)
   })
 
   it('ticks the stages behind, numbers the current one and those to come', () => {

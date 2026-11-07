@@ -12,6 +12,7 @@ import { MobileChromeProvider, useMobileChrome } from './MobileAppBar'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { MobileHeader } from './MobileShell'
+import { OfflineBanner } from '@/components/ui/OfflineBanner'
 
 const DRAWER_ID = 'app-nav-drawer'
 
@@ -186,6 +187,7 @@ function AppShellFrame({ children }: { children: ReactNode }) {
           tabIndex={0}
           className="relative flex-1 overflow-auto focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-salis-blue"
         >
+          <OfflineBanner className="mx-4 mt-3" />
           <div
             className={cn(
               'flex w-full flex-col',

@@ -30,7 +30,9 @@ export type WorkflowFlow = 'job' | 'parts'
 interface StageCopy {
   /** Arabic label, verbatim from `Stepper.dc.html`. */
   ar: string
-  /** English sub-label, verbatim from the same board. */
+  /** English sub-label: the product's own English name for the stage — the
+   *  key, as the sidebar and every stage screen spell it — so the English a
+   *  reader sees on the rail matches the screen they open. */
   en: string
   /** The screen the step opens. */
   href: string
@@ -49,11 +51,11 @@ interface StageCopy {
  *  one exists. A caller with better destinations passes `hrefs`. */
 const FLOWS: Record<WorkflowFlow, readonly (StageCopy & { key: string })[]> = {
   job: [
-    { key: 'Check-In', ar: 'الاستلام', en: 'Check-in', href: '/workshop-check-in' },
+    { key: 'Check-In', ar: 'الاستلام', en: 'Check-In', href: '/workshop-check-in' },
     { key: 'Inspection', ar: 'الفحص', en: 'Inspection', href: '/workshop-inspection' },
     { key: 'Estimate', ar: 'عرض السعر', en: 'Estimate', href: '/workshop-estimate' },
     { key: 'Repair', ar: 'الإصلاح', en: 'Repair', href: '/job-card-detail' },
-    { key: 'Quality Check', ar: 'فحص الجودة', en: 'Quality check', href: '/workshop-qc' },
+    { key: 'Quality Check', ar: 'فحص الجودة', en: 'Quality Check', href: '/workshop-qc' },
     { key: 'Delivery', ar: 'التسليم', en: 'Delivery', href: '/workshop-delivery' },
   ],
   parts: [
