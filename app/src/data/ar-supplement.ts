@@ -4408,5 +4408,111 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "15 days": "15 يوماً",
   "30 days": "30 يوماً",
   "Entered directly": "مُدخل مباشرةً",
+  // ── Finance parity Phase 3 · bank statement import and the match queue ────
+  // docs/plans/FINANCE_ODOO_PARITY_PLAN.md. BankReconciliation.tsx and
+  // screens/finance/bank-api.ts. Two things the Arabic has to keep exactly as
+  // the English says them: that a match posts nothing to the ledger, and that
+  // there is no direct connection to any bank — a softer wording in either
+  // place would be a claim this product cannot make.
+  "Import a statement": "استيراد كشف حساب",
+  "The CSV your bank exports, remapped onto the columns below":
+    "ملف CSV الذي يصدره بنكك، بعد إعادة ترتيب أعمدته لتطابق الأعمدة أدناه",
+  "Statement file (CSV)": "ملف كشف الحساب (CSV)",
+  "Bank account on this statement": "الحساب البنكي في هذا الكشف",
+  "Current account": "الحساب الجاري",
+  "Check the file": "تحقّق من الملف",
+  "Import the statement": "استورد الكشف",
+  "Importing…": "جارٍ الاستيراد…",
+  "Checking…": "جارٍ التحقق…",
+  "Download the template": "تنزيل القالب",
+  "Check for a bank feed": "تحقّق من وجود ربط بنكي",
+  "File checked": "تم التحقق من الملف",
+  "Statement imported": "تم استيراد الكشف",
+  "Nothing was imported": "لم يُستورد شيء",
+  "Could not import the statement": "تعذّر استيراد الكشف",
+  "Could not reach the bank feed": "تعذّر الوصول إلى الربط البنكي",
+  "The file was not imported. Nothing was saved.": "لم يُستورد الملف. ولم يُحفظ شيء.",
+  "The file was refused as a whole. Fix the lines listed and try again.":
+    "رُفض الملف بالكامل. صحّح السطور المذكورة ثم أعد المحاولة.",
+  "Checked only — nothing was written.": "تحقّق فقط — لم يُكتب شيء.",
+  "Nothing was written.": "لم يُكتب شيء.",
+  "lines can be imported.": "سطراً قابلاً للاستيراد.",
+  "lines were read and the file was refused as a whole.":
+    "سطراً قُرئت ورُفض الملف بالكامل.",
+  "statement lines were added.": "سطراً من كشف الحساب أُضيفت.",
+  "This build has no API configured, so no statement can be imported.":
+    "لا توجد في هذه النسخة واجهة برمجة مُهيّأة، فلا يمكن استيراد أي كشف.",
+  "Amounts are whole halalas and the direction carries the sign: SAR 18.40 into the account is 1840 credit. Checking the file writes nothing; importing refuses the whole file if any line is wrong.":
+    "المبالغ بالهللات الصحيحة، والاتجاه هو ما يحمل الإشارة: مبلغ 18.40 ريالاً داخلاً إلى الحساب يُكتب 1840 مع الاتجاه credit. والتحقق من الملف لا يكتب شيئاً، أما الاستيراد فيرفض الملف بالكامل إذا كان أي سطر خاطئاً.",
+  "There is no direct connection to any bank. A live feed needs an agreement nobody has made yet, so this imports the statement your bank already gives you.":
+    "لا يوجد أي اتصال مباشر بأي بنك. فالربط المباشر يحتاج إلى اتفاقية لم تُبرم بعد، ولذلك تُستورد هنا نسخة الكشف التي يمنحك بنكك أصلاً.",
+  "No bank feed is connected": "لا يوجد ربط بنكي",
+  "No bank feed is connected. Import the statement your bank exports as a CSV instead.":
+    "لا يوجد ربط بنكي. استورد كشف الحساب الذي يصدره بنكك بصيغة CSV بدلاً من ذلك.",
+
+  // The queue itself.
+  "Match queue": "قائمة المطابقة",
+  "What is still to reconcile, and what it might be":
+    "ما لم تُسوَّ تسويته بعد، وما يمكن أن يكون",
+  "Reading the match queue…": "جارٍ قراءة قائمة المطابقة…",
+  "The match queue is a server figure": "قائمة المطابقة أرقام يحسبها الخادم",
+  "Suggestions are ranked by the server over every receipt, payment and posted entry in your scope. This build has no API configured, so no suggestion is shown.":
+    "يرتّب الخادم المقترحات بناءً على كل سند قبض ودفعة وقيد مُرحَّل في نطاقك. ولا توجد في هذه النسخة واجهة برمجة مُهيّأة، فلا يُعرض أي مقترح.",
+  "Nothing left to reconcile": "لا شيء بحاجة إلى تسوية",
+  "Every imported statement line is matched to a book entry or ticked off.":
+    "كل سطر مستورد من كشف الحساب مطابَق لقيد في الدفاتر أو مؤشَّر عليه.",
+  "More lines are open than are listed here. The figures above still cover every one of them.":
+    "عدد السطور المفتوحة أكبر مما هو معروض هنا. ومع ذلك فالأرقام أعلاه تشمل كل واحد منها.",
+  "Suggestions are ranked by the server on amount, date and reference. Nothing is matched automatically, however well it scores — identical amounts on one day are common, and only you know which one this is.":
+    "يرتّب الخادم المقترحات بحسب المبلغ والتاريخ والمرجع. ولا تُطابَق أي حركة تلقائياً مهما ارتفعت درجتها — فتكرار المبلغ نفسه في اليوم نفسه أمر شائع، وأنت وحدك من يعرف أي واحدة هي هذه.",
+  "Lines still open": "سطور ما زالت مفتوحة",
+  "Across your whole scope": "في كامل نطاقك",
+  "Already reconciled": "مُسوَّاة بالفعل",
+  "Matched lines": "سطور مطابَقة",
+  "Open deposits": "إيداعات مفتوحة",
+  "Money in, unreconciled": "مبالغ داخلة لم تُسوَّ",
+  "Open withdrawals": "سحوبات مفتوحة",
+  "Money out, unreconciled": "مبالغ خارجة لم تُسوَّ",
+  "Money in": "مبلغ داخل",
+  "Money out": "مبلغ خارج",
+  "Best match": "أفضل تطابق",
+  "Match this": "طابِق هذه",
+  "Tick off with no book entry": "أشِّر عليها دون قيد في الدفاتر",
+  "For a line that is real but is in the books nowhere yet. Nothing is posted either way.":
+    "لسطر حقيقي لكنه غير موجود في الدفاتر بعد. ولا يُرحَّل أي قيد في الحالتين.",
+  "Reconciled with no book entry": "سُوِّيت دون قيد في الدفاتر",
+  "The line is ticked off. No book entry was named and nothing was posted.":
+    "تم التأشير على السطر. ولم يُسمَّ أي قيد في الدفاتر ولم يُرحَّل شيء.",
+  "The statement line is matched. Nothing was posted to the ledger.":
+    "تم مطابقة سطر كشف الحساب. ولم يُرحَّل أي قيد إلى دفتر الأستاذ.",
+  "Nothing in the books scores above": "لا شيء في الدفاتر تتجاوز درجته",
+  "for this line. It may be a bank fee or a charge nobody has posted yet.":
+    "لهذا السطر. وقد يكون رسماً بنكياً أو خصماً لم يُرحِّله أحد بعد.",
+
+  // The book-side kinds and the reasons behind a score. Rendered through t()
+  // from MATCH_KIND_LABEL and MATCH_REASON_LABEL in bank-api.ts, which the
+  // parity test holds to the contract's own lists.
+  "Payment on account": "دفعة على الحساب",
+  "Journal entry": "قيد يومية",
+  "No book entry": "لا قيد في الدفاتر",
+  "Amount matches exactly": "المبلغ مطابق تماماً",
+  "Amount is within one riyal": "المبلغ لا يبعد أكثر من ريال واحد",
+  "Within three days": "خلال ثلاثة أيام",
+  "Within a week": "خلال أسبوع",
+  "Reference matches": "المرجع مطابق",
+  "Reference partly matches": "المرجع مطابق جزئياً",
+  "Strong agreement": "تطابق قوي",
+  "Partial agreement": "تطابق جزئي",
+  "Weak agreement": "تطابق ضعيف",
+
+  // The statement list beneath the queue.
+  "Every imported line, and the book entry each matched one holds":
+    "كل سطر مستورد، والقيد الذي يحمله كل سطر مطابَق",
+  "Which lines to show": "أي السطور تُعرض",
+  "All lines": "كل السطور",
+  "Unreconciled only": "غير المُسوَّاة فقط",
+  "Matched only": "المطابَقة فقط",
+  "Book entry": "القيد في الدفاتر",
+  "In the queue above": "في القائمة أعلاه",
 
 }

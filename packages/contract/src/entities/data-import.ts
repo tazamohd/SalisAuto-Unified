@@ -55,8 +55,13 @@ export interface ImportSpec {
    *  `POST /fuel-logs/import` rather than `POST /data-import/fuelLogs`. The
    *  helpers are shared; the route is not. */
   entity: ImportEntity | string
-  /** The RBAC module whose `c` grant creating one such record already needs. */
-  module: 'customers' | 'vehicles' | 'inventory'
+  /** The RBAC module whose `c` grant creating one such record already needs.
+   *  `accounting` joined the three originals with the bank-statement importer
+   *  (Finance parity Phase 3): a statement line is an `accounting` record, and
+   *  widening this union is how a bespoke importer declares its gate rather
+   *  than inventing a module id — the RBAC matrix is generated and
+   *  parity-tested, and nothing here adds to it. */
+  module: 'customers' | 'vehicles' | 'inventory' | 'accounting'
   columns: readonly ImportColumn[]
   /** The contract schema a row must pass — the same one `POST /{collection}`
    *  validates against, so an import can never accept what a single create would

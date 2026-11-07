@@ -175,6 +175,8 @@ export * from './repository/apis-blk013'
  * reversals and the fiscal period lock. */
 export * from './repository/apis-ledger'
 export * from './repository/apis-receivables'
+/* Phase 3: bank statement import and the reconciliation match queue. */
+export * from './repository/apis-bank'
 export * from './repository/apis-time-clock'
 /* ── V5-01: business registration and verification states ──
  *

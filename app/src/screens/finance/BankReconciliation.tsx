@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMemo, useRef, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
@@ -15,13 +15,24 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import type { BankImportResult, BankMatchSuggestion, BankQueueLine } from '@/data/repository'
 import {
   DateRangeFilter,
   ExportPrintActions,
   ServerScopeNote,
 } from '@/screens/accounting/ReportControls'
 import { downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
-import { matchStatementLine, writeFailureMessage } from './api'
+import {
+  MATCH_KIND_LABEL,
+  MATCH_REASON_LABEL,
+  bank,
+  bankFailureMessage,
+  bankWritable,
+  importTemplateCsv,
+  isFeedNotConfigured,
+  rankSuggestions,
+  targetFor,
+} from './bank-api'
 import { fromHalalas, toHalalas } from './money'
 
 /** Bank reconciliation.
@@ -33,12 +44,40 @@ import { fromHalalas, toHalalas } from './money'
  *  confirmation the bank cleared it, and the screen says as much rather than
  *  dressing a status up as a reconciliation.
  *
- *  The statement side is now real on a live build (F-028): `bankStatements` is a
- *  server collection of imported lines, and an unmatched line is reconciled to a
- *  receipt through `POST /bank-statements/:id/match` — an idempotent, audited,
- *  server-side action. On the fixtures the collection is empty and the accessor
+ *  The statement side is real on a live build (F-028, and Phase 3 of
+ *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md): `bankStatements` is a server
+ *  collection of imported lines, a statement is brought in by
+ *  `POST /bank-statements/import` as a CSV, `GET /bank-statements/match-queue`
+ *  ranks the book entries each open line might be, and
+ *  `POST /bank-statements/:id/match` records one — a receipt, a payment on
+ *  account or a posted journal entry. Every one of those is a server-side,
+ *  audited action. On the fixtures the collection is empty and the accessor
  *  serves nothing, so the honest "no source connected" state stays, and the
- *  `GAP:` test still pins that fixture behaviour. */
+ *  `GAP:` test still pins that fixture behaviour.
+ *
+ *  **Three things this screen does not do, on purpose.**
+ *
+ *  1. **It never sums a page of rows into a money figure (§A10).** The "still
+ *     to reconcile" totals come from `match-queue`, which computes them in SQL
+ *     over every line in the caller's scope — so they do not change when the
+ *     page does.
+ *  2. **It never scores a match itself.** Every score, confidence band, amount
+ *     delta and day gap is the server's, from the one ranking function in the
+ *     contract. A second scorer here would be a second opinion about which
+ *     book entry a bank line is.
+ *  3. **It never accepts a suggestion by itself, at any score.** A workshop
+ *     that takes four identical payments on one Tuesday produces four perfect
+ *     candidates for one line, and only the person reading the statement knows
+ *     which. The highest-ranked suggestion is shown first and still has to be
+ *     pressed.
+ *
+ *  **There is no live bank feed**, and the "Check for a bank feed" control
+ *  exists to say so in the server's own words: the port raises
+ *  `GovAccessNotConfigured` and the route answers 503 with the message in
+ *  Arabic and English (register row G-17,
+ *  `docs/gov-access/bank-feed.md`). Importing the CSV the bank already exports
+ *  is the thing that works.
+ */
 
 type Receipt = RowOf<'receipts'>
 
@@ -136,6 +175,12 @@ export function BankReconciliation() {
           <ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />
         </div>
         <StatRow stats={stats} />
+        {/* The queue, but not the import, on a phone: a phone is where a
+          * reconciliation gets *worked* — one line at a time, with the
+          * suggestions in front of you — and the statement CSV is on the
+          * machine the accountant downloaded it to. The file picker is on the
+          * desktop layout, where the file is. */}
+        {isLive ? <MatchQueueSection /> : null}
         <Section
           title={t('Recorded cash (book side)')}
           subtitle={t('Every receipt the system holds')}
@@ -183,13 +228,16 @@ export function BankReconciliation() {
       <StatRow stats={stats} />
 
       {isLive ? (
-        <StatementSection
-          lines={statementRows}
-          receipts={rows}
-          loading={statements.isLoading}
-          error={statements.error}
-          onRetry={() => void statements.refetch()}
-        />
+        <>
+          <ImportSection />
+          <MatchQueueSection />
+          <StatementSection
+            lines={statementRows}
+            loading={statements.isLoading}
+            error={statements.error}
+            onRetry={() => void statements.refetch()}
+          />
+        </>
       ) : (
         <Section title={t('Bank statement')} subtitle={t('The other side of the match')}>
           <EmptyState
@@ -260,53 +308,584 @@ export function BankReconciliation() {
   )
 }
 
-type Statement = RowOf<'bankStatements'> & { _id?: string }
+/* ============================================================ the import */
 
-/** The bank statement side, live only. Renders the imported statement lines the
- *  server holds and lets an accountant reconcile an unmatched line to a receipt
- *  via `POST /bank-statements/:id/match`. The action is server-side and audited;
- *  the client sends the line and the receipt, never a computed balance. On the
- *  fixtures this never mounts — `bankStatements` is empty and the honest
- *  "no source connected" state shows instead. */
+/** Bringing a statement in as a CSV.
+ *
+ *  **Our column set, not a bank's.** Every bank exports a different shape and
+ *  there is no standard to code against, so the screen publishes the columns
+ *  the server accepts — downloadable as a template — and the accountant
+ *  remaps their download onto it. Guessing at a bank's header row is how a
+ *  debit gets imported as a credit.
+ *
+ *  **Check first, then import.** The check is `?dryRun=true`: the server reads
+ *  and judges the file and writes nothing, which is how the user sees what a
+ *  file would do before it does it. A real import is all-or-nothing — one bad
+ *  line refuses the whole file — and the per-line errors come back with the
+ *  line number a person sees in their editor.
+ *
+ *  The file is read in the browser only to get its text; the parsing, the
+ *  judging and every refusal are the server's.
+ */
+function ImportSection() {
+  const { t, language } = usePreferences()
+  const { can } = useSession()
+  /* Action-level RBAC (S3-3): the import is `accounting:c` and a dry run is
+   * `accounting:v` (`server/src/routes/bank.ts`). The controls a role cannot
+   * use are hidden, not disabled. */
+  const mayCheck = can('accounting', 'v')
+  const mayImport = can('accounting', 'c')
+  const toast = useToast()
+  const client = useQueryClient()
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  const [csv, setCsv] = useState('')
+  const [fileName, setFileName] = useState('')
+  const [account, setAccount] = useState('')
+  const [result, setResult] = useState<BankImportResult | null>(null)
+
+  const run = useMutation({
+    mutationFn: ({ dryRun }: { dryRun: boolean }) =>
+      bank.importStatement({ csv, bankAccount: account || undefined }, { dryRun }),
+    onSuccess: (outcome) => {
+      setResult(outcome)
+      if (outcome.dryRun) {
+        toast.show({
+          title: t('File checked'),
+          description: `${outcome.valid} ${t('of')} ${outcome.rows} ${t('lines can be imported.')}`,
+          error: outcome.errors.length > 0,
+        })
+        return
+      }
+      if (outcome.imported === 0) {
+        toast.show({
+          title: t('Nothing was imported'),
+          description: t('The file was refused as a whole. Fix the lines listed and try again.'),
+          error: true,
+        })
+        return
+      }
+      void client.invalidateQueries({ queryKey: queryKeys.all('bankStatements') })
+      void client.invalidateQueries({ queryKey: ['bank-match-queue'] })
+      setCsv('')
+      setFileName('')
+      if (fileInput.current) fileInput.current.value = ''
+      toast.show({
+        title: t('Statement imported'),
+        description: `${outcome.imported} ${t('statement lines were added.')}`,
+      })
+    },
+    onError: (err) => {
+      setResult(null)
+      toast.show({
+        title: t('Could not import the statement'),
+        description: bankFailureMessage(err, t('The file was not imported. Nothing was saved.'), language),
+        error: true,
+      })
+    },
+  })
+
+  const feed = useMutation({
+    mutationFn: () => bank.sync(),
+    onError: (err) => {
+      toast.show({
+        title: isFeedNotConfigured(err) ? t('No bank feed is connected') : t('Could not reach the bank feed'),
+        description: bankFailureMessage(
+          err,
+          t('No bank feed is connected. Import the statement your bank exports as a CSV instead.'),
+          language,
+        ),
+        error: true,
+      })
+    },
+  })
+
+  if (!mayCheck) return null
+
+  const pickFile = async (file: File | undefined) => {
+    if (!file) return
+    setFileName(file.name)
+    setResult(null)
+    setCsv(await file.text())
+  }
+
+  return (
+    <Section
+      title={t('Import a statement')}
+      subtitle={t('The CSV your bank exports, remapped onto the columns below')}
+    >
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-[11px] text-muted">
+          <span>{t('Statement file (CSV)')}</span>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".csv,text/csv"
+            aria-label={t('Statement file (CSV)')}
+            onChange={(event) => void pickFile(event.target.files?.[0])}
+            className="text-[12px] text-body"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-[11px] text-muted">
+          <span>{t('Bank account on this statement')}</span>
+          <input
+            type="text"
+            value={account}
+            onChange={(event) => setAccount(event.target.value)}
+            aria-label={t('Bank account on this statement')}
+            placeholder={t('Current account')}
+            className="rounded-md border border-divider bg-surface px-2 py-1 text-[12px] text-body"
+          />
+        </label>
+        <Button
+          variant="subtle"
+          size="md"
+          disabled={csv === '' || run.isPending || !bankWritable}
+          onClick={() => run.mutate({ dryRun: true })}
+        >
+          <Icon name="ListChecks" size={15} />
+          {run.isPending && run.variables?.dryRun ? t('Checking…') : t('Check the file')}
+        </Button>
+        {mayImport ? (
+          <Button
+            variant="primary"
+            size="md"
+            disabled={csv === '' || run.isPending || !bankWritable}
+            onClick={() => run.mutate({ dryRun: false })}
+          >
+            <Icon name="FileUp" size={15} />
+            {run.isPending && run.variables?.dryRun === false ? t('Importing…') : t('Import the statement')}
+          </Button>
+        ) : null}
+        <Button
+          variant="subtle"
+          size="md"
+          onClick={() => downloadCsv('bank-statement-template.csv', importTemplateCsv())}
+        >
+          <Icon name="Download" size={15} />
+          {t('Download the template')}
+        </Button>
+        <Button variant="subtle" size="md" disabled={feed.isPending} onClick={() => feed.mutate()}>
+          <Icon name="Landmark" size={15} />
+          {feed.isPending ? t('Checking…') : t('Check for a bank feed')}
+        </Button>
+      </div>
+
+      {fileName ? (
+        <p className="text-[11px] text-muted">
+          <span className="font-mono" dir="ltr">
+            {fileName}
+          </span>
+        </p>
+      ) : null}
+
+      {!bankWritable ? (
+        <p className="flex items-start gap-1.5 text-[11px] text-salis-orange-ink">
+          <Icon name="AlertTriangle" size={12} className="mt-0.5 flex-shrink-0" />
+          {t('This build has no API configured, so no statement can be imported.')}
+        </p>
+      ) : null}
+
+      <p className="flex items-start gap-1.5 text-[11px] text-muted">
+        <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+        {t(
+          'Amounts are whole halalas and the direction carries the sign: SAR 18.40 into the account is 1840 credit. Checking the file writes nothing; importing refuses the whole file if any line is wrong.',
+        )}
+      </p>
+
+      <p className="flex items-start gap-1.5 text-[11px] text-muted">
+        <Icon name="Scale" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+        {t(
+          'There is no direct connection to any bank. A live feed needs an agreement nobody has made yet, so this imports the statement your bank already gives you.',
+        )}
+      </p>
+
+      {result ? <ImportOutcome result={result} /> : null}
+    </Section>
+  )
+}
+
+function ImportOutcome({ result }: { result: BankImportResult }) {
+  const { t } = usePreferences()
+  const refused = result.errors.length > 0
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="flex items-start gap-1.5 text-[12px]">
+        <Icon
+          name={refused ? 'AlertTriangle' : 'CircleCheck'}
+          size={13}
+          className={refused ? 'mt-0.5 flex-shrink-0 text-salis-orange-ink' : 'mt-0.5 flex-shrink-0 text-salis-blue'}
+        />
+        <span className={refused ? 'text-salis-orange-ink' : 'text-salis-blue'}>
+          {result.dryRun
+            ? `${t('Checked only — nothing was written.')} ${result.valid} ${t('of')} ${result.rows} ${t('lines can be imported.')}`
+            : result.imported > 0
+              ? `${result.imported} ${t('statement lines were added.')}`
+              : `${t('Nothing was written.')} ${result.rows} ${t('lines were read and the file was refused as a whole.')}`}
+        </span>
+      </p>
+      {refused ? (
+        <ul className="flex flex-col gap-1 text-[11px] text-salis-orange-ink">
+          {result.errors.map((problem) => (
+            <li key={`${problem.line}-${problem.column ?? 'row'}-${problem.message}`}>
+              <span dir="ltr">
+                {t('Line')} {problem.line}
+                {problem.column ? ` · ${problem.column}` : ''}
+              </span>
+              {' — '}
+              {problem.message}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  )
+}
+
+/* ======================================================== the match queue */
+
+/** The unmatched lines, each with the book entries the server ranked for it.
+ *
+ *  The totals are server aggregates over every line in scope (§A10) — not sums
+ *  of the rows below, which is why they stay put when the page does. The
+ *  suggestions arrive ranked and are re-sorted here only through the
+ *  transcribed ordering the parity test holds to the contract's, so a filter
+ *  cannot reorder them into a different "best".
+ */
+function MatchQueueSection() {
+  const { t, language } = usePreferences()
+  const { can } = useSession()
+  const mayReconcile = can('accounting', 'e')
+  const mayView = can('accounting', 'v')
+  const toast = useToast()
+  const client = useQueryClient()
+
+  const queue = useQuery({
+    queryKey: ['bank-match-queue'],
+    queryFn: () => bank.matchQueue(),
+    enabled: mayView && bankWritable,
+  })
+
+  const accept = useMutation({
+    mutationFn: ({ lineId, suggestion }: { lineId: string; suggestion: BankMatchSuggestion }) =>
+      bank.match(lineId, targetFor(suggestion)),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['bank-match-queue'] })
+      void client.invalidateQueries({ queryKey: queryKeys.all('bankStatements') })
+      toast.show({
+        title: t('Reconciled'),
+        description: t('The statement line is matched. Nothing was posted to the ledger.'),
+      })
+    },
+    onError: (err) => {
+      toast.show({
+        title: t('Could not reconcile'),
+        description: bankFailureMessage(err, t('The line could not be matched. Nothing was saved.'), language),
+        error: true,
+      })
+    },
+  })
+
+  const tick = useMutation({
+    mutationFn: (lineId: string) => bank.match(lineId),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['bank-match-queue'] })
+      void client.invalidateQueries({ queryKey: queryKeys.all('bankStatements') })
+      toast.show({
+        title: t('Reconciled with no book entry'),
+        description: t('The line is ticked off. No book entry was named and nothing was posted.'),
+      })
+    },
+    onError: (err) => {
+      toast.show({
+        title: t('Could not reconcile'),
+        description: bankFailureMessage(err, t('The line could not be matched. Nothing was saved.'), language),
+        error: true,
+      })
+    },
+  })
+
+  if (!mayView) return null
+
+  if (!bankWritable) {
+    return (
+      <Section title={t('Match queue')} subtitle={t('What is still to reconcile, and what it might be')}>
+        <EmptyState
+          icon="ListChecks"
+          title={t('The match queue is a server figure')}
+          description={t(
+            'Suggestions are ranked by the server over every receipt, payment and posted entry in your scope. This build has no API configured, so no suggestion is shown.',
+          )}
+        />
+      </Section>
+    )
+  }
+
+  const data = queue.data
+  const totals = data?.totals
+
+  return (
+    <Section title={t('Match queue')} subtitle={t('What is still to reconcile, and what it might be')}>
+      {queue.error ? (
+        <ErrorState description={queue.error.message} onRetry={() => void queue.refetch()} />
+      ) : (
+        <>
+          {totals ? (
+            <StatRow
+              stats={[
+                {
+                  label: 'Lines still open',
+                  value: totals.openCount,
+                  caption: 'Across your whole scope',
+                  icon: 'ListChecks',
+                  tone: totals.openCount > 0 ? 'warning' : 'info',
+                },
+                {
+                  label: 'Already reconciled',
+                  value: totals.matchedCount,
+                  caption: 'Matched lines',
+                  tone: 'info',
+                },
+                {
+                  label: 'Open deposits',
+                  value: totals.openCredit,
+                  caption: 'Money in, unreconciled',
+                  tone: 'info',
+                },
+                {
+                  label: 'Open withdrawals',
+                  value: totals.openDebit,
+                  caption: 'Money out, unreconciled',
+                  tone: 'warning',
+                },
+              ]}
+            />
+          ) : null}
+
+          {queue.isLoading ? (
+            <p className="text-[12px] text-muted">{t('Reading the match queue…')}</p>
+          ) : (data?.rows.length ?? 0) === 0 ? (
+            <EmptyState
+              icon="CheckCheck"
+              title={t('Nothing left to reconcile')}
+              description={t('Every imported statement line is matched to a book entry or ticked off.')}
+            />
+          ) : (
+            <div className="flex flex-col gap-3">
+              {(data?.rows ?? []).map((line) => (
+                <QueueLineCard
+                  key={line._id}
+                  line={line}
+                  minScore={data?.minScore ?? 0}
+                  mayReconcile={mayReconcile}
+                  busy={accept.isPending || tick.isPending}
+                  onAccept={(suggestion) => accept.mutate({ lineId: line._id, suggestion })}
+                  onTickOff={() => tick.mutate(line._id)}
+                />
+              ))}
+            </div>
+          )}
+
+          {data?.truncated ? (
+            <p className="flex items-start gap-1.5 text-[11px] text-salis-orange-ink">
+              <Icon name="AlertTriangle" size={12} className="mt-0.5 flex-shrink-0" />
+              {t('More lines are open than are listed here. The figures above still cover every one of them.')}
+            </p>
+          ) : null}
+
+          <p className="flex items-start gap-1.5 text-[11px] text-muted">
+            <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+            {t(
+              'Suggestions are ranked by the server on amount, date and reference. Nothing is matched automatically, however well it scores — identical amounts on one day are common, and only you know which one this is.',
+            )}
+          </p>
+          <ServerScopeNote />
+        </>
+      )}
+    </Section>
+  )
+}
+
+function QueueLineCard({
+  line,
+  minScore,
+  mayReconcile,
+  busy,
+  onAccept,
+  onTickOff,
+}: {
+  line: BankQueueLine
+  minScore: number
+  mayReconcile: boolean
+  busy: boolean
+  onAccept: (suggestion: BankMatchSuggestion) => void
+  onTickOff: () => void
+}) {
+  const { t } = usePreferences()
+  const ranked = useMemo(() => rankSuggestions(line.suggestions), [line.suggestions])
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-divider bg-surface p-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[13px] font-semibold text-heading">{line.description}</span>
+          <span className="text-[11px] text-muted" dir="ltr">
+            {line.statementDate}
+            {line.reference ? ` · ${line.reference}` : ''}
+            {line.bankAccount ? ` · ${line.bankAccount}` : ''}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Money
+            sar={fromHalalas(line.amountHalalas)}
+            className={
+              line.direction === 'debit'
+                ? 'font-semibold text-salis-orange-ink'
+                : 'font-semibold text-salis-blue'
+            }
+          />
+          <Badge
+            background={line.direction === 'debit' ? 'var(--tint-orange)' : 'var(--tint-blue)'}
+            color={line.direction === 'debit' ? 'var(--salis-orange-ink)' : 'var(--salis-blue)'}
+          >
+            {t(line.direction === 'debit' ? 'Money out' : 'Money in')}
+          </Badge>
+        </div>
+      </div>
+
+      {ranked.length === 0 ? (
+        <p className="flex items-start gap-1.5 text-[11px] text-muted">
+          <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+          {`${t('Nothing in the books scores above')} ${minScore} ${t('for this line. It may be a bank fee or a charge nobody has posted yet.')}`}
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {ranked.map((suggestion, index) => (
+            <li
+              key={`${suggestion.kind}-${suggestion.id}`}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-subtle px-2 py-1.5"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="flex items-center gap-1.5 text-[12px] text-heading">
+                  <Icon
+                    name={
+                      suggestion.kind === 'receipt'
+                        ? 'Receipt'
+                        : suggestion.kind === 'payment'
+                          ? 'Banknote'
+                          : 'BookOpen'
+                    }
+                    size={13}
+                    className="flex-shrink-0 text-salis-blue"
+                  />
+                  {t(MATCH_KIND_LABEL[suggestion.kind] ?? suggestion.kind)}
+                  {suggestion.code ? (
+                    <span className="font-mono text-[11px] text-muted" dir="ltr">
+                      {suggestion.code}
+                    </span>
+                  ) : null}
+                  {index === 0 ? (
+                    <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+                      {t('Best match')}
+                    </Badge>
+                  ) : null}
+                </span>
+                <span className="text-[11px] text-muted">
+                  {suggestion.label}
+                  {' · '}
+                  <span dir="ltr">{suggestion.onDate}</span>
+                  {' · '}
+                  {suggestion.amount}
+                </span>
+                <span className="flex flex-wrap items-center gap-1 text-[11px] text-muted">
+                  <Icon name="Sparkles" size={11} className="flex-shrink-0 text-salis-blue" />
+                  {`${t('Score')} ${suggestion.score} · ${t(
+                    suggestion.confidence === 'high'
+                      ? 'Strong agreement'
+                      : suggestion.confidence === 'medium'
+                        ? 'Partial agreement'
+                        : 'Weak agreement',
+                  )}`}
+                  {suggestion.reasons.map((reason) => (
+                    <Badge key={reason} background="var(--tint-neutral)" color="var(--text-muted)">
+                      {t(MATCH_REASON_LABEL[reason] ?? reason)}
+                    </Badge>
+                  ))}
+                </span>
+              </div>
+              {mayReconcile ? (
+                <Button
+                  variant={index === 0 ? 'primary' : 'subtle'}
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => onAccept(suggestion)}
+                >
+                  <Icon name="ArrowLeftRight" size={14} />
+                  {t('Match this')}
+                </Button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {mayReconcile ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="subtle" size="sm" disabled={busy} onClick={onTickOff}>
+            <Icon name="Check" size={14} />
+            {t('Tick off with no book entry')}
+          </Button>
+          <span className="text-[11px] text-muted">
+            {t('For a line that is real but is in the books nowhere yet. Nothing is posted either way.')}
+          </span>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/* ====================================================== the whole statement */
+
+type Statement = RowOf<'bankStatements'> & {
+  _id?: string
+  matchKind?: string
+  matchedPaymentId?: string | null
+  matchedJournalEntryId?: string | null
+}
+
+/** Every imported statement line, matched or not — the statement as the bank
+ *  wrote it, which is the view an accountant checks a reconciliation against.
+ *  The match itself is made in the queue above; this is the record of it, and
+ *  it names which kind of book entry each matched line holds. On the fixtures
+ *  this never mounts — `bankStatements` is empty and the honest "no source
+ *  connected" state shows instead. */
 function StatementSection({
   lines,
-  receipts,
   loading,
   error,
   onRetry,
 }: {
   lines: readonly Statement[]
-  receipts: readonly (Receipt & { _id?: string })[]
   loading: boolean
   error: Error | null
   onRetry: () => void
 }) {
   const { t } = usePreferences()
-  /* Action-level RBAC (S3-3): `POST /bank-statements/:id/match` requires
-   * `accounting:e` (`server/src/routes/bank.ts`). The reconcile controls are
-   * hidden, not disabled, from a role without the grant; the statement lines
-   * themselves stay readable. */
-  const { can } = useSession()
-  const mayReconcile = can('accounting', 'e')
-  const toast = useToast()
-  const client = useQueryClient()
-  const [picked, setPicked] = useState<Record<string, string>>({})
+  const [kind, setKind] = useState('all')
 
-  const match = useMutation({
-    mutationFn: ({ lineId, receiptId }: { lineId: string; receiptId?: string }) =>
-      matchStatementLine(lineId, receiptId),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: queryKeys.all('bankStatements') })
-      toast.show({ title: t('Reconciled'), description: t('The statement line is matched to a receipt.') })
-    },
-    onError: (err) => {
-      toast.show({
-        title: t('Could not reconcile'),
-        description: writeFailureMessage(err, t('The line could not be matched. Nothing was saved.')),
-        error: true,
-      })
-    },
-  })
+  const shown = useMemo(
+    () =>
+      lines.filter((line) =>
+        kind === 'all' ? true : kind === 'open' ? !line.matched : Boolean(line.matched),
+      ),
+    [lines, kind],
+  )
+
+  const bookEntry = (line: Statement) => {
+    const id = line.matchedReceiptId ?? line.matchedPaymentId ?? line.matchedJournalEntryId ?? null
+    const label = t(MATCH_KIND_LABEL[line.matchKind ?? 'none'] ?? 'No book entry')
+    return id ? `${label} → ${id}` : label
+  }
 
   const columns: Column<Statement>[] = [
     { header: 'Date', cell: (l) => l.date },
@@ -335,52 +914,29 @@ function StatementSection({
         ),
     },
     {
-      header: 'Reconcile',
-      cell: (l) => {
-        const lineId = String(l._id ?? '')
-        if (l.matched) {
-          return (
-            <span className="text-[11px] text-muted" dir="ltr">
-              {l.matchedReceiptId ? `→ ${l.matchedReceiptId}` : t('cleared')}
-            </span>
-          )
-        }
-        if (!mayReconcile) return <span className="text-[11px] text-muted">{t('Unreconciled')}</span>
-        const busy = match.isPending && match.variables?.lineId === lineId
-        return (
-          <div className="flex flex-wrap items-center gap-2">
-            <Select
-              value={picked[lineId] ?? ''}
-              onChange={(event) => setPicked((prev) => ({ ...prev, [lineId]: event.target.value }))}
-              aria-label={t('Receipt to match')}
-              className="px-2 text-[12px]"
-            >
-              <option value="">{t('No receipt')}</option>
-              {receipts.map((receipt) => (
-                <option key={String(receipt._id ?? receipt.id)} value={String(receipt._id ?? receipt.id)}>
-                  {receipt.id}
-                </option>
-              ))}
-            </Select>
-            <Button
-              variant="subtle"
-              size="sm"
-              disabled={busy}
-              onClick={() => match.mutate({ lineId, receiptId: picked[lineId] || undefined })}
-            >
-              <Icon name="ArrowLeftRight" size={14} />
-              {busy ? t('Matching…') : t('Reconcile')}
-            </Button>
-          </div>
-        )
-      },
+      header: 'Book entry',
+      cell: (l) =>
+        l.matched ? (
+          <span className="text-[11px] text-muted" dir="ltr">
+            {bookEntry(l)}
+          </span>
+        ) : (
+          <span className="text-[11px] text-muted">{t('In the queue above')}</span>
+        ),
     },
   ]
 
   return (
     <Section
       title={t('Bank statement')}
-      subtitle={t('Imported statement lines — reconcile each to a recorded receipt')}
+      subtitle={t('Every imported line, and the book entry each matched one holds')}
+      toolbar={
+        <Select value={kind} onChange={(event) => setKind(event.target.value)} aria-label={t('Which lines to show')}>
+          <option value="all">{t('All lines')}</option>
+          <option value="open">{t('Unreconciled only')}</option>
+          <option value="matched">{t('Matched only')}</option>
+        </Select>
+      }
     >
       {error ? (
         <ErrorState description={error.message} onRetry={onRetry} />
@@ -388,7 +944,7 @@ function StatementSection({
         <DataTable
           caption="Imported bank statement lines"
           columns={columns}
-          rows={lines}
+          rows={shown}
           rowKey={(l) => String(l._id ?? l.reference)}
           loading={loading}
           mobileCard={(l) => (
@@ -415,19 +971,11 @@ function StatementSection({
               <MobileCardRow label={t('Amount')}>
                 <Money sar={fromHalalas(l.amountHalalas)} className="font-semibold text-heading" />
               </MobileCardRow>
-              {l.matched || !mayReconcile ? null : (
-                <MobileCardRow label={t('Reconcile')}>
-                  <Button
-                    variant="subtle"
-                    size="sm"
-                    disabled={match.isPending}
-                    onClick={() => match.mutate({ lineId: String(l._id ?? ''), receiptId: undefined })}
-                  >
-                    <Icon name="ArrowLeftRight" size={14} />
-                    {t('Reconcile')}
-                  </Button>
-                </MobileCardRow>
-              )}
+              <MobileCardRow label={t('Book entry')}>
+                <span className="text-[11px] text-muted" dir="ltr">
+                  {l.matched ? bookEntry(l) : t('In the queue above')}
+                </span>
+              </MobileCardRow>
             </>
           )}
           empty={

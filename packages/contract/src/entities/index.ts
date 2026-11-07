@@ -185,3 +185,6 @@ export * from './branch-stock'
 /* ── Finance parity phase 2: payment terms, aging, partner ledger, allocation ── */
 export * from './receivables'
 /* ── end phase 2 ── */
+/* ── Finance parity phase 3: bank statement import and the match queue ── */
+export * from './bank-reconciliation'
+/* ── end phase 3 ── */

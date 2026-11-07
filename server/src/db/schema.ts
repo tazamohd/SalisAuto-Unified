@@ -3084,16 +3084,38 @@ export const bankStatements = pgTable(
     matched: boolean('matched').notNull().default(false),
     /** The book entry (receipt) this line was reconciled to, once matched. */
     matchedReceiptId: varchar('matched_receipt_id', { length: ULID_LENGTH }),
+    /** The payment this line was reconciled to (`drizzle/0152`) — a payment on
+     *  account, which has no receipt until it is allocated. */
+    matchedPaymentId: varchar('matched_payment_id', { length: ULID_LENGTH }),
+    /** The journal entry this line was reconciled to (`drizzle/0152`) — a bank
+     *  fee, an internal transfer, a direct posting: things that exist in the
+     *  books as an entry and nothing else. */
+    matchedJournalEntryId: varchar('matched_journal_entry_id', { length: ULID_LENGTH }),
     matchedAt: timestamp('matched_at', { withTimezone: true }),
   },
   (t) => ({
     byOrg: index('bank_statements_org_idx').on(t.orgId, t.matched),
     /* ADR-009 Tier 1 (`drizzle/0137`): a statement line matched to a receipt
-     *  that does not exist is a reconciliation of nothing. */
+     *  that does not exist is a reconciliation of nothing. The payment and
+     *  journal-entry references (`drizzle/0152`) carry the same discipline —
+     *  the organization is part of the key, so a match cannot name another
+     *  tenant's row, and `restrict` keeps the target alive. At most one of the
+     *  three is set, held by `bank_statements_one_book_side_check`; which one
+     *  it is *is* the match kind, so no column repeats it. */
     receipt: foreignKey({
       name: 'bank_statements_receipt_fk',
       columns: [t.orgId, t.matchedReceiptId],
       foreignColumns: [receipts.orgId, receipts.id],
+    }).onDelete('restrict'),
+    payment: foreignKey({
+      name: 'bank_statements_payment_fk',
+      columns: [t.orgId, t.matchedPaymentId],
+      foreignColumns: [payments.orgId, payments.id],
+    }).onDelete('restrict'),
+    journalEntry: foreignKey({
+      name: 'bank_statements_journal_entry_fk',
+      columns: [t.orgId, t.matchedJournalEntryId],
+      foreignColumns: [journalEntries.orgId, journalEntries.id],
     }).onDelete('restrict'),
   }),
 )

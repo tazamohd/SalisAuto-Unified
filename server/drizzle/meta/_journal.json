@@ -1063,6 +1063,13 @@
       "when": 1795636993142,
       "tag": "0151_internal_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1795640593142,
+      "tag": "0152_bank_statement_match_targets",
+      "breakpoints": true
     }
   ]
 }

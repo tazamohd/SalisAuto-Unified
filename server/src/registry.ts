@@ -1233,6 +1233,17 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       direction: row.direction,
       matched: row.matched,
       matchedReceiptId: row.matchedReceiptId,
+      /* The two targets `drizzle/0152` added, and the kind derived from which
+       * one is set — never stored, so the two can never disagree. */
+      matchedPaymentId: row.matchedPaymentId,
+      matchedJournalEntryId: row.matchedJournalEntryId,
+      matchKind: row.matchedReceiptId
+        ? 'receipt'
+        : row.matchedPaymentId
+          ? 'payment'
+          : row.matchedJournalEntryId
+            ? 'journal_entry'
+            : 'none',
     }),
   }),
 

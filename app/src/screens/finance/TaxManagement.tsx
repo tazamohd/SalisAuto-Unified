@@ -217,11 +217,19 @@ export function TaxManagement() {
 
 /** The VAT return figure, live only. On a build with an API this replaces the
  *  gap notice with what `GET /accounting/tax/return` computed: output VAT for
- *  the period at the configured rate. Input VAT arrives `inputVatModelled:false`
- *  — expense-side VAT is not tracked yet — so this deliberately shows **no net
- *  payable**: a net that subtracts an input VAT of nothing would read as
- *  reconciled when it is simply not modelled. `financeReports` is null on the
- *  fixtures, so this never mounts there. */
+ *  the period at the configured rate, **and input VAT with it**.
+ *
+ *  Input VAT is real and has been since BLK-013 pack S: posting a supplier
+ *  bill debits 1400 Input VAT (`server/src/routes/payables.ts`), and the
+ *  return sums it from the posted bills in the period
+ *  (`server/src/routes/finance-reports.ts`), answering `inputVatModelled:
+ *  true` with `inputVatStatus: 'recorded'` and a net payable. So the panel
+ *  renders the input side and the net, gated on `inputVatStatus === 'recorded'`
+ *  — the gate stays because the status is the server's to state, and a build
+ *  whose bills were never posted should show the output side alone rather than
+ *  a net that reads as reconciled.
+ *
+ *  `financeReports` is null on the fixtures, so this never mounts there. */
 function TaxReturnPanel({ from, to }: { from: string; to: string }) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()

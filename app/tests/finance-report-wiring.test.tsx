@@ -479,14 +479,21 @@ describe('CashFlowStatement — no activity classification is invented', () => {
 
 // ── BankReconciliation ───────────────────────────────────────────────────────
 
-describe('BankReconciliation — bankStatements + match', () => {
+describe('BankReconciliation — bankStatements, import and the match queue', () => {
   it('fixture: honest that no statement source is connected', async () => {
     const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
     renderScreen(BankReconciliation, { role: 'accountant' })
     expect(screen.getByText('No bank statement source connected')).toBeInTheDocument()
   })
 
-  it('live: renders the imported statement lines with a reconcile action', async () => {
+  /* Phase 3 moved the reconcile action out of this table and into the match
+   * queue, which is a separate endpoint (`GET /bank-statements/match-queue`)
+   * served by `bankApi` — null here, because this file toggles `isLive` and
+   * the collection accessor, not `VITE_API_URL`. So the live expectation is
+   * now: the imported lines render, each says where its match is made, and
+   * the queue states that its figures are the server's rather than inventing
+   * a suggestion. That split is the point — the client never scores a match. */
+  it('live: renders the imported statement lines, each pointing at the match queue', async () => {
     flags.live = true
     rows.bankStatements = [
       {
@@ -500,6 +507,9 @@ describe('BankReconciliation — bankStatements + match', () => {
         direction: 'credit',
         matched: false,
         matchedReceiptId: null,
+        matchedPaymentId: null,
+        matchedJournalEntryId: null,
+        matchKind: 'none',
       },
     ]
     rows.receipts = [{ _id: '01JXRCPT000000000000000001', id: 'RCT-9001', status: 'pending' }]
@@ -507,7 +517,11 @@ describe('BankReconciliation — bankStatements + match', () => {
     renderScreen(BankReconciliation, { role: 'accountant' })
     expect(screen.queryByText('No bank statement source connected')).not.toBeInTheDocument()
     expect(screen.getByText('MADA settlement')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /Reconcile/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('In the queue above').length).toBeGreaterThan(0)
+    expect(screen.getByText('The match queue is a server figure')).toBeInTheDocument()
+    /* And no suggestion, no score and no net figure is invented while the
+     * match-queue endpoint is unreachable. */
+    expect(screen.queryByText('Best match')).not.toBeInTheDocument()
   })
 })
 

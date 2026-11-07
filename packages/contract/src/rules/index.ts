@@ -37,3 +37,6 @@ export * from './labour'
 /* ── Finance parity phase 2: payment allocation ── */
 export * from './receivables'
 /* ── end phase 2 ── */
+/* ── Finance parity phase 3: reconciliation match ranking ── */
+export * from './bank-reconciliation'
+/* ── end phase 3 ── */
