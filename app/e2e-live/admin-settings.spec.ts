@@ -84,8 +84,8 @@ test('the owner records the organization’s VAT and CR numbers in Settings', as
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Organization profile' })).toBeVisible()
 
-  await page.getByLabel('VAT registration number').fill('310122393500003')
-  await page.getByLabel('Commercial registration number').fill('1010203040')
+  await page.getByLabel('Organization VAT registration number').fill('310122393500003')
+  await page.getByLabel('Organization commercial registration number').fill('1010203040')
   await page.getByRole('button', { name: 'Save profile' }).click()
   await expect(page.getByText('Organization profile saved')).toBeVisible()
 

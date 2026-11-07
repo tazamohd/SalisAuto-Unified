@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
 ## The one thing to read first
 
-Of 733 relationships in the model, **318 are backed by a database foreign key** and **415 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 739 relationships in the model, **322 are backed by a database foreign key** and **417 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -138,6 +138,10 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOB-HOLDS-ORG-ID | `job_holds` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-HOLDS-BRANCH-ID | `job_holds` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-HOLDS-JOB-CARD-ID | `job_holds` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-LINE-PROGRESS-ORG-ID | `job_line_progress` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-LINE-PROGRESS-BRANCH-ID | `job_line_progress` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-LINE-PROGRESS-JOB-CARD-ID | `job_line_progress` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID | `job_line_progress` | `estimate_line_id` | `estimate_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-RECEPTION-QUEUE-ENTRIES-ORG-ID | `reception_queue_entries` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID | `reception_queue_entries` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-RECEPTION-QUEUE-ENTRIES-APPOINTMENT-ID | `reception_queue_entries` | `appointment_id` | `appointments` | many-to-one | optional | DECLARED (FK) | yes |
@@ -245,6 +249,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-CUSTOMER-FEEDBACK-CUSTOMER-ID | `customer_feedback` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
 | REL-CHART-OF-ACCOUNTS-ORG-ID | `chart_of_accounts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CHART-OF-ACCOUNTS-BRANCH-ID | `chart_of_accounts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ACCOUNT-GROUPS-ORG-ID | `account_groups` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ACCOUNT-GROUPS-BRANCH-ID | `account_groups` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-ENTRIES-ORG-ID | `journal_entries` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOURNAL-ENTRIES-BRANCH-ID | `journal_entries` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOURNAL-LINES-ORG-ID | `journal_lines` | `org_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -780,6 +786,10 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `inventory_movements` | `transfer_id` |
 | `leads` | `converted_opportunity_id` |
 | `chart_of_accounts` | `parent_id` |
+| `chart_of_accounts` | `odoo_external_id` |
+| `chart_of_accounts` | `group_id` |
+| `account_groups` | `parent_id` |
+| `account_groups` | `odoo_external_id` |
 | `journal_entries` | `source_id` |
 | `insurance_claims` | `incident_id` |
 | `parts_network_requests` | `member_id` |

@@ -65,3 +65,8 @@ app/.npm-cache/
 # left half-finished — and a `git add -A` would otherwise sweep it all in.
 .work/
 .manus/
+
+# Knowledge graph built by `graphify update .`. Regenerated from the tracked
+# sources on demand, and graph.json alone is over GitHub's 100 MB file limit,
+# so a `git add -A` that swept it in would fail the push outright.
+graphify-out/

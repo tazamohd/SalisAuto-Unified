@@ -72,14 +72,14 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks())
 
 describe('the live directory', () => {
-  it('lists an employee with number, name, title, department and salary', () => {
+  it('lists an employee with name, title, department and status — and no salary', () => {
     renderScreen(StaffDirectory, { role: 'hr' })
-    const table = screen.getByRole('table')
-    expect(within(table).getByText('EMP-0001')).toBeInTheDocument()
-    expect(within(table).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
-    expect(within(table).getByText('Technician')).toBeInTheDocument()
-    expect(within(table).getByText('Workshop Operations')).toBeInTheDocument()
-    expect(within(table).getByText('6,500.00')).toBeInTheDocument()
+    const list = screen.getByRole('list')
+    expect(within(list).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
+    expect(within(list).getByText('Technician · Workshop Operations')).toBeInTheDocument()
+    expect(within(list).getByText('active')).toBeInTheDocument()
+    // The board's list does not draw pay, so a glance at the screen never shows it.
+    expect(within(list).queryByText('6,500.00')).not.toBeInTheDocument()
   })
 
   it('opens the employee detail with the full record', () => {
@@ -97,11 +97,12 @@ describe('salary redaction is respected', () => {
     // hides pay from. The row must show the redaction, not a fabricated 0.
     rows.employees = [employee({ salary: null, salaryHalalas: null })]
     renderScreen(StaffDirectory, { role: 'hr' })
+    fireEvent.click(screen.getByText('Yousef Al-Otaibi'))
 
-    const table = screen.getByRole('table')
-    expect(within(table).getByLabelText('Salary hidden for your role')).toBeInTheDocument()
-    expect(within(table).queryByText('0.00')).not.toBeInTheDocument()
-    expect(within(table).queryByText('SAR 0.00')).not.toBeInTheDocument()
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByLabelText('Salary hidden for your role')).toBeInTheDocument()
+    expect(within(dialog).queryByText('0.00')).not.toBeInTheDocument()
+    expect(within(dialog).queryByText('SAR 0.00')).not.toBeInTheDocument()
   })
 })
 

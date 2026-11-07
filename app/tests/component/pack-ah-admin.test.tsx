@@ -128,7 +128,7 @@ describe('Settings — the organization profile', () => {
     const { OrganizationProfileSection } = await import('@/screens/admin/OrganizationProfile')
     renderWithProviders(<OrganizationProfileSection />, { role: 'owner' })
     expect(screen.queryByText('Organization profile')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('VAT registration number')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Organization VAT registration number')).not.toBeInTheDocument()
   })
 
   it('live: warns that invoicing is blocked without a VAT number, and the owner records one', async () => {
@@ -138,7 +138,7 @@ describe('Settings — the organization profile', () => {
     renderWithProviders(<OrganizationProfileSection />, { role: 'owner' })
 
     expect(await screen.findByText(/invoices cannot be issued/)).toBeInTheDocument()
-    await user.type(screen.getByLabelText('VAT registration number'), '300000000000003')
+    await user.type(screen.getByLabelText('Organization VAT registration number'), '300000000000003')
     await user.click(screen.getByRole('button', { name: 'Save profile' }))
     await waitFor(() =>
       expect(live.organizationProfile!.saveProfile).toHaveBeenCalledWith({ name: 'SALIS Auto Workshop', nameAr: null, vatNumber: '300000000000003', crNumber: null }),

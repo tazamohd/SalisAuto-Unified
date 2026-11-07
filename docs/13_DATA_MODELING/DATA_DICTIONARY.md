@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4760 in total.
+Every column of every table, 4799 in total.
 
 ## `organizations`
 
@@ -1156,6 +1156,32 @@ A job waiting on parts, or on an approval no other row holds (CC-10). Recorded, 
 | `job_holds_job_idx` | no | orgId, jobCardId |
 | `job_holds_org_idx` | no | orgId, branchId |
 
+## `job_line_progress`
+
+Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). One live row per estimate line; undo soft-deletes it, so who marked it done and when survives. The repair → qc gate (D-216) counts the approved lines with no live row here.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | FK → jobCards | — | — |
+| `estimate_line_id` | varchar(ULID_LENGTH) | NOT NULL | FK → estimateLines | — | — |
+| `done_at` | timestamptz | NOT NULL | — | now() | — |
+| `done_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `job_line_progress_live_idx` | yes | orgId, estimateLineId |
+| `job_line_progress_job_idx` | no | orgId, jobCardId |
+
 ## `reception_queue_entries`
 
 The reception counter's waiting order (CC-10): a walk-in, or an arrival for a booking. `ticketNumber` counts per branch per Riyadh day and is what the counter calls out and the waiting-room board shows — never the name. A booking arrives once (`reception_queue_entries_appointment_idx`).
@@ -2145,11 +2171,47 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 | `balance_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `children_count` | integer | NOT NULL | — | 0 | — |
 | `parent_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `account_type` | varchar(32) | NOT NULL | — | — | — |
+| `reconcile` | boolean | NOT NULL | — | false | — |
+| `currency` | varchar(3) | nullable | — | — | — |
+| `deprecated` | boolean | NOT NULL | — | false | — |
+| `note` | text | nullable | — | — | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+| `group_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `coa_org_code_idx` | yes | orgId, code |
+| `coa_org_group_idx` | no | orgId, groupId |
 | `chart_of_accounts_org_id_key` | yes | orgId, id |
+
+## `account_groups`
+
+Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of account codes by prefix, nested by `parentId`. Org-level like the chart (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever posted to a group; the chart screen rolls account balances up into it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code_prefix_start` | varchar(24) | NOT NULL | — | — | — |
+| `code_prefix_end` | varchar(24) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `parent_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `odoo_external_id` | varchar(128) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `account_groups_org_range_idx` | yes | orgId, codePrefixStart, codePrefixEnd |
+| `account_groups_org_parent_idx` | no | orgId, parentId |
 
 ## `journal_entries`
 
@@ -6886,6 +6948,8 @@ Quality Control — final inspection process before vehicle delivery. One row pe
 | `inspected_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `inspected_at` | timestamptz | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `checklist` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
+| `result` | varchar(16) | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

@@ -1,18 +1,18 @@
 # MVP Capability Matrix
 
-Generated: 2026-10-24 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-11-07 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 157 | 35.6% |
-| NEEDS OWNERSHIP FIX | 220 | 49.9% |
+| DONE | 157 | 35.8% |
+| NEEDS OWNERSHIP FIX | 218 | 49.7% |
 | MVP GAP | 5 | 1.1% |
 | EXTERNAL DEPENDENCY | 7 | 1.6% |
-| POST-MVP | 28 | 6.3% |
-| FUTURE | 24 | 5.4% |
-| **TOTAL** | **441** | 100% |
+| POST-MVP | 28 | 6.4% |
+| FUTURE | 24 | 5.5% |
+| **TOTAL** | **439** | 100% |
 
 ## Scope classes
 
@@ -20,9 +20,9 @@ The three words the owner is asked to accept. `MVP` is a step of a frozen journe
 
 | Scope class | Screens | Share |
 |---|---:|---:|
-| MVP | 277 | 62.8% |
-| FULL | 136 | 30.8% |
-| REFERENCE | 28 | 6.3% |
+| MVP | 275 | 62.6% |
+| FULL | 136 | 31.0% |
+| REFERENCE | 28 | 6.4% |
 
 Registry status rungs (source of truth, not reclassified silently):
 
@@ -30,7 +30,7 @@ Registry status rungs (source of truth, not reclassified silently):
 |---|---:|---|
 | PRODUCTION_READY | 25 | DONE |
 | TESTED | 65 | DONE |
-| DATA_BACKED | 220 | NEEDS OWNERSHIP FIX |
+| DATA_BACKED | 218 | NEEDS OWNERSHIP FIX |
 | IMPLEMENTED | 72 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
@@ -43,7 +43,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 | Capability | Slice | Scope | Scope class | Screens | Data-backed | Endpoints |
 |---|---|---|---|---:|---:|---:|
-| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 34 | 169 |
+| CAP-ACCOUNTING | ALL | MVP_REQUIRED | MVP | 34 | 34 | 183 |
 | CAP-ACCOUNTING | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 | CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 42 |
 | CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
@@ -53,7 +53,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 111 |
 | CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | FULL | 4 | 4 | 6 |
-| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 12 |
+| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 15 |
 | CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 4 | 4 | 24 |
 | CAP-DESIGNSYSTEM | REFERENCE | REFERENCE_ONLY | REFERENCE | 28 | 0 | 0 |
 | CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 71 |
@@ -63,7 +63,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 19 |
 | CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 2 | 23 |
 | CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 11 | 11 | 66 |
-| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 48 | 46 | 244 |
+| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 48 | 46 | 246 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 38 | 38 | 17 |
@@ -75,13 +75,13 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-VEHICLES | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
 | CAP-WEBSITE | ACQUISITION_ENTRY | MVP_REQUIRED | MVP | 4 | 1 | 2 |
 | CAP-WEBSITE | MARKETING_CONTENT | NOT_FROZEN | FULL | 36 | 0 | 0 |
-| CAP-WORKSHOP | ALL | MVP_REQUIRED | MVP | 44 | 44 | 275 |
+| CAP-WORKSHOP | ALL | MVP_REQUIRED | MVP | 42 | 42 | 281 |
 | CAP-WORKSHOP | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-WORKSHOP | FUTURE | FUTURE | FULL | 1 | 0 | 0 |
 
 ## Reconciliation
 
-Screens: 441 of 441 attributed. Endpoints: 1428 of 1428. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 439 of 439 attributed. Endpoints: 1453 of 1453. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

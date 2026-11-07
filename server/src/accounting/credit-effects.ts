@@ -40,6 +40,7 @@ export const CUSTOMER_REFUNDS_ACCOUNT = {
   code: '2300',
   name: 'Customer Refunds Payable',
   type: 'Liabilities',
+  accountType: 'liability_current',
 } as const
 
 /** Makes sure the organization has account 2300. The chart of accounts exists
@@ -58,6 +59,7 @@ export async function ensureCustomerRefundsAccount(tx: Tx, principal: Principal)
       code: CUSTOMER_REFUNDS_ACCOUNT.code,
       name: CUSTOMER_REFUNDS_ACCOUNT.name,
       type: CUSTOMER_REFUNDS_ACCOUNT.type,
+      accountType: CUSTOMER_REFUNDS_ACCOUNT.accountType,
       balanceHalalas: 0,
       childrenCount: 0,
       createdBy: principal.userId,

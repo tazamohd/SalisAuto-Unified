@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Quality check (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="JobCardDetail.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">فحص الجودة<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Quality check · 5 of 6 · نواف الحربي</span></h1>
+  </header>
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 10px 16px 12px; background: #0F1C2E; border-bottom: 1px solid #22344B">
+    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
+      <span style="height: 6px; border-radius: 999px; background: #0A5ED7"></span><span style="height: 6px; border-radius: 999px; background: #0A5ED7"></span><span style="height: 6px; border-radius: 999px; background: #0A5ED7"></span><span style="height: 6px; border-radius: 999px; background: #0A5ED7"></span><span style="height: 6px; border-radius: 999px; background: #F97316"></span><span style="height: 6px; border-radius: 999px; background: #172A42"></span>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px">
+      <span style="font-weight: 600">قائمة التحقق · Checklist</span>
+      <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #8CC2FF">{{ done }} / {{ count }}</span>
+    </div>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px">
+    <sc-for list="{{ items }}" as="it" hint-placeholder-count="7">
+      <label style="{{ it.rowStyle }}">
+        <input type="checkbox" checked="{{ it.on }}" onChange="{{ it.toggle }}" style="width: 24px; height: 24px; margin: 0; accent-color: #8CC2FF; flex-shrink: 0">
+        <span style="display: flex; flex-direction: column; flex: 1">
+          <span style="font-size: 15px; font-weight: 600">{{ it.ar }}</span>
+          <span style="font-size: 12px; color: #97A6B8">{{ it.en }}</span>
+        </span>
+      </label>
+    </sc-for>
+    <label style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600">ملاحظات تجربة القيادة · Road test notes
+      <textarea rows="2" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #22344B; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 400; color: #E6EDF6; resize: none">6.4 كم — لا صرير، فرملة ممتازة.</textarea>
+    </label>
+  </div>
+
+  <div style="display: flex; gap: 8px; padding: 12px 16px 16px; background: #0F1C2E; border-top: 1px solid #22344B">
+    <a href="JobCardDetail.Mobile.Dark.dc.html" style="display: inline-flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #FFB27A; font-size: 14px; font-weight: 600; text-decoration: none">إعادة · Return</a>
+    <a href="Delivery.Mobile.Dark.dc.html" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">اعتماد الجودة · Approve QC</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { c: { a: true, b: true, c: true, d: true } }; }
+  renderVals() {
+    const C = this.state.c;
+    const defs = [['a', 'التحقق من جميع بنود الإصلاح', 'All repair items verified'], ['b', 'مستويات السوائل مكتملة', 'Fluids topped up'], ['c', 'تجربة القيادة ناجحة', 'Road test passed'], ['d', 'لا توجد لمبات تحذير', 'No warning lights'], ['e', 'إعادة ضبط تذكير الصيانة', 'Service reminder reset'], ['f', 'تنظيف المركبة', 'Vehicle cleaned'], ['g', 'القطع القديمة للعميل', 'Old parts bagged']];
+    const items = defs.map(([k, ar, en]) => {
+      const on = !!C[k];
+      return { ar, en, on, toggle: () => this.setState(s => ({ c: { ...s.c, [k]: !on } })),
+        rowStyle: 'display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 14px; border-radius: 12px; border: 1px solid #22344B; cursor: pointer; background: ' + (on ? '#0E2D57' : '#0F1C2E') };
+    });
+    return { items, done: String(items.filter(i => i.on).length), count: String(items.length) };
+  }
+}
+</script>
+</body>
+</html>

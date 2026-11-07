@@ -652,26 +652,6 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
     ],
   },
   {
-    id: '102',
-    route: '/technician-mobile',
-    title: 'Technician Mobile',
-    subtitle: 'Mobile-optimised view for workshop floor technicians',
-    icon: 'Smartphone',
-    stats: [
-      { label: "Today's Jobs", value: 0, caption: 'Assigned', highlight: true },
-      { label: 'In Progress', value: 0, caption: 'Working on', tone: 'info' },
-      { label: 'Completed', value: 0, caption: 'Today' },
-      { label: 'Pending Parts', value: 0, caption: 'Waiting', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'My Jobs',
-        columns: ['Vehicle', 'Service', 'Bay', 'Priority', 'Status'],
-        empty: { icon: 'Wrench', title: 'No jobs assigned' },
-      },
-    ],
-  },
-  {
     id: '103',
     route: '/technician-app-home',
     title: 'Technician App Home',
@@ -688,27 +668,6 @@ export const TECHNICIANS_PROCUREMENT_DEFS: readonly FeatureDef[] = [
         title: 'Quick Access',
         columns: ['Action', 'Details', 'Status'],
         empty: { icon: 'Home', title: 'No pending actions' },
-      },
-    ],
-  },
-  {
-    id: '104',
-    route: '/technician-app-jobs',
-    title: 'Technician App Jobs',
-    subtitle: 'Job list with quick status updates from mobile',
-    icon: 'Clipboard',
-    stats: [
-      { label: 'My Jobs', value: 0, caption: 'Total assigned', highlight: true },
-      { label: 'Due Today', value: 0, caption: 'Complete by end of day', tone: 'warning' },
-      { label: 'On Hold', value: 0, caption: 'Blocked', tone: 'warning' },
-      { label: 'Avg Time', value: '0h', caption: 'Per job' },
-    ],
-    sections: [
-      {
-        title: 'Job List',
-        searchable: true,
-        columns: ['Vehicle', 'Service', 'Priority', 'Due', 'Status'],
-        empty: { icon: 'Clipboard', title: 'No jobs in your queue' },
       },
     ],
   },

@@ -169,11 +169,14 @@ const schema = z.object({
 
   /** Where vehicle-history share links point — the page a buyer lands on.
    *  Same contract as `APPROVAL_LINK_URL_BASE`: the create route appends
-   *  `?token=…`. Defaults to the dev-time public route. */
+   *  `?token=…`. Defaults to the dev-time public route,
+   *  `/shared-vehicle-history` (app `screens/public/SharedVehicleHistory`).
+   *  Not `/vehicle-history`: that is the staff timeline behind sign-in, and a
+   *  buyer sent there only ever sees the login screen. */
   VEHICLE_HISTORY_URL_BASE: z
     .string()
     .url()
-    .default('http://localhost:5173/vehicle-history'),
+    .default('http://localhost:5173/shared-vehicle-history'),
 
   /** Tight per-IP ceiling on the unauthenticated history-read route. The token
    *  in the URL is the only credential, so the route's budget must not be the
@@ -292,6 +295,29 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     const schemeProblem = publicBaseUrlProblem(approvalBase, { requireHttps: true })
     if (schemeProblem) {
       throw new Error(`APPROVAL_LINK_URL_BASE ${schemeProblem}.`)
+    }
+  }
+  /* The vehicle-history share link carries a single-use token in its query
+   * string just as the approval link does, so the same rules hold: structural
+   * in every environment, public host and https in production. */
+  const historyBase = value.VEHICLE_HISTORY_URL_BASE
+  const historyBaseProblem = publicBaseUrlProblem(historyBase)
+  if (historyBaseProblem) {
+    throw new Error(
+      `VEHICLE_HISTORY_URL_BASE ${historyBaseProblem}. It is the base a vehicle-history share link is built from, ` +
+        'and a token in that link is a credential.',
+    )
+  }
+  if (value.NODE_ENV === 'production') {
+    const historyHostProblem = publicHostProblem(historyBase)
+    if (historyHostProblem) {
+      throw new Error(
+        `VEHICLE_HISTORY_URL_BASE ${historyHostProblem}. A production share link must reach a buyer, not this machine.`,
+      )
+    }
+    const historySchemeProblem = publicBaseUrlProblem(historyBase, { requireHttps: true })
+    if (historySchemeProblem) {
+      throw new Error(`VEHICLE_HISTORY_URL_BASE ${historySchemeProblem}.`)
     }
   }
   return {

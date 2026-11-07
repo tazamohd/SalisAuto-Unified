@@ -9,10 +9,11 @@
  *  Three models, because "only what they're assigned" means different things
  *  to different operators and the choice belongs to the tenant, not to us:
  *
- *  - **`role`** — today's behaviour. The role decides everything; per-user
- *    grants are stored but inert. This stays the default: turning a new access
- *    model on by upgrading is how a workshop arrives one morning to find half
- *    its staff locked out.
+ *  - **`role`** — today's behaviour, and as of 2026-11-07 the **only active
+ *    model** (`ACTIVE_ACCESS_MODELS` below). The role decides everything;
+ *    per-user grants are stored but inert. This stays the default: turning a
+ *    new access model on by upgrading is how a workshop arrives one morning to
+ *    find half its staff locked out.
  *  - **`role_user`** — the role is the baseline, and a per-user grant *edits*
  *    it: an override may widen a cell or narrow it, including to nothing.
  *    Good when most of a role's holders are alike and one or two are not.
@@ -35,6 +36,48 @@ import { rbacActions, rbacModule, rbacRole } from './rbac-matrix'
 
 export const accessModel = z.enum(['role', 'role_user', 'assigned'])
 export type AccessModel = z.infer<typeof accessModel>
+
+/** The access models this release runs. **Role-based access only.**
+ *
+ *  The enum above is the full vocabulary — three models, each with a resolver
+ *  (`server/src/security/user-access.ts`) and a stored policy row — and this
+ *  list is the switch that says which of them a tenant may actually run. The
+ *  decision (2026-11-07) is RBAC alone: the role is the whole answer, per-user
+ *  grants are stored but inert, and the two grant-bearing models are kept in
+ *  the vocabulary so an existing `org_access_policy` row still parses and a
+ *  later release can turn one on by adding it here — nowhere else.
+ *
+ *  Three places read this and nothing else does:
+ *
+ *  - the server's policy loader coerces a stored inactive model to the shipped
+ *    default, so a tenant that chose `assigned` before the switch runs as
+ *    `role` from the next request on, with no row rewritten;
+ *  - `PATCH /admin/access-policy` refuses an inactive model with
+ *    `INACTIVE_ACCESS_MODEL_MESSAGE` in both languages;
+ *  - the Access policy panel renders an inactive model disabled and says so,
+ *    and hides the grant editor while no active model would honour a grant.
+ *
+ *  Branch confinement is not an access model and is not governed by this
+ *  list: it narrows what a role may *see*, not what it may do, and stays
+ *  available on its own switch. */
+export const ACTIVE_ACCESS_MODELS = ['role'] as const satisfies readonly AccessModel[]
+export type ActiveAccessModel = (typeof ACTIVE_ACCESS_MODELS)[number]
+
+export function isAccessModelActive(model: AccessModel): model is ActiveAccessModel {
+  return (ACTIVE_ACCESS_MODELS as readonly AccessModel[]).includes(model)
+}
+
+/** Whether any active model reads per-user grants. While it is false the
+ *  grant table is a record and not an entitlement, and the editor says so. */
+export const GRANTS_IN_FORCE = (ACTIVE_ACCESS_MODELS as readonly AccessModel[]).some((m) => m !== 'role')
+
+/** The refusal `PATCH /admin/access-policy` answers with for a model this
+ *  release does not run. Both languages, because the reason is the whole
+ *  answer — there is nothing the administrator can do about it from here. */
+export const INACTIVE_ACCESS_MODEL_MESSAGE = {
+  en: 'Only role-based access is active in this release. Per-user access models are not available.',
+  ar: 'الوصول المبني على الأدوار هو النموذج الوحيد المُفعَّل في هذه النسخة. نماذج الوصول لكل مستخدم غير متاحة.',
+} as const
 
 /** How far branch confinement reaches.
  *

@@ -16,12 +16,22 @@ From `app/`:
 
 ```
 npm run gates      # registry, expand-assertions, check-no-fake, check-tokens,
-                   # check-i18n, check-a11y, check-headers, check-registry-ratchet,
-                   # lint:css, lint:a11y — ten gates in one chain
+                   # check-ux, check-i18n, check-a11y, check-headers,
+                   # check-permissions, check-icons, check-native, check-store,
+                   # check-design-coverage — thirteen links in one chain
+npm run lint:css   # NOT in `gates`; CI runs it as its own step
+npm run lint:a11y  # NOT in `gates`; CI runs it as its own step
 npm run typecheck
 npm test
 npm run smoke      # routes, behaviour, mobile, brand guard (needs a preview server)
 ```
+
+Read the chain out of `app/package.json`, never out of this file. The list above
+was wrong for a while — it claimed ten links, named a `check-registry-ratchet`
+script that does not exist, and counted `lint:css` and `lint:a11y` as members
+when CI runs them separately. If what you see disagrees with what is written
+here, `package.json` and `.github/workflows/ci.yml` win and this file is the
+thing to fix.
 
 `gates` is a `&&` chain, so it stops at the first failure and the later gates
 never run. When one fails, fix it and re-run the whole chain rather than assuming

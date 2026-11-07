@@ -1,90 +1,123 @@
-import { cn } from '@/lib/cn'
-import { Card } from './Card'
-import { Icon } from './Icon'
-import { usePreferences } from '@/providers/PreferencesProvider'
+import { cn } from "@/lib/cn";
+import { Icon } from "./Icon";
+import { usePreferences } from "@/providers/PreferencesProvider";
 
 /** The six workshop stages, in order. Every stage screen shows the same rail
  *  with its own position marked — in the design each screen hardcoded its own
  *  copy of the list, which is how they drift. */
 export const WORKSHOP_STAGES = [
-  'Check-In',
-  'Inspection',
-  'Estimate',
-  'Repair',
-  'Quality Check',
-  'Delivery',
-] as const
+  "Check-In",
+  "Inspection",
+  "Estimate",
+  "Repair",
+  "Quality Check",
+  "Delivery",
+] as const;
 
-export type WorkshopStage = (typeof WORKSHOP_STAGES)[number]
+export type WorkshopStage = (typeof WORKSHOP_STAGES)[number];
 
-/** Horizontal stage rail. Stages before `current` read as done, `current` is
- *  filled with the gradient, later ones are outlined. */
+/** Horizontal stage rail.
+ *
+ *  Three states, and they differ in lightness as well as hue so the rail
+ *  survives being photocopied, printed, or read by someone who cannot tell
+ *  blue from orange: done is a blue disc with a check, the current stage is an
+ *  orange disc with its number, later stages are a grey disc with theirs. The
+ *  label repeats the distinction in weight and colour, and the connector
+ *  behind a completed stage is blue instead of a hairline.
+ *
+ *  Each stage also carries its position in its accessible name — "Step 4 of 6:
+ *  Repair — current" — because a disc that reads as "4" tells a screen-reader
+ *  user nothing about how far along the car is. */
 export function WorkflowStepper({
   current,
   stages = WORKSHOP_STAGES,
 }: {
-  current: WorkshopStage | string
-  stages?: readonly string[]
+  current: WorkshopStage | string;
+  stages?: readonly string[];
 }) {
-  const { t } = usePreferences()
-  const currentIndex = stages.indexOf(current)
+  const { t, tPair } = usePreferences();
+  const currentIndex = stages.indexOf(current);
 
   return (
-    <Card
-      role="region"
-      aria-label={t('Workflow')}
-      tabIndex={0}
-      className="flex items-center overflow-x-auto rounded-lg px-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue sm:px-6 sm:py-4"
+    <nav
+      aria-label={t("Job stages")}
+      className="w-full rounded-lg border border-border bg-card px-6 py-5"
     >
-      <ol className="flex w-full min-w-max list-none items-center gap-1 p-0 sm:min-w-0 sm:gap-0">
+      {/* An ordered list inside the nav, because the stages have an order and
+          a screen reader should say how many there are before the first one. */}
+      <ol className="flex list-none flex-wrap items-center gap-2 p-0">
         {stages.map((stage, index) => {
-          const isCurrent = index === currentIndex
-          const isDone = index < currentIndex
+          const isCurrent = index === currentIndex;
+          const isDone = index < currentIndex;
+          const { primary, secondary } = tPair(stage);
+          const position = t("Step {n} of {total}")
+            .replace("{n}", String(index + 1))
+            .replace("{total}", String(stages.length));
+          // Stage-specific keys rather than the shared "done": the Arabic has
+          // to agree with "المرحلة", which is feminine, and the generic word in
+          // the dictionary is not.
+          const state = isDone
+            ? t("stage done")
+            : isCurrent
+              ? t("stage current")
+              : t("stage not started");
           return (
-            <li key={stage} className="flex min-w-0 flex-1 items-center">
-              <div
-                className="flex items-center gap-1.5 whitespace-nowrap sm:gap-2"
-                aria-current={isCurrent ? 'step' : undefined}
+            <li
+              key={stage}
+              className="flex min-h-touch flex-[1_1_140px] items-center gap-2.5 px-1"
+              aria-current={isCurrent ? "step" : undefined}
+            >
+              <span
+                role="img"
+                aria-label={`${position}: ${primary} — ${state}`}
+                className={cn(
+                  "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full",
+                  "font-mono text-label",
+                  isDone
+                    ? "bg-salis-blue text-white"
+                    : isCurrent
+                      ? "bg-salis-orange text-on-orange"
+                      : "bg-chip text-muted",
+                )}
               >
+                {isDone ? (
+                  <Icon name="Check" size={16} strokeWidth={2.5} />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span className="flex min-w-0 flex-col leading-tight">
                 <span
                   className={cn(
-                    'flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full',
+                    "truncate text-label",
                     isCurrent
-                      ? 'bg-salis-gradient text-white shadow-[0_2px_8px_rgba(10,94,215,.3)]'
+                      ? "text-salis-orange-ink"
                       : isDone
-                        ? 'bg-salis-blue text-white'
-                        : 'border-[1.5px] border-border-strong bg-inset text-muted'
+                        ? "text-body"
+                        : "text-muted",
                   )}
                 >
-                  {isDone ? (
-                    <Icon name="Check" size={12} strokeWidth={3} />
-                  ) : (
-                    <span className={cn('text-[11px]', isCurrent ? 'font-bold' : 'font-semibold')}>
-                      {index + 1}
-                    </span>
-                  )}
+                  {primary}
                 </span>
-                <span
-                  className={cn(
-                    'font-action text-xs font-semibold',
-                    isCurrent ? 'text-salis-blue' : isDone ? 'text-heading' : 'text-muted'
-                  )}
-                >
-                  {t(stage)}
-                </span>
-              </div>
+                {secondary ? (
+                  <span className="truncate text-caption text-muted">
+                    {secondary}
+                  </span>
+                ) : null}
+              </span>
               {index < stages.length - 1 ? (
-                <div
+                <span
+                  aria-hidden
                   className={cn(
-                    'mx-2.5 h-0.5 flex-1 rounded-sm',
-                    isDone ? 'bg-salis-blue' : 'bg-border'
+                    "h-0.5 min-w-4 flex-1 rounded-sm",
+                    isDone ? "bg-salis-blue" : "bg-border",
                   )}
                 />
               ) : null}
             </li>
-          )
+          );
         })}
       </ol>
-    </Card>
-  )
+    </nav>
+  );
 }

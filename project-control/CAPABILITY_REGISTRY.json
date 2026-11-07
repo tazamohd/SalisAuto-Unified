@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 441,
-    "screensTotal": 441,
-    "endpointsMapped": 1428,
-    "endpointsTotal": 1428
+    "screensMapped": 439,
+    "screensTotal": 439,
+    "endpointsMapped": 1453,
+    "endpointsTotal": 1453
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 275,
+      "endpointCount": 281,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -210,6 +210,7 @@
         "API-INSPECTIONFINDINGS-POSTBULK-DELETE",
         "API-INSPECTIONFINDINGS-POSTBULK-UPDATE",
         "API-INSPECTIONFINDINGS-GETEXPORT",
+        "API-GET-INSPECTION-FINDINGS-SUMMARY",
         "API-INSPECTIONMEDIA-GET-LIST",
         "API-INSPECTIONMEDIA-POST-LIST",
         "API-INSPECTIONMEDIA-DELETEID",
@@ -241,7 +242,11 @@
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
         "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-HOLDS",
+        "API-POST-JOBS-ID-QC-RESULT",
         "API-POST-JOBS-ID-TRANSITION",
+        "API-GET-JOBS-ID-WORK-LINES",
+        "API-POST-JOBS-ID-WORK-LINES-LINEID-DONE",
+        "API-POST-JOBS-ID-WORK-LINES-LINEID-UNDONE",
         "API-JOBS-POSTBULK-DELETE",
         "API-JOBS-POSTBULK-UPDATE",
         "API-JOBS-GETEXPORT",
@@ -340,12 +345,13 @@
         "API-GET-WORKSHOP-BLOCKED-WORK",
         "API-GET-WORKSHOP-CHECK-IN-POLICY",
         "API-GET-WORKSHOP-CHECKLISTS-SUMMARY",
+        "API-GET-WORKSHOP-QC-CHECKLIST",
         "API-GET-WORKSHOP-QC-RESULTS",
         "API-GET-WORKSHOP-QC-SUMMARY",
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
-      "screenCount": 46,
+      "screenCount": 44,
       "screens": [
         "D-AppointmentCalendar",
         "D-Appointments",
@@ -390,11 +396,9 @@
         "F-058",
         "F-090",
         "F-091",
-        "F-102",
-        "F-104",
         "F-207"
       ],
-      "dataBackedScreens": 45,
+      "dataBackedScreens": 43,
       "entities": [
         "appointmentSeries",
         "appointments",
@@ -1039,11 +1043,25 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 169,
+      "endpointCount": 183,
       "endpoints": [
+        "API-ACCOUNTGROUPS-GET-LIST",
+        "API-ACCOUNTGROUPS-POST-LIST",
+        "API-ACCOUNTGROUPS-DELETEID",
+        "API-ACCOUNTGROUPS-GETID",
+        "API-ACCOUNTGROUPS-PATCHID",
+        "API-GET-ACCOUNTING-ACCOUNT-GROUPS-ID-HISTORY",
+        "API-ACCOUNTGROUPS-POSTBULK-DELETE",
+        "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
+        "API-ACCOUNTGROUPS-GETEXPORT",
         "API-CHARTOFACCOUNTS-GET-LIST",
+        "API-CHARTOFACCOUNTS-POST-LIST",
+        "API-CHARTOFACCOUNTS-DELETEID",
         "API-CHARTOFACCOUNTS-GETID",
+        "API-CHARTOFACCOUNTS-PATCHID",
         "API-GET-ACCOUNTING-COA-ID-HISTORY",
+        "API-CHARTOFACCOUNTS-POSTBULK-DELETE",
+        "API-CHARTOFACCOUNTS-POSTBULK-UPDATE",
         "API-CHARTOFACCOUNTS-GETEXPORT",
         "API-EXPENSES-GET-LIST",
         "API-EXPENSES-GETID",
@@ -1251,6 +1269,7 @@
       ],
       "dataBackedScreens": 34,
       "entities": [
+        "accountGroups",
         "chartOfAccounts",
         "expenses",
         "journalEntries",
@@ -2086,7 +2105,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 244,
+      "endpointCount": 246,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2298,8 +2317,10 @@
         "API-GET-PLATFORM-REGISTRATIONS-ID",
         "API-POST-PLATFORM-REGISTRATIONS-ID-REGISTRY-CHECK",
         "API-POST-PLATFORM-REGISTRATIONS-ID-VERIFICATION-STATE",
+        "API-GET-PORTAL-CUSTOMER-JOB-CARDS-ID-GATE-PASS",
         "API-GET-PROCUREMENT-REPORTS-PRICE-COMPARE",
         "API-GET-PUBLIC-ESTIMATES-TOKEN",
+        "API-POST-PUBLIC-ESTIMATES-TOKEN-QUOTE",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-REQUEST-OTP",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-SIGN",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-VERIFY-OTP",
@@ -2582,12 +2603,13 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 18,
+      "endpointCount": 21,
       "endpoints": [
         "API-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID",
         "API-PATCH-CUSTOMER-APP-CATALOGUE-PARTS-ID",
         "API-GET-CUSTOMER-APP-INSURANCE",
         "API-POST-CUSTOMER-APP-INSURANCE-INCIDENTS",
+        "API-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE",
         "API-GET-CUSTOMER-APP-MARKETPLACE",
         "API-GET-CUSTOMER-APP-NOTIFICATION-PREFERENCES",
         "API-PUT-CUSTOMER-APP-NOTIFICATION-PREFERENCES-CHANNEL-EVENT",
@@ -2601,7 +2623,9 @@
         "API-POST-CUSTOMER-APP-PRIVACY-REQUESTS-ID-WITHDRAW",
         "API-GET-CUSTOMER-APP-WALLET",
         "API-POST-CUSTOMER-APP-WALLET-TOKENS",
-        "API-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID"
+        "API-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID",
+        "API-GET-CUSTOMER-APP-WORK",
+        "API-POST-CUSTOMER-APP-WORK-ID-APPROVAL-LINK"
       ],
       "screenCount": 11,
       "screens": [

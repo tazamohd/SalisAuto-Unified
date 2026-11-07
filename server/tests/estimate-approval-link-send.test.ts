@@ -127,6 +127,51 @@ describe('sending the approval link', () => {
     expect(sent).toHaveLength(0)
   })
 
+  it('reaches the owner of a vehicle registered through POST /vehicles when the card names only the car', async () => {
+    /* The live walk's bug: `POST /vehicles` records the owner on
+     * `vehicles.customer_id` and writes no party row, so a card opened for the
+     * car with no customer named got none, and the link had no phone. */
+    const ownerId = await customer('+966500000191')
+    const vehicle = await send('POST', '/vehicles', { plate: `OWN ${ulid().slice(-6)}`, makeModel: 'Toyota Camry 2022', customerId: ownerId })
+    expect(vehicle.statusCode, vehicle.body).toBe(201)
+    const vehicleId = (vehicle.json() as { _id: string })._id
+
+    const job = await send('POST', '/jobs', {
+      customerName: 'Walk-in',
+      vehicleId,
+      vehicleLabel: 'Toyota Camry 2022',
+      service: 'repair',
+    })
+    expect(job.statusCode, job.body).toBe(201)
+    const jobId = (job.json() as { _id: string })._id
+    const card = await send('GET', `/jobs/${jobId}`)
+    expect(card.statusCode, card.body).toBe(200)
+    expect((card.json() as { cust: string }).cust).toMatch(/^Link customer /)
+    const admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1, onnotice: () => {} })
+    try {
+      const [row] = await admin<{ customer_id: string | null }[]>`select customer_id from job_cards where id = ${jobId}`
+      expect(row?.customer_id).toBe(ownerId)
+    } finally {
+      await admin.end({ timeout: 5 })
+    }
+
+    const estimate = await send('POST', '/estimates', {
+      jobCardId: jobId,
+      customerName: 'Walk-in',
+      vehicleLabel: 'Toyota Camry 2022',
+      lines: LINES,
+    })
+    expect(estimate.statusCode, estimate.body).toBe(201)
+    const estimateId = (estimate.json() as { _id: string })._id
+
+    sent.length = 0
+    const issued = await send('POST', `/estimates/${estimateId}/issue-approval-link`, { deliver: { channel: 'sms' } })
+    expect(issued.statusCode, issued.body).toBe(201)
+    expect((issued.json() as { delivery: { outcome: string } }).delivery).toEqual({ channel: 'sms', outcome: 'accepted' })
+    expect(sent).toHaveLength(1)
+    expect(sent[0]).toMatchObject({ channel: 'sms', to: '+966500000191' })
+  })
+
   it('refuses an unknown channel', async () => {
     const { estimateId } = await estimateOnCard(await customer('+966500000104'))
     const issued = await send('POST', `/estimates/${estimateId}/issue-approval-link`, { deliver: { channel: 'email' } })

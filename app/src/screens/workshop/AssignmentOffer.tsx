@@ -51,7 +51,7 @@ import {
 
 /** One key for one job's offer, so the technician's answer and the office's
  *  panel invalidate each other's view of the same record. */
-const offerKey = (jobRef: string | null | undefined) => ['job-assignment', jobRef ?? '']
+export const offerKey = (jobRef: string | null | undefined) => ['job-assignment', jobRef ?? '']
 
 /** The live offer for a job. */
 export function useAssignmentOffer(jobRef: string | null | undefined) {
