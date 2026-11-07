@@ -51,8 +51,15 @@ code. Nothing here has been confirmed with TecAlliance.
   rolls the transaction back. The mock's empty answer *is* logged, flagged as
   a mock, so a lookup log never reads as if a catalogue had been consulted.
 - **The cache is the lookup log**, with a one-day window
-  (`CACHE_TTL_MS` in the route). A purge nulls `articles` and `expires_at` and
-  keeps the row.
+  (`CACHE_TTL_MS` in the route), served only under the transport that wrote
+  the row: switching the deployment to `unconfigured` restores the refusal
+  for every question. A purge nulls `articles` and `expires_at` and keeps
+  the row.
+- **Provenance is the server's to decide.** A reference saved with an
+  `articleId` is accepted only when a non-mock answer this workshop received
+  names that article, and its brand, number and OE numbers are taken from
+  that answer; otherwise the request is refused (422) rather than recorded as
+  typed in.
 - **References need no provider.** Brand, article number and OE numbers on
   one of the workshop's own parts are the workshop's data (`source =
   'manual'`); a reference saved from a catalogue answer carries the provider's

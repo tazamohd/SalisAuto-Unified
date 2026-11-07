@@ -37067,6 +37067,7 @@
         "parts-catalog.PartsCatalogLookupKind",
         "parts-catalog.PartsCatalogSearchResult",
         "parts-catalog.PartsCatalogSearchType",
+        "parts-catalog.PartsCatalogSource",
         "parts-catalog.normalizePartNumber",
         "parts-catalog.partsCatalogSearchQuery"
       ],
@@ -37151,6 +37152,7 @@
         "parts-catalog.PartsCatalogLookupKind",
         "parts-catalog.PartsCatalogSearchResult",
         "parts-catalog.PartsCatalogSearchType",
+        "parts-catalog.PartsCatalogSource",
         "parts-catalog.PartsCatalogVehicleRef",
         "parts-catalog.PartsCatalogVehicleResult",
         "parts-catalog.normalizePartNumber",
@@ -38995,6 +38997,7 @@
       "contracts": [
         "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
         "parts-catalog.PartCatalogReferenceRow",
+        "parts-catalog.PartsCatalogArticle",
         "parts-catalog.normalizePartNumber",
         "parts-catalog.partCatalogReferenceInput"
       ],

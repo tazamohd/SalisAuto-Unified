@@ -60,6 +60,7 @@ import {
   type PartsCatalogLookupRow,
   type PartsCatalogSearchResult,
   type PartsCatalogSearchType,
+  type PartsCatalogSource,
   type PartsCatalogStatus,
   type PartsCatalogVehicleRef,
   type PartsCatalogVehicleResult,
@@ -68,7 +69,7 @@ import { writeAudit } from '../audit/audit'
 import { integrations, partCatalogReferences, parts, partsCatalogLookups, vehicles } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
-import { badRequest, conflict, externalDependencyUnavailable, forbidden, notFound } from '../http/errors'
+import { badRequest, conflict, externalDependencyUnavailable, forbidden, notFound, ruleViolated } from '../http/errors'
 import { IntegrationNotConfigured } from '../integrations/center/port'
 import type { IntegrationConfig } from '../integrations/config'
 import { unconfiguredCatalogMessage, type PartsCatalog, type PartsCatalogAnswer } from '../integrations/tecdoc'
@@ -162,18 +163,38 @@ async function vehicleRef(tx: Tx, orgId: string, vehicleId: string): Promise<Par
   }
 }
 
-/** An earlier, unexpired answer to the same question, or null. The question
- *  is compared normalised, so "34 11 6 794 300" finds "34116794300"'s row. */
+/** The source an answer from the deployment's current transport would carry,
+ *  or null when that transport refuses. A cached answer is served only under
+ *  the transport that produced it: switching the deployment to `unconfigured`
+ *  must restore the refusal for every question, including ones the mock
+ *  answered yesterday, and a live adapter must never hand out a mock's empty
+ *  list as its own. */
+function servableSource(catalog: PartsCatalog): PartsCatalogSource | null {
+  if (catalog.name === 'mock') return 'mock'
+  return catalog.configured ? 'live' : null
+}
+
+/** An earlier, unexpired answer to the same question from the same source,
+ *  or null. The question is compared normalised, so "34 11 6 794 300" finds
+ *  "34116794300"'s row. */
 async function cachedLookup(
   tx: Tx,
   orgId: string,
-  input: { kind: PartsCatalogLookupKind; searchType: PartsCatalogSearchType | null; query: string; vehicleId: string | null },
+  input: {
+    kind: PartsCatalogLookupKind
+    searchType: PartsCatalogSearchType | null
+    query: string
+    vehicleId: string | null
+    source: PartsCatalogSource | null
+  },
   now: Date,
 ) {
+  if (input.source === null) return null
   const conditions = [
     eq(partsCatalogLookups.orgId, orgId),
     eq(partsCatalogLookups.providerKey, PARTS_CATALOG_PROVIDER_KEY),
     eq(partsCatalogLookups.kind, input.kind),
+    eq(partsCatalogLookups.source, input.source),
     eq(partsCatalogLookups.query, input.query),
     isNull(partsCatalogLookups.deletedAt),
     isNotNull(partsCatalogLookups.articles),
@@ -292,6 +313,29 @@ function presentReference(row: typeof partCatalogReferences.$inferSelect): PartC
   }
 }
 
+/** The catalogue article this organization was actually told about, by the
+ *  provider's id, or null. Read from the lookup log's stored answers, mock
+ *  rows excluded: the mock lists no article, so nothing it wrote can match,
+ *  and a reference may claim catalogue provenance only for an article a real
+ *  answer carried. A purged row (articles nulled) no longer vouches for one. */
+async function catalogArticleOnRecord(tx: Tx, orgId: string, articleId: string): Promise<PartsCatalogArticle | null> {
+  const [row] = await tx
+    .select({ articles: partsCatalogLookups.articles })
+    .from(partsCatalogLookups)
+    .where(
+      and(
+        eq(partsCatalogLookups.orgId, orgId),
+        eq(partsCatalogLookups.providerKey, PARTS_CATALOG_PROVIDER_KEY),
+        eq(partsCatalogLookups.mock, false),
+        isNull(partsCatalogLookups.deletedAt),
+        sql`${partsCatalogLookups.articles} @> ${JSON.stringify([{ articleId }])}::jsonb`,
+      ),
+    )
+    .limit(1)
+  const article = ((row?.articles ?? []) as PartsCatalogArticle[]).find((candidate) => candidate.articleId === articleId)
+  return article ?? null
+}
+
 /** The part must be one of this organization's, live. */
 async function requirePart(tx: Tx, orgId: string, partId: string): Promise<void> {
   const [row] = await tx
@@ -344,7 +388,12 @@ export function registerPartsCatalogRoutes(app: FastifyInstance, deps: PartsCata
     try {
       return await withTenant(deps.db, principal, async (tx) => {
         const record = await centerRecord(tx, principal.orgId)
-        const cached = await cachedLookup(tx, principal.orgId, { kind: 'search', searchType: input.type, query, vehicleId: null }, now)
+        const cached = await cachedLookup(
+          tx,
+          principal.orgId,
+          { kind: 'search', searchType: input.type, query, vehicleId: null, source: servableSource(deps.catalog) },
+          now,
+        )
         const asked = { providerKey: PARTS_CATALOG_PROVIDER_KEY, query: input.q.trim(), searchType: input.type }
         if (cached) return { ...asked, ...answerFromCache(cached, input.limit) }
         const answer = await deps.catalog.searchArticles({
@@ -379,7 +428,13 @@ export function registerPartsCatalogRoutes(app: FastifyInstance, deps: PartsCata
         const cached = await cachedLookup(
           tx,
           principal.orgId,
-          { kind: 'vehicle_applicability', searchType: null, query, vehicleId: vehicle.vehicleId },
+          {
+            kind: 'vehicle_applicability',
+            searchType: null,
+            query,
+            vehicleId: vehicle.vehicleId,
+            source: servableSource(deps.catalog),
+          },
           now,
         )
         const asked = { providerKey: PARTS_CATALOG_PROVIDER_KEY, vehicle, query: input.q.trim() }
@@ -460,11 +515,29 @@ export function registerPartsCatalogRoutes(app: FastifyInstance, deps: PartsCata
     requirePermission(principal, MODULE, 'e')
     const partId = (request.params as { partId: string }).partId
     const input = parseOrThrow(partCatalogReferenceInput.safeParse(request.body), 'Invalid catalogue reference.')
-    const normalized = normalizePartNumber(input.articleNumber)
-    if (!normalized) throw badRequest('Enter the article number.', 'articleNumber')
+    if (!normalizePartNumber(input.articleNumber)) throw badRequest('Enter the article number.', 'articleNumber')
 
     const row = await withTenant(deps.db, principal, async (tx) => {
       await requirePart(tx, principal.orgId, partId)
+      /* Provenance is the server's to decide. A reference with an `articleId`
+       * claims a catalogue said so, and that claim is honoured only when a
+       * non-mock answer this organization received names the article; its
+       * brand, number and OE numbers are then taken from that answer, not from
+       * the body. Without such an answer the request is refused rather than
+       * saved as "typed in": the caller asked for provenance it does not have. */
+      const article = input.articleId ? await catalogArticleOnRecord(tx, principal.orgId, input.articleId) : null
+      if (input.articleId && !article) {
+        throw ruleViolated(
+          'No catalogue answer on record for this workshop names that article, so it cannot be saved as a catalogue reference. Record it as typed in instead.',
+          'articleId',
+        )
+      }
+      const brandName = article ? article.brandName : input.brandName.trim()
+      const articleNumber = article ? article.articleNumber : input.articleNumber.trim()
+      const normalized = normalizePartNumber(articleNumber)
+      const oeNumbers = Array.from(
+        new Set((article ? article.oeNumbers : input.oeNumbers).map((n) => n.trim()).filter(Boolean)),
+      )
       const [existing] = await tx
         .select({ id: partCatalogReferences.id })
         .from(partCatalogReferences)
@@ -479,22 +552,18 @@ export function registerPartsCatalogRoutes(app: FastifyInstance, deps: PartsCata
         .limit(1)
       if (existing) throw conflict('This part already carries that article number.')
       const id = ulid()
-      const oeNumbers = Array.from(new Set(input.oeNumbers.map((n) => n.trim()).filter(Boolean)))
       await tx.insert(partCatalogReferences).values({
         id,
         orgId: principal.orgId,
         branchId: null,
         partId,
         providerKey: PARTS_CATALOG_PROVIDER_KEY,
-        /* A reference saved from a catalogue answer carries that answer's id;
-         * one typed in carries none. The source follows from that, not from
-         * anything the client claims. */
-        source: input.articleId ? 'catalog' : 'manual',
-        brandName: input.brandName.trim(),
-        articleNumber: input.articleNumber.trim(),
+        source: article ? 'catalog' : 'manual',
+        brandName,
+        articleNumber,
         articleNumberNormalized: normalized,
         oeNumbers,
-        articleId: input.articleId,
+        articleId: article ? article.articleId : null,
         note: input.note,
         createdBy: principal.userId,
         updatedBy: principal.userId,

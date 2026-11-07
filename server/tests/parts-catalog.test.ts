@@ -283,6 +283,13 @@ describe('GET /parts-catalog/search', () => {
     const other = await api(mockApp).get('/parts-catalog/search?q=34116794300&type=article_number', token)
     expect(other.json().cached).toBe(false)
     expect(other.json().lookupId).not.toBe(body.lookupId)
+
+    /* The cache is served only under the transport that wrote it: the same
+     * question on the unconfigured deployment is refused, not answered from
+     * the mock's row. */
+    const refused = await api(unconfiguredApp).get('/parts-catalog/search?q=34116794300&type=oe_number', token)
+    expect(refused.statusCode, refused.body).toBe(503)
+    expect(refused.json().error.code).toBe('external_dependency_unavailable')
   })
 
   it('a technician may read it; a customer may not', async () => {
@@ -391,16 +398,67 @@ describe('catalogue references on a part', () => {
     expect(duplicate.statusCode, duplicate.body).toBe(409)
   })
 
-  it('a reference saved from a catalogue answer is marked as such', async () => {
+  it('a reference claims catalogue provenance only for an article a catalogue actually returned', async () => {
     const token = await harness.token('manager')
-    const res = await api(mockApp).post(`/parts/${partId}/catalog-references`, token, {
+    /* No answer on record names the article (the mock lists none): refused,
+     * not saved as typed in. */
+    const unknown = await api(mockApp).post(`/parts/${partId}/catalog-references`, token, {
       brandName: 'TRW',
       articleNumber: 'GDB1728',
       articleId: 'tecdoc:12345',
     })
+    expect(unknown.statusCode, unknown.body).toBe(422)
+    expect(unknown.json().error.code).toBe('rule_violated')
+    expect(unknown.json().error.field).toBe('articleId')
+
+    /* A non-mock answer on record — the shape a live adapter will write — and
+     * the reference takes its brand, number and OE numbers from that answer,
+     * not from the body. */
+    await asPlatform(harness, (tx) =>
+      tx.insert(partsCatalogLookups).values({
+        id: '01JA0K7PAAAAAAAAAAAAAAAAK1',
+        orgId: SEED.orgId,
+        branchId: null,
+        providerKey: 'tecdoc',
+        kind: 'search',
+        searchType: 'article_number',
+        query: 'GDB1728',
+        vehicleId: null,
+        resultCount: 1,
+        source: 'live',
+        mock: false,
+        fetchedAt: new Date(),
+        expiresAt: null,
+        articles: [
+          {
+            articleId: 'tecdoc:12345',
+            articleNumber: 'GDB1728',
+            brandName: 'TRW',
+            genericArticleName: 'Brake Pad Set',
+            oeNumbers: ['45022-SNE-A00'],
+            tradeNumbers: [],
+            eanNumbers: [],
+            attributes: [],
+            imageUrl: null,
+          },
+        ],
+        requestedBy: null,
+      }),
+    )
+    const res = await api(mockApp).post(`/parts/${partId}/catalog-references`, token, {
+      brandName: 'Bosch',
+      articleNumber: 'WRONG-1',
+      oeNumbers: ['not-from-the-catalogue'],
+      articleId: 'tecdoc:12345',
+    })
     expect(res.statusCode, res.body).toBe(201)
-    expect(res.json().source).toBe('catalog')
-    expect(res.json().articleId).toBe('tecdoc:12345')
+    expect(res.json()).toMatchObject({
+      source: 'catalog',
+      articleId: 'tecdoc:12345',
+      brandName: 'TRW',
+      articleNumber: 'GDB1728',
+      oeNumbers: ['45022-SNE-A00'],
+    })
   })
 
   it('lists the part’s references, and nothing across the tenant boundary', async () => {

@@ -192,6 +192,13 @@ function SearchPanel() {
     event.preventDefault()
     const trimmed = q.trim()
     if (trimmed.length < 2) return
+    /* The same question again is a request to ask again: after a refusal or
+     * a dropped connection the query key would not change, so the catalogue
+     * would not be asked. */
+    if (submitted && submitted.q === trimmed && submitted.type === type) {
+      void result.refetch()
+      return
+    }
     setSubmitted({ q: trimmed, type })
   }
 

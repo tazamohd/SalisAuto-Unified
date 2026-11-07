@@ -26837,7 +26837,7 @@
         "refuses on the unconfigured deployment, and knows no other organization’s vehicle",
         "lists this organization’s lookups newest first, with the total",
         "records a typed-in reference, normalised for uniqueness, and audits it",
-        "a reference saved from a catalogue answer is marked as such",
+        "a reference claims catalogue provenance only for an article a catalogue actually returned",
         "lists the part’s references, and nothing across the tenant boundary",
         "holds to the inventory grants",
         "withdraws a reference with a soft delete, audited",
