@@ -190,3 +190,4 @@ export * from './repository/apis-time-clock'
  * route can avoid. */
 /* ── V5-03: the Integration Center ── */
 export * from './repository/apis-integration-center'
+export * from './repository/apis-parts-catalog'

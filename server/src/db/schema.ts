@@ -4202,6 +4202,95 @@ export const integrationEvents = pgTable(
   }),
 )
 
+/** The parts-catalogue lookup log (TecDoc, `drizzle/0146`).
+ *
+ *  One row per question a workshop asked the catalogue — a search by article,
+ *  OE or trade number, or the articles for one of its vehicles — with how many
+ *  articles came back and from which transport. `mock` is on the row because
+ *  the only transport this build ships is the mock, and a log that could not
+ *  say so would read like a catalogue had been consulted.
+ *
+ *  `articles` is a bounded cache of the answer: the requirements ask for
+ *  responses to be cached to spare the subscription, so a repeated question
+ *  within `expires_at` is served from here. The row outlives the cache; a
+ *  purge nulls `articles` and `expires_at` and keeps the record of the ask.
+ *  No credential and no provider error body is ever stored here. */
+export const partsCatalogLookups = pgTable(
+  'parts_catalog_lookups',
+  {
+    ...tenant,
+    /** `tecdoc` — the Integration Center's catalog key. */
+    providerKey: varchar('provider_key', { length: 64 }).notNull(),
+    /** `search` · `vehicle_applicability` (CHECK). */
+    kind: varchar('kind', { length: 32 }).notNull(),
+    /** `article_number` · `oe_number` · `trade_number` · `text`; null for a
+     *  vehicle question with no narrowing text. */
+    searchType: varchar('search_type', { length: 24 }),
+    query: varchar('query', { length: 160 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    resultCount: integer('result_count').notNull().default(0),
+    /** `mock` · `live` (CHECK). */
+    source: varchar('source', { length: 16 }).notNull(),
+    mock: boolean('mock').notNull(),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    articles: jsonb('articles').$type<unknown[]>(),
+    requestedBy: varchar('requested_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byOrg: index('parts_catalog_lookups_org_idx').on(t.orgId, t.branchId, t.fetchedAt),
+    byVehicle: index('parts_catalog_lookups_vehicle_idx').on(t.orgId, t.vehicleId),
+    /* ADR-009: a lookup about a vehicle names one of this organization's. */
+    vehicle: foreignKey({
+      name: 'parts_catalog_lookups_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** Catalogue references on a stock part (TecDoc, `drizzle/0146`).
+ *
+ *  A brand's article number and the OE numbers it replaces, recorded against
+ *  one of the workshop's own `parts` rows. A parts clerk types these in today
+ *  (`source = 'manual'`); a catalogue answer saves them tomorrow (`catalog`,
+ *  with the provider's `article_id`). Either way they are the workshop's data
+ *  and need no subscription to read or write. The normalised article number
+ *  is what the partial unique index compares, so "34 11 6 794 300" and
+ *  "34116794300" cannot both be live on one part; the typed form is kept for
+ *  display. */
+export const partCatalogReferences = pgTable(
+  'part_catalog_references',
+  {
+    ...tenant,
+    partId: varchar('part_id', { length: ULID_LENGTH }).notNull(),
+    providerKey: varchar('provider_key', { length: 64 }).notNull(),
+    /** `manual` · `catalog` (CHECK). */
+    source: varchar('source', { length: 16 }).notNull(),
+    brandName: varchar('brand_name', { length: 120 }).notNull(),
+    articleNumber: varchar('article_number', { length: 80 }).notNull(),
+    /** `normalizePartNumber(article_number)` — upper-cased, separators removed. */
+    articleNumberNormalized: varchar('article_number_normalized', { length: 80 }).notNull(),
+    oeNumbers: jsonb('oe_numbers').$type<string[]>().notNull().default([]),
+    /** The catalogue's own id for the article, when the reference came from
+     *  one. Null for a typed-in reference. */
+    articleId: varchar('article_id', { length: 64 }),
+    note: varchar('note', { length: 500 }),
+  },
+  (t) => ({
+    byPart: index('part_catalog_references_part_idx').on(t.orgId, t.partId),
+    liveUnique: uniqueIndex('part_catalog_references_live_idx')
+      .on(t.orgId, t.partId, t.articleNumberNormalized)
+      .where(sql`${t.deletedAt} IS NULL`),
+    /* ADR-009: a reference belongs to one of this organization's parts. */
+    part: foreignKey({
+      name: 'part_catalog_references_part_fk',
+      columns: [t.orgId, t.partId],
+      foreignColumns: [parts.orgId, parts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
 export const kbProcedures = pgTable('kb_procedures', {
   ...tenant,
   code: varchar('code', { length: 32 }).notNull(),

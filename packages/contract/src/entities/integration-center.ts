@@ -215,14 +215,27 @@ const MESSAGING_CREDENTIAL_KEYS = [
   'MESSAGING_SENDER_ID',
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
+/** The fields a TecAlliance (TecDoc) catalogue subscription issues, by name.
+ *  Tenant-scoped: the subscription is the workshop's, not the deployment's,
+ *  so the Center seals these per organization. Shared with the parts
+ *  catalogue entity (`parts-catalog.ts`) so the form and the port cannot
+ *  disagree on a field name. What exactly a subscription is issued, and for
+ *  which TecAlliance environment, is an open question in
+ *  `docs/gov-access/tecdoc.md` — these are the two names every published
+ *  description of the catalogue web service agrees on, and nothing more. */
+export const TECDOC_CREDENTIAL_KEYS = ['TECDOC_API_KEY', 'TECDOC_PROVIDER_ID'] as const
 
 /** The catalog.
  *
- *  Three entries carry an adapter — the ZATCA e-invoicing service
+ *  Four entries carry an adapter — the ZATCA e-invoicing service
  *  (`server/src/zatca`), the card gateway (`server/src/integrations/
- *  payments.ts`) and the SMS/WhatsApp provider (`server/src/integrations/
- *  messaging.ts`). They are the reference shape: the Center reports what
- *  those three already decide, and changes nothing about how they behave.
+ *  payments.ts`), the SMS/WhatsApp provider (`server/src/integrations/
+ *  messaging.ts`) and the TecDoc parts catalogue (`server/src/integrations/
+ *  tecdoc.ts`). The first three are the reference shape: the Center reports
+ *  what those modules already decide, and changes nothing about how they
+ *  behave. The fourth is the tenant-scoped shape: it reports on the
+ *  workshop's sealed credential set and on the deployment's transport, and
+ *  reaches no provider, because no live catalogue adapter ships.
  *
  *  The rest are listed and not connected. Where an authority is involved the
  *  boundary is `docs/gov-access/REGISTER.md`, and the entry's `hasAdapter` is
@@ -323,6 +336,19 @@ export const INTEGRATION_CATALOG: readonly IntegrationCatalogEntry[] = [
     scope: 'tenant',
     credentialKeys: [],
     hasAdapter: false,
+  },
+  {
+    key: 'tecdoc',
+    nameEn: 'TecDoc parts catalogue (TecAlliance)',
+    nameAr: 'كتالوج قطع الغيار TecDoc (تيك أليانس)',
+    category: 'automotive',
+    icon: 'PackageSearch',
+    /* The workshop's own subscription, sealed per organization. The adapter
+     * reports on the sealed set and the deployment's transport; no live
+     * provider call ships (`server/src/integrations/tecdoc.ts`). */
+    scope: 'tenant',
+    credentialKeys: TECDOC_CREDENTIAL_KEYS,
+    hasAdapter: true,
   },
   {
     key: 'insurer_claims',

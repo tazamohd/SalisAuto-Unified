@@ -31,6 +31,8 @@
 // "Support-Chat-Dashboard": "callcenter"
 // "VAT-Settings" / "ZATCA-Settings" / "Zakat-Settings": "accounting"
 // "Tasks": "crm"
+// "Parts-Catalogue": "inventory" (the TecDoc catalogue screen reads and
+// writes the `inventory` module's own `parts` and their catalogue references)
 // entries in SCREEN_MODULE, were added by
 // hand alongside the matching FIELD_RULES entry in project/gms-data.js (DVHC,
 // Sprint 2, P0; Canned Jobs, build-order item 5; Warranty Management, BLK-004;
@@ -1308,6 +1310,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "ApprovalInbox": "approvals",
   "DeclinedJobs": "estimates",
   "CannedJobs": "estimates",
+  "Parts-Catalogue": "inventory",
   "HealthCheckReport": "jobcards",
   "Warranty-Management": "accounting",
   "Internal-Warehouse": "inventory",

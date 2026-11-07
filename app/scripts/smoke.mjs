@@ -1507,6 +1507,7 @@ const EXPECTED_TEXT = {
   '/public-portal/supply-chain': "PublicPortal · SupplyChain",
   '/customer-portal/health-check-report': "HealthCheckReport",
   '/canned-jobs': "CannedJobs",
+  '/parts-catalogue': "Parts Catalogue",
   '/customer-portal/vehicles': "CustomerPortal · Vehicles",
   '/find-a-garage': "PublicPortal · FindGarage",
   '/customer-register': "CustomerRegister",

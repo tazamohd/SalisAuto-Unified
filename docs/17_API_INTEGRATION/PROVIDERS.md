@@ -34,7 +34,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 | Y | WebAuthn / passkeys | `WEBAUTHN_*` set | `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` | — |
 | Y | OIDC SSO | IdP configured | `SSO_REDIRECT_URIS`, plus either `SSO_ISSUER_URL`/`SSO_CLIENT_ID`/`SSO_CLIENT_SECRET`/`SSO_ORG_SLUG`, or `AUTH_ENCRYPTION_KEY` for per-organization IdPs | — |
 
-**Deferred, not built:** a live OBD bridge (`OBD_TRANSPORT` has no live value; device commands keep refusing) and BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only.
+**Deferred, not built:** a live OBD bridge (`OBD_TRANSPORT` has no live value; device commands keep refusing), a live TecDoc parts-catalogue adapter (`TECDOC_TRANSPORT` has no live value; lookups keep refusing — §8) and BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only.
 
 ---
 
@@ -265,3 +265,33 @@ Contract tests run each live adapter against a local HTTP (or SMTP) mock of the 
 | `server/tests/mfa-sso.test.ts` | RFC 6238 vectors, TOTP enrol/confirm/verify/replay/recovery/disable, software-authenticator passkeys (origin, clone, forged key), OIDC with PKCE, linking, cross-tenant and unverified-email refusal, nonce, redirect allow-list |
 
 The pre-existing suites still assert the unconfigured 503 for every provider.
+
+---
+
+## 8. Z — TecDoc parts catalogue (TecAlliance) — no live adapter
+
+Code: `server/src/integrations/tecdoc.ts` (the port), `server/src/routes/parts-catalog.ts` (the routes), `server/src/integrations/center/adapters.ts` `tecdocAdapter` (the Integration Center check). Open questions: `docs/gov-access/tecdoc.md`.
+
+### 8.1 How it works
+
+The catalogue follows the OBD and vision idiom rather than the Moyasar one, because no adapter ships:
+
+- `TECDOC_TRANSPORT=unconfigured` (default) — every lookup (`GET /parts-catalog/search`, `GET /parts-catalog/vehicles/:id/articles`) answers 503 `external_dependency_unavailable` with the reason in Arabic and English, naming whether the workshop's credentials or the deployment's adapter is outstanding. Nothing is logged and nothing is sent.
+- `TECDOC_TRANSPORT=mock` — the development/test transport. Every lookup answers with **no article**, `source: 'mock'`, `mock: true`, and is logged as a mock in `parts_catalog_lookups`. The Integration Center reports it as `sandbox`.
+- There is no `live` value, and no provider URL or key is declared in the environment: the adapter that does not exist yet adds what it needs.
+
+What works without a provider: `GET /parts-catalog/status` (whose move it is), the lookup log (`GET /parts-catalog/lookups`), and a part's catalogue references (`/parts/:partId/catalog-references` — brand, article number, OE numbers, recorded by a parts clerk and audited).
+
+### 8.2 Keys
+
+Unlike every other pack here, the subscription is the **workshop's**, so its credentials are not environment keys. The Integration Center entry `tecdoc` (tenant-scoped) seals `TECDOC_API_KEY` and `TECDOC_PROVIDER_ID` per organization under `AUTH_ENCRYPTION_KEY`. Field names are stored in clear; values are never returned by any route and are read by no transport in this build.
+
+| Key | Where | Meaning |
+| --- | --- | --- |
+| `TECDOC_TRANSPORT` | environment | `unconfigured` (default) or `mock` |
+| `TECDOC_API_KEY` | Integration Center, per workshop | the subscription's API key (name declared; value sealed) |
+| `TECDOC_PROVIDER_ID` | Integration Center, per workshop | the subscription's provider number (name declared; value sealed) |
+
+### 8.3 Go-live
+
+Not possible from configuration alone. The steps, in order, are in `docs/gov-access/tecdoc.md`: settle the licence and account model, confirm the credential fields and environments, write the adapter against the provider's documentation (endpoint, methods, paging, Arabic), decide the vehicle mapping, confirm the caching terms, and add the organization-scoped credential unsealer the adapter needs. Until then the status surfaces keep saying `needs_credentials` or `sandbox`, and never `live`.

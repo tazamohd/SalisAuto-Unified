@@ -144,6 +144,7 @@ export * from './registration'
 /* -- end V5-01 -- */
 /* -- V5-03: the Integration Center's one status model -- */
 export * from './integration-center'
+export * from './parts-catalog'
 /* -- end V5-03 -- */
 /* -- V5-04: data retention policies and the data-class taxonomy -- */
 export * from './retention'

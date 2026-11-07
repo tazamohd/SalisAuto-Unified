@@ -22,6 +22,7 @@ import { PartsAvailability } from '../parts/PartsAvailability'
 import { BarcodeScanner } from '../parts/BarcodeScanner'
 import { Interactive3DParts } from '../parts/Interactive3DParts'
 import { PurchaseOrdersList } from '../parts/PurchaseOrdersList'
+import { PartsCatalogue } from '../parts/PartsCatalogue'
 import {
   PartsNetworkDashboard,
   PartsNetworkRequests,
@@ -46,6 +47,9 @@ export const SCREENS: DomainScreens = {
   'Barcode-Scanner': BarcodeScanner,
   'Interactive-3D-Parts': Interactive3DParts,
   'Purchase-Orders': PurchaseOrdersList,
+  /* TecDoc parts catalogue: the boundary screen — status, the server's own
+   * refusal, the lookup log, and a part's catalogue references. */
+  'Parts-Catalogue': PartsCatalogue,
   // These three feature-map routes duplicated PartsNetwork.tsx's own
   // dashboard/requests/incoming screens under a second, spec-only path —
   // right down to a second copy of the same fabricated fixture rows

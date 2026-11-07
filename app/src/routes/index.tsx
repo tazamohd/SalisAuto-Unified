@@ -336,6 +336,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Barcode-Scanner',
     'Interactive-3D-Parts',
     'Purchase-Orders',
+    'Parts-Catalogue',
     'Parts-Network-Dashboard',
     'Parts-Network-My-Requests',
     'Parts-Network-Incoming-Requests',
