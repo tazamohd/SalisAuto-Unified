@@ -249,9 +249,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         /* Who pays (V5-05): an invoice for a known vehicle raised without a
          * customer named is billed to the responsible payer recorded on that
          * vehicle — the `responsible_payer` party, or the `legal_owner` when
-         * none is set. Only fills the gap: a caller that names a customer keeps
-         * it, and a vehicle with no payer or owner recorded leaves the
-         * caller's `customerName` as sent. */
+         * none is set, or the vehicle's owner of record when it has neither
+         * role. Only fills the gap: a caller that names a customer keeps it,
+         * and a vehicle that names nobody leaves the caller's `customerName`
+         * as sent. */
         let billingCustomerId: string | null = input.customerId ?? null
         let billingCustomerName: string = input.customerName
         if (input.vehicleId && !input.customerId) {
@@ -264,8 +265,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         /* SALIS §12 rule 2: a fleet customer's service contract must be usable
          * at the moment this invoice is raised. A no-op for a walk-in or an
          * individual customer; refuses an expired or suspended fleet before any
-         * INV number is consumed. */
-        await assertFleetContractUsable(tx, input.customerId)
+         * INV number is consumed. Checked on the customer actually billed,
+         * so a fleet found through the vehicle is held to its contract too. */
+        await assertFleetContractUsable(tx, billingCustomerId ?? undefined)
 
         const totals = computeInvoiceTotals(
           input.lines.map((line: (typeof input.lines)[number]) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),

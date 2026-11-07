@@ -18,7 +18,7 @@ import {
   type JobAssignBody,
   type JobStage,
 } from '@salis/contract'
-import { checkCheckInPolicy, checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
+import { checkCheckInPolicy, checkQcIndependence, checkStageTransition, mayCloseJobByHand } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
 import { assertTransition, jobCode } from '../writers'
@@ -75,6 +75,11 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
      * `jobcards:a` too. The automatic close (`autoAdvanceJob`) runs as the
      * system and is not a person's grant. */
     requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' || parsed.data.to === 'closed' ? 'a' : 'e')
+    /* And only advisors and managers (and the owner) close by hand: the QC
+     * inspector holds `a` to pass QC, not to sign the job off. */
+    if (parsed.data.to === 'closed' && !mayCloseJobByHand(principal.role)) {
+      throw forbidden('Only an advisor or a manager can close a job card by hand.')
+    }
     const { id } = request.params as { id: string }
 
     const moved = await withTenant(deps.db, principal, async (tx) => {

@@ -1,7 +1,7 @@
 # Live bank feed — open questions
 
 Written by **Finance parity Phase 3** (`docs/plans/FINANCE_ODOO_PARITY_PLAN.md`),
-2026-11-07. Register row: **G-17**.
+2026-11-07. Register row: **G-19**.
 
 ## Status: port built, no provider, no endpoint, nothing guessed
 

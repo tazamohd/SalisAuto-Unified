@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-02
 
 ## The chain
 
@@ -26,12 +26,12 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 275 | 12 | 46 | 0 | 100 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 41 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 38 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 281 | 12 | 44 | 0 | 107 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 43 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 43 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 18 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 65 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 69 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 22 | 169 | 5 | 35 | 0 | 39 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 40 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 32 |
@@ -39,10 +39,10 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 16 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 14 | 40 | 0 | 9 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 6 | 22 | 0 | 16 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 244 | 14 | 54 | 0 | 97 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 246 | 14 | 54 | 0 | 102 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 23 | 0 | 30 | 0 | 30 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 40 | 0 | 4 |
-| OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 18 | 0 | 11 | 0 | 6 |
+| OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 21 | 0 | 11 | 0 | 7 |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 28 | 0 | **0** |
 
 ## Reverse: from an artefact back to why it exists
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (171 of 1428)
+### Endpoints with no linked test (167 of 1439)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -137,9 +137,9 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/loaner-vehicles/bulk-update` | vehicles:e |
 | PATCH | `/api/v1/maintenance-templates/:id` | vehicles:e |
 
-_…and 111 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 107 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
-### Rule guards with no test naming them (6 of 28)
+### Rule guards with no test naming them (8 of 30)
 
 | Rule | Statement | Enforced in |
 | --- | --- | --- |
@@ -149,3 +149,5 @@ _…and 111 more. The full list is in `project-control/API_REGISTRY.json` — ev
 | BR-INVENTORY-checkReceipt | Receiving quantity ≤ ordered quantity; over-receipt needs approval. | `packages/contract/src/rules/inventory.ts` |
 | BR-PROMOTIONS-checkDiscountCode | Whether `code` may be applied to a document worth `subtotalHalalas` at `nowIso`, and if not, why — in the order a person would say it. Dates and status first (the code is not running), then the money floor, then the two caps. The failure names `code` because that is the field the request body carries; the caller renames nothing. A caller that wants a different field (a form with `promoCode`) rewrites it once, where it knows the name. | `packages/contract/src/rules/promotions.ts` |
 | BR-WORKSHOP-checkCheckInPolicy | Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records ("whether the check-in offers add-on suggestions") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape. | `packages/contract/src/rules/workshop.ts` |
+| BR-WORKSHOP-checkGatePassRelease | Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one. | `packages/contract/src/rules/workshop.ts` |
+| BR-WORKSHOP-checkStageGates | The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing. | `packages/contract/src/rules/workshop.ts` |

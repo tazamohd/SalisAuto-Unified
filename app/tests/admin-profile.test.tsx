@@ -121,7 +121,16 @@ describe('Profile — live', () => {
     fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'a-brand-new-long-password' } })
     fireEvent.click(screen.getByText('Save Changes'))
 
-    expect(await screen.findByText('That current password is incorrect.')).toBeInTheDocument()
+    // Asserted *on the field*, which is what this test is named for, rather
+    // than anywhere on screen. The same sentence is also in the failure toast,
+    // and that toast now lasts the artboard's 5s rather than 3.2s, so a bare
+    // getByText matches both and cannot say which one carried it. The toast is
+    // the `role="status"` region; the field's message is the one outside it.
+    const shown = await screen.findAllByText('That current password is incorrect.')
+    expect(shown.some((node) => !node.closest('[role="status"]'))).toBe(true)
+    await waitFor(() =>
+      expect(screen.getByLabelText('Current Password')).toHaveAttribute('aria-invalid', 'true'),
+    )
     // Still signed in — a refused change is not treated as one that happened.
     expect(window.localStorage.getItem(REFRESH_KEY)).not.toBeNull()
   })

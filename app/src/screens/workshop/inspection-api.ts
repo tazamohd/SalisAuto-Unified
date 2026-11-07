@@ -202,3 +202,22 @@ export function fetchHealthCheckReport(jobCardId: string): Promise<HealthCheckRe
   if (!isLive) return Promise.reject(unsupportedError('load a health-check report'))
   return getJson(`jobs/${encodeURIComponent(jobCardId)}/health-check-report`)
 }
+
+export interface InspectionFindingsSummary {
+  vehicles: number
+  total: number
+  failed: number
+  unsafe: number
+  awaitingReview: number
+}
+
+/** `GET /inspection-findings/summary` — the Vehicle Inspections tiles as
+ *  server-side aggregates: the distinct number of vehicles with a live
+ *  finding, which no row count can give, and the exact totals a paged read
+ *  cannot, because it caps its own at `COUNT_CEILING`. Needs the API: the
+ *  fixture build has no server to ask, so the screen derives these from the
+ *  fixture rows instead. */
+export function getInspectionFindingsSummary(): Promise<InspectionFindingsSummary> {
+  if (!isLive) return Promise.reject(unsupportedError('summarise inspection findings'))
+  return getJson('inspection-findings/summary')
+}

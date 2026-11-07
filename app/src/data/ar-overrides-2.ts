@@ -513,7 +513,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Signed and authorised": "موقّع ومعتمد",
   "Signed before the work": "موقّع قبل العمل",
   "Signed from the customer’s phone, in the language they read, before the car reaches the gate. Two days of waiting becomes an afternoon.": "يُوقَّع من هاتف العميل، باللغة التي يقرأها، قبل أن تصل السيارة إلى البوابة. يومان من الانتظار يصيران بعد ظهر يوم واحد.",
-  "Signed in as": "تسجيل الدخول باسم",
   "Signed in. Your demo account uses the shared demo password.": "تم تسجيل الدخول. يستخدم حسابك التجريبي كلمة المرور التجريبية المشتركة.",
   "Signing in…": "جارٍ تسجيل الدخول…",
   "Simulated": "محاكى",
@@ -717,7 +716,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Tech Utilization": "استخدام الفنيين",
   "Technician Dashboard": "لوحة معلومات الفني",
   "Technician Management": "إدارة الفنيين",
-  "Technician Mobile": "الفني المحمول",
   "Technician Notes": "ملاحظات الفني",
   "Technician Portal — SALIS AUTO": "بوابة الفني — SALIS AUTO",
   "Technician Rankings": "تصنيفات الفنيين",
@@ -748,7 +746,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Terms": "الشروط والأحكام",
   "Terms & Conditions": "الشروط والأحكام",
   "Terms & Conditions — SALIS AUTO": "الشروط والأحكام — SALIS AUTO",
-  "Test Connection": "اختبار الاتصال",
   "Thank you for your feedback": "شكرًا لملاحظاتك",
   "Thank you — we have received your message and a member of our team will be in touch shortly.": "شكرًا لك — استلمنا رسالتك وسيتواصل معك أحد أعضاء فريقنا قريبًا.",
   "That code is not correct.": "هذا الرمز غير صحيح.",
@@ -809,7 +806,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "The orange line under each title is the domain’s Arabic name, as it appears in the product. Under that, the modules it carries.": "السطر البرتقالي تحت كل عنوان هو اسم المجال بالعربية كما يظهر في المنتج. وتحته الوحدات التي يحملها.",
   "The order can still be raised; approval escalates to a role with a higher ceiling, and the server re-checks the same limit.": "لا يزال بالإمكان رفع الأمر؛ يُصعَّد الاعتماد إلى دور بحد أعلى، ويعيد الخادم التحقق من الحد نفسه.",
   "The order number is assigned by the server when the order is saved.": "يُخصِّص الخادم رقم الأمر عند حفظه.",
-  "The other side of the match": "الجانب الآخر من المطابقة",
   "The page you're looking for doesn't exist or has been moved.": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
   "The paper estimate": "عرض السعر الورقي",
   "The payments listed do not add up to the paid figure on the invoice.": "لا تبلغ المدفوعات المدرجة في مجموعها المبلغ المدفوع في الفاتورة.",
@@ -954,7 +950,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Today is": "اليوم هو",
   "Today overview": "نظرة عامة على اليوم",
   "Today's Schedule": "جدول اليوم",
-  "Today's assigned work orders": "أوامر العمل المعيّنة لليوم",
   "Today's assignments and utilization": "مهام اليوم ونسبة الاستخدام",
   "Today's work orders": "أوامر عمل اليوم",
   "Today's work overview": "نظرة عامة على أعمال اليوم",
@@ -2203,12 +2198,24 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   // with the review totals computed by the server (§A10).
   "Customer Reviews & Ratings": "تقييمات ومراجعات العملاء",
   "Feedback collected after service completion": "الملاحظات التي تُجمع بعد إتمام الخدمة",
-  "Feedback after service": "الملاحظات بعد الخدمة",
-  "Five Star": "خمس نجوم",
   "With a Comment": "مع تعليق",
-  "Search reviews": "البحث في المراجعات",
   "Reviews appear here once customers rate a completed service.": "تظهر المراجعات هنا بعد أن يقيّم العملاء خدمة مكتملة.",
   "Unnamed customer": "عميل بدون اسم",
+  "An SMS needs its message text.": "الرسالة النصية تحتاج إلى نص الرسالة.",
+  "Campaigns & follow-up": "الحملات والمتابعة",
+  "Checking consent…": "جارٍ التحقق من الموافقة…",
+  "Choose a saved segment": "اختر شريحة محفوظة",
+  "Choose a saved segment to see who has agreed to receive offers.": "اختر شريحة محفوظة لتعرف من وافق على استلام العروض.",
+  "Consent counts come from the server; this build has none, so nothing can be sent from here.": "أعداد الموافقات تأتي من الخادم، وهذا الإصدار لا يتصل به، لذلك لا يمكن الإرسال من هنا.",
+  "Create an SMS or WhatsApp campaign first.": "أنشئ حملة رسائل نصية أو واتساب أولاً.",
+  "Matching": "يطابقون",
+  "No one in this segment has agreed to marketing on this channel. Nothing will be sent.": "لم يوافق أحد في هذه الشريحة على التسويق عبر هذه القناة. لن يُرسل شيء.",
+  "Only customers who agreed to marketing on this channel are sent to, checked when you send.": "نرسل فقط لمن وافق على التسويق عبر هذه القناة، ويُتحقق من ذلك لحظة الإرسال.",
+  "Opted in": "وافقوا على العروض",
+  "Send a campaign": "إرسال حملة",
+  "Low · 3 or fewer": "منخفضة ≤3",
+  "Latest low rating": "أحدث تقييم منخفض",
+  "No reviews match this filter": "لا تقييمات تطابق هذه التصفية",
   "Review totals are computed by the server": "تُحسب إجماليات المراجعات على الخادم",
   // Productivity-Tracker wired onto the real timesheets table (BLK-013), with
   // recorded time totalled by the server (§A10).
@@ -2416,18 +2423,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "No output VAT charged yet": "لم تُفرض ضريبة مخرجات بعد",
   "No invoice has been issued, so the server has charged no VAT. Nothing is estimated in its place.":
     "لم تُصدر أي فاتورة، لذلك لم يفرض الخادم أي ضريبة. ولا يُقدَّر أي مبلغ بديلاً عن ذلك.",
-  "Seller identity": "هوية البائع",
   "Invoice VAT rate": "نسبة ضريبة الفاتورة",
-  "Authority integration": "الربط مع الهيئة",
-  "What the server does do at issue time": "ما ينفّذه الخادم فعليًا عند الإصدار",
-  "Stamps the organization’s recorded VAT number onto the invoice as the seller.":
-    "يُدرج رقم التسجيل الضريبي المسجَّل للمؤسسة في الفاتورة كبائع.",
-  "Builds the phase-2 QR payload from the seller, the timestamp, the total and the VAT.":
-    "يبني حمولة رمز QR للمرحلة الثانية من بيانات البائع والوقت والإجمالي والضريبة.",
-  "Chains each issued invoice’s hash to the previously issued one.":
-    "يربط بصمة كل فاتورة مُصدرة ببصمة الفاتورة السابقة لها.",
-  "That is document preparation, not clearance: no invoice here has been submitted to the authority.":
-    "هذا إعداد للمستند وليس مصادقة: لم تُرسل أي فاتورة هنا إلى الهيئة.",
   "Filing registration": "تسجيل الإقرار",
   "The rate the server charges on every invoice it prices, read from the configuration the pricing rule reads. Changing it is a deployment change, not a setting on this screen.":
     "هي النسبة التي يفرضها الخادم على كل فاتورة يسعّرها، مقروءة من الإعداد نفسه الذي تقرأ منه قاعدة التسعير. وتغييرها تغيير في بيئة التشغيل، لا إعداد في هذه الشاشة.",
@@ -2437,8 +2433,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
     "أرقام التسجيل مُسجَّلة في سجل المؤسسة نفسه ولا يمكن قراءتها إلا من الواجهة البرمجية. ولا تتوفر واجهة في هذه النسخة، لذلك لا يُعرض أي رقم بدلاً من عرض رقم بديل.",
   "GAP: expense-side VAT is not tracked, so no net VAT is shown — output VAT is not a filing figure on its own.":
     "فراغ: لا تُتابَع ضريبة المدخلات على المصروفات، لذلك لا يُعرض صافي الضريبة — فضريبة المخرجات وحدها ليست رقم إقرار.",
-  "GAP: no ZATCA integration is configured in this deployment. Nothing clears, reports or syncs an invoice with the authority, so there is no integration status, onboarding phase or sync time to show.":
-    "فراغ: لا يوجد ربط مع زاتكا في بيئة التشغيل هذه. فلا شيء يصادق على فاتورة أو يبلّغ عنها أو يزامنها مع الهيئة، وبالتالي لا توجد حالة ربط ولا مرحلة تسجيل ولا وقت مزامنة تُعرض.",
   "GAP: no zakat base, zakat due, assessment year or filing status is recorded or computed anywhere in this system, so none is shown.":
     "فراغ: لا يُسجَّل ولا يُحسب في هذا النظام أي وعاء زكوي أو زكاة مستحقة أو سنة ربط أو حالة إقرار، لذلك لا يُعرض أي منها.",
   "A zakat base is a net-worth computation over an adjusted balance sheet under the authority’s rules. Nothing here performs it, and the ledger’s equity figure is not one — so no figure is estimated in its place.":
@@ -2641,7 +2635,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Budget submitted": "تم تقديم الموازنة",
   "Budgets are organization-wide, but your access covers one branch, so the actuals beside them are the journal lines posted in your branch.": "الموازنات على مستوى المنشأة، لكن صلاحيتك تشمل فرعًا واحدًا، لذا فإن الأرقام الفعلية بجانبها هي بنود القيود المرحّلة في فرعك.",
   "Budgets are stored by the server and compared with the posted ledger there. This build has no API configured, so no budget is shown and none can be recorded.": "يحفظ الخادم الموازنات ويقارنها هناك بدفتر الأستاذ المرحّل. لا توجد واجهة برمجية مهيأة في هذا الإصدار، لذا لا تُعرض أي موازنة ولا يمكن تسجيل موازنة.",
-  "By account": "حسب الحساب",
   "By branch": "حسب الفرع",
   "By class": "حسب الفئة",
   "By counter account": "حسب الحساب المقابل",
@@ -2673,7 +2666,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Drawn in UTC: no reporting time zone is configured": "مرسومة بالتوقيت العالمي: لم تُحدَّد منطقة زمنية للتقارير",
   "Each KPI is derived by the server and compared with the organization's configured target. This build has no API configured, so no figure is shown.": "يستخرج الخادم كل مؤشر ويقارنه بالمستهدف الذي حددته المنشأة. لا توجد واجهة برمجية مهيأة في هذا الإصدار، لذا لا يُعرض أي رقم.",
   "Each cash movement is classified by the account on the other side of the entry and that account’s recorded class. No journal entry or account is classified as operating, investing or financing activity, so that split is not shown and not estimated.": "تُصنَّف كل حركة نقدية حسب الحساب في الطرف الآخر من القيد وفئته المسجلة. لا يوجد قيد أو حساب مصنف كنشاط تشغيلي أو استثماري أو تمويلي، لذا لا يُعرض هذا التقسيم ولا يُقدَّر.",
-  "Each revenue and expense account's movement in the period": "حركة كل حساب إيرادات ومصروفات خلال الفترة",
   "Efficiency needs the estimated and the actual labour hours of each job, and no job card records either, so none is shown.": "الكفاءة تحتاج إلى ساعات العمل التقديرية والفعلية لكل عمل، ولا تسجّل بطاقة العمل أيًّا منهما، لذا لا يُعرض رقم.",
   "Entry": "القيد",
   "Equity Movement": "حركة حقوق الملكية",

@@ -45,7 +45,7 @@
  *  A **live feed is a third-party dependency and is not built**. It has a port
  *  (`gov/ports/bank-feed.ts`), an explicit `GovAccessNotConfigured` refusal on
  *  `POST /bank-statements/sync`, and a file of open questions
- *  (`docs/gov-access/bank-feed.md`), which is register row **G-17**. No
+ *  (`docs/gov-access/bank-feed.md`), which is register row **G-19**. No
  *  endpoint, host, field name or signing scheme is guessed anywhere.
  *
  *  **A failed import writes nothing.** The whole file is judged first; if any
@@ -541,7 +541,7 @@ async function loadStatement(
 /** The book entry a match names must be one this tenant has, and must be a
  *  kind that can be matched at all.
  *
- *  The composite foreign keys (`drizzle/0152`) already make a cross-tenant
+ *  The composite foreign keys (`drizzle/0153`) already make a cross-tenant
  *  match impossible at the database level — the organization is part of every
  *  key — so this check is not what keeps tenants apart. What it adds is the
  *  *message*: a row RLS hides reads as a 404 naming the kind, rather than as a
@@ -734,7 +734,7 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
    *  There is no provider. The port raises `GovAccessNotConfigured` and this
    *  answers 503 with the message in both languages, so the screen can say
    *  "not connected — import the CSV instead" rather than "this failed".
-   *  Register row **G-17**; open questions in `docs/gov-access/bank-feed.md`.
+   *  Register row **G-19**; open questions in `docs/gov-access/bank-feed.md`.
    */
   app.post('/bank-statements/sync', async (request) => {
     const principal = principalOf(request)

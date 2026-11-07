@@ -47,10 +47,17 @@ const VARIANTS: Record<ModalVariant, { width: string; layout: ModalLayout }> = {
 /** Solid Action Orange, overriding the primary button's brand gradient. For
  *  deletes, deactivations and anything else that cannot be undone — the design
  *  reserves this treatment for exactly those, and never uses red. The ink shade
- *  of the orange, because white on the bright fill is 2.8:1; hover darkens it
- *  further rather than lightening it back below AA. */
+ *  of the orange, because white on the bright fill is 2.8:1.
+ *
+ *  Hover is a second token, not `brightness-90`. The multiplier was written
+ *  for light mode, where the ink is a deep orange and dimming it reads as
+ *  pressed; `.dark` inverts the ink to a light orange, where the same
+ *  multiplier dims the fill toward the page instead of lifting it off, so the
+ *  control looked disabled on hover in dark mode. `--salis-orange-ink-hover`
+ *  deepens in light and lightens in dark, and a background is something
+ *  `check-tokens` can read — a `filter` is not. */
 export const DESTRUCTIVE_BUTTON =
-  'bg-none bg-salis-orange-ink shadow-none hover:bg-none hover:bg-salis-orange-ink hover:brightness-90 hover:shadow-none'
+  'bg-none bg-salis-orange-ink shadow-none hover:bg-none hover:bg-salis-orange-ink-hover hover:shadow-none'
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),' +

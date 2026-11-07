@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26",
+  "generatedAt": "2026-11-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 260,
-    "tenantScoped": 249,
-    "branchScoped": 243,
-    "softDelete": 243,
-    "versioned": 245,
-    "audited": 241,
+    "entities": 261,
+    "tenantScoped": 250,
+    "branchScoped": 244,
+    "softDelete": 244,
+    "versioned": 246,
+    "audited": 242,
     "withMoneyColumns": 73,
-    "rlsEnabled": 253,
-    "columns": 4760
+    "rlsEnabled": 254,
+    "columns": 4776
   },
   "entities": [
     {
@@ -333,6 +333,7 @@
         "REL-DELIVERY-SIGNOFFS-ORG-ID",
         "REL-GATE-PASSES-ORG-ID",
         "REL-JOB-HOLDS-ORG-ID",
+        "REL-JOB-LINE-PROGRESS-ORG-ID",
         "REL-RECEPTION-QUEUE-ENTRIES-ORG-ID",
         "REL-WAITING-ROOM-DISPLAYS-ORG-ID",
         "REL-CANNED-JOBS-ORG-ID",
@@ -1444,6 +1445,7 @@
         "REL-DELIVERY-SIGNOFFS-BRANCH-ID",
         "REL-GATE-PASSES-BRANCH-ID",
         "REL-JOB-HOLDS-BRANCH-ID",
+        "REL-JOB-LINE-PROGRESS-BRANCH-ID",
         "REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID",
         "REL-WAITING-ROOM-DISPLAYS-BRANCH-ID",
         "REL-CANNED-JOBS-BRANCH-ID",
@@ -5784,6 +5786,7 @@
         "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
         "TS-SERVER-TESTS-DRIVERS-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-MARKETING-AUTOMATION-TEST-TS",
@@ -9639,6 +9642,7 @@
         "REL-DELIVERY-SIGNOFFS-JOB-CARD-ID",
         "REL-GATE-PASSES-JOB-CARD-ID",
         "REL-JOB-HOLDS-JOB-CARD-ID",
+        "REL-JOB-LINE-PROGRESS-JOB-CARD-ID",
         "REL-RECEPTION-QUEUE-ENTRIES-JOB-CARD-ID",
         "REL-INVOICES-JOB-CARD-ID",
         "REL-CUSTOMER-FEEDBACK-JOB-CARD-ID",
@@ -9671,6 +9675,9 @@
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
+        "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
+        "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
+        "TS-APP-TESTS-WORKSHOP-DELIVERY-CLOSE-TEST-TSX",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
@@ -11917,7 +11924,8 @@
       ],
       "relationshipsIn": [
         "REL-DECLINED-JOBS-ESTIMATE-LINE-ID",
-        "REL-INSPECTION-FINDINGS-ESTIMATE-LINE-ID"
+        "REL-INSPECTION-FINDINGS-ESTIMATE-LINE-ID",
+        "REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -14283,6 +14291,294 @@
       "tests": []
     },
     {
+      "id": "ENT-JOB-LINE-PROGRESS",
+      "property": "jobLineProgress",
+      "table": "job_line_progress",
+      "description": "Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). One live row per estimate line; undo soft-deletes it, so who marked it done and when survives. The repair → qc gate (D-216) counts the approved lines with no live row here.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "jobCardId",
+          "column": "job_card_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "jobCards",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "estimateLineId",
+          "column": "estimate_line_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "estimateLines",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "doneAt",
+          "column": "done_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "doneBy",
+          "column": "done_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "note",
+          "column": "note",
+          "type": "varchar",
+          "via": null,
+          "length": "500",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "job_line_progress_live_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "estimateLineId"
+          ]
+        },
+        {
+          "name": "job_line_progress_job_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        },
+        {
+          "column": "job_card_id",
+          "referencesProperty": "jobCards",
+          "referencesColumn": "id",
+          "referencesTable": "job_cards"
+        },
+        {
+          "column": "estimate_line_id",
+          "referencesProperty": "estimateLines",
+          "referencesColumn": "id",
+          "referencesTable": "estimate_lines"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-JOB-LINE-PROGRESS-ORG-ID",
+        "REL-JOB-LINE-PROGRESS-BRANCH-ID",
+        "REL-JOB-LINE-PROGRESS-JOB-CARD-ID",
+        "REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-RECEPTION-QUEUE-ENTRIES",
       "property": "receptionQueueEntries",
       "table": "reception_queue_entries",
@@ -16514,6 +16810,7 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PACK-AA-BI-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-SHARED-VEHICLE-HISTORY-TEST-TSX",
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-PORTAL-SEAM-WIRING-TEST-TSX",
@@ -16527,6 +16824,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
@@ -16540,6 +16838,7 @@
         "TS-SERVER-TESTS-RETENTION-TEST-TS",
         "TS-SERVER-TESTS-SALES-TARGETS-TEST-TS",
         "TS-SERVER-TESTS-SEED-COHERENCE-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -24151,6 +24450,7 @@
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
         "TS-APP-TESTS-UNIT-RBAC-TEST-TS",
+        "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-VEHICLE-HISTORY-TEST-TSX",
         "TS-SERVER-TESTS-AI-ALGORITHMS-TEST-TS",
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
@@ -81224,6 +81524,36 @@
           "type": "text",
           "via": null,
           "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checklist",
+          "column": "checklist",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "sql`'[]'::jsonb`",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "result",
+          "column": "result",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
           "notNull": false,
           "primaryKey": false,
           "unique": false,

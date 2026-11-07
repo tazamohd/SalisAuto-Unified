@@ -131,6 +131,43 @@ async function assignedTech(jobId: string): Promise<string | null> {
   return rows[0]?.assigned_tech_id ?? null
 }
 
+/** A transaction under one technician's own scope — the context `withTenant`
+ *  builds for a `technician` principal, reproduced here for the one property of
+ *  `drizzle/0146` that no route can express, because every write path in the
+ *  server sets `updated_by`. */
+async function asOwnScope<T>(userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return harness.handle.db.transaction(async (tx) => {
+    await tx.execute(sql`
+      select set_config('app.org_id', ${SEED.orgId}, true),
+             set_config('app.branch_id', ${SEED.mainBranchId}, true),
+             set_config('app.scope', 'own', true),
+             set_config('app.user_id', ${userId}, true)
+    `)
+    return fn(tx)
+  })
+}
+
+/** The SQLSTATE a raw statement fails with under one technician's own scope, or
+ *  null if it succeeded. Drizzle wraps the driver error, so the code is reached
+ *  through the `cause` chain rather than the message — the same shape
+ *  `admin-remainder.test.ts` uses. */
+async function rejectionOf(userId: string, statement: ReturnType<typeof sql>): Promise<string | null> {
+  try {
+    await asOwnScope(userId, async (tx) => {
+      await tx.execute(statement)
+    })
+    return null
+  } catch (error) {
+    let current: unknown = error
+    for (let depth = 0; current && depth < 5; depth += 1) {
+      const candidate = current as { code?: string; cause?: unknown }
+      if (typeof candidate.code === 'string') return candidate.code
+      current = candidate.cause
+    }
+    return 'unknown'
+  }
+}
+
 async function offerRows(jobId: string) {
   return (await asOrg(SEED.orgId, (tx) =>
     tx.execute(sql`
@@ -266,16 +303,14 @@ describe('POST /jobs/:id/assignment/respond · reject', () => {
     expect(await assignedTech(job)).toBe(techA.technicianId)
   })
 
-  it.fails('returns the job to the unassigned pool in the same transaction', async () => {
-    /* KNOWN DEFECT, MVP-10 — recorded rather than hidden. `0116` widened the
-     * WITH CHECK leg of `job_cards.r_own` so a technician may clear
-     * `assigned_tech_id`, but the USING leg still requires the row to name
-     * them. PostgreSQL re-checks USING against the new row during the UPDATE,
-     * so the write raised here is refused 42501 and the route answers 403 — the
-     * decline the journey exists for never returns the job to the pool. The
-     * test asserts the intended 200 and therefore fails today; if the policy is
-     * corrected it starts passing and this marker must be removed. Evidence and
-     * the two candidate fixes are in project-control/completion/evidence/MVP-10.md. */
+  it('returns the job to the unassigned pool in the same transaction', async () => {
+    /* The regression for MVP-10 §5.1, fixed by `drizzle/0146`. `0116` widened
+     * the WITH CHECK leg of `job_cards.r_own` so a technician may clear
+     * `assigned_tech_id`, but PostgreSQL applies a `FOR ALL` policy's USING leg
+     * to the new row of an UPDATE too, and that leg still required the row to
+     * name them — so this write was refused 42501 and the route answered 403.
+     * `0146` states the same rule in both halves and admits a released card to
+     * the technician who released it. This case carried `it.fails` until then. */
     const job = await newJob('ASG-REJ-2')
     expect((await assign(job, await asManager(), techA.technicianId)).statusCode).toBe(200)
     const offerId = (await offerRows(job))[0]!.id
@@ -428,5 +463,78 @@ describe('assignment · history survives a reassignment', () => {
     const accepted = await respond(job, await asTechB(), { action: 'accept' })
     expect(accepted.statusCode, accepted.body).toBe(200)
     expect(accepted.json().status).toBe('accepted')
+  })
+})
+
+/** The safety case for `drizzle/0146`. The migration admits a released job card
+ *  to the technician who released it — `assigned_tech_id IS NULL AND
+ *  updated_by = app_user()` — and the reason that is not a widening of the
+ *  unassigned pool is asserted here rather than argued in the migration's
+ *  comment. That file's own header explains why: `0116` carried a correct-
+ *  sounding argument for the wrong half of the policy for thirty migrations,
+ *  because nothing executed it. */
+describe('POST /jobs/:id/assignment/respond · reject · what the release clause does not open', () => {
+  /** Assigns the card to A, has A decline it, and returns the released card. */
+  async function releasedByTechA(code: string): Promise<string> {
+    const job = await newJob(code)
+    expect((await assign(job, await asManager(), techA.technicianId)).statusCode).toBe(200)
+    const declined = await respond(job, await asTechA(), {
+      action: 'reject',
+      reason: 'No brake press in my bay',
+    })
+    expect(declined.statusCode, declined.body).toBe(200)
+    expect(await assignedTech(job)).toBeNull()
+    return job
+  }
+
+  it('leaves the released card reachable by the technician who released it', async () => {
+    const job = await releasedByTechA('ASG-REL-1')
+    /* Not an assertion about what the offer says — only that the row is still
+     * visible, which is the clause doing its work. `loadJob` is what answers
+     * 404 when RLS hides it. */
+    const response = await getOffer(job, await asTechA())
+    expect(response.statusCode, response.body).toBe(200)
+  })
+
+  it('keeps the released card invisible to another technician — 404, never 403', async () => {
+    const job = await releasedByTechA('ASG-REL-2')
+
+    const read = await getOffer(job, await asTechB())
+    expect(read.statusCode, read.body).toBe(404)
+    expect(read.json().error.code).toBe('not_found')
+  })
+
+  it('does not let another technician take a released card', async () => {
+    const job = await releasedByTechA('ASG-REL-3')
+
+    const grab = await assign(job, await asTechB(), techB.technicianId)
+    expect(grab.statusCode, grab.body).toBe(404)
+    expect(await assignedTech(job)).toBeNull()
+  })
+
+  it('does not let a technician take a card from the pool they never held', async () => {
+    const job = await newJob('ASG-REL-4')
+
+    const read = await getOffer(job, await asTechA())
+    expect(read.statusCode, read.body).toBe(404)
+    const grab = await assign(job, await asTechA(), techA.technicianId)
+    expect(grab.statusCode, grab.body).toBe(404)
+    expect(await assignedTech(job)).toBeNull()
+  })
+
+  it('refuses a release that does not claim authorship, at the database', async () => {
+    const job = await newJob('ASG-REL-5')
+    expect((await assign(job, await asManager(), techA.technicianId)).statusCode).toBe(200)
+
+    /* The clause admits the new row only when the caller owns it. Clearing the
+     * assignee without stamping `updated_by` produces a row the policy hides,
+     * and PostgreSQL refuses it with 42501 rather than writing a card nobody
+     * narrow can see. No route can send this statement — `/assignment/respond`
+     * sets `updatedBy` in the same UPDATE — so it is written directly. */
+    expect(
+      await rejectionOf(techA.userId, sql`update job_cards set assigned_tech_id = null where id = ${job}`),
+    ).toBe('42501')
+
+    expect(await assignedTech(job)).toBe(techA.technicianId)
   })
 })

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Supplier quotes (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="PartsRequest.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">عروض الموردين<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Quotes · 2 of 4 · فحمات خلفية ×4</span></h1>
+  </header>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 12px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+      <span style="height: 6px; border-radius: 999px; background: #0A5ED7"></span><span style="height: 6px; border-radius: 999px; background: #F97316"></span><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span>
+    </div>
+    <span role="status" style="font-size: 12px; font-weight: 600; color: #0A4FB8">3 من 5 ردّوا · يُغلق 1:30 م</span>
+  </div>
+
+  <div role="radiogroup" aria-label="اختر العرض · Choose a quote" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px">
+    <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="3">
+      <button type="button" role="radio" aria-checked="{{ q.on }}" onClick="{{ q.pick }}" style="{{ q.box }}">
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 10px"><span style="{{ q.dot }}"></span><span style="font-size: 15px; font-weight: 600">{{ q.name }}</span></span>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 600; color: #0B1F3B">{{ q.total }}</span>
+        </span>
+        <span style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: #5B6878">
+          <span>{{ q.brand }}</span><span style="{{ q.etaStyle }}">{{ q.eta }}</span><span>ضمان {{ q.warranty }}</span><span>★ <span dir="ltr">{{ q.rating }}</span></span>
+        </span>
+      </button>
+    </sc-for>
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #E3EEFD; border: 1px solid #C4D9F8; border-radius: 12px; color: #0A4FB8">
+      <span style="font-size: 13px; font-weight: 600">اقتراح فقط · Suggestion only</span>
+      <span style="font-size: 14px; line-height: 22px">الفيصل الوحيد الذي يصل قبل 4:00 م.</span>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC">
+    <span style="display: flex; justify-content: space-between; font-size: 13px"><span>الإجمالي مع الضريبة · Total incl. VAT</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ selTotal }}</span></span>
+    <a href="PurchaseOrder.Mobile.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">إنشاء أمر الشراء · Create PO</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 'faisal' }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const raw = [
+      { k: 'faisal', name: 'قطع الفيصل', brand: 'تويوتا أصلي', unit: 185, eta: 'اليوم 3:30 م', onTime: true, warranty: '12 شهر', rating: '4.8' },
+      { k: 'united', name: 'المتحدة', brand: 'Brembo', unit: 168, eta: 'غداً 10 ص', onTime: false, warranty: '12 شهر', rating: '4.6' },
+      { k: 'sas', name: 'السعودية للقطع', brand: 'Bosch', unit: 150, eta: 'بعد يومين', onTime: false, warranty: '6 أشهر', rating: '4.5' }
+    ];
+    const quotes = raw.map(q => {
+      const on = this.state.sel === q.k;
+      return { ...q, on: on ? 'true' : 'false', total: fmt(q.unit * 4), pick: () => this.setState({ sel: q.k }),
+        box: 'display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 12px; font: inherit; text-align: right; color: #16202E; background: #FFFFFF; ' + (on ? 'border: 2px solid #0A5ED7' : 'border: 1px solid #DCE3EC'),
+        dot: 'width: 20px; height: 20px; border-radius: 999px; box-sizing: border-box; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7' : 'border: 2px solid #5B6878'),
+        etaStyle: 'font-weight: 600; color: ' + (q.onTime ? '#0A4FB8' : '#A84A0C') };
+    });
+    const s = raw.find(q => q.k === this.state.sel), sub = s.unit * 4;
+    return { quotes, selTotal: fmt(sub * 1.15) + ' SAR' };
+  }
+}
+</script>
+</body>
+</html>

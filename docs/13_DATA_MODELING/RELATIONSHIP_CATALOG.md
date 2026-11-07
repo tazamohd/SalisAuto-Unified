@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-30
 
 ## The one thing to read first
 
-Of 733 relationships in the model, **318 are backed by a database foreign key** and **415 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 737 relationships in the model, **321 are backed by a database foreign key** and **416 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -138,6 +138,10 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOB-HOLDS-ORG-ID | `job_holds` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-HOLDS-BRANCH-ID | `job_holds` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-HOLDS-JOB-CARD-ID | `job_holds` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-LINE-PROGRESS-ORG-ID | `job_line_progress` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-LINE-PROGRESS-BRANCH-ID | `job_line_progress` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-LINE-PROGRESS-JOB-CARD-ID | `job_line_progress` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID | `job_line_progress` | `estimate_line_id` | `estimate_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-RECEPTION-QUEUE-ENTRIES-ORG-ID | `reception_queue_entries` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-RECEPTION-QUEUE-ENTRIES-BRANCH-ID | `reception_queue_entries` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-RECEPTION-QUEUE-ENTRIES-APPOINTMENT-ID | `reception_queue_entries` | `appointment_id` | `appointments` | many-to-one | optional | DECLARED (FK) | yes |

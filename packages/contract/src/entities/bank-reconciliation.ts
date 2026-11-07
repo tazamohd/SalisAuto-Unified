@@ -18,7 +18,7 @@
  *  dependency with no provider contracted: it gets a port
  *  (`server/src/gov/ports/bank-feed.ts`), an explicit `GovAccessNotConfigured`
  *  refusal, and a file of open questions (`docs/gov-access/bank-feed.md`),
- *  which is register row **G-17**. No endpoint, field name or signing scheme
+ *  which is register row **G-19**. No endpoint, field name or signing scheme
  *  is guessed anywhere in this package. `BANK_FEED_NOT_CONFIGURED_MESSAGE` is
  *  the wording both sides render for that refusal.
  *
@@ -104,7 +104,7 @@ export type BankStatementImportRequest = z.infer<typeof bankStatementImportReque
 /* -------------------------------------------------------------- the feed */
 
 /** The wording both sides render when someone asks for a live bank feed.
- *  Register row **G-17**; the open questions are in
+ *  Register row **G-19**; the open questions are in
  *  `docs/gov-access/bank-feed.md`. */
 export const BANK_FEED_NOT_CONFIGURED_MESSAGE: LocalizedMessage = {
   en: 'No bank feed is connected, so statement lines cannot be fetched automatically. Import the statement your bank exports as a CSV instead.',

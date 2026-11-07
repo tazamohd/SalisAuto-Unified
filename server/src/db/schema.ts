@@ -1838,7 +1838,7 @@ export const invoices = pgTable(
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     dueDate: date('due_date').notNull(),
-    /** Which of the three stock terms produced `dueDate` (`drizzle/0149`):
+    /** Which of the three stock terms produced `dueDate` (`drizzle/0150`):
      *  `on_receipt`, `net_15` or `net_30`.
      *
      *  NULL means the due date was entered directly, which is true of every
@@ -1916,7 +1916,7 @@ export const invoices = pgTable(
     /* V5-SEG: a segment's "invoiced for…" criterion walks a customer's invoices. */
     byCustomer: index('invoices_customer_idx').on(t.orgId, t.customerId).where(sql`${t.deletedAt} is null`),
     /* Which invoices run on a stock term, and which were dated by hand
-     * (`drizzle/0149`). Partial: a NULL term is the historical majority. */
+     * (`drizzle/0150`). Partial: a NULL term is the historical majority. */
     byPaymentTerm: index('invoices_payment_term_idx')
       .on(t.orgId, t.paymentTerm)
       .where(sql`${t.paymentTerm} is not null`),
@@ -2004,13 +2004,13 @@ export const payments = pgTable(
     reference: varchar('reference', { length: 64 }),
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
-    /** Who paid, on a payment that names no invoice yet (`drizzle/0150`). An
+    /** Who paid, on a payment that names no invoice yet (`drizzle/0151`). An
      *  allocated payment reads the customer from its invoice, as it always
      *  has; an unallocated one has no invoice to read, so it carries the
      *  customer itself. Null for every payment written before Phase 2, and for
      *  a walk-in payer who is not a customer record. */
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
-    /** How much of this payment is applied to invoices (`drizzle/0150`).
+    /** How much of this payment is applied to invoices (`drizzle/0151`).
      *  Meaningful only on an unallocated payment (`invoice_id IS NULL`), which
      *  `payments_allocated_check` enforces: a payment written against one
      *  invoice is wholly that invoice's and holds 0 here. The unallocated
@@ -2021,14 +2021,14 @@ export const payments = pgTable(
   },
   (t) => ({
     byInvoice: index('payments_invoice_idx').on(t.orgId, t.invoiceId),
-    /* The "money received, not yet applied" queue (`drizzle/0150`). */
+    /* The "money received, not yet applied" queue (`drizzle/0151`). */
     unallocated: index('payments_unallocated_idx')
       .on(t.orgId, t.branchId, t.paidOn)
       .where(sql`${t.invoiceId} is null and ${t.deletedAt} is null`),
     byCustomer: index('payments_customer_idx')
       .on(t.orgId, t.customerId)
       .where(sql`${t.customerId} is not null and ${t.deletedAt} is null`),
-    /* The composite FK target `payment_allocations` references (`drizzle/0150`).
+    /* The composite FK target `payment_allocations` references (`drizzle/0151`).
      * `id` is already the primary key; this adds nothing but a referenceable
      * (org_id, id) pair, in the form `0137` settled. */
     orgScopedId: uniqueIndex('payments_org_id_key').on(t.orgId, t.id),
@@ -2043,7 +2043,7 @@ export const payments = pgTable(
   }),
 )
 
-/** One slice of a received payment applied to one invoice (`drizzle/0150`,
+/** One slice of a received payment applied to one invoice (`drizzle/0151`,
  *  Phase 2 of docs/plans/FINANCE_ODOO_PARITY_PLAN.md).
  *
  *  `paymentId` is the money that arrived — a `payments` row with
@@ -2084,7 +2084,7 @@ export const paymentAllocations = pgTable(
 )
 
 /** A movement between two of the organization's own liquid accounts — cash to
- *  bank, or bank to cash (`drizzle/0151`).
+ *  bank, or bank to cash (`drizzle/0152`).
  *
  *  One posting (Dr the receiving account, Cr the sending one), one row, and
  *  `journalEntryId` linking them. Both codes are in the liquid-funds block
@@ -2867,7 +2867,7 @@ export const journalEntries = pgTable(
     source: varchar('source', { length: 32 }),
     sourceId: varchar('source_id', { length: ULID_LENGTH }),
     /** The book this entry belongs in — sales, purchase, bank, cash, misc
-     *  (`drizzle/0147`). Derived from `source` by `journalForSource` in the
+     *  (`drizzle/0148`). Derived from `source` by `journalForSource` in the
      *  contract and written by the posting gateway; never chosen by a user,
      *  because for a given source the answer is never in doubt. It exists so a
      *  report can group by book, which is the only thing Odoo's journal records
@@ -2878,7 +2878,7 @@ export const journalEntries = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
     /** The ledger grouped by book over a period, which is how every
-     *  journal-by-book read asks for it (`drizzle/0147`). */
+     *  journal-by-book read asks for it (`drizzle/0148`). */
     byJournal: index('journal_entries_journal_idx').on(t.orgId, t.journal, t.entryDate),
     bySource: index('journal_entries_source_idx').on(t.orgId, t.source, t.sourceId),
     /* ── a6-defects/DEF-009 ── */
@@ -2944,7 +2944,7 @@ export const journalLines = pgTable(
 )
 
 /** One accounting month, and whether the ledger may still move inside it
- *  (`drizzle/0148`).
+ *  (`drizzle/0149`).
  *
  *  A row exists only once someone has acted on that month: there is no
  *  pre-seeded calendar, because a month nobody has closed is open, and storing
@@ -3084,10 +3084,10 @@ export const bankStatements = pgTable(
     matched: boolean('matched').notNull().default(false),
     /** The book entry (receipt) this line was reconciled to, once matched. */
     matchedReceiptId: varchar('matched_receipt_id', { length: ULID_LENGTH }),
-    /** The payment this line was reconciled to (`drizzle/0152`) — a payment on
+    /** The payment this line was reconciled to (`drizzle/0153`) — a payment on
      *  account, which has no receipt until it is allocated. */
     matchedPaymentId: varchar('matched_payment_id', { length: ULID_LENGTH }),
-    /** The journal entry this line was reconciled to (`drizzle/0152`) — a bank
+    /** The journal entry this line was reconciled to (`drizzle/0153`) — a bank
      *  fee, an internal transfer, a direct posting: things that exist in the
      *  books as an entry and nothing else. */
     matchedJournalEntryId: varchar('matched_journal_entry_id', { length: ULID_LENGTH }),
@@ -3097,7 +3097,7 @@ export const bankStatements = pgTable(
     byOrg: index('bank_statements_org_idx').on(t.orgId, t.matched),
     /* ADR-009 Tier 1 (`drizzle/0137`): a statement line matched to a receipt
      *  that does not exist is a reconciliation of nothing. The payment and
-     *  journal-entry references (`drizzle/0152`) carry the same discipline —
+     *  journal-entry references (`drizzle/0153`) carry the same discipline —
      *  the organization is part of the key, so a match cannot name another
      *  tenant's row, and `restrict` keeps the target alive. At most one of the
      *  three is set, held by `bank_statements_one_book_side_check`; which one

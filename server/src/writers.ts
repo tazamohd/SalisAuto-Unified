@@ -500,14 +500,17 @@ const RAW_WRITERS: Record<string, Writer> = {
       /* Who pays (V5-05): a new card for a known vehicle, opened without a
        * customer named, is billed to the responsible payer recorded on that
        * vehicle — the `responsible_payer` party, or the `legal_owner` when
-       * none is set. Only fills the gap: a caller that names a customer keeps
-       * it, and a vehicle with no payer or owner recorded leaves the card's
-       * customer as the caller sent it. */
+       * none is set, or the vehicle's owner of record when it has neither
+       * role. Only fills the gap: a caller that names a customer keeps it, and
+       * a vehicle that names nobody leaves the card's customer as sent. */
       if (!existing && typeof value.vehicleId === 'string' && !value.customerId) {
         const payer = await resolvePayerForBilling(ctx.tx, value.vehicleId)
         if (payer?.customerId) {
           value.customerId = payer.customerId
           value.customerName = payer.customerName
+          /* The payer found here is checked like a named one: a fleet billed
+           * through its vehicle still needs a usable contract (§12 rule 2). */
+          await assertFleetContractUsable(ctx.tx, payer.customerId)
         }
       }
       /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
@@ -1812,7 +1815,7 @@ const RAW_WRITERS: Record<string, Writer> = {
    * What this writer refuses, and why each refusal is here rather than left to
    * the database:
    *
-   *  - `code` and `type` are not in `accountUpdate` at all, and `drizzle/0146`
+   *  - `code` and `type` are not in `accountUpdate` at all, and `drizzle/0147`
    *    adds a trigger that refuses to change either on any path. The contract
    *    gives the route a clean 400; the trigger makes it true of a hand-run
    *    UPDATE as well. Re-coding an account strands every `journal_lines.account_code`

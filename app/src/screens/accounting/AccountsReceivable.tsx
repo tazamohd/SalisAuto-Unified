@@ -53,7 +53,7 @@ type InvoiceRow = RowOf<'invoices'> & {
   code?: string
   status?: string
   /** One of the three stock terms, or null when the due date was entered
-   *  directly (`drizzle/0149`). Absent on a fixture row. */
+   *  directly (`drizzle/0150`). Absent on a fixture row. */
   paymentTerm?: string | null
 }
 

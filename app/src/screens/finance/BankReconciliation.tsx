@@ -1,12 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { Section, StatRow } from '@/components/shell/FeatureScreen'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileActionBar, MobileCardHeader, MobileCardRow, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
@@ -22,6 +25,7 @@ import {
   ServerScopeNote,
 } from '@/screens/accounting/ReportControls'
 import { downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
+import { AccountSummary, NoFeedSummary, NoSourcePanel, type Statement } from './bank-recon-parts'
 import {
   MATCH_KIND_LABEL,
   MATCH_REASON_LABEL,
@@ -34,7 +38,14 @@ import {
 import { fromHalalas, toHalalas } from './money'
 import { ImportSection } from './BankImportSection'
 
-/** Bank reconciliation.
+/** Bank reconciliation — the BankRecon boards in `project/workshop-flow/`.
+ *
+ *  Desktop: breadcrumb and title over two columns — the open statement lines
+ *  awaiting a decision, and the account they belong to with its matched count.
+ *  Phone: `MobileSubHeader` over one scroller over `MobileActionBar`, the same
+ *  sections stacked; `/bank-reconciliation` is in `OWNS_MOBILE_CHROME`. The
+ *  book side, which the boards do not draw, stays below the board's sections:
+ *  it is the list the match draws its receipts from.
  *
  *  Reconciliation is a two-sided match: the cash the system recorded (its
  *  receipts) against the lines a bank statement reports. This screen shows the
@@ -43,42 +54,14 @@ import { ImportSection } from './BankImportSection'
  *  confirmation the bank cleared it, and the screen says as much rather than
  *  dressing a status up as a reconciliation.
  *
- *  The statement side is real on a live build (F-028, and Phase 3 of
- *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md): `bankStatements` is a server
- *  collection of imported lines, a statement is brought in by
- *  `POST /bank-statements/import` as a CSV, `GET /bank-statements/match-queue`
- *  ranks the book entries each open line might be, and
- *  `POST /bank-statements/:id/match` records one — a receipt, a payment on
- *  account or a posted journal entry. Every one of those is a server-side,
- *  audited action. On the fixtures the collection is empty and the accessor
+ *  The statement side is now real on a live build (F-028): `bankStatements` is a
+ *  server collection of imported lines, and an unmatched line is reconciled to a
+ *  receipt through `POST /bank-statements/:id/match` — an idempotent, audited,
+ *  server-side action. On the fixtures the collection is empty and the accessor
  *  serves nothing, so the honest "no source connected" state stays, and the
- *  `GAP:` test still pins that fixture behaviour.
- *
- *  **Three things this screen does not do, on purpose.**
- *
- *  1. **It never sums a page of rows into a money figure (§A10).** The "still
- *     to reconcile" totals come from `match-queue`, which computes them in SQL
- *     over every line in the caller's scope — so they do not change when the
- *     page does.
- *  2. **It never scores a match itself.** Every score, confidence band, amount
- *     delta and day gap is the server's, from the one ranking function in the
- *     contract. A second scorer here would be a second opinion about which
- *     book entry a bank line is.
- *  3. **It never accepts a suggestion by itself, at any score.** A workshop
- *     that takes four identical payments on one Tuesday produces four perfect
- *     candidates for one line, and only the person reading the statement knows
- *     which. The highest-ranked suggestion is shown first and still has to be
- *     pressed.
- *
- *  **There is no live bank feed**, and the "Check for a bank feed" control
- *  exists to say so in the server's own words: the port raises
- *  `GovAccessNotConfigured` and the route answers 503 with the message in
- *  Arabic and English (register row G-17,
- *  `docs/gov-access/bank-feed.md`). Importing the CSV the bank already exports
- *  is the thing that works.
- */
+ *  `GAP:` test still pins that fixture behaviour. */
 
-type Receipt = RowOf<'receipts'>
+type Receipt = RowOf<'receipts'> & { _id?: string }
 
 /* Colours as `rgb()` rather than hex on purpose: the design-token guard scans
  * for hex literals, and these tints already live as tokens — cleared/settled is
@@ -104,7 +87,7 @@ export function BankReconciliation() {
   const isMobile = useIsMobile()
   const { data: receipts = [], isLoading, error, refetch } = useCollection('receipts')
   const statements = useCollection('bankStatements')
-  const statementRows = statements.data ?? []
+  const statementRows = (statements.data ?? []) as readonly StatementLine[]
 
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -116,24 +99,6 @@ export function BankReconciliation() {
       ),
     [receipts, from, to],
   )
-
-  const cleared = rows.filter((r) => r.status === 'cleared').length
-  const pending = rows.filter((r) => r.status !== 'cleared').length
-  const unmatched = statementRows.filter((line) => !line.matched).length
-
-  const stats: Stat[] = [
-    { label: 'Receipts in view', value: rows.length, caption: 'Recorded cash items', icon: 'Receipt' },
-    { label: 'Marked cleared', value: cleared, caption: 'System status, not a bank match', tone: 'info' },
-    { label: 'Awaiting clearance', value: pending, caption: 'Not yet cleared', tone: 'warning' },
-    isLive
-      ? {
-          label: 'Statement lines',
-          value: statementRows.length,
-          caption: `${unmatched} ${t('unreconciled')}`,
-          tone: unmatched > 0 ? 'warning' : 'info',
-        }
-      : { label: 'Statement lines', value: '—', caption: 'No bank feed connected' },
-  ]
 
   const exportRows = () => {
     const csv = toCsv(
@@ -151,6 +116,171 @@ export function BankReconciliation() {
     downloadCsv('bank-book-side.csv', csv)
   }
 
+  /* The board's left section, "Needs your decision".
+   *
+   *  Phase 3 of `docs/plans/FINANCE_ODOO_PARITY_PLAN.md` widened what a line
+   *  may be matched to — a receipt, a payment on account, or a posted journal
+   *  entry (`0153_bank_statement_match_targets.sql`) — so the one-receipt
+   *  `UnmatchedPanel` this board shipped with is superseded here by the match
+   *  queue, whose candidates the server ranks. That panel narrowed itself to a
+   *  single choice because the server held a single write, and said so; this is
+   *  the server having more than one to offer, which is what the board's own
+   *  "two to three choices per line" asked for. `UnmatchedPanel`, which was
+   *  that one-receipt section, is gone from `bank-recon-parts.tsx`: it was the
+   *  last caller of a write Phase 3 replaced, so it could not be left unused.
+   *
+   *  Bringing the statement in is the act that precedes deciding on its lines,
+   *  so the import sits above the queue in the same column. */
+  const decision = isLive ? (
+    <>
+      <ImportSection />
+      <MatchQueueSection />
+    </>
+  ) : (
+    <NoSourcePanel />
+  )
+  /* Every imported line, matched or not: the board draws no such list, and a
+   *  reconciliation is checked against the statement as the bank wrote it. */
+  const record = isLive ? (
+    <StatementSection
+      lines={statementRows}
+      loading={statements.isLoading}
+      error={statements.error}
+      onRetry={() => void statements.refetch()}
+    />
+  ) : null
+  const summary = isLive ? <AccountSummary lines={statementRows} /> : <NoFeedSummary />
+  const book = (
+    <BookSide
+      rows={rows}
+      loading={isLoading}
+      error={error}
+      onRetry={() => void refetch()}
+      filter={isMobile ? null : <DateRangeFilter from={from} to={to} onFrom={setFrom} onTo={setTo} />}
+    />
+  )
+  const actions = <ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />
+
+  if (isMobile) {
+    return (
+      <MobileLayout statements={statementRows} actions={actions}>
+        {decision}
+        {summary}
+        {record}
+        {book}
+      </MobileLayout>
+    )
+  }
+
+  return (
+    <div className="flex w-full max-w-[1240px] flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-label text-muted">
+          <Link to="/profit-analysis" className="text-muted no-underline hover:text-salis-blue">
+            {t('Finance')}
+          </Link>
+          <span aria-hidden>/</span>
+          <span aria-current="page" className="text-body">
+            {t('Bank Reconciliation')}
+          </span>
+        </nav>
+        <div className="flex flex-wrap gap-2">{actions}</div>
+      </div>
+      <div className="flex flex-col gap-1">
+        <h1 className="m-0 font-display text-title-xl text-heading">{t('Bank Reconciliation')}</h1>
+        <span className="text-copy text-muted">{t('Recorded cash against the bank statement')}</span>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="flex min-w-0 flex-col gap-6">{decision}</div>
+        <div className="flex min-w-0 flex-col gap-6">{summary}</div>
+      </div>
+      {record}
+      {book}
+    </div>
+  )
+}
+
+/** The phone board: back and title, the matched count under it where there is
+ *  a statement to count, one scroller, and the export and print the desktop
+ *  header offers — a phone is where a reconciliation gets checked on the way to
+ *  the bank. The board draws no action bar; it carries the two actions the
+ *  desktop header does rather than dropping them on a phone. */
+function MobileLayout({
+  statements,
+  actions,
+  children,
+}: {
+  statements: readonly Statement[]
+  actions: ReactNode
+  children: ReactNode
+}) {
+  const { t } = usePreferences()
+  const openNav = useMobileNav()
+  const matched = statements.filter((line) => line.matched).length
+  return (
+    <>
+      <MobileSubHeader
+        backTo="/expenses"
+        title={t('Bank Reconciliation')}
+        subtitle={
+          isLive && statements.length > 0 ? (
+            <>
+              <span dir="ltr">
+                {matched} / {statements.length}
+              </span>{' '}
+              {t('matched')}
+            </>
+          ) : undefined
+        }
+        action={
+          openNav ? (
+            <button
+              type="button"
+              onClick={openNav}
+              /* The phone board draws no overflow control and no other way to
+                 reach navigation; the tablet gate requires a visible menu
+                 button on every app-shell route at a phone width, so it is
+                 added here, as on the workshop stage screens. */
+              aria-label={t('Open menu')}
+              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+            >
+              <Icon name="MoreHorizontal" size={20} />
+            </button>
+          ) : null
+        }
+      />
+      {/* The only scrolling region; `min-h-0` keeps the action bar on screen. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        {children}
+      </div>
+      <MobileActionBar primary={<div className="flex flex-wrap gap-2">{actions}</div>} />
+    </>
+  )
+}
+
+/** The book side: every receipt the system holds, which the boards do not
+ *  draw and the match needs. Counts sit in its header, read off the rows the
+ *  table lists — never a sum of their money. */
+function BookSide({
+  rows,
+  loading,
+  error,
+  onRetry,
+  filter,
+}: {
+  rows: readonly Receipt[]
+  loading: boolean
+  error: Error | null
+  onRetry: () => void
+  filter: ReactNode
+}) {
+  const { t } = usePreferences()
+  const cleared = rows.filter((r) => r.status === 'cleared').length
+  const counts: readonly { label: string; value: number }[] = [
+    { label: 'Receipts in view', value: rows.length },
+    { label: 'Marked cleared', value: cleared },
+    { label: 'Awaiting clearance', value: rows.length - cleared },
+  ]
   const columns: Column<Receipt>[] = [
     { header: 'Receipt', cell: (r) => r.id, code: true },
     { header: 'Date', cell: (r) => r.date },
@@ -164,147 +294,69 @@ export function BankReconciliation() {
     { header: 'Status', cell: (r) => <ReceiptStatus value={r.status} /> },
   ]
 
-  if (isMobile) {
-    return (
-      <>
-        <MobilePageHeader icon="Landmark" title={t('Bank Reconciliation')} />
-        {/* The same export and print the desktop header offers: a phone is
-         * where a reconciliation gets checked on the way to the bank. */}
-        <div className="flex flex-wrap gap-2">
-          <ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />
-        </div>
-        <StatRow stats={stats} />
-        {/* The queue, but not the import, on a phone: a phone is where a
-          * reconciliation gets *worked* — one line at a time, with the
-          * suggestions in front of you — and the statement CSV is on the
-          * machine the accountant downloaded it to. The file picker is on the
-          * desktop layout, where the file is. */}
-        {isLive ? <MatchQueueSection /> : null}
-        <Section
-          title={t('Recorded cash (book side)')}
-          subtitle={t('Every receipt the system holds')}
-        >
-          {error ? (
-            <ErrorState description={error.message} onRetry={() => void refetch()} />
-          ) : (
-            <DataTable
-              caption="Recorded cash receipts (book side)"
-              columns={columns}
-              rows={rows}
-              rowKey={(r) => String(r.id)}
-              loading={isLoading}
-              mobileCard={(r) => (
-                <>
-                  <MobileCardHeader title={String(r.id)} code trailing={<ReceiptStatus value={r.status} />} />
-                  <MobileCardRow>{r.customer}</MobileCardRow>
-                  <MobileCardRow label={t('Invoice')}>
-                    <span className="font-mono" dir="ltr">{r.invoice}</span>
-                  </MobileCardRow>
-                  <MobileCardRow label={t('Amount')}>
-                    <Money sar={fromHalalas(receiptHalalas(r as unknown as Record<string, unknown>))} className="font-semibold text-heading" />
-                  </MobileCardRow>
-                </>
-              )}
-              empty={
-                <EmptyState icon="Receipt" title={t('No receipts in range')} description={t('No recorded cash matches these dates.')} />
-              }
-            />
-          )}
-        </Section>
-      </>
-    )
-  }
-
   return (
-    <>
-      <FeatureHeader
-        icon="Landmark"
-        title={t('Bank Reconciliation')}
-        subtitle={t('Recorded cash against the bank statement')}
-        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
-      />
-
-      <StatRow stats={stats} />
-
-      {isLive ? (
-        <>
-          <ImportSection />
-          <MatchQueueSection />
-          <StatementSection
-            lines={statementRows}
-            loading={statements.isLoading}
-            error={statements.error}
-            onRetry={() => void statements.refetch()}
-          />
-        </>
-      ) : (
-        <Section title={t('Bank statement')} subtitle={t('The other side of the match')}>
-          <EmptyState
-            icon="Landmark"
-            title={t('No bank statement source connected')}
-            description={t(
-              'Reconciliation needs statement lines to match receipts against. The server has no bank-statement collection yet, so no automated match can run. Nothing here is matched or unmatched — it is unreconciled.',
-            )}
-          />
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Button
-              variant="subtle"
-              size="md"
-              disabled
-              title={t('Importing a statement needs the bank-statement service, which is not built yet.')}
-            >
-              <Icon name="Upload" size={15} />
-              {t('Import statement')}
-            </Button>
+    <Card className="flex flex-col gap-4 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h2 className="m-0 flex flex-col gap-0.5 font-display text-title-md text-heading">
+          {t('Recorded cash (book side)')}
+          <span className="font-ui text-label font-normal text-muted">
+            {t('Every receipt the system holds — amounts as the server reports them')}
+          </span>
+        </h2>
+        {filter}
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {counts.map((count) => (
+          <div key={count.label} className="flex flex-col rounded-lg bg-inset px-3 py-2">
+            <div className="text-label text-muted">{t(count.label)}</div>
+            <div dir="ltr" className="font-mono text-title-sm font-semibold text-heading">
+              {count.value}
+            </div>
           </div>
-          <p className="flex items-start gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-            {t('Missing server collection: bankStatements (imported statement lines and a matching endpoint).')}
-          </p>
-        </Section>
+        ))}
+      </div>
+      <p className="m-0 text-label text-muted">{t('System status, not a bank match')}</p>
+      {error ? (
+        <ErrorState description={error.message} onRetry={onRetry} />
+      ) : (
+        <DataTable
+          caption="Recorded cash receipts (book side)"
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => String(r.id)}
+          loading={loading}
+          mobileCard={(r) => (
+            <>
+              <MobileCardHeader title={String(r.id)} code trailing={<ReceiptStatus value={r.status} />} />
+              <MobileCardRow>{r.customer}</MobileCardRow>
+              <MobileCardRow label={t('Invoice')}>
+                <span className="font-mono" dir="ltr">
+                  {r.invoice}
+                </span>
+              </MobileCardRow>
+              <MobileCardRow label={t('Amount')}>
+                <Money sar={fromHalalas(receiptHalalas(r as unknown as Record<string, unknown>))} className="font-semibold text-heading" />
+              </MobileCardRow>
+            </>
+          )}
+          empty={
+            <EmptyState icon="Receipt" title={t('No receipts in range')} description={t('No recorded cash matches these dates.')} />
+          }
+        />
       )}
-
-      <Section
-        title={t('Recorded cash (book side)')}
-        subtitle={t('Every receipt the system holds — amounts as the server reports them')}
-        toolbar={<DateRangeFilter from={from} to={to} onFrom={setFrom} onTo={setTo} />}
-      >
-        {error ? (
-          <ErrorState description={error.message} onRetry={() => void refetch()} />
-        ) : (
-          <DataTable
-            caption="Recorded cash receipts (book side)"
-            columns={columns}
-            rows={rows}
-            rowKey={(r) => String(r.id)}
-            loading={isLoading}
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader title={String(r.id)} code trailing={<ReceiptStatus value={r.status} />} />
-                <MobileCardRow>{r.customer}</MobileCardRow>
-                <MobileCardRow label={t('Invoice')}>
-                  <span className="font-mono" dir="ltr">
-                    {r.invoice}
-                  </span>
-                </MobileCardRow>
-                <MobileCardRow label={t('Amount')}>
-                  <Money sar={fromHalalas(receiptHalalas(r as unknown as Record<string, unknown>))} className="font-semibold text-heading" />
-                </MobileCardRow>
-              </>
-            )}
-            empty={
-              <EmptyState
-                icon="Receipt"
-                title={t('No receipts in range')}
-                description={t('No recorded cash matches these dates.')}
-              />
-            }
-          />
-        )}
-        <ServerScopeNote />
-      </Section>
-    </>
+      <ServerScopeNote />
+    </Card>
   )
+}
+
+/** A receipt's amount in halalas — the server figure `amountHalalas` when the
+ *  API is present, the parsed display string (`"SAR 1,840"`) on the fixtures. */
+function receiptHalalas(receipt: Record<string, unknown>): number {
+  const server = receipt.amountHalalas
+  if (typeof server === 'number' && Number.isFinite(server)) return Math.trunc(server)
+  const amount = receipt.amount
+  if (typeof amount === 'string' || typeof amount === 'number') return toHalalas(amount) ?? 0
+  return 0
 }
 
 /* ======================================================== the match queue */
@@ -611,8 +663,7 @@ function QueueLineCard({
 
 /* ====================================================== the whole statement */
 
-type Statement = RowOf<'bankStatements'> & {
-  _id?: string
+type StatementLine = Statement & {
   matchKind?: string
   matchedPaymentId?: string | null
   matchedJournalEntryId?: string | null
@@ -630,7 +681,7 @@ function StatementSection({
   error,
   onRetry,
 }: {
-  lines: readonly Statement[]
+  lines: readonly StatementLine[]
   loading: boolean
   error: Error | null
   onRetry: () => void
@@ -646,7 +697,7 @@ function StatementSection({
     [lines, kind],
   )
 
-  const bookEntry = (line: Statement) => {
+  const bookEntry = (line: StatementLine) => {
     const id = line.matchedReceiptId ?? line.matchedPaymentId ?? line.matchedJournalEntryId ?? null
     const label = t(MATCH_KIND_LABEL[line.matchKind ?? 'none'] ?? 'No book entry')
     return id ? `${label} → ${id}` : label
@@ -759,10 +810,3 @@ function StatementSection({
 
 /** A receipt's amount in halalas — the server figure `amountHalalas` when the
  *  API is present, the parsed display string (`"SAR 1,840"`) on the fixtures. */
-function receiptHalalas(receipt: Record<string, unknown>): number {
-  const server = receipt.amountHalalas
-  if (typeof server === 'number' && Number.isFinite(server)) return Math.trunc(server)
-  const amount = receipt.amount
-  if (typeof amount === 'string' || typeof amount === 'number') return toHalalas(amount) ?? 0
-  return 0
-}

@@ -59,7 +59,7 @@ export type AuditAction =
    *  an audit trail that said otherwise would be describing a write the
    *  database refuses. */
   | 'reverse'
-  /** An accounting period closed, and reopened (`drizzle/0148`). Two actions
+  /** An accounting period closed, and reopened (`drizzle/0149`). Two actions
    *  rather than one `transition`, because the question an auditor asks is
    *  "when was this month reopened, and by whom", and that has to be
    *  answerable by filtering the log on one action. */

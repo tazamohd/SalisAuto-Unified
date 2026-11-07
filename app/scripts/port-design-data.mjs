@@ -335,7 +335,12 @@ guardedEmit('rbac.ts', rbacBody, rbacRegressions)
  *  Declared ahead of the `parseScreenMap()` call below — as a `const` after
  *  it, the call died in the temporal dead zone and the script could not run
  *  at all (S2-5 found it; broken since the Batch 8 commit). */
-const RETIRED_SCREENS = new Set(['AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor'])
+const RETIRED_SCREENS = new Set([
+  'AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor',
+  // Folded into Technician-Portal-My-Jobs; /technician-mobile and
+  // /technician-app-jobs redirect there.
+  'Technician-Mobile', 'Technician-App-Jobs',
+])
 
 // The design's hrefs are `.dc.html` filenames. Rewrite them to router paths via
 // the screen registry parsed from SCREEN_MAP.md below.
@@ -531,7 +536,18 @@ async function emitIconRegistry() {
   walk(srcDir)
 
   // Icons this rebuild introduces that no prototype referenced.
-  for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight']) definite.add(extra)
+  //
+  // `ChevronUp` is here for a different reason from the others: the walk above
+  // harvests `name="Foo"` and `icon: 'Foo'`, so a name written as a JSX
+  // expression — `name={expanded ? 'ChevronUp' : 'ChevronDown'}`, which is how
+  // every collapse control writes it — is invisible to it. `ChevronDown` came
+  // in from elsewhere and `ChevronUp` did not, so the expanded state of the
+  // inspection screen's notes control drew nothing at all. `Icon` warns in dev
+  // and renders null in production, which is why nobody saw it.
+  // `icon-registry.test.ts` now reads the expression form too and is what will
+  // catch the next one; the fix, as here, is to name it in this list.
+  for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight', 'ChevronUp'])
+    definite.add(extra)
 
   /** name as referenced -> lucide export that actually exists. */
   const resolved = new Map()

@@ -21,7 +21,7 @@
  *  to the term**: such a constraint would be validated against every
  *  historical invoice in every tenant and could fail the migration outright.
  *  (That exact bug shipped in Phase 1 and had to be removed — see the top of
- *  `drizzle/0146_chart_of_accounts_writable.sql`.)
+ *  `drizzle/0148_chart_of_accounts_writable.sql`.)
  *
  *  **Aging has five buckets on both sides, and they are `AP_AGING_BUCKETS`.**
  *  The payables side already computed five (`current`, `d1_30`, `d31_60`,

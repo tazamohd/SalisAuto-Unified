@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Inbox (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Dashboard.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">أحمد الراشد<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">واتساب · محادثة 1 من 5</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">أحمد الراشد <span style="font-size: 12px; font-weight: 400; color: #5B6878">WhatsApp · <span dir="ltr">+966 55 482 1190</span></span></h2><a href="{{ callHref }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg> اتصال</a></span>
+          <div role="log" aria-label="الرسائل · Messages" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; background: #F3F6FA; min-height: 260px"><sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3"><div style="{{ m.style }}">{{ m.text }}<span style="display: block; margin-top: 2px; font-size: 11px; color: #5B6878">{{ m.t }}</span></div></sc-for></div>
+          <span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ quick }}" as="q" hint-placeholder-count="3"><button type="button" onClick="{{ q.use }}" style="min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 12px; font-weight: 600">{{ q.q }}</button></sc-for></span>
+          <span style="display: flex; gap: 8px"><input value="{{ draft }}" onInput="{{ onDraft }}" aria-label="رسالتك · Message" placeholder="اكتب رداً…" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #DCE3EC; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; color: #16202E; flex: 1; min-width: 0"><button type="button" onClick="{{ send }}" aria-disabled="{{ sendDis }}" style="height: 48px; padding: 0 18px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0A5ED7; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">إرسال</button></span>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">السياق <span style="font-size: 12px; font-weight: 400; color: #5B6878">Context</span></h2>
+          <a href="{{ profHref }}" style="display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: #16202E"><span style="font-size: 14px; font-weight: 600">أحمد الراشد · مميز</span><span style="font-size: 12px; color: #5B6878">11 زيارة · رصيد 1,546.75 · يفضّل واتساب</span></a>
+          <a href="{{ jobHref }}" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; background: #E3EEFD; color: #16202E; text-decoration: none"><span style="font-size: 13px; font-weight: 600; color: #0A4FB8"><span dir="ltr">JC-26-04181</span> · قيد العمل</span><span style="font-size: 12px">كامري RUH 4821 · جاهزة ~4:30 م</span></a>
+          <span style="display: flex; flex-direction: column; gap: 6px"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">إرسال رابط الدفع · Pay link</button><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">إرسال صور الفحص · Photos</button></span>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">المحادثات <span style="font-size: 12px; font-weight: 400; color: #5B6878">Conversations</span></h2>
+          <div role="group" aria-label="تصفية · Filter" style="display: flex; gap: 8px; overflow-x: auto"><sc-for list="{{ filters }}" as="t" hint-placeholder-count="4"><button type="button" aria-pressed="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div><sc-for list="{{ convs }}" as="c" hint-placeholder-count="5"><button type="button" aria-pressed="{{ c.sel }}" onClick="{{ c.pick }}" style="{{ c.style }}"><span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 600">{{ c.name }}</span><span style="font-size: 11px; color: #5B6878">{{ c.t }}</span></span><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="font-size: 12px; color: #5B6878; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ c.ch }} · {{ c.last }}</span><sc-if value="{{ c.hasUn }}" hint-placeholder-val="{{ false }}"><span dir="ltr" style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #F97316; color: #1E0D00; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ c.un }}</span></sc-if></span></button></sc-for>
+        </section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { c: 'ahmed', draft: '', extra: [], f: 'open' }; }
+  renderVals() {
+    const mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #E3EEFD; color: #0A4FB8', warn: 'background: #FFF0E4; color: #A84A0C', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #E8EEF6; color: #16202E', mute: 'background: #E8EEF6; color: #5B6878' }[k] || 'background: #E8EEF6; color: #16202E');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #FFFFFF; color: #0B1F3B' : 'background: transparent; color: #5B6878');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0B1F3B; color: #FFFFFF; border: 1px solid #0B1F3B' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #FFFFFF' : 'border: 2px solid #5B6878');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; border: 2px solid #5B6878');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #DCE3EC');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #FFFFFF';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const C = [['ahmed', 'أحمد الراشد', 'واتساب', 'كم المتبقي على السيارة؟', '1:38 م', 2], ['noura', 'نورة الدوسري', 'واتساب', 'التكييف لا يبرد، متى أقدر أجيب السيارة؟', '1:12 م', 1], ['bandar', 'بندر الشمري', 'مكالمة فائتة', 'اتصل مرتين · لم يحضر موعد 12:30', '12:41 م', 0], ['ofoq', 'مؤسسة الأفق للنقل', 'بريد', 'أمر الشراء لعرض الفحمات مرفق', '11:05 ص', 0], ['khalid2', 'خالد السبيعي', 'التطبيق', 'شكراً، وصلت الفاتورة', 'أمس', 0]];
+    const convs = C.map(([k, name, ch, last, t, un]) => ({ name, ch, last, t, un: String(un), hasUn: un > 0, sel: k === st.c ? 'true' : 'false', pick: () => this.setState({ c: k }), style: 'width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (k === st.c ? 'background: #E3EEFD; color: #16202E; border: 1px solid #C4D9F8' : 'background: transparent; color: #16202E; border: 1px solid transparent') }));
+    const base = [['in', 'السلام عليكم، استلمت رسالة البند الإضافي ورفضته. كم المتبقي على السيارة؟', '1:21 م'], ['out', 'وعليكم السلام أحمد، وصلنا قرارك. باقي فحص الفرامل واختبار الطريق.', '1:24 م'], ['in', 'تمام، أقدر أستلمها 4:30؟', '1:38 م']];
+    const msgs = [...base, ...st.extra.map(t => ['out', t, 'الآن'])].map(([d, text, t]) => ({ text, t, style: 'max-width: 78%; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.6; ' + (d === 'in' ? 'align-self: flex-start; background: #FFFFFF; border: 1px solid #DCE3EC' : 'align-self: flex-end; background: #E3EEFD; border: 1px solid #C4D9F8') }));
+    const Q = ['نعم، جاهزة 4:30 م إن شاء الله', 'سأرسل رابط الدفع الآن', 'سيتصل بك الفني خلال دقائق'];
+    const quick = Q.map(q => ({ q, use: () => this.setState({ draft: q }) }));
+    const ok = st.draft.trim().length > 0;
+    return { convs, msgs, quick, draft: st.draft, onDraft: (e) => this.setState({ draft: e.target.value }), sendDis: ok ? 'false' : 'true', send: () => { if (ok) this.setState(s => ({ extra: [...s.extra, s.draft.trim()], draft: '' })); },
+      filters: mkPills([['open', 'مفتوحة (5)'], ['mine', 'لي (3)'], ['done', 'مغلقة']], st.f, 'f'), profHref: 'CustomerProfile' + sfx, jobHref: 'JobCardDetail' + sfx, callHref: 'CallScreen' + sfx };
+  }
+}
+</script>
+</body>
+</html>

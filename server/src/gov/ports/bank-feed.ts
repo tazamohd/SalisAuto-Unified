@@ -1,4 +1,4 @@
-/** The `BankFeed` port (Finance parity Phase 3, register row **G-17**).
+/** The `BankFeed` port (Finance parity Phase 3, register row **G-19**).
  *
  *  A **port** is our own interface, not a provider's. What a statement line is
  *  and what asking for a date window means are decided here, so the day a bank

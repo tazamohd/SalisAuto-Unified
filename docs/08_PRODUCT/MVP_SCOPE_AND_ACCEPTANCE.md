@@ -119,17 +119,17 @@ run is a separate, dated record.
 
 ### 2.5 Screen classification (PENDING OWNER DECISION)
 
-Every one of the 441 registered screens carries one of three words in
+Every screen in the [screen registry](../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md) carries one of three words in
 `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`, plus an accountable
 business domain and the agent that owns the work:
 
 | Scope class | Meaning | Screens |
 |---|---|---:|
-| MVP | a step of a frozen journey, or a supporting screen of a frozen capability | 277 |
+| MVP | a step of a frozen journey, or a supporting screen of a frozen capability | 275 |
 | FULL | in the product but not this MVP (POST_MVP, NOT_FROZEN, FUTURE, EXTERNAL DEPENDENCY) | 136 |
 | REFERENCE | reference-only design-system and specification surfaces | 28 |
 
-The classes reconcile with the registries by construction: 277 + 136 + 28 = 441
+The classes reconcile with the registries by construction: 275 + 136 + 28 = 439
 screens, and every capability is either reached by a journey, named in an
 explicit exclusion, or reference-only. The exclusions stay visible in the full
 backlog with their disposition; none is deleted.
@@ -254,7 +254,7 @@ Phase 1 is accepted when:
 |----------|--------|-------|
 | Phase 1 MVP scope as defined in §2 | **PENDING** | Options: ACCEPT / REQUEST_CHANGES / REJECT |
 | Three-journey scope manifest (§2.4, `project-control/mvp/MVP_JOURNEY_MANIFEST.md`) | **PENDING** | Options: ACCEPT_MANIFEST / REQUEST_CHANGES. Records 3 journeys, 33 steps, 51 screens named by a step, 105 named calls, 226 supporting MVP screens and 9 explicit exclusions. |
-| Screen scope classes (§2.5, `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`) | **PENDING** | Options: ACCEPT_CLASSIFICATION / REQUEST_CHANGES. 441 screens: 277 MVP, 136 FULL, 28 REFERENCE, each with an accountable domain and owner. |
+| Screen scope classes (§2.5, `project-control/mvp/MVP_SCREEN_CLASSIFICATION.json`) | **PENDING** | Options: ACCEPT_CLASSIFICATION / REQUEST_CHANGES. 439 screens: 275 MVP, 136 FULL, 28 REFERENCE, each with an accountable domain and owner. |
 | NO_BACKEND screens (F-202, F-203, F-045, D-WorkflowBuilder) | **PENDING** | Options per screen: INCLUDE / DEFER_TO_PHASE2 / DROP |
 | Provider substitution (Moyasar/Unifonic) | **PENDING** | Options: ACCEPT_SUBSTITUTION / RETAIN_ORIGINAL_PROVIDERS |
 | Fatoora auth (Basic CSID vs OAuth2) | **PENDING** | Options: ACCEPT_BASIC_CSID / RETAIN_OAUTH2_REQUIREMENT |

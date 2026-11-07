@@ -18,7 +18,7 @@
  *  account strands every line already posted against it, and re-classing one
  *  moves its balance across the trial balance without moving a posting — an
  *  error that still balances. `accountUpdate` does not accept either column and
- *  `drizzle/0146` refuses both on any path, so on edit this form shows them and
+ *  `drizzle/0147` refuses both on any path, so on edit this form shows them and
  *  explains that the remedy is to retire the account and open a new one.
  *
  *  **Retiring is refused by the server** for an account that carries a

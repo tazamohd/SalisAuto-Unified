@@ -22,7 +22,7 @@
  *  **No bank is called from here.** A live feed is a third-party dependency
  *  with no provider contracted: `sync()` exists so the screen can show the
  *  server's own refusal, and the server raises it from the port
- *  (`server/src/gov/ports/bank-feed.ts`, register row G-17). Nothing in this
+ *  (`server/src/gov/ports/bank-feed.ts`, register row G-19). Nothing in this
  *  file knows a bank's host, endpoint or field names, because nobody does.
  */
 import { request } from './http'

@@ -53,6 +53,8 @@ services:
       CORS_ORIGINS: http://localhost:${SPA_PORT:-3000}
       TRUST_PROXY: uniquelocal
       APPROVAL_LINK_URL_BASE: http://localhost:${SPA_PORT:-3000}/estimate-approval
+      # Public page /shared-vehicle-history on the app's domain.
+      VEHICLE_HISTORY_URL_BASE: http://localhost:${SPA_PORT:-3000}/shared-vehicle-history
       MEDIA_STORAGE_DIR: /repo/server/var/inspection-media
       DOCUMENT_STORAGE_DIR: /repo/server/var/documents
       SALIS_SEED_DEMO: ${SALIS_SEED_DEMO:-true}

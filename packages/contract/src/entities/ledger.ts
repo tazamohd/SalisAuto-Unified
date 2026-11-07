@@ -58,7 +58,7 @@ export type AccountType = z.infer<typeof accountType>
  *  a trial balance.
  *
  *  This governs accounts opened through the form. The database deliberately
- *  carries no format constraint (see `drizzle/0146`): tighten what is new,
+ *  carries no format constraint (see `drizzle/0147`): tighten what is new,
  *  grandfather what is already there. */
 export const accountCode = z
   .string()

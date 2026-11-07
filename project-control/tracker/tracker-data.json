@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-23",
+  "generatedAt": "2026-10-30",
   "domains": [
     {
       "id": "workshop",
@@ -3001,26 +3001,8 @@
           "category": "PRODUCT"
         },
         {
-          "name": "Technician Mobile",
-          "route": "/technician-mobile",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
           "name": "Technician App Home",
           "route": "/technician-app-home",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "Technician App Jobs",
-          "route": "/technician-app-jobs",
           "status": "kit",
           "mobile": "responsive",
           "mobileDone": false,
@@ -4084,8 +4066,8 @@
     }
   ],
   "totals": {
-    "total": 441,
-    "built": 441,
+    "total": 439,
+    "built": 439,
     "designedMobile": 114
   }
 }

@@ -217,18 +217,17 @@ const SURFACES: readonly PortalConfig[] = [
   },
   {
     /* The technician's phone surface, separate from the portal above: five
-     *  destinations sized for a thumb, not a desk. `Technician-Mobile` is the
-     *  same audience's job list and is claimed here so it keeps the app's
-     *  chrome rather than falling through to `UNREGISTERED`. */
+     *  destinations sized for a thumb, not a desk. Its Jobs tab opens the
+     *  technician's one job list, `/technician-portal-my-jobs`, which the
+     *  portal surface above claims; `/technician-app-jobs` and
+     *  `/technician-mobile` redirect there. */
     base: '/technician-app-home',
     title: 'Technician App',
     icon: 'Smartphone',
     routes: [
-      '/technician-app-jobs',
       '/technician-app-clock',
       '/technician-app-lookup',
       '/technician-app-profile',
-      '/technician-mobile',
     ],
     nav: [
       {
@@ -239,10 +238,10 @@ const SURFACES: readonly PortalConfig[] = [
         end: true,
       },
       {
-        to: '/technician-app-jobs',
+        to: '/technician-portal-my-jobs',
         icon: 'ClipboardList',
         label: 'Jobs',
-        screen: 'Technician-App-Jobs',
+        screen: 'Technician-Portal-My-Jobs',
       },
       {
         to: '/technician-app-clock',

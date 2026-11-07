@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26",
+  "generatedAt": "2026-11-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 642,
-    "cases": 7043,
+    "suites": 669,
+    "cases": 7197,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
-      "E2E": 328,
-      "FINANCIAL_INTEGRITY": 343,
+      "E2E": 333,
+      "FINANCIAL_INTEGRITY": 352,
       "SECURITY": 327,
-      "UNIT_OR_API": 5329,
-      "CONTRACT": 388,
+      "UNIT_OR_API": 5468,
+      "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
   },
@@ -1396,6 +1396,85 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
+      "file": "app/e2e/live/workshop-full-flow.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — one job card walked from check-in to closed"
+      ],
+      "cases": [
+        "Live API — one job card walked from check-in to closed",
+        "every stage through its own screen and role, every gate on"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${encodeURIComponent(code)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-inspections",
+          "norm": "vehicle-inspections"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/floor-board",
+          "norm": "floor-board"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
       "file": "app/e2e/live/workshop-stage.spec.ts",
       "kind": "E2E",
@@ -2712,6 +2791,62 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-WORKSHOP-FULL-FLOW-SPEC-TS",
+      "file": "app/e2e/workshop-full-flow.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "workshop journey, board to delivery (${lang})"
+      ],
+      "cases": [
+        "workshop journey, board to delivery (${lang})",
+        "board → job → job card → the card’s own stage screen",
+        "every stage screen opens for the card, and none moves it without the API"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-signature",
+          "norm": "workshop-signature"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-WORKSHOP-SPEC-TS",
       "file": "app/e2e/workshop.spec.ts",
       "kind": "E2E",
@@ -3765,6 +3900,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CLIENT-PORTAL-LIVE-TRACKING-TEST-TSX",
+      "file": "app/tests/component/client-portal-live-tracking.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClientPortalLiveTracking work cards"
+      ],
+      "cases": [
+        "shows the approval card, the pickup code and the server balance under the tracking",
+        "withholds the code and says why while the invoice is unpaid",
+        "shows no work cards on a build without the API, and the tracking still renders",
+        "still shows the pickup code when the jobs collection fails"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CODEINPUT-TEST-TSX",
       "file": "app/tests/component/CodeInput.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4482,6 +4637,35 @@
       "touchesRoles": [
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-WORK-CARDS-TEST-TSX",
+      "file": "app/tests/component/customer-work-cards.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerWorkCards"
+      ],
+      "cases": [
+        "approval needed: shows the card and opens the approval page the server minted",
+        "ready for pickup: shows the gate-pass code when issued",
+        "ready for pickup: says plainly that the code waits for payment, and shows no code",
+        "invoice: shows the total, paid and balance exactly as the server sent them",
+        "pay online: shows the server refusal and does not pretend to take a payment",
+        "a settled invoice has no pay button",
+        "fixture build (no API): renders nothing rather than a substitute"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
       ]
     },
     {
@@ -5914,6 +6098,39 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SHARED-VEHICLE-HISTORY-TEST-TSX",
+      "file": "app/tests/component/shared-vehicle-history.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SharedVehicleHistory — loaded",
+        "SharedVehicleHistory — the states without a history",
+        "createSharedVehicleHistoryApi"
+      ],
+      "cases": [
+        "shows the vehicle, its visits and the expiry, and no prices when the share withholds them",
+        "shows invoice totals in SAR from halalas, and the garage, when the share includes them",
+        "says so when the share includes prices but the vehicle has no invoices",
+        "renders in Arabic, with the garage’s Arabic name",
+        "reads a 404 as one message for unknown, expired and revoked alike, without retrying",
+        "reads a 429 as \"wait, then try again\", and retries only when asked",
+        "reads a network failure as \"check your connection\"",
+        "says the page is not available when no API is configured, and shows no history",
+        "asks for a link when the URL carries none, without calling the server",
+        "reads the public endpoint with no bearer token and no cookies",
+        "surfaces the server’s 404 and 429 as statuses the page can tell apart"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/shared-vehicle-history",
+          "norm": "shared-vehicle-history"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-STAFF-PERFORMANCE-REVIEW-TEST-TSX",
       "file": "app/tests/component/staff-performance-review.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6702,13 +6919,15 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "VehicleInspections (fixture build)"
+        "VehicleInspections (fixture build)",
+        "Vehicles Inspected tile"
       ],
       "cases": [
         "lists a real finding against the real vehicle its job belongs to",
-        "counts failed and unsafe findings in the KPIs"
+        "counts failed and unsafe findings in the KPIs",
+        "counts a vehicle once however many findings it has, across the whole log"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": [
         "technician"
@@ -6992,7 +7211,13 @@
         "will not claim a delivery it cannot persist"
       ],
       "caseCount": 4,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/x",
+          "norm": "x"
+        }
+      ],
       "touchesRoles": [
         "advisor"
       ]
@@ -7095,7 +7320,13 @@
         "is honestly read-only without a live API, not a click that silently does nothing"
       ],
       "caseCount": 3,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/x",
+          "norm": "x"
+        }
+      ],
       "touchesRoles": [
         "technician"
       ]
@@ -7198,6 +7429,29 @@
         "owner",
         "technician",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-LIST-PAGING-TEST-TSX",
+      "file": "app/tests/component/workshop-list-paging.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Vehicle Inspections past 25 findings",
+        "Releasing a finding past 25 estimates",
+        "New job card vehicle picker past 25 vehicles"
+      ],
+      "cases": [
+        "shows the newest finding first, labels it with its vehicle, and reaches the oldest on page 2",
+        "finds the job estimate on the server instead of in page 1",
+        "searches the server so the 30th vehicle (neither on page 1 nor among the newest) can be picked"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "advisor",
+        "manager"
       ]
     },
     {
@@ -7344,16 +7598,22 @@
       "cases": [
         "reads the job card from the query string instead of the design’s demo row",
         "will not claim a stage change it cannot persist",
+        "opened with no job card, shows the first one but will not save against it",
         "offers no quality decision on a card that is not at repair or QC",
         "still warns a technician about the duty conflict before any request",
         "shows the record it is judging, not a constant"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
           "path": "/x",
           "norm": "x"
+        },
+        {
+          "method": null,
+          "path": "/floor-board",
+          "norm": "floor-board"
         }
       ],
       "touchesRoles": [
@@ -9015,6 +9275,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-PUBLIC-ESTIMATE-QUOTE-TEST-TSX",
+      "file": "app/tests/public-estimate-quote.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimateApproval totals"
+      ],
+      "cases": [
+        "shows the estimate’s own totals when every line is ticked, with no quote request",
+        "asks the server for the total of a partial selection and shows its answer"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-PUBLIC-LEGAL-TEST-TSX",
       "file": "app/tests/public-legal.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9793,6 +10075,72 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-SHARED-VEHICLE-HISTORY-ROUTE-TEST-TSX",
+      "file": "app/tests/shared-vehicle-history-route.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "/shared-vehicle-history routing"
+      ],
+      "cases": [
+        "renders the shared page with no session and stays on its own URL",
+        "leaves the staff timeline at /vehicle-history behind sign-in"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicle-history",
+          "norm": "vehicle-history"
+        },
+        {
+          "method": null,
+          "path": "/shared-vehicle-history",
+          "norm": "shared-vehicle-history"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
+      "file": "app/tests/technician-jobs-redirect.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "retired technician job lists"
+      ],
+      "cases": [
+        "are no longer registered as screens",
+        "the kept list renders real job cards with counts and stage progress"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-app-jobs",
+          "norm": "technician-app-jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-mobile",
+          "norm": "technician-mobile"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-TECHNICIAN-KPIS-TEST-TS",
       "file": "app/tests/technician-kpis.test.ts",
       "kind": "UNIT_OR_API",
@@ -9851,6 +10199,32 @@
       "caseCount": 36,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-TECHNICIAN-REPAIR-PANEL-TEST-TSX",
+      "file": "app/tests/technician-repair-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianRepairPanel"
+      ],
+      "cases": [
+        "lists the approved work and holds the hand-over until every line is done",
+        "marks a line done through the server and enables the hand-over",
+        "asks for the timer on this job to be stopped first, and starts one from here when none runs",
+        "records a new finding and sends the card back to the estimate"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
@@ -11052,6 +11426,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-ROUTE-BARREL-NAMES-TEST-TS",
+      "file": "app/tests/unit/route-barrel-names.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "lazy route entries"
+      ],
+      "cases": [
+        "resolve /vehicle-cost-report to the workshop screen",
+        "every name resolves to a component in the barrel it is filed under"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicle-cost-report",
+          "norm": "vehicle-cost-report"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-ROUTE-SHELLS-PARSER-TEST-TS",
       "file": "app/tests/unit/route-shells-parser.test.ts",
       "kind": "UNIT_OR_API",
@@ -11402,6 +11798,238 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
+      "file": "app/tests/workshop-assign-technician.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Assign technician on the job card"
+      ],
+      "cases": [
+        "renders for a manager and lists the technicians the server returns",
+        "is hidden for a role without edit on job cards (QC), and never asks the server for advice",
+        "is hidden for a technician when the garage has not put that role on its assign list",
+        "calls assignJob with the chosen technician and the prefilled standard duration",
+        "sends a typed duration as manual, and none when the field is emptied",
+        "shows the server's refusal as worded"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "technician",
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-DELIVERY-CLOSE-TEST-TSX",
+      "file": "app/tests/workshop-delivery-close.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DeliveryBilling",
+        "CloseJobCardButton"
+      ],
+      "cases": [
+        "raises the invoice from the approved estimate, then issues it",
+        "issues nothing when the server refuses to raise it, and says why",
+        "offers a payment on an issued invoice with a balance, and nothing to raise again",
+        "says the card is settled once every invoice is paid",
+        "does not offer to raise the invoice to a role without invoice rights",
+        "closes the card through the transition for a role with approve",
+        "shows the gate’s refusal as the server worded it",
+        "is offered to an advisor, and not to the QC inspector who holds approve to pass QC",
+        "is not offered to a role without approve on job cards"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "manager",
+        "advisor",
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-ESTIMATE-APPROVAL-TEST-TSX",
+      "file": "app/tests/workshop-estimate-approval.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimateCustomerPanel"
+      ],
+      "cases": [
+        "shows what repair is still waiting for",
+        "sends the link on the chosen channel and says the provider accepted it",
+        "tells the advisor to copy the link when messaging is not set up",
+        "offers nothing to send once the estimate is approved and signed",
+        "does not let a role without estimate edit send a link"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-FLOOR-BOARD-LIVE-TEST-TSX",
+      "file": "app/tests/workshop-floor-board-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FloorBoard (live API)"
+      ],
+      "cases": [
+        "asks the server for each stage at the page-size ceiling, not page 1 of everything",
+        "counts each column from the server total and says when it holds more than it shows",
+        "opens the job card from a board card"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-FLOOR-BOARD-TEST-TSX",
+      "file": "app/tests/workshop-floor-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FloorBoard"
+      ],
+      "cases": [
+        "puts every stage-less fixture job in Check-In and leaves the delivered one off",
+        "counts the cars on the floor and does not invent blocked-work figures without the API",
+        "links each card to its job card",
+        "hides the check-in action from a role that cannot open a job card"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-NEXT-STEP-TEST-TSX",
+      "file": "app/tests/workshop-next-step.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "stageScreenFor",
+        "JobCardDetail next step"
+      ],
+      "cases": [
+        "sends every floor stage to its stage screen, with the card on the link",
+        "has no stage screen past delivery, and reads a card with no stage as check-in",
+        "opens the stage screen for this card"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-signature",
+          "norm": "workshop-signature"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-QC-RECORDED-TEST-TSX",
+      "file": "app/tests/workshop-qc-recorded.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkshopQC recorded"
+      ],
+      "cases": [
+        "checks the garage’s own list and records the pass before moving the card",
+        "needs a reason to send the car back, and records it with what failed",
+        "moves nothing when the server refuses the record"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-signature",
+          "norm": "workshop-signature"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-RECEPTION-CHECK-IN-TEST-TSX",
+      "file": "app/tests/workshop-reception-check-in.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ReceptionQueue check-in"
+      ],
+      "cases": [
+        "opens the job card form for a called visitor with the ticket already filled in",
+        "offers the job card of a served visitor, and no check-in for them",
+        "does not offer check-in to a role that cannot open a job card"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "technician"
       ]
     },
     {
@@ -18830,6 +19458,71 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
+      "file": "server/tests/customer-work.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /customer-app/work",
+        "POST /customer-app/work/:id/approval-link",
+        "POST /customer-app/invoices/:id/pay-online"
+      ],
+      "cases": [
+        "shows the approval card, the owing job and the pickup code to the customer who owns them",
+        "never shows another customer of the same workshop their cards, pass codes or invoices",
+        "says an expired pass is expired and serves no code",
+        "agrees with the portal gate-pass endpoint on the pass and its state for the same card",
+        "refuses staff with 403 instead of serving every customer",
+        "mints a link the public approval page accepts, for the customer\\'s own estimate",
+        "answers 404 for another customer\\'s job and 409 when nothing awaits approval",
+        "refuses with the localized not-configured message and takes no payment",
+        "is a 404 for another customer\\'s invoice and a 409 for a settled one",
+        "refuses staff with 403"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${ahmed.estimateId}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/work",
+          "norm": "customer-app/work"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/customer/job-cards/${card.jobCardId}/gate-pass",
+          "norm": "portal/customer/job-cards/*/gate-pass"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/work/${ahmed.estimateJob}/approval-link",
+          "norm": "customer-app/work/*/approval-link"
+        },
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/${encodeURIComponent(token)}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/invoices/${ahmed.owingInvoice}/pay-online",
+          "norm": "customer-app/invoices/*/pay-online"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-DASHBOARD-WIDGETS-TEST-TS",
       "file": "server/tests/dashboard-widgets.test.ts",
       "kind": "UNIT_OR_API",
@@ -19590,7 +20283,8 @@
         "a refused recipient is recorded as a failure, never as a delivery",
         "what a failed invite leaves behind",
         "the public origin cannot be configured into a broken link",
-        "the approval link base cannot be the development default in production"
+        "the approval link base cannot be the development default in production",
+        "and neither can the vehicle-history share link base"
       ],
       "cases": [
         "emails a reset link on that origin, with its base path, and the link resets the password",
@@ -19605,10 +20299,14 @@
         "accepts a base path, with or without its trailing slash",
         "refuses http and test hosts in production, and allows both outside it",
         "refuses the localhost default, so no customer is texted a link to their own phone",
+        "refuses the localhost default in production",
+        "refuses plain http in production",
+        "accepts a public https URL in production",
+        "leaves development on the localhost default",
         "accepts a public https URL and leaves development on the default",
         "refuses a base that already carries a query in every environment"
       ],
-      "caseCount": 14,
+      "caseCount": 18,
       "touches": [
         {
           "method": "POST",
@@ -19935,6 +20633,79 @@
       "touchesRoles": [
         "owner",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
+      "file": "server/tests/estimate-approval-link-send.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "an estimate opened from the job card",
+        "sending the approval link",
+        "the partial total the customer sees"
+      ],
+      "cases": [
+        "takes the card’s customer when the caller names only the card",
+        "sends it to the customer’s phone on the chosen channel and reports the acceptance",
+        "reports no_phone, and sends nothing, for a walk-in with no customer record",
+        "still only returns the link when nothing asks to send it",
+        "reaches the owner of a vehicle registered through POST /vehicles when the card names only the car",
+        "refuses an unknown channel",
+        "prices the ticked lines the way the signature will, without consuming the link",
+        "refuses a line that is not on the estimate"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/sign",
+          "norm": "sign"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/public/estimates/${issued.token}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${issued.token}/quote",
+          "norm": "public/estimates/*/quote"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "advisor"
       ]
     },
     {
@@ -21019,9 +21790,10 @@
         "refuses an invoice against an expired fleet contract and accepts one against an active, in-term contract",
         "refuses a suspended fleet contract at transaction time",
         "refuses an active contract whose term has already lapsed (the date half of the rule)",
+        "holds a fleet billed only through its vehicle to the same rule (job card and invoice)",
         "leaves a walk-in (no fleet) and an active fleet untouched"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": "POST",
@@ -21047,6 +21819,11 @@
           "method": "POST",
           "path": "/api/v1/jobs",
           "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
         }
       ],
       "touchesRoles": [
@@ -21270,6 +22047,80 @@
       "touchesRoles": [
         "advisor",
         "manager",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
+      "file": "server/tests/gate-pass-payment.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the gate pass waits for payment (D-221)",
+        "closing a card by hand (jobcards:a, D-218)",
+        "closing writes the vehicle’s last service",
+        "the customer reads their own pass"
+      ],
+      "cases": [
+        "refuses a pass with no issued invoice, and while the invoice is unpaid, in both languages",
+        "releases the car on account when the garage switches the rule off",
+        "still refuses a card that has not reached delivery, whatever the payment",
+        "refuses edit without approve, holds a manager to the gate, and closes once it is met",
+        "refuses a manager closing a card that still owes money",
+        "writes it on the automatic close, when the payment lands after the sign-off",
+        "never moves a later recorded service backwards",
+        "shows no pass until one is issued, then the code, and 404s another customer’s card",
+        "refuses staff, who read passes through the collection"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/gate-pass",
+          "norm": "job-cards/*/gate-pass"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoiceId}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${card.jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/customer/job-cards/${card.jobId}/gate-pass",
+          "norm": "portal/customer/job-cards/*/gate-pass"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "qc",
+        "technician",
         "customer"
       ]
     },
@@ -22059,6 +22910,33 @@
         "advisor",
         "manager",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INSPECTION-FINDINGS-SUMMARY-TEST-TS",
+      "file": "server/tests/inspection-findings-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /inspection-findings/summary"
+      ],
+      "cases": [
+        "counts a vehicle once however many findings it has, and never counts another tenant",
+        "counts by severity and review state as exact aggregates, not a subtraction",
+        "fails closed for a customer token that claims no customer record"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-findings/summary",
+          "norm": "inspection-findings/summary"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "advisor"
       ]
     },
     {
@@ -24135,6 +25013,26 @@
           "norm": "vehicles/export"
         }
       ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-LIST-FILTER-IDS-TEST-TS",
+      "file": "server/tests/list-filter-ids.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "filter[id] on jobs"
+      ],
+      "cases": [
+        "returns exactly the named rows, including ones past the first page",
+        "an id that does not exist (or belongs to another tenant) is simply absent",
+        "refuses more than 200 ids and an empty list",
+        "stays a 400 on a collection that did not opt in"
+      ],
+      "caseCount": 4,
+      "touches": [],
       "touchesRoles": [
         "owner"
       ]
@@ -32644,6 +33542,132 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+      "file": "server/tests/stage-gates.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "estimate → repair waits for the shop and the customer (D-215)",
+        "a customer’s own action moves the card",
+        "inspection → estimate waits for findings under review (D-214)",
+        "repair → qc waits for the work to stop (D-216)",
+        "delivery → invoiced → closed follows the money (D-217, D-218)",
+        "quality check is recorded before the card leaves it (D-219)",
+        "who sees the work lines",
+        "a garage that switched a gate off"
+      ],
+      "cases": [
+        "refuses repair on an estimate nobody approved or signed",
+        "still refuses when only the shop approved, then moves by itself when the customer signs",
+        "moves the card to repair by itself when the shop approves an estimate the customer signed",
+        "runs the move under a system context the approval link’s principal could not write with",
+        "refuses while a finding waits on a supervisor check",
+        "refuses while a hold is open, and moves once it is released",
+        "refuses quality check until every approved line is marked done",
+        "lets a line be taken back, and only marks lines while the card is at repair",
+        "allows supplementary work to go back to the estimate, and holds repair while it is open",
+        "refuses invoiced with no issued invoice, then moves by itself when one is issued",
+        "stays invoiced when paid but not signed off, and closes once signed off",
+        "closes by itself when the payment lands after the sign-off",
+        "refuses delivery with no recorded pass, and allows it after one",
+        "sends the car back to repair only on a recorded return with its reason",
+        "refuses a pass with an item not passed, an item missing, or a return with no reason",
+        "checks the garage’s own list when it has set one",
+        "hides a card from a technician it is not assigned to",
+        "lets repair start without a signed estimate"
+      ],
+      "caseCount": 18,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/work-lines/${line.lineId}/done",
+          "norm": "jobs/*/work-lines/*/done"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc-checklist",
+          "norm": "workshop/qc-checklist"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/qc-result",
+          "norm": "jobs/*/qc-result"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoiceId}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/holds",
+          "norm": "jobs/*/holds"
+        },
+        {
+          "method": "POST",
+          "path": "/job-holds/${holdId}/release",
+          "norm": "job-holds/*/release"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/work-lines/${line!.lineId}/undone",
+          "norm": "jobs/*/work-lines/*/undone"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "owner",
+        "manager",
+        "parts",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-STORAGE-S3-TEST-TS",
       "file": "server/tests/storage-s3.test.ts",
       "kind": "UNIT_OR_API",
@@ -33791,6 +34815,68 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
+      "file": "server/tests/vehicle-history-share.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "vehicle service history share"
+      ],
+      "cases": [
+        "opens through its link without a login, and stops once revoked",
+        "points links at the public page by default, not the staff timeline behind sign-in",
+        "shows only invoices the garage issued, never a draft",
+        "refuses a token it does not know, and keeps the staff routes behind a session"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles/${vehicleId}/history-shares",
+          "norm": "vehicles/*/history-shares"
+        },
+        {
+          "method": "GET",
+          "path": "/public/vehicle-history/${encodeURIComponent(token)}",
+          "norm": "public/vehicle-history/*"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles/${vehicleId}/history-shares/${shareId}/revoke",
+          "norm": "vehicles/*/history-shares/*/revoke"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-history",
+          "norm": "vehicle-history"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${issuedId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles/01JVHS0000000000000000000A/history-shares",
+          "norm": "vehicles/*/history-shares"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
       "file": "server/tests/vehicle-identity.test.ts",
       "kind": "UNIT_OR_API",
@@ -33900,6 +34986,10 @@
         "refuses the identical (vehicle, role, party) pairing twice while live",
         "bills the legal owner when no customer is named",
         "the responsible payer wins over the owner",
+        "bills the owner of record when the vehicle has no payer or owner role",
+        "a recorded payer still wins over the owner of record",
+        "an ended owner role is not overridden by the owner of record",
+        "a vehicle with no owner of record leaves the card as sent",
         "a named customer is never overridden",
         "creates one legal_owner party per owned vehicle, none for the rest, and leaves the vehicle untouched",
         "is idempotent — a re-run adds nothing",
@@ -33907,7 +34997,7 @@
         "a vehicle this tenant cannot see is a 400, not a cross-tenant link",
         "a party this tenant cannot see is a 400"
       ],
-      "caseCount": 12,
+      "caseCount": 16,
       "touches": [
         {
           "method": "POST",
@@ -34393,6 +35483,179 @@
         "owner",
         "parts",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+      "file": "server/tests/workshop-full-flow.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "one job card, check-in to closed, every gate on",
+        "each gate refuses its move with its own field (422)",
+        "a gate the garage switched off",
+        "closing a card by hand (phase 6)"
+      ],
+      "cases": [
+        "walks every stage through its own route and role, and the system makes the three automatic moves",
+        "inspection → estimate waits for the finding under review (findingsReviewed)",
+        "estimate → repair waits for the shop’s approval after the customer signed (customerApproval)",
+        "repair → qc waits for every approved line to be done (workDone)",
+        "qc → delivery waits for a recorded pass (qcRecorded)",
+        "delivery → invoiced waits for an issued invoice (invoiceIssued)",
+        "invoiced → closed waits for payment in full and the sign-off (paidAndSignedOff)",
+        "lets the move through that the gate would have refused",
+        "refuses a technician and the QC inspector, holds an advisor and a manager to the gate, and lets the manager close once the garage switched it off"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${card.jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${card.jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${card.jobId}/inspection-findings",
+          "norm": "job-cards/*/inspection-findings"
+        },
+        {
+          "method": null,
+          "path": "/inspection-findings/${card.findingId}/media",
+          "norm": "inspection-findings/*/media"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${card.findingId}/request-check",
+          "norm": "inspection-findings/*/request-check"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${card.findingId}/supervisor-decision",
+          "norm": "inspection-findings/*/supervisor-decision"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${card.findingId}/advisor-release",
+          "norm": "inspection-findings/*/advisor-release"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "GET",
+          "path": "/public/estimates/${token}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/request-otp",
+          "norm": "public/estimates/*/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/verify-otp",
+          "norm": "public/estimates/*/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${card.jobId}/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${card.jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${card.jobId}/work-lines/${line.lineId}/done",
+          "norm": "jobs/*/work-lines/*/done"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc-checklist",
+          "norm": "workshop/qc-checklist"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${card.jobId}/qc-result",
+          "norm": "jobs/*/qc-result"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${card.invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${card.invoiceId}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${card.invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${card.jobId}/gate-pass",
+          "norm": "job-cards/*/gate-pass"
+        },
+        {
+          "method": null,
+          "path": "/job-cards/${card.jobId}/delivery-signoff",
+          "norm": "job-cards/*/delivery-signoff"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "manager",
+        "technician",
+        "qc",
+        "accountant"
       ]
     },
     {

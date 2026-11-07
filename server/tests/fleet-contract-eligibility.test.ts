@@ -175,6 +175,39 @@ describe('Business rules — SALIS §12', () => {
       },
     )
 
+    it('holds a fleet billed only through its vehicle to the same rule (job card and invoice)', async () => {
+      /* The card and the invoice name only the vehicle; the payer is the
+       * vehicle's owner of record, found by the server. It is checked like a
+       * named customer, so an expired fleet cannot be billed around the gate. */
+      const expired = await fleetCustomer(EXPIRED)
+      const vehicle = expectStatus(
+        await api('manager').post('/api/v1/vehicles', undefined, {
+          plate: `FLT ${String(1000 + seq).slice(-4)}`,
+          makeModel: 'Toyota Hiace 2023',
+          customerId: expired.id,
+        }),
+        201,
+      ) as { _id: string }
+
+      const job = await api('advisor').post('/api/v1/jobs', undefined, {
+        customerName: 'Walk-in',
+        vehicleId: vehicle._id,
+        vehicleLabel: 'Toyota Hiace 2023',
+        service: 'maintenance',
+      })
+      expect(job.status, job.text).toBe(422)
+      expect(job.body.error).toMatchObject({ code: 'rule_violated' })
+
+      const invoice = await api('accountant').post(
+        '/api/v1/invoices',
+        undefined,
+        { customerName: 'Walk-in', vehicleId: vehicle._id, dueDate: isoDay(30), lines: INVOICE_LINES },
+        { headers: { 'idempotency-key': idemKey('inv') } },
+      )
+      expect(invoice.status, invoice.text).toBe(422)
+      expect(invoice.body.error).toMatchObject({ code: 'rule_violated' })
+    })
+
     it('leaves a walk-in (no fleet) and an active fleet untouched', async () => {
       /* The gate governs fleet contracts only: an individual customer with no
        * fleet is never consulted, so the rule can never refuse an ordinary

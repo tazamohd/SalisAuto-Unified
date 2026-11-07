@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Receivables (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Invoices.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">الذمم المدينة<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Receivables · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">42,780.50</span> SAR</span></h1>
+  </header>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+      <div role="img" aria-label="62% حتى 30 يوماً، 18% 31–60، 12% 61–90، 8% أكثر من 90" style="display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px">
+        <span style="width: 62%; background: #0A5ED7"></span><span style="width: 18%; background: #0B1F3B"></span><span style="width: 12%; background: #F97316"></span><span style="width: 8%; background: #A84A0C"></span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12px">
+        <span>0–30 · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">26,410.50</span></span>
+        <span>31–60 · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">7,620.00</span></span>
+        <span style="color: #A84A0C">61–90 · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">5,400.00</span></span>
+        <span style="color: #A84A0C">90+ · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">3,350.00</span></span>
+      </div>
+    </section>
+    <sc-for list="{{ accts }}" as="a" hint-placeholder-count="4">
+      <section style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+        <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{ a.name }}</span><span style="{{ a.ageChip }}">{{ a.age }}</span></span>
+        <span style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>الرصيد · Balance</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #16202E">{{ a.bal }}</span></span>
+        <button type="button" onClick="{{ a.remind }}" style="{{ a.remindStyle }}">{{ a.remindLabel }}</button>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sent: {} }; }
+  renderVals() {
+    const chipBase = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const accts = [['east', 'أسطول الشرق للخدمات اللوجستية', '9,600.00', 74], ['nokhba', 'شركة النخبة لتأجير السيارات', '18,420.00', 38], ['ofoq', 'مؤسسة الأفق للنقل', '8,750.00', 12], ['saqr', 'مؤسسة الصقر للمقاولات', '3,350.00', 104]].map(([k, name, bal, age]) => {
+      const sent = !!this.state.sent[k];
+      return { name, bal, age: age + ' يوماً', ageChip: chipBase + (age > 60 ? 'background: #F97316; color: #1E0D00' : age > 30 ? 'background: #FFF0E4; color: #A84A0C' : 'background: #E8EEF6; color: #16202E'),
+        remind: () => this.setState(s => ({ sent: { ...s.sent, [k]: true } })), remindLabel: sent ? '✓ أُرسل التذكير · Reminder sent' : 'تذكير واتساب · WhatsApp reminder',
+        remindStyle: 'height: 44px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; ' + (sent ? 'border: 1px solid #DCE3EC; background: #E3EEFD; color: #0A4FB8' : 'border: 1px solid #0A5ED7; background: #FFFFFF; color: #0A5ED7') };
+    });
+    return { accts };
+  }
+}
+</script>
+</body>
+</html>

@@ -95,7 +95,7 @@ export interface PostingInput {
  *  transaction for: a half-posted ledger is worse than an unposted one.
  *
  *  It also throws `rule_violated` when `entryDate` falls in a locked fiscal
- *  period (`drizzle/0148`). That one *is* a user error, and it is checked here
+ *  period (`drizzle/0149`). That one *is* a user error, and it is checked here
  *  rather than in each route for the reason this function exists at all: this
  *  is the only writer to the ledger, so it is the only place the lock has to
  *  hold. The visible effect is that locking January stops an invoice, a
