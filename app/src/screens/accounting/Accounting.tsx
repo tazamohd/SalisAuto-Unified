@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { ListPageHeader } from '@/components/shell/ListPage'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileActionBar, MobileCardHeader, MobileCardRow, MobilePageHeader, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { Link } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -330,15 +332,30 @@ export function JournalEntries() {
 // ── Expenses ────────────────────────────────────────────────────────────────
 type Expense = RowOf<'expenses'>
 
+/** Expenses — the Expenses boards in `project/workshop-flow/`.
+ *
+ *  Desktop: breadcrumb, title and the board's two cross-links over two
+ *  columns — the board's "New expense" and its "Recent". Phone:
+ *  `MobileSubHeader` over one scroller over `MobileActionBar`;
+ *  `/expenses` is in `OWNS_MOBILE_CHROME`.
+ *
+ *  The board's inline form is not drawn. Its cost centre, reclaimable-VAT
+ *  switch, supplier VAT number and receipt photo have no column on an expense
+ *  (`server/src/db/schema.ts` holds code, date, category, vendor, amount and
+ *  status), and its VAT figure would be computed in the browser from the
+ *  gross amount, which the money rule forbids. "New expense" opens the
+ *  existing form, which records what an expense does hold. The board's
+ *  "last month by category" totals are absent for the same money rule: the
+ *  server returns no per-category sum. Recorded in WAVE-0. */
 export function Expenses() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
+  const openNav = useMobileNav()
   const { data: expenses = [], isLoading, isError, error, refetch } = useCollection('expenses')
   const { query, setQuery, filtered } = useFilter(expenses, (e) => [e.id, e.category, e.vendor])
   const [creatingExpense, setCreatingExpense] = useState(false)
-
-  if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+  const mayCreate = can('accounting', 'c')
 
   const columns: Column<Expense>[] = [
     { header: 'Expense #', cell: (e) => e.id, code: true },
@@ -349,10 +366,34 @@ export function Expenses() {
     { header: 'Status', cell: (e) => <LedgerStatus value={e.status} /> },
   ]
 
-  if (isMobile) {
-    return (
-      <>
-        <MobilePageHeader icon="Receipt" title={t('Expenses')} subtitle={t(ACCOUNTING)} />
+  const newExpense = (
+    <Button size="md" className={isMobile ? 'w-full' : undefined} onClick={() => setCreatingExpense(true)}>
+      <Icon name="Plus" size={16} />
+      {t('New Expense')}
+    </Button>
+  )
+
+  const recent = (
+    <Card className="flex min-w-0 flex-col gap-3 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0 flex items-baseline gap-2 font-display text-title-md text-heading">
+          {t('Recent')}
+          <span dir="ltr" className="font-mono text-label font-normal text-muted">
+            {filtered.length}
+          </span>
+        </h2>
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t('Search')}
+          aria-label={t('Search')}
+          className="max-w-xs"
+        />
+      </div>
+      {isError ? (
+        <ErrorState description={error?.message} onRetry={() => void refetch()} />
+      ) : (
         <DataTable
           caption="Expenses"
           columns={columns}
@@ -371,45 +412,95 @@ export function Expenses() {
           )}
           empty={<EmptyState icon="Receipt" title={t('No expenses recorded')} />}
         />
+      )}
+    </Card>
+  )
+
+  const modal = <ExpenseFormModal open={creatingExpense} onClose={() => setCreatingExpense(false)} />
+
+  if (isMobile) {
+    return (
+      <>
+        <MobileSubHeader
+          backTo="/dashboard"
+          title={t('Expenses')}
+          subtitle={t(ACCOUNTING)}
+          action={
+            openNav ? (
+              <button
+                type="button"
+                onClick={openNav}
+                /* The phone board draws no overflow control; the tablet gate
+                   requires a visible menu button on every app-shell route at a
+                   phone width, so it is added here as on the stage screens. */
+                aria-label={t('Open menu')}
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+              >
+                <Icon name="MoreHorizontal" size={20} />
+              </button>
+            ) : null
+          }
+        />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          {recent}
+        </div>
+        {mayCreate ? <MobileActionBar primary={newExpense} /> : null}
+        {modal}
       </>
     )
   }
 
   return (
-    <>
-      <ListPageHeader
-        title={t('Expenses')}
-        subtitle={t(ACCOUNTING)}
-        search={{ value: query, onChange: setQuery }}
-        actions={
-          can('accounting', 'c') ? (
-            <Button size="md" onClick={() => setCreatingExpense(true)}>
-              <Icon name="Plus" size={16} />
-              {t('New Expense')}
-            </Button>
-          ) : null
+    <div className="flex w-full max-w-[1240px] flex-col gap-6">
+      <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-label text-muted">
+        <Link to="/profit-analysis" className="text-muted no-underline hover:text-salis-blue">
+          {t('Finance')}
+        </Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page" className="text-body">
+          {t('Expenses')}
+        </span>
+      </nav>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 font-display text-title-xl text-heading">{t('Expenses')}</h1>
+          <span className="text-copy text-muted">{t(ACCOUNTING)}</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/bank-reconciliation"
+            className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 text-label font-semibold text-body no-underline hover:text-salis-blue"
+          >
+            {t('Bank Reconciliation')}
+          </Link>
+          <Link
+            to="/profit-analysis"
+            className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 text-label font-semibold text-body no-underline hover:text-salis-blue"
+          >
+            {t('Profit & Loss')}
+          </Link>
+        </div>
+      </div>
+      <div
+        className={
+          mayCreate
+            ? 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+            : 'flex flex-col gap-6'
         }
-      />
-      <ExpenseFormModal open={creatingExpense} onClose={() => setCreatingExpense(false)} />
-      <DataTable
-        caption="Expenses"
-        columns={columns}
-        rows={filtered}
-        rowKey={(e) => e.id}
-        loading={isLoading}
-        mobileCard={(e) => (
-          <>
-            <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
-            <MobileCardRow>{e.vendor}</MobileCardRow>
-            <MobileCardRow label={t('Category')}>{t(e.category)}</MobileCardRow>
-            <MobileCardRow label={t('Amount')}>
-              <Money sar={parseSar(e.amount)} className="font-semibold text-heading" />
-            </MobileCardRow>
-          </>
-        )}
-        empty={<EmptyState icon="Receipt" title={t('No expenses recorded')} />}
-      />
-    </>
+      >
+        {mayCreate ? (
+          <Card className="flex flex-col gap-3 p-5">
+            <h2 className="m-0 font-display text-title-md text-heading">{t('New Expense')}</h2>
+            <p className="m-0 text-copy text-muted">
+              {t('Record an expense with its vendor, category, date and amount.')}
+            </p>
+            <div>{newExpense}</div>
+          </Card>
+        ) : null}
+        {recent}
+      </div>
+      {modal}
+    </div>
   )
 }
 

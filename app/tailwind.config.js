@@ -18,6 +18,13 @@ export default {
       // and the hook can never disagree about which design is on screen.
       screens: {
         desktop: '861px',
+        // `tablet:` is NOT here. It is a media query rather than a width, and
+        // this is Tailwind 4, where a `screens` entry is a breakpoint and the
+        // v3 `{ raw: … }` escape hatch is gone: written here it compiled to
+        // `max-width: (pointer: coarse) and (min-width: 861px)`, which is not
+        // a length, and the build said so as a warning nothing was reading.
+        // It lives in src/styles/index.css as an `@custom-variant`, beside the
+        // `dark` one, which is where v4 puts a variant of its own.
       },
       colors: {
         salis: {
@@ -30,20 +37,42 @@ export default {
           'orange-hover': 'var(--salis-orange-hover)',
           // Text on light surfaces: the same hues deepened to clear AA 4.5:1.
           'orange-ink': 'var(--salis-orange-ink)',
+          // Hover for a solid ink fill. A token, not `brightness()`, because
+          // the ink inverts between themes — see tokens/colors.css.
+          'orange-ink-hover': 'var(--salis-orange-ink-hover)',
           'bright-ink': 'var(--salis-bright-ink)',
           'blue-ink': 'var(--salis-blue-ink)',
         },
+        // What reads on an orange fill. Never `white` — see tokens/colors.css.
+        'on-orange': 'var(--on-orange)',
+        // The focus indicator. Brand blue in light, bright blue in dark, so it
+        // stays visible on the navy sidebar and on a dark page alike.
+        focus: 'var(--ring)',
         page: 'var(--bg-page)',
         'page-alt': 'var(--bg-page-alt)',
         card: 'var(--surface-card)',
         inset: 'var(--surface-inset)',
         sidebar: 'var(--surface-sidebar)',
+        chip: 'var(--surface-chip)',
+        'row-hover': 'var(--surface-row-hover)',
         border: 'var(--border-default)',
         'border-strong': 'var(--border-strong)',
         heading: 'var(--text-heading)',
         body: 'var(--text-body)',
         muted: 'var(--text-muted)',
         faint: 'var(--text-faint)',
+        // The navy ground: the sidebar in both themes, toasts, reversed panels.
+        'on-navy': 'var(--on-navy)',
+        'on-navy-dim': 'var(--on-navy-dim)',
+        'on-navy-muted': 'var(--on-navy-muted)',
+        'navy-raised': 'var(--navy-raised)',
+        'navy-line': 'var(--navy-line)',
+        // Status tints: an opaque fill, and the hairline that goes with it.
+        // `tint-*` below are the 10 % translucent washes and stay as they are.
+        'blue-tint': 'var(--blue-tint)',
+        'blue-tint-border': 'var(--blue-tint-border)',
+        'orange-tint': 'var(--orange-tint)',
+        'orange-tint-border': 'var(--orange-tint-border)',
         tint: {
           blue: 'var(--tint-blue)',
           orange: 'var(--tint-orange)',
@@ -69,7 +98,20 @@ export default {
         ui: 'var(--font-ui)',
         action: 'var(--font-action)',
         display: 'var(--font-display)',
+        arabic: 'var(--font-arabic)',
         mono: 'var(--font-mono)',
+      },
+      // The design system's five text styles, each as one utility that carries
+      // its leading with it. `text-[15px] leading-6` spelled out at 400 call
+      // sites is how a scale stops being a scale.
+      fontSize: {
+        'title-xl': ['var(--text-h1-size)', { lineHeight: 'var(--text-h1-leading)', fontWeight: 'var(--text-h1-weight)' }],
+        'title-md': ['var(--text-h2-size)', { lineHeight: 'var(--text-h2-leading)', fontWeight: 'var(--text-h2-weight)' }],
+        'title-sm': ['var(--text-h3-size)', { lineHeight: 'var(--text-h3-leading)', fontWeight: 'var(--text-h3-weight)' }],
+        copy: ['var(--text-body-size)', { lineHeight: 'var(--text-body-leading)' }],
+        label: ['var(--text-label-size)', { lineHeight: '20px', fontWeight: 'var(--text-label-weight)' }],
+        caption: ['var(--text-caption-size)', { lineHeight: 'var(--text-caption-leading)' }],
+        id: ['var(--text-id-size)', { lineHeight: 'var(--text-id-leading)', fontWeight: 'var(--text-id-weight)' }],
       },
       // Tailwind 4 shifted the named scales down one step (v3 `sm` -> v4 `xs`,
       // v3 blur/backdrop-blur `sm` 4px -> 8px). Pinning `sm` keeps the v3 size
@@ -116,7 +158,12 @@ export default {
         // is `0px` unless one is on screen.
         viewport: 'calc(var(--vh-full) - var(--impersonation-inset))',
       },
-      minHeight: { viewport: 'calc(var(--vh-full) - var(--impersonation-inset))' },
+      minHeight: {
+        viewport: 'calc(var(--vh-full) - var(--impersonation-inset))',
+        // The floor under any control. `min-h-touch`, not `min-h-11`, so that
+        // a change to the token moves every target at once.
+        touch: 'var(--touch-min)',
+      },
       width: { sidebar: 'var(--w-sidebar)' },
       backgroundImage: {
         'salis-gradient': 'var(--salis-gradient)',
@@ -128,6 +175,17 @@ export default {
         'fade-up': 'fadeUp 0.3s ease',
         float: 'float 4s ease-in-out infinite',
         'spin-slow': 'spin 8s linear infinite',
+        // The skeleton pulse the States artboard specifies: 1.6s ease-in-out,
+        // against Tailwind's own `animate-pulse` at 2s on a cubic-bezier. The
+        // keyframes came over with the design system (tokens/effects.css) and
+        // were never wired to anything, so every skeleton in the app was
+        // pulsing at the wrong rate on the wrong curve.
+        skeleton: 'salis-skeleton 1.6s ease-in-out infinite',
+        // The button spinner from the States artboard: .8s linear, against
+        // Tailwind's `animate-spin` at 1s. A spinning ring is the one place
+        // the design allows one — a busy *button* spins, a loading *panel*
+        // pulses as a skeleton.
+        spinner: 'spin .8s linear infinite',
       },
     },
   },

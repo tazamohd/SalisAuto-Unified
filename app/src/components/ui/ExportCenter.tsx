@@ -170,14 +170,14 @@ export function ExportCenter({
           </Button>
 
           {done ? (
-            <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-salis-blue-ink">
               <Icon name="CheckCircle" size={14} />
               {t('Export complete')}
             </span>
           ) : null}
 
           {error ? (
-            <span className="flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-salis-orange-ink">
               <Icon name="AlertCircle" size={14} />
               {error}
             </span>

@@ -45,6 +45,7 @@ export function DataTable<TRow>({
   empty,
   footer,
   className,
+  toolbar,
   mobileCard,
   caption,
   pagination,
@@ -58,6 +59,12 @@ export function DataTable<TRow>({
   empty?: ReactNode
   footer?: ReactNode
   className?: string
+  /** Controls that narrow the table, inside the table's own card and above it
+   *  — the search field and the filter triggers. The workshop-flow list boards
+   *  draw them as a padded strip with a bottom hairline at the top of the same
+   *  card the table sits in, not as a separate card above it, so the strip is
+   *  the table's and the caller supplies only the controls. */
+  toolbar?: ReactNode
   /** Row body for the mobile card layout. */
   mobileCard?: (row: TRow) => ReactNode
   /** Names the table for assistive tech — announced when focus enters it and
@@ -105,6 +112,7 @@ export function DataTable<TRow>({
 
   return (
     <Card className={cn('overflow-hidden', className)}>
+      {toolbar ? <div className="border-b border-border px-6 py-4">{toolbar}</div> : null}
       <ScrollRegion label={caption ?? 'Scrollable table'}>
         <table className="w-full border-collapse font-ui text-sm text-heading">
           {caption ? <caption className="sr-only">{t(caption)}</caption> : null}

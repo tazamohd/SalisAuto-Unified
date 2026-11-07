@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>New claim (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Claims.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">مطالبة جديدة<span style="font-size: 12px; font-weight: 400; color: #AFC0D6"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">CLM-26-00215</span> · سلمان العتيبي · كامري</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 12px"><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">1. تقرير الحادث <span style="font-size: 12px; font-weight: 400; color: #5B6878">Accident report</span></h2>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; max-width: 420px">رقم تقرير نجم / المرور <span style="font-size: 12px; font-weight: 400; color: #5B6878">Najm or traffic report number — required by the insurer</span>
+            <input value="{{ najm }}" onInput="{{ onNajm }}" dir="ltr" autocapitalize="characters" placeholder="RD24518873" aria-describedby="najm-msg" style="{{ najmStyle }}">
+            <span id="najm-msg" style="{{ najmMsgStyle }}">{{ najmMsg }}</span>
+          </label>
+        </section><section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 700">2. صور الضرر <span style="font-size: 12px; font-weight: 400; color: #5B6878">Damage photos · 8 زوايا إلزامية</span></h2><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ nShots }}</span></span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ shots }}" as="s" hint-placeholder-count="8"><button type="button" onClick="{{ s.take }}" aria-label="{{ s.aria }}" style="{{ s.style }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg><span>{{ s.ar }}</span><sc-if value="{{ s.on }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 6px; inset-inline-end: 6px; width: 18px; height: 18px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; font-size: 11px; display: flex; align-items: center; justify-content: center">✓</span></sc-if></button></sc-for>
+          </div>
+          <span style="font-size: 12px; color: #5B6878">تُختم كل صورة بالتاريخ والموقع · Photos are time- and location-stamped.</span>
+        </section><section style="display: flex; flex-direction: column; padding: 4px 14px 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">3. التقدير <span style="font-size: 12px; font-weight: 400; color: #5B6878">Estimate</span></h2><a href="Estimate.Mobile.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 10px 0">تعديل البنود · Edit lines</a></span>
+          <sc-for list="{{ lines }}" as="l" hint-placeholder-count="5"><span style="display: flex; justify-content: space-between; gap: 8px; min-height: 48px; align-items: center; border-top: 1px solid #DCE3EC"><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ l.ar }}</span><span style="font-size: 12px; color: #5B6878">{{ l.en }}</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ l.a }}</span></span></sc-for>
+          <span style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid #DCE3EC; font-size: 14px; color: #5B6878"><span>ضريبة 15% · VAT</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ vat }}</span></span>
+          <span style="display: flex; justify-content: space-between; padding-top: 6px; font-size: 16px; font-weight: 700"><span>الإجمالي المطلوب · Requested</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ total }} SAR</span></span>
+        </section></div></sc-if>
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 24px; text-align: center; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px">
+          <span style="width: 64px; height: 64px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700">أُرسلت المطالبة للمؤمِّن ب</h2>
+          <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; color: #0A4FB8">CLM-26-00215</span>
+          <span style="font-size: 14px; color: #5B6878">مهلة الرد المتفق عليها 3 أيام عمل. سنبلغك والعميل عند الرد · We’ll notify you and the customer.</span>
+          <a href="{{ listHref }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">كل المطالبات · All claims</a>
+        </div>
+      </sc-if>
+  </div>
+  <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC">
+    <sc-if value="{{ hasWhy }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #A84A0C; text-align: center">{{ why }}</span></sc-if>
+    <button type="button" onClick="{{ send }}" aria-disabled="{{ blocked }}" style="{{ sendStyle }}">إرسال للمؤمِّن · Submit</button>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { shots: { front: true, frontL: true, frontR: true, hood: true, vin: true }, najm: '', policy: 'POL-B-7731204', sent: false }; }
+  renderVals() {
+    const st = this.state, mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const P = [['front', 'الأمام'], ['frontL', 'أمامي يسار'], ['frontR', 'أمامي يمين'], ['hood', 'الكبوت'], ['vin', 'رقم الهيكل'], ['odo', 'العداد'], ['close', 'قرب الضرر'], ['under', 'أسفل المقدمة']];
+    const shots = P.map(([k, ar]) => { const on = !!st.shots[k]; return { ar, on, off: !on, take: () => this.setState(s => ({ shots: { ...s.shots, [k]: true } })), aria: ar + (on ? ' — مرفقة' : ' — مطلوبة، اضغط للالتقاط'),
+      style: 'position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: ' + (mob ? '72px' : '88px') + '; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 600; ' + (on ? 'background: #E8EEF6; color: #16202E; border: 1px solid #DCE3EC' : 'background: #FFFFFF; color: #A84A0C; border: 2px dashed #F97316') }; });
+    const nShots = P.filter(p => st.shots[p[0]]).length;
+    const L = [['مصد أمامي · أصلي', 'Front bumper · OEM', 1250], ['شبك أمامي', 'Grille', 420], ['شمعة أمامية يسار · أصلي', 'Left headlamp · OEM', 1880], ['دهان وخامات', 'Paint &amp; materials', 1100], ['عمالة سمكرة 8 س × 150', 'Body labour 8 h', 1200]];
+    const sub = L.reduce((a, l) => a + l[2], 0), vat = Math.round(sub * 15) / 100;
+    const lines = L.map(([ar, en, a]) => ({ ar, en, a: fmt(a) }));
+    const najm = st.najm.replace(/\s/g, ''), najmOk = /^[A-Z]{2}\d{8}$/i.test(najm), najmBad = najm.length > 0 && !najmOk && najm.length >= 10;
+    const why = nShots < P.length ? 'أرفق ' + (P.length - nShots) + ' صور متبقية · ' + (P.length - nShots) + ' photos missing' : !najmOk ? 'أدخل رقم تقرير نجم · Enter the Najm report no.' : '';
+    const blocked = !!why;
+    return { shots, nShots: nShots + ' / ' + P.length, lines, sub: fmt(sub), vat: fmt(vat), total: fmt(sub + vat), najm: st.najm, onNajm: (e) => this.setState({ najm: e.target.value }),
+      najmStyle: 'height: 48px; box-sizing: border-box; padding: 0 12px; border: ' + (najmBad ? '2px solid #F97316' : '1px solid #DCE3EC') + "; border-radius: 8px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 16px; letter-spacing: 0.04em; color: #16202E; text-align: left",
+      najmMsg: najmOk ? '✓ صيغة صحيحة · Valid format' : 'حرفان ثم 8 أرقام · e.g. RD24518873', najmMsgStyle: 'font-size: 12px; color: ' + (najmOk ? '#0A4FB8' : najmBad ? '#A84A0C' : '#5B6878'),
+      why, hasWhy: blocked, blocked: blocked ? 'true' : 'false',
+      sendStyle: 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #DCE3EC; background: #E8EEF6; color: #5B6878; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00'),
+      send: () => { if (!blocked) this.setState({ sent: true }); }, sent: st.sent, notSent: !st.sent, listHref: 'Claims' + sfx };
+  }
+}
+</script>
+</body>
+</html>

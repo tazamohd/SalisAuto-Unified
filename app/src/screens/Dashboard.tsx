@@ -1,6 +1,7 @@
 import { PriorityBadge, StatusBadge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/shell/AppShell'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileTabBar, MobileTopHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -9,7 +10,7 @@ import { useCollection, usePagedCollection } from '@/data/useCollection'
 import type { RoleId } from '@/data/types'
 import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
-import { OperationalDashboard } from './dashboard/OperationalDashboard'
+import { MainDashboard, WORKSHOP_TABS } from './dashboard/MainDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
 
@@ -23,7 +24,43 @@ import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
  *  never a fixture number restated as if it were live. */
 export function Dashboard() {
   const { role } = useSession()
-  switch (role as RoleId) {
+  const isMobile = useIsMobile()
+  const body = roleDashboard(role as RoleId)
+  if (body === null) return <MainDashboard />
+  return isMobile ? <RoleMobileFrame>{body}</RoleMobileFrame> : body
+}
+
+/** `/dashboard` is in `OWNS_MOBILE_CHROME` since the owner's board was ported,
+ *  so on a phone the shell draws no header and does not scroll `main` for any
+ *  role. The role dashboards below were not ported — they have no board — so
+ *  they get the same column the ported one has: the navy header, one
+ *  scroller, and the workshop tab bar whose "More" opens the drawer. The two
+ *  workshop tabs are kept only for a role that can use them. */
+function RoleMobileFrame({ children }: { children: ReactNode }) {
+  const { can } = useSession()
+  const openNav = useMobileNav()
+  const tabs = WORKSHOP_TABS.filter(
+    (tab) =>
+      tab.to === '/dashboard' ||
+      (tab.to === '/job-cards' && can('jobcards', 'v')) ||
+      (tab.to === '/workshop-check-in' && can('jobcards', 'c')),
+  )
+  return (
+    <>
+      <MobileTopHeader title="Dashboard" />
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        {children}
+      </div>
+      <MobileTabBar items={tabs} onOpenNav={openNav} />
+    </>
+  )
+}
+
+/** The dashboard for a role that has its own, or null for the three roles
+ *  with unrestricted visibility (owner, superadmin, test) — PERMS grants
+ *  every other module at most a slice of this — which get the full board. */
+function roleDashboard(role: RoleId): ReactNode {
+  switch (role) {
     case 'manager':
       return <ManagerDashboard />
     case 'advisor':
@@ -45,17 +82,14 @@ export function Dashboard() {
     case 'procurement':
       return <ProcurementDashboard />
     default:
-      // owner, superadmin, test: the only roles with unrestricted visibility
-      // (PERMS grants every other module at most a slice of this). They get
-      // the full operational-and-financial overview.
-      return <OperationalDashboard />
+      return null
   }
 }
 
 
-/** The heading every role dashboard opens with. On a phone it is the compact
- *  `MobilePageHeader` of `Dashboard.Mobile.dc.html` — the 48px gradient
- *  heading does not fit — and on a desktop the full `PageHeader`. */
+/** The heading every role dashboard opens with. On a phone the title is
+ *  already in `RoleMobileFrame`'s navy header, so only the welcome line is
+ *  left; on a desktop it is the full `PageHeader`. */
 function RoleHeader() {
   const { t } = usePreferences()
   const { userName, roleMeta } = useSession()
@@ -66,7 +100,7 @@ function RoleHeader() {
     </>
   )
   return isMobile ? (
-    <MobilePageHeader icon={roleMeta.icon} title={t('Dashboard')} subtitle={subtitle} />
+    <p className="m-0 text-copy text-muted">{subtitle}</p>
   ) : (
     <PageHeader icon={roleMeta.icon} title={t('Dashboard')} subtitle={subtitle} />
   )

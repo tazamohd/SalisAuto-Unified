@@ -25,6 +25,18 @@ for (const [token, file] of [['__DATA__', 'tracker-data.json'],
 if (!html.includes('__GOLDEN__')) throw new Error('template is missing __GOLDEN__')
 html = html.replace('__GOLDEN__', embedOptional('../GOLDEN_PATHS.json'))
 
+/** The design port's ledger, optional for the same reason the golden-path run
+ *  is: these two files live under project-control/design-port/, which only the
+ *  port branch carries. `null` is the honest value on a branch without them —
+ *  the panel then reads ABSENT rather than drawing 0 of 0 ported. The token
+ *  itself is still required, so a template that drops the panel fails loudly
+ *  instead of silently losing the port from the deck. */
+for (const [token, file] of [['__PORT__', '../design-port/COVERAGE.json'],
+                             ['__PORTED__', '../design-port/PORTED.json']]) {
+  if (!html.includes(token)) throw new Error(`template is missing ${token}`)
+  html = html.replace(token, embedOptional(file))
+}
+
 const out = path.join(here, 'deck.html')
 fs.writeFileSync(out, html)
 console.log(`deck: ${(html.length / 1024).toFixed(0)} kB → ${path.relative(path.resolve(here, '../..'), out)}`)

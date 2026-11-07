@@ -1,52 +1,65 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Input } from '@/components/ui/Input'
-import { Select } from '@/components/ui/Select'
-import { Modal } from '@/components/ui/Modal'
-import { parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { useCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
-import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
+import { isLive, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
 import { actionFailureMessage, isRefusal, postPayrollRun } from './api'
 import { CommissionRulesCard, CommissionStatementCard } from './Commissions'
-import { ConnectApi, Pay, ProvenanceNote, StatusPill } from './bits'
+import { ConnectApi, Pay, StatusPill } from './bits'
+import { AddLine, CreateRun } from './payroll-modals'
 
-/** Payroll Management (`Payroll-Management`, `/payroll-management`).
+/** Payroll Management (`Payroll-Management`, `/payroll-management`), ported from
+ *  the workshop-flow board `PayrollPrep{,.Mobile}.dc.html` ("Payroll prep") as a
+ *  reskin, not a redesign.
  *
- *  Runs list → open a run to see its per-employee lines (gross / allowances /
- *  deductions / net, every figure the server's, redaction-aware). A draft run
- *  can gain lines and then be **posted** — `POST /payroll/runs/:id/post` freezes
- *  the totals from the lines. Posting encodes the §5b invariant: **a posted run
- *  cannot be reopened or edited**, so once `status === 'posted'` every edit
- *  affordance (add line, post) is gone and a read-only notice takes its place.
- *  The server is the boundary — a second post 409s regardless of the UI.
+ *  Runs list → open a run and its per-employee lines lay out **inline**, the way
+ *  the board draws one run: a lines table beside a totals panel (gross /
+ *  allowances / deductions / net, every figure the server's, redaction-aware).
+ *  A draft run can gain lines and then be **posted** — `POST
+ *  /payroll/runs/:id/post` freezes the totals from the lines, and the board's
+ *  "Approve payroll" is that action. Posting encodes the §5b invariant: **a
+ *  posted run cannot be reopened or edited**, so once `status === 'posted'`
+ *  every edit affordance (add line, post) is gone and a read-only notice takes
+ *  its place. The server is the boundary — a second post 409s regardless.
  *
  *  Net pay is never computed here: it is `gross + allowances − deductions` on the
- *  server, and the client only displays it. Create/edit are gated on `hr:c`/`hr:e`
- *  as UX the server re-checks.
+ *  server, and the client only displays it. A draft run has no totals yet (they
+ *  are frozen at post), so the panel says that instead of drawing zeros.
+ *  Create/edit are gated on `hr:c`/`hr:e` as UX the server re-checks.
  *
  *  Commissions (CC-07) live on this screen because they are a payroll input:
  *  `CommissionRulesCard` configures what a technician or an advisor earns, and
  *  `CommissionStatementCard` shows one period's net commission per employee
- *  inside that period's run, where the allowance is entered. Commission lines
- *  are derived by the server, never by this screen — see `./Commissions`.
+ *  inside that period's run, where the allowance is entered.
  *
- *  Provenance: feature-map spec + screenshot, no `.dc.html` — design-system
- *  layout, borrowing the pixel-designed `HRPayroll` payroll table. See `./bits`.
+ *  What the board draws and this screen does NOT, recorded in WAVE-0 and
+ *  `docs/gov-access/REGISTER.md` row G-04:
+ *  - the WPS (wage protection) file export and the GOSI-share footnote: both are
+ *    a labour system's output, and no port for one exists yet
+ *    (`server/src/gov/ports/labour-systems.ts`, PLANNED). Nothing is drawn.
+ *  - the overtime column and the "timesheet not yet approved" blocker: there is
+ *    no stored overtime figure, and a payroll line does not link to a timesheet.
+ *  - the Hijri period and payout date, and the "+ N other employees" roll-up:
+ *    a run holds a Gregorian `YYYY-MM` period only, and every line is listed.
  */
 
 export function PayrollManagement() {
   const { t } = usePreferences()
   const { role } = useSession()
+  const isMobile = useIsMobile()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
 
@@ -55,108 +68,171 @@ export function PayrollManagement() {
   const canCreate = can('hr', 'c', role)
 
   const selected = rows.find((r) => (r._id ?? r.period) === selectedId) ?? null
+  const subtitle = isLive && !runs.isLoading && !runs.isError
+    ? `${rows.length} ${t('payroll runs')}`
+    : t('Monthly payroll runs and their lines')
 
-  return (
-    <div className="flex max-w-[1100px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-            <Icon name="CreditCard" size={24} />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading">{t('Payroll Management')}</h1>
-            <p className="mt-1 text-sm text-muted">{t('Monthly payroll runs and their lines')}</p>
-          </div>
-        </div>
-        <Button
-          onClick={() => setCreating(true)}
-          disabled={!canCreate || !isLive}
-          title={
-            !isLive
-              ? t('Connect a live API to create a run')
-              : canCreate
-                ? undefined
-                : t('Your role cannot create a payroll run')
-          }
-        >
-          <Icon name="Plus" size={16} />
-          {t('New draft run')}
-        </Button>
-      </div>
-      <ProvenanceNote />
+  const newRun = (
+    <Button
+      onClick={() => setCreating(true)}
+      disabled={!canCreate || !isLive}
+      title={
+        !isLive
+          ? t('Connect a live API to create a run')
+          : canCreate
+            ? undefined
+            : t('Your role cannot create a payroll run')
+      }
+    >
+      <Icon name="Plus" size={16} />
+      {t('New draft run')}
+    </Button>
+  )
 
-      {!isLive ? (
-        <ConnectApi
-          icon="CreditCard"
-          title="No payroll runs to show"
-          description="Payroll runs and their frozen totals live on the server — a total is summed in SQL over the tenant and cannot be faked here. Connect a live API to create, line up and post a run."
-          collection="payrollRuns"
-        />
-      ) : runs.isLoading ? (
-        <Loading label="Loading payroll runs..." />
-      ) : runs.isError ? (
-        <ErrorState description={runs.error?.message} onRetry={() => void runs.refetch()} />
-      ) : rows.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState
-            icon="CreditCard"
-            title={t('No payroll runs yet')}
-            description={t('Create a draft run for a month, add its lines, then post it.')}
-          />
-        </Card>
-      ) : (
-        <Card className="overflow-hidden p-0">
-          <ul className="m-0 flex list-none flex-col p-0">
-            {rows.map((run, index) => (
-              <li
-                key={run._id ?? run.period}
-                className={
-                  'flex flex-wrap items-center gap-3 p-3.5 sm:flex-nowrap ' +
-                  (index ? 'border-0 border-t border-solid border-border' : '')
-                }
-              >
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-tint-blue text-salis-blue">
-                  <Icon name="Calendar" size={16} />
+  const runsBody = !isLive ? (
+    <ConnectApi
+      icon="CreditCard"
+      title="No payroll runs to show"
+      description="Payroll runs and their frozen totals live on the server — a total is summed in SQL over the tenant and cannot be faked here. Connect a live API to create, line up and post a run."
+      collection="payrollRuns"
+    />
+  ) : runs.isLoading ? (
+    <Loading label="Loading payroll runs..." />
+  ) : runs.isError ? (
+    <ErrorState description={runs.error?.message} onRetry={() => void runs.refetch()} />
+  ) : rows.length === 0 ? (
+    <EmptyState
+      icon="CreditCard"
+      title={t('No payroll runs yet')}
+      description={t('Create a draft run for a month, add its lines, then post it.')}
+    />
+  ) : (
+    <ul className="m-0 flex list-none flex-col p-0">
+      {rows.map((run, index) => {
+        const id = run._id ?? run.period
+        return (
+          <li
+            key={id}
+            className={cn(
+              'flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap',
+              index ? 'border-0 border-t border-solid border-border' : '',
+            )}
+          >
+            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-tint-blue text-salis-blue">
+              <Icon name="Calendar" size={16} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-sm font-bold text-heading" dir="ltr">
+                  {run.period}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-heading" dir="ltr">
-                      {run.period}
-                    </span>
-                    <StatusPill value={run.status} />
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-muted">
-                    {run.status === 'posted' && run.postedAt
-                      ? `${t('Posted')} ${run.postedAt.slice(0, 10)}`
-                      : t('Draft — not yet posted')}
-                  </p>
-                </div>
-                <div className="min-w-[120px] flex-shrink-0 text-end">
-                  <Pay halalas={run.netPayHalalas} className="text-sm font-extrabold text-heading" />
-                  <p className="mt-0.5 text-[11px] text-muted">{t('Net pay')}</p>
-                </div>
-                <div className="flex flex-shrink-0 items-center">
-                  <Button variant="outline" size="sm" onClick={() => setSelectedId(run._id ?? run.period)}>
-                    {t('Open')}
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+                <StatusPill value={run.status} />
+              </div>
+              <p className="mt-0.5 text-[11px] text-muted">
+                {run.status === 'posted' && run.postedAt
+                  ? `${t('Posted')} ${run.postedAt.slice(0, 10)}`
+                  : t('Draft — not yet posted')}
+              </p>
+            </div>
+            <div className="min-w-[120px] flex-shrink-0 text-end">
+              <Pay halalas={run.netPayHalalas} className="text-sm font-extrabold text-heading" />
+              <p className="mt-0.5 text-[11px] text-muted">{t('Net pay')}</p>
+            </div>
+            <Button
+              variant={selectedId === id ? 'primary' : 'outline'}
+              size="sm"
+              aria-pressed={selectedId === id}
+              onClick={() => setSelectedId(selectedId === id ? null : id)}
+            >
+              {t('Open')}
+            </Button>
+          </li>
+        )
+      })}
+    </ul>
+  )
 
+  const runsSection = (
+    <Card className={cn('flex flex-col gap-2.5', isMobile ? 'p-3.5' : 'px-5 py-4')}>
+      <h2 className="m-0 text-base font-bold text-heading">{t('Payroll runs')}</h2>
+      {runsBody}
+    </Card>
+  )
+
+  const detail = selected ? (
+    <RunDetail run={selected} compact={isMobile} onClose={() => setSelectedId(null)} />
+  ) : null
+  const sheets = creating ? <CreateRun onClose={() => setCreating(false)} /> : null
+
+  return isMobile ? (
+    <MobileLayout subtitle={subtitle}>
+      {newRun}
+      {runsSection}
+      {detail}
       <CommissionRulesCard />
-
-      {selected ? <RunDetail run={selected} onClose={() => setSelectedId(null)} /> : null}
-      {creating ? <CreateRun onClose={() => setCreating(false)} /> : null}
+      {sheets}
+    </MobileLayout>
+  ) : (
+    <div className="flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-label text-muted">
+        <Link to="/staff-directory" className="text-muted no-underline hover:text-salis-blue">
+          {t('Staff')}
+        </Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page" className="font-semibold text-heading">
+          {t('Payroll Management')}
+        </span>
+      </nav>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 font-display text-title-xl text-heading">{t('Payroll Management')}</h1>
+          <span className="text-copy text-muted">{subtitle}</span>
+        </div>
+        {newRun}
+      </div>
+      {runsSection}
+      {detail}
+      <CommissionRulesCard />
+      {sheets}
     </div>
   )
 }
 
-// ── Run detail: lines, add-line, post ────────────────────────────────────────
+/** The phone board: the navy sub-header over one scroller. The board draws no
+ *  action bar and no overflow control, so the menu opener in the header is added
+ *  for the tablet gate rather than copied from the design. */
+function MobileLayout({ subtitle, children }: { subtitle: string; children: ReactNode }) {
+  const { t } = usePreferences()
+  const openNav = useMobileNav()
+  return (
+    <>
+      <MobileSubHeader
+        backTo="/staff-directory"
+        title={t('Payroll Management')}
+        subtitle={subtitle}
+        action={
+          openNav ? (
+            <button
+              type="button"
+              onClick={openNav}
+              aria-label={t('Open menu')}
+              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+            >
+              <Icon name="MoreHorizontal" size={20} />
+            </button>
+          ) : null
+        }
+      />
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        {children}
+      </div>
+    </>
+  )
+}
 
-function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }) {
+// ── Run detail: lines table beside the totals panel ──────────────────────────
+
+function RunDetail({ run, compact, onClose }: { run: PayrollRunRow; compact: boolean; onClose: () => void }) {
   const { t } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
@@ -199,17 +275,40 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     }
   }
 
+  const totals: [string, number | null][] = [
+    ['Gross', run.grossPayHalalas],
+    ['Allowances', run.allowancesHalalas],
+    ['Deductions', run.deductionsHalalas],
+  ]
+
   return (
-    <Modal
-      open
-      onClose={onClose}
-      variant="lifecycle"
-      icon="CreditCard"
-      title={`${t('Payroll')} ${run.period}`}
-      meta={<StatusPill value={run.status} />}
-      dismissible={!posting}
-    >
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-wrap items-start gap-6">
+      <Card className={cn('flex min-w-0 flex-col gap-2.5', compact ? 'w-full p-3.5' : 'flex-[999_1_600px] px-5 py-4')}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="m-0 flex flex-wrap items-center gap-2 text-base font-bold text-heading">
+            <span>{t('Payroll')}</span>
+            <span className="font-mono" dir="ltr">{run.period}</span>
+            <StatusPill value={run.status} />
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {!posted ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setAdding(true)}
+                disabled={!canEdit}
+                title={canEdit ? undefined : t('Your role cannot edit a payroll run')}
+              >
+                <Icon name="Plus" size={13} />
+                {t('Add line')}
+              </Button>
+            ) : null}
+            <Button variant="subtle" size="sm" onClick={onClose}>
+              {t('Close')}
+            </Button>
+          </div>
+        </div>
+
         {posted ? (
           <ReadOnlyNotice
             message={t('This run is posted. Its totals are frozen and it cannot be reopened or edited.')}
@@ -264,241 +363,48 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
             belongs in a line's allowances. Shown for a posted run too: it is
             the record of what the frozen totals were built from. */}
         <CommissionStatementCard period={run.period} />
+      </Card>
 
-        {/* Frozen run totals — the server's figures, shown after posting. */}
+      <Card className={cn('flex min-w-0 flex-col gap-2.5', compact ? 'w-full p-3.5' : 'flex-[1_1_320px] px-5 py-4')}>
+        <h2 className="m-0 text-base font-bold text-heading">{t('Totals')}</h2>
         {posted ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-inset px-3.5 py-2.5">
-            <span className="text-[13px] font-bold text-heading">{t('Total net pay')}</span>
-            <Pay halalas={run.netPayHalalas} className="text-sm font-extrabold text-heading" />
-          </div>
-        ) : null}
-
-        {/* Edit affordances only while draft — the invariant, in the UI. */}
+          <>
+            {totals.map(([label, halalas]) => (
+              <span key={label} className="flex items-center justify-between text-[13px] text-body">
+                <span>{t(label)}</span>
+                <Pay halalas={halalas} />
+              </span>
+            ))}
+            <span className="flex items-center justify-between text-[17px] font-bold text-heading">
+              <span>{t('Total net pay')}</span>
+              <Pay halalas={run.netPayHalalas} />
+            </span>
+          </>
+        ) : (
+          <p className="m-0 text-[13px] text-muted">{t('Totals are frozen from the lines when the run is posted.')}</p>
+        )}
+        {/* The board's "Approve payroll": the post action, draft runs only. */}
         {!posted ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setAdding(true)}
-              disabled={!canEdit}
-              title={canEdit ? undefined : t('Your role cannot edit a payroll run')}
-            >
-              <Icon name="Plus" size={13} />
-              {t('Add line')}
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => void post()}
-              disabled={posting || !canPost || lineRows.length === 0}
-              title={
-                !canPost
-                  ? t('Your role cannot post a payroll run')
-                  : lineRows.length === 0
-                    ? t('Add at least one line before posting')
-                    : undefined
-              }
-            >
-              <Icon name="CheckCircle" size={13} />
-              {t(posting ? 'Posting...' : 'Post run')}
-            </Button>
-          </div>
+          <Button
+            onClick={() => void post()}
+            disabled={posting || !canPost || lineRows.length === 0}
+            title={
+              !canPost
+                ? t('Your role cannot post a payroll run')
+                : lineRows.length === 0
+                  ? t('Add at least one line before posting')
+                  : undefined
+            }
+          >
+            <Icon name="CheckCircle" size={13} />
+            {t(posting ? 'Posting...' : 'Post run')}
+          </Button>
         ) : null}
-      </div>
+      </Card>
 
       {adding && !posted ? (
         <AddLine runId={run._id ?? ''} onClose={() => setAdding(false)} />
       ) : null}
-    </Modal>
-  )
-}
-
-function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const client = useQueryClient()
-  const create = useCreate('payrollLines')
-  const employees = useCollection('employees', { sort: 'name:asc' })
-  const empRows = (employees.data ?? []) as readonly EmployeeRow[]
-
-  const [employeeId, setEmployeeId] = useState('')
-  const [gross, setGross] = useState('')
-  const [allowances, setAllowances] = useState('')
-  const [deductions, setDeductions] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const grossHalalas = Math.round(parseSar(gross) * 100)
-  const valid = Boolean(runId) && Boolean(employeeId) && gross.trim().length > 0 && grossHalalas >= 0
-
-  async function submit() {
-    if (!valid) return
-    setBusy(true)
-    try {
-      // The create body is the contract's `payrollLineCreate`: run, employee and
-      // the raw halalas inputs `grossHalalas` / `allowancesHalalas` /
-      // `deductionsHalalas`. The presented row exposes them as `grossPayHalalas`
-      // etc., but the server reads the contract's names, so send those — the net
-      // is computed server-side and never sent.
-      const input = {
-        payrollRunId: runId,
-        employeeId,
-        grossHalalas,
-        ...(allowances.trim() ? { allowancesHalalas: Math.round(parseSar(allowances) * 100) } : {}),
-        ...(deductions.trim() ? { deductionsHalalas: Math.round(parseSar(deductions) * 100) } : {}),
-      }
-      await create.mutateAsync({ input: input as unknown as Partial<PayrollLineRow> })
-      void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
-      toast.show({ title: t('Line added') })
-      onClose()
-    } catch (cause) {
-      toast.show({
-        title: t('Could not add the line'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
-        error: true,
-      })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      variant="crud"
-      icon="UserPlus"
-      title={t('Add payroll line')}
-      dismissible={!busy}
-      footer={
-        <>
-          <Button variant="subtle" size="lg" onClick={onClose} disabled={busy}>
-            {t('Cancel')}
-          </Button>
-          <Button size="lg" onClick={() => void submit()} disabled={!valid || busy}>
-            {t(busy ? 'Adding...' : 'Add line')}
-          </Button>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="line-emp" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
-          {t('Employee')}
-        </label>
-        <Select
-          id="line-emp"
-          value={employeeId}
-          disabled={busy || empRows.length === 0}
-          onChange={(e) => setEmployeeId(e.target.value)}
-          aria-label={t('Employee')}
-          className="h-11 w-full bg-inset px-3.5 font-action text-sm transition-all duration-200 focus:bg-card disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <option value="">{t('Select an employee')}</option>
-          {empRows.map((e) => (
-            <option key={e._id ?? e.employeeNumber} value={e._id ?? ''}>
-              {e.employeeNumber} — {e.name}
-            </option>
-          ))}
-        </Select>
-        {empRows.length === 0 ? (
-          <span className="text-[11px] text-muted">{t('No employees are loaded to line up.')}</span>
-        ) : null}
-      </div>
-
-      {(
-        [
-          ['line-gross', 'Gross pay (SAR)', gross, setGross],
-          ['line-allow', 'Allowances (SAR)', allowances, setAllowances],
-          ['line-deduct', 'Deductions (SAR)', deductions, setDeductions],
-        ] as const
-      ).map(([id, label, value, set]) => (
-        <div key={id} className="flex flex-col gap-1.5">
-          <label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
-            {t(label)}
-          </label>
-          <Input
-            id={id}
-            inputSize="md"
-            inputMode="decimal"
-            dir="ltr"
-            value={value}
-            disabled={busy}
-            onChange={(e) => set(e.target.value)}
-            placeholder="0.00"
-          />
-        </div>
-      ))}
-      <p className="text-[11px] text-muted">
-        {t('Net pay is computed on the server as gross + allowances − deductions.')}
-      </p>
-    </Modal>
-  )
-}
-
-function CreateRun({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const client = useQueryClient()
-  const create = useCreate('payrollRuns')
-
-  const [period, setPeriod] = useState('')
-  const [busy, setBusy] = useState(false)
-  const valid = /^\d{4}-\d{2}$/.test(period)
-
-  async function submit() {
-    if (!valid) return
-    setBusy(true)
-    try {
-      const row = await create.mutateAsync({ input: { period } as Partial<PayrollRunRow> })
-      void client.invalidateQueries({ queryKey: queryKeys.all('payrollRuns') })
-      toast.show({ title: t('Draft run created'), description: row.period })
-      onClose()
-    } catch (cause) {
-      toast.show({
-        title: t('Could not create the run'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
-        error: true,
-      })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      variant="crud"
-      icon="CalendarPlus"
-      title={t('New payroll run')}
-      dismissible={!busy}
-      footer={
-        <>
-          <Button variant="subtle" size="lg" onClick={onClose} disabled={busy}>
-            {t('Cancel')}
-          </Button>
-          <Button size="lg" onClick={() => void submit()} disabled={!valid || busy}>
-            {t(busy ? 'Creating...' : 'Create draft')}
-          </Button>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="run-period" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
-          {t('Period (YYYY-MM)')}
-        </label>
-        <Input
-          id="run-period"
-          inputSize="md"
-          dir="ltr"
-          value={period}
-          invalid={period.length > 0 && !valid}
-          disabled={busy}
-          onChange={(e) => setPeriod(e.target.value)}
-          placeholder="2026-08"
-        />
-        {period.length > 0 && !valid ? (
-          <span className="text-[11px] text-salis-orange-ink">{t('Use the calendar-month form YYYY-MM.')}</span>
-        ) : null}
-      </div>
-    </Modal>
+    </div>
   )
 }
