@@ -9,6 +9,7 @@ Computed from the registry. Every line is a query, not an opinion.
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
 | BLK-006 | HIGH | 1 built screens owe their designed mobile layout | 18 | W3 |
+| BLK-013 | BLOCKER | 2 golden paths fail | 23 | W4 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -36,12 +37,12 @@ _None — every product screen has a backend collection._
 
 ## Golden paths
 
-Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritten of 23. UNWRITTEN means no journey exists yet; it is not a pass and it is not a failure.
+Measured by `app/scripts/golden-paths.mjs` — 21 passing, 2 failing, 0 unwritten of 23. UNWRITTEN means no journey exists yet; it is not a pass and it is not a failure.
 
 | Path | Status | Journey | Detail |
 |---|---|---|---|
 | New customer to paid invoice | PASSING | `e2e/new-customer-to-paid-invoice.spec.ts` | — |
-| Existing customer service | PASSING | `e2e/existing-customer-service.spec.ts` | — |
+| Existing customer service | FAILING | `e2e/existing-customer-service.spec.ts` | [mobile] e2e/existing-customer-service.spec.ts:41 › Existing Customer Service (Golden Path 2) › job card detail loads for the returning vehicle — failed: Error: |
 | Mobile customer booking | PASSING | `e2e/mobile-customer-booking.spec.ts` | — |
 | Technician job completion | PASSING | `e2e/technician-job-completion.spec.ts` | — |
 | Customer estimate approval | PASSING | `e2e/customer-estimate-approval.spec.ts` | — |
@@ -58,7 +59,7 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 | User invitation + RBAC | PASSING | `e2e/user-invitation-rbac.spec.ts` | — |
 | Accounting reconciliation | PASSING | `e2e/accounting-reconciliation.spec.ts` | — |
 | Report generation | PASSING | `e2e/report-generation.spec.ts` | — |
-| Customer portal | PASSING | `e2e/customer-portal.spec.ts` | — |
+| Customer portal | FAILING | `e2e/customer-portal.spec.ts` | [desktop] e2e/customer-portal.spec.ts:58 › Customer Portal (Golden Path 19) › customer views › customer app service tracking loads — failed: Error: expect(recei |
 | Technician portal | PASSING | `e2e/technician-portal.spec.ts` | — |
 | Supplier portal | PASSING | `e2e/supplier-portal.spec.ts` | — |
 | Call center | PASSING | `e2e/call-center.spec.ts` | — |

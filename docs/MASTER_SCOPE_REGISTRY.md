@@ -33,8 +33,8 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
-| golden paths passing | 23 |
-| golden paths failing | 0 |
+| golden paths passing | 21 |
+| golden paths failing | 2 |
 | golden paths unwritten | 0 |
 | crud create | 68 |
 | crud read | 222 |

@@ -39,9 +39,9 @@
     "goldenPaths": {
       "runner": "playwright",
       "present": true,
-      "covered": 23,
+      "covered": 21,
       "of": 23,
-      "note": "scripts/golden-paths.mjs — 0 failing, 0 unwritten"
+      "note": "scripts/golden-paths.mjs — 2 failing, 0 unwritten"
     },
     "mobile": {
       "runner": "playwright",
