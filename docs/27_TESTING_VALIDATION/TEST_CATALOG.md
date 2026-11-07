@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-674 spec files containing 7232 test cases.
+675 spec files containing 7235 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 538 | 5484 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 539 | 5487 | Handler behaviour, repository seam, presentation |
 | E2E | 42 | 333 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 29 | 371 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 301 | 4111 |
-| app | 319 | 2710 |
+| server | 301 | 4112 |
+| app | 320 | 2712 |
 | browser | 54 | 411 |
 
 ## Suites
@@ -133,7 +133,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/call-center-logs.test.tsx` | UNIT_OR_API | 9 | callcenter, frontdesk, manager |
 | `app/tests/component/call-center.test.tsx` | UNIT_OR_API | 8 | callcenter, owner |
 | `app/tests/component/camera-capture.test.tsx` | UNIT_OR_API | 9 | — |
-| `app/tests/component/chart-of-accounts-tree.test.tsx` | UNIT_OR_API | 5 | — |
+| `app/tests/component/chart-of-accounts-tree.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/Charts.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/chat.test.tsx` | UNIT_OR_API | 5 | callcenter, owner |
 | `app/tests/component/Checklist.test.tsx` | UNIT_OR_API | 7 | — |
@@ -398,6 +398,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/storage.test.ts` | UNIT_OR_API | 9 | — |
 | `app/tests/unit/technician-punch-evidence.test.ts` | UNIT_OR_API | 9 | — |
 | `app/tests/unit/translation-coverage.test.ts` | UNIT_OR_API | 4 | — |
+| `app/tests/unit/use-whole-collection.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/unit/vehicle-catalog.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/vehicle-fields.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/vin.test.ts` | UNIT_OR_API | 9 | — |
@@ -459,7 +460,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/chat.test.ts` | UNIT_OR_API | 10 | callcenter, owner, technician, customer |
 | `server/tests/check-in-policy-rules.test.ts` | CONTRACT | 13 | — |
 | `server/tests/check-in-policy.test.ts` | UNIT_OR_API | 8 | frontdesk, customer, owner, technician |
-| `server/tests/coa-odoo-model.test.ts` | UNIT_OR_API | 11 | owner, test, accountant, technician |
+| `server/tests/coa-odoo-model.test.ts` | UNIT_OR_API | 12 | owner, test, accountant, technician |
 | `server/tests/coa-org-level.test.ts` | UNIT_OR_API | 5 | manager |
 | `server/tests/collections-crm-bulk.test.ts` | UNIT_OR_API | 2 | manager, frontdesk, parts, advisor, callcenter, technician, owner, accountant, hr |
 | `server/tests/collections-frontoffice-bulk.test.ts` | UNIT_OR_API | 0 | manager, frontdesk, technician, callcenter, accountant, owner, advisor, parts, supplier, customer, superadmin |

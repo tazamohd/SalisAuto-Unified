@@ -7,7 +7,8 @@
  *     `type` is derived from `accountType` by the database, and an unknown
  *     account type is refused;
  *   - account groups are created, an account placed in one lists its group;
- *   - an account the ledger has used is not deleted (409, both languages);
+ *   - an account the ledger has used is not deleted (409, both languages),
+ *     and one a live budget names keeps its code (409, both languages);
  *   - `postJournalEntry` refuses an archived account and a code that only an
  *     account group covers;
  *   - another organization reads none of this organization's groups;
@@ -198,6 +199,32 @@ describe('the ledger and the chart', () => {
     /* … while an unused account is. */
     const unused = await call('POST', '/accounting/coa', token, { code: '1620', name: 'Unused', accountType: 'asset_current' })
     expect((await call('DELETE', `/accounting/coa/${unused.body._id}`, token)).status).toBe(204)
+  })
+
+  it('an account a live budget names keeps its code; the refusal is in both languages', async () => {
+    const token = await h.token('accountant')
+    const created = await call('POST', '/accounting/coa', token, {
+      code: '5610',
+      name: 'Workshop Consumables',
+      accountType: 'expense',
+    })
+    expect(created.status, JSON.stringify(created.body)).toBe(201)
+    const budget = await h.app.inject({
+      method: 'POST',
+      url: '/api/v1/budgets',
+      headers: { ...auth(token), 'idempotency-key': `coa-budget-${ulid()}` },
+      payload: { accountCode: '5610', periodStart: '2026-01-01', periodEnd: '2026-12-31', amountHalalas: 500_000 },
+    })
+    expect(budget.statusCode, budget.body).toBe(201)
+
+    const renamed = await call('PATCH', `/accounting/coa/${created.body._id}`, token, { code: '5611' })
+    expect(renamed.status).toBe(409)
+    expect(renamed.body.error.messages.en).toMatch(/budget/)
+    expect(renamed.body.error.messages.ar).toMatch(/موازنة/)
+
+    /* The name is not what the budget joins on, so it still changes. */
+    const retitled = await call('PATCH', `/accounting/coa/${created.body._id}`, token, { name: 'Consumables' })
+    expect(retitled.status, JSON.stringify(retitled.body)).toBe(200)
   })
 
   it('a posted line is still immutable after the migration', async () => {

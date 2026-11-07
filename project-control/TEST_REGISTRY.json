@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 674,
-    "cases": 7232,
+    "suites": 675,
+    "cases": 7235,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 333,
       "FINANCIAL_INTEGRITY": 371,
       "SECURITY": 327,
-      "UNIT_OR_API": 5484,
+      "UNIT_OR_API": 5487,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3821,9 +3821,10 @@
         "rolls each group’s balance up from every account beneath it",
         "collapsing a group hides what it holds but keeps its total",
         "hides filtered-out accounts, and groups left empty, without changing the roll-up",
+        "keeps an empty group listed, so it can be opened, until a search is on",
         "shows Arabic names and Odoo’s Arabic type labels in Arabic"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },
@@ -11638,6 +11639,21 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-USE-WHOLE-COLLECTION-TEST-TSX",
+      "file": "app/tests/unit/use-whole-collection.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "useWholeCollection"
+      ],
+      "cases": [
+        "asks for the largest page and then every page after it, in order"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-VEHICLE-CATALOG-TEST-TS",
       "file": "app/tests/unit/vehicle-catalog.test.ts",
       "kind": "UNIT_OR_API",
@@ -15444,11 +15460,12 @@
         "an account created in a group lists its group",
         "another organization reads none of them",
         "an account with journal lines is not deleted, and the refusal is in both languages",
+        "an account a live budget names keeps its code; the refusal is in both languages",
         "a posted line is still immutable after the migration",
         "refuses posting to an archived account",
         "refuses posting to a code only an account group covers, naming the group"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": "POST",
@@ -15484,6 +15501,11 @@
           "method": "DELETE",
           "path": "/accounting/coa/${created.body._id}",
           "norm": "accounting/coa/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/budgets",
+          "norm": "budgets"
         },
         {
           "method": "PATCH",

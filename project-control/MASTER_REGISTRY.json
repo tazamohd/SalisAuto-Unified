@@ -1732,8 +1732,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accountGroups",
-        "chartOfAccounts"
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,

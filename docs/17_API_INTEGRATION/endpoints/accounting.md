@@ -64,7 +64,7 @@
 | POST | `/api/v1/bank-statements/:id/match` | accounting:e | token | — | — | 5 | `server/src/routes/bank.ts` |
 | GET | `/api/v1/bank-statements/export` | accounting:x | token | `bankStatements` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/budgets` | accounting:v | token | — | — | 1 | `server/src/routes/budgets.ts` |
-| POST | `/api/v1/budgets` | accounting:c | token | — | — | 1 | `server/src/routes/budgets.ts` |
+| POST | `/api/v1/budgets` | accounting:c | token | — | — | 2 | `server/src/routes/budgets.ts` |
 | PATCH | `/api/v1/budgets/:id` | accounting:e | token | — | — | 1 | `server/src/routes/budgets.ts` |
 | POST | `/api/v1/budgets/:id/transition` | accounting:v | token | — | — | 1 | `server/src/routes/budgets.ts` |
 | GET | `/api/v1/contracts` | accounting:v | token | `contracts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

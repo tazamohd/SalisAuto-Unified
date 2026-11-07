@@ -105,7 +105,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/bank-statements/:id/match` | accounting:e | explicit | — | 5 |
 | GET | `/api/v1/bank-statements/export` | accounting:x | generated | — | 3 |
 | GET | `/api/v1/budgets` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/budgets` | accounting:c | explicit | — | 1 |
+| POST | `/api/v1/budgets` | accounting:c | explicit | — | 2 |
 | PATCH | `/api/v1/budgets/:id` | accounting:e | explicit | — | 1 |
 | POST | `/api/v1/budgets/:id/transition` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/contracts` | accounting:v | generated | — | 2 |

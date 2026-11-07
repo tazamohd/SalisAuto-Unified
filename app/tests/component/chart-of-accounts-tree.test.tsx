@@ -73,6 +73,25 @@ describe('AccountTree', () => {
     expect(within(assets).getByText('SAR 400.00')).toBeInTheDocument()
   })
 
+  it('keeps an empty group listed, so it can be opened, until a search is on', () => {
+    const empty: AccountGroupRow = {
+      _id: 'G-EMPTY',
+      codePrefixStart: '3',
+      codePrefixEnd: '3',
+      name: 'Equity',
+      nameAr: 'حقوق الملكية',
+      parentId: null,
+    }
+    const { container, unmount } = renderWithProviders(<AccountTree groups={[...groups, empty]} accounts={accounts} />)
+    expect(order(container)).toContain('G-EMPTY')
+    unmount()
+
+    const searched = renderWithProviders(
+      <AccountTree groups={[...groups, empty]} accounts={accounts} keep={(a) => a.code === '1000'} searching />,
+    )
+    expect(order(searched.container)).toEqual(['G-ASSETS', '1000'])
+  })
+
   it('shows Arabic names and Odoo’s Arabic type labels in Arabic', () => {
     renderWithProviders(<AccountTree groups={groups} accounts={accounts} />, { language: 'ar' })
     expect(screen.getByText('الذمم المدينة')).toBeInTheDocument()

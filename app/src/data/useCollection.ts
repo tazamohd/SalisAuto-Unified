@@ -118,6 +118,30 @@ export function usePagedCollection<K extends CollectionKey>(key: K, query?: Quer
   })
 }
 
+/** Every row of a collection, for the few screens that compute over the whole
+ *  set rather than show a page — the chart of accounts rolls each group's
+ *  balance up from every account beneath it, and a total made from page 1
+ *  alone would be wrong without looking wrong. Reads pages of `MAX_PAGE_SIZE`
+ *  one after another until the envelope's `totalPages` is reached; the cache
+ *  key stays under `[key]`, so invalidating the collection reaches it. */
+export function useWholeCollection<K extends CollectionKey>(key: K, query?: Query, opts?: ListOptions) {
+  const base: Query = { ...(query ?? {}), pageSize: MAX_PAGE_SIZE }
+  return useQuery<readonly RowOf<K>[], RepositoryError>({
+    queryKey: [key, base, 'whole'] as const,
+    queryFn: async () => {
+      const collection = repository[key] as Collection<RowOf<K>>
+      const first = (await collection.list({ ...base, page: 1 })) as Paged<RowOf<K>>
+      const rows = [...first.rows]
+      for (let page = 2; page <= first.page.totalPages; page += 1) {
+        const next = (await collection.list({ ...base, page })) as Paged<RowOf<K>>
+        rows.push(...next.rows)
+      }
+      return rows
+    },
+    enabled: opts?.enabled ?? true,
+  })
+}
+
 /** Errors that are the server's final answer about a record. Retrying them
  *  three times with backoff (TanStack's default, which the app client keeps)
  *  only delays a "not found" screen by seconds and sends the same refused

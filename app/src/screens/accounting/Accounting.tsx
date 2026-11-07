@@ -12,7 +12,7 @@ import { Money, parseSar } from '@/components/ui/Money'
 import { ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { RaiseReceiptModal } from '@/screens/finance/RaiseReceiptModal'
 import { ACCOUNT_TYPES } from '@contract'
 import { Toggle } from '@/components/ui/Toggle'
@@ -97,10 +97,14 @@ function localName(row: { name: string; nameAr?: string }, rtl: boolean, t: (key
   return rtl && row.nameAr ? row.nameAr : t(row.name)
 }
 
-/** Whether a node, or anything under it, passes the screen's filters. */
-function visible(node: TreeNode, keep: (account: Account) => boolean): boolean {
+/** Whether a node, or anything under it, passes the screen's filters. A group
+ *  with nothing beneath it stays listed unless a search is on: its name is
+ *  the only way to open it for editing or deletion, and a group is empty the
+ *  moment it is created and again when its last account moves elsewhere. */
+function visible(node: TreeNode, keep: (account: Account) => boolean, searching: boolean): boolean {
   if (node.kind === 'account') return keep(node.account)
-  return node.children.some((child) => visible(child, keep))
+  if (node.children.length === 0) return !searching
+  return node.children.some((child) => visible(child, keep, searching))
 }
 
 /** The chart as a tree: groups, by code-prefix range and nested by parent,
@@ -112,12 +116,15 @@ export function AccountTree({
   groups,
   accounts,
   keep = () => true,
+  searching = false,
   onEditAccount,
   onEditGroup,
 }: {
   groups: readonly AccountGroup[]
   accounts: readonly Account[]
   keep?: (account: Account) => boolean
+  /** A text search is on: groups with no matching account are hidden too. */
+  searching?: boolean
   onEditAccount?: (account: Account) => void
   onEditGroup?: (group: AccountGroup) => void
 }) {
@@ -136,7 +143,7 @@ export function AccountTree({
   const rows: ReactNode[] = []
   const walk = (nodes: readonly TreeNode[], depth: number) => {
     for (const node of nodes) {
-      if (!visible(node, keep)) continue
+      if (!visible(node, keep, searching)) continue
       const indent = { paddingInlineStart: `${12 + depth * 20}px` }
       if (node.kind === 'group') {
         const { group } = node
@@ -238,8 +245,9 @@ export function ChartOfAccounts() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const { data: accounts = [], isLoading, isError, error, refetch } = useCollection('chartOfAccounts')
-  const { data: groups = [] } = useCollection('accountGroups')
+  /* The whole chart, not page 1: group balances are sums over every account. */
+  const { data: accounts = [], isLoading, isError, error, refetch } = useWholeCollection('chartOfAccounts')
+  const { data: groups = [] } = useWholeCollection('accountGroups')
   const [query, setQuery] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [addingAccount, setAddingAccount] = useState(false)
@@ -317,6 +325,7 @@ export function ChartOfAccounts() {
             groups={groups}
             accounts={accounts}
             keep={keep}
+            searching={query.trim().length > 0}
             onEditAccount={canEdit ? setEditingAccount : undefined}
             onEditGroup={canEdit ? setEditingGroup : undefined}
           />

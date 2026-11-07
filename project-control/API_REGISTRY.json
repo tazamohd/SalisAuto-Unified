@@ -11537,7 +11537,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-BUDGETS-TEST-TS"
+        "TS-SERVER-TESTS-BUDGETS-TEST-TS",
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
       ]
     },
     {
