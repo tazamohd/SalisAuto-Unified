@@ -28,7 +28,7 @@ Unanswered:
    the buckets are five)?
 2. **On what days, measured from what?** Days past the due date, or days past
    the invoice date? The due date now has a *reason* behind it — a payment term
-   (`invoices.payment_term`, migration 0149) — so "15-day terms chase sooner
+   (`invoices.payment_term`, migration 0151) — so "15-day terms chase sooner
    than 30-day terms" is now expressible and may or may not be wanted.
 3. **Over which channel, in which order?** `customer_notification_preferences`
    has `email`, `sms` and `whatsapp`. An invoice reminder would be the `invoice`
@@ -36,7 +36,7 @@ Unanswered:
    PDPL question.
 4. **What stops the ladder?** Payment is obvious. A promise to pay? A dispute?
    A credit note under review? A partially allocated payment on account
-   (`payments.allocated_halalas`, migration 0150) that covers most of the
+   (`payments.allocated_halalas`, migration 0152) that covers most of the
    balance?
 5. **Who may silence it, per customer, and is silencing it recorded?** A fleet
    customer with a 60-day internal AP cycle will be chased four times by any
@@ -87,12 +87,12 @@ So that whoever builds it does not re-derive any of it:
   A ladder keyed on buckets reads this; it must not re-implement the boundaries,
   which live once in `server/src/accounting/aging.ts` and once as the pure
   `apAgingBucket` in `packages/contract/src/rules/payables.ts`.
-- `invoices.payment_term` (migration 0149) — the term the due date was derived
+- `invoices.payment_term` (migration 0151) — the term the due date was derived
   from, or NULL for a due date entered by hand. A ladder that varies by term has
   to decide what NULL means to it.
 - `GET /accounting/reports/partner-ledger` — the statement a reminder would
   attach, with a server-computed running balance.
-- `payments.allocated_halalas` and `payment_allocations` (migration 0150) —
+- `payments.allocated_halalas` and `payment_allocations` (migration 0152) —
   money received and not yet applied. An invoice may look unpaid while the
   customer's money is sitting unallocated, and chasing them for it would be
   wrong.

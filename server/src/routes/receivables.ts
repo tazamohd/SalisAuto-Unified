@@ -155,6 +155,12 @@ export const CUSTOMER_ADVANCES_ACCOUNT = {
   code: '2400',
   name: 'Customer Advances',
   type: 'Liabilities',
+  /* Odoo's technical type, required since finance F1-01 (`drizzle/0147`).
+   * `liability_current`, exactly as `CUSTOMER_REFUNDS_ACCOUNT` (2300) carries
+   * it — unapplied customer money is a current liability, and
+   * `accountClassOf('liability_current')` is `'Liabilities'`, which the
+   * 0147 trigger requires to agree with `type` above. */
+  accountType: 'liability_current',
 } as const
 
 /** Creates account 2400 if the organization has none. The same shape as
@@ -173,6 +179,7 @@ async function ensureCustomerAdvancesAccount(tx: Tx, principal: Principal): Prom
       code: CUSTOMER_ADVANCES_ACCOUNT.code,
       name: CUSTOMER_ADVANCES_ACCOUNT.name,
       type: CUSTOMER_ADVANCES_ACCOUNT.type,
+      accountType: CUSTOMER_ADVANCES_ACCOUNT.accountType,
       balanceHalalas: 0,
       childrenCount: 0,
       createdBy: principal.userId,

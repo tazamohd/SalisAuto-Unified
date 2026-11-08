@@ -101,7 +101,7 @@ export interface PostingInput {
  *  transaction for: a half-posted ledger is worse than an unposted one.
  *
  *  It also throws `rule_violated` when `entryDate` falls in a locked fiscal
- *  period (`drizzle/0149`). That one *is* a user error, and it is checked here
+ *  period (`drizzle/0150`). That one *is* a user error, and it is checked here
  *  rather than in each route for the reason this function exists at all: this
  *  is the only writer to the ledger, so it is the only place the lock has to
  *  hold. The visible effect is that locking January stops an invoice, a
@@ -317,7 +317,6 @@ export interface ProvisionedAccount {
    *  literals, so `'Asset'` or `'Liability'` would post without error and then
    *  sit on the wrong side of every report. */
   type: 'Assets' | 'Liabilities' | 'Equity' | 'Expense'
-  type: 'Assets' | 'Liabilities' | 'Expense'
   /** Odoo's account type (`drizzle/0147`). The trigger derives `type` from
    *  it, so the two above must agree: `accountClassOf(accountType) === type`. */
   accountType: AccountType
@@ -366,7 +365,7 @@ export const PROVISIONED_ACCOUNTS: readonly ProvisionedAccount[] = [
    * account would make it impossible to say afterwards how much of equity the
    * owner put in and how much the business earned. Created on the first
    * close, like the six above. */
-  { code: RETAINED_EARNINGS_CODE, name: 'Retained Earnings', type: 'Equity' },
+  { code: RETAINED_EARNINGS_CODE, name: 'Retained Earnings', type: 'Equity', accountType: 'equity' },
 ]
 
 /** Creates whichever of `codes` are catalogue accounts and do not yet exist.

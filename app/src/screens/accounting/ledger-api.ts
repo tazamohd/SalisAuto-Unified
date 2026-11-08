@@ -83,9 +83,19 @@ export const ledgerWritable = Boolean(ledgerApi) && isLive
  *  It is deliberately NOT digits-only. The form carried `^\\d{3,8}$` until the
  *  contract was widened for subledger codes (`1100.01`) and the letter-bearing
  *  codes real tenants already hold, and the two then disagreed for three
- *  commits: the server and `drizzle/0147` accepted a code this form refused.
+ *  commits: the server and `drizzle/0148` accepted a code this form refused.
  *  `ledger-balance.test.ts` now pins them together, which is the only reason a
- *  second copy of the rule is safe to keep. */
+ *  second copy of the rule is safe to keep.
+ *
+ *  Since F1-01 the Add/Edit Account modal no longer validates codes with this
+ *  constant — it validates the whole body against `accountCreate` from
+ *  `entities/account.ts`, whose own code rule is WIDER (1 to 24 characters and
+ *  underscores allowed, no leading-character rule). So two account-code rules
+ *  now coexist in the contract and this constant governs only what it still
+ *  pins: the `accountCode` of a journal line in `entities/ledger.ts`. Which of
+ *  the two the chart should enforce is a product decision, recorded in
+ *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md; nothing is broken either way,
+ *  because neither rule is applied twice to the same field. */
 export const ACCOUNT_CODE_RE = /^[0-9A-Za-z][0-9A-Za-z.-]{1,23}$/
 
 export const ACCOUNT_CODE_MESSAGE =

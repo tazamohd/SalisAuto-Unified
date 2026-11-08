@@ -34,6 +34,7 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate } from '../primitives'
+import { ACCOUNT_CLASSES } from './account'
 
 /* ------------------------------------------------------------------ accounts */
 
@@ -43,9 +44,19 @@ import { halalas, isoDate } from '../primitives'
  *  `server/src/accounting/posting.ts` and the trial balance's CASE in
  *  `server/src/routes/finance-reports.ts` both match on these strings, so
  *  `'Asset'` for `'Assets'` would post without complaint and then sit on the
- *  wrong side of every report — an error that balances. */
-export const accountType = z.enum(['Assets', 'Liabilities', 'Equity', 'Revenue', 'Expense'])
-export type AccountType = z.infer<typeof accountType>
+ *  wrong side of every report — an error that balances.
+ *
+ *  The list is `ACCOUNT_CLASSES` from `./account` rather than a second copy of
+ *  the same five strings. This file used to declare its own, under the names
+ *  `accountType` / `AccountType`, and when finance F1-01 landed on `main` the
+ *  barrel was exporting both those names twice — this module's five classes
+ *  and `account.ts`'s Odoo technical types (`asset_receivable`, `equity`, …).
+ *  Server code importing `AccountType` from `@salis/contract` silently got the
+ *  five classes, which is why `posting.ts` and `coa-writers.ts` stopped
+ *  typechecking. `AccountClass` in `./account` is this exact concept and keeps
+ *  the name; nothing here re-exports it, so there is one list and one spelling
+ *  of each name. */
+const accountClass = z.enum(ACCOUNT_CLASSES)
 
 /** Account codes are what a bookkeeper works in: `1100`, `1100.01`, `4000-A`.
  *
@@ -58,7 +69,7 @@ export type AccountType = z.infer<typeof accountType>
  *  a trial balance.
  *
  *  This governs accounts opened through the form. The database deliberately
- *  carries no format constraint (see `drizzle/0147`): tighten what is new,
+ *  carries no format constraint (see `drizzle/0148`): tighten what is new,
  *  grandfather what is already there. */
 export const accountCode = z
   .string()
@@ -68,11 +79,16 @@ export const accountCode = z
     'An account code is 2 to 24 characters: digits, letters, dots and hyphens, for example 1100 or 1100.01.',
   )
 
+/** SUPERSEDED by `accountCreate` in `./account` (finance F1-01), which the
+ *  barrel exports instead — see the note in `entities/index.ts`. Kept declared
+ *  because it differs in one real rule, not a detail: this pair refuses a
+ *  re-code or a re-class of ANY account at the boundary, while F1-01 refuses it
+ *  only once the account has journal lines. Nothing imports these two. */
 export const accountCreate = z
   .object({
     code: accountCode,
     name: z.string().trim().min(1).max(200),
-    type: accountType,
+    type: accountClass,
     /** The parent account's id, for a chart with sub-ledgers. Null is a
      *  top-level account. */
     parentId: z.string().trim().min(1).max(26).nullable().optional(),

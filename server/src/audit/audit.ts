@@ -59,14 +59,14 @@ export type AuditAction =
    *  an audit trail that said otherwise would be describing a write the
    *  database refuses. */
   | 'reverse'
-  /** An accounting period closed, and reopened (`drizzle/0149`). Two actions
+  /** An accounting period closed, and reopened (`drizzle/0150`). Two actions
    *  rather than one `transition`, because the question an auditor asks is
    *  "when was this month reopened, and by whom", and that has to be
    *  answerable by filtering the log on one action. */
   | 'lock'
   | 'unlock'
   /** A fiscal year closed to retained earnings (Phase 4A,
-   *  `drizzle/0154`). Recorded against the `year_end_closes` row, naming the
+   *  `drizzle/0155`). Recorded against the `year_end_closes` row, naming the
    *  close's figures, the months it required locked and the lock exemption it
    *  used — the one posting this product allows into a locked month, so the
    *  audit log is where "who put an entry in a closed year" is answered.

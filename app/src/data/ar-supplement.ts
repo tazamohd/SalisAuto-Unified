@@ -4317,15 +4317,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "يجب أن يكون المبلغ رقماً بخانتين عشريتين على الأكثر.",
 
   // The chart of accounts: what may change on an account, and what may not.
-  "Account Class": "تصنيف الحساب",
-  "No parent — a top-level account": "بلا حساب أب — حساب رئيسي",
-  "Neither can be changed: journal lines already posted against this account reference its code, and its class decides which side of the trial balance its balance sits on. Retire it and open a new account instead.":
-    "لا يمكن تغيير أيٍّ منهما: سطور اليومية المُرحَّلة على هذا الحساب تشير إلى رمزه، وتصنيفه يحدّد جانب ميزان المراجعة الذي يقع فيه رصيده. أوقف الحساب وافتح حساباً جديداً بدلاً من ذلك.",
-  "Retire this account?": "إيقاف هذا الحساب؟",
-  "A retired account leaves the chart. The server refuses this for an account that carries a balance, has accounts under it, or has journal lines posted against it.":
-    "يخرج الحساب المُوقف من شجرة الحسابات. ويرفض الخادم ذلك لأي حساب له رصيد، أو تحته حسابات فرعية، أو رُحِّلت عليه سطور يومية.",
-  "Account retired": "تم إيقاف الحساب",
-  "The account was not retired": "لم يُوقف الحساب",
 
   // Closing a month. The notice states the reach of the lock, because the
   // surprising part is that it stops an invoice too, not only a journal entry.

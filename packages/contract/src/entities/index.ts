@@ -48,6 +48,26 @@ export * from './budget'
 export * from './ledger'
 /* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
 export * from './account'
+/* `./ledger` and `./account` both declare the account write schemas, because
+ * Phase 1 made the existing chart writable and finance F1-01 then replaced it
+ * with Odoo's model. Two `export *`s declaring the same four names is an
+ * ambiguous re-export: TypeScript drops them from the barrel and every
+ * importer fails, which is what `coa-writers.ts` and `AccountFormModal` did
+ * after the two lines met in a merge.
+ *
+ * F1-01 wins, explicitly rather than by file order. Its `accountCreate` is the
+ * wider schema (`nameAr`, `reconcile`, `currency`, `deprecated`, `note`,
+ * `groupId`), it is what `coa-writers.ts` and the ported form are built on,
+ * and `type` is no longer an input at all — the `drizzle/0147` trigger derives
+ * it from `accountType`.
+ *
+ * Phase 1's versions are left declared in `./ledger`, unexported from here and
+ * marked there, rather than deleted: they differ in one rule that is a real
+ * decision, not a detail. Phase 1 kept `code` and `type` out of
+ * `accountUpdate` entirely, so re-coding any account was refused at the
+ * boundary; F1-01 allows it until the account has journal lines. Phase 1's own
+ * server tests assert the stricter rule and now encode a superseded one. */
+export { accountCreate, accountUpdate, type AccountCreate, type AccountUpdate } from './account'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'

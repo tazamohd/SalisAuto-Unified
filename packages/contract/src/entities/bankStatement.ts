@@ -17,7 +17,7 @@ import { appRow } from './common'
  *  a change to the amount or the tenant.
  *
  *  `paymentId` and `journalEntryId` arrived with Phase 3 of
- *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md (`drizzle/0153`), because Phase 2
+ *  docs/plans/FINANCE_ODOO_PARITY_PLAN.md (`drizzle/0154`), because Phase 2
  *  made two book-side rows real that have no receipt and never will: a payment
  *  on account, and a direct posting (a bank fee, an internal transfer). **At
  *  most one** may be given: a line is one movement, and naming two book
@@ -53,7 +53,7 @@ export const bankStatementRow = appRow({
   direction: z.enum(['credit', 'debit']),
   matched: z.boolean(),
   matchedReceiptId: z.string().nullable(),
-  /** The other two book-side targets (`drizzle/0153`). At most one of the
+  /** The other two book-side targets (`drizzle/0154`). At most one of the
    *  three is non-null; which one it is *is* the match kind, which is why
    *  `matchKind` is derived on presentation rather than stored. */
   matchedPaymentId: z.string().nullable(),

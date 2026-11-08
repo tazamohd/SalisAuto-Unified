@@ -1032,59 +1032,64 @@
     {
       "idx": 147,
       "version": "7",
-      "when": 1795618993142,
-      "tag": "0147_chart_of_accounts_writable",
+      "when": 1793352000000,
+      "tag": "0147_coa_odoo_fields",
       "breakpoints": true
     },
     {
       "idx": 148,
       "version": "7",
-      "when": 1795622593142,
-      "tag": "0148_journal_entries_journal",
+      "when": 1795618993142,
+      "tag": "0148_chart_of_accounts_writable",
       "breakpoints": true
     },
     {
       "idx": 149,
       "version": "7",
-      "when": 1795626193142,
-      "tag": "0149_fiscal_periods",
+      "when": 1795622593142,
+      "tag": "0149_journal_entries_journal",
       "breakpoints": true
     },
     {
       "idx": 150,
       "version": "7",
-      "when": 1795629793142,
-      "tag": "0150_invoice_payment_terms",
+      "when": 1795626193142,
+      "tag": "0150_fiscal_periods",
       "breakpoints": true
     },
     {
       "idx": 151,
       "version": "7",
-      "when": 1795633393142,
-      "tag": "0151_payment_allocations",
+      "when": 1795629793142,
+      "tag": "0151_invoice_payment_terms",
       "breakpoints": true
     },
     {
       "idx": 152,
       "version": "7",
-      "when": 1795636993142,
-      "tag": "0152_internal_transfers",
+      "when": 1795633393142,
+      "tag": "0152_payment_allocations",
       "breakpoints": true
     },
     {
       "idx": 153,
       "version": "7",
-      "when": 1795640593142,
-      "tag": "0153_bank_statement_match_targets",
+      "when": 1795636993142,
+      "tag": "0153_internal_transfers",
       "breakpoints": true
     },
     {
       "idx": 154,
       "version": "7",
+      "when": 1795640593142,
+      "tag": "0154_bank_statement_match_targets",
+      "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
       "when": 1795644193142,
-      "tag": "0154_year_end_close",
-      "when": 1793352000000,
-      "tag": "0147_coa_odoo_fields",
+      "tag": "0155_year_end_close",
       "breakpoints": true
     }
   ]

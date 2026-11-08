@@ -3527,4 +3527,5 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Optional. Three letters, e.g. SAR. Leave empty to use the company currency.": "اختياري. ثلاثة أحرف، مثل SAR. اتركه فارغًا لاستخدام عملة الشركة.",
   "Accounts whose code starts within this range belong to the group.": "تنتمي إلى المجموعة الحسابات التي يبدأ رمزها ضمن هذا النطاق.",
   "Leave empty for a single prefix.": "اتركه فارغًا لبادئة واحدة.",
+  "Delete Account?": "حذف الحساب؟",
 }

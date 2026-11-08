@@ -15,7 +15,7 @@
  *     on the lines and the sign its balance is kept in both depend on them;
  *   - a group that still holds accounts or child groups is not deleted.
  */
-import { and, eq, isNull, ne } from 'drizzle-orm'
+import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import {
   accountClassOf,
   accountCreate,
@@ -27,7 +27,7 @@ import {
 } from '@salis/contract'
 import { accountGroups, chartOfAccounts, journalLines } from './db/schema'
 import type { Tx } from './db/tenant'
-import { ApiError, badRequest, conflict } from './http/errors'
+import { ApiError, badRequest, conflict, ruleViolated } from './http/errors'
 import type { WriteContext, Writer } from './writers'
 
 const bilingual = (en: string, ar: string) => conflict(en, { en, ar })
@@ -89,6 +89,58 @@ async function coveringGroup(tx: Tx, code: string): Promise<string | null> {
   return narrowestCoveringGroup(groups, code)?.id ?? null
 }
 
+const MAX_ACCOUNT_DEPTH = 32
+
+/** Refuses a re-parent that would put `accountId` underneath itself.
+ *
+ *  Walks up from the proposed parent. If `accountId` is found on the way to the
+ *  root, the move would close a loop, and a loop in the chart makes the account
+ *  tree unprintable and every roll-up by parent non-terminating. */
+async function assertNotADescendant(
+  ctx: WriteContext,
+  accountId: string,
+  parentId: string,
+): Promise<void> {
+  let cursor: string | null = parentId
+  for (let step = 0; step < MAX_ACCOUNT_DEPTH && cursor; step += 1) {
+    if (cursor === accountId) {
+      throw ruleViolated(
+        'That would put the account underneath itself. Pick a parent outside its own branch of the chart.',
+        'parentId',
+      )
+    }
+    const [row] = await ctx.tx
+      .select({ parentId: chartOfAccounts.parentId })
+      .from(chartOfAccounts)
+      .where(and(eq(chartOfAccounts.id, cursor), isNull(chartOfAccounts.deletedAt)))
+      .limit(1)
+    cursor = row?.parentId ?? null
+  }
+  if (cursor) {
+    throw ruleViolated(
+      `This chart of accounts is nested more than ${MAX_ACCOUNT_DEPTH} levels deep, which it should not be. Flatten it before re-parenting.`,
+      'parentId',
+    )
+  }
+}
+
+/** Moves a parent account's `children_count` by `delta`, floored at zero.
+ *
+ *  Floored because the column is a cache of a fact the rows themselves hold,
+ *  and a chart written before this writer existed may carry a count that was
+ *  never maintained. A decrement that would go negative is a sign of that, not
+ *  of a bug here, and taking the count to -1 would make the "retire its
+ *  children first" refusal unreachable for every account below it. */
+async function bumpChildren(ctx: WriteContext, parentId: string, delta: number): Promise<void> {
+  await ctx.tx
+    .update(chartOfAccounts)
+    .set({
+      childrenCount: sql`greatest(0, ${chartOfAccounts.childrenCount} + ${delta})`,
+      updatedBy: ctx.principal.userId,
+    })
+    .where(and(eq(chartOfAccounts.id, parentId), isNull(chartOfAccounts.deletedAt)))
+}
+
 export const COA_WRITERS: Record<string, Writer> = {
   chartOfAccounts: {
     create: accountCreate,
@@ -110,13 +162,39 @@ export const COA_WRITERS: Record<string, Writer> = {
           .where(and(eq(chartOfAccounts.id, value.parentId), isNull(chartOfAccounts.deletedAt)))
           .limit(1)
         if (!parent) throw badRequest('No such parent account in this organization.', 'parentId')
+        /* Phase 1's cycle check, kept: walking up from the proposed parent and
+         * meeting this account would close a loop, which makes the tree
+         * unprintable and every roll-up by parent non-terminating. The
+         * self-parent test above catches only the one-step case. */
+        const selfId = existing ? String(existing.id) : (ctx.newId ?? null)
+        if (selfId) await assertNotADescendant(ctx, selfId, value.parentId)
       }
 
       if (!existing) {
         if (!('groupId' in value) || value.groupId == null) {
           value.groupId = await coveringGroup(ctx.tx, String(value.code))
         }
+        /* Facts about history a new account does not have, not defaults a
+         * caller may override — which is why they are set after the deletes
+         * above rather than left to the input. */
+        value.balanceHalalas = 0
+        value.childrenCount = 0
+        if (value.parentId === undefined) value.parentId = null
+        if (typeof value.parentId === 'string') await bumpChildren(ctx, value.parentId, 1)
         return value
+      }
+
+      /* A re-parent moves the count from the old parent to the new one, both
+       * sides, and only when the parent actually changed. `children_count` is
+       * presented by the registry, so leaving it unmaintained would show a
+       * visibly wrong chart. */
+      if ('parentId' in value) {
+        const nextParent = (value.parentId as string | null) ?? null
+        const wasParent = (existing.parentId as string | null) ?? null
+        if (nextParent !== wasParent) {
+          if (wasParent) await bumpChildren(ctx, wasParent, -1)
+          if (nextParent) await bumpChildren(ctx, nextParent, 1)
+        }
       }
 
       const codeChanges = typeof value.code === 'string' && value.code !== existing.code
@@ -143,6 +221,20 @@ export const COA_WRITERS: Record<string, Writer> = {
           'لهذا الحساب قيود في دفتر اليومية ولا يمكن حذفه. يمكنك أرشفته بدلاً من ذلك.',
         )
       }
+      /* Phase 1's other two refusals, kept. Each would otherwise leave the
+       * chart describing something other than the ledger. */
+      if (Number(existing.balanceHalalas ?? 0) !== 0) {
+        throw conflict(
+          `Account ${String(existing.code)} still carries a balance, so retiring it would remove it from the trial balance while its postings stay in the ledger. Clear the balance first.`,
+        )
+      }
+      if (Number(existing.childrenCount ?? 0) !== 0) {
+        throw conflict(
+          `Account ${String(existing.code)} has accounts under it. Retire or re-parent those first.`,
+        )
+      }
+      const parent = (existing.parentId as string | null) ?? null
+      if (parent) await bumpChildren(ctx, parent, -1)
     },
   },
 

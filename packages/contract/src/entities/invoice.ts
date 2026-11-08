@@ -199,7 +199,7 @@ export const invoiceRow = appRow({
   /** `"Jul 28, 2026"`. */
   due: z.string(),
   /** Which of the three stock terms derived `due`, or null when the date was
-   *  entered directly — see `entities/receivables.ts` and `drizzle/0150`. */
+   *  entered directly — see `entities/receivables.ts` and `drizzle/0151`. */
   paymentTerm: paymentTerm.nullable().optional(),
   status: invoiceStatus,
   subtotalHalalas: z.number().int().min(0),

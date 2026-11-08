@@ -753,7 +753,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       cust: row.customerName,
       amount: sarString(row.totalHalalas),
       due: dateUS(row.dueDate),
-      /* Which of the three stock terms produced `due` (`drizzle/0150`), or
+      /* Which of the three stock terms produced `due` (`drizzle/0151`), or
        * null when the date was entered directly — which is every invoice
        * raised before finance parity Phase 2. The Accounts Receivable screen
        * shows the difference rather than implying a term nobody chose. */
@@ -1129,7 +1129,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
    * accountant opens and retires accounts through the generic router; what may
    * move and what may not is the `chartOfAccounts` writer's business, and the
    * two columns a posting has already read — `code` and `type` — are frozen by
-   * `drizzle/0147` on every path, not only this one. `balance_halalas` is not
+   * `drizzle/0148` on every path, not only this one. `balance_halalas` is not
    * in either zod schema: a balance is moved by `postJournalEntry` and by
    * nothing else. */
   define({
@@ -1138,8 +1138,6 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.chartOfAccounts,
     module: 'accounting',
     entity: 'account',
-    writable: true,
-    search: ['code', 'name'],
     search: ['code', 'name', 'nameAr'],
     sortable: ['code', 'name', 'balanceHalalas'],
     filterable: ['type', 'parentId', 'accountType', 'groupId', 'deprecated'],
@@ -1206,7 +1204,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     sortable: ['code', 'entryDate', 'debitHalalas', 'status'],
     /* `journal` is filterable because the book is the one axis a ledger is
      * read along that the entry's own columns did not previously carry
-     * (`drizzle/0148`). Still read-only through this router: an entry is
+     * (`drizzle/0149`). Still read-only through this router: an entry is
      * written by the posting gateway or by `POST /accounting/journal-entries`,
      * and a generic PATCH would be a second writer to a posted ledger that
      * `drizzle/0106` refuses anyway. */
@@ -1275,7 +1273,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       direction: row.direction,
       matched: row.matched,
       matchedReceiptId: row.matchedReceiptId,
-      /* The two targets `drizzle/0153` added, and the kind derived from which
+      /* The two targets `drizzle/0154` added, and the kind derived from which
        * one is set — never stored, so the two can never disagree. */
       matchedPaymentId: row.matchedPaymentId,
       matchedJournalEntryId: row.matchedJournalEntryId,
