@@ -1,5 +1,6 @@
 /** Workshop and appointment rules (`MASTER_BUSINESS_RULES.md` §Workshop). */
 import type { JobAssignmentAction, JobAssignmentStatus, JobStage } from '../entities/jobCard'
+import type { RoleId } from '../rbac'
 import type { RuleFailure } from './money'
 import { isTransitionAllowed } from './transitions'
 
@@ -389,4 +390,15 @@ export const NO_STAGE_GATE_FACTS: StageGateFacts = {
   unpaidInvoices: 0,
   signedOff: false,
   latestQc: null,
+}
+
+/** Who may close a job card by hand (the owner's decision, 30 Oct 2026):
+ *  advisors and managers, and the owner. The QC inspector also holds
+ *  `jobcards:a` — passing QC needs it — so the grant alone would let QC close
+ *  a card; this list is the narrower rule for the close itself. The automatic
+ *  close runs as the system and is not a person's act. */
+export const JOB_CLOSE_ROLES: readonly RoleId[] = ['owner', 'manager', 'advisor']
+
+export function mayCloseJobByHand(role: RoleId): boolean {
+  return JOB_CLOSE_ROLES.includes(role)
 }

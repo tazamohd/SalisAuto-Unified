@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-260 tables. 249 are tenant-scoped (carry `org_id`) and 253 have row-level security enabled and forced.
+262 tables. 251 are tenant-scoped (carry `org_id`) and 255 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -61,6 +61,7 @@
 | ENT-DELIVERY-SIGNOFFS | `delivery_signoffs` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-GATE-PASSES | `gate_passes` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-HOLDS | `job_holds` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-LINE-PROGRESS | `job_line_progress` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RECEPTION-QUEUE-ENTRIES | `reception_queue_entries` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WAITING-ROOM-DISPLAYS | `waiting_room_displays` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CANNED-JOBS | `canned_jobs` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -94,7 +95,8 @@
 | ENT-CRM-TASKS | `crm_tasks` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PUBLIC-LEADS | `public_leads` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CUSTOMER-FEEDBACK | `customer_feedback` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CHART-OF-ACCOUNTS | `chart_of_accounts` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-CHART-OF-ACCOUNTS | `chart_of_accounts` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-ACCOUNT-GROUPS | `account_groups` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOURNAL-ENTRIES | `journal_entries` | 18 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-JOURNAL-LINES | `journal_lines` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-BUDGETS | `budgets` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -260,7 +262,7 @@
 | ENT-RBAC-MATRIX | `rbac_matrix` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-EMERGING-TECHNOLOGIES | `emerging_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-NEXT-GEN-TECHNOLOGIES | `next_gen_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-QUALITY-CONTROL | `quality_control` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-QUALITY-CONTROL | `quality_control` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WORKFLOW-BUILDER | `workflow_builder` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WORKFLOW-RUNS | `workflow_runs` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WORKFLOW-RUN-STEPS | `workflow_run_steps` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |

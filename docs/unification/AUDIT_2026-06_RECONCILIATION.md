@@ -7,6 +7,8 @@ a `garageId` column). None of the fix package was ever applied to the root `serv
 is a different codebase: Fastify 5, signed JWT access tokens, PostgreSQL row-level security
 FORCEd on every tenant table, and the permission matrix in `packages/contract/src/rbac.ts`.
 
+> **2026-10-31:** the `audits/fixes/` package was deleted from the tree. It was never applied, and it carried an `AUTH_BYPASS` path. The rows below still name its files; read them from git history (any commit before the deletion).
+
 This document reconciles every row of the audit's issue tracker against the root server as
 of `main` on 2026-09-21. The audit's headline says "33 critical issues"; its tracker has
 **38 rows** (S1–S9, B1–B8, F1–F6, C1–C6, D1–D5, R1–R4) and its own completion table sums to

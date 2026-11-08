@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Leave & timesheets (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#08121F;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(1.12)}
+a:active,button:active{filter:brightness(.92)}
+tbody tr:hover{background:#13243A}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="hr" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #0F1C2E; border-bottom: 1px solid #22344B">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #97A6B8"><a href="Staff.Dark.dc.html" style="text-decoration: none">الموظفون</a><span aria-hidden="true">/</span><span style="color: #E6EDF6; font-weight: 600">الإجازات والدوام · Leave</span></nav>
+      <div style="flex: 1"></div>
+      
+    </header>
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #E6EDF6">الإجازات والدوام</h1>
+          <span style="font-size: 15px; color: #97A6B8">Leave &amp; timesheets</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"></div>
+      </div>
+      
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><section style="display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">طلبات الإجازة <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Leave requests · 3</span></h2>
+          <sc-for list="{{ reqs }}" as="r" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid #22344B"><span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 600">{{ r.name }} · {{ r.type }}</span></span><span style="font-size: 13px">{{ r.when }}</span><span style="{{ r.impactStyle }}">{{ r.impact }}</span><sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 8px"><button type="button" onClick="{{ r.ok }}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0A5ED7; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">موافقة</button><button type="button" onClick="{{ r.no }}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 13px; font-weight: 600">رفض</button></span></sc-if><sc-if value="{{ r.decided }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 600; color: #8CC2FF">{{ r.decLine }}</span></sc-if></div></sc-for>
+        </section></div>
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><section style="display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">دوام الأسبوع <span style="font-size: 12px; font-weight: 400; color: #97A6B8">Timesheets · 13–18 جمادى الأولى</span></h2>
+          <span style="display: grid; grid-template-columns: minmax(0, 1fr) 56px 48px auto; gap: 8px; font-size: 12px; font-weight: 600; color: #97A6B8"><span>الفني</span><span>ساعات</span><span>إضافي</span><span>الحالة</span></span><sc-for list="{{ ts }}" as="t" hint-placeholder-count="5"><span style="display: grid; grid-template-columns: minmax(0, 1fr) 56px 48px auto; gap: 8px; align-items: center; min-height: 44px; border-top: 1px solid #22344B; font-size: 13px"><span style="font-weight: 600">{{ t.name }}</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; text-align: right">{{ t.h }}</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; text-align: right">{{ t.ot }}</span><span style="{{ t.chip }}">{{ t.okLabel }}</span></span></sc-for><sc-if value="{{ notLocked }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ lockAll }}" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">اعتماد كل الدوام · Approve all</button></sc-if><sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; font-weight: 600; color: #8CC2FF">✓ اعتُمد الدوام · جاهز للرواتب <a href="{{ payHref }}">← الرواتب</a></span></sc-if>
+        </section></div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dec: {}, lock: false }; }
+  renderVals() {
+    const mob = false, sfx = mob ? '.Mobile.Dark.dc.html' : '.Dark.dc.html';
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chipS = (k) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ' + ({ blue: 'background: #0A5ED7; color: #FFFFFF', tint: 'background: #0E2D57; color: #8CC2FF', warn: 'background: #3A1F0B; color: #FFB27A', hot: 'background: #F97316; color: #1E0D00', grey: 'background: #172A42; color: #E6EDF6', mute: 'background: #172A42; color: #97A6B8' }[k] || 'background: #172A42; color: #E6EDF6');
+    const tabS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0F1C2E; color: #E6EDF6' : 'background: transparent; color: #97A6B8');
+    const pillS = (on) => 'flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const radioS = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #0E2D57; color: #8CC2FF; border: 2px solid #0A5ED7' : 'background: #0F1C2E; color: #E6EDF6; border: 1px solid #22344B');
+    const dotS = (on) => 'width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; ' + (on ? 'border: 6px solid #0A5ED7; background: #0F1C2E' : 'border: 2px solid #97A6B8');
+    const boxS = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #0F1C2E; border: 2px solid #97A6B8');
+    const togS = (on) => 'position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 0; ' + (on ? 'background: #0A5ED7' : 'background: #22344B');
+    const knobS = (on) => 'position: absolute; top: 4px; ' + (on ? 'left: 4px' : 'left: 24px') + '; width: 24px; height: 24px; border-radius: 999px; background: #0F1C2E';
+    const ctaS = (blocked) => 'height: 48px; padding: 0 24px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; ' + (blocked ? 'border: 1px solid #22344B; background: #172A42; color: #97A6B8; cursor: not-allowed' : 'border: 1px solid #F97316; background: #F97316; color: #1E0D00');
+    const mkTabs = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: tabS(k === cur) }));
+    const mkPills = (list, cur, key) => list.map(([k, label]) => ({ label, sel: k === cur ? 'true' : 'false', pick: () => this.setState({ [key]: k }), style: pillS(k === cur) }));
+
+    const st = this.state;
+    const L = [['l1', 'يوسف الغامدي', 'إجازة سنوية', '20–24 جمادى الأولى · 4 أيام', 'التغطية يوم الأحد 4 من 6 فنيين', true], ['l2', 'منى العتيبي', 'إجازة مرضية', 'اليوم · يوم واحد', 'تقرير طبي مرفق', false], ['l3', 'ماجد العتيبي', 'استئذان', 'الخميس 18 · 2 ساعة', 'لا يؤثر على المواعيد', false]];
+    const reqs = L.map(([k, name, type, when, impact, warn]) => { const d = st.dec[k]; return { name, type, when, impact, open: !d, decided: !!d, decLine: d === 'ok' ? '✓ موافق عليها' : '✗ مرفوضة', impactStyle: 'font-size: 12px; ' + (warn ? 'color: #FFB27A; font-weight: 600' : 'color: #97A6B8'),
+      ok: () => this.setState(s => ({ dec: { ...s.dec, [k]: 'ok' } })), no: () => this.setState(s => ({ dec: { ...s.dec, [k]: 'no' } })) }; });
+    const TS = [['سعيد الزهراني', '46.5', '1.5', true], ['ماجد العتيبي', '45.0', '0', true], ['يوسف الغامدي', '44.0', '0', true], ['نواف الحربي', '47.5', '2.5', false], ['عبدالله السبيعي', '42.0', '0', true]];
+    const ts = TS.map(([name, h, ot, ok]) => ({ name, h, ot, okLabel: ok || st.lock ? 'معتمد' : 'بانتظار المراجعة', chip: chipS(ok || st.lock ? 'tint' : 'warn') }));
+    return { reqs, ts, locked: st.lock, notLocked: !st.lock, lockAll: () => this.setState({ lock: true }), payHref: 'PayrollPrep' + sfx };
+  }
+}
+</script>
+</body>
+</html>

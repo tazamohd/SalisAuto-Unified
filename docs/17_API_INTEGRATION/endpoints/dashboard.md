@@ -10,12 +10,12 @@
 
 # API — dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 22 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-07 · 22 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/branches` | dashboard:v | token | `branches` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/branches` | dashboard:c | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/branches` | dashboard:v | token | `branches` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/branches` | dashboard:c | token | `branches` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/branches/:id` | dashboard:v | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/branches/:id` | dashboard:e | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | token | — | — | 1 | `server/src/routes/history.ts` |

@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Button } from '../Button'
 import { Icon } from '../Icon'
-import type { ZodForm } from './useZodForm'
+import { fieldId, type ZodForm } from './useZodForm'
 
 // ── The form element ────────────────────────────────────────────────────────
 
@@ -47,27 +47,78 @@ export function FormErrorSummary() {
   const count = Object.keys(form.errors).length
   if (!form.submitted || (!count && !form.formError)) return null
 
+  // The rejected names that have a `Field` of their own, and so an element to
+  // link to. Resolved before the JSX so the empty case is a plain check.
+  const linkable = Object.keys(form.errors)
+    .map((name) => [name, form.fieldLabel(name)] as const)
+    .filter((entry): entry is readonly [string, string] => Boolean(entry[1]))
+
   return (
+    // 2px orange rule on the solid orange tint, with ink text — the artboard's
+    // treatment, where this was a 1px 30 %-opacity border on a 6 % wash. The
+    // summary is the one thing on a refused form that has to be impossible to
+    // miss, and `role="alert"` only helps the user who cannot see it.
+    //
+    // `tabIndex={-1}` makes it a focus target without putting it in the tab
+    // order. `useZodForm` already moves focus to the first rejected *field* on
+    // submit, which is the better landing place, so nothing focuses this
+    // automatically; it is here so the banner can be reached programmatically
+    // and linked to.
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-3.5 py-3"
+      id={`${form.id}-errors`}
+      tabIndex={-1}
+      className="flex flex-col gap-2 rounded-lg border-2 border-salis-orange bg-orange-tint p-4 text-salis-orange-ink"
     >
-      <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange" />
-      <div>
-        <p className="font-action text-[13px] font-semibold text-heading">
-          {form.formError ?? t('Check the highlighted fields')}
+      <p className="flex items-center gap-2 font-action text-[15px] font-bold">
+        <Icon name="AlertTriangle" size={18} className="flex-shrink-0" />
+        {form.formError ?? t('Check the highlighted fields')}
+      </p>
+      {count ? (
+        // The count is a numeral, not part of the sentence — interpolating it
+        // into a translated string would break the moment Arabic reorders it.
+        <p className="text-sm">
+          <span dir="ltr" className="font-mono">
+            {count}
+          </span>{' '}
+          {t('fields need attention before this form can be saved.')}
         </p>
-        {count ? (
-          // The count is a numeral, not part of the sentence — interpolating it
-          // into a translated string would break the moment Arabic reorders it.
-          <p className="mt-0.5 text-[13px] text-muted">
-            <span dir="ltr" className="font-mono">
-              {count}
-            </span>{' '}
-            {t('fields need attention before this form can be saved.')}
-          </p>
-        ) : null}
-      </div>
+      ) : null}
+      {/* One link per rejected field, as drawn. This is the part that made the
+          banner worth having: on a long form, "check the highlighted fields"
+          sends the user hunting, while a list of links is the way to each one.
+          The href is the control's own id, so the browser moves focus there
+          with no handler.
+
+          The link text is the field's *label*, not its error message. The
+          artboard lists a short statement of what is wrong in the summary and
+          the fix inline on the field, in different words — but a form here has
+          exactly one message per field, so using it in both places would print
+          the same sentence twice on screen, which is the duplication the
+          artboard's two registers exist to avoid. The label names the field to
+          go to, the inline message explains it, and nothing is invented.
+
+          Only names a `Field` registered get a link. A screen that renders its
+          own control and reads `form.errors[name]` itself — the booking
+          screen's vehicle chips, an invoice's line-item array — has no element
+          carrying `fieldId`, so a link for it would scroll nowhere, and that
+          screen is already printing the message next to its own control. Those
+          errors still count toward the total above; they just are not offered
+          as a destination. */}
+      {linkable.length ? (
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+          {linkable.map(([name, label]) => (
+            <li key={name}>
+              <a
+                href={`#${fieldId(form.id, name)}`}
+                className="text-sm text-salis-orange-ink underline"
+              >
+                {t(label)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }
@@ -90,10 +141,15 @@ export function FormActions({ children, note }: { children: ReactNode; note?: bo
 export function SubmitButton({ label, children }: { label?: string; children?: ReactNode }) {
   const { t } = usePreferences()
   const form = useFormContext()
+  // `loading`, not `disabled`. A submit in flight is busy, not forbidden: the
+  // artboard keeps the orange fill and puts a spinner on it, where `disabled`
+  // greyed the button to the chip fill the moment you pressed it. Button's
+  // `loading` also keeps the width, so the row does not shift as the label
+  // changes from "Save Changes" to "Saving…".
   return (
-    <Button type="submit" size="lg" disabled={form.pending}>
+    <Button type="submit" size="lg" loading={form.pending} loadingLabel={t('Saving...')}>
       {children}
-      {form.pending ? t('Saving...') : t(label ?? 'Save Changes')}
+      {t(label ?? 'Save Changes')}
     </Button>
   )
 }

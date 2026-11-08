@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1428,
-    "generated": 695,
-    "explicit": 733,
-    "unauthenticated": 34,
-    "withPermissionGuard": 1335,
+    "endpoints": 1453,
+    "generated": 708,
+    "explicit": 745,
+    "unauthenticated": 35,
+    "withPermissionGuard": 1358,
     "withOtherNamedGuard": 21,
     "idempotent": 16,
-    "withTests": 1257
+    "withTests": 1282
   },
   "collections": [
     {
@@ -754,6 +754,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -1485,7 +1486,8 @@
       "entity": "account",
       "search": [
         "code",
-        "name"
+        "name",
+        "nameAr"
       ],
       "sortable": [
         "code",
@@ -1494,14 +1496,47 @@
       ],
       "filterable": [
         "type",
-        "parentId"
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
       ],
       "codeColumn": "code",
       "defaultSort": {
         "column": "code",
         "dir": "asc"
       },
-      "writable": false,
+      "writable": true,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": [
+        "account.accountType"
+      ]
+    },
+    {
+      "key": "accountGroups",
+      "path": "accounting/account-groups",
+      "table": "accountGroups",
+      "module": "accounting",
+      "entity": "account_group",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "writable": true,
       "bespoke": false,
       "deletable": true,
       "contracts": []
@@ -3775,7 +3810,8 @@
         "status"
       ],
       "filterable": [
-        "status"
+        "status",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -4056,13 +4092,350 @@
   ],
   "endpoints": [
     {
+      "id": "API-ACCOUNTGROUPS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/accounting/account-groups",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/accounting/account-groups",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Create one row — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/accounting/account-groups/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Soft-delete one row — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/account-groups/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/accounting/account-groups/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Update one row (optimistic concurrency on version) — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-ACCOUNTING-ACCOUNT-GROUPS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/accounting/account-groups/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/accounting/account-groups/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Soft-delete many rows — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/accounting/account-groups/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Apply one patch to many rows — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/accounting/account-groups/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
       "id": "API-CHARTOFACCOUNTS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/accounting/coa",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
+      "contracts": [
+        "account.accountType"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — account.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
@@ -4073,7 +4446,8 @@
       "table": "chartOfAccounts",
       "search": [
         "code",
-        "name"
+        "name",
+        "nameAr"
       ],
       "sortable": [
         "code",
@@ -4082,7 +4456,156 @@
       ],
       "filterable": [
         "type",
-        "parentId"
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/accounting/coa",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Create one row — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/accounting/coa/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Soft-delete one row — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/coa/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Read one row by ULID or business code — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
       ],
       "defaultSort": {
         "column": "code",
@@ -4094,29 +4617,31 @@
       "tests": [
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
-        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
-      "id": "API-CHARTOFACCOUNTS-GETID",
-      "method": "GET",
+      "id": "API-CHARTOFACCOUNTS-PATCHID",
+      "method": "PATCH",
       "path": "/api/v1/accounting/coa/:id",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
-      "purpose": "Read one row by ULID or business code — account.",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Update one row (optimistic concurrency on version) — account.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
-      "permissionAction": "v",
+      "permissionAction": "e",
       "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
       "branchScope": "branch_id where the principal is branch-scoped",
       "entity": "account",
       "table": "chartOfAccounts",
       "search": [
         "code",
-        "name"
+        "name",
+        "nameAr"
       ],
       "sortable": [
         "code",
@@ -4125,17 +4650,20 @@
       ],
       "filterable": [
         "type",
-        "parentId"
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
       ],
       "defaultSort": {
         "column": "code",
         "dir": "asc"
       },
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
@@ -4165,9 +4693,105 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.accountType"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/accounting/coa/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Soft-delete many rows — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/accounting/coa/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Apply one patch to many rows — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -4178,7 +4802,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
+      "contracts": [
+        "account.accountType"
+      ],
       "purpose": "Export the filtered collection as a file — account.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
@@ -4189,7 +4815,8 @@
       "table": "chartOfAccounts",
       "search": [
         "code",
-        "name"
+        "name",
+        "nameAr"
       ],
       "sortable": [
         "code",
@@ -4198,7 +4825,10 @@
       ],
       "filterable": [
         "type",
-        "parentId"
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
       ],
       "defaultSort": {
         "column": "code",
@@ -4661,7 +5291,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.ACCOUNT_CLASSES"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
@@ -4757,7 +5389,10 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.ACCOUNT_CLASSES",
+        "account.AccountClass"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
@@ -8787,6 +9422,7 @@
       "contracts": [],
       "capability": "CAP-GOVERNANCE",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-AUDIT-LOG-READ-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-COMPLIANCE-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
@@ -10274,6 +10910,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
@@ -10320,6 +10957,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
       ]
@@ -10860,7 +11498,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.accountType"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-BUDGETS-TEST-TS"
@@ -10892,6 +11532,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "account.accountType",
         "budget.budgetCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -10925,6 +11566,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "account.accountType",
         "budget.budgetUpdate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -10967,6 +11609,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "account.accountType",
         "budget.BudgetStatus",
         "budget.budgetTransition",
         "budget.canBudgetTransition"
@@ -16280,6 +16923,43 @@
       ]
     },
     {
+      "id": "API-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE",
+      "method": "POST",
+      "path": "/api/v1/customer-app/invoices/:id/pay-online",
+      "source": "server/src/routes/customer-work.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-work.customerWorkParams"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-CUSTOMER-APP-MARKETPLACE",
       "method": "GET",
       "path": "/api/v1/customer-app/marketplace",
@@ -16806,6 +17486,84 @@
       ]
     },
     {
+      "id": "API-GET-CUSTOMER-APP-WORK",
+      "method": "GET",
+      "path": "/api/v1/customer-app/work",
+      "source": "server/src/routes/customer-work.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-work.CustomerWorkCard",
+        "customer-work.CustomerWorkInvoice",
+        "customer-work.CustomerWorkPickup",
+        "customer-work.CustomerWorkResponse"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMER-APP-WORK-ID-APPROVAL-LINK",
+      "method": "POST",
+      "path": "/api/v1/customer-app/work/:id/approval-link",
+      "source": "server/src/routes/customer-work.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-work.CustomerApprovalLinkResponse",
+        "customer-work.customerWorkParams"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+      ]
+    },
+    {
       "id": "API-FEEDBACK-GET-LIST",
       "method": "GET",
       "path": "/api/v1/customer-feedback",
@@ -17303,6 +18061,7 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-FLEET-LINK-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
@@ -17313,6 +18072,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -23758,6 +24518,7 @@
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
@@ -23770,7 +24531,9 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROMOTIONS-TEST-TS"
+        "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -23980,7 +24743,9 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
-        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -24054,7 +24819,8 @@
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
-        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -24081,15 +24847,21 @@
       "idempotent": false,
       "audited": true,
       "transactional": false,
-      "validates": false,
-      "contracts": [],
+      "validates": true,
+      "contracts": [
+        "approval.ApprovalLinkDeliveryOutcome",
+        "approval.approvalLinkIssue"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -26175,6 +26947,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -26257,7 +27030,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
-        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -26326,7 +27100,8 @@
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
-        "TS-SERVER-TESTS-STORAGE-S3-TEST-TS"
+        "TS-SERVER-TESTS-STORAGE-S3-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -26361,7 +27136,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
-        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -26400,7 +27176,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
-        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -26526,6 +27303,43 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-INSPECTION-FINDINGS-SUMMARY",
+      "method": "GET",
+      "path": "/api/v1/inspection-findings/summary",
+      "source": "server/src/routes/inspection.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "inspection.InspectionFindingsSummary"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -29326,6 +30140,7 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
@@ -30599,6 +31414,7 @@
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
@@ -30613,7 +31429,9 @@
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-PDPL-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
@@ -30673,6 +31491,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -30682,6 +31501,8 @@
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -31093,6 +31914,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
@@ -31106,7 +31928,10 @@
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-PDPL-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
@@ -31226,6 +32051,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
@@ -31238,6 +32064,8 @@
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
       ]
@@ -31291,6 +32119,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -31299,6 +32128,8 @@
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -31337,6 +32168,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -31346,6 +32178,8 @@
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -31383,7 +32217,8 @@
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -31418,7 +32253,9 @@
       "tests": [
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS",
-        "TS-SERVER-TESTS-GATE-PASS-TEST-TS"
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -31455,7 +32292,8 @@
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
-        "TS-SERVER-TESTS-STORAGE-S3-TEST-TS"
+        "TS-SERVER-TESTS-STORAGE-S3-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -31524,6 +32362,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
@@ -31920,6 +32759,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -31986,6 +32826,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32007,6 +32848,7 @@
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
@@ -32017,8 +32859,10 @@
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
-        "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS"
+        "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -32055,6 +32899,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32109,6 +32954,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32123,8 +32969,11 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -32132,6 +32981,8 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
       ]
     },
@@ -32169,6 +33020,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32229,7 +33081,8 @@
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -32547,7 +33400,43 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-QC-RESULT",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/qc-result",
+      "source": "server/src/routes/qc-results.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "a"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "jobCard.QcChecklistItem",
+        "jobCard.qcResultBody"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -32576,7 +33465,7 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": true,
+      "audited": false,
       "transactional": false,
       "validates": true,
       "contracts": [
@@ -32591,6 +33480,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
@@ -32599,10 +33489,117 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-QC-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-JOBS-ID-WORK-LINES",
+      "method": "GET",
+      "path": "/api/v1/jobs/:id/work-lines",
+      "source": "server/src/routes/job-work-lines.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "jobCard.JobWorkLine"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-WORK-LINES-LINEID-DONE",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/work-lines/:lineId/done",
+      "source": "server/src/routes/job-work-lines.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e",
+          "via": "setDone"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "jobCard.JobWorkLine",
+        "jobCard.jobWorkLineDone"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-WORK-LINES-LINEID-UNDONE",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/work-lines/:lineId/undone",
+      "source": "server/src/routes/job-work-lines.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e",
+          "via": "setDone"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "jobCard.JobWorkLine",
+        "jobCard.jobWorkLineDone"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS"
       ]
     },
     {
@@ -32639,6 +33636,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32693,6 +33691,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32747,6 +33746,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "status",
         "stage",
         "priority",
@@ -32761,8 +33761,11 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -32770,6 +33773,8 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
       ]
     },
@@ -33130,6 +34135,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-APP-E2E-EMPLOYEE-ONBOARDING-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-LEAVEREQUESTS-SPEC-TS",
         "TS-APP-TESTS-HR-OVERVIEW-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
@@ -33176,6 +34182,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-APP-E2E-EMPLOYEE-ONBOARDING-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-LEAVEREQUESTS-SPEC-TS",
         "TS-APP-TESTS-HR-OVERVIEW-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
@@ -40919,6 +41926,41 @@
       ]
     },
     {
+      "id": "API-GET-PORTAL-CUSTOMER-JOB-CARDS-ID-GATE-PASS",
+      "method": "GET",
+      "path": "/api/v1/portal/customer/job-cards/:id/gate-pass",
+      "source": "server/src/routes/gate-pass.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "(persona: CUSTOMER)",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(persona: CUSTOMER)",
+          "action": "v",
+          "via": "requirePersona"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "gatePass.CustomerGatePassResponse"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-PORTAL-CUSTOMER-MESSAGES",
       "method": "GET",
       "path": "/api/v1/portal/customer/messages",
@@ -42973,8 +44015,42 @@
       "tests": [
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
         "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PUBLIC-ESTIMATES-TOKEN-QUOTE",
+      "method": "POST",
+      "path": "/api/v1/public/estimates/:token/quote",
+      "source": "server/src/routes/public-approval.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "none — unauthenticated surface",
+      "branchScope": "n/a",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "approval.approvalLinkQuote"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS"
       ]
     },
     {
@@ -43005,7 +44081,8 @@
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -43040,7 +44117,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS"
+        "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -43071,7 +44149,8 @@
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -43161,7 +44240,9 @@
         "vehicle-history-share.shareTokenParam"
       ],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-PUBLIC-WAITING-ROOM-TOKEN",
@@ -43217,7 +44298,8 @@
         "status"
       ],
       "filterable": [
-        "status"
+        "status",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -43255,7 +44337,8 @@
         "status"
       ],
       "filterable": [
-        "status"
+        "status",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -43322,7 +44405,8 @@
         "status"
       ],
       "filterable": [
-        "status"
+        "status",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -50070,6 +51154,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-SUBSCRIPTION-TEST-TS"
       ]
     },
@@ -55926,6 +57011,7 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
@@ -55936,13 +57022,17 @@
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
-        "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS"
+        "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {
@@ -56155,7 +57245,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLES-ID-HISTORY-SHARES",
@@ -56186,7 +57278,9 @@
         "vehicle-history-share.vehicleHistoryShareCreate"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLES-ID-HISTORY-SHARES-SHAREID-REVOKE",
@@ -56217,7 +57311,9 @@
         "vehicle-history-share.vehicleHistoryShareRevoke"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-VEHICLES-ID-MAINTENANCE",
@@ -59004,6 +60100,40 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WORKSHOP-QC-CHECKLIST",
+      "method": "GET",
+      "path": "/api/v1/workshop/qc-checklist",
+      "source": "server/src/routes/qc-results.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "jobCard.QcChecklistItem"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
     {

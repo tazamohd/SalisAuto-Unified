@@ -32,6 +32,7 @@ import {
   DEFAULT_ACCESS_POLICY,
   accessModel as accessModelEnum,
   branchConfinement as branchConfinementEnum,
+  isAccessModelActive,
   type AccessModel,
   type BranchConfinement,
   type DataScope,
@@ -102,8 +103,15 @@ export async function loadAccessPolicy(db: Database, principal: Principal): Prom
        * the safe reading of a corrupt access policy is the shipped default. */
       const model = accessModelEnum.safeParse(row.accessModel)
       const confinement = branchConfinementEnum.safeParse(row.branchConfinement)
+      /* A stored model this release does not run (`ACTIVE_ACCESS_MODELS`) is
+       * read as the shipped default, not as itself: the row is a tenant's
+       * earlier choice and is left in place, but every request from here on
+       * is decided by the role alone. This is the one place the switch is
+       * applied to a *read*, so the auth hook and the IP-allowlist check
+       * cannot disagree about which model is in force. */
+      const stored = model.success ? model.data : DEFAULT_ACCESS_POLICY.accessModel
       return {
-        accessModel: model.success ? model.data : DEFAULT_ACCESS_POLICY.accessModel,
+        accessModel: isAccessModelActive(stored) ? stored : DEFAULT_ACCESS_POLICY.accessModel,
         branchConfinement: confinement.success
           ? confinement.data
           : DEFAULT_ACCESS_POLICY.branchConfinement,

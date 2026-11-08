@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Screen states (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#08121F;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 1440px; box-sizing: border-box; padding: 48px; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; gap: 32px">
+  <div>
+    <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #E6EDF6">حالات الشاشات</h1>
+    <span style="font-size: 15px; color: #97A6B8">Screen states — loading, empty, error, validation, feedback. Every data screen ships all of these.</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <section aria-busy="true" aria-label="جارٍ التحميل · Loading" style="background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px; display: flex; flex-direction: column">
+      <div style="padding: 16px 20px; border-bottom: 1px solid #22344B; display: flex; justify-content: space-between"><span style="font-size: 14px; font-weight: 600">1 · التحميل · Loading</span><span style="font-size: 12px; color: #97A6B8">skeleton, &gt;300ms</span></div>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{ skel }}" as="s" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #22344B">
+            <span style="width: 96px; height: 14px; border-radius: 4px; background: #172A42; animation: pulse 1.6s ease-in-out infinite"></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="{{ s.a }}"></span><span style="{{ s.b }}"></span></span>
+            <span style="width: 72px; height: 24px; border-radius: 999px; background: #172A42; animation: pulse 1.6s ease-in-out infinite"></span>
+          </div>
+        </sc-for>
+      </div>
+      <span role="status" style="padding: 12px 20px; font-size: 12px; color: #97A6B8">جارٍ تحميل البطاقات… · Loading job cards…</span>
+    </section>
+
+    <section style="background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px; display: flex; flex-direction: column">
+      <div style="padding: 16px 20px; border-bottom: 1px solid #22344B"><span style="font-size: 14px; font-weight: 600">2 · فارغ · Empty</span></div>
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 32px 24px; text-align: center">
+        <span style="width: 64px; height: 64px; border-radius: 999px; background: #0E2D57; color: #8CC2FF; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"></path></svg></span>
+        <span style="font-size: 17px; font-weight: 600">لا توجد بطاقات عمل بعد</span>
+        <span style="font-size: 14px; color: #97A6B8; max-width: 300px">No job cards yet. Check in the first vehicle to start the workshop flow.</span>
+        <a href="CheckIn.Dark.dc.html" style="margin-top: 8px; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 14px; font-weight: 600; text-decoration: none">+ استلام مركبة · Check in a vehicle</a>
+      </div>
+    </section>
+
+    <section style="background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px; display: flex; flex-direction: column">
+      <div style="padding: 16px 20px; border-bottom: 1px solid #22344B"><span style="font-size: 14px; font-weight: 600">3 · خطأ في التحميل · Load error</span></div>
+      <div role="alert" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 32px 24px; text-align: center">
+        <span style="width: 64px; height: 64px; border-radius: 999px; background: #3A1F0B; color: #FFB27A; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5 M12 17h.01 M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></span>
+        <span style="font-size: 17px; font-weight: 600">تعذّر تحميل البطاقات</span>
+        <span style="font-size: 14px; color: #97A6B8; max-width: 300px">Couldn’t load job cards. Your changes are safe. Check the connection and try again.</span>
+        <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #97A6B8">ref ERR-7F3A21</span>
+        <button type="button" style="margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0F1C2E; color: #8CC2FF; font: inherit; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8 M21 3v5h-5"></path></svg>إعادة المحاولة · Retry</button>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 14px; font-weight: 600">4 · التحقق من النموذج · Form validation <span style="font-weight: 400; color: #97A6B8">— summary after submit, inline on blur</span></span>
+      <div id="err-summary" role="alert" tabindex="-1" style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 8px; border: 2px solid #F97316; background: #3A1F0B; color: #FFB27A">
+        <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5 M12 17h.01 M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>يوجد خطآن قبل إتمام الاستلام · 2 things to fix</span>
+        <a href="#odo" style="color: #FFB27A; font-size: 14px">قراءة العداد أقل من آخر قراءة مسجلة</a>
+        <a href="#plate" style="color: #FFB27A; font-size: 14px">رقم اللوحة غير مكتمل</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">رقم اللوحة · Plate
+          <input id="plate" value="RUH 48" dir="ltr" aria-invalid="true" aria-describedby="plate-err" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 2px solid #F97316; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #E6EDF6; text-align: right">
+          <span id="plate-err" style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #FFB27A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5 M12 17h.01"></path></svg>أدخل 3 أحرف و4 أرقام، مثل RUH 4821</span>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">العداد (كم) · Odometer
+          <input id="odo" value="40,100" dir="ltr" aria-invalid="true" aria-describedby="odo-err" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 2px solid #F97316; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #E6EDF6; text-align: right">
+          <span id="odo-err" style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #FFB27A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5 M12 17h.01"></path></svg>آخر قراءة 41,980 كم — تحقّق من الرقم</span>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">رقم الهيكل · VIN
+          <input value="JTNB11HK0N3045217" dir="ltr" aria-describedby="vin-ok" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #0A5ED7; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #E6EDF6; text-align: right">
+          <span id="vin-ok" style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #8CC2FF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>تم التحقق — تويوتا كامري 2022</span>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">الجوال · Mobile <span style="font-weight: 400; color: #97A6B8; font-size: 12px">(اختياري · optional)</span>
+          <input placeholder="+966 5X XXX XXXX" dir="ltr" aria-describedby="phone-hint" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #22344B; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #E6EDF6; text-align: right">
+          <span id="phone-hint" style="font-size: 13px; font-weight: 400; color: #97A6B8">لإرسال تحديثات الحالة عبر واتساب</span>
+        </label>
+      </div>
+    </section>
+
+    <section style="background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 14px; font-weight: 600">5 · حالات الأزرار · Button states</span>
+      <div style="display: grid; grid-template-columns: 120px repeat(5, minmax(0, 1fr)); gap: 12px; align-items: center; font-size: 12px; color: #97A6B8">
+        <span></span><span>عادي · Default</span><span>تمرير · Hover</span><span>تركيز · Focus</span><span>جارٍ · Loading</span><span>معطل · Disabled</span>
+        <span style="font-weight: 600; color: #E6EDF6">رئيسي · Primary</span>
+        <span style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 14px; font-weight: 600">حفظ</span>
+        <span style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: #EA6A0F; color: #1E0D00; font-size: 14px; font-weight: 600">حفظ</span>
+        <span style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 14px; font-weight: 600; outline: 3px solid #0A5ED7; outline-offset: 2px">حفظ</span>
+        <span aria-busy="true" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 14px; font-weight: 600"><span style="width: 14px; height: 14px; border-radius: 999px; border: 2px solid #1E0D00; border-top-color: transparent; animation: spin .8s linear infinite"></span>جارٍ الحفظ</span>
+        <span aria-disabled="true" style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: #172A42; color: #97A6B8; font-size: 14px; font-weight: 600">حفظ</span>
+        <span style="font-weight: 600; color: #E6EDF6">ثانوي · Secondary</span>
+        <span style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font-size: 14px; font-weight: 600">إلغاء</span>
+        <span style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; border: 1px solid #0A5ED7; background: #08121F; color: #E6EDF6; font-size: 14px; font-weight: 600">إلغاء</span>
+        <span style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font-size: 14px; font-weight: 600; outline: 3px solid #0A5ED7; outline-offset: 2px">إلغاء</span>
+        <span style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font-size: 14px; font-weight: 600"><span style="width: 14px; height: 14px; border-radius: 999px; border: 2px solid #0A5ED7; border-top-color: transparent; animation: spin .8s linear infinite"></span>جارٍ</span>
+        <span style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; border: 1px dashed #22344B; background: #08121F; color: #97A6B8; font-size: 14px; font-weight: 600">إلغاء</span>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 20px; color: #97A6B8">Disabled buttons explain why nearby (e.g. “Add the dash photo to continue”). Loading keeps the button width fixed so nothing shifts.</p>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 14px; font-weight: 600">6 · إشعار نجاح · Success toast</span>
+      <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #0B1F3B; color: #FFFFFF">
+        <span style="width: 32px; height: 32px; border-radius: 999px; background: #0A5ED7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">أُرسل عرض السعر لأحمد الراشد</span><span style="font-size: 12px; color: #AFC0D6">Estimate sent via WhatsApp</span></span>
+        <button type="button" style="height: 44px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: #0BB3FF; font: inherit; font-size: 13px; font-weight: 600">تراجع · Undo</button>
+      </div>
+      <span style="font-size: 12px; color: #97A6B8">5 s, pauses on hover/focus. Bottom-start; never covers the primary action.</span>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 14px; font-weight: 600">7 · بدون اتصال · Offline</span>
+      <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #3A1F0B; border: 1px solid #6B3A14; color: #FFB27A">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20 M8.5 16.5a5 5 0 0 1 7 0 M5 12.9a10 10 0 0 1 5.2-2.8 M12 20h.01"></path></svg>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">لا يوجد اتصال — يتم الحفظ على الجهاز</span><span style="font-size: 12px">Offline · 3 changes will sync when you reconnect</span></span>
+      </div>
+      <span style="font-size: 12px; color: #97A6B8">Workshop Wi-Fi drops: inspections and photos keep working.</span>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 14px; font-weight: 600">8 · تأكيد إجراء · Confirm dialog</span>
+      <div role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 12px; background: #0F1C2E; border: 1px solid #22344B">
+        <span id="dlg-t" style="font-size: 16px; font-weight: 700; color: #E6EDF6">إلغاء بطاقة العمل <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">JC-26-04185</span>؟</span>
+        <span style="font-size: 14px; color: #97A6B8">Cancel this job card? The customer is notified and the bay is freed. This can’t be undone.</span>
+        <div style="display: flex; gap: 8px; justify-content: flex-start">
+          <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-size: 14px; font-weight: 600">إلغاء البطاقة · Cancel job</button>
+          <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600">رجوع · Keep it</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const b = (w) => 'display: block; height: 12px; border-radius: 4px; background: #172A42; animation: pulse 1.6s ease-in-out infinite; width: ' + w + '%';
+    const skel = [[70, 45], [55, 35], [80, 50], [60, 40], [75, 30]].map(([a, c]) => ({ a: b(a), b: b(c) }));
+    return { skel };
+  }
+}
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
 ## Money is an integer count of halalas
 
@@ -150,10 +150,15 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-WORKSHOP-checkBayFree | `checkBayFree` | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkCheckInPolicy | Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records ("whether the check-in offers add-on suggestions") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkEstimateFresh | An expired estimate cannot be approved. | GUARD | workshop | `workshop.ts` |
+| BR-WORKSHOP-checkGatePassRelease | Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkInvoiceable | A completed job card is required before invoicing. | GUARD | workshop | `workshop.ts` |
+| BR-WORKSHOP-checkStageGates | The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkStageTransition | A stage gate cannot be skipped. The table is consulted through the shared lifecycle framework (`rules/transitions.ts`), but the job keeps its own sentences and its `to` field: `POST /jobs/:id/transition` and the app's workshop screens pin these exact messages, and routing them through `checkTransition` would append " closed is final." to the closed case. | GUARD | workshop | `workshop.ts` |
+| BR-WORKSHOP-GATE_PASS_PAYMENT_DECISION | The org-decision key behind the gate-pass rule (D-221). Unset reads as on. | CONSTANT | workshop | `workshop.ts` |
 | BR-WORKSHOP-LATE_ARRIVAL_GRACE_MINUTES | How late an arrival may be before `workshop.checkInLateArrivalApproval` bites, in minutes past the booked start. A garage that turns the flag on is asking for a manager's eye on a car that missed its slot, not on one that pulled in four minutes after the hour. Stated here rather than configured: the four flags are the four questions the owner was asked (D-090 to D-093) and a grace length is not one of them, so inventing a fifth decision key would be inventing a question. The one grace the system does configure — `time_clock_policies.late_grace_minutes`, default 0 — is deliberately not reused: it is about an employee clocking in against their own shift, not a customer arriving for a booking, and binding the two would mean a garage tightening its payroll rule silently tightened what it does to its customers' cars. If a garage asks for its own number, this is the constant that becomes a decision key. | CONSTANT | workshop | `workshop.ts` |
+| BR-WORKSHOP-mayCloseJobByHand | `mayCloseJobByHand` | HELPER | workshop | `workshop.ts` |
 | BR-WORKSHOP-overlaps | An appointment cannot double-book a bay. Half-open intervals, so a job ending at 10:30 and one starting at 10:30 do not collide. | HELPER | workshop | `workshop.ts` |
+| BR-WORKSHOP-STAGE_GATE_DECISIONS | The org-decision key behind each gate, for the server's one reader. | CONSTANT | workshop | `workshop.ts` |
 
 ## Money rule detail
 
@@ -175,4 +180,4 @@ A rule that lives only in a component is a rule a second component will contradi
 
 ## Where a rule is missing
 
-41 of 101 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.
+43 of 103 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.

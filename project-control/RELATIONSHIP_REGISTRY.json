@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 733,
-    "declared": 318,
-    "inferred": 415,
-    "orphanReferenceColumns": 108
+    "relationships": 739,
+    "declared": 322,
+    "inferred": 417,
+    "orphanReferenceColumns": 112
   },
   "orphanReferences": [
     {
@@ -93,6 +93,22 @@
     {
       "table": "chart_of_accounts",
       "column": "parent_id"
+    },
+    {
+      "table": "chart_of_accounts",
+      "column": "odoo_external_id"
+    },
+    {
+      "table": "chart_of_accounts",
+      "column": "group_id"
+    },
+    {
+      "table": "account_groups",
+      "column": "parent_id"
+    },
+    {
+      "table": "account_groups",
+      "column": "odoo_external_id"
     },
     {
       "table": "journal_entries",
@@ -2219,6 +2235,66 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
+      "id": "REL-JOB-LINE-PROGRESS-ORG-ID",
+      "from": "job_line_progress",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOB-LINE-PROGRESS-BRANCH-ID",
+      "from": "job_line_progress",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOB-LINE-PROGRESS-JOB-CARD-ID",
+      "from": "job_line_progress",
+      "fromColumn": "job_card_id",
+      "to": "job_cards",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID",
+      "from": "job_line_progress",
+      "fromColumn": "estimate_line_id",
+      "to": "estimate_lines",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
       "id": "REL-RECEPTION-QUEUE-ENTRIES-ORG-ID",
       "from": "reception_queue_entries",
       "fromColumn": "org_id",
@@ -3811,6 +3887,36 @@
     {
       "id": "REL-CHART-OF-ACCOUNTS-BRANCH-ID",
       "from": "chart_of_accounts",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-GROUPS-ORG-ID",
+      "from": "account_groups",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ACCOUNT-GROUPS-BRANCH-ID",
+      "from": "account_groups",
       "fromColumn": "branch_id",
       "to": "branches",
       "toColumn": "id",

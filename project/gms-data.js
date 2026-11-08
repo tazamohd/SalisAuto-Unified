@@ -568,7 +568,7 @@ export const SCREEN_MODULE={
  "Insurance-Claims":"insurance","Payroll-Management":"hr","Timesheet-Management":"hr","Timeclock-Payroll":"hr","Leave-Requests":"hr",
  "Interactive-3D-Parts":"inventory","Purchase-Agent-Payments":"procurement","Purchase-Agent-Suppliers":"procurement",
  "Client-Portal-Appointments":"portalcustomer","Client-Portal-Vehicles":"portalcustomer",
- "Technician-App-Jobs":"jobcards","Technician-Mobile":"jobcards","Technician-Portal-Dashboard":"jobcards","Technician-Portal-My-Jobs":"jobcards","Workshop-Calendar":"jobcards",
+ "Technician-Portal-Dashboard":"jobcards","Technician-Portal-My-Jobs":"jobcards","Workshop-Calendar":"jobcards",
  "Email-Marketing-Campaigns":"crm","Customers-List":"customers",
  "Accounts-Receivable":"accounting","Assets-Management":"accounting","Balance-Sheet":"accounting","Bank-Account-Management":"accounting","Budget-Management":"accounting","Capital-Management":"accounting",
  "Cash-Flow-Statement":"accounting","Contract-Management":"accounting","Equity-Management":"accounting","Expense-Tracking":"accounting","Expenses-Management":"accounting","Financial-Settings":"accounting",

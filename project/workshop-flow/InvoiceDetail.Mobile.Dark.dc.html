@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Invoice (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Invoices.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; text-align: right">INV-26-02219</span><span style="font-size: 12px; font-weight: 400; color: #AFC0D6">فاتورة ضريبية مبسطة · أحمد الراشد</span></h1>
+    <button type="button" aria-label="مشاركة · Share" style="width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8 M16 6l-4-4-4 4 M12 2v13"></path></svg></button>
+  </header>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #3A1F0B; color: #FFB27A; font-size: 11px; font-weight: 600">غير مدفوعة · Unpaid</span>
+        <span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #0E2D57; color: #8CC2FF; font-size: 11px; font-weight: 600">✓ مُبلّغة للهيئة · Reported</span>
+      </div>
+      <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; color: #E6EDF6; text-align: right">1,546.75 <span style="font-size: 13px; color: #97A6B8">SAR</span></span>
+      <span style="font-size: 12px; color: #97A6B8">13 جمادى الأولى 1448هـ · 24 Oct 2026, 2:45 PM · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">JC-26-04181</span></span>
+    </section>
+    <section style="display: flex; flex-direction: column; padding: 4px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+      <sc-for list="{{ lines }}" as="l" hint-placeholder-count="7">
+        <div style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #22344B; font-size: 13px"><span>{{ l.ar }}</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ l.total }}</span></div>
+      </sc-for>
+      <div style="display: flex; justify-content: space-between; padding: 10px 0 4px; font-size: 13px; color: #97A6B8"><span>قبل الضريبة · Subtotal</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">1,345.00</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 4px 0 12px; font-size: 13px; color: #97A6B8"><span>الضريبة 15% · VAT</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">201.75</span></div>
+    </section>
+    <section style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+      <div role="img" aria-label="رمز QR للفاتورة · Invoice QR" style="width: 88px; height: 88px; border-radius: 8px; border: 1px dashed #97A6B8; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #97A6B8; flex-shrink: 0">[QR]</div>
+      <span style="font-size: 12px; line-height: 18px; color: #97A6B8">يمسحه العميل للتحقق من الفاتورة · Customer scans to verify<br>العداد <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">ICV 2219</span></span>
+    </section>
+  </div>
+
+  <div style="display: flex; gap: 8px; padding: 12px 16px 16px; background: #0F1C2E; border-top: 1px solid #22344B">
+    <button type="button" style="height: 52px; padding: 0 14px; border-radius: 8px; border: 1px solid #22344B; background: #0F1C2E; color: #E6EDF6; font: inherit; font-size: 14px; font-weight: 600">واتساب</button>
+    <a href="RecordPayment.Mobile.Dark.dc.html" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #F97316; color: #1E0D00; font-size: 15px; font-weight: 600; text-decoration: none">تسجيل دفعة · Take payment</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const lines = [['فلتر زيت تويوتا', 45], ['فحمات فرامل أمامية', 310], ['فلتر هواء', 95], ['طقم شمعات', 140], ['تشخيص وصيانة · 1.5 س', 225], ['إصلاح الفرامل · 2 س', 360], ['فحص متعدد النقاط · 1 س', 170]]
+      .map(([ar, n]) => ({ ar, total: fmt(n * 1.15) }));
+    return { lines };
+  }
+}
+</script>
+</body>
+</html>

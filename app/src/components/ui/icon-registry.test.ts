@@ -20,10 +20,22 @@ function sourceFiles(dir: string): string[] {
  *  nothing, because the generator gated on lucide's canonical-name map and
  *  those are deprecated aliases. This keeps that class of bug from returning. */
 describe('icon registry covers every name the screens ask for', () => {
+  /* Two forms, because only matching the first let one through. `name="Foo"`
+   * is the common one; `name={expanded ? 'ChevronUp' : 'ChevronDown'}` is a
+   * JSX expression, and `ChevronUp` was absent from the registry and drawing
+   * nothing on the inspection screen for as long as that line existed. The
+   * generator has the same blind spot — `scripts/port-design-data.mjs` harvests
+   * `name="…"` and `icon: '…'` only — so a name written as an expression has to
+   * be added to its `extra` list by hand, and this is what says so. */
+  const ATTRIBUTE = /\bname="([A-Z][A-Za-z0-9]{2,})"/g
+  const EXPRESSION = /\bname=\{[^}]*?'([A-Z][A-Za-z0-9]{2,})'[^}]*\}/g
   const referenced = new Map<string, string[]>()
   for (const file of sourceFiles(srcDir)) {
-    for (const [, name] of readFileSync(file, 'utf8').matchAll(/\bname="([A-Z][A-Za-z0-9]{2,})"/g)) {
-      referenced.set(name, [...(referenced.get(name) ?? []), file.replace(srcDir, 'src')])
+    const text = readFileSync(file, 'utf8')
+    for (const pattern of [ATTRIBUTE, EXPRESSION]) {
+      for (const [, name] of text.matchAll(pattern)) {
+        referenced.set(name, [...(referenced.get(name) ?? []), file.replace(srcDir, 'src')])
+      }
     }
   }
 

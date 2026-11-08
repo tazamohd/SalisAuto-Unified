@@ -10,6 +10,7 @@ import type {
 } from '../compliance-types'
 import type { Collection } from './types'
 import type { RepairCaseRow } from './rows-repair-cases'
+import type { AccountGroupRow, AccountRow } from './rows-accounts'
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
@@ -178,7 +179,8 @@ export interface Repository {
   segments: Collection<WithMeta<(typeof T.SEGMENTS)[number]>>
   crmTasks: Collection<WithMeta<(typeof T.CRM_TASKS)[number]>>
   feedback: Collection<FeedbackRow>
-  chartOfAccounts: Collection<WithMeta<(typeof T.ACCOUNTS_COA)[number]>>
+  chartOfAccounts: Collection<AccountRow>
+  accountGroups: Collection<AccountGroupRow>
   journalEntries: Collection<WithMeta<(typeof T.JOURNAL_ENTRIES)[number]>>
   expenses: Collection<WithMeta<(typeof T.EXPENSES_DATA)[number]>>
   bankStatements: Collection<BankStatementRow>
@@ -329,6 +331,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   crmTasks: 'crm/tasks',
   feedback: 'customer-feedback',
   chartOfAccounts: 'accounting/coa',
+  accountGroups: 'accounting/account-groups',
   journalEntries: 'accounting/journal-entries',
   expenses: 'accounting/expenses',
   bankStatements: 'bank-statements',

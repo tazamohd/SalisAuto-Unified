@@ -5,7 +5,6 @@ import { SCREENS } from '@/data/generated/screens'
 import { SPEC_SCREENS } from '@/data/generated/spec-screens'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { RequireAccess } from './RequireAccess'
-import { PendingScreen } from '@/screens/PendingScreen'
 import {
   composeScreens,
   entryOf,
@@ -43,6 +42,12 @@ function lazyNamed(
 ): ComponentType {
   return lazy(async () => ({ default: (await load())[name] as ComponentType }))
 }
+
+/** Lazy on purpose: `FeatureScreenRoute` already imports it dynamically, and a
+ *  second static import here pinned it into the entry chunk and defeated that. */
+const PendingScreen = lazy(() =>
+  import('@/screens/PendingScreen').then((m) => ({ default: m.PendingScreen }))
+)
 
 type BarrelModule = { SCREENS: DomainScreens }
 
@@ -97,6 +102,13 @@ const EstimateApproval = lazyNamed(
 const WaitingRoomBoard = lazyNamed(
   () => import('@/screens/public/WaitingRoomBoard'),
   'WaitingRoomBoard'
+)
+/** The shared vehicle-history page a buyer opens from an owner's link. Same
+ *  footing as the approval page: no shell, no role check, the token in the
+ *  query string is the only credential. */
+const SharedVehicleHistory = lazyNamed(
+  () => import('@/screens/public/SharedVehicleHistory'),
+  'SharedVehicleHistory'
 )
 
 /** Screens that render without the app shell and without a role check —
@@ -253,6 +265,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Welcome-Page',
   ]),
   workshop: lazyBarrel(() => import('@/screens/domains/workshop'), [
+    'Vehicle-Cost-Report',
     'JobCardDetail',
     'ApprovalInbox',
     'DeclinedJobs',
@@ -345,7 +358,6 @@ export const SCREEN_ENTRIES = composeScreens({
     'LoanReports',
     'General-Ledger',
     'Trial-Balance',
-    'Vehicle-Cost-Report',
     'Balance-Sheet',
     'Income-Statement',
     'Cash-Flow-Statement',
@@ -466,7 +478,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
       'Technician-Portal-Attendance', 'Technician-Portal-Guides', 'Technician-Portal-Software',
-      'Technician-Mobile', 'Technician-App-Home', 'Technician-App-Jobs',
+      'Technician-App-Home',
       'Technician-App-Clock', 'Technician-App-Lookup', 'Technician-App-Profile',
       'Purchase-Agent-Dashboard', 'Purchase-Agent-Tasks', 'Purchase-Agent-Quotations',
       'Purchase-Agent-Payments', 'Purchase-Agent-Delivery', 'Purchase-Agent-Orders',
@@ -628,6 +640,10 @@ const FLOOR_ROUTES = [
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
 
+/** The technician's one job list, and the two retired lists that redirect to it. */
+const TECHNICIAN_JOBS_ROUTE = '/technician-portal-my-jobs'
+const RETIRED_TECHNICIAN_JOB_ROUTES = ['/technician-app-jobs', '/technician-mobile'] as const
+
 export function AppRoutes() {
   return (
     // One boundary for the whole table: a lazy screen suspends here to the
@@ -747,6 +763,12 @@ export function AppRoutes() {
             the credential, and an unknown or revoked one renders "not active". */}
         <Route path="/waiting-room" element={<WaitingRoomBoard />} />
 
+        {/* The shared vehicle-history link target (Brief 4). Ungated like the
+            two above: a buyer opening an owner's link has no session. It has
+            its own path because `/vehicle-history` is the staff timeline, and
+            sending a buyer there would only ever show them the login screen. */}
+        <Route path="/shared-vehicle-history" element={<SharedVehicleHistory />} />
+
         {/* Routes the design references but SCREEN_MAP doesn't list. */}
         <Route path="/customer-app" element={<Navigate to="/customer-app/home" replace />} />
         <Route path="/logout-confirmation" element={<LogoutConfirmation />} />
@@ -755,6 +777,11 @@ export function AppRoutes() {
             surface. Their old URLs still land somewhere real. */}
         {RETIRED_AI_ROUTES.map((path) => (
           <Route key={path} path={path} element={<Navigate to={ASSISTANT_ROUTE} replace />} />
+        ))}
+        {/* Three technician job lists folded into My Jobs; old links and
+            installed-app shortcuts still land on the real one. */}
+        {RETIRED_TECHNICIAN_JOB_ROUTES.map((path) => (
+          <Route key={path} path={path} element={<Navigate to={TECHNICIAN_JOBS_ROUTE} replace />} />
         ))}
         <Route path="*" element={<Navigate to="/error404" replace />} />
       </Routes>
