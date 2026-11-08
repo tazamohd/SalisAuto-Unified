@@ -27,7 +27,7 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "298 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
+      "note": "299 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
     },
     "routeSmoke": {
       "runner": "playwright",
