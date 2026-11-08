@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 715,
-    "cases": 7571,
+    "suites": 716,
+    "cases": 7588,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 378,
       "SECURITY": 327,
-      "UNIT_OR_API": 5659,
+      "UNIT_OR_API": 5676,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -24036,6 +24036,40 @@
         "advisor",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-IDENTITY-CALLBACKS-TEST-TS",
+      "file": "server/tests/identity-callbacks.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "with no asynchronous adapter registered (today)",
+        "the asynchronous split",
+        "accepting a provider callback",
+        "claiming a delivery id"
+      ],
+      "cases": [
+        "refuses the asynchronous capability when nothing is registered for it",
+        "will not quietly fall back to the manual adapter",
+        "names the identity port in that refusal, so a route reports the right integration",
+        "does not consider the manual adapter asynchronous",
+        "requires all four asynchronous methods, not a flag that claims them",
+        "starts a check and returns what a poller needs to follow it",
+        "reports pending rather than inventing an outcome while the provider is silent",
+        "refuses a synchronous verify rather than answering for the provider",
+        "never parses a delivery whose signature does not verify",
+        "tells a forger nothing about which part was wrong",
+        "parses and applies a delivery that does verify",
+        "acknowledges a replay without re-applying it",
+        "logs the delivery under the identity provider, where payments already de-duplicates",
+        "records a delivery it cannot match to a check as ignored, so a redelivery is still recognised",
+        "lets exactly one of two simultaneous deliveries win",
+        "refuses a delivery id too long to de-duplicate rather than truncating it",
+        "refuses an empty delivery id"
+      ],
+      "caseCount": 17,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-IDENTITY-VERIFIER-PORT-TEST-TS",

@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 63317,
-      "lines": 761,
+      "bytes": 63386,
+      "lines": 762,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -18064,8 +18064,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 237367,
-      "lines": 594,
+      "bytes": 241386,
+      "lines": 604,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18174,8 +18174,8 @@
     {
       "path": "gov-access/identity-verification.md",
       "section": "gov-access",
-      "bytes": 10378,
-      "lines": 195,
+      "bytes": 14218,
+      "lines": 254,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
