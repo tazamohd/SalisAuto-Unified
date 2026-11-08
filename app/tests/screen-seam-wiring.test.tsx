@@ -166,7 +166,7 @@ describe('Expenses Management reads expenses', () => {
 
     expect(await screen.findByText('EXP-0045')).toBeInTheDocument()
     expect(screen.getByText('Jarir Bookstore')).toBeInTheDocument()
-    expect(screen.getByText('SAR 450.00')).toBeInTheDocument()
+    expect(screen.getByText('450.00 SAR')).toBeInTheDocument()
   })
 
   it('GAP: invents no budget, and names the aggregate that would supply one', async () => {
@@ -175,7 +175,7 @@ describe('Expenses Management reads expenses', () => {
 
     // The eight budgeted categories the screen used to print were a local array.
     expect(screen.queryByText('Salaries & Wages')).not.toBeInTheDocument()
-    expect(screen.queryByText('SAR 90,000.00')).not.toBeInTheDocument()
+    expect(screen.queryByText('90,000.00 SAR')).not.toBeInTheDocument()
     expect(screen.queryByText('Under Budget')).not.toBeInTheDocument()
     expect(screen.getByText(/GET \/accounting\/expenses\/summary/)).toBeInTheDocument()
   })

@@ -72,11 +72,11 @@ test.describe('Customer Portal (Golden Path 19)', () => {
       await gotoReady(page, '/customer-app/wallet')
       const text = await bodyText(page)
       /* The wallet holds saved payment tokens only (BLK-013); no stored-value
-       * ledger exists, so the old invented "SAR 850.00" balance is replaced by
+       * ledger exists, so the old invented "850.00 SAR" balance is replaced by
        * a sentence saying so. */
       expect(text).toContain('Wallet')
       expect(text).toContain('No wallet balance is shown')
-      expect(text).not.toContain('SAR 850.00')
+      expect(text).not.toMatch(/(?<![\d,.])850\.00 SAR/)
     })
 
     test('customer app orders has no data source yet', async ({ page }) => {

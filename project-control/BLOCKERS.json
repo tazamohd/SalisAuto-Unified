@@ -1,5 +1,22 @@
 {
-  "generatedAt": "2026-10-23",
-  "open": 0,
-  "blockers": []
+  "generatedAt": "2026-11-07",
+  "open": 2,
+  "blockers": [
+    {
+      "id": "BLK-006",
+      "severity": "HIGH",
+      "title": "1 built screens owe their designed mobile layout",
+      "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
+      "owner": "18",
+      "wave": "W3"
+    },
+    {
+      "id": "BLK-010",
+      "severity": "MEDIUM",
+      "title": "6 screen files are unreachable from any route",
+      "detail": "src/screens/dashboard/OperationalDashboard.tsx, src/screens/finance/bank-recon-parts.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/workshop-qc-parts.tsx",
+      "owner": "02",
+      "wave": "W0"
+    }
+  ]
 }

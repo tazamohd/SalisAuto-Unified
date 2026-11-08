@@ -27,7 +27,7 @@ export function RepairAuthorizationsList({ authorizations }: { authorizations: R
   if (authorizations.length === 0) return null
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+      <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
         {t('Repair authorizations')}
       </span>
       <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
@@ -63,7 +63,7 @@ export function SupplementsList({
   if (supplements.length === 0) return null
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+      <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
         {t('Supplements')}
       </span>
       <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -144,7 +144,7 @@ function RespondToSupplement({
 
   return (
     <div className="flex flex-col gap-1.5 border border-border bg-inset p-2.5">
-      <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+      <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
         {t('Insurer response')}
       </span>
       <Select
@@ -162,7 +162,7 @@ function RespondToSupplement({
         <div className="flex flex-col gap-1">
           <label
             htmlFor={`supp-amount-${String(supplement._id ?? '')}`}
-            className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+            className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
           >
             {t('Approved amount (SAR)')}
           </label>
@@ -177,7 +177,7 @@ function RespondToSupplement({
             onChange={(e) => setAmount(e.target.value)}
           />
           {!partialValid ? (
-            <span className="text-[11px] text-salis-orange">
+            <span className="text-xs text-salis-orange">
               {t('Enter an amount between 0 and the claimed figure.')}
             </span>
           ) : null}
@@ -249,16 +249,16 @@ export function AuthorizeRepairForm({
 
   return (
     <div className="flex flex-col gap-2 border border-salis-blue/[.28] bg-salis-blue/[.06] p-2.5">
-      <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+      <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
         {t('Authorize repair')}
       </span>
-      <p className="text-[11px] text-muted">
+      <p className="text-xs text-muted">
         {t('A repair authorization commits the insurer’s money up to the authorized figure.')}
       </p>
       <div className="flex flex-col gap-1">
         <label
           htmlFor="auth-amount"
-          className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+          className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
         >
           {t('Authorized amount (SAR)')}
         </label>
@@ -274,13 +274,13 @@ export function AuthorizeRepairForm({
           placeholder="0.00"
         />
         {amount !== '' && !amountValid ? (
-          <span className="text-[11px] text-salis-orange">{t('Enter an amount above zero.')}</span>
+          <span className="text-xs text-salis-orange">{t('Enter an amount above zero.')}</span>
         ) : null}
       </div>
       <div className="flex flex-col gap-1">
         <label
           htmlFor="auth-scope"
-          className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+          className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
         >
           {t('Scope')}
         </label>
@@ -296,7 +296,7 @@ export function AuthorizeRepairForm({
       <div className="flex flex-col gap-1">
         <label
           htmlFor="auth-repairer"
-          className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+          className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
         >
           {t('Repairer')}
         </label>
@@ -312,7 +312,7 @@ export function AuthorizeRepairForm({
       <div className="flex flex-col gap-1">
         <label
           htmlFor="auth-notes"
-          className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+          className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
         >
           {t('Notes')}
         </label>
@@ -389,13 +389,13 @@ export function RequestSupplementForm({
 
   return (
     <div className="flex flex-col gap-2 border border-border bg-inset p-2.5">
-      <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+      <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">
         {t('Request a supplement')}
       </span>
       <div className="flex flex-col gap-1">
         <label
           htmlFor="supp-new-amount"
-          className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+          className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
         >
           {t('Supplement amount (SAR)')}
         </label>
@@ -414,7 +414,7 @@ export function RequestSupplementForm({
       <div className="flex flex-col gap-1">
         <label
           htmlFor="supp-new-desc"
-          className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+          className="text-xs font-semibold uppercase tracking-[.04em] text-muted"
         >
           {t('Description')}
         </label>

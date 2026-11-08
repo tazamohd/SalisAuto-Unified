@@ -89,7 +89,7 @@ describe('VehicleInspections (fixture build)', () => {
 
       /* Three findings on two vehicles: the tile reads 2, not 3 and not the
        * page's job count. */
-      const tile = (await screen.findByText('Vehicles Inspected')).parentElement?.parentElement as HTMLElement
+      const tile = await screen.findByRole('group', { name: 'Vehicles Inspected' })
       await waitFor(() => expect(within(tile).getByText('2')).toBeInTheDocument())
     })
   })

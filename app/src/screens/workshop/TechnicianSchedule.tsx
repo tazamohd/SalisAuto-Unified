@@ -3,6 +3,8 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -36,6 +38,7 @@ export function TechnicianSchedule() {
   const technicians = useCollection('technicians')
   const appointments = useCollection('appointments')
   const [assigning, setAssigning] = useState(false)
+  useMobileAppBar({ title: t('Technician Schedule') })
 
   const techRows = (technicians.data ?? []) as readonly Technician[]
   const apptRows = (appointments.data ?? []) as readonly Appointment[]
@@ -75,29 +78,25 @@ export function TechnicianSchedule() {
   const isError = technicians.isError || appointments.isError
 
   return (
-    <div className="flex max-w-[1200px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-3">
-          <span className={`flex ${isMobile ? 'h-9 w-9 rounded-xl' : 'h-11 w-11 rounded-2xl'} items-center justify-center bg-salis-gradient text-white shadow-[0_8px_20px_rgba(10,94,215,.25)]`}>
-            <Icon name="CalendarClock" size={isMobile ? 18 : 24} />
-          </span>
-          <div>
-            <h1 className={isMobile ? 'font-display text-xl font-black text-heading' : 'font-display text-2xl font-black text-heading'}>
-              {t('Technician Schedule')}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted">{t("Today's assignments and utilization")}</p>
-          </div>
-        </div>
-        <span className="flex-1" />
-        {can('appointments', 'c') ? (
-          <Button size="md" onClick={() => setAssigning(true)}>
-            <Icon name="Plus" size={16} />
-            {t('Assign Job')}
-          </Button>
-        ) : null}
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Technician Schedule"
+        titleEn="Rota"
+        subtitle="Today's assignments and utilization"
+        compact={isMobile}
+        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Technician Schedule' }]}
+        primaryAction={
+          can('appointments', 'c') ? (
+            <Button onClick={() => setAssigning(true)}>
+              <Icon name="Plus" size={18} />
+              {t('Assign Job')}
+            </Button>
+          ) : undefined
+        }
+      />
 
       {isError ? (
+        <Card>
         <ErrorState
           title={t("Couldn't load this")}
           description={technicians.error?.message ?? appointments.error?.message}
@@ -106,12 +105,13 @@ export function TechnicianSchedule() {
             void appointments.refetch()
           }}
         />
+        </Card>
       ) : isLoading ? (
-        <Card className="p-6">
+        <Card>
           <Loading label="Loading schedule..." />
         </Card>
       ) : roster.length === 0 ? (
-        <Card className="p-4">
+        <Card>
           <EmptyState
             icon="Users"
             title={t('No technicians yet')}
@@ -125,34 +125,34 @@ export function TechnicianSchedule() {
             const bookedMinutes = jobs.reduce((sum, appt) => sum + durationOf(appt), 0)
             const utilization = Math.min(100, Math.round((bookedMinutes / WORKDAY_MINUTES) * 100))
             return (
-              <Card key={tech._id ?? tech.name} className="flex flex-col gap-4 p-5">
+              <Card key={tech._id ?? tech.name} padded className="flex flex-col gap-4">
                 <div className="flex items-center gap-3">
                   <Avatar name={tech.name} size={40} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-heading">{tech.name}</p>
-                    <p className="mt-0.5 text-[11px] text-muted">{tech.specialty ? t(tech.specialty) : t('Technician')}</p>
+                    <p className="m-0 text-sm font-bold text-heading">{tech.name}</p>
+                    <p className="m-0 mt-0.5 text-xs text-muted">{tech.specialty ? t(tech.specialty) : t('Technician')}</p>
                   </div>
                   <div className="text-end">
-                    <span className="font-mono text-base font-black text-salis-blue">
+                    <span dir="ltr" className="font-mono text-base font-semibold text-heading">
                       {utilization}%
                     </span>
-                    <p className="text-[10px] text-muted">{t('Utilization')}</p>
+                    <p className="m-0 text-xs text-muted">{t('Utilization')}</p>
                   </div>
                 </div>
 
                 <div
-                  className="h-1.5 overflow-hidden rounded-full bg-inset"
+                  className="h-2 overflow-hidden rounded-full bg-chip"
                   role="progressbar"
                   aria-valuenow={utilization}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-label={t('Utilization')}
                 >
-                  <div className="h-full rounded-full bg-salis-gradient" style={{ width: `${utilization}%` }} />
+                  <div className="h-full rounded-full bg-salis-blue" style={{ width: `${utilization}%` }} />
                 </div>
 
                 {jobs.length === 0 ? (
-                  <p className="py-2 text-center text-[12px] text-muted">
+                  <p className="m-0 py-2 text-center text-xs text-muted">
                     {t('No jobs scheduled today')}
                   </p>
                 ) : (
@@ -165,12 +165,12 @@ export function TechnicianSchedule() {
                           className="flex items-center gap-2.5 rounded-lg px-2.5 py-2"
                           style={{ background: tint.bg, color: tint.fg }}
                         >
-                          <span className="flex-shrink-0 font-mono text-[10px] font-semibold" dir="ltr">
+                          <span className="flex-shrink-0 font-mono text-xs font-semibold" dir="ltr">
                             {t(appt.time)}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[12px] font-semibold">{appt.cust}</p>
-                            <p className="mt-px truncate text-[10px]">
+                            <p className="m-0 truncate text-sm font-semibold">{appt.cust}</p>
+                            <p className="m-0 mt-0.5 truncate text-xs">
                               {t(appt.svc)} — {appt.veh}
                             </p>
                           </div>

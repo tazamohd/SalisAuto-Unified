@@ -105,8 +105,8 @@ describe('SharedVehicleHistory — loaded', () => {
     await mount()
 
     const invoices = await screen.findByRole('region', { name: 'Invoice totals' })
-    expect(within(invoices).getByText('SAR 1,840.50')).toBeTruthy()
-    expect(within(invoices).getByText('SAR 18.40')).toBeTruthy()
+    expect(within(invoices).getByText('1,840.50 SAR')).toBeTruthy()
+    expect(within(invoices).getByText('18.40 SAR')).toBeTruthy()
     expect(within(invoices).queryByText('The owner chose not to include prices.')).toBeNull()
     expect(screen.getByText('Al Noor Auto Care')).toBeTruthy()
   })

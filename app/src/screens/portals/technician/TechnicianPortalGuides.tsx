@@ -48,7 +48,7 @@ export function TechnicianPortalGuides() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="BookMarked" title={t('Repair Guides')} subtitle={t('Step-by-step repair procedures')} />
+      <PageHeader title="Repair Guides" titleEn="Repair Guides" subtitle="Step-by-step repair procedures" />
 
       <label className="block">
         <span className="sr-only">{t('Search by procedure, code, or vehicle...')}</span>

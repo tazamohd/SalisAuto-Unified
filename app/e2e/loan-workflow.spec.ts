@@ -24,12 +24,12 @@ test.describe('Loan Workflow (Golden Path 13)', () => {
     const text = await bodyText(page)
     expect(text).toContain('Auto Financing')
     expect(text).toContain('Estimated Monthly Payment')
-    expect(text).toContain('SAR 2,183.00')
+    expect(text).toContain('2,183.00 SAR')
 
     await page.getByLabel('Vehicle Price (SAR)').fill('60000')
     const after = await bodyText(page)
-    expect(after).not.toContain('SAR 2,183.00')
-    expect(after).toMatch(/SAR [\d,]+\.\d{2}/)
+    expect(after).not.toMatch(/(?<![\d,.])2,183\.00 SAR/)
+    expect(after).toMatch(/[\d,]+\.\d{2} SAR/)
   })
 })
 

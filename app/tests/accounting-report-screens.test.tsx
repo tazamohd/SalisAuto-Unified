@@ -45,7 +45,7 @@ function serverInvoice(over: Record<string, unknown> = {}) {
     _id: '01JX0000000000000000000001',
     id: 'INV-2026-0142',
     cust: 'Ahmed Al-Rashid',
-    amount: 'SAR 1,840',
+    amount: '1,840 SAR',
     due: 'Jul 28, 2026',
     status: 'unpaid',
     subtotalHalalas: 160_000,
@@ -61,10 +61,10 @@ function serverInvoice(over: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   rows.invoices = [serverInvoice()]
-  rows.expenses = [{ _id: 'E1', id: 'EXP-1', date: 'Jul 1, 2026', category: 'Utilities', vendor: 'SEC', amount: 'SAR 900', status: 'approved' }]
+  rows.expenses = [{ _id: 'E1', id: 'EXP-1', date: 'Jul 1, 2026', category: 'Utilities', vendor: 'SEC', amount: '900 SAR', status: 'approved' }]
   rows.chartOfAccounts = [
-    { _id: 'A1', code: '1000', name: 'Cash', type: 'Assets', balance: 'SAR 500,000', children: 0 },
-    { _id: 'A2', code: '2000', name: 'Payables', type: 'Liabilities', balance: 'SAR 200,000', children: 0 },
+    { _id: 'A1', code: '1000', name: 'Cash', type: 'Assets', balance: '500,000 SAR', children: 0 },
+    { _id: 'A2', code: '2000', name: 'Payables', type: 'Liabilities', balance: '200,000 SAR', children: 0 },
   ]
   rows.receipts = []
   rows.journalEntries = []
@@ -97,9 +97,9 @@ describe('sales reports', () => {
     renderScreen(SalesReports, { role: 'accountant' })
 
     // The total appears in the table and again as one bar in the largest chart.
-    expect(screen.getAllByText('SAR 1,840.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('1,840.00 SAR').length).toBeGreaterThan(0)
     // The balance is a table-only figure — the server's, not one it subtracted.
-    expect(screen.getByText('SAR 1,340.00')).toBeInTheDocument()
+    expect(screen.getByText('1,340.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('Period totals are computed by the server')).toBeInTheDocument()
     expect(screen.getByText(/GET \/invoices\/summary/)).toBeInTheDocument()
   })
@@ -131,12 +131,12 @@ describe('analytics overview', () => {
     renderScreen(ReportsAnalytics, { role: 'owner' })
 
     expect(screen.getByText('Invoices by status')).toBeInTheDocument()
-    // A count of one invoice is a plain integer — never "SAR 1.00", which is
+    // A count of one invoice is a plain integer — never "1.00 SAR", which is
     // what a money chart would have made of it. Two account types, likewise.
-    expect(screen.queryByText('SAR 1.00')).not.toBeInTheDocument()
-    expect(screen.queryByText('SAR 2.00')).not.toBeInTheDocument()
+    expect(screen.queryByText('1.00 SAR')).not.toBeInTheDocument()
+    expect(screen.queryByText('2.00 SAR')).not.toBeInTheDocument()
     // The one money chart still shows a real server total per invoice.
-    expect(screen.getByText('SAR 1,840.00')).toBeInTheDocument()
+    expect(screen.getByText('1,840.00 SAR')).toBeInTheDocument()
     // The money roll-up is disclosed as the server's, not summed here.
     expect(screen.getByText(/GET \/accounting\/reports\/trial-balance/)).toBeInTheDocument()
   })
@@ -151,7 +151,7 @@ describe('custom reports', () => {
 
     // Default source is invoices; the server's formatted amount is shown as-is.
     expect(screen.getByText('INV-2026-0142')).toBeInTheDocument()
-    expect(screen.getByText('SAR 1,840')).toBeInTheDocument()
+    expect(screen.getByText('1,840 SAR')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Export CSV' })).toBeEnabled()
   })
 
@@ -162,7 +162,7 @@ describe('custom reports', () => {
 
     await user.selectOptions(screen.getByLabelText('Data source'), 'chartOfAccounts')
     expect(screen.getByText('Cash')).toBeInTheDocument()
-    expect(screen.getByText('SAR 500,000')).toBeInTheDocument()
+    expect(screen.getByText('500,000 SAR')).toBeInTheDocument()
     expect(screen.queryByText('INV-2026-0142')).not.toBeInTheDocument()
   })
 

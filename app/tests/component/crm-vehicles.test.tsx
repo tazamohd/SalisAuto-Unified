@@ -71,7 +71,7 @@ const { Vehicles } = await import('@/screens/registry/Registries')
 
 beforeEach(() => {
   h.state.customers = [
-    { _id: '01HQ8ZK3M4N5P6R7S8T9V0WXYZ', _version: 1, name: 'Ahmed Al-Rashid', phone: '+966 55 210 4471', vehicles: 2, spent: 'SAR 12,840', last: '2 weeks ago' },
+    { _id: '01HQ8ZK3M4N5P6R7S8T9V0WXYZ', _version: 1, name: 'Ahmed Al-Rashid', phone: '+966 55 210 4471', vehicles: 2, spent: '12,840 SAR', last: '2 weeks ago' },
   ]
   h.state.vehicles = [
     {

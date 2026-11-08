@@ -1,9 +1,12 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
-import { KpiCard } from '@/components/ui/KpiCard'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
+import { Card } from '@/components/ui/Card'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
+import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -24,6 +27,7 @@ const FINISHED_STAGES = new Set(['delivery', 'invoiced', 'closed'])
  *  the two from ever disagreeing with each other. */
 export function TechnicianPortalDashboard() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { data, isLoading, isError, error, refetch } = useCollection('jobs')
   const jobs = (data ?? []) as readonly JobRow[]
@@ -35,45 +39,44 @@ export function TechnicianPortalDashboard() {
     return { assignedCount: jobs.length, completedCount: completed }
   }, [jobs])
 
-  const kpis = [
-    { label: t('Assigned Jobs'), value: String(assignedCount), icon: 'Clipboard', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Completed'), value: String(completedCount), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  ]
+  const status = (j: Job) => <StatusChip tone={toneOf(j.st)}>{t((j.st ?? '').replace(/_/g, ' '))}</StatusChip>
 
   const columns: Column<Job>[] = [
-    { header: t('Job Card'), cell: (j) => j.id, code: true },
-    { header: t('Vehicle'), cell: (j) => j.veh },
+    { header: 'Job Card', kind: 'id', cell: (j) => j.id },
+    { header: 'Vehicle', cell: (j) => <span className="font-semibold text-heading">{j.veh}</span> },
     {
-      header: t('Service'),
+      header: 'Service',
       cell: (j) => <ServiceBadge value={j.svc} label={t((j.svc ?? '').replace(/_/g, ' '))} />,
     },
-    { header: t('Priority'), cell: (j) => <PriorityBadge value={j.pr} label={t(j.pr)} /> },
-    {
-      header: t('Status'),
-      cell: (j) => <StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />,
-    },
+    { header: 'Priority', cell: (j) => <PriorityBadge value={j.pr} label={t(j.pr)} /> },
+    { header: 'Status', cell: status },
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="LayoutDashboard" title={t('Technician Dashboard')} subtitle={t("Today's work overview")} />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Technician Dashboard" titleEn="My day" subtitle="Today's work overview" compact={isMobile} />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} />
-        ))}
-      </div>
+      <KpiGrid label="Key figures" className="grid-cols-2 sm:grid-cols-2 xl:grid-cols-2">
+        <KpiCard label={t('Assigned Jobs')} labelEn="Assigned Jobs" value={String(assignedCount)} icon="Clipboard" />
+        <KpiCard label={t('Completed')} labelEn="Completed" value={String(completedCount)} icon="CheckCircle" />
+      </KpiGrid>
 
       {isError ? (
-        <ErrorState title={t("Couldn't load this")} description={error?.message} onRetry={() => void refetch()} />
+        <Card>
+          <ErrorState title={t("Couldn't load this")} description={error?.message} onRetry={() => void refetch()} />
+        </Card>
       ) : isLoading ? (
-        <Loading label={t('Loading job cards...')} inline />
+        <Card>
+          <Loading label={t('Loading job cards...')} />
+        </Card>
       ) : jobs.length === 0 ? (
-        <EmptyState
-          icon="Clipboard"
-          title={t('No jobs assigned')}
-          description={t('Work assigned to you shows up here as soon as an advisor hands it to your bay.')}
-        />
+        <Card>
+          <EmptyState
+            icon="Clipboard"
+            title={t('No jobs assigned')}
+            description={t('Work assigned to you shows up here as soon as an advisor hands it to your bay.')}
+          />
+        </Card>
       ) : (
         <DataTable
           caption="Technician assigned jobs"
@@ -85,10 +88,12 @@ export function TechnicianPortalDashboard() {
             <>
               <MobileCardHeader
                 title={j.svc ? t((j.svc).replace(/_/g, ' ')) : j.id}
-                trailing={<StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />}
+                trailing={status(j)}
               />
               <MobileCardRow label={t('Vehicle')}>{j.veh}</MobileCardRow>
-              <MobileCardRow label={t('Job Card')}>{j.id}</MobileCardRow>
+              <MobileCardRow label={t('Job Card')}>
+                <span dir="ltr" className="font-mono font-semibold">{j.id}</span>
+              </MobileCardRow>
               <MobileCardRow label={t('Priority')}><PriorityBadge value={j.pr} label={t(j.pr)} /></MobileCardRow>
             </>
           )}

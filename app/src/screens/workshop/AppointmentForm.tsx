@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { Modal, DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { Select } from '@/components/ui/Select'
+import { Bilingual } from '@/components/ui/Bilingual'
 import {
   Field,
   Form,
@@ -204,11 +206,15 @@ export function AppointmentForm({
   onClose,
   defaultDate,
   existingRecord,
+  prefill,
 }: {
   open: boolean
   onClose: () => void
   defaultDate?: string
   existingRecord?: Appointment
+  /** A new booking started from a customer's or a vehicle's profile opens
+   *  with who and which car already filled in. Ignored when editing. */
+  prefill?: { customerName?: string; customerId?: string; plate?: string }
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -253,7 +259,9 @@ export function AppointmentForm({
   const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(() =>
     existingRecord?.customerId && existingRecord.cust
       ? { name: existingRecord.cust, id: existingRecord.customerId }
-      : null
+      : !existingRecord && prefill?.customerId && prefill.customerName
+        ? { name: prefill.customerName, id: prefill.customerId }
+        : null
   )
 
   const legacyVehicle = vehicleIsLegacy(existingRecord)
@@ -262,8 +270,8 @@ export function AppointmentForm({
   const form = useZodForm<AppointmentFormValues, AppointmentFormOutput>({
     schema: legacyVehicle ? appointmentFormLenient : appointmentForm,
     initial: {
-      customerName: existingRecord?.cust ?? '',
-      plate: existingRecord?.plate ?? '',
+      customerName: existingRecord?.cust ?? prefill?.customerName ?? '',
+      plate: existingRecord?.plate ?? prefill?.plate ?? '',
       vin: existingRecord?.vin ?? '',
       ...vehicleInitialValues(existingRecord),
       serviceLabel: existingRecord?.svc ?? '',
@@ -491,7 +499,7 @@ export function AppointmentForm({
             ) : (
               <>
                 <Icon name={editing ? 'Check' : 'CalendarPlus'} size={16} />
-                {t(editing ? 'Save Changes' : 'Book Appointment')}
+                <Bilingual inline en={editing ? 'Save Changes' : 'Book Appointment'} subClassName="text-current opacity-80" />
               </>
             )}
           </Button>
@@ -577,8 +585,8 @@ export function AppointmentForm({
           <section aria-labelledby="repeat-booking-heading" className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Icon name="RefreshCw" size={16} className="text-salis-blue" />
-              <h3 id="repeat-booking-heading" className="font-display text-sm font-bold text-heading">
-                {t('Repeat This Booking')}
+              <h3 id="repeat-booking-heading" className="m-0 font-display text-sm font-bold text-heading">
+                <Bilingual inline en="Repeat This Booking" />
               </h3>
             </div>
             <p className="text-xs text-muted">
@@ -619,8 +627,8 @@ export function AppointmentForm({
         >
           <div className="flex items-center gap-2">
             <Icon name="ClipboardPlus" size={16} className="text-salis-blue" />
-            <h3 id="open-job-card-heading" className="font-display text-sm font-bold text-heading">
-              {t('Open Job Card')}
+            <h3 id="open-job-card-heading" className="m-0 font-display text-sm font-bold text-heading">
+              <Bilingual inline en="Open Job Card" />
             </h3>
           </div>
           <p className="text-xs text-muted">
@@ -630,44 +638,43 @@ export function AppointmentForm({
               edits pending it would open the card on the old customer or car
               and then close over the edits. So it waits for the save. */}
           {form.dirty ? (
-            <p role="status" className="text-xs font-semibold text-salis-orange">
+            <p role="status" className="m-0 flex items-center gap-1.5 text-xs font-semibold text-orange-ink">
+              <Icon name="AlertTriangle" size={14} />
               {t('Save your changes first. The job card is opened from the booking as it was saved.')}
             </p>
           ) : null}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1">
-              <span className="font-action text-xs font-medium text-heading">{t('Service')}</span>
-              <select
+            <label className="flex flex-col gap-1.5">
+              <Bilingual en="Service" className="text-sm" />
+              <Select
                 value={jobService}
                 onChange={(event) => setJobService(event.target.value)}
                 disabled={opening}
-                className="h-11 w-full rounded border border-border bg-card px-3 font-action text-sm text-heading outline-none focus:border-salis-blue"
               >
                 {JOB_SERVICE_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {t(option.label)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="font-action text-xs font-medium text-heading">{t('Priority')}</span>
-              <select
+            <label className="flex flex-col gap-1.5">
+              <Bilingual en="Priority" className="text-sm" />
+              <Select
                 value={jobPriority}
                 onChange={(event) => setJobPriority(event.target.value)}
                 disabled={opening}
-                className="h-11 w-full rounded border border-border bg-card px-3 font-action text-sm text-heading outline-none focus:border-salis-blue"
               >
                 {PRIORITY_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {t(option.label)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
           <div className="flex justify-end">
-            <Button size="md" onClick={() => void openJobCard()} disabled={busy || form.dirty}>
+            <Button variant="secondary" size="md" onClick={() => void openJobCard()} disabled={busy || form.dirty}>
               <Icon name="ClipboardPlus" size={16} />
               {opening ? t('Opening...') : t('Open Job Card')}
             </Button>

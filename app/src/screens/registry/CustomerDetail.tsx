@@ -5,9 +5,15 @@ import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
-import { StatusBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { MonoId } from '@/components/ui/MonoId'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { CHECK_IN_ROUTE } from '@/data/design-nav'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
+import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { Comments, type Comment } from '@/components/ui/Comments'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
@@ -15,6 +21,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useToast } from '@/components/ui/Toast'
 import { CustomerFormModal } from './CustomerForm'
+import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { InvoiceStatusBadge, VehicleStatusBadge } from './badges'
 import { derived, rowId } from './writes'
@@ -59,6 +66,7 @@ export function CustomerDetail() {
   const [params] = useSearchParams()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [booking, setBooking] = useState(false)
 
   const ref = params.get('id') ?? params.get('name') ?? ''
 
@@ -115,17 +123,21 @@ export function CustomerDetail() {
     [worked, customerName, t]
   )
 
-  const attachments: AttachmentFile[] = useMemo(
-    () =>
-      customerName
-        ? [
-            { id: 'att-1', name: 'national_id.pdf', size: '1.2 MB', type: 'PDF' },
-            { id: 'att-2', name: 'fleet_contract.pdf', size: '3.4 MB', type: 'PDF' },
-            { id: 'att-3', name: 'trade_license.pdf', size: '2.1 MB', type: 'Document' },
-          ]
-        : [],
-    [customerName]
-  )
+  /* The papers actually filed against this customer through Document
+   * Management; nothing is invented when none have been uploaded. */
+  const linkedDocuments = useLinkedDocuments('customer', rowId(customer), can('admin', 'v'))
+
+  const onDownloadDocument = (file: AttachmentFile) => {
+    const row = linkedDocuments.rowById(file.id)
+    if (!row) return
+    void downloadDocument(row).catch((cause: unknown) => {
+      toast.show({
+        title: t('Download failed'),
+        description: cause instanceof Error ? cause.message : String(cause),
+        error: true,
+      })
+    })
+  }
 
   if (customers.isLoading) return <DetailPage title={t('Customers')} loading />
 
@@ -155,6 +167,23 @@ export function CustomerDetail() {
   const hideContact = fieldHidden('Customer contact details')
   const id = rowId(customer)
   const memberSince = customer._createdAt ? customer._createdAt.slice(0, 4) : undefined
+
+  const canBook = can('appointments', 'c')
+  const canJobCard = can('jobcards', 'c')
+  /* The profile's one orange action is «بطاقة عمل · New job card»: a job card
+   * starts at check-in. Booking is the secondary route to the same visit. */
+  const jobCardButton = (
+    <Button onClick={() => navigate(CHECK_IN_ROUTE)}>
+      <Icon name="Plus" size={16} />
+      <Bilingual inline en="New job card" ar="بطاقة عمل" subClassName="text-current opacity-80" />
+    </Button>
+  )
+  const bookButton = (
+    <Button variant="secondary" onClick={() => setBooking(true)}>
+      <Icon name="CalendarPlus" size={16} />
+      <Bilingual inline en="Book Appointment" />
+    </Button>
+  )
 
   const summary: DetailStat[] = [
     { label: 'Total Jobs', value: worked.length, icon: 'Wrench', on: 'desktop' },
@@ -191,8 +220,9 @@ export function CustomerDetail() {
     icon: isMobile ? undefined : 'Car',
     primary: vehicle.make,
     secondary: (
-      <span dir="ltr">
-        {vehicle.plate} · {vehicle.mileage}
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <PlateTag plate={vehicle.plate} />
+        <span dir="ltr" className="font-mono">{vehicle.mileage}</span>
       </span>
     ),
     badge: <VehicleStatusBadge value={vehicle.status} />,
@@ -201,19 +231,19 @@ export function CustomerDetail() {
   const invoiceRecords: DetailRecord[] = billed.map((invoice) => ({
     id: invoice.id,
     to: `/invoice-detail?id=${encodeURIComponent(invoice.id)}`,
-    primary: <span dir="ltr">{invoice.id}</span>,
+    primary: <MonoId id={invoice.id} />,
     secondary: t(invoice.due),
     meta: <Money sar={parseSar(invoice.amount)} className="text-[13px] font-semibold text-heading" />,
     badge: <InvoiceStatusBadge value={invoice.status} />,
   }))
 
   const historyColumns: Column<Job>[] = [
-    { header: 'Job Card', cell: (job) => job.id, code: true },
+    { header: 'Job Card', cell: (job) => job.id, kind: 'id', to: (job) => `/job-detail?id=${encodeURIComponent(job.id)}` },
     { header: 'Vehicle', cell: (job) => job.veh },
     { header: 'Service', cell: (job) => t(job.svc.replace(/_/g, ' ')) },
     {
       header: 'Status',
-      cell: (job) => <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />,
+      cell: (job) => <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>,
     },
   ]
 
@@ -240,24 +270,26 @@ export function CustomerDetail() {
            the record does carry — takes the slot. */
         status={
           !isMobile && customer.type ? (
-            <span className="rounded-full bg-tint-blue px-2.5 py-1 text-[11px] font-semibold text-salis-blue">
+            <StatusChip tone={customer.type === 'fleet' ? 'progress' : 'neutral'}>
               {t(customer.type === 'fleet' ? 'Fleet Account' : 'Individual')}
-            </span>
+            </StatusChip>
           ) : undefined
         }
         actions={
-          can('customers', 'e') || can('customers', 'd') ? (
+          can('customers', 'e') || can('customers', 'd') || ((canBook || canJobCard) && !isMobile) ? (
             <>
+              {canJobCard && !isMobile ? jobCardButton : null}
+              {canBook && !isMobile ? bookButton : null}
               {can('customers', 'e') ? (
-                <Button variant="subtle" onClick={() => setEditing(true)}>
+                <Button variant="secondary" onClick={() => setEditing(true)}>
                   <Icon name="Pencil" size={14} />
-                  {t('Edit')}
+                  <Bilingual inline en="Edit" />
                 </Button>
               ) : null}
               {can('customers', 'd') ? (
-                <Button variant="subtle" onClick={() => setDeleting(true)}>
+                <Button variant="secondary" onClick={() => setDeleting(true)}>
                   <Icon name="Trash2" size={14} />
-                  {t('Delete')}
+                  <Bilingual inline en="Delete" />
                 </Button>
               ) : null}
             </>
@@ -277,8 +309,8 @@ export function CustomerDetail() {
           ) : undefined
         }
         attachments={
-          attachments.length > 0 && !isMobile ? (
-            <Attachments files={attachments} title={t('Documents')} />
+          linkedDocuments.files.length > 0 && !isMobile ? (
+            <Attachments files={linkedDocuments.files} title={t('Documents')} onDownload={onDownloadDocument} />
           ) : undefined
         }
         related={[
@@ -333,6 +365,25 @@ export function CustomerDetail() {
           },
         ]}
       />
+
+      {isMobile && canJobCard ? (
+        <BottomActionBar
+          secondary={canBook ? { label: t('Book Appointment'), icon: 'CalendarPlus', onClick: () => setBooking(true) } : undefined}
+        >
+          <Button size="lg" className="flex-1" onClick={() => navigate(CHECK_IN_ROUTE)}>
+            <Icon name="Plus" size={18} />
+            <Bilingual inline en="New job card" ar="بطاقة عمل" subClassName="text-current opacity-80" />
+          </Button>
+        </BottomActionBar>
+      ) : null}
+
+      {booking ? (
+        <AppointmentForm
+          open
+          onClose={() => setBooking(false)}
+          prefill={{ customerName: customer.name, customerId: id }}
+        />
+      ) : null}
 
       {editing ? (
         <CustomerFormModal open onClose={() => setEditing(false)} customer={customer} />

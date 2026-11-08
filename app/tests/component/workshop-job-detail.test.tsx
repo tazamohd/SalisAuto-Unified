@@ -8,7 +8,7 @@ import { renderWithProviders } from '../helpers/render'
 const FIRST = JOBS[0]
 
 /** JobDetail inherited a screen whose technician, parts and totals were module
- *  constants — the same "Yousef Al-Otaibi · SAR 840" for every record in the
+ *  constants — the same "Yousef Al-Otaibi · 840 SAR" for every record in the
  *  database. These pin that they are gone and that the header controls do
  *  something. */
 describe('JobDetail', () => {

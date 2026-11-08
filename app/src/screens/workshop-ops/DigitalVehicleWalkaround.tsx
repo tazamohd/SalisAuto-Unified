@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
@@ -203,7 +203,9 @@ export function DigitalVehicleWalkaround() {
       header: 'Damage',
       cell: (row) =>
         row.damageCount > 0 ? (
-          <Badge background="var(--tint-orange)" color="var(--salis-orange)">{String(row.damageCount)}</Badge>
+          <StatusChip tone="attention">
+            <span dir="ltr" className="font-mono">{String(row.damageCount)}</span>
+          </StatusChip>
         ) : (
           <span className="text-muted">{t('None')}</span>
         ),

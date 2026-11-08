@@ -124,7 +124,7 @@ export const partRow = appRow({
   sku: z.string(),
   stock: z.number().int(),
   reorder: z.number().int(),
-  /** `"SAR 45"`. */
+  /** `"45 SAR"`. */
   price: z.string(),
   priceHalalas: z.number().int().min(0),
   /** Null when the role may not see cost or margin (`FIELD_RULES`). */

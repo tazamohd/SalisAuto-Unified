@@ -4,16 +4,16 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 /** Status pills for the CRM detail surfaces — lead pipeline stages and the CRM
  *  task types the calendar legends by.
  *
- *  Blue carries an advancing deal, Bright Blue a qualified-but-early one, slate
- *  the inert ends (new, lost). No green and no red (README §7); the whole scale
- *  is the blue family the pipeline kanban already uses in `Crm.tsx`. */
+ *  They render as `StatusChip`s through `TintBadge`: an advancing deal is the
+ *  in-progress tone, a won one the solid "finished" tone, and the inert ends
+ *  (new, lost) neutral. No green and no red (README §7). */
 
 const STAGE_TINT: Record<string, Tint> = {
   new: 'slate',
   qualified: 'bright',
   proposal: 'blue',
   negotiation: 'blue',
-  won: 'blue',
+  won: 'done',
   lost: 'slate',
 }
 
@@ -32,9 +32,9 @@ export function LeadStageBadge({ value }: { value: string }) {
   return <TintBadge tint={STAGE_TINT[key] ?? 'slate'} label={t(STAGE_LABEL[key] ?? value)} />
 }
 
-/** The four task kinds the calendar colours its events by. Kept to the blue
- *  family plus orange for the one that is a deadline pressure — a due document
- *  or a follow-up call reads as attention, matching the design's amber. */
+/** The task kinds the calendar tones its events by. A due document is the one
+ *  that is deadline pressure, so it takes the attention tone; the rest are
+ *  in-progress work. */
 export const TASK_TINT: Record<string, Tint> = {
   call: 'blue',
   meeting: 'bright',

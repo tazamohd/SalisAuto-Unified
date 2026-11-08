@@ -1,7 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { cn } from '@/lib/cn'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -18,7 +24,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 import { JobCardForm } from '@/screens/workshop/JobCardForm'
-import { KpiGrid, Labeled, OpsPage, Section, useOpsAction, when } from './OpsKit'
+import { Labeled, useOpsAction, when } from './OpsKit'
 import { ageLabel } from './floor-time'
 
 const QUEUE_KEY = ['workshop-floor', 'reception-queue'] as const
@@ -47,6 +53,32 @@ const NEXT: Record<ReceptionQueueStatus, readonly { to: ReceptionQueueStatus; la
   left: [],
 }
 
+/** Ticket status → the design's four chip meanings: a visitor still waiting
+ *  wants attention, one at the counter is in progress, served is done. */
+const STATUS_TONE: Record<ReceptionQueueStatus, StatusTone> = {
+  waiting: 'attention',
+  called: 'progress',
+  served: 'done',
+  left: 'neutral',
+}
+
+/** A titled card: «عنوان · English» section heading over the body. `title` is
+ *  an English source string, translated here. */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const { t, rtl } = usePreferences()
+  return (
+    <Card className="overflow-hidden">
+      <div className="border-b border-border px-6 py-4">
+        <h2 className="m-0 font-display text-base font-bold leading-6 text-heading desktop:text-xl desktop:leading-7">
+          {t(title)}
+          {rtl ? <span lang="en" className="font-ui text-sm font-normal text-muted">{` · ${title}`}</span> : null}
+        </h2>
+      </div>
+      <div className="p-4 desktop:p-6">{children}</div>
+    </Card>
+  )
+}
+
 /** Reception queue (CC-10) — walk-in intake and the waiting order.
  *
  *  A walk-in is taken here; a booked customer is taken from their appointment
@@ -60,6 +92,8 @@ const NEXT: Record<ReceptionQueueStatus, readonly { to: ReceptionQueueStatus; la
 export function ReceptionQueue() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const isMobile = useIsMobile()
+  useMobileAppBar({ title: t('Reception Queue') })
   const queue = useQuery({
     queryKey: QUEUE_KEY,
     queryFn: () => workshopFloorApi!.queue(),
@@ -68,9 +102,16 @@ export function ReceptionQueue() {
   })
 
   const page = (children: ReactNode) => (
-    <OpsPage icon="Users" title={t('Reception Queue')} subtitle={t('Walk-ins, arrivals and the waiting order')}>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Reception Queue"
+        titleEn="Arrivals"
+        subtitle="Walk-ins, arrivals and the waiting order"
+        compact={isMobile}
+        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Reception Queue' }]}
+      />
       {children}
-    </OpsPage>
+    </div>
   )
 
   if (workshopFloorApi === null) {
@@ -83,10 +124,10 @@ export function ReceptionQueue() {
       />,
     )
   }
-  if (queue.isLoading) return page(<Card className="p-6"><Loading label={t('Reading the queue…')} /></Card>)
+  if (queue.isLoading) return page(<Card><Loading label={t('Reading the queue…')} /></Card>)
   if (queue.isError || !queue.data) {
     return page(
-      <Card className="p-6">
+      <Card>
         <ErrorState title={t('Could not read the queue')} description={queue.error?.message} onRetry={() => void queue.refetch()} />
       </Card>,
     )
@@ -96,14 +137,12 @@ export function ReceptionQueue() {
   const count = (status: ReceptionQueueStatus) => entries.filter((e) => e.status === status).length
   return page(
     <>
-      <KpiGrid
-        kpis={[
-          { label: t('Waiting'), value: String(count('waiting')), icon: 'Users', attention: count('waiting') > 0 },
-          { label: t('Called'), value: String(count('called')), icon: 'Megaphone' },
-          { label: t('Served today'), value: String(count('served')), icon: 'CheckCircle' },
-          { label: t('Bookings still expected'), value: String(expected.length), icon: 'CalendarCheck' },
-        ]}
-      />
+      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
+        <KpiCard label={t('Waiting')} labelEn="Waiting" value={String(count('waiting'))} tone={count('waiting') > 0 ? 'attention' : 'default'} />
+        <KpiCard label={t('Called')} labelEn="Called" value={String(count('called'))} />
+        <KpiCard label={t('Served today')} labelEn="Served today" value={String(count('served'))} />
+        <KpiCard label={t('Bookings still expected')} labelEn="Bookings still expected" value={String(expected.length)} />
+      </KpiGrid>
       <QueueList entries={entries} mayMove={can('appointments', 'e')} />
       {can('appointments', 'c') ? (
         <>
@@ -122,13 +161,13 @@ function QueueList({ entries, mayMove }: { entries: readonly ReceptionQueueEntry
   const done = entries.filter((e) => e.status === 'served' || e.status === 'left')
   if (entries.length === 0) {
     return (
-      <Card className="p-6">
+      <Card>
         <EmptyState icon="Users" title={t('Nobody is waiting')} description={t('Walk-ins and arrivals appear here in the order they came in.')} />
       </Card>
     )
   }
   return (
-    <Section title={t('Waiting order')}>
+    <Section title="Waiting order">
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {[...live, ...done].map((entry) => (
           <QueueRow key={entry.id} entry={entry} mayMove={mayMove} />
@@ -155,38 +194,37 @@ function QueueRow({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove: boo
       <div className="flex min-w-0 items-center gap-3">
         <span
           dir="ltr"
-          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg font-mono text-lg font-bold"
-          style={{ background: active ? 'var(--salis-blue)' : 'var(--tint-blue)', color: active ? 'white' : 'var(--salis-blue)' }}
+          className={cn(
+            'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg font-mono text-lg font-semibold',
+            active ? 'bg-salis-blue text-white' : 'bg-blue-tint text-blue-ink',
+          )}
         >
           {entry.ticketNumber}
         </span>
         <div className="min-w-0">
           <p className="m-0 truncate text-sm font-semibold text-heading">
             {entry.customerName}
-            {entry.plate ? <span dir="ltr" className="ms-2 font-mono text-xs text-muted">{entry.plate}</span> : null}
+            {entry.plate ? <PlateTag plate={entry.plate} className="ms-2" /> : null}
           </p>
-          <p className="m-0 truncate text-[12.5px] text-muted">
+          <p className="m-0 truncate text-xs text-muted">
             {entry.source === 'appointment' ? `${t('Booked')} ${entry.appointmentTime ?? ''}` : t('Walk-in')}
             {entry.reason ? ` · ${entry.reason}` : ''}
           </p>
-          <p className="m-0 text-[12px] text-muted">
+          <p className="m-0 text-xs text-muted">
             {t('Arrived')} {when(entry.arrivedAt, language)} · {t('Waited')} {ageLabel(entry.waitedMinutes, t)}
           </p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge
-          background={entry.status === 'left' ? 'var(--tint-orange)' : 'var(--tint-blue)'}
-          color={entry.status === 'left' ? 'var(--salis-orange)' : 'var(--salis-blue)'}
-        >
+        <StatusChip tone={STATUS_TONE[entry.status]}>
           {entry.position ? `${t(STATUS_LABEL[entry.status])} · #${entry.position}` : t(STATUS_LABEL[entry.status])}
-        </Badge>
+        </StatusChip>
         {mayMove
           ? NEXT[entry.status].map((move) => (
               <Button
                 key={move.to}
                 size="sm"
-                variant={move.to === 'called' || move.to === 'served' ? 'primary' : 'ghost'}
+                variant={move.to === 'called' || move.to === 'served' ? 'secondary' : 'ghost'}
                 disabled={busy}
                 onClick={() => void run(() => workshopFloorApi!.moveTicket(entry.id, move.to), 'Queue updated')}
               >
@@ -196,7 +234,7 @@ function QueueRow({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove: boo
             ))
           : null}
         {mayCheckIn ? (
-          <Button size="sm" onClick={() => setCheckingIn(true)}>
+          <Button size="sm" variant="secondary" onClick={() => setCheckingIn(true)}>
             <Icon name="ClipboardList" size={13} aria-hidden />
             {t('Start check-in')}
           </Button>
@@ -204,7 +242,7 @@ function QueueRow({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove: boo
         {entry.status === 'served' && entry.jobCardId ? (
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => navigate(`/job-card-detail?id=${encodeURIComponent(entry.jobCardId ?? '')}`)}
           >
             <Icon name="ClipboardList" size={13} aria-hidden />
@@ -235,9 +273,9 @@ function ExpectedList({ expected }: { expected: readonly ExpectedArrival[] }) {
   const { t } = usePreferences()
   const { run, busy } = useOpsAction(['workshop-floor'])
   return (
-    <Section title={t('Bookings still expected today')}>
+    <Section title="Bookings still expected today">
       {expected.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('Every booking for today has arrived or been closed.')}</p>
+        <p className="m-0 text-sm text-muted">{t('Every booking for today has arrived or been closed.')}</p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {expected.map((booking) => (
@@ -246,11 +284,13 @@ function ExpectedList({ expected }: { expected: readonly ExpectedArrival[] }) {
                 <p className="m-0 text-sm font-semibold text-heading">
                   <span dir="ltr" className="font-mono">{booking.timeLabel}</span> · {booking.customerName}
                 </p>
-                <p className="m-0 text-[12.5px] text-muted">
-                  {booking.vehicleLabel} · <span dir="ltr" className="font-mono">{booking.plate}</span> · {booking.serviceLabel}
+                <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-muted">
+                  <span>{booking.vehicleLabel}</span>
+                  {booking.plate ? <PlateTag plate={booking.plate} /> : null}
+                  <span>{booking.serviceLabel}</span>
                 </p>
               </div>
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(() => workshopFloorApi!.arrive(booking.appointmentId), 'Arrival recorded')}>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void run(() => workshopFloorApi!.arrive(booking.appointmentId), 'Arrival recorded')}>
                 <Icon name="LogIn" size={13} aria-hidden />
                 {t('Mark arrived')}
               </Button>
@@ -278,7 +318,7 @@ function WalkInForm() {
   }
 
   return (
-    <Section title={t('Add a walk-in')}>
+    <Section title="Add a walk-in">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Labeled label={t('Customer name')}>
           <Input value={form.customerName} maxLength={160} onChange={set('customerName')} aria-label={t('Customer name')} />
@@ -325,16 +365,16 @@ function DisplaysPanel({ mayManage }: { mayManage: boolean }) {
   }
 
   return (
-    <Section title={t('Waiting-room displays')}>
-      <p className="m-0 mb-3 text-[12.5px] text-muted">
+    <Section title="Waiting-room displays">
+      <p className="m-0 mb-3 text-sm text-muted">
         {t('A display shows job codes, stages and ticket numbers only — never a name or a plate.')}
       </p>
       {fresh ? (
-        <div className="mb-3 flex flex-col gap-2 rounded-lg border border-border bg-tint-blue p-3">
-          <p className="m-0 text-[12.5px] font-semibold text-heading">{t('Open this link on the lobby screen. It is shown only once.')}</p>
+        <div className="mb-3 flex flex-col gap-2 rounded-lg border border-blue-tint-border bg-blue-tint p-3">
+          <p className="m-0 text-sm font-semibold text-blue-ink">{t('Open this link on the lobby screen. It is shown only once.')}</p>
           <code dir="ltr" className="break-all text-[12px] text-body">{fresh}</code>
           <div>
-            <Button size="sm" variant="outline" onClick={() => void navigator.clipboard?.writeText(fresh)}>
+            <Button size="sm" variant="secondary" onClick={() => void navigator.clipboard?.writeText(fresh)}>
               <Icon name="Copy" size={13} aria-hidden />
               {t('Copy link')}
             </Button>
@@ -353,7 +393,7 @@ function DisplaysPanel({ mayManage }: { mayManage: boolean }) {
           <Labeled label={t('Display name')}>
             <Input value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} aria-label={t('Display name')} />
           </Labeled>
-          <Button disabled={busy || !label.trim()} onClick={() => void create()}>
+          <Button variant="secondary" disabled={busy || !label.trim()} onClick={() => void create()}>
             <Icon name="Monitor" size={14} aria-hidden />
             {t('Create display link')}
           </Button>
@@ -372,7 +412,7 @@ function DisplayRow({ display, mayManage }: { display: WaitingRoomDisplay; mayMa
     <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3">
       <div className="min-w-0">
         <p className="m-0 text-sm font-semibold text-heading">{display.label}</p>
-        <p className="m-0 text-[12px] text-muted">
+        <p className="m-0 text-xs text-muted">
           {revoked
             ? `${t('Revoked')} ${when(display.revokedAt, language)} · ${display.revokeReason ?? ''}`
             : `${t('Active since')} ${when(display.createdAt, language)}`}
@@ -383,7 +423,7 @@ function DisplayRow({ display, mayManage }: { display: WaitingRoomDisplay; mayMa
           <Input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder={t('Why revoke it?')} aria-label={t('Why revoke it?')} />
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={busy || !reason.trim()}
             onClick={() => void run(() => workshopFloorApi!.revokeDisplay(display.id, reason.trim()), 'Display link revoked')}
           >
@@ -392,9 +432,7 @@ function DisplayRow({ display, mayManage }: { display: WaitingRoomDisplay; mayMa
           </Button>
         </div>
       ) : (
-        <Badge background={revoked ? 'var(--tint-orange)' : 'var(--tint-blue)'} color={revoked ? 'var(--salis-orange)' : 'var(--salis-blue)'}>
-          {revoked ? t('Revoked') : t('Active')}
-        </Badge>
+        <StatusChip tone={revoked ? 'attention' : 'progress'}>{revoked ? t('Revoked') : t('Active')}</StatusChip>
       )}
     </li>
   )

@@ -43,7 +43,7 @@ export function UserSettings() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="UserCog" title={t('User Settings')} subtitle={t('User preferences')} />
 
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className="p-6">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="UserCog" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Preferences')}</h2>

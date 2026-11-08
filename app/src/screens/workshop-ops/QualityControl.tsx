@@ -1,4 +1,5 @@
-import { Badge } from '@/components/ui/Badge'
+import { MonoId } from '@/components/ui/MonoId'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
@@ -69,10 +70,12 @@ export function QualityControl({ showRecentChecks = true }: { showRecentChecks?:
     : []
 
   const resultBadge = (row: QcCheck) =>
+    /* Finished is solid blue, a return is attention — told apart by the word
+     * as much as the fill (MASTER §2). */
     row.result === 'passed' ? (
-      <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Passed')}</Badge>
+      <StatusChip tone="done">{t('Passed')}</StatusChip>
     ) : (
-      <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Returned')}</Badge>
+      <StatusChip tone="attention">{t('Returned')}</StatusChip>
     )
   const unknown = <span className="text-muted">{t('Unknown')}</span>
   const unassigned = <span className="text-muted">{t('Unassigned')}</span>
@@ -80,7 +83,10 @@ export function QualityControl({ showRecentChecks = true }: { showRecentChecks?:
     row.turnaroundMinutes === null ? '—' : duration(row.turnaroundMinutes, language)
 
   const columns: Column<QcCheck>[] = [
-    { header: 'Job Card', cell: (row) => row.jobCode, code: true },
+    {
+      header: 'Job Card',
+      cell: (row) => <MonoId id={row.jobCode} to={`/job-card-detail?id=${encodeURIComponent(row.jobCode)}`} />,
+    },
     { header: 'Vehicle', cell: (row) => row.vehicle },
     { header: 'Technician', cell: (row) => row.technician?.name ?? unassigned },
     { header: 'Inspector', cell: (row) => row.inspector?.name ?? unknown },

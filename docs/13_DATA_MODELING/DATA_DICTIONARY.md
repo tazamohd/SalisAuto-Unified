@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 4799 in total.
+Every column of every table, 4820 in total.
 
 ## `organizations`
 
@@ -1435,6 +1435,38 @@ The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `payments_invoice_idx` | no | orgId, invoiceId |
+
+## `daily_closes`
+
+The branch's end-of-day cash-up (`drizzle/0146`). One row per branch per business day. The expected figures are summed from `payments` by the route inside the transaction that writes the row, never sent by a client; the variance is `counted − expected` and the only signed money here. `closed` is final (the route refuses a second close with 409).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `business_date` | date | NOT NULL | — | — | — |
+| `opened_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `closed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `expected_cash_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `counted_cash_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `variance_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `card_total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `transfer_total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `invoice_count` | integer | NOT NULL | — | 0 | — |
+| `status` | varchar(16) | NOT NULL | — | 'open' | — |
+| `note` | varchar(500) | nullable | — | — | — |
+| `closed_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
 
 ## `receipts`
 

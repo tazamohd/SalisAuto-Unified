@@ -42,7 +42,7 @@ async function seedQuotation(
     code: `NQT-${Math.random().toString(36).slice(2, 8)}`,
     memberId: null,
     unitPriceHalalas: 8500,
-    unitPrice: 'SAR 85',
+    unitPrice: '85 SAR',
     qtyAvailable: 10,
     leadTimeDays: 2,
     condition: 'new',
@@ -60,7 +60,7 @@ describe('PurchaseAgentQuotations (fixture build)', () => {
     const request = await seedRequest({ partName: 'Timing Belt Kit' })
     const requestId = (request as { id?: string; _id?: string }).id ?? (request as { _id?: string })._id
     if (!requestId) throw new Error('expected the seeded request to carry an id')
-    await seedQuotation({ memberName: 'Al-Rashid Auto Parts', requestId, unitPrice: 'SAR 210' })
+    await seedQuotation({ memberName: 'Al-Rashid Auto Parts', requestId, unitPrice: '210 SAR' })
 
     renderWithProviders(<PurchaseAgentQuotations />, { role: 'procurement' })
 
@@ -68,7 +68,7 @@ describe('PurchaseAgentQuotations (fixture build)', () => {
       expect(screen.getByText('Al-Rashid Auto Parts')).toBeInTheDocument()
     })
     expect(screen.getByText('Timing Belt Kit')).toBeInTheDocument()
-    expect(screen.getByText('SAR 210')).toBeInTheDocument()
+    expect(screen.getByText('210 SAR')).toBeInTheDocument()
   })
 
   it('filters by search term', async () => {

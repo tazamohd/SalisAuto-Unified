@@ -121,7 +121,7 @@ export function ClientPortalProfile() {
   return (
     <PortalPage icon="User" title={t('My Profile')} subtitle={t('Account details and preferences')}>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-4 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="User" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('Personal Information')}</h2>
@@ -139,7 +139,7 @@ export function ClientPortalProfile() {
           </dl>
         </Card>
 
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-4 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="SlidersHorizontal" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('Contact preferences')}</h2>

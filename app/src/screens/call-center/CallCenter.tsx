@@ -1,12 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge } from '@/components/ui/Badge'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard } from '@/components/ui/KpiCard'
+import { MonoId } from '@/components/ui/MonoId'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -151,7 +155,11 @@ export function CallCenter() {
   const customerName = customer?.label ?? ''
   const vehicles = useCollection('vehicles', { filter: { customerId }, pageSize: 50 }, { enabled: canRecord && !!customerId })
   const appointments = useCollection('appointments', { q: customerName, pageSize: 20 }, { enabled: canRecord && !!customerName })
-  const jobs = useCollection('jobs', { q: customerName, pageSize: 20 }, { enabled: canRecord && !!customerName })
+  const jobs = useCollection(
+    'jobs',
+    { q: customerName, pageSize: 20, sort: 'createdAt:desc' },
+    { enabled: canRecord && !!customerName },
+  )
 
   const matchOptions = linkOptions(matches.data, (r) => text(r.name))
   const vehicleOptions = linkOptions(vehicles.data, (r) => `${text(r.make)} · ${text(r.plate)}`)
@@ -262,24 +270,22 @@ export function CallCenter() {
   const kpis = [
     {
       label: t('Open follow-ups'),
+      labelEn: 'Open follow-ups',
       value: openFollowUps.data ? String(openFollowUps.data.page.total) : dash,
       icon: 'CalendarClock',
-      bg: 'var(--tint-orange)',
-      fg: 'var(--salis-orange)',
+      tone: 'attention' as const,
     },
     {
       label: t('Due today / overdue'),
+      labelEn: 'Due today / overdue',
       value: followUps.data ? `${followUps.data.dueToday} / ${followUps.data.overdue}` : dash,
       icon: 'Clock',
-      bg: 'var(--tint-blue)',
-      fg: 'var(--salis-blue)',
     },
     {
       label: t('My logged calls'),
+      labelEn: 'My logged calls',
       value: user && myCalls.data ? String(myCalls.data.page.total) : dash,
       icon: 'PhoneCall',
-      bg: 'var(--tint-blue)',
-      fg: 'var(--salis-blue)',
     },
   ]
 
@@ -292,10 +298,10 @@ export function CallCenter() {
 
   const logForm = (
     <Card className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="PhoneCall" title={t('Log a call')} />
+      <SectionTitle icon="PhoneCall" title="Log a call" />
       {formNote ? (
-        <p className="mb-3 flex items-center gap-1.5 rounded-lg bg-tint-blue px-3 py-2 text-xs text-salis-blue">
-          <Icon name="Info" size={13} className="flex-shrink-0" />
+        <p className="mb-3 flex items-center gap-1.5 rounded-lg border border-blue-tint-border bg-blue-tint px-3 py-2 text-[13px] text-blue-ink">
+          <Icon name="Info" size={14} className="flex-shrink-0" />
           {formNote}
         </p>
       ) : null}
@@ -305,8 +311,9 @@ export function CallCenter() {
             <Button
               key={value}
               size="sm"
-              variant={direction === value ? 'primary' : 'outline'}
+              variant="secondary"
               aria-pressed={direction === value}
+              className={direction === value ? 'border-salis-blue bg-blue-tint text-blue-ink hover:bg-blue-tint' : undefined}
               onClick={() => setDirection(value)}
             >
               <Icon name={value === 'inbound' ? 'PhoneIncoming' : 'PhoneOutgoing'} size={14} />
@@ -376,9 +383,7 @@ export function CallCenter() {
           <FieldLabel>{t('Customer')}</FieldLabel>
           {customer ? (
             <div className="flex flex-wrap items-center gap-2">
-              <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                {customer.label}
-              </Badge>
+              <StatusChip tone="progress">{customer.label}</StatusChip>
               <Button size="sm" variant="ghost" onClick={() => linkCustomer(null)}>
                 {t('Unlink')}
               </Button>
@@ -490,8 +495,8 @@ export function CallCenter() {
         </div>
 
         <div>
-          <Button onClick={submit} disabled={!canRecord || create.isPending}>
-            {create.isPending ? <Loading inline label={t('Saving…')} /> : t('Log call')}
+          <Button variant="primary" onClick={submit} disabled={!canRecord} loading={create.isPending}>
+            {t('Log call')}
           </Button>
         </div>
       </fieldset>
@@ -530,7 +535,7 @@ export function CallCenter() {
     queueBody = (
       <div className="grid gap-2">
         {data.truncated ? (
-          <p className="rounded-lg bg-tint-orange px-3 py-2 text-xs text-salis-orange-ink">
+          <p className="rounded-lg border border-orange-tint-border bg-orange-tint px-3 py-2 text-xs text-orange-ink">
             {t('The oldest follow-ups are listed first and more are due than fit here. The counts above include them all.')}
           </p>
         ) : null}
@@ -553,53 +558,119 @@ export function CallCenter() {
 
   const queue = (
     <Card className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="CalendarClock" title={t('Today’s follow-ups')} />
+      <SectionTitle icon="CalendarClock" title="Today’s follow-ups" />
       {queueBody}
     </Card>
   )
 
-  const quickActions = (
-    <Card className={isMobile ? 'p-4' : 'p-5'}>
-      <SectionTitle icon="ListChecks" title={t('Quick Actions')} />
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => navigate('/customers')}>
-          <Icon name="UserPlus" size={15} />
-          {t('New customer')}
-        </Button>
-        <Button variant="outline" onClick={() => navigate('/appointment-calendar')}>
-          <Icon name="CalendarPlus" size={15} />
-          {t('Book Appointment')}
-        </Button>
-        <Button variant="outline" onClick={() => navigate('/job-cards')}>
-          <Icon name="ClipboardPlus" size={15} />
-          {t('New Job Card')}
-        </Button>
-        <Button variant="outline" onClick={() => navigate('/call-center/logs')}>
-          <Icon name="List" size={15} />
-          {t('View call logs')}
-        </Button>
+  /* ---- the caller panel (CallScreen.dc.html): who is on the line ----
+   * No telephony is integrated, so there is no ringing call to show. The
+   * panel is the call the agent is handling: the number they typed, the
+   * customer they confirmed, that customer's cars and latest job card, and
+   * the quick actions. Nothing here is matched without the agent's Link. */
+  const linkedVehicles = (vehicles.data ?? []).filter((row) => typeof row._id === 'string')
+  const lastJob = customer
+    ? (jobs.data ?? []).find((row) => typeof row._id === 'string' && row.cust === customer.label)
+    : undefined
+  const lastJobStage = lastJob ? text((lastJob as { stage?: unknown }).stage) || lastJob.st : ''
+
+  const callerPanel = (
+    <Card tint={customer ? 'blue' : undefined} className={isMobile ? 'p-4' : 'p-5'}>
+      <SectionTitle icon="PhoneIncoming" title="Incoming call" />
+      <div className="grid gap-3">
+        <p className="m-0 text-xs text-muted">
+          {t('No telephony is integrated, so the call is the one you are on: type the number and confirm the customer.')}
+        </p>
+        {phoneQuery ? (
+          <span dir="ltr" className="self-start font-mono text-[26px] font-semibold leading-8 text-heading">
+            {phoneQuery}
+          </span>
+        ) : (
+          <p className="m-0 text-[13px] text-muted">{t('Enter the caller’s number to look for a matching customer.')}</p>
+        )}
+        {customer ? (
+          <div className="grid gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                aria-hidden
+                className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-salis-blue text-base font-bold text-white"
+              >
+                {initials(customer.label)}
+              </span>
+              <span className="text-lg font-bold text-heading">{customer.label}</span>
+              <StatusChip tone="progress">{t('Matched')}</StatusChip>
+            </div>
+            <div className="grid gap-1">
+              <Bilingual en="Vehicle" size="sm" className="text-muted" />
+              {linkedVehicles.length === 0 ? (
+                <span className="text-[13px] text-muted">{vehicles.isLoading ? t('Loading…') : t('No vehicle')}</span>
+              ) : (
+                <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                  {linkedVehicles.slice(0, 3).map((row) => (
+                    <li key={row._id} className="flex items-center gap-2">
+                      <PlateTag plate={text(row.plate)} />
+                      <span className="text-[13px] text-body">{text(row.make)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="grid gap-1">
+              <Bilingual en="Last job card" size="sm" className="text-muted" />
+              {lastJob ? (
+                <span className="flex flex-wrap items-center gap-2">
+                  <MonoId id={lastJob.id} to={`/job-card-detail?id=${encodeURIComponent(lastJob.id)}`} />
+                  {lastJobStage ? <StatusChip tone={toneOf(lastJobStage)}>{t(lastJob.st)}</StatusChip> : null}
+                  <span className="text-[13px] text-muted">{lastJob.veh}</span>
+                </span>
+              ) : (
+                <span className="text-[13px] text-muted">{jobs.isLoading ? t('Loading…') : t('No job card')}</span>
+              )}
+            </div>
+          </div>
+        ) : null}
       </div>
     </Card>
   )
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-5 motion-reduce:animate-none">
-      {/* Page header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_16px_22px_-6px_rgba(10,94,215,.25)]">
-            <Icon name="Headphones" size={24} />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading">{t('Agent Console')}</h1>
-            <p className="mt-0.5 max-w-[640px] text-sm text-muted">
-              {t(
-                'Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here.',
-              )}
-            </p>
+  /* Quick actions as the artboard's aside card: real navigation only. */
+  const quickActions = (
+    <Card className={isMobile ? 'p-4' : 'p-5'}>
+      <SectionTitle icon="ListChecks" title="Quick Actions" />
+                  <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => navigate('/customers')}>
+              <Icon name="UserPlus" size={15} />
+              {t('New customer')}
+            </Button>
+            <Button variant="secondary" onClick={() => navigate('/appointment-calendar')}>
+              <Icon name="CalendarPlus" size={15} />
+              {t('Book Appointment')}
+            </Button>
+            <Button variant="secondary" onClick={() => navigate('/job-cards')}>
+              <Icon name="ClipboardPlus" size={15} />
+              {t('New Job Card')}
+            </Button>
+            <Button variant="ghost" onClick={() => navigate('/call-center/logs')}>
+              <Icon name="List" size={15} />
+              {t('View call logs')}
+            </Button>
           </div>
-        </div>
-      </div>
+    </Card>
+  )
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Agent Console"
+        titleEn="Agent Console"
+        subtitle="Record the calls you handle and work today’s follow-ups. A live queue, the active call and wait or handle times come from a telephony system, and none is integrated here."
+        secondaryActions={
+          <Button variant="secondary" onClick={() => navigate('/inbox')}>
+            <Icon name="MessagesSquare" size={16} />
+            {t('Inbox')}
+          </Button>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {kpis.map((kpi) => (
@@ -607,28 +678,39 @@ export function CallCenter() {
         ))}
       </div>
 
-      <div
-        className={
-          isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-5'
-        }
-      >
-        {logForm}
-        <div className="flex flex-col gap-5">
-          {queue}
+      {/* CallScreen.dc.html: the call and its notes lead; quick actions and
+          the follow-up queue sit in the aside. */}
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
+          {callerPanel}
+          {logForm}
+        </div>
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
           {quickActions}
+          {queue}
         </div>
       </div>
     </div>
   )
 }
 
+/** Up to two initials for the caller's avatar (CallScreen.dc.html). */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+}
+
 function SectionTitle({ icon, title }: { icon: string; title: string }) {
   return (
     <div className="mb-3 flex items-center gap-2">
-      <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
-        <Icon name={icon} size={15} />
+      <span className="flex rounded-md bg-blue-tint p-1.5 text-blue-ink" aria-hidden>
+        <Icon name={icon} size={16} />
       </span>
-      <h2 className="text-sm font-bold text-heading">{title}</h2>
+      <Bilingual en={title} as="h2" inline className="m-0 font-display text-base font-bold text-heading" />
     </div>
   )
 }
@@ -696,7 +778,7 @@ function FollowUpItem({
   const overdue = row.followUpDue !== null && row.followUpDue < today
 
   return (
-    <li className="rounded-xl border border-border p-3">
+    <li className="rounded-lg border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span dir="ltr" translate="no" className="font-mono text-xs text-muted">
@@ -706,9 +788,7 @@ function FollowUpItem({
         </div>
         <div className="flex items-center gap-1.5">
           {overdue ? (
-            <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)" strong>
-              {t('Overdue')}
-            </Badge>
+            <StatusChip tone="attention">{t('Overdue')}</StatusChip>
           ) : null}
           <span dir="ltr" className="font-mono text-xs text-body">
             {row.followUpDue}
@@ -724,7 +804,7 @@ function FollowUpItem({
       {row.notes ? <p className="mt-1 text-xs text-body">{row.notes}</p> : null}
       {canEdit ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={onResolve} disabled={busy} aria-label={`${t('Mark resolved')}: ${row.code}`}>
+          <Button size="sm" variant="secondary" onClick={onResolve} disabled={busy} aria-label={`${t('Mark resolved')}: ${row.code}`}>
             <Icon name="CheckCircle" size={13} />
             {t('Mark resolved')}
           </Button>

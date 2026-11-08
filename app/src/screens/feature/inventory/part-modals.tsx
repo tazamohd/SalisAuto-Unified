@@ -13,6 +13,7 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
+import { MonoId } from '@/components/ui/MonoId'
 import { Modal } from '@/components/ui/Modal'
 import { parseSar } from '@/components/ui/Money'
 import { ReadOnlyNotice } from '@/components/ui/States'
@@ -66,11 +67,7 @@ export function PartLedgerModal({
         icon="Package"
         title={part.name}
         description={t('Stock on hand, and every movement that produced it.')}
-        meta={
-          <span dir="ltr" className="font-mono">
-            {part.sku}
-          </span>
-        }
+        meta={<MonoId id={part.sku} to={`/parts/${encodeURIComponent(part.sku)}`} />}
         footer={
           <Button variant="subtle" size="lg" onClick={onClose}>
             {t('Close')}

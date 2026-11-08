@@ -1,11 +1,20 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
+  // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
+  // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
+  "Applying...": "جارٍ التطبيق...",
+  "Force password change": "تغيير كلمة المرور إلزامي",
+  "Job detail": "تفاصيل العمل",
+  "Breadcrumb": "مسار التنقل",
+  "Bulk actions": "إجراءات جماعية",
+  "Suggestion only": "اقتراح فقط",
+  "of target": "من الهدف",
   // ── Design port · workshop flow (2026-11) ───────────────────────────────────
   // The trail above a desktop list board's title. Taken from the artboards,
   // which name that landmark themselves: `JobCards.dc.html` labels its
   // breadcrumb nav in both scripts, and this is the Arabic half of it — the
   // design's own word, not a fresh translation.
-  "Breadcrumb": "مسار التنقل",
 
   // The job-card detail board's section titles and work-item states, each taken
   // from `JobCardDetail.dc.html` / `.Mobile.dc.html`, which write both scripts
@@ -13,7 +22,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // by guess. "Vehicle received" is the wording the board's own activity log
   // uses for the card's opening event.
   "Work items": "بنود العمل",
-  "Suggestion only": "اقتراح فقط",
   "Add to estimate": "إضافة لعرض السعر",
   "Technician notes": "ملاحظات الفني",
   "Not started": "لم يبدأ",
@@ -23,9 +31,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // `CheckIn.dc.html` / `.Mobile.dc.html`. Everything else that screen needs —
   // the odometer label, the fuel legend, the photo and assignment headings —
   // was already in the dictionaries and is reused rather than retyped (P6).
-  "Vehicle & customer": "المركبة والعميل",
-  "Condition on arrival": "حالة المركبة عند الاستلام",
-  "Auto-filled from vehicle history": "عُبّئت تلقائياً من سجل المركبة",
   "Last recorded": "آخر قراءة مسجلة",
 
   // The inspection board's note under its evidence panel, from
@@ -1038,12 +1043,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Dash Camera": "كاميرا داش",
   "Diagnostic Scan": "فحص تشخيصي",
   "Emergency Roadside Kit": "حقيبة طوارئ للطريق",
-  "From SAR 100": "من 100 SAR",
-  "From SAR 120": "من 120 SAR",
-  "From SAR 180": "من 180 SAR",
-  "From SAR 250": "من 250 SAR",
-  "From SAR 350": "من 350 SAR",
-  "From SAR 60": "من 60 SAR",
+  "From 100 SAR": "من 100 SAR",
+  "From 120 SAR": "من 120 SAR",
+  "From 180 SAR": "من 180 SAR",
+  "From 250 SAR": "من 250 SAR",
+  "From 350 SAR": "من 350 SAR",
+  "From 60 SAR": "من 60 SAR",
   "Phone Mount": "حامل جوال",
   "Seat Covers (Set)": "أغطية مقاعد (طقم)",
   "Services, Parts & Accessories": "الخدمات والقطع والإكسسوارات",
@@ -2986,7 +2991,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // readings now, not a pass/fail pair, so the two verdict words came out of
   // the sentence and the frame around them is unchanged. "النتيجة" is the word
   // the board's own result panel uses.
-  "Mark each check below. A verdict is saved as soon as you choose it.": "حدّد نتيجة كل بند أدناه. تُحفظ النتيجة فور اختيارها.",
   "No balances posted yet": "لم تُرحَّل أي أرصدة بعد",
   "No asset, liability or equity account carries a balance. The balance sheet fills in once journal entries post to them.": "لا يحمل أي حساب أصول أو التزامات أو حقوق ملكية رصيدًا. تكتمل الميزانية العمومية بعد ترحيل القيود اليومية إليها.",
   "No revenue or expenses posted yet": "لم تُرحَّل أي إيرادات أو مصروفات بعد",
@@ -3097,12 +3101,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Financial statements": "القوائم المالية",
   "Fleet contract": "عقد الأسطول",
   "Flow spec": "مواصفات التدفق",
-  "Force password change": "تغيير كلمة المرور إلزامي",
   "Forgot password": "نسيت كلمة المرور",
   "HR Payroll": "رواتب الموارد البشرية",
   "Invoice create": "إنشاء فاتورة",
   "Invoice preview": "معاينة الفاتورة",
-  "Job detail": "تفاصيل العمل",
   "Knowledge base": "قاعدة المعرفة",
   "Lead pipeline": "مسار العملاء المحتملين",
   "Loan reports": "تقارير التمويل",
@@ -4281,16 +4283,32 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
     "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
 
+  // ── Workshop Flow: stepper, screen states, field primitives (2026-11) ──────
+  // Copy from the "Screen states" and "Workflow stepper" boards. The error
+  // summary's count is split so the numeral never sits inside a translated
+  // string: Arabic says one and two with their own forms, 3–10 with the
+  // plural and 11+ with the singular accusative.
+  "Job stage": "مرحلة البطاقة",
+  "Stage not started": "لم تبدأ المراحل",
+  "ref": "المرجع",
+  "There is 1 thing to fix": "يوجد خطأ واحد",
+  "There are 2 things to fix": "يوجد خطآن",
+  "There are": "يوجد",
+  "things to fix": "أخطاء",
+  "things to fix, 11 or more": "خطأً",
+  "(optional)": "(اختياري · optional)",
+  "Keep it": "رجوع",
+  "change will sync when you reconnect": "تغيير ستتم مزامنته عند عودة الاتصال",
+  "changes will sync when you reconnect": "تغييرات ستتم مزامنتها عند عودة الاتصال",
+
   // ── Workshop stage rail (WorkflowStepper) ───────────────────────────────────
   // Each disc announces its position and state, because "4" on its own tells a
   // screen-reader user nothing about how far along the car is. The state words
   // are stage-specific rather than the dictionary's generic "done": they agree
   // with "المرحلة", which is feminine.
   "Job stages": "مراحل البطاقة",
-  "Step {n} of {total}": "المرحلة {n} من {total}",
   "stage done": "مكتملة",
   "stage current": "الحالية",
-  "stage not started": "لم تبدأ",
 
   // ── Design port T10 · SettingsTemplates → Templates ──
   "Message templates": "قوالب الرسائل",
@@ -4300,19 +4318,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The preview is rendered by the API. This build has none, so none is shown.": "تُعرض المعاينة من خلال الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا تظهر معاينة.",
   "Shown with labelled sample values, not a real customer’s.": "تُعرض بقيم مثال موسومة، لا ببيانات عميل حقيقي.",
   // Main / Dashboard (Main.dc.html, Dashboard.Mobile.dc.html) — Arabic from the boards.
-  "Workshop pipeline": "مسار الورشة",
   "View all": "عرض الكل",
   "No active job cards": "لا توجد بطاقات نشطة",
-  "Active job cards": "بطاقات نشطة",
   "Today’s appointments": "مواعيد اليوم",
   "Here is the workshop today.": "إليك الورشة اليوم.",
-  "New check-in": "استلام مركبة",
-  "Customer · Vehicle": "العميل والمركبة",
-  "Job #": "رقم البطاقة",
-  "Key figures": "المؤشرات",
   "Loading bays...": "جارٍ تحميل مسارات الخدمة...",
   "Loading the workshop pipeline...": "جارٍ تحميل مسار الورشة...",
-  "Open job cards": "بطاقات مفتوحة",
   "The workshop’s counts, revenue and bays are computed by the server, and this build has no API.": "أعداد الورشة وإيرادها ومسارات الخدمة يحسبها الخادم، وهذا الإصدار لا يتصل بواجهة برمجية.",
   "Today’s revenue (incl. VAT)": "إيراد اليوم (شامل الضريبة)",
   "in repair": "قيد الإصلاح",
@@ -4408,12 +4419,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // draft run would otherwise draw, since its totals are frozen only at post.
   "Payroll runs": "مسيرات الرواتب",
   "payroll runs": "مسيرات رواتب",
-  "Totals are frozen from the lines when the run is posted.": "تُثبَّت الإجماليات من البنود عند ترحيل المسير.",
   // ── Workshop delivery (Delivery.dc.html) ────────────────────────────────────
   // The board writes both scripts; these are its own Arabic.
   "Amount due incl. VAT": "المبلغ المستحق شامل الضريبة",
   "Handover checklist": "قائمة التسليم",
-  "Next service": "الصيانة القادمة",
   "Or by": "أو بحلول",
   "Loading service reminders...": "جارٍ تحميل تذكيرات الصيانة...",
   "The service reminders could not be loaded": "تعذّر تحميل تذكيرات الصيانة",

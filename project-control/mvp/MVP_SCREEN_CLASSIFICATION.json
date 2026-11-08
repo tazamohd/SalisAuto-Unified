@@ -12,10 +12,10 @@
   },
   "totals": {
     "screens": 439,
-    "endpoints": 1453,
+    "endpoints": 1456,
     "byDeliveryClass": {
-      "DONE": 157,
-      "NEEDS OWNERSHIP FIX": 218,
+      "DONE": 156,
+      "NEEDS OWNERSHIP FIX": 219,
       "MVP GAP": 5,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 7,
@@ -65,8 +65,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1453,
-      "attributed": 1453,
+      "total": 1456,
+      "attributed": 1456,
       "ok": true
     },
     "surfaces": [
@@ -303,7 +303,7 @@
       "route": "/approval-inbox",
       "domain": "workshop",
       "accountAbilityOwner": "08",
-      "repoStatus": "TESTED",
+      "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
@@ -2115,9 +2115,9 @@
       "route": "/profile-completion",
       "domain": "auth",
       "accountAbilityOwner": "06",
-      "repoStatus": "IMPLEMENTED",
-      "dataBacked": false,
-      "deliveryClassification": "DONE",
+      "repoStatus": "DATA_BACKED",
+      "dataBacked": true,
+      "deliveryClassification": "NEEDS OWNERSHIP FIX",
       "scopeClass": "MVP",
       "slice": "AUTH",
       "sliceScope": "MVP_REQUIRED",

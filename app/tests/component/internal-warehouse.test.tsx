@@ -37,7 +37,7 @@ async function addStock(part: {
     sku: part.sku,
     stock: part.stock,
     reorder: 5,
-    price: 'SAR 100',
+    price: '100 SAR',
     zoneCode: part.zoneCode,
   } as unknown as PartInput)
   const id = (created as PartRow & { _id?: string })._id
@@ -45,20 +45,10 @@ async function addStock(part: {
   return id
 }
 
-/** The table row whose cell carries `name`.
- *
- *  Picks the match that is actually in a row rather than taking the only one.
- *  A zone name appears twice after a status write: in its row, and in the
- *  confirmation toast, whose description is the zone name. `findByText` threw
- *  on the pair, and the enclosing `waitFor` then spun until it timed out.
- *
- *  This passed before only by a margin: the toast used to clear after 3.2s,
- *  just inside the retry window, so the last attempt found one match. The
- *  toast now lasts the 5s the States artboard specifies and outlives the
- *  window, which turned a latent ambiguity in this helper into a failure. */
 async function rowFor(name: string): Promise<HTMLElement> {
-  const matches = await screen.findAllByText(name)
-  const row = matches.map((cell) => cell.closest('tr')).find((found): found is HTMLTableRowElement => Boolean(found))
+  /* Scoped to the table: the success toast repeats the zone name for 5 s. */
+  const cell = await within(await screen.findByRole('table')).findByText(name)
+  const row = cell.closest('tr')
   if (!row) throw new Error(`expected a table row for ${name}`)
   return row
 }
