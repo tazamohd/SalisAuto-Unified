@@ -1083,6 +1083,8 @@
       "version": "7",
       "when": 1795644193142,
       "tag": "0154_year_end_close",
+      "when": 1793352000000,
+      "tag": "0147_coa_odoo_fields",
       "breakpoints": true
     }
   ]

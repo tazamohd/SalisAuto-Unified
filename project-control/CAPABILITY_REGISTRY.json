@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 439,
     "screensTotal": 439,
-    "endpointsMapped": 1439,
-    "endpointsTotal": 1439
+    "endpointsMapped": 1453,
+    "endpointsTotal": 1453
   },
   "capabilities": [
     {
@@ -1043,11 +1043,25 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 169,
+      "endpointCount": 183,
       "endpoints": [
+        "API-ACCOUNTGROUPS-GET-LIST",
+        "API-ACCOUNTGROUPS-POST-LIST",
+        "API-ACCOUNTGROUPS-DELETEID",
+        "API-ACCOUNTGROUPS-GETID",
+        "API-ACCOUNTGROUPS-PATCHID",
+        "API-GET-ACCOUNTING-ACCOUNT-GROUPS-ID-HISTORY",
+        "API-ACCOUNTGROUPS-POSTBULK-DELETE",
+        "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
+        "API-ACCOUNTGROUPS-GETEXPORT",
         "API-CHARTOFACCOUNTS-GET-LIST",
+        "API-CHARTOFACCOUNTS-POST-LIST",
+        "API-CHARTOFACCOUNTS-DELETEID",
         "API-CHARTOFACCOUNTS-GETID",
+        "API-CHARTOFACCOUNTS-PATCHID",
         "API-GET-ACCOUNTING-COA-ID-HISTORY",
+        "API-CHARTOFACCOUNTS-POSTBULK-DELETE",
+        "API-CHARTOFACCOUNTS-POSTBULK-UPDATE",
         "API-CHARTOFACCOUNTS-GETEXPORT",
         "API-EXPENSES-GET-LIST",
         "API-EXPENSES-GETID",
@@ -1255,6 +1269,7 @@
       ],
       "dataBackedScreens": 34,
       "entities": [
+        "accountGroups",
         "chartOfAccounts",
         "expenses",
         "journalEntries",

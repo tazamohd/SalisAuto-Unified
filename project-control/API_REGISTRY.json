@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1439,
-    "generated": 695,
-    "explicit": 744,
+    "endpoints": 1453,
+    "generated": 708,
+    "explicit": 745,
     "unauthenticated": 35,
-    "withPermissionGuard": 1344,
+    "withPermissionGuard": 1358,
     "withOtherNamedGuard": 21,
     "idempotent": 16,
-    "withTests": 1272
+    "withTests": 1282
   },
   "collections": [
     {
@@ -1486,7 +1486,8 @@
       "entity": "account",
       "search": [
         "code",
-        "name"
+        "name",
+        "nameAr"
       ],
       "sortable": [
         "code",
@@ -1495,14 +1496,47 @@
       ],
       "filterable": [
         "type",
-        "parentId"
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
       ],
       "codeColumn": "code",
       "defaultSort": {
         "column": "code",
         "dir": "asc"
       },
-      "writable": false,
+      "writable": true,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": [
+        "account.accountType"
+      ]
+    },
+    {
+      "key": "accountGroups",
+      "path": "accounting/account-groups",
+      "table": "accountGroups",
+      "module": "accounting",
+      "entity": "account_group",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "writable": true,
       "bespoke": false,
       "deletable": true,
       "contracts": []
@@ -4058,13 +4092,350 @@
   ],
   "endpoints": [
     {
+      "id": "API-ACCOUNTGROUPS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/accounting/account-groups",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/accounting/account-groups",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Create one row — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/accounting/account-groups/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Soft-delete one row — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/account-groups/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/accounting/account-groups/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Update one row (optimistic concurrency on version) — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-ACCOUNTING-ACCOUNT-GROUPS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/accounting/account-groups/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/accounting/account-groups/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Soft-delete many rows — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/accounting/account-groups/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Apply one patch to many rows — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-ACCOUNTGROUPS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/accounting/account-groups/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — account_group.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account_group",
+      "table": "accountGroups",
+      "search": [
+        "name",
+        "nameAr",
+        "codePrefixStart"
+      ],
+      "sortable": [
+        "codePrefixStart",
+        "name"
+      ],
+      "filterable": [
+        "parentId"
+      ],
+      "defaultSort": {
+        "column": "codePrefixStart",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+      ]
+    },
+    {
       "id": "API-CHARTOFACCOUNTS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/accounting/coa",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
+      "contracts": [
+        "account.accountType"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — account.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
@@ -4075,7 +4446,8 @@
       "table": "chartOfAccounts",
       "search": [
         "code",
-        "name"
+        "name",
+        "nameAr"
       ],
       "sortable": [
         "code",
@@ -4084,7 +4456,156 @@
       ],
       "filterable": [
         "type",
-        "parentId"
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/accounting/coa",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Create one row — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/accounting/coa/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Soft-delete one row — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/coa/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Read one row by ULID or business code — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
       ],
       "defaultSort": {
         "column": "code",
@@ -4096,29 +4617,31 @@
       "tests": [
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
-        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
-      "id": "API-CHARTOFACCOUNTS-GETID",
-      "method": "GET",
+      "id": "API-CHARTOFACCOUNTS-PATCHID",
+      "method": "PATCH",
       "path": "/api/v1/accounting/coa/:id",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
-      "purpose": "Read one row by ULID or business code — account.",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Update one row (optimistic concurrency on version) — account.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
-      "permissionAction": "v",
+      "permissionAction": "e",
       "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
       "branchScope": "branch_id where the principal is branch-scoped",
       "entity": "account",
       "table": "chartOfAccounts",
       "search": [
         "code",
-        "name"
+        "name",
+        "nameAr"
       ],
       "sortable": [
         "code",
@@ -4127,17 +4650,20 @@
       ],
       "filterable": [
         "type",
-        "parentId"
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
       ],
       "defaultSort": {
         "column": "code",
         "dir": "asc"
       },
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
@@ -4167,9 +4693,105 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.accountType"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/accounting/coa/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Soft-delete many rows — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CHARTOFACCOUNTS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/accounting/coa/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "contracts": [
+        "account.accountType"
+      ],
+      "purpose": "Apply one patch to many rows — account.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "account",
+      "table": "chartOfAccounts",
+      "search": [
+        "code",
+        "name",
+        "nameAr"
+      ],
+      "sortable": [
+        "code",
+        "name",
+        "balanceHalalas"
+      ],
+      "filterable": [
+        "type",
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
+      ],
+      "defaultSort": {
+        "column": "code",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -4180,7 +4802,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "accounting",
-      "contracts": [],
+      "contracts": [
+        "account.accountType"
+      ],
       "purpose": "Export the filtered collection as a file — account.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "accounting",
@@ -4191,7 +4815,8 @@
       "table": "chartOfAccounts",
       "search": [
         "code",
-        "name"
+        "name",
+        "nameAr"
       ],
       "sortable": [
         "code",
@@ -4200,7 +4825,10 @@
       ],
       "filterable": [
         "type",
-        "parentId"
+        "parentId",
+        "accountType",
+        "groupId",
+        "deprecated"
       ],
       "defaultSort": {
         "column": "code",
@@ -4663,7 +5291,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.ACCOUNT_CLASSES"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
@@ -4759,7 +5389,10 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.ACCOUNT_CLASSES",
+        "account.AccountClass"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
@@ -8789,6 +9422,7 @@
       "contracts": [],
       "capability": "CAP-GOVERNANCE",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-AUDIT-LOG-READ-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-COMPLIANCE-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
@@ -10276,6 +10910,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
@@ -10322,6 +10957,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
       ]
@@ -10862,7 +11498,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.accountType"
+      ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-BUDGETS-TEST-TS"
@@ -10894,6 +11532,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "account.accountType",
         "budget.budgetCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -10927,6 +11566,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "account.accountType",
         "budget.budgetUpdate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -10969,6 +11609,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "account.accountType",
         "budget.BudgetStatus",
         "budget.budgetTransition",
         "budget.canBudgetTransition"
@@ -29499,6 +30140,7 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
@@ -33493,6 +34135,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-APP-E2E-EMPLOYEE-ONBOARDING-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-LEAVEREQUESTS-SPEC-TS",
         "TS-APP-TESTS-HR-OVERVIEW-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
@@ -33539,6 +34182,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-APP-E2E-EMPLOYEE-ONBOARDING-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-LEAVEREQUESTS-SPEC-TS",
         "TS-APP-TESTS-HR-OVERVIEW-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
@@ -50510,6 +51154,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-SUBSCRIPTION-TEST-TS"
       ]
     },

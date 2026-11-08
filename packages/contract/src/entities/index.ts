@@ -46,6 +46,8 @@ export * from './budget'
 /* Phase 1 of the finance plan (docs/plans/FINANCE_ODOO_PARITY_PLAN.md): the
  * chart of accounts, manual journal entries and the fiscal period lock. */
 export * from './ledger'
+/* -- finance F1-01: chart of accounts (Odoo account.account) and account groups -- */
+export * from './account'
 export * from './reorder'
 export * from './portal'
 export * from './compliance'

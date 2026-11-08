@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -8,7 +8,7 @@
     "screensOnJourneys": 51,
     "screenCalls": 105,
     "screensInScopeLedger": 439,
-    "endpointsInRegistry": 1439,
+    "endpointsInRegistry": 1453,
     "excludedScreens": 78,
     "supportingMvpScreens": 224,
     "notOnJourneys": {

@@ -142,6 +142,154 @@ export class GovAccessNotConfigured extends Error {
   }
 }
 
+/* ── asynchronous providers, and their callbacks (row G-01) ───────────────
+ *
+ *  Everything above is enough for `manual`: a staff member is standing at the
+ *  counter, so asking and answering are one moment. No authority works that
+ *  way. Nafath-style checks push a prompt to the person's phone and answer
+ *  when they approve it — seconds later, or never. An adapter for one cannot
+ *  implement `verify` honestly, because there is nothing to return when it is
+ *  called.
+ *
+ *  So the asynchronous half is a **separate, optional** interface rather than
+ *  extra methods every adapter must stub out. `manual` does not implement it
+ *  and should not: a staff member has no callback. A caller asks for the
+ *  asynchronous capability explicitly and is refused when the adapter has
+ *  none, which is why `supportsAsyncIdentity` is a type guard and not a
+ *  boolean field somebody could set wrongly.
+ *
+ *  The split mirrors `routes/payments.ts`, which solved the same problem for
+ *  Moyasar: `verifySignature` over the raw bytes, **then** `readDelivery` to
+ *  parse them. Keeping them apart is the whole security argument — a single
+ *  `handleCallback` that did both would hide the ordering inside an adapter
+ *  where nothing can test it. Here the order is enforced once, in
+ *  `gov/identity-callbacks.ts`, and tested.
+ *
+ *  Nothing here names an endpoint, a header, a field or a signing algorithm.
+ *  Those are the provider's and are open questions in
+ *  `docs/gov-access/identity-verification.md`.
+ */
+
+/** A check that has been started and will be answered later. */
+export interface StartedIdentityVerification {
+  /** The provider's own handle for the check in flight. What `getResult` is
+   *  asked about, and what a callback is matched against. */
+  providerReference: string
+  /** Where to send the person to approve the check, when the provider works
+   *  that way. Null when it does not — a push to their phone needs no
+   *  redirect. */
+  redirectUrl: string | null
+  /** ISO-8601. When this stops being answerable, so a caller that polls past
+   *  it is told `closed` rather than left on `pending` for ever. */
+  expiresAt: string
+}
+
+/** Where a started check stands.
+ *
+ *  Three cases, and deliberately **no `failed`** — the same reasoning as
+ *  `verify` above. A provider that declines to establish an identity has not
+ *  established that the requester is an impostor; it has established nothing.
+ *  So `closed` carries a reason and is explicitly *not* a verification: it
+ *  tells a caller to stop polling, and nothing more. The only case that may
+ *  ever be written onto a request as a verification is `established`, which
+ *  is the only one carrying an `IdentityVerificationOutcome`. */
+export type PendingIdentityVerification =
+  | { status: 'pending' }
+  | { status: 'established'; outcome: IdentityVerificationOutcome }
+  | { status: 'closed'; reason: string }
+
+/** One provider callback, exactly as it arrived.
+ *
+ *  Raw bytes and raw headers, never a parsed object: a signature is computed
+ *  over the bytes the provider sent, and a body that has been parsed and
+ *  re-serialized is a different string that will not verify. */
+export interface IdentityCallbackDelivery {
+  /** The unparsed request body. */
+  rawBody: Buffer
+  /** The request headers, lowercased. Which one carries the signature is the
+   *  provider's business and an open question. */
+  headers: Readonly<Record<string, string | undefined>>
+  /** ISO-8601, when we received it — for the replay window, which is ours to
+   *  enforce rather than the provider's to promise. */
+  receivedAt: string
+}
+
+/** What a verified, parsed delivery turned out to say. */
+export interface IdentityCallbackEnvelope {
+  /** The provider's id for **this delivery**, which de-duplication keys on.
+   *  Distinct from `providerReference`: a provider may redeliver the same
+   *  answer about the same check many times, and each delivery has its own
+   *  id. */
+  deliveryId: string
+  /** Which started check this delivery is about. Null when the adapter cannot
+   *  tell, which is a delivery we acknowledge and act on no further. */
+  providerReference: string | null
+  /** A short label for the log — the provider's event type. */
+  eventType: string
+  /** What the delivery said about the check. */
+  result: PendingIdentityVerification
+}
+
+/** An adapter whose provider answers later, and calls back.
+ *
+ *  Extends `IdentityVerifier`, so such an adapter still has a `verify` — but
+ *  one that honestly refuses, since there is nothing to return synchronously.
+ *  The asynchronous trio is where its real work happens. */
+export interface AsyncIdentityVerifier extends IdentityVerifier {
+  /** Asks the provider to start a check. */
+  startVerification(
+    subject: IdentitySubject,
+    context: IdentityVerificationContext,
+  ): Promise<StartedIdentityVerification>
+  /** Where a started check stands now. Returns `pending` while the provider
+   *  has not answered — never a guess, and never an outcome the adapter
+   *  assembled itself. */
+  getResult(
+    providerReference: string,
+    context: IdentityVerificationContext,
+  ): Promise<PendingIdentityVerification>
+  /** Whether this delivery really came from the provider, judged over the raw
+   *  bytes. Called **before** `readDelivery`, and a false answer means the
+   *  bytes are never parsed. */
+  verifySignature(delivery: IdentityCallbackDelivery): boolean
+  /** Parses a delivery whose signature has already been verified. An adapter
+   *  may assume that and must not be the thing that checks it — see the
+   *  section header. */
+  readDelivery(delivery: IdentityCallbackDelivery): IdentityCallbackEnvelope
+}
+
+/** Whether an adapter can be driven asynchronously.
+ *
+ *  A type guard rather than a flag: the question is whether the three methods
+ *  are actually there, and a boolean field could say yes while one was
+ *  missing. */
+export function supportsAsyncIdentity(verifier: IdentityVerifier): verifier is AsyncIdentityVerifier {
+  const candidate = verifier as Partial<AsyncIdentityVerifier>
+  return (
+    typeof candidate.startVerification === 'function' &&
+    typeof candidate.getResult === 'function' &&
+    typeof candidate.verifySignature === 'function' &&
+    typeof candidate.readDelivery === 'function'
+  )
+}
+
+/** A callback did not prove it came from the provider.
+ *
+ *  Raised for a missing signature, one that does not match, and a delivery
+ *  outside the replay window. One error and **one message** for all three: an
+ *  endpoint whose response distinguishes them tells whoever is probing it
+ *  which half of a forgery attempt was closer. The `reason` is for our own
+ *  log, never for the response body. */
+export class IdentityCallbackSignatureInvalid extends Error {
+  readonly reason: 'missing' | 'mismatch' | 'stale'
+
+  constructor(reason: 'missing' | 'mismatch' | 'stale') {
+    super('The identity-verification callback could not be verified.')
+    this.name = 'IdentityCallbackSignatureInvalid'
+    this.reason = reason
+  }
+}
+
 /** The integration named in the register for row G-01, and the doc file that
  *  holds the open questions. One place, so the route, the adapter and the
  *  register all name the same thing. */

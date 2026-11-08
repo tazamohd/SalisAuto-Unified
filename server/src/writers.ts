@@ -177,6 +177,8 @@ import { timeClockPolicies } from './db/schema'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { STAFF_WRITERS } from './staff-writers'
 /* ── end pack U ── */
+/* ── finance F1-01: chart of accounts and account groups ── */
+import { COA_WRITERS } from './coa-writers'
 
 export interface WriteContext {
   tx: Tx
@@ -1773,6 +1775,8 @@ const RAW_WRITERS: Record<string, Writer> = {
    * like every other writer. */
   ...STAFF_WRITERS,
   /* ── end pack U ── */
+  /* ── finance F1-01: chartOfAccounts, accountGroups — see `coa-writers.ts`. ── */
+  ...COA_WRITERS,
 
 
   /* ── NS7 insurance providers ── A tenant-owned register, writable through

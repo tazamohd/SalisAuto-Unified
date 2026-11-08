@@ -18,7 +18,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 310 |
+| data backed | 311 |
 | e2e covered | 439 |
 | content asserted | 439 |
 | rendered without assertion | 0 |
@@ -40,6 +40,10 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crud read | 224 |
 | crud update | 62 |
 | crud delete | 39 |
+| crud create | 64 |
+| crud read | 222 |
+| crud update | 63 |
+| crud delete | 40 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
 | production ready | 25 |

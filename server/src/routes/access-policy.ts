@@ -15,6 +15,13 @@
  *  that loop: the only way to become an administrator is to hold a role the
  *  shipped table calls one.
  *
+ *  **Only an active access model may be chosen.** `ACTIVE_ACCESS_MODELS` in
+ *  the contract is the switch (role-based access only, as of 2026-11-07).
+ *  `PATCH` refuses any other model with 422 and the reason in both languages;
+ *  `GET` reports the model *in force* — a row that still names an inactive
+ *  model reads as the shipped default, exactly as the policy loader reads it
+ *  for every request — plus the list of models the panel may offer.
+ *
  *  **Writes are upserts on (user, module).** One cell per user per module is
  *  the whole data model; `PUT` is therefore the honest verb, and it revives a
  *  soft-deleted row rather than racing the partial unique index with an insert
@@ -28,8 +35,11 @@
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
+  ACTIVE_ACCESS_MODELS,
+  INACTIVE_ACCESS_MODEL_MESSAGE,
   accessModel as accessModelEnum,
   branchConfinement as branchConfinementEnum,
+  isAccessModelActive,
   rbacActions,
   rbacModule,
   DEFAULT_ACCESS_POLICY,
@@ -38,7 +48,7 @@ import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
 import { orgAccessPolicy, userAccessGrants, users } from '../db/schema'
 import { withTenant } from '../db/tenant'
-import { badRequest, notFound } from '../http/errors'
+import { ApiError, badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requireStaticPermission } from '../security/permissions'
 import { invalidateAccessPolicy, invalidateUserGrants } from '../security/user-access'
@@ -81,14 +91,20 @@ export function registerAccessPolicyRoutes(app: import('fastify').FastifyInstanc
         .from(orgAccessPolicy)
         .where(and(eq(orgAccessPolicy.orgId, principal.orgId), isNull(orgAccessPolicy.deletedAt)))
         .limit(1)
+      const stored = row ? accessModelEnum.safeParse(row.accessModel) : null
+      const storedModel = stored?.success ? stored.data : DEFAULT_ACCESS_POLICY.accessModel
       return {
         policy: row
-          ? { accessModel: row.accessModel, branchConfinement: row.branchConfinement }
+          ? {
+              accessModel: isAccessModelActive(storedModel) ? storedModel : DEFAULT_ACCESS_POLICY.accessModel,
+              branchConfinement: row.branchConfinement,
+            }
           : { ...DEFAULT_ACCESS_POLICY },
         /* Said plainly, because "no row" and "the defaults" are the same
          * answer and an administrator deciding whether to change something
          * should know which one they are looking at. */
         configured: !!row,
+        activeAccessModels: [...ACTIVE_ACCESS_MODELS],
       }
     })
   })
@@ -97,6 +113,12 @@ export function registerAccessPolicyRoutes(app: import('fastify').FastifyInstanc
     const principal = principalOf(request)
     requireStaticPermission(principal, MODULE, 'e')
     const body = parse(policyPatch, request.body)
+    if (body.accessModel !== undefined && !isAccessModelActive(body.accessModel)) {
+      throw new ApiError('rule_violated', INACTIVE_ACCESS_MODEL_MESSAGE.en, {
+        field: 'accessModel',
+        messages: INACTIVE_ACCESS_MODEL_MESSAGE,
+      })
+    }
 
     const result = await withTenant(deps.db, principal, async (tx) => {
       const [existing] = await tx
@@ -108,8 +130,16 @@ export function registerAccessPolicyRoutes(app: import('fastify').FastifyInstanc
       const before = existing
         ? { accessModel: existing.accessModel, branchConfinement: existing.branchConfinement }
         : { ...DEFAULT_ACCESS_POLICY }
+      /* A confinement-only change on a row that still names an inactive model
+       * brings the row in line with what is in force, so the audit entry's
+       * `after` is the policy the tenant actually runs. */
+      const storedModel = accessModelEnum.safeParse(before.accessModel)
+      const modelInForce =
+        storedModel.success && isAccessModelActive(storedModel.data)
+          ? storedModel.data
+          : DEFAULT_ACCESS_POLICY.accessModel
       const after = {
-        accessModel: body.accessModel ?? before.accessModel,
+        accessModel: body.accessModel ?? modelInForce,
         branchConfinement: body.branchConfinement ?? before.branchConfinement,
       }
 
@@ -147,7 +177,7 @@ export function registerAccessPolicyRoutes(app: import('fastify').FastifyInstanc
     invalidateAccessPolicy(principal.orgId)
     /* Org-wide: the model change rewrites what every stored grant means. */
     invalidateUserGrants(principal.orgId)
-    return { policy: result, configured: true }
+    return { policy: result, configured: true, activeAccessModels: [...ACTIVE_ACCESS_MODELS] }
   })
 
   app.get('/admin/user-access-grants', async (request) => {
