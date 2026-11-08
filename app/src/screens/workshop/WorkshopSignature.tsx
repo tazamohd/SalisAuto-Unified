@@ -1,14 +1,11 @@
 import { useRef, useState } from 'react'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { useNavigate } from 'react-router'
-import { BackLink } from '@/components/ui/BackLink'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/lib/cn'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { formatSar, parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -18,6 +15,7 @@ import { RepositoryError } from '@/data/repository'
 import { uploadDeliverySignature } from './delivery-api'
 import { useJobStage } from './useJobStage'
 import { StageNotice } from './StageNotice'
+import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 
 /** The live invoice row carries the total the server computed (F-029); the
  *  fixture row carries only the pre-formatted `amount`. */
@@ -141,27 +139,17 @@ export function WorkshopSignature() {
   }
 
   return (
-    <div className="flex max-w-[900px] flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
-
-      <PageHeader
-        icon="PenTool"
-        title={t('Customer Signature')}
-        subtitle={<span dir="ltr">{stage.job ? `${stage.job.id} · ${stage.job.cust}` : '—'}</span>}
-        compact={isMobile}
-      />
+    <div className="flex flex-col gap-6">
+      <StageHeader stage="Delivery" title="Customer Signature" titleEn="Customer Signature" job={stage.job} />
 
       <StageNotice stage={stage} />
 
-      <Panel icon="FileText" title={t('Job Summary')}>
-        <FieldGrid>
-          <ReadField label={t('Job Card')} value={stage.job?.id ?? '—'} code emphasis />
-          <ReadField label={t('Customer')} value={stage.job?.cust ?? '—'} emphasis />
-          <ReadField label={t('Vehicle')} value={stage.job?.veh ?? '—'} />
-          <ReadField label={t('Service')} value={stage.job?.svc ? t(stage.job.svc) : '—'} />
+      <StagePanel icon="FileText" title="Job Summary">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <InfoField label={t('Service')} value={stage.job?.svc ? t(stage.job.svc) : '—'} />
           {/* The customer is asked to accept this total, so an unfinished or
             * failed read must not read as "No invoice yet". */}
-          <ReadField
+          <InfoField
             label={t('Total Amount')}
             value={
               invoices.isLoading
@@ -172,10 +160,10 @@ export function WorkshopSignature() {
                     ? formatSar(totalSar)
                     : t('No invoice yet')
             }
-            code emphasis
+            code={totalSar != null && !invoices.isLoading && !invoices.isError}
           />
-          <ReadField label={t('Date & Time')} value={signedAt} />
-        </FieldGrid>
+          <InfoField label={t('Date & Time')} value={signedAt} code />
+        </div>
         {/* The invoice read's own states (BLK-013 pack U). A failed read used
           * to print "No invoice yet" — a claim about the job the screen could
           * not make — and a job with no invoice now says what that means for
@@ -195,22 +183,18 @@ export function WorkshopSignature() {
             description={t('The customer can still sign for the work; the total appears here once an invoice is raised.')}
           />
         ) : null}
-      </Panel>
+      </StagePanel>
 
-      <Card className="flex flex-col gap-3.5 rounded-lg p-5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-heading">{t('Sign Below')}</h2>
-          <button
-            type="button"
-            onClick={clear}
-            disabled={!hasSignature}
-            className="flex h-[30px] cursor-pointer items-center gap-1.5 rounded-md border border-border bg-transparent px-3 font-action text-xs text-muted transition-colors hover:border-salis-orange hover:text-salis-orange disabled:cursor-not-allowed disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-          >
-            <Icon name="Eraser" size={13} />
+      <StagePanel
+        icon="PenTool"
+        title="Sign Below"
+        action={
+          <Button variant="secondary" size="sm" onClick={clear} disabled={!hasSignature}>
+            <Icon name="Eraser" size={14} />
             {t('Clear')}
-          </button>
-        </div>
-
+          </Button>
+        }
+      >
         <div className="relative">
           <canvas
             ref={canvasRef}
@@ -221,44 +205,55 @@ export function WorkshopSignature() {
             onPointerUp={end}
             onPointerLeave={end}
             aria-label={t('Sign Below')}
-            className={`${isMobile ? 'h-[160px]' : 'h-[220px]'} w-full touch-none rounded border-[1.5px] border-dashed border-border-strong bg-inset`}
+            className={`${isMobile ? 'h-[160px]' : 'h-[220px]'} w-full touch-none rounded-lg border-2 border-dashed border-border-strong bg-inset`}
           />
           {hasSignature ? null : (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-muted">
               <Icon name="PenTool" size={24} />
-              <span className="text-[13px]">{t('Tap to sign')}</span>
+              <span className="text-sm">{t('Tap to sign')}</span>
             </div>
           )}
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2.5">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input
             type="checkbox"
             checked={agreed}
             onChange={() => setAgreed((v) => !v)}
-            className="sr-only"
+            className="peer sr-only"
           />
           <span
             aria-hidden
             className={cn(
-              'flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[4px] transition-all duration-150',
+              'flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md transition-colors duration-200 motion-reduce:transition-none',
+              'peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-salis-blue',
               agreed
-                ? 'border-none bg-salis-gradient text-white'
-                : 'border-[1.5px] border-border-strong bg-inset text-transparent'
+                ? 'border-none bg-salis-blue text-white'
+                : 'border-2 border-border-strong bg-inset text-transparent'
             )}
           >
-            <Icon name="Check" size={12} strokeWidth={3} />
+            <Icon name="Check" size={14} strokeWidth={3} />
           </span>
-          <span className="text-[13px] text-body">
+          <span className="text-sm text-body">
             {t('I authorize the work described above and accept the total amount.')}
           </span>
         </label>
-      </Card>
+      </StagePanel>
 
-      <Button size="lg" className="self-end" onClick={() => void confirm()} disabled={!ready}>
-        <Icon name="CheckCircle" size={18} />
-        {submitting ? t('Saving...') : t('Confirm Signature')}
-      </Button>
+      <StageActions
+        primary={
+          <Button
+            size="lg"
+            className={isMobile ? 'flex-1' : 'min-w-[240px]'}
+            onClick={() => void confirm()}
+            loading={submitting}
+            disabled={!ready && !submitting}
+          >
+            <Icon name="CheckCircle" size={18} />
+            <Bilingual en="Confirm Signature" ar="تأكيد التوقيع" inline />
+          </Button>
+        }
+      />
     </div>
   )
 }

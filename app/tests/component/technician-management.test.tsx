@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TechnicianManagement } from '@/screens/hr/TechnicianManagement'
 import { repository, type CollectionKey } from '@/data/repository'
@@ -86,5 +86,26 @@ describe('TechnicianManagement (fixture build)', () => {
     await waitFor(() => {
       expect(screen.getAllByText('Nasser Al-Dosari').length).toBeGreaterThan(0)
     })
+  })
+
+  it('opens a technician profile from the list, read from the record itself', async () => {
+    await seed({ name: 'Profile Tech', specialty: 'Electrical', jobs: 3, rating: '4.7' })
+    const user = userEvent.setup()
+    renderWithProviders(<TechnicianManagement />, { role: 'owner', route: '/technician-management' })
+
+    const row = (await screen.findByText('Profile Tech')).closest('tr') as HTMLElement
+    await user.click(within(row).getByRole('link', { name: 'View profile' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Profile Tech' })).toBeInTheDocument()
+    // The record's own figures, not invented ones: three active jobs, 4.7.
+    expect(within(screen.getByRole('group', { name: 'Active Jobs' })).getByText('3')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Rating' })).getByText('4.7')).toBeInTheDocument()
+    // The edit form is not opened by following the link.
+    expect(screen.queryByText('Save Changes')).toBeNull()
+  })
+
+  it('says a technician is not found instead of showing another one', async () => {
+    renderWithProviders(<TechnicianManagement />, { role: 'owner', route: '/technician-management?tech=NOPE-0000' })
+    expect(await screen.findByText('Technician not found')).toBeInTheDocument()
   })
 })

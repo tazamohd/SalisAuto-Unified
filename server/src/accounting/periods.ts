@@ -16,7 +16,7 @@
  *  failure.
  *
  *  A month with no `fiscal_periods` row is open. There is no seeded calendar
- *  (see `drizzle/0150` for why), so "no row" is the overwhelmingly common case
+ *  (see `drizzle/0151` for why), so "no row" is the overwhelmingly common case
  *  and reading it as open is this module's job, in one place, so no caller has
  *  to remember that absence means permission.
  *

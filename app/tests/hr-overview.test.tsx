@@ -60,7 +60,7 @@ beforeEach(() => {
       _id: '01RUN0001',
       period: '2026-07',
       status: 'posted',
-      netPay: 'SAR 38,750.00',
+      netPay: '38,750.00 SAR',
       netPayHalalas: 3_875_000,
       postedAt: '2026-07-31T12:00:00.000Z',
     },
@@ -84,7 +84,7 @@ describe('the live overview', () => {
   it('surfaces the latest run’s status and server net total', () => {
     renderScreen(HRPayroll, { role: 'hr' })
     expect(screen.getAllByText('2026-07').length).toBeGreaterThan(0)
-    expect(screen.getByText('SAR 38,750.00')).toBeInTheDocument()
+    expect(screen.getByText('38,750.00 SAR')).toBeInTheDocument()
   })
 
   it('always links to the screens that do the work', () => {

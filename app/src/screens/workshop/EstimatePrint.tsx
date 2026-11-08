@@ -168,7 +168,7 @@ export function EstimatePrint() {
                     <td className="px-3 py-2.5 text-heading">
                       {rtl && line.descriptionAr ? line.descriptionAr : line.description}
                       {line.partSku && (
-                        <span className="ms-1.5 font-mono text-[10px] text-muted" dir="ltr">
+                        <span className="ms-1.5 font-mono text-xs text-muted" dir="ltr">
                           {line.partSku}
                         </span>
                       )}
@@ -209,7 +209,7 @@ export function EstimatePrint() {
             <span>{t('Estimated Total')}</span>
             <Money sar={amount} className="font-bold" />
           </div>
-          <p className="text-[10px] text-muted">
+          <p className="text-xs text-muted">
             {t('VAT is included and computed server-side at the ZATCA rate.')}
           </p>
         </div>
@@ -229,7 +229,7 @@ function Th({
 }) {
   return (
     <th
-      className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted ${
+      className={`px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted ${
         align === 'end' ? 'text-end' : 'text-start'
       } ${className}`}
     >

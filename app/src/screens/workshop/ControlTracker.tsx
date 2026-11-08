@@ -17,6 +17,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { railLabelFor, type JobStage } from './stages'
+import { moneyText } from '@/components/ui/Money'
 
 /** The pipeline's six columns are the rail steps the job walks before the
  *  paperwork stages (`invoiced`/`closed` stay off the board — stages.ts maps
@@ -66,8 +67,8 @@ const BAY_DATA = [
 ]
 
 const APPROVAL_QUEUE = [
-  { id: 'EST-0230', customer: 'Mohammed Hassan', vehicle: 'Lexus ES 350 2020', amount: 'SAR 3,600', sent: '2h ago', priority: 'high' },
-  { id: 'EST-0231', customer: 'Ahmed Al-Rashid', vehicle: 'Toyota Camry 2022', amount: 'SAR 1,250', sent: '45m ago', priority: 'medium' },
+  { id: 'EST-0230', customer: 'Mohammed Hassan', vehicle: 'Lexus ES 350 2020', amount: '3,600 SAR', sent: '2h ago', priority: 'high' },
+  { id: 'EST-0231', customer: 'Ahmed Al-Rashid', vehicle: 'Toyota Camry 2022', amount: '1,250 SAR', sent: '45m ago', priority: 'medium' },
 ]
 
 export function ControlTracker() {
@@ -146,7 +147,7 @@ export function ControlTracker() {
             >
               <span className="font-mono text-[13px] font-semibold text-salis-blue">{item.id}</span>
               <span className="flex-1 text-[13px] text-body">{item.customer} — {item.vehicle}</span>
-              <span className="font-mono text-[13px] font-semibold text-heading">{item.amount}</span>
+              <span className="font-mono text-[13px] font-semibold text-heading">{moneyText(item.amount)}</span>
               <PriorityBadge value={item.priority} label={t(item.priority)} />
               <span className="text-[11px] text-muted">{item.sent}</span>
             </div>
@@ -480,7 +481,7 @@ function PartsView({
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
                   <span>{t('Reorder at')} {part.reorder}</span>
-                  <span>{part.price}</span>
+                  <span dir="ltr" className="font-mono">{moneyText(part.price)}</span>
                 </div>
               </div>
             </Card>

@@ -108,14 +108,14 @@ function ReportCard({ link }: { link: ReportLink }) {
         <p className="flex items-center gap-2 text-sm font-bold text-heading">
           {t(link.name)}
           {link.gapped && !isLive ? (
-            <span className="rounded bg-salis-orange/[.12] px-1.5 py-0.5 text-[10px] font-semibold text-salis-orange-ink">
+            <span className="rounded bg-salis-orange/[.12] px-1.5 py-0.5 text-xs font-semibold text-salis-orange-ink">
               {t('Partial data')}
             </span>
           ) : null}
         </p>
         <p className="mt-0.5 text-[12px] text-muted">{t(link.description)}</p>
         {link.countKey ? (
-          <p className="mt-1.5 text-[11px] text-muted">
+          <p className="mt-1.5 text-xs text-muted">
             {total == null ? (
               t('Counting…')
             ) : (
@@ -173,7 +173,7 @@ export function Reports() {
             >
               <span className="min-w-0">
                 <span className="block text-[13px] font-semibold text-heading">{row.name}</span>
-                <span className="mt-0.5 block text-[11px] text-muted">
+                <span className="mt-0.5 block text-xs text-muted">
                   <span dir="ltr" className="font-mono">
                     {row.source || '—'}
                   </span>

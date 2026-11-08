@@ -41,7 +41,7 @@ const APPROVED = {
   id: 'EST-0300',
   cust: 'Hind',
   veh: 'Lexus ES',
-  amount: 'SAR 460',
+  amount: '460 SAR',
   status: 'approved',
   jobCardId: '01JOB00000000000000000000D',
 } as unknown as EstimateRow
@@ -50,7 +50,7 @@ const ISSUED = {
   _id: '01JINV0000000000000000000A',
   id: 'INV-2026-0300',
   cust: 'Hind',
-  amount: 'SAR 460',
+  amount: '460 SAR',
   due: '2026-10-30',
   status: 'unpaid',
   totalHalalas: 46000,

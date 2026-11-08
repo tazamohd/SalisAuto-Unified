@@ -1,13 +1,24 @@
-/* SALIS AUTO shadows, glows, motion */
+/* SALIS AUTO effects and motion.
+   The design has no shadows and no glows (MASTER §4, §13): cards are a raised
+   surface with a 1px line. The variables stay so `shadow`, `shadow-lg`,
+   `shadow-glow` and every `var(--shadow*)` keep resolving — to nothing.
+
+   The value is a zero transparent shadow, not `none`: Tailwind composes
+   box-shadow as a list (inset, ring-offset, ring, shadow), and `none` inside
+   a list invalidates the whole declaration — which would also erase the
+   `ring-*` focus ring on any element that carries a `shadow` class. */
 :root{
---shadow-sm:0px 1px 2px 0px rgba(1,1,1,0.06),0px 1px 3px 0px rgba(1,1,1,0.1);
---shadow:0px 1px 3px 1px rgba(1,1,1,0.1),0px 1px 2px 0px rgba(0,0,0,0.15);
---shadow-lg:0px 4px 6px -2px rgba(1,1,1,0.05),0px 12px 16px -4px rgba(1,1,1,0.1);
---shadow-drop-100:0px 1px 4px 0px rgba(1,1,1,0.1);
---glow-blue:0 4px 12px rgba(10,94,215,0.3);
---glow-blue-lg:0 8px 24px rgba(10,94,215,0.1);
---glow-hover:0 0 0 2px rgba(11,179,255,0.3),0 8px 16px rgba(10,94,215,0.15);
---shadow-primary-btn:0 10px 15px -3px rgba(10,94,215,0.25);
+--shadow-sm:0 0 transparent;
+--shadow:0 0 transparent;
+--shadow-md:0 0 transparent;
+--shadow-lg:0 0 transparent;
+--shadow-xl:0 0 transparent;
+--shadow-2xl:0 0 transparent;
+--shadow-drop-100:0 0 transparent;
+--glow-blue:0 0 transparent;
+--glow-blue-lg:0 0 transparent;
+--glow-hover:0 0 transparent;
+--shadow-primary-btn:0 0 transparent;
 --ease:cubic-bezier(0.4,0,0.2,1); /* @kind other */
 --dur-fast:0.2s; /* @kind other */
 --dur-med:0.3s; /* @kind other */

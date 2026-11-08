@@ -1765,7 +1765,7 @@ const RAW_WRITERS: Record<string, Writer> = {
    * What this writer refuses, and why each refusal is here rather than left to
    * the database:
    *
-   *  - `code` and `type` are not in `accountUpdate` at all, and `drizzle/0148`
+   *  - `code` and `type` are not in `accountUpdate` at all, and `drizzle/0149`
    *    adds a trigger that refuses to change either on any path. The contract
    *    gives the route a clean 400; the trigger makes it true of a hand-run
    *    UPDATE as well. Re-coding an account strands every `journal_lines.account_code`

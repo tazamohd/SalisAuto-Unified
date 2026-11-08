@@ -203,7 +203,7 @@ export function ClientPortalNotificationPreferences() {
   return (
     <PortalPage icon="Bell" title={title} subtitle={subtitle}>
       <div className="grid grid-cols-1 gap-6">
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
               <Icon name="SlidersHorizontal" size={16} />
@@ -281,7 +281,7 @@ export function ClientPortalNotificationPreferences() {
           </div>
         </Card>
 
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden>
               <Icon name="Megaphone" size={16} />

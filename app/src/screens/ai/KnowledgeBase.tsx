@@ -162,7 +162,7 @@ export function KnowledgeBase() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <PageHeader icon="Library" title={t('Knowledge Base')} subtitle={t('AI Platform')} />
+        <PageHeader title="Knowledge Base" titleEn="Knowledge Base" subtitle="AI Platform" />
         <div className="flex gap-2.5">
           <Search value={search} onChange={setSearch} placeholder={t('Search articles...')} className="w-full sm:w-[260px]" compact />
           {addArticle}
@@ -173,7 +173,7 @@ export function KnowledgeBase() {
         {categories.map((cc) => (
           <Card
             key={cc.name}
-            className="cursor-pointer rounded-xl p-4 shadow-sm transition-all hover:border-salis-blue/[.3] hover:shadow-lg"
+            className="cursor-pointer rounded-lg p-4 transition-colors hover:border-salis-blue/[.3]"
           >
             <span className="flex rounded-[10px] p-2 bg-tint-blue text-salis-blue">
               <Icon name={cc.icon} size={18} />
@@ -189,7 +189,7 @@ export function KnowledgeBase() {
         {listState ?? filtered.map((a) => (
           <Card
             key={a._id ?? a.id}
-            className="flex cursor-pointer items-center gap-3.5 rounded-[14px] p-4 shadow-sm transition-all hover:border-salis-blue/[.2]"
+            className="flex cursor-pointer items-center gap-3.5 rounded-lg p-4 transition-colors hover:border-salis-blue/[.2]"
           >
             <span className="flex rounded-[10px] p-2 bg-tint-blue text-salis-blue">
               <Icon name="FileText" size={16} />

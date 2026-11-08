@@ -8,7 +8,7 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
 
@@ -136,7 +136,7 @@ export function EmailMarketingCampaigns() {
   if (isError) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Mail" title={t('Email Campaigns')} subtitle={t('Email marketing campaign management')} />
+        <PageHeader title="Email Campaigns" titleEn="Email Campaigns" subtitle="Email marketing campaign management" />
         <Card className="p-6">
           <ErrorState description={error?.message} onRetry={() => void refetch()} />
         </Card>
@@ -181,7 +181,7 @@ export function EmailMarketingCampaigns() {
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Mail" title={t('Email Campaigns')} subtitle={t('Marketing')} />
+        <PageHeader title="Email Campaigns" titleEn="Email Campaigns" subtitle="Marketing" />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
             <Card key={k.label} className="rounded-lg p-3">
@@ -199,7 +199,7 @@ export function EmailMarketingCampaigns() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <div className="flex items-center justify-between">
-        <PageHeader icon="Mail" title={t('Email Campaigns')} subtitle={t('Email marketing campaign management')} />
+        <PageHeader title="Email Campaigns" titleEn="Email Campaigns" subtitle="Email marketing campaign management" />
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">

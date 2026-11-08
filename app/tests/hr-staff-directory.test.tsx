@@ -58,7 +58,7 @@ function employee(over: Record<string, unknown> = {}) {
     departmentId: '01DEPT',
     hireDate: '2024-02-01',
     status: 'active',
-    salary: 'SAR 6,500.00',
+    salary: '6,500.00 SAR',
     salaryHalalas: 650_000,
     ...over,
   }
@@ -72,14 +72,14 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks())
 
 describe('the live directory', () => {
-  it('lists an employee with name, title, department and status — and no salary', () => {
+  it('lists an employee with number, name, title, department and salary', () => {
     renderScreen(StaffDirectory, { role: 'hr' })
-    const list = screen.getByRole('list')
-    expect(within(list).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
-    expect(within(list).getByText('Technician · Workshop Operations')).toBeInTheDocument()
-    expect(within(list).getByText('active')).toBeInTheDocument()
-    // The board's list does not draw pay, so a glance at the screen never shows it.
-    expect(within(list).queryByText('6,500.00')).not.toBeInTheDocument()
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('EMP-0001')).toBeInTheDocument()
+    expect(within(table).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
+    expect(within(table).getByText('Technician')).toBeInTheDocument()
+    expect(within(table).getByText('Workshop Operations')).toBeInTheDocument()
+    expect(within(table).getByText('6,500.00')).toBeInTheDocument()
   })
 
   it('opens the employee detail with the full record', () => {
@@ -97,12 +97,11 @@ describe('salary redaction is respected', () => {
     // hides pay from. The row must show the redaction, not a fabricated 0.
     rows.employees = [employee({ salary: null, salaryHalalas: null })]
     renderScreen(StaffDirectory, { role: 'hr' })
-    fireEvent.click(screen.getByText('Yousef Al-Otaibi'))
 
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByLabelText('Salary hidden for your role')).toBeInTheDocument()
-    expect(within(dialog).queryByText('0.00')).not.toBeInTheDocument()
-    expect(within(dialog).queryByText('SAR 0.00')).not.toBeInTheDocument()
+    const table = screen.getByRole('table')
+    expect(within(table).getByLabelText('Salary hidden for your role')).toBeInTheDocument()
+    expect(within(table).queryByText('0.00')).not.toBeInTheDocument()
+    expect(within(table).queryByText('0.00 SAR')).not.toBeInTheDocument()
   })
 })
 

@@ -13,7 +13,7 @@
  *
  *  **The columns are the create schema's field names**, not the export's. The
  *  export (`GET /{collection}/export`) serves the *presented* row — formatted
- *  labels such as `"SAR 1,840"` and derived counts such as `vehicles` — which is
+ *  labels such as `"1,840 SAR"` and derived counts such as `vehicles` — which is
  *  what a person reading a spreadsheet wants and exactly what an importer must
  *  never trust back. So a file exported and re-imported unchanged is refused
  *  with "unknown column", which is the honest answer: the server owns those

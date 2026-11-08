@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Badge } from '@/components/ui/Badge'
+import { MonoId } from '@/components/ui/MonoId'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Money } from '@/components/ui/Money'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
@@ -25,14 +26,19 @@ import { useCollection, type RowOf } from '@/data/useCollection'
 
 type PurchaseOrder = RowOf<'purchaseOrders'>
 
-const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }> = {
-  draft: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
-  approved: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  sent: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
-  receiving: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-  received: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
-  closed: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
+/** Order status → chip tone (MASTER §2): receiving is under way, a received
+ *  order is finished, draft and closed are neutral. */
+const STATUS_TONE: Record<PurchaseOrder['status'], StatusTone> = {
+  draft: 'neutral',
+  approved: 'progress',
+  sent: 'progress',
+  receiving: 'progress',
+  received: 'done',
+  closed: 'neutral',
 }
+
+/** The statuses `GoodsReceipt` books a receipt against. */
+const RECEIVABLE: readonly PurchaseOrder['status'][] = ['approved', 'sent', 'receiving', 'received']
 
 const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
   draft: 'Draft',
@@ -49,12 +55,21 @@ export function PurchaseOrdersList() {
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
 
   const columns: Column<PurchaseOrder>[] = [
-    { header: 'PO Number', cell: (po) => po.code, code: true },
+    {
+      header: 'PO Number',
+      // An approved order is received on its own screen (stage 4 of the parts flow).
+      cell: (po) => (
+        <MonoId
+          id={po.code}
+          to={RECEIVABLE.includes(po.status) ? `/goods-receipt/${encodeURIComponent(po.code)}` : undefined}
+        />
+      ),
+    },
     { header: 'Supplier', cell: (po) => po.supplierName },
     { header: 'Total', cell: (po) => <Money sar={po.totalHalalas / 100} className="font-medium text-heading" /> },
     { header: 'Ordered', cell: (po) => <span className="text-muted">{po.orderedAt ?? '—'}</span> },
     { header: 'Expected', cell: (po) => <span className="text-muted">{po.expectedAt ?? '—'}</span> },
-    { header: 'Status', cell: (po) => <Badge background={STATUS_STYLES[po.status].bg} color={STATUS_STYLES[po.status].fg}>{t(STATUS_LABEL[po.status])}</Badge> },
+    { header: 'Status', cell: (po) => <StatusChip tone={STATUS_TONE[po.status]}>{t(STATUS_LABEL[po.status])}</StatusChip> },
   ]
 
   if (isLoading) return <Loading label={t('Loading purchase orders...')} />
@@ -72,7 +87,7 @@ export function PurchaseOrdersList() {
           <MobileCardHeader
             title={po.code}
             code
-            trailing={<Badge background={STATUS_STYLES[po.status].bg} color={STATUS_STYLES[po.status].fg}>{t(STATUS_LABEL[po.status])}</Badge>}
+            trailing={<StatusChip tone={STATUS_TONE[po.status]}>{t(STATUS_LABEL[po.status])}</StatusChip>}
           />
           <MobileCardRow label={t('Supplier')} value={po.supplierName} />
           <MobileCardRow label={t('Total')}>
@@ -104,7 +119,7 @@ export function PurchaseOrdersList() {
           { label: 'Receiving', value: orders.filter((p) => p.status === 'receiving').length.toString(), icon: 'Truck' },
           { label: 'Received', value: orders.filter((p) => p.status === 'received').length.toString(), icon: 'PackageCheck' },
         ].map((stat) => (
-          <Card key={stat.label} className="rounded-2xl p-5 shadow-sm">
+          <Card key={stat.label} className="p-5">
             <div className="flex items-center gap-3">
               <span className="flex rounded-xl p-2.5 bg-tint-blue text-salis-blue" aria-hidden>
                 <Icon name={stat.icon} size={20} />

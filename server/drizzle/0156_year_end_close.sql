@@ -57,7 +57,7 @@
 -- is in a different fiscal year from the one it is undoing, and `reversal` is
 -- not a source any report excludes — so the undone year's revenue would
 -- reappear as the *next* year's trading. Whether a closed year may be reopened
--- at all is the open question `drizzle/0150` already recorded for the tax
+-- at all is the open question `drizzle/0151` already recorded for the tax
 -- adviser; nothing here assumes an answer.
 --
 --                                                     all CHECKs are safe
@@ -69,7 +69,7 @@
 --
 --                                                            row security
 --
--- The style of `0150_fiscal_periods.sql`, which is the discipline 0078 settled
+-- The style of `0151_fiscal_periods.sql`, which is the discipline 0078 settled
 -- and 0086 applied everywhere: ENABLE + FORCE, `p_tenant` permissive,
 -- `r_branch` restrictive, `r_self` denying a self-scoped login and
 -- `r_external` denying supplier logins — a year-end close is the books' own

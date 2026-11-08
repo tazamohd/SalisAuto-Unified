@@ -304,7 +304,7 @@ export function registerLedgerRoutes(app: FastifyInstance, deps: LedgerDeps): vo
        * only the close). So the undone year's revenue and expense would
        * reappear as *this* year's trading in the P&L, the BI charts and
        * `net-income-by-year`, while retained earnings moved back. Whether a
-       * closed year may be reopened at all is `drizzle/0150`'s open question
+       * closed year may be reopened at all is `drizzle/0151`'s open question
        * for the tax adviser; until it is answered there is deliberately no
        * un-close path, rather than one that silently misreports two years. */
       if (original.source === YEAR_END_CLOSE_SOURCE) {

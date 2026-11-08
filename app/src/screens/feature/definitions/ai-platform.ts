@@ -198,7 +198,7 @@ export const AI_PLATFORM_DEFS: readonly FeatureDef[] = [
     stats: [
       { label: 'Energy Used', value: '0 kWh', caption: 'This month', highlight: true },
       { label: 'Renewable', value: '0%', caption: 'Of total', tone: 'info' },
-      { label: 'Cost', value: 'SAR 0.00', caption: 'This month' },
+      { label: 'Cost', value: '0.00 SAR', caption: 'This month' },
       { label: 'CO₂ Saved', value: '0kg', caption: 'Vs grid only' },
     ],
     sections: [

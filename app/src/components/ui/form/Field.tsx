@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Chip, ChipGroup } from '../Chip'
 import { Icon } from '../Icon'
-import { Input } from '../Input'
+import { FIELD_HEIGHTS, Input, fieldSurface } from '../Input'
 import { formatSar, parseSar } from '../Money'
 import { ScanButton } from '../CameraCapture'
 import { checkVin, normalizeVin } from '@/lib/vin'
@@ -41,6 +41,10 @@ export function Field({
   onSearch,
   searching,
   onPick,
+  optional,
+  autoFilled,
+  success,
+  size = 'md',
 }: FieldProps) {
   const { t } = usePreferences()
   const form = useFormContext()
@@ -55,7 +59,7 @@ export function Field({
   // A message the user has not yet earned is noise: errors wait for a blur, or
   // for the submit that refused the form.
   const showError = Boolean(error) && (form.touched[name] || form.submitted)
-  const describedBy = showError || hint ? messageId : undefined
+  const describedBy = showError || success || hint ? messageId : undefined
 
   const raw = form.values[name]
   const onBlur = () => form.markTouched(name)
@@ -87,11 +91,8 @@ export function Field({
           value={typeof raw === 'string' ? raw : ''}
           onChange={(event) => form.setValue(name, event.target.value)}
           className={cn(
-            'w-full resize-y rounded border bg-inset px-3.5 py-2.5 font-ui text-sm text-heading outline-none',
-            'transition-all duration-200 ease-salis',
-            'focus:border-salis-blue focus:bg-card focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-            showError ? 'border-salis-orange' : 'border-border'
+            fieldSurface({ invalid: showError, autoFilled }),
+            'min-h-11 w-full resize-y px-3.5 py-2.5 font-ui text-sm'
           )}
         />
       )
@@ -104,13 +105,7 @@ export function Field({
           required={required}
           value={typeof raw === 'string' ? raw : ''}
           onChange={(event) => form.setValue(name, event.target.value)}
-          className={cn(
-            'h-12 w-full rounded border bg-inset px-3 font-action text-sm text-heading outline-none',
-            'transition-all duration-200 ease-salis',
-            'focus:border-salis-blue focus:bg-card focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-            showError ? 'border-salis-orange' : 'border-border'
-          )}
+          className={cn(fieldSurface({ invalid: showError, autoFilled }), 'w-full px-3', FIELD_HEIGHTS[size])}
         >
           <option value="">{t(placeholder ?? 'Select')}</option>
           {(options ?? []).map((option) => (
@@ -177,6 +172,8 @@ export function Field({
           value={typeof raw === 'string' ? raw : ''}
           onChange={(event) => form.setValue(name, event.target.value)}
           invalid={showError}
+          autoFilled={autoFilled}
+          size={size}
           className="font-mono"
           // The prefix sits inside the field, and `Input` positions it with a
           // logical inset so Arabic puts it on the correct edge.
@@ -201,6 +198,8 @@ export function Field({
           value={typeof raw === 'string' ? raw : ''}
           onChange={(event) => form.setValue(name, event.target.value)}
           invalid={showError}
+          autoFilled={autoFilled}
+          size={size}
           className="font-mono"
           trailing={
             unit ? (
@@ -226,6 +225,8 @@ export function Field({
           value={typeof raw === 'string' ? raw : ''}
           onChange={(event) => form.setValue(name, event.target.value)}
           invalid={showError}
+          autoFilled={autoFilled}
+          size={size}
           className="font-mono"
           trailing={<span className="font-mono text-[11px] font-semibold text-muted">%</span>}
         />
@@ -237,11 +238,9 @@ export function Field({
       const fromVal = parts[0] ?? ''
       const toVal = parts[1] ?? ''
       const dateClass = cn(
-        'h-12 w-full rounded border bg-inset px-3.5 font-mono text-sm text-heading outline-none',
-        'transition-all duration-200 ease-salis',
-        'focus:border-salis-blue focus:bg-card focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]',
-        'disabled:cursor-not-allowed disabled:opacity-60',
-        showError ? 'border-salis-orange' : 'border-border'
+        fieldSurface({ invalid: showError, autoFilled }),
+        'w-full px-3.5 font-mono',
+        FIELD_HEIGHTS[size]
       )
       control = (
         <div className="flex items-center gap-2">
@@ -335,6 +334,8 @@ export function Field({
               value={typeof raw === 'string' ? raw : ''}
               onChange={(event) => form.setValue(name, event.target.value.toUpperCase())}
               invalid={showError}
+              autoFilled={autoFilled}
+              size={size}
               className="font-mono uppercase"
             />
           </div>
@@ -362,6 +363,8 @@ export function Field({
           value={typeof raw === 'string' ? raw : ''}
           onChange={(event) => form.setValue(name, event.target.value.replace(/\D/g, ''))}
           invalid={showError}
+          autoFilled={autoFilled}
+          size={size}
           className="font-mono"
         />
       )
@@ -399,6 +402,8 @@ export function Field({
           value={typeof raw === 'string' ? raw : ''}
           onChange={(event) => form.setValue(name, event.target.value)}
           invalid={showError}
+          autoFilled={autoFilled}
+          size={size}
           className={latin ? 'font-mono' : undefined}
         />
       )
@@ -406,12 +411,17 @@ export function Field({
   }
 
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <label htmlFor={id} className="font-action text-xs font-medium text-heading">
+    <div className={cn('flex flex-col gap-1.5', className)}>
+      <label htmlFor={id} className="font-action text-sm font-semibold text-heading">
         {t(label)}
         {required ? (
           <span aria-hidden className="text-salis-orange">
             {' *'}
+          </span>
+        ) : optional ? (
+          <span className="font-normal text-muted">
+            {' '}
+            {t('(optional)')}
           </span>
         ) : null}
       </label>
@@ -419,24 +429,51 @@ export function Field({
       {kind === 'currency' ? <CurrencyPreview value={raw} /> : null}
       {kind === 'vin' && !showError ? <VinCheckLine value={raw} /> : null}
       {showError ? (
-        <span
-          id={messageId}
-          className="flex items-center gap-1.5 text-[13px] font-medium text-salis-orange-ink"
-        >
-          {/* 13px on --salis-orange-ink, not 11px on --salis-orange. The
-              artboard sets this line at 13px, and the bright orange is a fill
-              value: as text it is below AA on a card, which is the whole
-              reason the ink shade exists (tokens/colors.css). */}
-          <Icon name="AlertCircle" size={14} className="flex-shrink-0" />
+        <FieldMessage id={messageId} tone="error">
           {t(error ?? '')}
-        </span>
+        </FieldMessage>
+      ) : success ? (
+        <FieldMessage id={messageId} tone="success">
+          {t(success)}
+        </FieldMessage>
       ) : hint ? (
-        <span id={messageId} className="flex items-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Info" size={12} className="flex-shrink-0" />
+        <FieldMessage id={messageId} tone="hint">
           {t(hint)}
-        </span>
+        </FieldMessage>
       ) : null}
     </div>
+  )
+}
+
+/** The line under a control, wired to it through `aria-describedby`:
+ *  an error in orange-ink with a 14 px alert glyph, a confirmation in blue-ink
+ *  with a tick, or muted 13 px helper text. Colour is never the only signal —
+ *  each tone has its glyph and its own words. */
+export function FieldMessage({
+  id,
+  tone,
+  role,
+  children,
+}: {
+  id?: string
+  tone: 'error' | 'success' | 'hint'
+  role?: 'status'
+  children: ReactNode
+}) {
+  return (
+    <span
+      id={id}
+      role={role}
+      className={cn(
+        'flex items-start gap-1.5 text-[13px]',
+        tone === 'error' ? 'font-medium text-orange-ink' : tone === 'success' ? 'font-medium text-blue-ink' : 'text-muted'
+      )}
+    >
+      {tone === 'hint' ? null : (
+        <Icon name={tone === 'error' ? 'AlertCircle' : 'Check'} size={14} strokeWidth={2.5} className="mt-0.5 flex-shrink-0" />
+      )}
+      {children}
+    </span>
   )
 }
 
@@ -450,26 +487,23 @@ function VinCheckLine({ value }: { value: unknown }) {
   const check = checkVin(value)
   if (check.status === 'verified') {
     return (
-      <span className="flex items-center gap-1.5 text-[11px] font-medium text-salis-blue" role="status">
-        <Icon name="CheckCircle2" size={12} className="flex-shrink-0" />
+      <FieldMessage tone="success" role="status">
         {t('Check digit verified')}
-      </span>
+      </FieldMessage>
     )
   }
   if (check.status === 'unverified') {
     return (
-      <span className="flex items-center gap-1.5 text-[11px] text-muted" role="status">
-        <Icon name="Info" size={12} className="flex-shrink-0" />
+      <FieldMessage tone="hint" role="status">
         {t('This VIN carries no check digit. Compare it with the vehicle before saving.')}
-      </span>
+      </FieldMessage>
     )
   }
   if (check.status === 'mismatch') {
     return (
-      <span className="flex items-center gap-1.5 text-[11px] font-medium text-salis-orange" role="status">
-        <Icon name="AlertCircle" size={12} className="flex-shrink-0" />
+      <FieldMessage tone="error" role="status">
         {t(VIN_CHECK_DIGIT_MESSAGE)}
-      </span>
+      </FieldMessage>
     )
   }
   return null
@@ -482,7 +516,7 @@ function CurrencyPreview({ value }: { value: unknown }) {
   const amount = parseSar(value)
   if (!amount) return null
   return (
-    <span dir="ltr" className="font-mono text-[11px] text-muted">
+    <span dir="ltr" className="font-mono text-xs text-muted">
       {formatSar(amount)}
     </span>
   )

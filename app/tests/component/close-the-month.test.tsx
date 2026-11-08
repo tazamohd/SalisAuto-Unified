@@ -120,7 +120,9 @@ describe('CloseTheMonth', () => {
     await waitFor(() =>
       expect(spies.taxReturn).toHaveBeenCalledWith({ from: '2026-10-01', to: '2026-10-31' }),
     )
-    expect(await screen.findByText('SAR 1,500.00')).toBeTruthy()
+    /* Suffix, not prefix: the Workshop Flow master (§9) moved every money figure
+       to `1,500.00 SAR`, and `formatSar` followed. */
+    expect(await screen.findByText('1,500.00 SAR')).toBeTruthy()
   })
 
   it('does not print zero for a VAT net the server could not compute', async () => {

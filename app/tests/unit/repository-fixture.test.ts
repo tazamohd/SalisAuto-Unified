@@ -93,7 +93,7 @@ describe('fixture get', () => {
 
 describe('fixture create', () => {
   it('adds a row and returns it with entity metadata', async () => {
-    const input = { name: 'Test Part', sku: 'TEST-001', stock: 10, reorder: 5, price: 'SAR 50' }
+    const input = { name: 'Test Part', sku: 'TEST-001', stock: 10, reorder: 5, price: '50 SAR' }
     const created = await mockRepository.parts.create(input)
     expect(created.name).toBe('Test Part')
     expect(created._id).toBeTruthy()
@@ -102,7 +102,7 @@ describe('fixture create', () => {
   })
 
   it('makes the row findable in a subsequent list', async () => {
-    const input = { name: 'Findable Part', sku: 'FIND-001', stock: 1, reorder: 0, price: 'SAR 10' }
+    const input = { name: 'Findable Part', sku: 'FIND-001', stock: 1, reorder: 0, price: '10 SAR' }
     const created = await mockRepository.parts.create(input)
     const result = await mockRepository.parts.list({ q: 'Findable Part' })
     expect(result.rows.some((r) => r._id === created._id)).toBe(true)
@@ -110,7 +110,7 @@ describe('fixture create', () => {
 
   it('replays an idempotent create — returns the same row, does not duplicate', async () => {
     const key = 'idem-test-' + Date.now()
-    const input = { name: 'Idempotent Part', sku: 'IDEM-001', stock: 0, reorder: 0, price: 'SAR 5' }
+    const input = { name: 'Idempotent Part', sku: 'IDEM-001', stock: 0, reorder: 0, price: '5 SAR' }
     const first = await mockRepository.parts.create(input, { idempotencyKey: key })
     const second = await mockRepository.parts.create(input, { idempotencyKey: key })
     expect(second._id).toBe(first._id)
@@ -124,7 +124,7 @@ describe('fixture create', () => {
 describe('fixture update', () => {
   it('patches a row and increments the version', async () => {
     const created = await mockRepository.parts.create(
-      { name: 'Update Test', sku: 'UPD-001', stock: 5, reorder: 2, price: 'SAR 100' },
+      { name: 'Update Test', sku: 'UPD-001', stock: 5, reorder: 2, price: '100 SAR' },
     )
     const updated = await mockRepository.parts.update(created._id!, { name: 'Updated Name' })
     expect(updated.name).toBe('Updated Name')
@@ -134,7 +134,7 @@ describe('fixture update', () => {
 
   it('detects a version conflict when the claimed version is stale', async () => {
     const created = await mockRepository.parts.create(
-      { name: 'Conflict Test', sku: 'CONF-001', stock: 1, reorder: 0, price: 'SAR 10' },
+      { name: 'Conflict Test', sku: 'CONF-001', stock: 1, reorder: 0, price: '10 SAR' },
     )
     // First update succeeds
     await mockRepository.parts.update(created._id!, { stock: 2 }, { version: 1 })
@@ -161,7 +161,7 @@ describe('fixture update', () => {
 describe('fixture delete', () => {
   it('removes a row from the collection', async () => {
     const created = await mockRepository.parts.create(
-      { name: 'Delete Me', sku: 'DEL-001', stock: 0, reorder: 0, price: 'SAR 0' },
+      { name: 'Delete Me', sku: 'DEL-001', stock: 0, reorder: 0, price: '0 SAR' },
     )
     await mockRepository.parts.delete(created._id!)
     await expect(mockRepository.parts.get(created._id!)).rejects.toThrow(RepositoryError)
@@ -175,8 +175,8 @@ describe('fixture delete', () => {
 describe('fixture bulk operations', () => {
   it('bulkCreate adds multiple rows at once', async () => {
     const inputs = [
-      { name: 'Bulk A', sku: 'BULK-A', stock: 0, reorder: 0, price: 'SAR 10' },
-      { name: 'Bulk B', sku: 'BULK-B', stock: 0, reorder: 0, price: 'SAR 20' },
+      { name: 'Bulk A', sku: 'BULK-A', stock: 0, reorder: 0, price: '10 SAR' },
+      { name: 'Bulk B', sku: 'BULK-B', stock: 0, reorder: 0, price: '20 SAR' },
     ]
     const created = await mockRepository.parts.bulkCreate(inputs)
     expect(created).toHaveLength(2)
@@ -185,8 +185,8 @@ describe('fixture bulk operations', () => {
   })
 
   it('bulkUpdate patches multiple rows', async () => {
-    const a = await mockRepository.parts.create({ name: 'BU-A', sku: 'BU-A', stock: 0, reorder: 0, price: 'SAR 1' })
-    const b = await mockRepository.parts.create({ name: 'BU-B', sku: 'BU-B', stock: 0, reorder: 0, price: 'SAR 2' })
+    const a = await mockRepository.parts.create({ name: 'BU-A', sku: 'BU-A', stock: 0, reorder: 0, price: '1 SAR' })
+    const b = await mockRepository.parts.create({ name: 'BU-B', sku: 'BU-B', stock: 0, reorder: 0, price: '2 SAR' })
     const updated = await mockRepository.parts.bulkUpdate([a._id!, b._id!], { stock: 99 })
     expect(updated).toHaveLength(2)
     for (const row of updated) {
@@ -195,15 +195,15 @@ describe('fixture bulk operations', () => {
   })
 
   it('bulkDelete removes multiple rows', async () => {
-    const a = await mockRepository.parts.create({ name: 'BD-A', sku: 'BD-A', stock: 0, reorder: 0, price: 'SAR 1' })
-    const b = await mockRepository.parts.create({ name: 'BD-B', sku: 'BD-B', stock: 0, reorder: 0, price: 'SAR 2' })
+    const a = await mockRepository.parts.create({ name: 'BD-A', sku: 'BD-A', stock: 0, reorder: 0, price: '1 SAR' })
+    const b = await mockRepository.parts.create({ name: 'BD-B', sku: 'BD-B', stock: 0, reorder: 0, price: '2 SAR' })
     await mockRepository.parts.bulkDelete([a._id!, b._id!])
     await expect(mockRepository.parts.get(a._id!)).rejects.toThrow()
     await expect(mockRepository.parts.get(b._id!)).rejects.toThrow()
   })
 
   it('bulkDelete throws not_found if any id is missing', async () => {
-    const a = await mockRepository.parts.create({ name: 'BD-C', sku: 'BD-C', stock: 0, reorder: 0, price: 'SAR 1' })
+    const a = await mockRepository.parts.create({ name: 'BD-C', sku: 'BD-C', stock: 0, reorder: 0, price: '1 SAR' })
     await expect(mockRepository.parts.bulkDelete([a._id!, 'nonexistent'])).rejects.toThrow(RepositoryError)
   })
 })

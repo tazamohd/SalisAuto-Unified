@@ -83,7 +83,7 @@ export const ledgerWritable = Boolean(ledgerApi) && isLive
  *  It is deliberately NOT digits-only. The form carried `^\\d{3,8}$` until the
  *  contract was widened for subledger codes (`1100.01`) and the letter-bearing
  *  codes real tenants already hold, and the two then disagreed for three
- *  commits: the server and `drizzle/0148` accepted a code this form refused.
+ *  commits: the server and `drizzle/0149` accepted a code this form refused.
  *  `ledger-balance.test.ts` now pins them together, which is the only reason a
  *  second copy of the rule is safe to keep.
  *

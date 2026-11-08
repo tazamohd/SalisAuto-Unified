@@ -541,7 +541,7 @@ async function loadStatement(
 /** The book entry a match names must be one this tenant has, and must be a
  *  kind that can be matched at all.
  *
- *  The composite foreign keys (`drizzle/0154`) already make a cross-tenant
+ *  The composite foreign keys (`drizzle/0155`) already make a cross-tenant
  *  match impossible at the database level — the organization is part of every
  *  key — so this check is not what keeps tenants apart. What it adds is the
  *  *message*: a row RLS hides reads as a 404 naming the kind, rather than as a

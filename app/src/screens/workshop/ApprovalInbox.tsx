@@ -3,7 +3,12 @@ import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { Badge, StatusBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { MonoId } from '@/components/ui/MonoId'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -120,6 +125,8 @@ const KIND_ICON: Record<ApprovalItem['kind'], string> = {
 export function ApprovalInbox() {
   const { t } = usePreferences()
   const { role } = useSession()
+  const isMobile = useIsMobile()
+  useMobileAppBar({ title: t('Approval Inbox') })
   const toast = useToast()
   const { confirm } = useModal()
   const client = useQueryClient()
@@ -249,62 +256,66 @@ export function ApprovalInbox() {
 
   const overCount = queue.filter((row) => !row.withinCeiling).length
 
+  const header = (
+    <PageHeader
+      title="Approval Inbox"
+      titleEn="Approvals"
+      subtitle="Everything waiting on your signature"
+      compact={isMobile}
+      breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Approval Inbox' }]}
+    />
+  )
+
   if (isLoading) {
-    return <Loading label="Loading approvals..." />
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        <Card>
+          <Loading label="Loading approvals..." />
+        </Card>
+      </div>
+    )
   }
 
   if (isError) {
     return (
-      <ErrorState
-        title={t("Couldn't load this")}
-        description={errorMessage}
-        onRetry={retry}
-      />
+      <div className="flex flex-col gap-6">
+        {header}
+        <Card>
+          <ErrorState title={t("Couldn't load this")} description={errorMessage} onRetry={retry} />
+        </Card>
+      </div>
     )
   }
 
-  const stats: { n: string; label: string; icon: string }[] = [
-    { n: String(queue.length), label: t('Awaiting me'), icon: 'Inbox' },
-    { n: String(overCount), label: t('Above my limit'), icon: 'ArrowUp' },
-    {
-      n: ceiling === null ? t('Unlimited') : formatSar(ceiling, { bare: true }),
-      label: t('My ceiling'),
-      icon: 'Gauge',
-    },
-  ]
-
   return (
-    <div className="flex max-w-[1240px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div>
-        <h1 className="font-display text-2xl font-black text-heading">{t('Approval Inbox')}</h1>
-        <p className="mt-1 text-sm text-muted">{t('Everything waiting on your signature')}</p>
-      </div>
+    <div className="flex flex-col gap-6">
+      {header}
 
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {stats.map((s) => (
-          <Card key={s.label} className="flex items-center gap-3 rounded-xl p-3.5">
-            <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2.5 text-salis-blue">
-              <Icon name={s.icon} size={16} />
-            </span>
-            <div className="min-w-0">
-              <p className="font-display text-lg font-black leading-tight text-heading">{s.n}</p>
-              <p className="truncate text-[11px] text-muted">{s.label}</p>
-            </div>
-          </Card>
-        ))}
-      </div>
+      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : 'xl:grid-cols-3'}>
+        <KpiCard label={t('Awaiting me')} labelEn="Awaiting me" value={String(queue.length)} />
+        <KpiCard
+          label={t('Above my limit')}
+          labelEn="Above my limit"
+          value={String(overCount)}
+          tone={overCount > 0 ? 'attention' : 'default'}
+        />
+        <KpiCard
+          label={t('My ceiling')}
+          labelEn="My ceiling"
+          value={ceiling === null ? t('Unlimited') : formatSar(ceiling, { bare: true })}
+        />
+      </KpiGrid>
 
       {/* Segregation of duties is a server control here, not a client flag. */}
       <div
         role="note"
-        className="flex items-start gap-3 rounded-xl border border-salis-orange/[.28] bg-salis-orange/[.07] p-3.5"
+        className="flex items-start gap-3 rounded-lg border border-orange-tint-border bg-orange-tint p-4 text-orange-ink"
       >
-        <span className="mt-0.5 flex flex-shrink-0 rounded-lg bg-salis-orange/[.14] p-1.5 text-salis-orange-ink">
-          <Icon name="AlertTriangle" size={15} />
-        </span>
+        <Icon name="AlertTriangle" size={18} className="mt-0.5 flex-shrink-0" />
         <div className="min-w-0">
-          <p className="text-[13px] font-bold text-heading">{t('Segregation of duties')}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-body">
+          <p className="m-0 text-sm font-bold">{t('Segregation of duties')}</p>
+          <p className="m-0 mt-0.5 text-sm leading-6">
             {approvals
               ? t(
                   'A document raised by you cannot be approved by you. The queue flags one you raised from the server standing, and the server refuses it on submit either way.'
@@ -322,7 +333,7 @@ export function ApprovalInbox() {
       </ChipGroup>
 
       {shown.length === 0 ? (
-        <Card className="p-4">
+        <Card>
           <EmptyState
             icon="CheckCircle"
             title={t('Everything is handled')}
@@ -348,46 +359,42 @@ export function ApprovalInbox() {
                 <li
                   key={item.key}
                   className={
-                    'flex flex-wrap items-start gap-3 p-3.5 sm:flex-nowrap ' +
+                    'flex flex-wrap items-start gap-3 px-6 py-4 transition-colors duration-200 hover:bg-row-hover sm:flex-nowrap ' +
                     (index ? 'border-0 border-t border-solid border-border' : '')
                   }
                 >
-                  <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-tint-blue text-salis-blue">
+                  <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
                     <Icon name={KIND_ICON[item.kind]} size={16} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[13px] font-bold text-heading" dir="ltr">
-                        {item.reference}
-                      </span>
-                      <Badge background="rgba(37,99,235,.10)" color="var(--salis-blue)">
-                        {t(KIND_LABEL[item.kind])}
-                      </Badge>
-                      <StatusBadge value={item.status} label={t(item.status)} />
+                      <MonoId id={item.reference} />
+                      <StatusChip tone="neutral">{t(KIND_LABEL[item.kind])}</StatusChip>
+                      <StatusChip tone={toneOf(item.status)}>{t(item.status)}</StatusChip>
                       {blocked ? (
-                        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
-                          <Icon name="ArrowUp" size={9} />
+                        <StatusChip tone="attention" icon={<Icon name="ArrowUp" size={12} />}>
                           {t('Above limit')}
-                        </Badge>
+                        </StatusChip>
                       ) : null}
                       {item.isSubmitter ? (
-                        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
-                          <Icon name="User" size={9} />
+                        <StatusChip tone="attention" icon={<Icon name="User" size={12} />}>
                           {t('You raised this')}
-                        </Badge>
+                        </StatusChip>
                       ) : null}
                     </div>
-                    <p className="mt-1 text-[13px] font-semibold text-heading">{item.party}</p>
+                    <p className="m-0 mt-1 text-sm font-semibold text-heading">{item.party}</p>
                     {item.subject ? (
-                      <p className="mt-0.5 text-[11px] text-muted">{item.subject}</p>
+                      <p className="m-0 mt-0.5 text-xs text-muted">{item.subject}</p>
                     ) : null}
                   </div>
                   <div className="min-w-[96px] flex-shrink-0 text-end">
-                    <Money sar={item.amountSar} className="text-sm font-extrabold text-heading" />
+                    <Money sar={item.amountSar} className="text-sm font-semibold text-heading" />
                   </div>
                   <div className="flex flex-shrink-0 gap-1.5">
                     {allowed ? (
-                      <Button size="sm" onClick={() => void decide(item, 'approve')} disabled={isBusy}>
+                      /* One orange primary per view (master §1.3): a row's
+                         decision is a secondary, there may be twenty rows. */
+                      <Button variant="secondary" size="sm" onClick={() => void decide(item, 'approve')} disabled={isBusy}>
                         <Icon name="Check" size={13} />
                         {t(isBusy ? 'Saving...' : 'Approve')}
                       </Button>
@@ -399,9 +406,9 @@ export function ApprovalInbox() {
                     )}
                     {allowed && item.rejectPath ? (
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
-                        className="border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
+                        className="text-orange-ink"
                         onClick={() => void decide(item, 'reject')}
                         disabled={isBusy}
                       >

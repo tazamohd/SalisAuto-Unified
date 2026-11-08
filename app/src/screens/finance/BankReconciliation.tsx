@@ -120,7 +120,7 @@ export function BankReconciliation() {
    *
    *  Phase 3 of `docs/plans/FINANCE_ODOO_PARITY_PLAN.md` widened what a line
    *  may be matched to — a receipt, a payment on account, or a posted journal
-   *  entry (`0154_bank_statement_match_targets.sql`) — so the one-receipt
+   *  entry (`0155_bank_statement_match_targets.sql`) — so the one-receipt
    *  `UnmatchedPanel` this board shipped with is superseded here by the match
    *  queue, whose candidates the server ranks. That panel narrowed itself to a
    *  single choice because the server held a single write, and said so; this is

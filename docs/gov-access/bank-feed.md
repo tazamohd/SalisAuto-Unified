@@ -117,7 +117,7 @@ So that whoever builds it does not re-derive any of it:
   `bank_statements` and the three book-side candidate sets; it does not care
   how a line arrived.
 - `bank_statements.matched_payment_id` and `matched_journal_entry_id`
-  (migration 0152), each with a tenant-scoped composite foreign key, and
+  (migration 0153), each with a tenant-scoped composite foreign key, and
   `bank_statements_one_book_side_check` holding at most one of the three.
 - `scoreBankMatch` and `compareBankMatches`
   (`packages/contract/src/rules/bank-reconciliation.ts`) — the one ranking, with

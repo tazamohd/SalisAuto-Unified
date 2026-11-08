@@ -89,7 +89,7 @@ CREATE TRIGGER internal_transfers_bump_version BEFORE UPDATE ON "internal_transf
 --> statement-breakpoint
 --                                                            row security
 --
--- As 0148 and 0150: ENABLE + FORCE, `p_tenant` permissive, `r_branch`
+-- As 0149 and 0151: ENABLE + FORCE, `p_tenant` permissive, `r_branch`
 -- restrictive, `r_self` and `r_external` denying outright. Every `app_*()`
 -- call wrapped in a SELECT, which `tests/rls-initplan.test.ts` requires.
 ALTER TABLE "internal_transfers" ENABLE ROW LEVEL SECURITY;

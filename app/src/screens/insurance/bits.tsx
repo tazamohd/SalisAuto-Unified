@@ -1,36 +1,27 @@
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { insuranceEn } from './en-labels'
 
 export { StatCard, ConnectApi, ProvenanceNote } from '@/screens/hr/bits'
 
-const TONES = {
-  blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  orange: ['rgba(249,115,22,.13)', 'var(--salis-orange-ink)'],
-  slate: ['var(--tint-neutral)', 'var(--text-muted)'],
-} as const
-
-const STATUS_TONE: Record<string, keyof typeof TONES> = {
-  submitted: 'slate',
-  under_review: 'slate',
-  approved: 'blue',
-  paid: 'blue',
-  rejected: 'orange',
-  active: 'blue',
-  expired: 'orange',
-  cancelled: 'slate',
-  settled: 'blue',
-  defaulted: 'orange',
-  due: 'slate',
-  overdue: 'orange',
+/** Claim, policy and loan states as the four Workshop Flow tones: told apart
+ *  by lightness and by the word, never by colour alone. */
+const STATUS_TONE: Record<string, StatusTone> = {
+  submitted: 'neutral',
+  under_review: 'progress',
+  approved: 'done',
+  paid: 'done',
+  rejected: 'attention',
+  active: 'progress',
+  expired: 'attention',
+  cancelled: 'neutral',
+  settled: 'done',
+  defaulted: 'attention',
+  due: 'neutral',
+  overdue: 'attention',
 }
 
 export function StatusPill({ value, label }: { value: string; label?: string }) {
   const { t } = usePreferences()
-  const [background, color] = TONES[STATUS_TONE[value] ?? 'slate']
-  return (
-    <Badge background={background} color={color}>
-      {label ?? t(insuranceEn(value))}
-    </Badge>
-  )
+  return <StatusChip tone={STATUS_TONE[value] ?? 'neutral'}>{label ?? t(insuranceEn(value))}</StatusChip>
 }

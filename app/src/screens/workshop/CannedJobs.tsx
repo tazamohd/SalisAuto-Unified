@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -111,23 +111,25 @@ export function CannedJobs() {
   }
 
   return (
-    <div className="flex max-w-[1100px] flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeader
-          icon="PackagePlus"
-          title={t('Canned Jobs')}
-          subtitle={t('Predefined, priced service packages an advisor can drop onto an estimate')}
-        />
-        {mayWrite && editing === null ? (
-          <Button onClick={() => setEditing('new')}>
-            <Icon name="Plus" size={16} />
-            {t('New Package')}
-          </Button>
-        ) : null}
-      </div>
+    <div className="flex flex-col gap-6">
+      {/* One orange action at a time (InspectionTemplates.dc.html): New
+          Package while browsing, Save Package while the editor is open. */}
+      <PageHeader
+        title="Canned Jobs"
+        titleEn="Canned Jobs"
+        subtitle="Predefined, priced service packages an advisor can drop onto an estimate"
+        primaryAction={
+          mayWrite && editing === null ? (
+            <Button variant="primary" onClick={() => setEditing('new')}>
+              <Icon name="Plus" size={16} />
+              {t('New Package')}
+            </Button>
+          ) : null
+        }
+      />
 
       {!isLive ? (
-        <div role="note" className="flex items-start gap-3 rounded-xl border border-border bg-inset p-3.5">
+        <div role="note" className="flex items-start gap-3 rounded-lg border border-border bg-chip p-3.5">
           <Icon name="Info" size={15} className="mt-0.5 flex-shrink-0 text-muted" />
           <p className="text-xs leading-relaxed text-body">
             {t('This build has no API configured, so the catalog cannot be saved. Set VITE_API_URL to see it.')}
@@ -158,30 +160,28 @@ export function CannedJobs() {
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((job) => (
-            <Card key={job._id} className="flex flex-col gap-2.5 p-4">
+            <Card key={job._id} padded dense className="flex flex-col gap-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-heading">{job.name}</p>
-                  {job.category ? <p className="text-[11px] text-muted">{job.category}</p> : null}
+                  <p className="m-0 truncate text-[15px] font-semibold text-heading">{job.name}</p>
+                  {job.category ? <p className="m-0 text-xs text-muted">{job.category}</p> : null}
                 </div>
                 {job.active ? null : (
-                  <Badge background="var(--tint-neutral)" color="var(--text-muted)">
-                    {t('Inactive')}
-                  </Badge>
+                  <StatusChip tone="neutral">{t('Inactive')}</StatusChip>
                 )}
               </div>
-              <Money sar={job.priceHalalas / 100} className="text-lg font-extrabold text-heading" />
-              <p className="text-[11px] text-muted">
+              <Money sar={job.priceHalalas / 100} className="text-lg font-semibold text-heading" />
+              <p className="m-0 text-xs text-muted">
                 {job.lineCount} {t(job.lineCount === 1 ? 'line item' : 'line items')}
               </p>
               {mayWrite ? (
                 <div className="mt-1 flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setEditing(job)}>
+                  <Button variant="secondary" size="sm" onClick={() => setEditing(job)}>
                     <Icon name="Pencil" size={12} />
                     {t('Edit')}
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     onClick={() => void toggleActive(job, toast, t, invalidate)}
                   >
@@ -354,7 +354,7 @@ function CannedJobForm({
             <h3 className="text-sm font-bold text-heading">{t('Line Items')}</h3>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={() => setLines([...lines, blankLine(Math.max(0, ...lines.map((l) => l.key)) + 1)])}
             >
@@ -427,15 +427,15 @@ function CannedJobForm({
 
         <div className="flex items-center justify-between border-t border-border pt-3">
           <div>
-            <span className="text-[11px] text-muted">{t('List Price')}</span>
-            <Money sar={price} className="ms-2 text-base font-extrabold text-heading" />
+            <span className="text-xs text-muted">{t('List Price')}</span>
+            <Money sar={price} className="ms-2 text-base font-semibold text-heading" />
           </div>
           <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
+            <Button type="button" variant="secondary" onClick={onCancel}>
               {t('Cancel')}
             </Button>
-            <Button type="submit" disabled={form.pending}>
-              {form.pending ? t('Saving...') : t('Save Package')}
+            <Button type="submit" variant="primary" loading={form.pending}>
+              {t('Save Package')}
             </Button>
           </div>
         </div>

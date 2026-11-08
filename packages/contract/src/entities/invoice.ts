@@ -194,12 +194,12 @@ export type InvoiceUpdate = z.infer<typeof invoiceUpdate>
 export const invoiceRow = appRow({
   id: z.string(),
   cust: z.string(),
-  /** `"SAR 1,840"`. */
+  /** `"1,840 SAR"`. */
   amount: z.string(),
   /** `"Jul 28, 2026"`. */
   due: z.string(),
   /** Which of the three stock terms derived `due`, or null when the date was
-   *  entered directly — see `entities/receivables.ts` and `drizzle/0151`. */
+   *  entered directly — see `entities/receivables.ts` and `drizzle/0152`. */
   paymentTerm: paymentTerm.nullable().optional(),
   status: invoiceStatus,
   subtotalHalalas: z.number().int().min(0),

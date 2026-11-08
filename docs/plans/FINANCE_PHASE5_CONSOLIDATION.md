@@ -2,7 +2,7 @@
 
 Design and inventory only. No source file was changed to produce this document.
 Status of every claim below was read from the working tree at commit `094dece`
-(branch `claude/eager-galileo-ab9gzn`, migrations through `0148`, Phase 1 merged)
+(branch `claude/eager-galileo-ab9gzn`, migrations through `0156`, Phase 1 merged)
 on 2026-11-07.
 
 ## 0. How to read this, and what it could not see
@@ -266,6 +266,15 @@ Least sure of the fifteen: `AccountingIntegration`, `ReportsAnalytics`,
 
 **Source of this section: the plan's phase sections only.** I did not read the
 worktrees. Names of new files are my inference from the plan's wording, not fact.
+
+**The migration numbers in the Phase column are stale and are left as written.**
+They were the plan's reservations before two already-applied migrations from
+`main` — `0147_coa_odoo_fields` and `0148_daily_closes` — took those slots and
+pushed everything built on this branch up by two. What actually shipped is
+Phase 1 at 0149–0151, Phase 2 at 0152–0154, Phase 3 at 0155 and Phase 4A at
+0156; `docs/plans/FINANCE_ODOO_PARITY_PLAN.md` is the authoritative list.
+Rewriting the column here would imply this section was re-derived against the
+code, and it was not.
 
 | Phase | The plan says | Likely surface | Lands in |
 |---|---|---|---|

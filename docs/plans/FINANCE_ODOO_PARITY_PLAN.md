@@ -77,9 +77,9 @@ Interaction budget, enforced in review: **a number is never typed twice**, **a s
 ## 5. Phases
 
 Contract entity → migration → route → screen, in that order, per `AGENTS.md`.
-Migration numbers reserved: **0148–0163** (0147 went to F1-01's `0147_coa_odoo_fields`, which landed on `main` and was already applied, so every number below shifted up by one). Each phase ends with the full gate run and is independently shippable.
+Migration numbers reserved: **0149–0163** (0147 went to F1-01's `0147_coa_odoo_fields` and 0148 to `0148_daily_closes`, both already applied on `main`, so every number below shifted up by two). Each phase ends with the full gate run and is independently shippable.
 
-### Phase 1 — The ledger becomes writable (0148–0150) — **DONE, 2026-11-06**
+### Phase 1 — The ledger becomes writable (0149–0151) — **DONE, 2026-11-06**
 - `accounting/coa` writable, with a retire guard for an account carrying a balance, children or ledger lines (`drizzle/0148`). The `code`/`type` freeze this phase shipped was **superseded by F1-01** (`drizzle/0147_coa_odoo_fields`, merged from `main`): `type` is no longer an input at all — it is derived from `accountType` by the `chart_of_accounts_sync_class()` trigger — and a re-code is refused only once journal lines exist, not on every path. `AccountFormModal` and `coa-writers.ts` are F1-01's; this phase's cycle check, `children_count` upkeep and three retire refusals were folded into them.
 - `POST /accounting/journal-entries` and `POST /accounting/journal-entries/:id/reverse`, both through `postJournalEntry` — still the only writer to `journal_lines`.
 - `journal_entries.journal` column, backfilled from `source` by the contract's one map.
@@ -103,13 +103,13 @@ Open question this phase could not answer, for the tax adviser: **may a filed pe
 
 The consequence is user-visible: under F1-01's rule a tenant can open an account `_1100` or `.x` that a journal line referencing it by code would then be refused for. Picking one rule is a one-line change in whichever file loses; picking F1-01's also means retiring `ACCOUNT_CODE_RE` and its pinning test.
 
-### Phase 2 — Receivables and payables as an accountant sees them (0151–0153)
+### Phase 2 — Receivables and payables as an accountant sees them (0152–0154)
 - Payment terms + `invoices.due_date`; `GET /accounting/reports/aging` (both sides, server buckets); `GET /accounting/reports/partner-ledger`.
 - Payment allocation across invoices; unallocated balance; internal transfers.
 - Reminder ladder on overdue invoices, reusing the notification stack.
 - Lights up: `AccountsReceivable`, `AccountsPayable`, `PartnersCurrentAccount`, Money In / Money Out.
 
-### Phase 3 — Bank and tax finish (0154 — one migration shipped, not three)
+### Phase 3 — Bank and tax finish (0155 — one migration shipped, not three)
 - CSV statement import behind `server/src/gov/ports/` style port (no bank API guessed, no endpoint invented); match queue with server-side suggestions; match to a payment or a journal entry, not only a receipt.
 - Input VAT into the return; `inputVatModelled` becomes true; VAT return gains its net payable.
 - Lights up: `BankReconciliation`, `BankAccountManagement`, `TaxManagement`.
@@ -152,7 +152,7 @@ The consequence is user-visible: under F1-01's rule a tenant can open an account
    `app/tests/component/retained-earnings.test.tsx` and
    `app/tests/component/pack-aa-finance.test.tsx`.
 
-**Phase 4A built, 2026-11-07 (migration 0155).** The year-end close, the
+**Phase 4A built, 2026-11-07 (migration 0156).** The year-end close, the
 retained-earnings account and both report exclusions. What a reader should know
 without opening the diff:
 
@@ -192,7 +192,7 @@ without opening the diff:
   `POST /accounting/journal-entries/:id/reverse` is refused with its reason: the
   mirror would be dated in a later fiscal year and `reversal` is not an excluded
   source, so the undone year's revenue would reappear as next year's trading.
-  Whether a closed year may be reopened at all is still 0150's open question.
+  Whether a closed year may be reopened at all is still 0151's open question.
 - All four `periodClosesTracked` assertions named below were where this section
   said they were. Two more moved with them and are recorded here because this
   section did not predict them: `retainedEarningsTracked` at

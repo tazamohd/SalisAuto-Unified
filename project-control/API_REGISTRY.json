@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1453,
+    "endpoints": 1456,
     "generated": 708,
-    "explicit": 745,
+    "explicit": 748,
     "unauthenticated": 35,
-    "withPermissionGuard": 1358,
+    "withPermissionGuard": 1361,
     "withOtherNamedGuard": 21,
-    "idempotent": 16,
-    "withTests": 1282
+    "idempotent": 17,
+    "withTests": 1285
   },
   "collections": [
     {
@@ -5876,11 +5876,13 @@
       "idempotent": false,
       "audited": false,
       "transactional": false,
-      "validates": false,
+      "validates": true,
       "contracts": [
+        "user-access.ACTIVE_ACCESS_MODELS",
         "user-access.DEFAULT_ACCESS_POLICY",
         "user-access.accessModel",
-        "user-access.branchConfinement"
+        "user-access.branchConfinement",
+        "user-access.isAccessModelActive"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
@@ -5913,9 +5915,12 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "user-access.ACTIVE_ACCESS_MODELS",
         "user-access.DEFAULT_ACCESS_POLICY",
+        "user-access.INACTIVE_ACCESS_MODEL_MESSAGE",
         "user-access.accessModel",
-        "user-access.branchConfinement"
+        "user-access.branchConfinement",
+        "user-access.isAccessModelActive"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
@@ -9245,7 +9250,6 @@
       "capability": "CAP-GOVERNANCE",
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
-        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
@@ -10069,8 +10073,7 @@
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
-        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS",
-        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
       ]
     },
     {
@@ -15955,6 +15958,7 @@
       "contracts": [],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]
     },
@@ -15988,6 +15992,7 @@
       ],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]
     },
@@ -18440,6 +18445,81 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-DAILY-CLOSE",
+      "method": "GET",
+      "path": "/api/v1/daily-close",
+      "source": "server/src/routes/daily-close.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "daily-close.DailyCloseExpected",
+        "daily-close.DailyCloseRow",
+        "daily-close.DailyCloseView",
+        "daily-close.dailyCloseBucketOf",
+        "invoice.invoiceRow"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-DAILY-CLOSE",
+      "method": "POST",
+      "path": "/api/v1/daily-close",
+      "source": "server/src/routes/daily-close.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "a"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "daily-close.DailyCloseExpected",
+        "daily-close.DailyCloseRow",
+        "daily-close.DailyCloseView",
+        "daily-close.dailyCloseBody",
+        "daily-close.dailyCloseBucketOf",
+        "invoice.invoiceRow"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS"
       ]
     },
     {
@@ -32914,6 +32994,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -32970,6 +33051,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
@@ -33035,6 +33117,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -33651,6 +33734,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -33706,6 +33790,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -33762,6 +33847,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
@@ -51378,6 +51464,7 @@
       "contracts": [],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-CHAT-TEST-TS"
       ]
     },
@@ -51411,6 +51498,7 @@
       ],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-CHAT-TEST-TS"
       ]
     },
@@ -51538,6 +51626,42 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-SUPPORT-QUEUE-SUMMARY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-SYSTEM-STATUS",
+      "method": "GET",
+      "path": "/api/v1/system/status",
+      "source": "server/src/routes/system-status.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "system-status.SystemStatus"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-SYSTEM-STATUS-TEST-TS"
       ]
     },
     {

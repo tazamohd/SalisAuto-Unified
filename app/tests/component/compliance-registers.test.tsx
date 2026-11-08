@@ -134,7 +134,7 @@ describe('EnvironmentalCompliance', () => {
     }
     const { EnvironmentalCompliance } = await import('@/screens/compliance/EnvironmentalCompliance')
     renderWithProviders(<EnvironmentalCompliance />, { role: 'manager' })
-    expect(await screen.findByText('SAR 350')).toBeInTheDocument()
+    expect(await screen.findByText('350 SAR')).toBeInTheDocument()
     expect(screen.getByText('D-071')).toBeInTheDocument()
     /* 400 litres collected, all of it recycled — two figures, same number. */
     expect(screen.getAllByText('400')).toHaveLength(2)

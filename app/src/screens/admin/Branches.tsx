@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -36,10 +37,10 @@ const ICON_BG: Record<string, [string, string]> = {
 }
 
 const FIXTURE_BRANCHES: FixtureBranch[] = [
-  { name: 'Riyadh Main', city: 'Riyadh · Al-Olaya', staff: '12', bays: '6', revenue: 'SAR 485K', revPct: 85, status: 'active', tone: 'blue' },
-  { name: 'Riyadh North', city: 'Riyadh · Al-Nakheel', staff: '8', bays: '4', revenue: 'SAR 312K', revPct: 65, status: 'active', tone: 'sky' },
-  { name: 'Jeddah Branch', city: 'Jeddah · Al-Safa', staff: '10', bays: '5', revenue: 'SAR 398K', revPct: 72, status: 'active', tone: 'navy' },
-  { name: 'Dammam Branch', city: 'Dammam · Al-Faisaliah', staff: '6', bays: '3', revenue: 'SAR 180K', revPct: 40, status: 'setup', tone: 'orange' },
+  { name: 'Riyadh Main', city: 'Riyadh · Al-Olaya', staff: '12', bays: '6', revenue: '485K SAR', revPct: 85, status: 'active', tone: 'blue' },
+  { name: 'Riyadh North', city: 'Riyadh · Al-Nakheel', staff: '8', bays: '4', revenue: '312K SAR', revPct: 65, status: 'active', tone: 'sky' },
+  { name: 'Jeddah Branch', city: 'Jeddah · Al-Safa', staff: '10', bays: '5', revenue: '398K SAR', revPct: 72, status: 'active', tone: 'navy' },
+  { name: 'Dammam Branch', city: 'Dammam · Al-Faisaliah', staff: '6', bays: '3', revenue: '180K SAR', revPct: 40, status: 'setup', tone: 'orange' },
 ]
 
 export function Branches() {
@@ -79,22 +80,18 @@ export function Branches() {
   const showLive = isLive && liveBranches.length > 0
 
   return (
-    <div className="flex max-w-[1240px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-            <Icon name="MapPin" size={24} />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading">{t('Branches')}</h1>
-            <p className="mt-1 text-sm text-muted">{t('Administration')}</p>
-          </div>
-        </div>
-        <Button disabled={!isLive}>
-          <Icon name="Plus" size={16} />
-          {t('Add Branch')}
-        </Button>
-      </div>
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader
+        title="Branches"
+        titleEn="Branches"
+        subtitle="Administration"
+        primaryAction={
+          <Button disabled={!isLive}>
+            <Icon name="Plus" size={16} />
+            {t('Add Branch')}
+          </Button>
+        }
+      />
 
       <Input
         icon="Search"
@@ -120,7 +117,7 @@ export function Branches() {
             {filteredLive.map((b) => (
               <Card
                 key={b._id ?? b.name}
-                className="p-5 transition-all hover:border-salis-blue/[.3] hover:shadow-lg"
+                className="p-5 transition-all hover:border-salis-blue"
               >
                 <div className="mb-3.5 flex items-center gap-2.5">
                   <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-tint-blue">
@@ -171,7 +168,7 @@ export function Branches() {
             return (
               <Card
                 key={b.name}
-                className="cursor-pointer p-5 transition-all hover:border-salis-blue/[.3] hover:shadow-lg"
+                className="cursor-pointer p-5 transition-all hover:border-salis-blue"
               >
                 <div className="mb-3.5 flex items-center gap-2.5">
                   <span
@@ -200,7 +197,7 @@ export function Branches() {
                 </div>
                 <div className="mt-3">
                   <p className="m-0 mb-1 text-[11px] text-muted">{t('Monthly Revenue')}</p>
-                  <div className="h-1 overflow-hidden rounded-full bg-salis-blue/[.08]">
+                  <div className="h-1 overflow-hidden rounded-full bg-chip">
                     <div
                       className="h-full rounded-full bg-salis-gradient-r"
                       style={{ width: `${b.revPct}%` }}

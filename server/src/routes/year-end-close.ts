@@ -38,7 +38,7 @@
  *
  *  ── One close per year, and no un-close ─────────────────────────────────
  *
- *  `year_end_closes_org_year_idx` (`drizzle/0155`) is the rule, and a second
+ *  `year_end_closes_org_year_idx` (`drizzle/0156`) is the rule, and a second
  *  attempt is a 409 from the database with the posting it had already written
  *  rolled back. `assertNoOverlappingClose` below adds the rule the index
  *  cannot express — a month belongs to one closed year only — which matters
@@ -47,7 +47,7 @@
  *  reason in `routes/ledger.ts`: the mirror would be dated today — a different
  *  fiscal year — and `reversal` is not a source the reports exclude, so the
  *  undone year's revenue would reappear as *next* year's trading. Whether a
- *  closed year may be reopened at all is `drizzle/0150`'s open question for the
+ *  closed year may be reopened at all is `drizzle/0151`'s open question for the
  *  tax adviser, and nothing here assumes an answer.
  *
  *  ── Why a closed year still reports its trading ─────────────────────────
@@ -235,7 +235,7 @@ function assertOrgWide(principal: Principal): void {
  *
  *  So the rule is the one that actually matters: a month belongs to at most
  *  one close. Checked against the bounds each close *recorded* (which is why
- *  `drizzle/0155` stores them) rather than recomputed from today's setting. */
+ *  `drizzle/0156` stores them) rather than recomputed from today's setting. */
 async function assertNoOverlappingClose(
   tx: Tx,
   bounds: { year: number; from: string; to: string },

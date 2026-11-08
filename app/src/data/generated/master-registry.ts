@@ -173,7 +173,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY"
+    ],
     "inNav": true,
     "designSource": "project/Appointments.dc.html",
     "designMobileSource": "project/Appointments.Mobile.dc.html",
@@ -191,7 +194,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/ApprovalInbox.dc.html",

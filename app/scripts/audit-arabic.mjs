@@ -92,7 +92,10 @@ async function audit(page, entry) {
   const found = await page.evaluate(() => {
     const LATIN = /[A-Za-z]{2,}/
     const ARABIC = /[؀-ۿ]/
-    const EXEMPT = '[translate="no"],code,kbd,pre'
+    // `[lang="en"]`: the Workshop Flow design pairs every Arabic label with
+    // its English under it (master §3). That line is English on purpose and
+    // declares itself so; it is not a translation gap.
+    const EXEMPT = '[translate="no"],[lang="en"],code,kbd,pre'
     const visible = (el) => {
       if (el.closest('.sr-only')) return true
       if (!el.getClientRects().length) return false

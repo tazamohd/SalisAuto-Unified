@@ -9,11 +9,11 @@
 -- books recorded arrived as a receipt against an invoice. It stopped being
 -- enough in Phase 2, which made two other things real:
 --
---   * a **payment on account** (`payments.invoice_id IS NULL`, `0150`) — money
+--   * a **payment on account** (`payments.invoice_id IS NULL`, `0153`) — money
 --     that landed in the bank and has not been applied to any invoice yet, so
 --     it has no receipt and never will until it is allocated. That is exactly
 --     the credit line an accountant stares at on a statement;
---   * an **internal transfer** (`0151`) and every other direct posting — a
+--   * an **internal transfer** (`0154`) and every other direct posting — a
 --     bank fee, a standing order, a correction — which exist in the books only
 --     as a `journal_entries` row.
 --
@@ -26,7 +26,7 @@
 -- cannot be deleted out from under the reconciliation.
 --
 -- The FK targets both already exist and are not created here:
--- `journal_entries_org_id_key` (`0141`) and `payments_org_id_key` (`0150`).
+-- `journal_entries_org_id_key` (`0141`) and `payments_org_id_key` (`0153`).
 --
 --                                       no `match_kind` column, on purpose
 --

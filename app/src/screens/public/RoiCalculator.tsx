@@ -226,7 +226,7 @@ export function PublicRoiCalculator() {
               </li>
               <li>
                 {t(
-                  'Admin time recovered: scenarios assume consolidating tools cuts manual admin hours by 15% / 30% / 45%, valued at an assumed SAR 60 per hour — adjust this rate for your own cost structure when reviewing the estimate with sales.'
+                  'Admin time recovered: scenarios assume consolidating tools cuts manual admin hours by 15% / 30% / 45%, valued at an assumed 60 SAR per hour — adjust this rate for your own cost structure when reviewing the estimate with sales.'
                 )}
               </li>
               <li>

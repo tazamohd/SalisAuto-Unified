@@ -1,125 +1,102 @@
 import { memo, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { PR_BADGE, ST_BADGE, SVC_BADGE, type BadgePalette } from '@/data/generated/badges'
+import { StatusChip, STATUS_TONE, type StatusTone } from './StatusChip'
 
-/** Status pill.
+/** Status pill, rendered through the four `StatusChip` tones.
  *
- *  Geometry is the design system's chip: 24px tall, 10px of side padding, a
- *  full pill radius, 11px semibold. One size, because a chip in a table row
- *  and a chip in a card header are the same object.
+ *  ~330 call sites still describe a pill by the colours it used to paint —
+ *  `background="var(--tint-orange)" color="var(--salis-orange-ink)"`, from the
+ *  design's palette tables or a screen's own status map. Those props are
+ *  kept, and read for the one thing they reliably carry: which hue family the
+ *  pill belonged to. That picks the tone; the tone's tokens do the painting.
+ *  So every existing pill moves to the Workshop Flow chip (opaque tint, ink
+ *  text that clears AA, solid blue for finished) without an edit, and no
+ *  call site can paint a colour outside the four tones.
  *
- *  Which colour a status gets is data the backend will eventually own, so it
- *  stays in the generated palette tables rather than becoming a tone enum
- *  here. Only blue, orange and neutral appear — green/red/yellow are forbidden
- *  brand-wide. */
+ *  New code should pass `tone` (or use `StatusChip` directly); `tone` wins
+ *  over the colour props when both are given. */
 export const Badge = memo(function Badge({
   children,
-  background,
-  color,
+  background = '',
+  color = '',
+  tone,
   className,
   strong,
 }: {
   children: ReactNode
-  background: string
-  color: string
+  /** Legacy fill colour, read only to choose a tone. */
+  background?: string
+  /** Legacy text colour, read only to choose a tone. */
+  color?: string
+  tone?: StatusTone
   className?: string
-  /** Priority pills use the solid brand fill instead of its tint. */
+  /** Priority pills used a solid fill; they read as `done`, or `attention`
+   *  when the fill was orange. */
   strong?: boolean
 }) {
-  const fill = strong ? solid(background) : TINT[background] ?? background
   return (
-    <span
-      className={cn(
-        'inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5',
-        'text-[11px] font-semibold capitalize',
-        className
-      )}
-      style={{ background: fill, color: strong ? onSolid(fill) : ink(color) }}
-    >
+    <StatusChip tone={tone ?? legacyTone(background, color, strong)} className={cn('capitalize', className)}>
       {children}
-    </span>
+    </StatusChip>
   )
 })
 
-const FALLBACK = ['var(--surface-chip)', 'var(--text-muted)'] as const
+const ORANGE = ['orange', 'warning', 'destructive', '249,115,22', '234,88,12', '180,60,10']
+const BLUE = ['blue', 'bright', 'info', 'success', 'link', '10,94,215', '11,179,255', '9,82,192']
+/** Solid fills that carried white text: the "finished" chip. */
+const SOLID_BLUE = new Set([
+  'var(--salis-blue)',
+  'var(--salis-blue-hover)',
+  'var(--salis-blue-ink)',
+  'var(--blue-ink)',
+  'var(--salis-navy)',
+  'var(--success)',
+])
 
-/** The palette tables name the 10 % translucent washes, which were right for a
- *  card behind a large figure and are not what a chip is drawn with: the design
- *  system gives each status hue one opaque tint, so the chip reads the same on
- *  a card, on the page and on a hovered table row instead of picking up
- *  whatever is behind it. */
-const TINT: Record<string, string> = {
-  'var(--tint-blue)': 'var(--blue-tint)',
-  'var(--tint-bright)': 'var(--blue-tint)',
-  'var(--tint-orange)': 'var(--orange-tint)',
-  'var(--tint-navy)': 'var(--surface-chip)',
-  'var(--tint-neutral)': 'var(--surface-chip)',
+/** The tone a legacy (background, color) pair meant. Orange anywhere in the
+ *  pair is attention, a solid blue or navy fill is done, a blue tint is
+ *  progress, and everything else — slate tints, navy tints, an empty value —
+ *  is neutral. */
+export function legacyTone(background: string, color: string, strong?: boolean): StatusTone {
+  const bg = background.replace(/\s+/g, '').toLowerCase()
+  const fg = color.replace(/\s+/g, '').toLowerCase()
+  const has = (value: string, words: readonly string[]) => words.some((w) => value.includes(w))
+  if (has(bg, ORANGE) || (!strong && has(fg, ORANGE))) return 'attention'
+  if (strong || SOLID_BLUE.has(bg)) return 'done'
+  if (has(bg, BLUE) || has(fg, BLUE)) return 'progress'
+  return 'neutral'
 }
 
-/** The same tables name the bright brand values for text, which is right for a
- *  fill and an icon and wrong for 11px type: orange on its own tint is 2.5:1
- *  and bright blue on its tint 2.1:1. The deepened hues clear AA 4.5:1 on
- *  every tint above, so the tables stay the design's data and only the
- *  rendering reads them legibly. */
-const INK: Record<string, string> = {
-  'var(--salis-blue)': 'var(--salis-blue-ink)',
-  'var(--salis-orange)': 'var(--salis-orange-ink)',
-  'var(--salis-blue-bright)': 'var(--salis-blue-ink)',
-}
-const ink = (value: string) => INK[value] ?? value
-
-/** A `strong` pill fills with the hue itself rather than its tint. */
-const SOLID: Record<string, string> = {
-  'var(--tint-blue)': 'var(--salis-blue)',
-  'var(--tint-bright)': 'var(--salis-blue)',
-  'var(--tint-orange)': 'var(--salis-orange)',
-  'var(--tint-navy)': 'var(--salis-navy)',
-  'var(--tint-neutral)': 'var(--surface-chip)',
-}
-const solid = (value: string) => SOLID[value] ?? value
-
-/** What reads on that solid fill. Orange takes dark ink — white on the brand
- *  orange is 2.8:1 and fails at any size — and the neutral chip never carries
- *  white.
- *
- *  `--on-navy` is the token for "what reads on a dark brand fill", which is
- *  what a solid blue or navy pill is. */
-function onSolid(fill: string): string {
-  if (fill === 'var(--salis-orange)') return 'var(--on-orange)'
-  if (fill === 'var(--surface-chip)') return 'var(--text-body)'
-  return 'var(--on-navy)'
-}
-
-function lookup(palette: BadgePalette, key: string) {
-  return palette[key] ?? FALLBACK
+function lookup(palette: BadgePalette, key: string): readonly string[] {
+  return palette[key] ?? []
 }
 
 /** Service-type pill (maintenance, repair, diagnostic…). */
 export function ServiceBadge({ value, label }: { value: string; label?: string }) {
-  const [bg, fg] = lookup(SVC_BADGE, value)
-  return (
-    <Badge background={bg} color={fg}>
-      {label ?? value.replace(/_/g, ' ')}
-    </Badge>
-  )
+  const [bg = '', fg = ''] = lookup(SVC_BADGE, value)
+  return <Badge tone={legacyTone(bg, fg)}>{label ?? value.replace(/_/g, ' ')}</Badge>
 }
 
 /** Job-status pill (pending, in_progress, completed…). */
 export function StatusBadge({ value, label }: { value: string; label?: string }) {
-  const [bg, fg] = lookup(ST_BADGE, value)
+  const [bg = '', fg = ''] = lookup(ST_BADGE, value)
   return (
-    <Badge background={bg} color={fg}>
-      {label ?? value.replace(/_/g, ' ')}
-    </Badge>
+    <Badge tone={STATUS_TONE[value] ?? legacyTone(bg, fg)}>{label ?? value.replace(/_/g, ' ')}</Badge>
   )
 }
 
-/** Priority pill — solid fill. */
+/** Priority → tone. Urgent and high need attention; medium is in hand; low is
+ *  ordinary. The word is always on the chip, so tone is never the only cue. */
+const PRIORITY_TONE: Record<string, StatusTone> = {
+  urgent: 'attention',
+  high: 'attention',
+  medium: 'progress',
+  low: 'neutral',
+}
+
+/** Priority pill. */
 export function PriorityBadge({ value, label }: { value: string; label?: string }) {
-  const [bg] = lookup(PR_BADGE, value)
-  return (
-    <Badge background={bg} color="" strong>
-      {label ?? value}
-    </Badge>
-  )
+  const [bg = ''] = lookup(PR_BADGE, value)
+  return <Badge tone={PRIORITY_TONE[value] ?? legacyTone(bg, '', true)}>{label ?? value}</Badge>
 }

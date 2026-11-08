@@ -39,8 +39,8 @@ describe('CustomerPortal', () => {
   it('shows recent invoices with real amounts', async () => {
     renderWithProviders(<CustomerPortal />, { route: '/customer-portal', role: 'customer' })
     expect(await screen.findByText(INVOICES[0].id)).toBeInTheDocument()
-    // "SAR 1,840" parses to the formatted SAR 1,840.00 — never NaN.
-    expect(screen.getAllByText(/SAR 1,840\.00/).length).toBeGreaterThan(0)
+    // "1,840 SAR" parses to the formatted 1,840.00 SAR — never NaN.
+    expect(screen.getAllByText(/1,840\.00 SAR/).length).toBeGreaterThan(0)
   })
 
   it('quick actions lead somewhere real', async () => {

@@ -50,7 +50,7 @@ function serverInvoice(over: Record<string, unknown> = {}) {
     _version: 1,
     id: 'INV-2026-0142',
     cust: 'Ahmed Al-Rashid',
-    amount: 'SAR 1,840',
+    amount: '1,840 SAR',
     due: 'Jul 28, 2026',
     status: 'unpaid',
     subtotalHalalas: 160_000,
@@ -84,10 +84,10 @@ describe('the invoice preview', () => {
     const { InvoicePreview } = await import('@/screens/finance/InvoicePreview')
     renderScreen(InvoicePreview, { role: 'accountant' })
 
-    expect(screen.getAllByText('SAR 1,600.00').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('SAR 240.00').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('SAR 1,840.00').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('SAR 1,340.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('1,600.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('240.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('1,840.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('1,340.00 SAR').length).toBeGreaterThan(0)
   })
 
   it('offers a Print action and carries the invoice code LTR', async () => {
@@ -105,7 +105,7 @@ describe('the invoice preview', () => {
 
     const notice = screen.getByRole('status')
     expect(notice).toHaveTextContent('These lines total')
-    expect(notice).toHaveTextContent('SAR 1,450.00')
+    expect(notice).toHaveTextContent('1,450.00 SAR')
   })
 
   it('names the missing invoice rather than an empty document', async () => {
@@ -131,7 +131,7 @@ describe('tax management', () => {
     const { TaxManagement } = await import('@/screens/finance/TaxManagement')
     renderScreen(TaxManagement, { role: 'accountant' })
     // The per-invoice VAT figure, server-computed.
-    expect(screen.getAllByText('SAR 240.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('240.00 SAR').length).toBeGreaterThan(0)
     // The aggregate is disclosed as the server's, not summed on the page.
     expect(screen.getByText('Period totals are computed by the server')).toBeInTheDocument()
     expect(screen.getByText(/GET \/accounting\/tax\/return/)).toBeInTheDocument()
@@ -157,7 +157,7 @@ describe('bank reconciliation', () => {
         customer: 'Ahmed Al-Rashid',
         invoice: 'INV-2026-0142',
         method: 'Mada',
-        amount: 'SAR 1,840',
+        amount: '1,840 SAR',
         status: 'cleared',
         amountHalalas: 184_000,
       },
@@ -168,7 +168,7 @@ describe('bank reconciliation', () => {
     const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
     renderScreen(BankReconciliation, { role: 'accountant' })
     expect(screen.getByText('RCP-2026-0001')).toBeInTheDocument()
-    expect(screen.getByText('SAR 1,840.00')).toBeInTheDocument()
+    expect(screen.getByText('1,840.00 SAR')).toBeInTheDocument()
   })
 
   it('GAP: is honest that there is no bank-statement collection to match against', async () => {

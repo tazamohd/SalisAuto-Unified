@@ -1,50 +1,54 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { ListPageHeader } from '@/components/shell/ListPage'
+import { ListToolbar } from '@/components/shell/ListPage'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { AdvancedFilters, type ActiveFilter, type FilterGroup } from '@/components/ui/AdvancedFilters'
 import { ExportCenter, type ExportColumn } from '@/components/ui/ExportCenter'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Money } from '@/components/ui/Money'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { downloadCsv, toCsv } from '../accounting/reporting'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney } from './money'
 
 type Invoice = RowOf<'invoices'>
 
-/** Invoice status palette. Paid is brand blue, overdue is the warning orange,
- *  unpaid is neutral slate — no green or red anywhere (README §7).
+/** The invoice statuses this register renders, and the chip each one wears.
  *
- *  `draft` and `partial` arrive from the API, which carries the full lifecycle
- *  the design's three statuses only sampled. */
-export const INVOICE_STATUS: Record<string, readonly [string, string]> = {
-  draft: ['var(--tint-neutral)', 'var(--text-muted)'],
-  paid: ['var(--tint-blue)', 'var(--salis-blue)'],
-  partial: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
-  unpaid: ['var(--tint-neutral)', 'var(--text-muted)'],
-  overdue: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  cancelled: ['var(--tint-neutral)', 'var(--text-muted)'],
+ *  Tones come from `STATUS_TONE` (master §2): draft, unpaid and cancelled are
+ *  neutral, part-paid is in progress, paid is finished (solid blue), overdue
+ *  is attention (orange-tint). Status is never colour alone — the chip
+ *  carries the word. `draft` and `partial` arrive from the API, which carries
+ *  the full lifecycle the design's three statuses only sampled. */
+export const INVOICE_STATUS: Record<string, string> = {
+  draft: 'Draft',
+  paid: 'Paid',
+  partial: 'Partial',
+  unpaid: 'Unpaid',
+  overdue: 'Overdue',
+  cancelled: 'Cancelled',
 }
 
 export function InvoiceStatusBadge({ status }: { status: string }) {
   const { t } = usePreferences()
-  const [background, color] = INVOICE_STATUS[status] ?? INVOICE_STATUS.unpaid
-  return (
-    <Badge background={background} color={color}>
-      {t(status[0].toUpperCase() + status.slice(1))}
-    </Badge>
-  )
+  const label = INVOICE_STATUS[status] ?? (status ? status[0].toUpperCase() + status.slice(1) : '')
+  return <StatusChip tone={statusTone(status)}>{t(label)}</StatusChip>
 }
+
+const detailPath = (invoice: { id: string }) => `/invoice-detail?id=${encodeURIComponent(invoice.id)}`
 
 /** The invoice as this screen hands it to the shared actions. */
 function payable(invoice: Invoice): PayableInvoice {
@@ -105,7 +109,7 @@ export function Invoices() {
   }, [invoices, query, activeFilters])
 
   const columns: Column<Invoice>[] = [
-    { header: 'Invoice #', cell: (invoice) => invoice.id, code: true },
+    { header: 'Invoice #', kind: 'id', cell: (invoice) => invoice.id, to: detailPath, sortKey: 'id', sortValue: (invoice) => invoice.id },
     { header: 'Customer', cell: (invoice) => invoice.cust },
     { header: 'Due Date', cell: (invoice) => invoice.due },
     {
@@ -118,7 +122,7 @@ export function Invoices() {
       header: 'Balance',
       cell: (invoice) => <BalanceCell invoice={invoice} />,
     },
-    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} /> },
+    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} />, sortKey: 'status', sortValue: (invoice) => invoice.status },
     {
       header: 'Actions',
       cell: (invoice) => (
@@ -200,7 +204,7 @@ export function Invoices() {
           ) : (
             <div className="flex flex-col gap-3">
               {filtered.map((invoice) => (
-                <MobileCard key={invoice.id} onClick={() => navigate(`/invoice-detail?id=${encodeURIComponent(invoice.id)}`)}>
+                <MobileCard key={invoice.id} onClick={() => navigate(detailPath(invoice))}>
                   <MobileCardHeader
                     title={invoice.id}
                     code
@@ -232,31 +236,91 @@ export function Invoices() {
     )
   }
 
+  /* The KPI row reads only the server's money columns. A fixture row carries
+   * a display total and no balance, so the outstanding figure is a dash
+   * rather than a sum of guesses. */
+  const fromServer = invoices.length > 0 && invoices.every((invoice) => invoiceMoney(invoice).fromServer)
+  const outstanding = fromServer
+    ? invoices
+        .filter((invoice) => invoice.status !== 'cancelled' && invoice.status !== 'draft')
+        .reduce((sum, invoice) => sum + invoiceMoney(invoice).balanceHalalas, 0)
+    : null
+  const overdue = invoices.filter((invoice) => invoice.status === 'overdue').length
+  const unpaid = invoices.filter((invoice) => invoice.status === 'unpaid' || invoice.status === 'partial').length
+  const paid = invoices.filter((invoice) => invoice.status === 'paid').length
+
+  function exportRows(keys: string[]) {
+    const chosen = INVOICE_EXPORT_COLUMNS.filter((column) => keys.includes(column.key))
+    if (chosen.length === 0) throw new Error(t('Choose at least one column to export.'))
+    const value = (invoice: Invoice, key: string): unknown => {
+      const money = invoiceMoney(invoice)
+      if (key === 'amount') return fromHalalas(money.totalHalalas).toFixed(2)
+      if (key === 'balance') return money.fromServer ? fromHalalas(money.balanceHalalas).toFixed(2) : ''
+      return (invoice as unknown as Record<string, unknown>)[key] ?? ''
+    }
+    const csv = toCsv(
+      chosen.map((column) => t(column.label)),
+      filtered.map((invoice) => chosen.map((column) => value(invoice, column.key))),
+    )
+    if (!downloadCsv('invoices.csv', csv)) throw new Error(t('This browser could not save the file.'))
+  }
+
   return (
-    <>
-      <ListPageHeader
-        title={t('Invoices')}
-        search={{ value: query, onChange: setQuery, placeholder: t('Search invoices...') }}
-        actions={
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Invoices"
+        titleEn="Invoices"
+        subtitle="ZATCA tax invoices, VAT 15% on every line"
+        secondaryActions={
           <>
-            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
+            <Button variant="ghost" size="md" onClick={() => navigate('/accounts-receivable')}>
+              {t('Accounts Receivable')}
+            </Button>
+            {can('payments', 'v') ? (
+              <Button variant="ghost" size="md" onClick={() => navigate('/daily-close')}>
+                {t('Daily close')}
+              </Button>
+            ) : null}
+            <Button variant="secondary" size="md" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
               <Icon name="SlidersHorizontal" size={16} />
               {t('Filters')}
               {activeFilters.length > 0 ? ` (${activeFilters.length})` : null}
             </Button>
-            <Button variant="outline" size="md" onClick={() => { setShowExport(!showExport) }}>
+            <Button variant="secondary" size="md" onClick={() => { setShowExport(!showExport) }} aria-expanded={showExport}>
               <Icon name="Download" size={16} />
               {t('Export')}
             </Button>
-            {can('invoices', 'c') ? (
-              <Button size="md" onClick={() => navigate('/invoice-create')}>
-                <Icon name="Plus" size={16} />
-                {t('New Invoice')}
-              </Button>
-            ) : null}
           </>
         }
+        primaryAction={
+          can('invoices', 'c') ? (
+            <Button size="md" onClick={() => navigate('/invoice-create')}>
+              <Icon name="Plus" size={16} />
+              {t('New Invoice')}
+            </Button>
+          ) : undefined
+        }
       />
+
+      <KpiGrid label="Invoice summary">
+        <KpiCard
+          label={t('Outstanding')}
+          labelEn="Outstanding"
+          icon="Wallet"
+          value={outstanding === null ? '—' : <Money halalas={outstanding} bare />}
+          context={outstanding === null ? t('Balances arrive from the live API') : t('SAR still to collect')}
+        />
+        <KpiCard
+          label={t('Overdue')}
+          labelEn="Overdue"
+          icon="AlertTriangle"
+          tone={overdue > 0 ? 'attention' : 'default'}
+          value={overdue}
+          context={t('Past the due date')}
+        />
+        <KpiCard label={t('Awaiting payment')} labelEn="Awaiting payment" icon="Clock" value={unpaid} context={t('Unpaid or part-paid')} />
+        <KpiCard label={t('Paid')} labelEn="Paid" icon="CircleCheck" value={paid} context={t('Settled in full')} />
+      </KpiGrid>
 
       {showFilters ? (
         <AdvancedFilters
@@ -270,12 +334,12 @@ export function Invoices() {
 
       {showExport ? (
         <ExportCenter
-          title="Export Invoices"
-          description="Export invoice records to a file"
-          columns={INVOICE_EXPORT_COLUMNS}
+          title={t('Export Invoices')}
+          description={t('The invoices in view, as a CSV file.')}
+          formats={['csv']}
+          columns={INVOICE_EXPORT_COLUMNS.map((column) => ({ ...column, label: t(column.label) }))}
           totalRows={filtered.length}
-          onExport={async () => { /* server-side export */ }}
-          className="mb-4"
+          onExport={async (_format, keys) => exportRows(keys)}
         />
       ) : null}
 
@@ -294,7 +358,17 @@ export function Invoices() {
           rows={filtered}
           rowKey={(invoice) => invoice.id}
           loading={isLoading}
-          onRowClick={(invoice) => navigate(`/invoice-detail?id=${encodeURIComponent(invoice.id)}`)}
+          onRowClick={(invoice) => navigate(detailPath(invoice))}
+          toolbar={
+            <ListToolbar>
+              <Search
+                value={query}
+                onChange={setQuery}
+                placeholder={t('Search invoices...')}
+                className="w-full sm:w-[280px]"
+              />
+            </ListToolbar>
+          }
           mobileCard={(invoice) => (
             <>
               <MobileCardHeader
@@ -337,7 +411,7 @@ export function Invoices() {
       {paying ? (
         <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
       ) : null}
-    </>
+    </div>
   )
 }
 
@@ -349,7 +423,7 @@ function BalanceCell({ invoice }: { invoice: Invoice }) {
   const money = invoiceMoney(invoice)
   if (!money.fromServer) {
     return (
-      <span className="text-[11px] text-muted" title={t('Needs the API')}>
+      <span className="text-xs text-muted" title={t('Needs the API')}>
         —
       </span>
     )
