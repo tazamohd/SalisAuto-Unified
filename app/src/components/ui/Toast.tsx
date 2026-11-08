@@ -12,7 +12,16 @@ import { hapticResult } from '@/lib/native'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from './Icon'
 
-/** Corner toast, matching the design's card treatment.
+/** The success toast from the "Screen states" board: a navy card, a 32 px
+ *  blue circle with a tick (orange-tint with an alert glyph for a failure), a
+ *  title, a muted line, and an optional action such as Undo.
+ *
+ *  It sits bottom-start and lifts above the mobile bottom action bar through
+ *  `--bottom-bar-h` (0 when no bar is mounted), so it never covers the screen's
+ *  primary action. It stays 5 s and the clock stops while the pointer is over
+ *  it or focus is inside it: an Undo that expires under the user's finger is
+ *  not an Undo. No shadow and no animation beyond the entry fade, which
+ *  reduced motion turns off.
  *
  *  Error toasts are orange — the palette has no red (README §7). */
 export interface Toast {
@@ -20,131 +29,140 @@ export interface Toast {
   title: string
   description?: string
   error?: boolean
-  /** Reverses what the toast is reporting. Renders the design's bright-blue
-   *  Undo beside the message — the one control a toast is allowed to carry.
-   *  Running it dismisses the toast. */
-  undo?: () => void
-  /** Overrides the "Undo" wording, for a reversal that is not literally one. */
-  undoLabel?: string
+  /** One follow-up action, e.g. Undo. The label is an English source
+   *  string; the toast closes after the action runs. */
+  action?: { label: string; onClick: () => void }
 }
 
+/** How long a toast stays when nothing holds it open (MASTER §6). */
+export const TOAST_DURATION_MS = 5000
+
 interface ToastValue {
-  /** Show a toast; it dismisses itself after `duration` ms. */
+  /** Show a toast; it dismisses itself after `duration` ms of not being
+   *  hovered or focused. */
   show: (toast: Omit<Toast, 'id'>, duration?: number) => void
   dismiss: () => void
 }
 
-/** 5s, from States.dc.html §6. Was 3200ms, which is under the ~5s that
- *  readability guidance puts a two-line message at — and this toast can now
- *  carry an Undo, so the window has to be long enough to read the sentence and
- *  decide to reverse it. The countdown pauses while the pointer or focus is on
- *  the card, so a user reaching for Undo never races it. */
-const TOAST_DURATION = 5_000
-
 const ToastContext = createContext<ToastValue | null>(null)
+
+function TickGlyph() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12l5 5L20 7" />
+    </svg>
+  )
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = usePreferences()
   const [toast, setToast] = useState<Toast | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>()
+  // The clock, so a pause resumes with what was left rather than starting
+  // over: `remaining` is banked on pause, `startedAt` marks the running leg.
+  const remaining = useRef(0)
+  const startedAt = useRef(0)
+  const paused = useRef(false)
 
-  // What is left of the countdown, so hovering can stop it and leaving can
-  // resume it rather than restarting the full duration.
-  const remaining = useRef(TOAST_DURATION)
-  const resumedAt = useRef(0)
-
-  const dismiss = useCallback(() => {
+  const run = useCallback(() => {
     clearTimeout(timer.current)
-    setToast(null)
+    startedAt.current = Date.now()
+    timer.current = setTimeout(() => setToast(null), remaining.current)
   }, [])
-
-  const run = useCallback(
-    (ms: number) => {
-      clearTimeout(timer.current)
-      remaining.current = ms
-      resumedAt.current = Date.now()
-      timer.current = setTimeout(() => setToast(null), ms)
-    },
-    [],
-  )
 
   // One toast at a time, like the prototypes — a new one replaces the old and
   // resets the timer rather than stacking.
   const show = useCallback<ToastValue['show']>(
-    (next, duration = TOAST_DURATION) => {
-      /* On a device the outcome gets a haptic as well as a card. A toast is the
-       * one thing in the app that reports a result the user did not time
-       * themselves — it is exactly what the system success/failure patterns are
-       * for, and it is silent everywhere except native. */
+    (next, duration = TOAST_DURATION_MS) => {
+      /* On a device the outcome gets a haptic as well as a card. A toast is
+       * the one thing in the app that reports a result the user did not time
+       * themselves — it is exactly what the system success/failure patterns
+       * are for, and it is silent everywhere except native. */
       hapticResult(!next.error)
       setToast({ ...next, id: Date.now() })
-      run(duration)
+      remaining.current = duration
+      paused.current = false
+      run()
     },
-    [run],
+    [run]
   )
 
-  /** Hold the countdown while the card has the pointer or focus. "Pauses on
-   *  hover/focus" in the artboard, and it is not a nicety: a toast carrying an
-   *  Undo that expires as you reach for it loses the action. */
-  const hold = useCallback(() => {
+  const dismiss = useCallback(() => {
     clearTimeout(timer.current)
-    remaining.current = Math.max(0, remaining.current - (Date.now() - resumedAt.current))
+    paused.current = false
+    setToast(null)
   }, [])
-  const release = useCallback(() => {
-    if (remaining.current > 0) run(remaining.current)
+
+  const pause = useCallback(() => {
+    if (paused.current) return
+    paused.current = true
+    clearTimeout(timer.current)
+    remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current))
+  }, [])
+
+  const resume = useCallback(() => {
+    if (!paused.current) return
+    paused.current = false
+    run()
   }, [run])
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const value = useMemo(() => ({ show, dismiss }), [show, dismiss])
 
-  /* Navy ground, not a card. The toast is a reversed panel in the design —
-   * the same ground as the sidebar — which is what lifts it off whatever
-   * screen it covers. Bottom-*start*, because the primary action on these
-   * screens is bottom-end and a toast must never sit on it. */
   const card = toast ? (
     <div
       role="status"
       key={toast.id}
-      onMouseEnter={hold}
-      onMouseLeave={release}
-      onFocusCapture={hold}
-      onBlurCapture={release}
-      className="fixed bottom-6 start-6 z-[100] flex min-w-[280px] max-w-[420px] animate-fade-up motion-reduce:animate-none items-center gap-3 rounded-xl bg-sidebar px-4 py-3.5 shadow-lg"
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocus={pause}
+      onBlur={(event) => {
+        // Focus moving between the toast's own buttons is still "inside".
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) resume()
+      }}
+      className="fixed bottom-[calc(1.5rem+var(--bottom-bar-h,0px)+var(--safe-bottom,0px))] start-4 z-[100] flex w-[min(400px,calc(100vw-2rem))] animate-fade-up items-center gap-3 rounded-xl bg-salis-navy px-4 py-3.5 text-white motion-reduce:animate-none desktop:start-6"
     >
       <span
+        aria-hidden="true"
         className={
           'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ' +
-          (toast.error ? 'bg-salis-orange text-on-orange' : 'bg-salis-blue text-white')
+          (toast.error ? 'bg-orange-tint text-orange-ink' : 'bg-salis-blue text-white')
         }
       >
-        <Icon name={toast.error ? 'AlertCircle' : 'Check'} size={16} strokeWidth={2.5} />
+        {toast.error ? <Icon name="AlertCircle" size={16} /> : <TickGlyph />}
       </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-on-navy">{toast.title}</p>
-        {toast.description ? (
-          <p className="text-xs text-on-navy-muted">{toast.description}</p>
-        ) : null}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className="m-0 text-sm font-semibold">{toast.title}</p>
+        {toast.description ? <p className="m-0 text-xs text-white/70">{toast.description}</p> : null}
       </div>
-      {toast.undo ? (
+      {toast.action ? (
         <button
           type="button"
           onClick={() => {
-            toast.undo?.()
+            toast.action?.onClick()
             dismiss()
           }}
-          // Bright blue on navy, and the only coloured text on the card. 44px
-          // tall: it is a real action, reachable with a thumb.
           className="h-11 flex-shrink-0 cursor-pointer rounded-lg border-none bg-transparent px-3 font-action text-[13px] font-semibold text-salis-bright focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright"
         >
-          {t(toast.undoLabel ?? 'Undo')}
+          {t(toast.action.label)}
         </button>
       ) : null}
       <button
         type="button"
         onClick={dismiss}
         aria-label={t('Dismiss')}
-        className="flex cursor-pointer rounded border-none bg-transparent p-0 text-on-navy-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
+        className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent p-0 text-white/70 hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright"
       >
         <Icon name="X" size={14} />
       </button>

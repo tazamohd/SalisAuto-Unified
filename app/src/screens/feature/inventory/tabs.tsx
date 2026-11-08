@@ -124,7 +124,7 @@ export function AlertsTab({
 
   const columns: Column<Part>[] = [
     { header: 'Part Name', cell: (part) => part.name },
-    { header: 'SKU', cell: (part) => part.sku, code: true },
+    { header: 'SKU', kind: 'id', cell: (part) => part.sku, to: (part) => `/parts/${encodeURIComponent(part.sku)}` },
     { header: 'On Hand', cell: (part) => <Qty value={part.stock} />, code: true },
     { header: 'Reorder At', cell: (part) => <Qty value={part.reorder} muted />, code: true },
     {
@@ -262,7 +262,7 @@ export function PricingTab({
 
   const columns: Column<Part>[] = [
     { header: 'Part Name', cell: (part) => part.name },
-    { header: 'SKU', cell: (part) => part.sku, code: true },
+    { header: 'SKU', kind: 'id', cell: (part) => part.sku, to: (part) => `/parts/${encodeURIComponent(part.sku)}` },
     ...(hidePrice
       ? []
       : [

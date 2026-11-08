@@ -190,6 +190,10 @@ export * from './receivables'
 /* ── Finance parity phase 3: bank statement import and the match queue ── */
 export * from './bank-reconciliation'
 /* ── end phase 3 ── */
+// ── Workshop Flow · settings & HR ──
+export * from './system-status'
+// ── Workshop Flow · finance ──
+export * from './daily-close'
 /* -- Design port T10: ZATCA administration, read side -- */
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */

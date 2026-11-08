@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from './helpers/render'
 
@@ -58,8 +58,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Test Drive/ }))
-    await userEvent.click(screen.getByRole('checkbox', { name: /Cleaned/ }))
+    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
@@ -77,11 +77,11 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Cleaned/ }))
+    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
     const back = screen.getByRole('button', { name: /Return to Repair/ })
     expect(back).toBeDisabled()
 
-    await userEvent.type(screen.getByRole('textbox', { name: /Notes/ }), 'Brake judder on test drive')
+    await userEvent.type(screen.getByRole('textbox', { name: /Why does it go back to repair/ }), 'Brake judder on test drive')
     await userEvent.click(back)
 
     expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
@@ -100,8 +100,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockRejectedValue(new RepositoryError('rule_violated', 'A pass needs every item passed.'))
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Test Drive/ }))
-    await userEvent.click(screen.getByRole('checkbox', { name: /Cleaned/ }))
+    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(await screen.findByText('A pass needs every item passed.')).toBeInTheDocument()

@@ -172,7 +172,7 @@ describe('VATSettings', () => {
     finance.tax = TAX_RETURN
     const { VATSettings } = await import('@/screens/compliance/VATSettings')
     renderScreen(VATSettings, { role: 'accountant' })
-    expect(await screen.findByText('SAR 750.00')).toBeInTheDocument() // outputVatHalalas
+    expect(await screen.findByText('750.00 SAR')).toBeInTheDocument() // outputVatHalalas
     expect(screen.getByText('Not modelled')).toBeInTheDocument()
     /* `netVatPayableHalalas` is in the payload and deliberately never rendered:
      * with input VAT unmodelled it is not a filing figure. */
@@ -193,9 +193,9 @@ describe('VATSettings', () => {
     }
     const { VATSettings } = await import('@/screens/compliance/VATSettings')
     renderScreen(VATSettings, { role: 'accountant' })
-    expect(await screen.findByText('SAR 750.00')).toBeInTheDocument() // outputVatHalalas
-    expect(screen.getByText('SAR 184.00')).toBeInTheDocument() // inputVatHalalas
-    expect(screen.getByText('SAR 566.00')).toBeInTheDocument() // netVatPayableHalalas, the server's
+    expect(await screen.findByText('750.00 SAR')).toBeInTheDocument() // outputVatHalalas
+    expect(screen.getByText('184.00 SAR')).toBeInTheDocument() // inputVatHalalas
+    expect(screen.getByText('566.00 SAR')).toBeInTheDocument() // netVatPayableHalalas, the server's
     expect(screen.getByText(/Net VAT payable/)).toBeInTheDocument()
     expect(screen.queryByText('Not modelled')).not.toBeInTheDocument()
   })
@@ -217,7 +217,7 @@ describe('VATSettings', () => {
     const { VATSettings } = await import('@/screens/compliance/VATSettings')
     renderScreen(VATSettings, { role: 'accountant' })
     expect(await screen.findByText('No output VAT charged yet')).toBeInTheDocument()
-    expect(screen.getByText('SAR 184.00')).toBeInTheDocument()
+    expect(screen.getByText('184.00 SAR')).toBeInTheDocument()
     expect(screen.queryByText('Not modelled')).not.toBeInTheDocument()
   })
   /* ── end ── */
@@ -237,7 +237,7 @@ describe('VATSettings', () => {
     await screen.findByText(RECORDED_VAT)
     for (const fake of FABRICATED) expect(screen.queryByText(fake)).not.toBeInTheDocument()
     // The old SUMMARY figures: 187,500 / 62,300 / 125,200.
-    for (const amount of ['SAR 187,500.00', 'SAR 62,300.00', 'SAR 125,200.00']) {
+    for (const amount of ['187,500.00 SAR', '62,300.00 SAR', '125,200.00 SAR']) {
       expect(screen.queryByText(amount)).not.toBeInTheDocument()
     }
     // The old CONFIG filing fields.
@@ -447,7 +447,7 @@ describe('ZakatSettings', () => {
     expect(await screen.findByText(RECORDED_VAT)).toBeInTheDocument()
     expect(screen.getByText(/no zakat base, zakat due, assessment year or filing status/)).toBeInTheDocument()
     // The old CONFIG: zakatBase 4,850,000 and estimatedZakat 121,250.
-    for (const amount of ['SAR 4,850,000.00', 'SAR 121,250.00', 'SAR 4,850,000', 'SAR 121,250']) {
+    for (const amount of ['4,850,000.00 SAR', '121,250.00 SAR', '4,850,000 SAR', '121,250 SAR']) {
       expect(screen.queryByText(amount)).not.toBeInTheDocument()
     }
     expect(screen.queryByText('Pending')).not.toBeInTheDocument()

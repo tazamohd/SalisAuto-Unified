@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { formatSar } from '@/components/ui/Money'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -129,8 +129,7 @@ export function AccountsReceivable() {
     { header: 'Terms', cell: (r) => <span className="text-muted">{t(r.paymentTerm)}</span> },
     { header: 'Days Overdue', cell: (r) => <span className="font-mono text-heading">{r.daysOverdue || '—'}</span>, className: 'text-end' },
     { header: 'Status', cell: (r) => (
-      <Badge background={r.daysOverdue > 0 ? 'var(--tint-orange)' : 'var(--tint-blue)'}
-        color={r.daysOverdue > 0 ? 'var(--salis-orange)' : 'var(--salis-blue)'}>{t(r.status)}</Badge>
+      <StatusChip tone={r.daysOverdue > 0 ? 'attention' : 'progress'}>{t(r.status)}</StatusChip>
     ) },
   ]
 
@@ -139,7 +138,7 @@ export function AccountsReceivable() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="ArrowDownRight" title={t('Accounts Receivable')} subtitle={t('Accounting')} />
+      <PageHeader title="Accounts Receivable" titleEn="Accounts receivable" subtitle="Who owes the garage, and for how long" breadcrumb={[{ label: t('Accounting'), to: '/accounting' }, { label: t('Accounts Receivable') }]} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
@@ -173,8 +172,7 @@ export function AccountsReceivable() {
             <MobileCardHeader
               title={r.customer}
               trailing={
-                <Badge background={r.daysOverdue > 0 ? 'var(--tint-orange)' : 'var(--tint-blue)'}
-                  color={r.daysOverdue > 0 ? 'var(--salis-orange)' : 'var(--salis-blue)'}>{t(r.status)}</Badge>
+                <StatusChip tone={r.daysOverdue > 0 ? 'attention' : 'progress'}>{t(r.status)}</StatusChip>
               }
             />
             <MobileCardRow label={t('Invoice')}><span dir="ltr">{r.invoice}</span></MobileCardRow>

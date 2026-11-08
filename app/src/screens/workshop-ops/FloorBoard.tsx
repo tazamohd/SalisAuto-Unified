@@ -1,11 +1,16 @@
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Badge, PriorityBadge } from '@/components/ui/Badge'
+import { PriorityBadge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { MonoId } from '@/components/ui/MonoId'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Input } from '@/components/ui/Input'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { workshopFloorApi, type BlockedWorkItem } from '@/data/repository'
@@ -18,7 +23,7 @@ import type { JobRow } from '@/screens/workshop/stages'
 import { BLOCKED_WORK_KEY } from './BlockedWork'
 import { useFloorJobs } from './floor-jobs'
 import { ageLabel } from './floor-time'
-import { AbsentNote, KpiGrid, OpsPage, when, type OpsKpi } from './OpsKit'
+import { AbsentNote, when, type OpsKpi } from './OpsKit'
 
 /** Floor board — every car still on the workshop floor, one column per step of
  *  the six-step rail (check-in → delivery).
@@ -56,6 +61,7 @@ export function FloorBoard() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const [query, setQuery] = useState('')
+  useMobileAppBar({ title: t('Floor Board') })
   const [creating, setCreating] = useState(false)
 
   /* Deferred so typing does not send six requests per keystroke. */
@@ -98,22 +104,30 @@ export function FloorBoard() {
 
   const action = can('jobcards', 'c') ? (
     <Button size="md" onClick={() => setCreating(true)} aria-label={t('Check in a vehicle')}>
-      <Icon name="Plus" size={16} />
+      <Icon name="Plus" size={18} />
       {isMobile ? null : t('Check in a vehicle')}
     </Button>
   ) : null
 
   const page = (children: ReactNode) => (
-    <OpsPage icon="ClipboardList" title={t('Floor Board')} subtitle={t('Every car on the floor, by stage')} action={action}>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Floor Board"
+        titleEn="Technicians & bays"
+        subtitle="Every car on the floor, by stage"
+        compact={isMobile}
+        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Floor Board' }]}
+        primaryAction={action ?? undefined}
+      />
       {children}
       <JobCardForm open={creating} onClose={() => setCreating(false)} />
-    </OpsPage>
+    </div>
   )
 
-  if (jobs.isLoading) return page(<Card className="p-6"><Loading label={t('Loading job cards...')} /></Card>)
+  if (jobs.isLoading) return page(<Card><Loading label={t('Loading job cards...')} /></Card>)
   if (jobs.error) {
     return page(
-      <Card className="p-6">
+      <Card>
         <ErrorState title={t("Couldn't load this")} description={jobs.error.message} onRetry={jobs.refetch} />
       </Card>,
     )
@@ -156,21 +170,23 @@ export function FloorBoard() {
 
   return page(
     <>
-      <KpiGrid kpis={kpis} />
+      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
+        {kpis.map((kpi) => (
+          <KpiCard key={kpi.label} label={kpi.label} value={kpi.value} icon={kpi.icon} tone={kpi.attention ? 'attention' : 'default'} />
+        ))}
+      </KpiGrid>
       {workshopFloorApi === null ? (
         <AbsentNote>{t('Waiting on customer and waiting on parts are read from the live API; this build has none.')}</AbsentNote>
       ) : null}
-      <Input
-        type="search"
-        aria-label={t('Search by job, customer or vehicle')}
+      <Search
+        label="Search by job, customer or vehicle"
         placeholder={t('Search by job, customer or vehicle')}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        inputSize="sm"
+        onChange={setQuery}
         className="w-full sm:w-80"
       />
       {blocked.isError ? (
-        <Card className="p-4">
+        <Card>
           <ErrorState
             title={t('Could not read the blocked work')}
             description={blocked.error?.message}
@@ -184,14 +200,14 @@ export function FloorBoard() {
             <section
               key={column.stage}
               aria-label={t(column.stage)}
-              className="flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-inset p-3"
+              className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-inset p-3"
             >
               <div className="flex items-center gap-2 px-1">
-                <Icon name={column.icon} size={15} className="text-salis-blue" />
+                <Icon name={column.icon} size={16} className="text-blue-ink" />
                 <h2 className="m-0 flex-1 truncate text-sm font-bold text-heading">{t(column.stage)}</h2>
-                <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                  {count(column.total, column.totalIsLowerBound)}
-                </Badge>
+                <StatusChip tone="progress">
+                  <span dir="ltr" className="font-mono">{count(column.total, column.totalIsLowerBound)}</span>
+                </StatusChip>
               </div>
               {column.rows.map((job) => (
                 <FloorCard
@@ -231,14 +247,14 @@ function FloorCard({
   return (
     <Link
       to={`/job-card-detail?id=${encodeURIComponent(job.id)}`}
-      className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3 text-[12.5px] no-underline transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+      className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 text-xs no-underline transition-colors duration-200 hover:bg-row-hover hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue motion-reduce:transition-none"
     >
       <div className="flex items-center justify-between gap-2">
-        <span dir="ltr" className="font-mono text-xs font-semibold text-salis-blue">{job.id}</span>
+        <MonoId id={job.id} className="text-link" />
         {block ? (
-          <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
+          <StatusChip tone="attention">
             {t(REASON_LABEL[block.reason])} · {ageLabel(block.ageMinutes, t)}
-          </Badge>
+          </StatusChip>
         ) : (
           <PriorityBadge value={job.pr} label={t(job.pr)} />
         )}

@@ -1,10 +1,15 @@
 import { useState } from 'react'
 import { dateLocale } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { DatePill } from '@/components/ui/DatePill'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { Tabs, TabList, Tab } from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -27,7 +32,17 @@ import type { Appointment } from './schedule'
  *  an empty week would look the same as "nothing booked this week" and leave
  *  the reader paging back and forth looking for bookings that do not exist.
  *  The navigation and the create button stay, so booking the first one is
- *  one click away. */
+ *  one click away.
+ *
+ *  Chips are toned by booking status; an unconfirmed booking is the attention
+ *  tone, and the legend under the toolbar says what each tone means. On a
+ *  phone the range is a card list and "New Appointment" is the bottom bar's
+ *  one orange action. */
+const NAV_BUTTON =
+  'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-card text-body ' +
+  'transition-colors duration-200 hover:bg-row-hover focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 ' +
+  'focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
+
 export function AppointmentCalendar() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
@@ -41,6 +56,7 @@ export function AppointmentCalendar() {
    * form's state starts fresh for each record. */
   const [editing, setEditing] = useState<Appointment | null>(null)
   const canEdit = can('appointments', 'e')
+  const canCreate = can('appointments', 'c')
   const select = canEdit ? (appt: Appointment) => setEditing(appt) : undefined
 
   const rows = (appointments.data ?? []) as readonly Appointment[]
@@ -67,129 +83,72 @@ export function AppointmentCalendar() {
     />
   )
 
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Calendar" title={t('Calendar')} subtitle={t('Appointments')} />
-        <div className="flex items-center justify-between gap-2">
-          <button type="button" aria-label={t('Previous')} onClick={() => shift(-1)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2">
-            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={16} />
-          </button>
-          <span className="text-center font-display text-[14px] font-bold text-heading">{dateLabel}</span>
-          <button type="button" aria-label={t('Next')} onClick={() => shift(1)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2">
-            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={16} />
-          </button>
-        </div>
-        <div className="flex gap-2">
-          <div className="flex overflow-hidden rounded-lg border border-border" role="tablist" aria-label={t('View')}>
-            {(['day', 'week'] as const).map((option) => (
-              <button key={option} type="button" role="tab" aria-selected={view === option}
-                onClick={() => setView(option)}
-                className={'h-8 cursor-pointer px-3 font-action text-xs font-semibold focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2 ' +
-                  (view === option ? 'border-none bg-salis-gradient text-white' : 'bg-card text-body')}>
-                {t(option === 'day' ? 'Day' : 'Week')}
-              </button>
-            ))}
-          </div>
-          <Button variant="subtle" size="sm" onClick={() => setCursor(new Date())}>{t('Today')}</Button>
-        </div>
-        {appointments.isError ? (
-          <ErrorState title={t("Couldn't load this")} description={appointments.error?.message}
-            onRetry={() => void appointments.refetch()} />
-        ) : appointments.isLoading ? (
-          <Card className="p-6"><Loading label="Loading appointments..." /></Card>
-        ) : rows.length === 0 ? (
-          <Card className="p-6">{noneBooked}</Card>
-        ) : (
-          <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
-        )}
-        <AppointmentForm open={booking} onClose={() => setBooking(false)} />
-        {editing ? (
-          <AppointmentForm
-            key={editing._id ?? `${editing.cust}-${editing.time}`}
-            open
-            existingRecord={editing}
-            onClose={() => setEditing(null)}
-          />
-        ) : null}
-      </div>
-    )
-  }
+  const newAppointment = canCreate ? (
+    <Button onClick={() => setBooking(true)}>
+      <Icon name="Plus" size={16} />
+      <Bilingual inline en="New Appointment" ar="حجز موعد" subClassName="text-current opacity-80" />
+    </Button>
+  ) : undefined
 
   return (
-    <div className="flex animate-fade-up flex-col gap-5 motion-reduce:animate-none">
+    <div className="flex min-w-0 animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader
+        title="Calendar"
+        titleEn="Calendar"
+        subtitle={t('Appointments')}
+        primaryAction={isMobile ? undefined : newAppointment}
+      >
+        <DatePill date={cursor} />
+      </PageHeader>
+
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-salis-gradient text-white shadow-[0_8px_20px_rgba(10,94,215,.25)]">
-            <Icon name="Calendar" size={24} />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading">{t('Calendar')}</h1>
-            <p className="mt-0.5 text-sm text-muted">{t('Appointments')}</p>
-          </div>
-        </div>
+        <Tabs variant="pill" value={view} onChange={(next) => setView(next as 'day' | 'week')}>
+          <TabList label="View">
+            <Tab id="day">
+              <Bilingual inline en="Day" subClassName="text-current opacity-80" />
+            </Tab>
+            <Tab id="week">
+              <Bilingual inline en="Week" subClassName="text-current opacity-80" />
+            </Tab>
+          </TabList>
+        </Tabs>
 
         <span className="flex-1" />
 
-        <div className="flex overflow-hidden rounded-lg border border-border" role="tablist" aria-label={t('View')}>
-          {(['day', 'week'] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="tab"
-              aria-selected={view === option}
-              onClick={() => setView(option)}
-              className={
-                'h-9 cursor-pointer px-4 font-action text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue ' +
-                (view === option ? 'border-none bg-salis-gradient text-white' : 'bg-card text-body')
-              }
-            >
-              {t(option === 'day' ? 'Day' : 'Week')}
-            </button>
-          ))}
-        </div>
-
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label={t('Previous')}
-            onClick={() => shift(-1)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-muted hover:border-salis-blue hover:text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-          >
-            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={16} />
+          <button type="button" aria-label={t('Previous')} onClick={() => shift(-1)} className={NAV_BUTTON}>
+            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={18} />
           </button>
           <span className="min-w-[150px] text-center font-display text-[15px] font-bold text-heading">
             {dateLabel}
           </span>
-          <button
-            type="button"
-            aria-label={t('Next')}
-            onClick={() => shift(1)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-muted hover:border-salis-blue hover:text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-          >
-            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={16} />
+          <button type="button" aria-label={t('Next')} onClick={() => shift(1)} className={NAV_BUTTON}>
+            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={18} />
           </button>
-          <Button variant="subtle" size="sm" onClick={() => setCursor(new Date())}>
-            {t('Today')}
+          <Button variant="secondary" className="min-h-11" onClick={() => setCursor(new Date())}>
+            <Bilingual inline en="Today" />
           </Button>
         </div>
-
-        {can('appointments', 'c') ? (
-          <Button size="md" onClick={() => setBooking(true)}>
-            <Icon name="Plus" size={16} />
-            {t('New Appointment')}
-          </Button>
-        ) : null}
       </div>
 
+      <ul className="m-0 flex list-none flex-wrap items-center gap-2 p-0" aria-label={t('Legend')}>
+        <li><StatusChip tone="progress">{t('Confirmed')}</StatusChip></li>
+        <li>
+          <StatusChip tone="attention" icon={<Icon name="AlertTriangle" size={12} />}>
+            {t('Unconfirmed')}
+          </StatusChip>
+        </li>
+        <li><StatusChip tone="done">{t('Completed')}</StatusChip></li>
+      </ul>
+
       {appointments.isError ? (
-        <ErrorState
-          title={t("Couldn't load this")}
-          description={appointments.error?.message}
-          onRetry={() => void appointments.refetch()}
-        />
+        <Card>
+          <ErrorState
+            title={t("Couldn't load this")}
+            description={appointments.error?.message}
+            onRetry={() => void appointments.refetch()}
+          />
+        </Card>
       ) : appointments.isLoading ? (
         <Card className="p-6">
           <Loading label="Loading appointments..." />
@@ -197,8 +156,17 @@ export function AppointmentCalendar() {
       ) : rows.length === 0 ? (
         <Card className="p-6">{noneBooked}</Card>
       ) : (
-        <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
+        <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} agenda={isMobile} />
       )}
+
+      {isMobile && canCreate ? (
+        <BottomActionBar>
+          <Button size="lg" className="flex-1" onClick={() => setBooking(true)}>
+            <Icon name="Plus" size={18} />
+            <Bilingual inline en="New Appointment" ar="حجز موعد" subClassName="text-current opacity-80" />
+          </Button>
+        </BottomActionBar>
+      ) : null}
 
       <AppointmentForm open={booking} onClose={() => setBooking(false)} />
       {editing ? (

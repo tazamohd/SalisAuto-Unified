@@ -33,6 +33,26 @@ export function formatDate(value: DateInput, language: Language, options: Intl.D
   return date ? new Intl.DateTimeFormat(dateLocale(language), options).format(date) : String(value)
 }
 
+/** One day in both calendars the design pairs on every date (MASTER §9):
+ *  Umm al-Qura Hijri in Arabic — «السبت 13 جمادى الأولى 1448هـ» — and the
+ *  Gregorian day in English — `Sat 24 Oct 2026`. Either language shows both,
+ *  so the pair is not keyed on `Language`. Read in Riyadh time, where the
+ *  workshop is, so a late-evening UTC instant does not land on tomorrow's
+ *  Hijri date. Null for an unparseable value. */
+export function formatDualDate(value: DateInput): { hijri: string; gregorian: string } | null {
+  const date = toDate(value)
+  if (!date) return null
+  const part = (parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? ''
+  const day = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh' } as const
+  const h = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', day).formatToParts(date)
+  const g = new Intl.DateTimeFormat('en-GB', { ...day, weekday: 'short', month: 'short' }).formatToParts(date)
+  return {
+    hijri: `${part(h, 'weekday')} ${part(h, 'day')} ${part(h, 'month')} ${part(h, 'year')}هـ`,
+    gregorian: `${part(g, 'weekday')} ${part(g, 'day')} ${part(g, 'month')} ${part(g, 'year')}`,
+  }
+}
+
 export function formatTime(value: DateInput, language: Language, options: Intl.DateTimeFormatOptions = TIME): string {
   return formatDate(value, language, options)
 }

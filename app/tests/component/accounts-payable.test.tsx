@@ -67,10 +67,10 @@ function bill(overrides: Record<string, unknown>) {
     paidHalalas: 0,
     balanceHalalas: 115_000,
     accrualClearedHalalas: 0,
-    net: 'SAR 1,000',
-    vat: 'SAR 150',
-    gross: 'SAR 1,150',
-    balance: 'SAR 1,150',
+    net: '1,000 SAR',
+    vat: '150 SAR',
+    gross: '1,150 SAR',
+    balance: '1,150 SAR',
     postedAt: null,
     voidedAt: null,
     voidReason: null,
@@ -116,10 +116,10 @@ describe('AccountsPayable — live build', () => {
     expect(await screen.findByText('BILL-2031-0101')).toBeInTheDocument()
     expect(await screen.findByText('Bills outstanding')).toBeInTheDocument()
     /* The server's totals, not a count of the one visible row. */
-    expect(screen.getByText('SAR 987,654.00')).toBeInTheDocument()
+    expect(screen.getByText('987,654.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('57')).toBeInTheDocument()
     expect(screen.getAllByText('Over 90 days overdue').length).toBeGreaterThan(0)
-    expect(screen.getByText('SAR 17,654.00')).toBeInTheDocument()
+    expect(screen.getByText('17,654.00 SAR')).toBeInTheDocument()
     /* Due 2031-06-10 as of 2031-06-30: twenty days late. */
     expect(screen.getAllByText('1–30 days overdue').length).toBeGreaterThan(1)
     expect(live.api.summary).toHaveBeenCalled()
@@ -149,7 +149,7 @@ describe('AccountsPayable — live build', () => {
       post: vi.fn(async () => {
         throw new RepositoryError(
           'approval_required',
-          'SAR 26,000.00 is above the accountant ceiling of SAR 25,000.00. Escalate to a senior approver.',
+          '26,000.00 SAR is above the accountant ceiling of 25,000.00 SAR. Escalate to a senior approver.',
           { status: 403 },
         )
       }),
@@ -161,7 +161,7 @@ describe('AccountsPayable — live build', () => {
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Post bill' }))
     expect(
-      await within(dialog).findByText(/above the accountant ceiling of SAR 25,000\.00/),
+      await within(dialog).findByText(/above the accountant ceiling of 25,000\.00 SAR/),
     ).toBeInTheDocument()
     expect(within(dialog).getByText('The server refused this action')).toBeInTheDocument()
   })
@@ -186,7 +186,7 @@ describe('AccountsPayable — live build', () => {
 
     const button = await screen.findByRole('button', { name: 'Post BILL-2031-0104' })
     expect(button).toBeDisabled()
-    expect(button.getAttribute('title')).toContain('SAR 25,000.00')
+    expect(button.getAttribute('title')).toContain('25,000.00 SAR')
   })
 
   it('records a payment with an idempotency key, defaulting to the balance', async () => {
@@ -204,7 +204,7 @@ describe('AccountsPayable — live build', () => {
     await seed(posted)
     live.isLive = true
     const pay = vi.fn(async () => ({
-      payment: { _id: 'p1', supplierBillId: 'x', paidOn: '2031-06-30', method: 'Bank transfer', reference: null, amountHalalas: 100_000, amount: 'SAR 1,000', note: null },
+      payment: { _id: 'p1', supplierBillId: 'x', paidOn: '2031-06-30', method: 'Bank transfer', reference: null, amountHalalas: 100_000, amount: '1,000 SAR', note: null },
       bill: { ...posted, status: 'paid' },
     }))
     live.api = { summary: vi.fn(async () => SUMMARY), pay }
@@ -245,7 +245,7 @@ describe('AccountsPayable — the paid-on date is bounded by the bill date and t
     )
     live.isLive = true
     const pay = vi.fn(async () => ({
-      payment: { _id: 'p2', supplierBillId: 'x', paidOn: billDate, method: 'Bank transfer', reference: null, amountHalalas: 115_000, amount: 'SAR 1,150', note: null },
+      payment: { _id: 'p2', supplierBillId: 'x', paidOn: billDate, method: 'Bank transfer', reference: null, amountHalalas: 115_000, amount: '1,150 SAR', note: null },
       bill: bill({ status: 'paid' }),
     }))
     live.api = { summary: vi.fn(async () => SUMMARY), pay }

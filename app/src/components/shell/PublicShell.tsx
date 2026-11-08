@@ -74,7 +74,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       {/* The bar sticks to the top of a page that now paints under the status
           bar, so it pads itself clear of the inset and grows by the same amount
           rather than losing 16px of its 64px row. */}
-      <header className="sticky top-0 z-10 flex h-[calc(4rem+var(--safe-top))] items-center gap-2 border-b border-border bg-sidebar pt-safe-top md:gap-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))] md:ps-[calc(2.5rem+var(--safe-start))] md:pe-[calc(2.5rem+var(--safe-end))]">
+      <header className="sticky top-0 z-10 flex h-[calc(4rem+var(--safe-top))] items-center gap-2 border-b border-border bg-card pt-safe-top md:gap-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))] md:ps-[calc(2.5rem+var(--safe-start))] md:pe-[calc(2.5rem+var(--safe-end))]">
         <Link
           to="/public-portal/landing"
           className="flex flex-shrink-0 items-center gap-2 no-underline hover:no-underline"
@@ -168,7 +168,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         <nav
           id="public-mobile-menu"
           aria-label={t('Main navigation')}
-          className="sticky top-[calc(4rem+var(--safe-top))] z-10 flex flex-col border-b border-border bg-sidebar py-2 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]"
+          className="sticky top-[calc(4rem+var(--safe-top))] z-10 flex flex-col border-b border-border bg-card py-2 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]"
         >
           {NAV_LINKS.map((link) => (
             <NavLink

@@ -97,7 +97,7 @@ async function seedQuotation(
     code: `NQT-${Math.random().toString(36).slice(2, 8)}`,
     memberId: null,
     unitPriceHalalas: 8500,
-    unitPrice: 'SAR 85',
+    unitPrice: '85 SAR',
     qtyAvailable: 10,
     leadTimeDays: 2,
     condition: 'new',
@@ -120,7 +120,7 @@ async function seedOrder(patch: Partial<PartsNetworkOrderRow> & { partName: stri
     qty: 1,
     unitPriceHalalas: 1000,
     totalHalalas: 1000,
-    total: 'SAR 10',
+    total: '10 SAR',
     status: 'placed',
     trackingRef: null,
     expectedAt: null,
@@ -338,7 +338,7 @@ describe('PartsNetworkQuotations (fixture build)', () => {
       requestId: request._id,
       memberName: 'Rejectable Vendor',
       unitPriceHalalas: 12000,
-      unitPrice: 'SAR 120',
+      unitPrice: '120 SAR',
       qtyAvailable: 8,
       condition: 'oem',
     })
@@ -348,7 +348,7 @@ describe('PartsNetworkQuotations (fixture build)', () => {
     const row = rowOf(await screen.findByText('Rejectable Vendor').then((el) => el.textContent ?? ''))
     /* The request the quote answers is resolved and shown, not just its id. */
     expect(within(row).getByText('Contested Brake Disc')).toBeInTheDocument()
-    expect(within(row).getByText('SAR 120')).toBeInTheDocument()
+    expect(within(row).getByText('120 SAR')).toBeInTheDocument()
     expect(within(row).getByText('OEM')).toBeInTheDocument()
     expect(within(row).getByText('Pending')).toBeInTheDocument()
 
@@ -395,14 +395,14 @@ describe('PartsNetworkOrders (fixture build)', () => {
       qty: 20,
       unitPriceHalalas: 13500,
       totalHalalas: 270000,
-      total: 'SAR 2,700',
+      total: '2,700 SAR',
     })
     const user = userEvent.setup()
     renderWithProviders(<PartsNetworkOrders />, { role: 'procurement' })
 
     const row = rowOf(await screen.findByText('Trackable Spark Plugs').then((el) => el.textContent ?? ''))
     expect(within(row).getByText('Placed')).toBeInTheDocument()
-    expect(within(row).getByText('SAR 2,700')).toBeInTheDocument()
+    expect(within(row).getByText('2,700 SAR')).toBeInTheDocument()
     expect(within(row).getByText('We buy')).toBeInTheDocument()
 
     await user.click(within(row).getByRole('button', { name: /Mark Shipped/ }))

@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   EmptyState,
   ErrorState,
+  LoadError,
   Loading,
+  generateErrorRef,
   PermissionDenied,
   ReadOnlyNotice,
   Skeleton,
@@ -39,12 +41,41 @@ describe('Loading', () => {
 
   it('respects reduced motion in both forms', () => {
     // A user who asked the OS for less motion must not be given a pulsing bar.
-    const { container, unmount } = renderWithProviders(<Loading />)
+    const { container, unmount } = renderWithProviders(<Loading delayMs={0} />)
     expect(container.querySelector('.motion-reduce\\:animate-none')).toBeInTheDocument()
     unmount()
 
     const inline = renderWithProviders(<Loading inline />)
     expect(inline.container.querySelector('.motion-reduce\\:animate-none')).toBeInTheDocument()
+  })
+
+  it('holds the skeleton back for 300 ms, with the caption already mounted', () => {
+    // A fast load must not flash placeholders, and the live region has to
+    // exist before its text matters or a screen reader may never announce it.
+    vi.useFakeTimers()
+    try {
+      const { container } = renderWithProviders(<Loading />)
+      const busy = container.querySelector('[aria-busy="true"]') as HTMLElement
+      expect(busy).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveClass('sr-only')
+      expect(busy.querySelectorAll('[aria-hidden] > div')).toHaveLength(0)
+
+      act(() => {
+        vi.advanceTimersByTime(299)
+      })
+      expect(busy.querySelectorAll('[aria-hidden] > div')).toHaveLength(0)
+
+      act(() => {
+        vi.advanceTimersByTime(1)
+      })
+      // Five rows, each a label block, two lines and a pill.
+      const rows = busy.querySelectorAll('[aria-hidden] > div')
+      expect(rows).toHaveLength(5)
+      expect(rows[0].querySelectorAll('span.bg-chip')).toHaveLength(4)
+      expect(screen.getByRole('status')).not.toHaveClass('sr-only')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('keeps skeletons out of the accessibility tree', () => {
@@ -72,6 +103,22 @@ describe('EmptyState', () => {
     expect(screen.getByText('Open one from a booked appointment.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'New Job Card' }))
     expect(onClick).toHaveBeenCalled()
+  })
+
+  it('renders its one primary action as the orange primary button', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    renderWithProviders(
+      <EmptyState
+        title="No job cards yet"
+        description="Check in the first vehicle to start the workshop flow."
+        primaryAction={{ label: 'Check in a vehicle', onClick }}
+      />
+    )
+    const buttons = screen.getAllByRole('button')
+    expect(buttons).toHaveLength(1)
+    await user.click(buttons[0])
+    expect(onClick).toHaveBeenCalledOnce()
   })
 
   it('falls back to honest generic copy, never to invented rows', () => {
@@ -104,6 +151,29 @@ describe('ErrorState', () => {
     expect(screen.getByText(/Your data is safe/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Service status' })).toBeInTheDocument()
+  })
+})
+
+describe('ErrorState refs', () => {
+  it('prints the support reference in mono, left to right, only when given one', () => {
+    const { unmount } = renderWithProviders(<ErrorState onRetry={() => {}} errorRef="ERR-7F3A21" />)
+    const ref = screen.getByText('ERR-7F3A21')
+    expect(ref).toHaveAttribute('dir', 'ltr')
+    expect(ref.parentElement?.className).toContain('font-mono')
+    unmount()
+
+    renderWithProviders(<ErrorState onRetry={() => {}} />)
+    expect(screen.getByRole('alert').textContent).not.toMatch(/ERR-/)
+  })
+
+  it('mints references in the board’s ERR-XXXXXX form, and not the same one twice', () => {
+    const refs = new Set(Array.from({ length: 20 }, () => generateErrorRef()))
+    for (const ref of refs) expect(ref).toMatch(/^ERR-[0-9A-F]{6}$/)
+    expect(refs.size).toBeGreaterThan(1)
+  })
+
+  it('is the same component under the board’s name', () => {
+    expect(LoadError).toBe(ErrorState)
   })
 })
 

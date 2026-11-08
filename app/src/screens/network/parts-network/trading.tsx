@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { MonoId } from '@/components/ui/MonoId'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, ReadOnlyNotice } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
@@ -97,7 +98,7 @@ export function PartsNetworkQuotations() {
   }
 
   const columns: Column<Quotation>[] = [
-    { header: 'Quotation', cell: (q) => <span dir="ltr">{q.code}</span> },
+    { header: 'Quotation', kind: 'id', cell: (q) => q.code },
     {
       header: 'Request',
       cell: (q) => {
@@ -106,9 +107,7 @@ export function PartsNetworkQuotations() {
           <div className="flex flex-col gap-0.5">
             <span className="font-semibold text-heading">{request?.partName ?? t('Unknown request')}</span>
             {request ? (
-              <span className="text-[12px] text-muted" dir="ltr">
-                {request.code}
-              </span>
+              <MonoId id={request.code} to={`/parts-quotes/${encodeURIComponent(request.code)}`} className="text-[12px]" />
             ) : null}
           </div>
         )
@@ -129,6 +128,7 @@ export function PartsNetworkQuotations() {
                 <div className="flex items-center gap-2">
                   {mayAccept && CAN_ACCEPT_LIVE ? (
                     <Button
+                      variant="secondary"
                       size="sm"
                       onClick={() => void handleAccept(q)}
                       disabled={busyId === rowId(q)}

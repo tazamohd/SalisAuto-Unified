@@ -66,7 +66,7 @@ export function SparePartsList() {
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   const columns: Column<Part>[] = [
-    { header: 'Part #', cell: (part) => part.sku, code: true },
+    { header: 'Part #', kind: 'id', cell: (part) => part.sku, to: (part) => `/parts/${encodeURIComponent(part.sku)}` },
     { header: 'Name', cell: (part) => <span className="font-medium text-heading">{part.name}</span> },
     { header: 'Price', cell: (part) => <Money sar={priceHalalasOf(part)} /> },
     { header: 'Stock', cell: (part) => <span className="font-mono text-heading" dir="ltr">{part.stock}</span> },
@@ -110,7 +110,7 @@ export function SparePartsList() {
         <Input inputSize="sm" placeholder={t('Search parts...')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <div className="grid grid-cols-2 gap-3">
           {kpis.map((k) => (
-            <Card key={k.label} className="rounded-xl p-3 shadow-sm">
+            <Card key={k.label} className="p-3">
               <div className="flex items-center gap-2">
                 <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
                 <span className="text-[11px] font-medium text-muted">{k.label}</span>

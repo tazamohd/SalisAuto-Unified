@@ -1,31 +1,34 @@
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** Status pills for the registry screens — customers, vehicles, fleets,
  *  estimates and the invoice rows a customer's detail page lists.
  *
- *  `data/generated/badges.ts` carries the design's palette tables for job
- *  status, service type and priority, but not for these five, so the screens
- *  had the colours inline. Colours are named through the CSS custom properties
- *  the token files define rather than repeated as hex literals: a hex in a
- *  screen is a value that no longer changes when the theme does, which is the
- *  drift `scripts/check-tokens.mjs` counts.
+ *  They are `StatusChip`s now, so a registry pill reads exactly like a job
+ *  board pill (MASTER §2). The legacy tint names the screens already pass map
+ *  onto the four status tones:
  *
- *  Blue is active/settled, orange is attention, slate is inert. There is no
- *  green and no red in this product (README §7). */
+ *  - `blue`, `bright` — in progress / active (blue-tint, blue-ink)
+ *  - `done`           — finished, settled (solid blue, white)
+ *  - `orange`         — attention (orange-tint, orange-ink)
+ *  - `slate`          — inert (chip, ink)
+ *
+ *  Meaning is carried by the pill's text as well as its colour, and there is no
+ *  green and no red in this product. */
 
-const TINT = {
-  blue: { background: 'var(--tint-blue)', color: 'var(--salis-blue)' },
-  bright: { background: 'var(--tint-bright)', color: 'var(--salis-bright-ink)' },
-  orange: { background: 'var(--tint-orange)', color: 'var(--salis-orange-ink)' },
-  slate: { background: 'var(--tint-neutral)', color: 'var(--text-muted)' },
-} as const
+const TINT_TONE = {
+  blue: 'progress',
+  bright: 'progress',
+  done: 'done',
+  orange: 'attention',
+  slate: 'neutral',
+} as const satisfies Record<string, StatusTone>
 
-export type Tint = keyof typeof TINT
+export type Tint = keyof typeof TINT_TONE
 
 export function TintBadge({ tint, label }: { tint: Tint; label: string }) {
   const { t } = usePreferences()
-  return <Badge {...TINT[tint]}>{t(label)}</Badge>
+  return <StatusChip tone={TINT_TONE[tint]}>{t(label)}</StatusChip>
 }
 
 /** `active` | `service` | `inactive` — the three the contract's `vehicleStatus`
@@ -38,7 +41,7 @@ export function VehicleStatusBadge({ value }: { value: string }) {
 
 export function EstimateStatusBadge({ value }: { value: string }) {
   if (value === 'sent') return <TintBadge tint="bright" label="Sent" />
-  if (value === 'approved') return <TintBadge tint="blue" label="Approved" />
+  if (value === 'approved') return <TintBadge tint="done" label="Approved" />
   return <TintBadge tint="slate" label="Draft" />
 }
 
@@ -54,7 +57,7 @@ export function FleetContractBadge({ value }: { value: string }) {
 
 /** Invoice settlement, as the customer's detail page lists it. */
 export function InvoiceStatusBadge({ value }: { value: string }) {
-  if (value === 'paid') return <TintBadge tint="blue" label="Paid" />
+  if (value === 'paid') return <TintBadge tint="done" label="Paid" />
   if (value === 'overdue') return <TintBadge tint="orange" label="Overdue" />
   if (value === 'partial') return <TintBadge tint="bright" label="Partial" />
   return <TintBadge tint="orange" label="Unpaid" />

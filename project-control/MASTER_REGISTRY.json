@@ -9,7 +9,7 @@
     "externalDependency": 31,
     "rendered": 439,
     "placeholder": 0,
-    "designedMobileOwed": 0,
+    "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
@@ -21,6 +21,7 @@
     "hasErrorState": 307,
     "hasEmptyState": 314,
     "hasSuccessState": 80,
+    "hasSuccessState": 85,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -36,15 +37,23 @@
     "crudUpdate": 62,
     "crudDelete": 39,
     "crudCreate": 64,
+    "crudCreate": 68,
     "crudRead": 222,
-    "crudUpdate": 63,
-    "crudDelete": 40,
+    "crudUpdate": 66,
+    "crudDelete": 43,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 0,
-    "productionReady": 25
+    "orphanScreenFiles": 6,
+    "productionReady": 26
   },
   "unregisteredDesigns": [],
-  "orphanScreenFiles": [],
+  "orphanScreenFiles": [
+    "src/screens/dashboard/OperationalDashboard.tsx",
+    "src/screens/finance/bank-recon-parts.tsx",
+    "src/screens/hr/payroll-modals.tsx",
+    "src/screens/hr/staff-modals.tsx",
+    "src/screens/workshop/delivery-parts.tsx",
+    "src/screens/workshop/workshop-qc-parts.tsx"
+  ],
   "entries": [
     {
       "screenId": "D-AccountLocked",
@@ -648,24 +657,24 @@
       "purpose": "Booking list",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
+      "mobile": "MISSING",
+      "responsive": "MISSING",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "appointments"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -688,7 +697,10 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOBILE_MISSING",
+        "DESKTOP_ONLY"
+      ]
     },
     {
       "screenId": "D-ApprovalInbox",
@@ -722,8 +734,8 @@
       "purpose": "Approve/reject items above your delegated limit",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -759,7 +771,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -2226,6 +2238,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "vehicles"
       ],
       "crud": {
@@ -2299,6 +2312,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointments",
+        "jobs",
         "vehicles"
       ],
       "crud": {
@@ -2446,6 +2461,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "loanContracts",
         "vehicles"
       ],
@@ -4533,7 +4549,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -4542,7 +4558,7 @@
         "vehicles"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": false,
         "delete": false
@@ -5745,8 +5761,6 @@
       "dataBacked": true,
       "dataSource": [
         "customers",
-        "estimates",
-        "inspectionFindings",
         "invoiceLines",
         "invoices",
         "jobs",
@@ -5827,7 +5841,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "jobs",
+        "technicians"
       ],
       "crud": {
         "create": true,
@@ -15721,8 +15736,6 @@
         "customers",
         "inspectionFindings",
         "inspectionMedia",
-        "jobs",
-        "technicians",
         "vehicles",
         "workshop/check-in-policy"
       ],
@@ -15804,8 +15817,7 @@
         "estimates",
         "gatePasses",
         "invoiceLines",
-        "invoices",
-        "vehicles"
+        "invoices"
       ],
       "crud": {
         "create": false,
@@ -16042,8 +16054,7 @@
         "invoiceLines",
         "invoices",
         "jobs/:id/history",
-        "technicians",
-        "vehicles"
+        "technicians"
       ],
       "crud": {
         "create": false,
@@ -16569,17 +16580,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "customers"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -17460,17 +17471,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "vehicles"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -25256,6 +25267,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "employees",
         "payrollLines",
         "payrollRuns"
       ],

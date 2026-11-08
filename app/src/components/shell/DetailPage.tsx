@@ -4,6 +4,7 @@ import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { BackLink } from '@/components/ui/BackLink'
+import { BreadcrumbNav, type Crumb } from '@/components/ui/BreadcrumbNav'
 import { Card } from '@/components/ui/Card'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
@@ -37,9 +38,12 @@ import { Tabs, TabList, Tab } from '@/components/ui/Tabs'
  *
  *  `back`         breadcrumb link out. `{ to, label }`, label is an English
  *                 source string and is translated here.
+ *  `breadcrumb`   the full trail (`BreadcrumbNav`) for a desktop page that
+ *                 sits deeper than one level. Shown instead of `back` on
+ *                 desktop; a phone keeps the single back link.
  *  `titleCode`    render the title as a Latin identifier — LTR and monospaced.
  *                 Plates, invoice numbers, VINs. Arabic reorders them otherwise.
- *  `avatar`       `{ initial }` for a person (gradient letter chip) or
+ *  `avatar`       `{ initial }` for a person (blue letter chip) or
  *                 `{ icon }` for a thing (tinted icon tile). **The icon tile is
  *                 desktop-only chrome**: both designed mobile screens drop it
  *                 and only the letter chip survives to the phone. That is the
@@ -168,6 +172,7 @@ export interface DetailRelated {
 
 export interface DetailPageProps {
   back?: { to: string; label: string }
+  breadcrumb?: readonly Crumb[]
   title: string
   titleCode?: boolean
   subtitle?: ReactNode
@@ -178,6 +183,9 @@ export interface DetailPageProps {
   summary?: readonly DetailStat[]
   summaryAlign?: 'start' | 'center'
   tabs?: readonly DetailTab[]
+  /** Told which tab is showing, for a screen whose header actions depend on it
+   *  (only one primary action may be orange in view). */
+  onTabChange?: (id: string) => void
   sections?: readonly DetailSection[]
   related?: readonly DetailRelated[]
   /** Rails from the execution plan's detail-page architecture. Unfilled today. */
@@ -202,6 +210,7 @@ function visible(on: DetailSurface | undefined, isMobile: boolean): boolean {
 
 export function DetailPage({
   back,
+  breadcrumb,
   title,
   titleCode,
   subtitle,
@@ -212,6 +221,7 @@ export function DetailPage({
   summary,
   summaryAlign = 'start',
   tabs,
+  onTabChange,
   sections,
   related,
   timeline,
@@ -237,6 +247,10 @@ export function DetailPage({
     )
   }, [tabs])
 
+  useEffect(() => {
+    if (activeTab) onTabChange?.(activeTab)
+  }, [activeTab, onTabChange])
+
   const onThisTab = (tab: string | undefined) => !tabs?.length || !tab || tab === activeTab
 
   const stats = (summary ?? []).filter((stat) => visible(stat.on, isMobile))
@@ -245,13 +259,18 @@ export function DetailPage({
 
   const rails = [timeline, comments, attachments, audit].filter(Boolean)
 
-  const backLink = back ? <BackLink to={back.to} label={back.label} /> : null
+  const backLink =
+    breadcrumb?.length && !isMobile ? (
+      <BreadcrumbNav items={breadcrumb} />
+    ) : back ? (
+      <BackLink to={back.to} label={back.label} />
+    ) : null
 
   const frame = (children: ReactNode) => (
     <div
       className={cn(
         'flex animate-fade-up flex-col motion-reduce:animate-none',
-        isMobile ? 'gap-3.5' : 'max-w-[1100px] gap-6'
+        isMobile ? 'gap-3.5' : 'gap-6'
       )}
     >
       {backLink}
@@ -390,9 +409,9 @@ function DetailHeader({
     <h1
       dir={titleCode ? 'ltr' : undefined}
       className={cn(
-        'font-display font-black text-heading',
-        titleCode && 'font-mono',
-        isMobile ? 'text-sm' : 'text-2xl'
+        'm-0 font-display font-bold text-heading',
+        titleCode && 'font-mono font-semibold',
+        isMobile ? 'text-2xl leading-8' : 'text-[34px] leading-[40px]'
       )}
     >
       {title}
@@ -429,7 +448,7 @@ function DetailHeader({
       <>
         <div className="min-w-0 flex-1">
           {heading}
-          {subtitle ? <p className="mt-0.5 text-xs text-muted">{subtitle}</p> : null}
+          {subtitle ? <p className="m-0 mt-0.5 text-sm text-muted">{subtitle}</p> : null}
           {details}
         </div>
         {status}
@@ -439,7 +458,7 @@ function DetailHeader({
     return (
       <>
         {chip ? (
-          <Card className="flex items-center gap-3 rounded-2xl p-[18px]">
+          <Card dense className="flex items-center gap-3">
             {chip}
             {body}
           </Card>
@@ -452,21 +471,21 @@ function DetailHeader({
   }
 
   const tile = avatar?.initial ? (
-    <span className="flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-full bg-salis-gradient text-[26px] font-black text-white shadow-[0_8px_20px_rgba(10,94,215,.2)]">
+    <span className="flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-full bg-salis-blue font-display text-[26px] font-bold text-white">
       {avatar.initial}
     </span>
   ) : avatar?.icon ? (
-    <span className="flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-xl bg-salis-blue/[.08] text-salis-blue">
+    <span className="flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
       <Icon name={avatar.icon} size={32} />
     </span>
   ) : null
 
   return (
-    <Card className="flex flex-wrap items-center gap-5 rounded-[14px] p-6">
+    <Card padded className="flex flex-wrap items-center gap-5">
       {tile}
       <div className="min-w-0 flex-1">
         {heading}
-        {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
+        {subtitle ? <p className="m-0 mt-1 text-[15px] leading-6 text-muted">{subtitle}</p> : null}
         {details}
       </div>
       {status}
@@ -504,21 +523,21 @@ function StatStrip({
           key={stat.label}
           className={cn(
             'flex items-center gap-3',
-            isMobile ? 'rounded-lg p-3' : 'rounded-lg p-4',
+            isMobile ? 'p-3' : 'p-4',
             align === 'center' && !stat.icon && 'flex-col justify-center gap-0 text-center'
           )}
         >
           {stat.icon ? (
-            <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2.5 text-salis-blue">
+            <span className="flex flex-shrink-0 rounded bg-blue-tint p-2.5 text-blue-ink">
               <Icon name={stat.icon} size={16} />
             </span>
           ) : null}
           <div className="min-w-0">
-            <p className="text-[11px] text-muted">{t(stat.label)}</p>
+            <p className="m-0 text-xs text-muted">{t(stat.label)}</p>
             <p
               className={cn(
-                'mt-0.5 font-display font-black text-heading',
-                isMobile ? 'text-sm' : 'text-xl'
+                'm-0 mt-0.5 font-mono font-semibold text-heading',
+                isMobile ? 'text-base' : 'text-[26px] leading-8'
               )}
             >
               {stat.value}
@@ -552,13 +571,20 @@ function PanelShell({
     <Card
       className={cn(
         'flex min-w-0 flex-col gap-3.5',
-        isMobile ? 'rounded-2xl p-4' : 'p-5',
+        isMobile ? 'p-4' : 'p-6',
         span === 'half' ? '' : 'md:col-span-2'
       )}
     >
       <div className="flex items-center gap-2">
         {icon ? <Icon name={icon} size={16} className="text-salis-blue" /> : null}
-        <h2 className="text-sm font-bold text-heading">{t(title)}</h2>
+        <h2
+          className={cn(
+            'm-0 font-display font-bold text-heading',
+            isMobile ? 'text-base' : 'text-xl leading-7'
+          )}
+        >
+          {t(title)}
+        </h2>
         <span className="flex-1" />
         {action}
       </div>
@@ -621,14 +647,14 @@ function RecordRow({ record }: { record: DetailRecord }) {
   const body = (
     <>
       {record.icon ? (
-        <span className="flex flex-shrink-0 rounded-lg bg-salis-blue/[.08] p-2 text-salis-blue">
+        <span className="flex flex-shrink-0 rounded bg-blue-tint p-2 text-blue-ink">
           <Icon name={record.icon} size={16} />
         </span>
       ) : null}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold text-heading">{record.primary}</p>
+        <p className="m-0 truncate text-sm font-semibold text-heading">{record.primary}</p>
         {record.secondary ? (
-          <p className="mt-0.5 truncate text-[11px] text-muted">{record.secondary}</p>
+          <p className="m-0 mt-0.5 truncate text-xs text-muted">{record.secondary}</p>
         ) : null}
       </div>
       {record.meta}
@@ -637,8 +663,8 @@ function RecordRow({ record }: { record: DetailRecord }) {
   )
 
   const shape = chipped
-    ? 'flex items-center gap-2.5 rounded-lg border border-border bg-inset p-2.5'
-    : 'flex items-center gap-2.5 border-0 border-b border-solid border-border bg-transparent py-2'
+    ? 'flex min-h-14 items-center gap-2.5 rounded border border-border bg-inset p-2.5'
+    : 'flex min-h-14 items-center gap-2.5 border-0 border-b border-solid border-border bg-transparent py-2'
 
   if (!record.to) {
     return <div className={shape}>{body}</div>
@@ -650,8 +676,8 @@ function RecordRow({ record }: { record: DetailRecord }) {
       className={cn(
         shape,
         'w-full text-start no-underline transition-colors duration-150 hover:no-underline',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
-        chipped ? 'hover:border-salis-blue' : 'hover:bg-inset'
+        'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+        chipped ? 'hover:border-salis-blue' : 'hover:bg-row-hover'
       )}
     >
       {body}

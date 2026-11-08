@@ -67,7 +67,7 @@ const OIL_FILTER = {
   sku: 'OF-TY-118',
   stock: 142,
   reorder: 40,
-  price: 'SAR 45',
+  price: '45 SAR',
 }
 
 const SPARK_PLUGS = {
@@ -77,7 +77,7 @@ const SPARK_PLUGS = {
   sku: 'SP-SET-04',
   stock: 12,
   reorder: 20,
-  price: 'SAR 140',
+  price: '140 SAR',
 }
 
 const GULF = {

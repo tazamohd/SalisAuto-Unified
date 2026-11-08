@@ -171,7 +171,7 @@ describe('customer screens', () => {
     }
     const { PortalDashboard } = await import('@/screens/portals/misc/PortalDashboard')
     renderWithProviders(<PortalDashboard />, { role: 'customer' })
-    expect(await screen.findByText('SAR 1,234.56')).toBeInTheDocument()
+    expect(await screen.findByText('1,234.56 SAR')).toBeInTheDocument()
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
   })
 
@@ -220,7 +220,7 @@ describe('supplier screen', () => {
     renderWithProviders(<VendorSupplierPortal />, { role: 'supplier' })
     expect((await screen.findAllByText('PO-0001')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('NQT-0001').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('SAR 6,819.50').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('6,819.50 SAR').length).toBeGreaterThan(0)
   })
 })
 

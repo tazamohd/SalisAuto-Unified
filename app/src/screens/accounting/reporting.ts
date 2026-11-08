@@ -100,6 +100,51 @@ export function toCsv(headers: readonly string[], rows: readonly (readonly unkno
   return lines.join('\r\n')
 }
 
+/** The inverse of `toCsv` for a document another party wrote (the server's
+ *  collection export): RFC-4180 quoting, `""` for an embedded quote, CRLF or
+ *  LF line ends, a trailing newline tolerated. Returns the header row and the
+ *  body rows as strings; the caller decides what each column means. */
+export function parseCsv(text: string): { headers: string[]; rows: string[][] } {
+  const records: string[][] = []
+  let row: string[] = []
+  let cell = ''
+  let quoted = false
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i]!
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"'
+          i += 1
+        } else {
+          quoted = false
+        }
+      } else {
+        cell += ch
+      }
+    } else if (ch === '"') {
+      quoted = true
+    } else if (ch === ',') {
+      row.push(cell)
+      cell = ''
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i += 1
+      row.push(cell)
+      records.push(row)
+      row = []
+      cell = ''
+    } else {
+      cell += ch
+    }
+  }
+  if (cell !== '' || row.length > 0) {
+    row.push(cell)
+    records.push(row)
+  }
+  const [headers = [], ...rows] = records
+  return { headers, rows }
+}
+
 /** Hands a CSV to the browser as a download, or returns false where the
  *  platform cannot (a sandbox with no `createObjectURL`, a test in jsdom). The
  *  caller decides what to tell the user; this never throws. */

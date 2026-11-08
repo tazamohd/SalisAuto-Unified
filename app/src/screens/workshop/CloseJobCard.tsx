@@ -47,12 +47,13 @@ export function CloseJobCardButton({ job }: { job: JobRow }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <Button size="md" onClick={() => void close()} disabled={closing}>
-        <Icon name="CheckCircle" size={14} />
-        {closing ? t('Saving...') : t('Close job card')}
+      <Button size="md" onClick={() => void close()} loading={closing}>
+        <Icon name="CheckCircle" size={16} />
+        {t('Close job card')}
       </Button>
       {refusal ? (
-        <p role="alert" className="m-0 max-w-[320px] text-[12px] text-salis-orange-ink">
+        <p role="alert" className="m-0 flex max-w-[320px] items-start gap-1.5 text-xs font-semibold text-orange-ink">
+          <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
           {refusal}
         </p>
       ) : null}

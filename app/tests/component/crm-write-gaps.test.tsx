@@ -80,7 +80,7 @@ const { CustomerFeedback } = await import('@/screens/registry/CustomerFeedback')
 
 beforeEach(() => {
   h.state.leads = [
-    { _id: LEAD_ID, _version: 1, name: 'Huda Al-Rashid', company: 'Riyadh Motors Group', value: 'SAR 120,000', source: 'Referral', stage: 'qualified', date: 'Jul 18, 2026', score: 91 },
+    { _id: LEAD_ID, _version: 1, name: 'Huda Al-Rashid', company: 'Riyadh Motors Group', value: '120,000 SAR', source: 'Referral', stage: 'qualified', date: 'Jul 18, 2026', score: 91 },
   ]
   h.state.fleets = [
     { _id: FLEET_ID, _version: 1, name: 'Riyadh Logistics Co.', vehicles: 24, active: 6, contract: 'active' },

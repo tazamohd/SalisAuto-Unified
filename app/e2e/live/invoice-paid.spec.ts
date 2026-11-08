@@ -50,7 +50,7 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
     // The default due date (+30 days) and the seven default lines stand; the
     // owner's approval ceiling is unlimited, so issuing is allowed.
     await page.locator('[name=customerName]').fill(customerName)
-    await expect(page.getByText('SAR 2,116.00').first()).toBeVisible()
+    await expect(page.getByText('2,116.00 SAR').first()).toBeVisible()
 
     await page.getByRole('button', { name: 'Send Invoice' }).click()
     await expect(page).toHaveURL(/\/invoice-detail\?id=INV-/)

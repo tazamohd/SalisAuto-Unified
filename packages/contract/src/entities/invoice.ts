@@ -194,7 +194,7 @@ export type InvoiceUpdate = z.infer<typeof invoiceUpdate>
 export const invoiceRow = appRow({
   id: z.string(),
   cust: z.string(),
-  /** `"SAR 1,840"`. */
+  /** `"1,840 SAR"`. */
   amount: z.string(),
   /** `"Jul 28, 2026"`. */
   due: z.string(),

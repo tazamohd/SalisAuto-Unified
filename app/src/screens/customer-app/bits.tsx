@@ -11,7 +11,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  `AppNote` uses, so the two read as one app. */
 export function AppNotice({ children, icon = 'Info' }: { children: ReactNode; icon?: string }) {
   return (
-    <p className="m-0 flex items-start gap-2 rounded-[14px] border border-border bg-inset px-3.5 py-3 text-[12.5px] leading-relaxed text-muted">
+    <p className="m-0 flex items-start gap-2 rounded-xl border border-border bg-inset px-3.5 py-3 text-xs leading-relaxed text-muted">
       <Icon name={icon} size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       <span className="min-w-0">{children}</span>
     </p>
@@ -25,7 +25,7 @@ export function LiveOnlyNotice({ endpoint }: { endpoint: string }) {
   return (
     <AppNotice>
       {t('This screen reads live data only, and this build has no API connected:')}{' '}
-      <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">
+      <span dir="ltr" translate="no" className="font-mono text-xs text-body">
         {endpoint}
       </span>
     </AppNotice>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { z } from 'zod'
 import {
@@ -75,8 +75,14 @@ describe('validation', () => {
     await user.click(screen.getByRole('button', { name: 'Save Customer' }))
 
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Check the highlighted fields')
-    expect(screen.getByRole('alert')).toHaveTextContent('2')
+    // The summary counts the refusals and links each one to its control,
+    // named by the field's label (the "Screen states" board, §4). The reason
+    // is said once, on the field's own line.
+    const summary = await screen.findByRole('alert')
+    expect(summary).toHaveTextContent('There are 2 things to fix')
+    const links = within(summary).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(['Customer Name', 'Email'])
+    expect(links[0]).toHaveAttribute('href', `#${screen.getByLabelText(/Customer Name/).id}`)
     expect(screen.getByText('Enter the customer name')).toBeInTheDocument()
     expect(screen.getByText('Enter a valid email address')).toBeInTheDocument()
   })
@@ -323,7 +329,7 @@ describe('field kinds', () => {
     const user = userEvent.setup()
     renderWithProviders(<KindsForm />)
     await user.type(screen.getByLabelText('Amount'), '1234.5')
-    expect(await screen.findByText('SAR 1,234.50')).toBeInTheDocument()
+    expect(await screen.findByText('1,234.50 SAR')).toBeInTheDocument()
   })
 
   it('offers a placeholder option so a select cannot look pre-answered', () => {
@@ -348,5 +354,49 @@ describe('field kinds', () => {
       'aria-checked',
       'false'
     )
+  })
+})
+
+describe('field states', () => {
+  const stateSchema = z.object({ plate: z.string(), make: z.string(), notes: z.string() })
+
+  function StatesForm() {
+    const form = useZodForm({
+      schema: stateSchema,
+      initial: { plate: '', make: 'Toyota', notes: '' },
+      onSubmit: vi.fn(),
+    })
+    return (
+      <Form form={form}>
+        <Field name="plate" label="Plate" size="lg" success="Verified — Toyota Camry 2022" />
+        <Field name="make" label="Make" autoFilled />
+        <Field name="notes" label="Notes" optional />
+      </Form>
+    )
+  }
+
+  it('says why a value is trusted, wired to the control it describes', () => {
+    renderWithProviders(<StatesForm />)
+    const plate = screen.getByLabelText('Plate')
+    const line = screen.getByText('Verified — Toyota Camry 2022')
+    expect(plate).toHaveAttribute('aria-describedby', line.id)
+    expect(line.className).toContain('text-blue-ink')
+    expect(plate.className).toContain('h-12')
+  })
+
+  it('draws an auto-filled value on blue tint so it reads as "check this"', () => {
+    renderWithProviders(<StatesForm />)
+    const make = screen.getByLabelText('Make')
+    expect(make.className).toContain('bg-blue-tint')
+    expect(make.className).toContain('border-salis-blue')
+    expect(make.className).toContain('h-11')
+  })
+
+  it('marks an optional field in both languages, keeping the visible label', () => {
+    const { unmount } = renderWithProviders(<StatesForm />)
+    expect(screen.getByText('Notes').closest('label')).toHaveTextContent('Notes (optional)')
+    unmount()
+    renderWithProviders(<StatesForm />, { language: 'ar' })
+    expect(document.querySelector('label[for$="notes"]')).toHaveTextContent('(اختياري · optional)')
   })
 })
