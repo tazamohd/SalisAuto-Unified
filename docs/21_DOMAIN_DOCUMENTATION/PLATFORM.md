@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 54 screens, 246 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 54 screens, 247 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -304,6 +304,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/security/summary` | — | explicit | — | 3 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 2 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
+| GET | `/api/v1/system/status` | settings:v | explicit | — | 1 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
@@ -509,7 +510,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **7 of 54 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **9 of 246 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **9 of 247 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

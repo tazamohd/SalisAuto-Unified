@@ -127,7 +127,7 @@ export function SystemSettings() {
       <PageHeader icon="Settings" title={t('System Settings')} subtitle={t('System configuration')} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-4 flex items-center gap-2">
             <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="Building" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('General')}</h2>
@@ -135,7 +135,7 @@ export function SystemSettings() {
           {generalBody}
         </Card>
 
-        <Card className="rounded-2xl p-6 shadow-sm">
+        <Card className="p-6">
           <div className="mb-4 flex items-center gap-2">
             <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="Lock" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('Security')}</h2>

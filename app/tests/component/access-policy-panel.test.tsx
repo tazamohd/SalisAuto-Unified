@@ -11,6 +11,10 @@ import { renderWithProviders } from '../helpers/render'
  *  reported in the server's own words rather than swallowed, and that on a
  *  build with no API it says so instead of offering switches that save
  *  nothing.
+ *
+ *  Since 2026-11-07 only role-based access is active: the server names the
+ *  models a tenant may choose, and the panel renders the rest disabled and
+ *  hides the grant editor while no active model would honour a grant.
  */
 
 const live = vi.hoisted(() => ({
@@ -55,8 +59,9 @@ const STAFF = [
 beforeEach(() => {
   live.isLive = true
   live.getAccessPolicy.mockResolvedValue({
-    policy: { accessModel: 'role_user', branchConfinement: 'staff' },
+    policy: { accessModel: 'role', branchConfinement: 'staff' },
     configured: true,
+    activeAccessModels: ['role'],
   })
   live.listUserAccessGrants.mockResolvedValue([])
   live.listStaff.mockResolvedValue(STAFF)
@@ -68,15 +73,12 @@ beforeEach(() => {
 describe('AccessPolicyPanel', () => {
   it('shows the policy the server reports, not the shipped defaults', async () => {
     renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
-    // `role_user` and `staff` are what the server said; `role`/`off` are the
-    // defaults it would have been tempting to render while loading.
+    // `staff` is what the server said; `off` is the default it would have
+    // been tempting to render while loading.
     await waitFor(() =>
-      expect(screen.getByRole('radio', { name: /Role, edited per user/ })).toHaveAttribute(
-        'aria-checked',
-        'true',
-      ),
+      expect(screen.getByRole('radio', { name: /Staff only/ })).toHaveAttribute('aria-checked', 'true'),
     )
-    expect(screen.getByRole('radio', { name: /Staff only/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /^Role only/ })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('radio', { name: /Assigned only/ })).toHaveAttribute('aria-checked', 'false')
     expect(screen.getByText('Set by this organization')).toBeInTheDocument()
   })
@@ -85,24 +87,58 @@ describe('AccessPolicyPanel', () => {
     live.getAccessPolicy.mockResolvedValue({
       policy: { accessModel: 'role', branchConfinement: 'off' },
       configured: false,
+      activeAccessModels: ['role'],
     })
     renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
     expect(await screen.findByText('Running the shipped defaults')).toBeInTheDocument()
   })
 
-  it('changing the model calls the API with just that field', async () => {
+  it('renders the models the server does not offer as disabled, and says so', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
+    const assigned = await screen.findByRole('radio', { name: /Assigned only/ })
+    const perUser = screen.getByRole('radio', { name: /Role, edited per user/ })
+    expect(assigned).toBeDisabled()
+    expect(perUser).toBeDisabled()
+    expect(screen.getAllByText('Not active')).toHaveLength(2)
+    expect(
+      screen.getAllByText('Not available in this release. Only role-based access is active.'),
+    ).toHaveLength(2)
+    // The active model is still a live control.
+    expect(screen.getByRole('radio', { name: /^Role only/ })).toBeEnabled()
+
+    await user.click(assigned)
+    expect(live.setAccessPolicy).not.toHaveBeenCalled()
+  })
+
+  it('changing the confinement calls the API with just that field', async () => {
     const user = userEvent.setup()
     live.setAccessPolicy.mockResolvedValue({
-      policy: { accessModel: 'assigned', branchConfinement: 'staff' },
+      policy: { accessModel: 'role', branchConfinement: 'all' },
       configured: true,
+      activeAccessModels: ['role'],
     })
     renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
-    await user.click(await screen.findByRole('radio', { name: /Assigned only/ }))
+    await user.click(await screen.findByRole('radio', { name: /^Everyone/ }))
 
-    await waitFor(() => expect(live.setAccessPolicy).toHaveBeenCalledWith({ accessModel: 'assigned' }))
+    await waitFor(() => expect(live.setAccessPolicy).toHaveBeenCalledWith({ branchConfinement: 'all' }))
     await waitFor(() =>
-      expect(screen.getByRole('radio', { name: /Assigned only/ })).toHaveAttribute('aria-checked', 'true'),
+      expect(screen.getByRole('radio', { name: /^Everyone/ })).toHaveAttribute('aria-checked', 'true'),
     )
+  })
+
+  it('hides the grant editor while no active model reads grants', async () => {
+    renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
+    expect(
+      await screen.findByText(
+        'New grants cannot be added while only role-based access is active. Existing grants stay listed and can be withdrawn.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save grant' })).toBeNull()
+    expect(screen.queryByLabelText('Person')).toBeNull()
+    expect(
+      screen.getByText('Stored only. Grants are not read while only role-based access is active.'),
+    ).toBeInTheDocument()
   })
 
   it('reports a refusal in the server’s own words', async () => {
@@ -143,7 +179,15 @@ describe('AccessPolicyPanel', () => {
     await waitFor(() => expect(live.deleteUserAccessGrant).toHaveBeenCalledWith('g1'))
   })
 
-  it('saves a grant with the letters that were picked', async () => {
+  it('saves a grant with the letters that were picked, once a grant-bearing model is active', async () => {
+    /* The editor exists for the day `role_user` or `assigned` is switched on
+     * in the contract; the panel follows what the server names, so this is
+     * the one place the test pretends it already has. */
+    live.getAccessPolicy.mockResolvedValue({
+      policy: { accessModel: 'role_user', branchConfinement: 'off' },
+      configured: true,
+      activeAccessModels: ['role', 'role_user'],
+    })
     const user = userEvent.setup()
     live.putUserAccessGrant.mockResolvedValue({ id: 'g2' })
     renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
@@ -161,6 +205,11 @@ describe('AccessPolicyPanel', () => {
   })
 
   it('refuses to save without a person, and does not call the API', async () => {
+    live.getAccessPolicy.mockResolvedValue({
+      policy: { accessModel: 'role_user', branchConfinement: 'off' },
+      configured: true,
+      activeAccessModels: ['role', 'role_user'],
+    })
     const user = userEvent.setup()
     renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
     await user.click(await screen.findByRole('button', { name: 'Save grant' }))
@@ -176,7 +225,7 @@ describe('AccessPolicyPanel', () => {
     expect(live.getAccessPolicy).not.toHaveBeenCalled()
   })
 
-  it('still renders when the server reports the strictest model', async () => {
+  it('still renders when the server reports the strictest model as active', async () => {
     /* The screen-level half of this (that `canScreen` keeps the editor
      * reachable on an empty effective matrix) is pinned in
      * `tests/unit/rbac.test.ts`; this is the panel half — it reads the
@@ -184,10 +233,13 @@ describe('AccessPolicyPanel', () => {
     live.getAccessPolicy.mockResolvedValue({
       policy: { accessModel: 'assigned', branchConfinement: 'all' },
       configured: true,
+      activeAccessModels: ['role', 'role_user', 'assigned'],
     })
     renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
     expect(await screen.findByText('Access policy')).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Assigned only/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /Assigned only/ })).toBeEnabled()
+    expect(screen.queryByText('Not active')).toBeNull()
   })
 
   it('renders nothing for a role the matrix keeps out of admin', () => {

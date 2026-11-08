@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { Button } from '@/components/ui/Button'
+import { MonoId } from '@/components/ui/MonoId'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Textarea } from '@/components/ui/Textarea'
 import { cn } from '@/lib/cn'
 import { Card } from '@/components/ui/Card'
@@ -74,16 +76,18 @@ export function CustomerFeedback() {
 
   const shell = (children: ReactNode) => (
     <div className="mx-auto flex w-full max-w-[460px] flex-col gap-4">
-      {isMobile ? (
-        <MobilePageHeader icon="MessageSquare" title={t('Service Feedback')} />
-      ) : (
-        <div className="flex items-center gap-2.5">
-          <Link to="/customers" aria-label={t('Back')} className="flex text-muted no-underline hover:no-underline">
-            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={20} />
+      <div className="flex items-start gap-2.5">
+        {isMobile ? null : (
+          <Link
+            to="/customers"
+            aria-label={t('Back')}
+            className="mt-1 flex h-11 w-11 items-center justify-center rounded text-muted no-underline hover:bg-row-hover hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+          >
+            <Icon name={rtl ? 'ArrowRight' : 'ArrowLeft'} size={20} />
           </Link>
-          <h1 className="font-display text-lg font-extrabold text-heading">{t('Service Feedback')}</h1>
-        </div>
-      )}
+        )}
+        <PageHeader compact title="Service Feedback" titleEn="Service Feedback" />
+      </div>
       {children}
     </div>
   )
@@ -117,7 +121,7 @@ export function CustomerFeedback() {
     return shell(
       <Card>
         <SuccessState className="flex flex-col items-center gap-3 p-8 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tint-blue text-salis-blue">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-salis-blue text-white">
             <Icon name="CheckCircle" size={28} />
           </span>
           <h2 className="text-base font-bold text-heading">{t('Thank you for your feedback')}</h2>
@@ -164,21 +168,21 @@ export function CustomerFeedback() {
   return shell(
     <>
       {/* Service summary — real fields from the job card. */}
-      <div className="flex flex-col gap-2 rounded-2xl bg-salis-gradient p-[18px] text-white">
+      <Card tint="blue" padded dense className="flex flex-col gap-2 text-blue-ink">
         <div className="flex items-center gap-2">
           <Icon name="CheckCircle" size={18} />
-          <span className="text-sm font-bold">{t('Service Completed')}</span>
+          <span className="text-sm font-semibold">{t('Service Completed')}</span>
         </div>
-        <p className="m-0 text-base font-extrabold">{job.veh}</p>
-        <div className="flex flex-wrap gap-4 text-xs opacity-80">
-          <span dir="ltr">{job.id}</span>
+        <p className="m-0 text-base font-bold text-heading">{job.veh}</p>
+        <div className="flex flex-wrap items-center gap-4 text-[13px]">
+          <MonoId id={job.id} />
           <span>{t(job.svc.replace(/_/g, ' '))}</span>
         </div>
-      </div>
+      </Card>
 
       {/* Overall rating. */}
-      <Card className="flex flex-col items-center gap-3 p-5 text-center">
-        <h2 className="text-[15px] font-bold text-heading">{t('How was your experience?')}</h2>
+      <Card padded className="flex flex-col items-center gap-3 text-center">
+        <h2 className="m-0 font-display text-base font-bold text-heading">{t('How was your experience?')}</h2>
         <div role="radiogroup" aria-label={t('Overall rating')} className="flex justify-center gap-2">
           {[1, 2, 3, 4, 5].map((value) => (
             <button
@@ -189,21 +193,22 @@ export function CustomerFeedback() {
               aria-label={`${value} ${t('stars')}`}
               onClick={() => setRating(value)}
               className={cn(
-                'cursor-pointer border-none bg-transparent p-1 text-3xl leading-none transition-transform hover:scale-110 motion-reduce:transition-none',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
-                value <= rating ? 'text-salis-orange-ink' : 'text-border-strong'
+                'flex h-11 w-11 cursor-pointer items-center justify-center rounded border-none bg-transparent text-3xl leading-none',
+                'transition-colors duration-200 hover:bg-row-hover motion-reduce:transition-none',
+                'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+                value <= rating ? 'text-orange-ink' : 'text-border-strong'
               )}
             >
               ★
             </button>
           ))}
         </div>
-        <p className="m-0 h-4 text-[13px] font-semibold text-salis-blue">{ratingLabel}</p>
+        <p className="m-0 h-5 text-[13px] font-semibold text-blue-ink">{ratingLabel}</p>
       </Card>
 
       {/* Category ratings. */}
-      <Card className="flex flex-col gap-3 p-4">
-        <h2 className="text-[13px] font-bold text-heading">{t('Rate the Details')}</h2>
+      <Card padded dense className="flex flex-col gap-3">
+        <h2 className="m-0 text-sm font-semibold text-heading">{t('Rate the Details')}</h2>
         {CATEGORIES.map((cat) => {
           const value = categories[cat.key] ?? 0
           return (
@@ -219,12 +224,12 @@ export function CustomerFeedback() {
                     type="button"
                     role="radio"
                     aria-checked={value === n}
-                    aria-label={`${cat.label}: ${n} ${t('stars')}`}
+                    aria-label={`${t(cat.label)}: ${n} ${t('stars')}`}
                     onClick={() => setCategories((prev) => ({ ...prev, [cat.key]: n }))}
                     className={cn(
-                      'cursor-pointer border-none bg-transparent p-0 text-base leading-none',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
-                      n <= value ? 'text-salis-orange-ink' : 'text-border-strong'
+                      'flex h-11 w-9 cursor-pointer items-center justify-center rounded border-none bg-transparent p-0 text-lg leading-none',
+                      'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+                      n <= value ? 'text-orange-ink' : 'text-border-strong'
                     )}
                   >
                     ★
@@ -237,8 +242,8 @@ export function CustomerFeedback() {
       </Card>
 
       {/* Comment. */}
-      <Card className="flex flex-col gap-1.5 p-4">
-        <label htmlFor="feedback-comment" className="font-action text-[11px] font-medium text-heading">
+      <Card padded dense className="flex flex-col gap-1.5">
+        <label htmlFor="feedback-comment" className="text-sm font-semibold text-heading">
           {t('Additional Comments')}
         </label>
         <Textarea
@@ -259,30 +264,26 @@ export function CustomerFeedback() {
           {error ? (
             <p
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-salis-orange bg-salis-orange/[.08] px-3 py-2.5 text-[13px] text-body"
+              className="flex items-start gap-2 rounded-lg border border-orange-tint-border bg-orange-tint px-3 py-2.5 text-[13px] text-orange-ink"
             >
-              <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+              <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0" />
               {error}
             </p>
           ) : null}
 
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full"
             onClick={() => void onSubmit()}
-            disabled={rating === 0 || submit.isPending}
-            aria-disabled={rating === 0 || submit.isPending}
-            className={cn(
-              'flex h-[50px] w-full flex-shrink-0 items-center justify-center gap-2 rounded-lg border-none bg-salis-gradient font-action text-[15px] font-semibold text-white',
-              rating === 0 || submit.isPending
-                ? 'cursor-not-allowed opacity-50'
-                : 'cursor-pointer',
-            )}
+            disabled={rating === 0}
+            loading={submit.isPending}
           >
-            <Icon name="Send" size={16} />
-            {submit.isPending ? t('Submitting...') : t('Submit Feedback')}
-          </button>
+            <Icon name="Send" size={16} className="rtl:-scale-x-100" />
+            {t('Submit Feedback')}
+          </Button>
           {rating === 0 ? (
-            <p className="m-0 text-center text-[11px] text-muted">
+            <p className="m-0 text-center text-xs text-muted">
               {t('Choose an overall rating to submit.')}
             </p>
           ) : null}

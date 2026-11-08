@@ -88,7 +88,7 @@ export function UITableView() {
     { header: 'Invoice', cell: r => r.id, code: true },
     { header: 'Customer', cell: r => r.customer },
     { header: 'Vehicle', cell: r => r.vehicle },
-    { header: 'Amount', cell: r => `SAR ${r.amount.toLocaleString()}` },
+    { header: 'Amount', cell: r => `${r.amount.toLocaleString()} SAR` },
     {
       header: 'Status', cell: r => {
         const colors: Record<string, [string, string]> = {
@@ -125,7 +125,7 @@ export function UITableView() {
               } />
               <MobileCardRow label={t('Customer')} value={r.customer} />
               <MobileCardRow label={t('Vehicle')} value={r.vehicle} />
-              <MobileCardRow label={t('Amount')} value={`SAR ${r.amount.toLocaleString()}`} />
+              <MobileCardRow label={t('Amount')} value={`${r.amount.toLocaleString()} SAR`} />
             </>
           )}
         />
@@ -402,7 +402,7 @@ export function UICharts() {
       <Section title="KPI Tiles">
         <div className={`grid gap-4 ${isMobile ? 'grid-cols-2' : 'grid-cols-4'}`}>
           {[
-            { label: 'Revenue', value: 'SAR 125K', icon: 'TrendingUp', delta: '+12%' },
+            { label: 'Revenue', value: '125K SAR', icon: 'TrendingUp', delta: '+12%' },
             { label: 'Jobs', value: '284', icon: 'Wrench', delta: '+8%' },
             { label: 'Avg Time', value: '2.4h', icon: 'Clock', delta: '-15%' },
             { label: 'Satisfaction', value: '4.8', icon: 'Star', delta: '+3%' },

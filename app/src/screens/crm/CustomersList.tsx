@@ -1,21 +1,48 @@
 import { useMemo, useState } from 'react'
-import { KpiCard } from '@/components/ui/KpiCard'
+import { useNavigate } from 'react-router'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Badge } from '@/components/ui/Badge'
+import { KpiCard } from '@/components/ui/KpiCard'
 import { Search } from '@/components/ui/Search'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection } from '@/data/useCollection'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { DataTable, type Column } from '@/components/ui/DataTable'
+import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { ListPage, ListToolbar } from '@/components/shell/ListPage'
+import { CustomerFormModal } from '@/screens/registry/CustomerForm'
+import { rowId } from '@/screens/registry/writes'
 
 const PAGE_SIZE = 25
-import { PageHeader } from '@/components/ui/PageHeader'
 
+type CustomerRow = Record<string, string>
+
+/** A phone number is a Latin island: mono and pinned LTR so an Arabic page
+ *  does not move its `+` (MASTER §9). */
+function Phone({ value }: { value: string | undefined }) {
+  return value ? (
+    <span dir="ltr" className="font-mono text-[13px] font-semibold">
+      {value}
+    </span>
+  ) : (
+    <span className="text-muted">—</span>
+  )
+}
+
+/** The customer registry as the Workshop Flow "Customers" screen draws it:
+ *  header with the one orange action, two KPI tiles, then the table with its
+ *  search in the toolbar. Below 860 px the table becomes the stacked card list. */
 export function CustomersList() {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
   const [search, setSearchText] = useState('')
   const [page, setPage] = useState(1)
+  const [creating, setCreating] = useState(false)
   const setSearch = (value: string) => {
     setSearchText(value)
     setPage(1)
@@ -34,7 +61,7 @@ export function CustomersList() {
    * the server's `page.total`. */
   const everyone = usePagedCollection('customers', { pageSize: 1 })
   const { isLoading, isError, error, refetch } = paged
-  const filtered = (paged.data?.rows ?? []) as unknown as readonly Record<string, string>[]
+  const filtered = (paged.data?.rows ?? []) as unknown as readonly CustomerRow[]
   const matched = paged.data?.page.total ?? filtered.length
   const matchedIsLowerBound = paged.data?.page.totalIsLowerBound ?? false
   const total = everyone.data?.page.total ?? matched
@@ -42,72 +69,131 @@ export function CustomersList() {
    * bound, and the KPI must say so ("5000+") rather than pass 5000 off as
    * the count. */
   const totalIsLowerBound = everyone.data ? everyone.data.page.totalIsLowerBound ?? false : matchedIsLowerBound
+  const plus = totalIsLowerBound ? '+' : ''
 
-  if (isLoading) return <Loading label={t('Loading customers...')} />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  /* A row with no status counts as active, as before. The API sends no
+   * customer status at all, so live this is the total; only a status
+   * other than Active on the visible page is taken off it. */
+  const active = total - filtered.filter((r) => r.status && r.status !== 'Active').length
 
-  const kpis = [
-    { label: t('Total Customers'), value: `${total}${totalIsLowerBound ? '+' : ''}`, icon: 'Users', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    /* A row with no status counts as active, as before. The API sends no
-     * customer status at all, so live this is the total; only a status
-     * other than Active on the visible page is taken off it. */
-    { label: t('Active'), value: `${total - filtered.filter((r) => r.status && r.status !== 'Active').length}${totalIsLowerBound ? '+' : ''}`, icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-  ]
+  const statusChip = (r: CustomerRow) => {
+    const status = r.status ?? 'Active'
+    const tone = status === 'Active' ? 'progress' : toneOf(status.toLowerCase())
+    return <StatusChip tone={tone}>{t(status)}</StatusChip>
+  }
 
-  const columns: Column<Record<string, string>>[] = [
-    { header: 'Name', cell: (r) => <span className="font-medium text-heading">{r.name ?? '—'}</span> },
-    { header: 'Phone', cell: (r) => r.phone ?? '—', code: true },
+  const openCustomer = (r: CustomerRow) =>
+    navigate(`/customer-detail?id=${encodeURIComponent(rowId(r) ?? r.name ?? '')}`)
+
+  const columns: Column<CustomerRow>[] = [
+    { header: 'Name', cell: (r) => <span className="font-semibold text-heading">{r.name ?? '—'}</span> },
+    { header: 'Phone', cell: (r) => <Phone value={r.phone} /> },
     { header: 'Email', cell: (r) => r.email ?? '—', code: true },
-    { header: 'Vehicles', cell: (r) => r.vehicleCount ?? '—', code: true },
+    { header: 'Vehicles', cell: (r) => r.vehicleCount ?? '—', code: true, align: 'end' },
+    { header: 'Last visit', cell: (r) => (r.last ? t(r.last) : '—'), kind: 'date' },
+    { header: 'Status', cell: statusChip },
     {
-      header: 'Status',
+      header: 'Action',
       cell: (r) => (
-        <Badge background="var(--tint-blue)" color="var(--salis-blue)">{r.status ?? t('Active')}</Badge>
+        <Button variant="secondary" className="min-h-11" onClick={() => openCustomer(r)}>
+          <Bilingual inline en="Open" />
+        </Button>
       ),
     },
   ]
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <PageHeader icon="Users" title={t('Customers')} subtitle={t('Registry')} />
-        <Search value={search} onChange={setSearch} placeholder={t('Search customers...')} className="w-full sm:w-[260px]" compact />
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} />
-        ))}
-      </div>
-
-      <DataTable
-        caption="Customers"
-        columns={columns}
-        rows={[...filtered]}
-        rowKey={(r, i) => r.name ?? String(i)}
-        empty={t('No customers found')}
-        pagination={
-          matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage } : undefined
-        }
-        mobileCard={(r) => (
-          <>
-            <MobileCardHeader
-              leading={
-                <div className="flex items-center gap-2">
-                  <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="User" size={14} /></span>
-                  <div>
-                    <p className="text-[13px] font-semibold text-heading">{r.name ?? '—'}</p>
-                    <p className="text-xs text-muted" dir="ltr">{r.phone ?? '—'}</p>
-                  </div>
-                </div>
-              }
-            />
-            <MobileCardRow label={t('Email')} value={r.email ?? '—'} />
-            <MobileCardRow label={t('Vehicles')} value={r.vehicleCount ?? '—'} />
-            <MobileCardRow label={t('Status')} value={<Badge background="var(--tint-blue)" color="var(--salis-blue)">{r.status ?? t('Active')}</Badge>} />
-          </>
-        )}
+  const toolbar = (
+    <ListToolbar>
+      <Search
+        value={search}
+        onChange={setSearch}
+        placeholder={t('Search customers...')}
+        className="w-full sm:w-[320px]"
       />
-    </div>
+      <span className="ms-auto text-[13px] text-muted" role="status">
+        <span dir="ltr" className="font-mono font-semibold text-heading">{`${matched}${matchedIsLowerBound ? '+' : ''}`}</span>{' '}
+        {t('customers')}
+      </span>
+    </ListToolbar>
+  )
+
+  return (
+    <>
+      <ListPage
+        header={{
+          title: 'Customers',
+          titleEn: 'Customers',
+          subtitle: t('Registry'),
+          primaryAction: can('customers', 'c') ? (
+            <Button onClick={() => setCreating(true)}>
+              <Icon name="Plus" size={16} />
+              <Bilingual inline en="New Customer" subClassName="text-current opacity-80" />
+            </Button>
+          ) : undefined,
+        }}
+      >
+        <div className="grid grid-cols-2 gap-4">
+          <KpiCard
+            label={t('Total Customers')}
+            labelEn="Total Customers"
+            value={`${total}${plus}`}
+            icon="Users"
+            context={`${matched}${matchedIsLowerBound ? '+' : ''} ${t('match the search')}`}
+          />
+          <KpiCard label={t('Active')} labelEn="Active" value={`${active}${plus}`} icon="CheckCircle" />
+        </div>
+
+        {isError ? (
+          <Card>
+            <ErrorState description={error?.message} onRetry={() => void refetch()} />
+          </Card>
+        ) : (
+          <DataTable
+            caption="Customers"
+            columns={columns}
+            rows={[...filtered]}
+            rowKey={(r, i) => r.name ?? String(i)}
+            loading={isLoading}
+            toolbar={toolbar}
+            onRowClick={openCustomer}
+            empty={
+              <EmptyState
+                icon="Users"
+                title={t('No customers found')}
+                description={t(search.trim() ? 'Nothing matches the current filters.' : 'Customers are created at check-in or from the portal.')}
+              />
+            }
+            pagination={
+              matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage } : undefined
+            }
+            mobileCard={(r) => (
+              <>
+                <MobileCardHeader
+                  leading={
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="flex rounded-lg bg-blue-tint p-1.5 text-blue-ink" aria-hidden>
+                        <Icon name="User" size={14} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-heading">{r.name ?? '—'}</p>
+                        <Phone value={r.phone} />
+                      </div>
+                    </div>
+                  }
+                  trailing={statusChip(r)}
+                />
+                <MobileCardRow label={t('Email')}>
+                  <span dir="ltr" className="font-mono">{r.email ?? '—'}</span>
+                </MobileCardRow>
+                <MobileCardRow label={t('Vehicles')}>
+                  <span dir="ltr" className="font-mono">{r.vehicleCount ?? '—'}</span>
+                </MobileCardRow>
+              </>
+            )}
+          />
+        )}
+      </ListPage>
+      <CustomerFormModal open={creating} onClose={() => setCreating(false)} />
+    </>
   )
 }

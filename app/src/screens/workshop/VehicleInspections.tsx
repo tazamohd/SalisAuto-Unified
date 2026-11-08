@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
@@ -45,12 +45,16 @@ const SEVERITY_LABEL: Record<Finding['severity'], string> = {
 /* Brand permits blue and orange only (`check-tokens.mjs`) — the same ladder
  * `DeclinedJobs.tsx` and `WorkshopInspection.tsx` use for this exact
  * severity enum. */
-const SEVERITY_TONE: Record<Finding['severity'], { bg: string; fg: string }> = {
-  ok: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  monitor: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  attention: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)' },
-  urgent: { bg: 'rgba(249,115,22,.22)', fg: 'var(--salis-orange-hover)' },
-  unsafe: { bg: 'var(--warning)', fg: 'var(--warning-fg)' },
+/** Severity → the design's four status tones (MASTER §2): sound is finished
+ *  blue, monitor is in progress, and every rung of "needs repair" is
+ *  attention. The rungs are told apart by the word on the chip, never by a
+ *  third hue the palette does not have. */
+const SEVERITY_TONE: Record<Finding['severity'], StatusTone> = {
+  ok: 'done',
+  monitor: 'progress',
+  attention: 'attention',
+  urgent: 'attention',
+  unsafe: 'attention',
 }
 
 const PAGE_SIZE = 25
@@ -167,9 +171,9 @@ export function VehicleInspections() {
     {
       header: t('Severity'),
       cell: (f) => (
-        <Badge background={SEVERITY_TONE[f.severity].bg} color={SEVERITY_TONE[f.severity].fg}>
+        <StatusChip tone={SEVERITY_TONE[f.severity]}>
           {t(SEVERITY_LABEL[f.severity])}
-        </Badge>
+        </StatusChip>
       ),
     },
     { header: t('Review'), cell: (f) => <ReviewStageBadge stage={f.reviewStatus} /> },
@@ -190,9 +194,9 @@ export function VehicleInspections() {
           <MobileCardHeader
             title={vehicleByJobId.get(f.jobCardId) ?? f.jobCardId}
             trailing={
-              <Badge background={SEVERITY_TONE[f.severity].bg} color={SEVERITY_TONE[f.severity].fg}>
+              <StatusChip tone={SEVERITY_TONE[f.severity]}>
                 {t(SEVERITY_LABEL[f.severity])}
-              </Badge>
+              </StatusChip>
             }
           />
           <MobileCardRow label={t('Category')}>{t(f.category)}</MobileCardRow>

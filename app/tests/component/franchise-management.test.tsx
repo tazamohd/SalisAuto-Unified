@@ -7,7 +7,7 @@ import { renderWithProviders } from '../helpers/render'
  *  royalty due comes only from `GET /franchise/royalty-summary`, computed from
  *  the branch's issued invoices. The cases that matter: a fixture build names
  *  the missing aggregate instead of computing one, a unit whose agreement is
- *  not in force reads "Not in force" rather than SAR 0, and the old fixture's
+ *  not in force reads "Not in force" rather than 0, SAR and the old fixture's
  *  network revenue / compliance score never reappear. */
 
 const live = vi.hoisted(() => ({ api: null as unknown }))
@@ -87,7 +87,7 @@ describe('FranchiseManagement', () => {
       agreementEnd: null,
       royaltyRateBps: 625,
       feeHalalas: 0,
-      fee: 'SAR 0',
+      fee: '0 SAR',
       status: 'active',
       notes: null,
     })
@@ -97,11 +97,11 @@ describe('FranchiseManagement', () => {
     expect(screen.getByText('6.25%')).toBeInTheDocument()
   })
 
-  it('live: shows the server’s royalty, and "Not in force" rather than SAR 0 for a prospect', async () => {
+  it('live: shows the server’s royalty, and "Not in force" rather than 0 SAR for a prospect', async () => {
     live.api = { royaltySummary: async () => SUMMARY }
     const { FranchiseManagement } = await import('@/screens/enterprise/FranchiseManagement')
     renderWithProviders(<FranchiseManagement />, { role: 'owner' })
-    expect((await screen.findAllByText('SAR 99.99')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('99.99 SAR')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Not in force').length).toBeGreaterThan(0)
     expect(screen.getByText(/no outstanding balance is shown/)).toBeInTheDocument()
     expect(screen.getByText('1 / 2')).toBeInTheDocument()

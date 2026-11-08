@@ -219,7 +219,7 @@ describe('live: statements screens display the server totals', () => {
     const { CapitalManagement } = await import('@/screens/accounting/CapitalManagement')
     renderWithProviders(<CapitalManagement />, { role: 'accountant' })
     expect(await screen.findByText(/The balance sheet does not balance by the difference shown/)).toBeInTheDocument()
-    expect(screen.getByText('SAR -611.00')).toBeInTheDocument()
+    expect(screen.getByText('-611.00 SAR')).toBeInTheDocument()
   })
 
   it('the Profit and Loss Account calls a loss a loss', async () => {
@@ -227,7 +227,7 @@ describe('live: statements screens display the server totals', () => {
     const { LossAccount } = await import('@/screens/accounting/LossAccount')
     renderWithProviders(<LossAccount />, { role: 'accountant' })
     expect(await screen.findByText('Net Loss')).toBeInTheDocument()
-    expect(screen.getAllByText('SAR -500.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('-500.00 SAR').length).toBeGreaterThan(0)
     expect(screen.getByText('Service Revenue')).toBeInTheDocument()
   })
 
@@ -238,7 +238,7 @@ describe('live: statements screens display the server totals', () => {
     expect(await screen.findByText('No per-partner accounts in the chart')).toBeInTheDocument()
     expect(screen.getByText('Owner contribution')).toBeInTheDocument()
     /* The closing total is the server's, not the one line's balance. */
-    expect(screen.getByText('SAR 9,999.00')).toBeInTheDocument()
+    expect(screen.getByText('9,999.00 SAR')).toBeInTheDocument()
   })
 
   it('Cash Flow states the method, reconciles, and invents no activity split', async () => {
@@ -247,7 +247,7 @@ describe('live: statements screens display the server totals', () => {
     const { container } = renderWithProviders(<CashFlowStatement />, { role: 'accountant' })
     expect(await screen.findByText('Method: direct, grouped by counter account')).toBeInTheDocument()
     expect(screen.getByText(/Opening cash plus the net flow equals closing cash\./)).toBeInTheDocument()
-    expect(screen.getAllByText('SAR 850.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('850.00 SAR').length).toBeGreaterThan(0)
     for (const invented of ['Operating Activities', 'Investing Activities', 'Financing Activities']) {
       expect(container.textContent).not.toContain(invented)
     }
@@ -304,8 +304,8 @@ describe('live: Budget Management', () => {
     const { BudgetManagement } = await import('@/screens/accounting/BudgetManagement')
     renderWithProviders(<BudgetManagement />, { role: 'accountant' })
     expect(await screen.findByText('BUD-0001')).toBeInTheDocument()
-    expect(screen.getByText('SAR 4,242.00')).toBeInTheDocument()
-    expect(screen.getByText('SAR -300.00')).toBeInTheDocument()
+    expect(screen.getByText('4,242.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('-300.00 SAR')).toBeInTheDocument()
   })
 
   it('offers the accountant Submit on a draft, and sends the transition to the server', async () => {

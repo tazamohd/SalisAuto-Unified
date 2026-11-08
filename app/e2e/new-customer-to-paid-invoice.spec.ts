@@ -84,7 +84,7 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
     // the same honest gap every other mutating step in this spec asserts,
     // now true of the totals too, rather than a design-fixture figure.
     expect(text).toContain('No line items to show')
-    expect(text).toContain('SAR 0.00')
+    expect(text).toMatch(/(?<![\d,.])0\.00 SAR/)
   })
 
   test('invoice create recomputes the total when a line is removed', async ({ browser }) => {
@@ -92,10 +92,10 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
     await seedRole(ctx, 'accountant')
     const page = await ctx.newPage()
     await gotoReady(page, '/invoice-create')
-    expect(await bodyText(page)).toContain('SAR 2,116.00')
+    expect(await bodyText(page)).toContain('2,116.00 SAR')
 
     await page.getByRole('button', { name: /Remove/ }).first().click()
-    expect(await bodyText(page)).not.toContain('SAR 2,116.00')
+    expect(await bodyText(page)).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
     await ctx.close()
   })
 
@@ -145,9 +145,9 @@ test.describe('New customer to paid invoice lifecycle', () => {
     const acctPage = await acctCtx.newPage()
     await gotoReady(acctPage, '/invoice-create')
     const before = await bodyText(acctPage)
-    expect(before).toContain('SAR 2,116.00')
+    expect(before).toContain('2,116.00 SAR')
     await acctPage.getByRole('button', { name: /Remove/ }).first().click()
-    expect(await bodyText(acctPage)).not.toContain('SAR 2,116.00')
+    expect(await bodyText(acctPage)).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
 
     // 5. Payment collection against the outstanding balance.
     await gotoReady(acctPage, '/payments')

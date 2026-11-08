@@ -123,7 +123,12 @@ export function PartsNetworkDashboard() {
         <DataTable
           caption="Latest network requests"
           columns={[
-            { header: 'Request', cell: (r: NetworkRequest) => <span dir="ltr">{r.code}</span> },
+            {
+              header: 'Request',
+              kind: 'id',
+              cell: (r: NetworkRequest) => r.code,
+              to: (r: NetworkRequest) => `/parts-quotes/${encodeURIComponent(r.code)}`,
+            },
             { header: 'Part', cell: (r: NetworkRequest) => r.partName },
             { header: 'Qty', cell: (r: NetworkRequest) => r.qty },
             { header: 'Urgency', cell: (r: NetworkRequest) => <NetworkBadge dictionary="urgency" value={r.urgency} /> },
@@ -232,7 +237,13 @@ export function PartsNetworkRequests() {
   }
 
   const columns: Column<NetworkRequest>[] = [
-    { header: 'Request', cell: (r) => <span dir="ltr">{r.code}</span> },
+    {
+      header: 'Request',
+      kind: 'id',
+      cell: (r) => r.code,
+      // An outgoing request is compared and ordered on its quotes screen.
+      to: (r) => `/parts-quotes/${encodeURIComponent(r.code)}`,
+    },
     {
       header: 'Part',
       cell: (r) => (

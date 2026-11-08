@@ -71,7 +71,7 @@ function submittedClaim(over: Record<string, unknown> = {}) {
     vehicleId: '01VEH',
     vehicleLabel: 'Toyota Camry 2022 · RUH 4821',
     jobCardId: null,
-    amountClaimed: 'SAR 15,000.00',
+    amountClaimed: '15,000.00 SAR',
     amountClaimedHalalas: 1_500_000,
     amountApproved: null,
     amountApprovedHalalas: null,
@@ -96,9 +96,9 @@ beforeEach(() => {
       customerId: '01CUST',
       vehicleId: '01VEH',
       vehicleLabel: 'Toyota Camry 2022 · RUH 4821',
-      premium: 'SAR 3,200.00',
+      premium: '3,200.00 SAR',
       premiumHalalas: 320_000,
-      coverage: 'SAR 90,000.00',
+      coverage: '90,000.00 SAR',
       coverageHalalas: 9_000_000,
       start: '2026-03-14',
       end: '2027-03-14',
@@ -170,7 +170,7 @@ describe('the claims list', () => {
     expect(screen.getByText('CLM-2026-0007')).toBeInTheDocument()
     expect(screen.getByText('POL-2026-0003')).toBeInTheDocument()
     expect(screen.getByText('Toyota Camry 2022 · RUH 4821')).toBeInTheDocument()
-    expect(screen.getByText('SAR 15,000.00')).toBeInTheDocument()
+    expect(screen.getByText('15,000.00 SAR')).toBeInTheDocument()
   })
 
   it('filters the list by status', () => {

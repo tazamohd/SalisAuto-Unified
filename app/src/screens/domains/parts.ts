@@ -27,6 +27,9 @@ import {
   PartsNetworkRequests,
   PartsNetworkIncoming,
 } from '../network/PartsNetwork'
+// ── Workshop Flow · parts ──
+import { PartDetail } from '../parts/PartDetail'
+import { PartsQuotes } from '../network/PartsQuotes'
 
 export const SCREENS: DomainScreens = {
   InventoryReports,
@@ -55,4 +58,7 @@ export const SCREENS: DomainScreens = {
   'Parts-Network-Dashboard': PartsNetworkDashboard,
   'Parts-Network-My-Requests': PartsNetworkRequests,
   'Parts-Network-Incoming-Requests': PartsNetworkIncoming,
+  // ── Workshop Flow · parts ── routed by path parameter (PARTS_FLOW_ROUTES)
+  'Part-Detail': PartDetail,
+  'Parts-Quotes': PartsQuotes,
 }

@@ -82,7 +82,7 @@ export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; o
     try {
       await update.mutateAsync({ id: part._id, patch: asPatch({ priceHalalas: halalas }), options: { version: part.version } })
       await client.invalidateQueries({ queryKey: ['predictive', 'pricing'] })
-      toast.show({ title: t('Price updated'), description: `${part.name} · SAR ${value}` })
+      toast.show({ title: t('Price updated'), description: `${part.name} · ${value} SAR` })
       onClose()
     } catch (cause) {
       toast.show({

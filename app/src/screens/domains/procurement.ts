@@ -11,7 +11,11 @@
  *  this domain owns and imports here. */
 import type { DomainScreens } from '../registry'
 import { PurchaseOrder } from '../network/ProcurementPurchaseOrder'
+// ── Workshop Flow · parts ──
+import { GoodsReceipt } from '../network/GoodsReceipt'
 
 export const SCREENS: DomainScreens = {
   PurchaseOrder,
+  // ── Workshop Flow · parts ── routed by path parameter (PARTS_FLOW_ROUTES)
+  'Goods-Receipt': GoodsReceipt,
 }

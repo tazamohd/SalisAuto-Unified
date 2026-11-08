@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { ListPageHeader } from '@/components/shell/ListPage'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
@@ -188,16 +188,25 @@ export function Payments() {
   }
 
   return (
-    <>
-      <ListPageHeader
-        title={t('Payments')}
-        actions={
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Payments"
+        titleEn="Payments"
+        secondaryActions={
+          can('payments', 'v') ? (
+            <Button variant="secondary" size="md" onClick={() => navigate('/daily-close')}>
+              <Icon name="Banknote" size={16} />
+              {t('Daily close')}
+            </Button>
+          ) : undefined
+        }
+        primaryAction={
           can('invoices', 'c') ? (
             <Button size="md" onClick={() => navigate('/invoice-create')}>
               <Icon name="Plus" size={16} />
               {t('New Invoice')}
             </Button>
-          ) : null
+          ) : undefined
         }
       />
 
@@ -233,7 +242,7 @@ export function Payments() {
       {paying ? (
         <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
       ) : null}
-    </>
+    </div>
   )
 }
 
@@ -263,7 +272,7 @@ function StatCard({
       >
         {value}
       </p>
-      {note ? <p className="mt-1 text-[11px] text-muted">{note}</p> : null}
+      {note ? <p className="mt-1 text-xs text-muted">{note}</p> : null}
     </Card>
   )
 }

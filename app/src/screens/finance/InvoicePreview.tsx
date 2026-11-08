@@ -195,11 +195,11 @@ export function InvoicePreview() {
                   {t('Scan the QR to verify this invoice with the tax authority.')}
                 </p>
                 {qrCode ? (
-                  <p className="mt-1.5 truncate font-mono text-[10px] text-muted" dir="ltr" title={qrCode}>
+                  <p className="mt-1.5 truncate font-mono text-xs text-muted" dir="ltr" title={qrCode}>
                     {qrCode}
                   </p>
                 ) : (
-                  <p className="mt-1.5 text-[11px] text-muted">
+                  <p className="mt-1.5 text-xs text-muted">
                     {t('The QR payload is assigned when the invoice is issued.')}
                   </p>
                 )}
@@ -208,7 +208,7 @@ export function InvoicePreview() {
                     only once it is real; a draft names no VAT number it
                     cannot yet back. */}
                 {sellerVat ? (
-                  <p className="mt-1 text-[11px] text-muted">
+                  <p className="mt-1 text-xs text-muted">
                     {t('Seller VAT')}{' '}
                     <span dir="ltr" translate="no" className="font-mono text-body">
                       {sellerVat}
@@ -298,7 +298,7 @@ export function InvoicePreview() {
                   <SummaryRow label={t('VAT')} halalas={money.taxHalalas} />
                 </>
               ) : (
-                <p className="text-[11px] text-muted">
+                <p className="text-xs text-muted">
                   {t('The subtotal and VAT split is computed by the API. Set VITE_API_URL to see it.')}
                 </p>
               )}
@@ -319,7 +319,7 @@ export function InvoicePreview() {
               {subtotalDisagrees ? (
                 <p
                   role="status"
-                  className="mt-1 flex items-start gap-1.5 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-2.5 py-2 text-[11px] text-body"
+                  className="mt-1 flex items-start gap-1.5 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-2.5 py-2 text-xs text-body"
                 >
                   <Icon name="AlertTriangle" size={13} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
                   {t('These lines total')}{' '}

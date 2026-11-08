@@ -57,7 +57,7 @@ export const receiptRow = appRow({
   customer: z.string(),
   invoice: z.string(),
   method: z.string(),
-  /** `"SAR 1,840"`. */
+  /** `"1,840 SAR"`. */
   amount: z.string(),
   status: z.enum(['cleared', 'pending', 'bounced']),
   amountHalalas: z.number().int().min(0),

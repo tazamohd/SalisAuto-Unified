@@ -395,7 +395,7 @@ describe('Franchise Management (franchise_units + royalty from real invoices)', 
     expect(row.code).toMatch(/^FRN-\d{4}$/)
     expect(row.branchId).toBe(SEED.secondBranchId)
     expect(row.royaltyRateBps).toBe(750)
-    expect(row.fee).toBe('SAR 50,000')
+    expect(row.fee).toBe('50,000 SAR')
     unitCode = row.code
 
     const again = await call('POST', '/franchise/units', owner, {

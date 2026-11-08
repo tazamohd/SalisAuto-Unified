@@ -29,7 +29,7 @@ export const customerRow = appRow({
   phone: z.string(),
   /** Number of vehicles on the account — derived. */
   vehicles: z.number().int().min(0),
-  /** Lifetime spend, formatted at the boundary: `"SAR 12,840"`. */
+  /** Lifetime spend, formatted at the boundary: `"12,840 SAR"`. */
   spent: z.string(),
   /** Last visit, as the design words it: `"2 weeks ago"`, `"In Service"`. */
   last: z.string(),

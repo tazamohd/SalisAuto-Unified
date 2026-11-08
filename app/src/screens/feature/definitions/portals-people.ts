@@ -83,8 +83,8 @@ export const PORTALS_PEOPLE_DEFS: readonly FeatureDef[] = [
     icon: 'Receipt',
     stats: [
       { label: 'Total Invoices', value: 0, caption: 'All time', highlight: true },
-      { label: 'Outstanding', value: 'SAR 0.00', caption: 'Unpaid', tone: 'warning' },
-      { label: 'Paid', value: 'SAR 0.00', caption: 'This year', tone: 'info' },
+      { label: 'Outstanding', value: '0.00 SAR', caption: 'Unpaid', tone: 'warning' },
+      { label: 'Paid', value: '0.00 SAR', caption: 'This year', tone: 'info' },
       { label: 'Last Payment', value: '—', caption: 'Date' },
     ],
     sections: [
@@ -125,8 +125,8 @@ export const PORTALS_PEOPLE_DEFS: readonly FeatureDef[] = [
     stats: [
       { label: 'Total Services', value: 0, caption: 'Completed', highlight: true },
       { label: 'This Year', value: 0, caption: 'Services', tone: 'info' },
-      { label: 'Total Spent', value: 'SAR 0.00', caption: 'All time' },
-      { label: 'Avg Visit Cost', value: 'SAR 0.00', caption: 'Per service' },
+      { label: 'Total Spent', value: '0.00 SAR', caption: 'All time' },
+      { label: 'Avg Visit Cost', value: '0.00 SAR', caption: 'Per service' },
     ],
     sections: [
       {
@@ -245,8 +245,8 @@ export const PORTALS_PEOPLE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Pay invoices and manage payment methods',
     icon: 'CreditCard',
     stats: [
-      { label: 'Outstanding', value: 'SAR 0.00', caption: 'Amount due', highlight: true },
-      { label: 'Paid This Year', value: 'SAR 0.00', caption: 'Total', tone: 'info' },
+      { label: 'Outstanding', value: '0.00 SAR', caption: 'Amount due', highlight: true },
+      { label: 'Paid This Year', value: '0.00 SAR', caption: 'Total', tone: 'info' },
       { label: 'Payment Methods', value: 0, caption: 'Saved cards' },
       { label: 'Last Payment', value: '—', caption: 'Date' },
     ],
@@ -308,8 +308,8 @@ export const PORTALS_PEOPLE_DEFS: readonly FeatureDef[] = [
     icon: 'Receipt',
     stats: [
       { label: 'Total Invoices', value: 0, caption: 'All time', highlight: true },
-      { label: 'Outstanding', value: 'SAR 0.00', caption: 'Unpaid', tone: 'warning' },
-      { label: 'Paid', value: 'SAR 0.00', caption: 'This year', tone: 'info' },
+      { label: 'Outstanding', value: '0.00 SAR', caption: 'Unpaid', tone: 'warning' },
+      { label: 'Paid', value: '0.00 SAR', caption: 'This year', tone: 'info' },
       { label: 'Overdue', value: 0, caption: 'Past due' },
     ],
     sections: [
@@ -369,10 +369,10 @@ export const PORTALS_PEOPLE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Data-driven insights for strategic decision making',
     icon: 'Brain',
     stats: [
-      { label: 'Revenue', value: 'SAR 0.00', caption: 'This month', highlight: true },
+      { label: 'Revenue', value: '0.00 SAR', caption: 'This month', highlight: true },
       { label: 'Growth', value: '0%', caption: 'Month-over-month', tone: 'info' },
       { label: 'Active Customers', value: 0, caption: 'This quarter' },
-      { label: 'Avg Ticket', value: 'SAR 0.00', caption: 'Per job' },
+      { label: 'Avg Ticket', value: '0.00 SAR', caption: 'Per job' },
     ],
     sections: [
       {
@@ -389,7 +389,7 @@ export const PORTALS_PEOPLE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Executive-level analytics and KPI tracking',
     icon: 'BarChart3',
     stats: [
-      { label: 'Revenue', value: 'SAR 0.00', caption: 'MTD', highlight: true },
+      { label: 'Revenue', value: '0.00 SAR', caption: 'MTD', highlight: true },
       { label: 'Jobs', value: 0, caption: 'Completed MTD', tone: 'info' },
       { label: 'Margin', value: '0%', caption: 'Gross profit' },
       { label: 'NPS', value: 0, caption: 'Net promoter score' },
@@ -429,7 +429,7 @@ export const PORTALS_PEOPLE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Revenue, cost and margin analysis across services',
     icon: 'PieChart',
     stats: [
-      { label: 'Gross Profit', value: 'SAR 0.00', caption: 'This month', highlight: true },
+      { label: 'Gross Profit', value: '0.00 SAR', caption: 'This month', highlight: true },
       { label: 'Margin', value: '0%', caption: 'Average', tone: 'info' },
       { label: 'Highest Margin', value: '—', caption: 'Service type' },
       { label: 'Lowest Margin', value: '—', caption: 'Needs review', tone: 'warning' },
@@ -617,7 +617,7 @@ export const PORTALS_PEOPLE_DEFS: readonly FeatureDef[] = [
     icon: 'Wallet',
     action: { label: 'Run Payroll', icon: 'Play' },
     stats: [
-      { label: 'Payroll Total', value: 'SAR 0.00', caption: 'This month', highlight: true },
+      { label: 'Payroll Total', value: '0.00 SAR', caption: 'This month', highlight: true },
       { label: 'Employees', value: 0, caption: 'On payroll', tone: 'info' },
       { label: 'Pending', value: 0, caption: 'Awaiting approval', tone: 'warning' },
       { label: 'Last Run', value: '—', caption: 'Date' },

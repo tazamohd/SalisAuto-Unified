@@ -44,20 +44,13 @@ const VARIANTS: Record<ModalVariant, { width: string; layout: ModalLayout }> = {
   capture: { width: 'max-w-[440px]', layout: 'panel' },
 }
 
-/** Solid Action Orange, overriding the primary button's brand gradient. For
- *  deletes, deactivations and anything else that cannot be undone — the design
- *  reserves this treatment for exactly those, and never uses red. The ink shade
- *  of the orange, because white on the bright fill is 2.8:1.
- *
- *  Hover is a second token, not `brightness-90`. The multiplier was written
- *  for light mode, where the ink is a deep orange and dimming it reads as
- *  pressed; `.dark` inverts the ink to a light orange, where the same
- *  multiplier dims the fill toward the page instead of lifting it off, so the
- *  control looked disabled on hover in dark mode. `--salis-orange-ink-hover`
- *  deepens in light and lightens in dark, and a background is something
- *  `check-tokens` can read — a `filter` is not. */
+/** Solid Action Orange ink for a confirm button that cannot be undone, for
+ *  the call sites that style a `primary` button by class. New code uses
+ *  `<Button variant="destructive">`, which is the same treatment. The ink
+ *  shade, because white on the bright fill is 2.8:1; hover darkens it further
+ *  rather than lightening it back below AA. Never red. */
 export const DESTRUCTIVE_BUTTON =
-  'bg-none bg-salis-orange-ink shadow-none hover:bg-none hover:bg-salis-orange-ink-hover hover:shadow-none'
+  'bg-none bg-salis-orange-ink text-white shadow-none hover:bg-none hover:bg-salis-orange-ink hover:brightness-90 hover:shadow-none'
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),' +
@@ -79,15 +72,19 @@ export interface ModalProps {
   variant?: ModalVariant
   /** Overrides the family's default layout. */
   layout?: ModalLayout
-  /** lucide name for the header chip (panel) or the medallion (centred). */
+  /** lucide name for the header chip (panel layout). The centred
+   *  confirmation draws no medallion, per the "Screen states" board. */
   icon?: string
+  /** A record ID shown after the title in mono, left to right — the
+   *  board's «إلغاء بطاقة العمل JC-26-04185؟». Data, so never translated. */
+  subject?: string
   /** One or two lines under the title. Also becomes `aria-describedby`. */
   description?: ReactNode
   /** Trailing detail beside the title, e.g. the design's "5 selected". */
   meta?: ReactNode
   /** Buttons for the footer bar. Omit for a dialog that closes from its body. */
   footer?: ReactNode
-  /** Orange medallion and orange framing — see `DESTRUCTIVE_BUTTON`. */
+  /** Orange framing for the panel header chip — see `DESTRUCTIVE_BUTTON`. */
   destructive?: boolean
   /** `false` blocks Escape, the backdrop and the close button, for a dialog the
    *  user has to answer. Defaults to `true`. */
@@ -107,6 +104,7 @@ export function Modal({
   variant = 'crud',
   layout,
   icon,
+  subject,
   description,
   meta,
   footer,
@@ -224,18 +222,18 @@ export function Modal({
 
   if (!open) return null
 
-  const heading = t(title)
-  const medallion = (
-    <span
-      className={cn(
-        'flex rounded-full p-3.5',
-        destructive
-          ? 'bg-tint-orange text-salis-orange-ink'
-          : 'bg-salis-blue/[.09] text-salis-blue'
-      )}
-    >
-      <Icon name={icon ?? (destructive ? 'AlertTriangle' : 'Info')} size={28} />
-    </span>
+  const heading = (
+    <>
+      {t(title)}
+      {subject ? (
+        <>
+          {' '}
+          <span dir="ltr" className="font-mono">
+            {subject}
+          </span>
+        </>
+      ) : null}
+    </>
   )
 
   const closeButton = dismissible ? (
@@ -273,7 +271,7 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex min-h-0 w-full animate-fade-up flex-col border border-border bg-card shadow-lg outline-none',
+          'relative flex min-h-0 w-full animate-fade-up flex-col border border-border bg-card outline-none',
           'motion-reduce:animate-none',
           isMobile
             ? resolvedSheet === 'full'
@@ -290,8 +288,8 @@ export function Modal({
                 className={cn(
                   'flex flex-shrink-0 rounded-lg p-1.5',
                   destructive
-                    ? 'bg-tint-orange text-salis-orange-ink'
-                    : 'bg-salis-blue/[.08] text-salis-blue'
+                    ? 'bg-orange-tint text-orange-ink'
+                    : 'bg-blue-tint text-blue-ink'
                 )}
               >
                 <Icon name={icon} size={16} />
@@ -310,7 +308,7 @@ export function Modal({
           className={cn(
             'min-h-0 flex-1 overflow-y-auto',
             resolvedLayout === 'centred'
-              ? 'flex flex-col items-center gap-3.5 p-6 text-center'
+              ? 'flex flex-col items-start gap-2 p-6 pe-14 text-start'
               : 'flex flex-col gap-3.5 p-5'
           )}
         >
@@ -322,12 +320,11 @@ export function Modal({
               {closeButton ? (
                 <span className="absolute top-3 end-3">{closeButton}</span>
               ) : null}
-              {medallion}
-              <h2 id={titleId} className="text-lg font-bold text-heading">
+              <h2 id={titleId} className="m-0 text-base font-bold text-salis-navy dark:text-heading">
                 {heading}
               </h2>
               {description ? (
-                <p id={descriptionId} className="max-w-[320px] text-sm text-muted">
+                <p id={descriptionId} className="m-0 text-sm text-muted">
                   {description}
                 </p>
               ) : null}
@@ -343,8 +340,10 @@ export function Modal({
         {footer ? (
           <div
             className={cn(
-              'flex flex-shrink-0 flex-wrap items-center gap-2.5 border-t border-border px-5 py-3.5',
-              resolvedLayout === 'centred' ? 'justify-center' : 'justify-end'
+              'flex flex-shrink-0 flex-wrap items-center gap-2.5',
+              // The confirmation's actions sit start-aligned under its text,
+              // the consequential one first (board §8).
+              resolvedLayout === 'centred' ? 'justify-start px-6 pb-6' : 'justify-end border-t border-border px-5 py-3.5'
             )}
           >
             {footer}
@@ -362,11 +361,17 @@ export function Modal({
 export interface ConfirmRequest {
   title: string
   description?: string
-  /** lucide name for the medallion. Defaults by `destructive`. */
+  /** Kept for callers that pass one; the centred confirmation draws no
+   *  medallion. */
   icon?: string
+  /** Record ID shown after the title in mono, e.g. `JC-26-04185`. */
+  subject?: string
   confirmLabel?: string
+  /** Defaults to «رجوع · Keep it» for a destructive confirmation — the
+   *  board's wording, which says what the safe answer *keeps* — and to
+   *  "Cancel" otherwise. */
   cancelLabel?: string
-  /** Orange medallion and orange confirm — deletes and deactivations. */
+  /** Orange-ink confirm — deletes, cancellations, deactivations. */
   destructive?: boolean
   variant?: ModalVariant
 }
@@ -454,18 +459,19 @@ function ConfirmDialog({
       title={request.title}
       description={request.description ? t(request.description) : undefined}
       icon={request.icon}
+      subject={request.subject}
       destructive={request.destructive}
       footer={
         <>
-          <Button variant="subtle" size="lg" onClick={() => onSettle(false)}>
-            {t(request.cancelLabel ?? 'Cancel')}
-          </Button>
           <Button
-            size="lg"
+            variant={request.destructive ? 'destructive' : 'primary'}
+            className="min-h-11"
             onClick={() => onSettle(true)}
-            className={request.destructive ? DESTRUCTIVE_BUTTON : undefined}
           >
             {t(request.confirmLabel ?? 'Confirm')}
+          </Button>
+          <Button variant="secondary" className="min-h-11" onClick={() => onSettle(false)}>
+            {request.cancelLabel ? t(request.cancelLabel) : request.destructive ? t('Keep it') : t('Cancel')}
           </Button>
         </>
       }

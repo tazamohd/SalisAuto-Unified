@@ -63,7 +63,7 @@ describe('FloorBoard (live API)', () => {
     expect(within(repair).getByText('230')).toBeInTheDocument()
     expect(within(repair).getByText(/More cards than fit here/)).toBeInTheDocument()
     // The floor total is every column's total, not the rows drawn.
-    const onFloor = screen.getByText('On the floor').parentElement!.parentElement!
+    const onFloor = screen.getByRole('group', { name: 'On the floor' })
     expect(within(onFloor).getByText('231')).toBeInTheDocument()
   })
 

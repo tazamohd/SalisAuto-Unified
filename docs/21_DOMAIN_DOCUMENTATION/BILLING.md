@@ -12,11 +12,11 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-02
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-07
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 10 screens, 58 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 10 screens, 60 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -73,6 +73,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 3 |
 | POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 9 |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 4 |
+| GET | `/api/v1/daily-close` | payments:v | explicit | — | 1 |
+| POST | `/api/v1/daily-close` | payments:a | explicit | yes | 1 |
 | GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | explicit | — | 1 |
@@ -188,6 +190,10 @@ stateDiagram-v2
   pending_reporting --> rejected
 ```
 
+### `dailyCloseStatus` (daily-close)
+
+**State set only** — states: `open`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -207,7 +213,8 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 10 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **1 of 58 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 lifecycle (`dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
@@ -217,7 +224,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/payments.ts`, `server/src/routes/debit-notes.ts` |
+| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/payments.ts`, `server/src/routes/daily-close.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

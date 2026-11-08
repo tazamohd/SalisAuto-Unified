@@ -14,8 +14,8 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     icon: 'BookOpen',
     stats: [
       { label: 'Entries', value: 0, caption: 'This period', highlight: true },
-      { label: 'Debits', value: 'SAR 0.00', caption: 'Total', tone: 'info' },
-      { label: 'Credits', value: 'SAR 0.00', caption: 'Total', tone: 'info' },
+      { label: 'Debits', value: '0.00 SAR', caption: 'Total', tone: 'info' },
+      { label: 'Credits', value: '0.00 SAR', caption: 'Total', tone: 'info' },
       { label: 'Unposted', value: 0, caption: 'Draft entries', tone: 'warning' },
     ],
     sections: [
@@ -34,9 +34,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Summary of all account balances for reconciliation',
     icon: 'Scale',
     stats: [
-      { label: 'Total Debits', value: 'SAR 0.00', caption: 'All accounts', highlight: true },
-      { label: 'Total Credits', value: 'SAR 0.00', caption: 'All accounts', tone: 'info' },
-      { label: 'Difference', value: 'SAR 0.00', caption: 'Should be zero' },
+      { label: 'Total Debits', value: '0.00 SAR', caption: 'All accounts', highlight: true },
+      { label: 'Total Credits', value: '0.00 SAR', caption: 'All accounts', tone: 'info' },
+      { label: 'Difference', value: '0.00 SAR', caption: 'Should be zero' },
       { label: 'Accounts', value: 0, caption: 'With balances' },
     ],
     sections: [
@@ -55,9 +55,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Assets, liabilities and equity at a point in time',
     icon: 'FileSpreadsheet',
     stats: [
-      { label: 'Total Assets', value: 'SAR 0.00', caption: 'Current', highlight: true },
-      { label: 'Total Liabilities', value: 'SAR 0.00', caption: 'Current', tone: 'warning' },
-      { label: 'Equity', value: 'SAR 0.00', caption: 'Net worth', tone: 'info' },
+      { label: 'Total Assets', value: '0.00 SAR', caption: 'Current', highlight: true },
+      { label: 'Total Liabilities', value: '0.00 SAR', caption: 'Current', tone: 'warning' },
+      { label: 'Equity', value: '0.00 SAR', caption: 'Net worth', tone: 'info' },
       { label: 'As Of', value: '—', caption: 'Report date' },
     ],
     sections: [
@@ -75,9 +75,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Revenue, expenses and net income for a period',
     icon: 'TrendingUp',
     stats: [
-      { label: 'Revenue', value: 'SAR 0.00', caption: 'This period', highlight: true },
-      { label: 'Expenses', value: 'SAR 0.00', caption: 'This period', tone: 'warning' },
-      { label: 'Net Income', value: 'SAR 0.00', caption: 'Profit/Loss', tone: 'info' },
+      { label: 'Revenue', value: '0.00 SAR', caption: 'This period', highlight: true },
+      { label: 'Expenses', value: '0.00 SAR', caption: 'This period', tone: 'warning' },
+      { label: 'Net Income', value: '0.00 SAR', caption: 'Profit/Loss', tone: 'info' },
       { label: 'Margin', value: '0%', caption: 'Net margin' },
     ],
     sections: [
@@ -95,10 +95,10 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Cash inflows and outflows by activity type',
     icon: 'ArrowDownUp',
     stats: [
-      { label: 'Operating', value: 'SAR 0.00', caption: 'Cash flow', highlight: true },
-      { label: 'Investing', value: 'SAR 0.00', caption: 'Cash flow', tone: 'info' },
-      { label: 'Financing', value: 'SAR 0.00', caption: 'Cash flow' },
-      { label: 'Net Change', value: 'SAR 0.00', caption: 'Total' },
+      { label: 'Operating', value: '0.00 SAR', caption: 'Cash flow', highlight: true },
+      { label: 'Investing', value: '0.00 SAR', caption: 'Cash flow', tone: 'info' },
+      { label: 'Financing', value: '0.00 SAR', caption: 'Cash flow' },
+      { label: 'Net Change', value: '0.00 SAR', caption: 'Total' },
     ],
     sections: [
       {
@@ -115,10 +115,10 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Outstanding customer balances and collections',
     icon: 'HandCoins',
     stats: [
-      { label: 'Total Receivable', value: 'SAR 0.00', caption: 'Outstanding', highlight: true },
-      { label: 'Current', value: 'SAR 0.00', caption: 'Within terms', tone: 'info' },
-      { label: 'Overdue', value: 'SAR 0.00', caption: 'Past due', tone: 'warning' },
-      { label: 'Collected', value: 'SAR 0.00', caption: 'This month' },
+      { label: 'Total Receivable', value: '0.00 SAR', caption: 'Outstanding', highlight: true },
+      { label: 'Current', value: '0.00 SAR', caption: 'Within terms', tone: 'info' },
+      { label: 'Overdue', value: '0.00 SAR', caption: 'Past due', tone: 'warning' },
+      { label: 'Collected', value: '0.00 SAR', caption: 'This month' },
     ],
     sections: [
       {
@@ -136,10 +136,10 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Outstanding supplier balances and payment scheduling',
     icon: 'CreditCard',
     stats: [
-      { label: 'Total Payable', value: 'SAR 0.00', caption: 'Outstanding', highlight: true },
-      { label: 'Due This Week', value: 'SAR 0.00', caption: 'Upcoming', tone: 'warning' },
-      { label: 'Paid', value: 'SAR 0.00', caption: 'This month', tone: 'info' },
-      { label: 'Overdue', value: 'SAR 0.00', caption: 'Past terms' },
+      { label: 'Total Payable', value: '0.00 SAR', caption: 'Outstanding', highlight: true },
+      { label: 'Due This Week', value: '0.00 SAR', caption: 'Upcoming', tone: 'warning' },
+      { label: 'Paid', value: '0.00 SAR', caption: 'This month', tone: 'info' },
+      { label: 'Overdue', value: '0.00 SAR', caption: 'Past terms' },
     ],
     sections: [
       {
@@ -158,7 +158,7 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     icon: 'Landmark',
     action: { label: 'Add Account', icon: 'Plus' },
     stats: [
-      { label: 'Total Balance', value: 'SAR 0.00', caption: 'All accounts', highlight: true },
+      { label: 'Total Balance', value: '0.00 SAR', caption: 'All accounts', highlight: true },
       { label: 'Accounts', value: 0, caption: 'Active', tone: 'info' },
       { label: 'Unreconciled', value: 0, caption: 'Transactions', tone: 'warning' },
       { label: 'Last Sync', value: '—', caption: 'Bank feed' },
@@ -180,9 +180,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     action: { label: 'New Budget', icon: 'Plus' },
     stats: [
       { label: 'Budgets', value: 0, caption: 'Active', highlight: true },
-      { label: 'Spent', value: 'SAR 0.00', caption: 'Of allocated', tone: 'info' },
+      { label: 'Spent', value: '0.00 SAR', caption: 'Of allocated', tone: 'info' },
       { label: 'Over Budget', value: 0, caption: 'Categories', tone: 'warning' },
-      { label: 'Remaining', value: 'SAR 0.00', caption: 'Available' },
+      { label: 'Remaining', value: '0.00 SAR', caption: 'Available' },
     ],
     sections: [
       {
@@ -200,7 +200,7 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Capital investments and asset allocation',
     icon: 'TrendingUp',
     stats: [
-      { label: 'Total Capital', value: 'SAR 0.00', caption: 'Invested', highlight: true },
+      { label: 'Total Capital', value: '0.00 SAR', caption: 'Invested', highlight: true },
       { label: 'Active Projects', value: 0, caption: 'Capital projects', tone: 'info' },
       { label: 'ROI', value: '0%', caption: 'Average return' },
       { label: 'Pending Approval', value: 0, caption: 'CapEx requests', tone: 'warning' },
@@ -221,9 +221,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     icon: 'Box',
     action: { label: 'Add Asset', icon: 'Plus' },
     stats: [
-      { label: 'Total Assets', value: 'SAR 0.00', caption: 'Book value', highlight: true },
+      { label: 'Total Assets', value: '0.00 SAR', caption: 'Book value', highlight: true },
       { label: 'Fixed Assets', value: 0, caption: 'Items', tone: 'info' },
-      { label: 'Depreciation', value: 'SAR 0.00', caption: 'This year' },
+      { label: 'Depreciation', value: '0.00 SAR', caption: 'This year' },
       { label: 'Disposed', value: 0, caption: 'This year', tone: 'warning' },
     ],
     sections: [
@@ -242,9 +242,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Track loans, credit lines and other obligations',
     icon: 'AlertTriangle',
     stats: [
-      { label: 'Total Liabilities', value: 'SAR 0.00', caption: 'Outstanding', highlight: true },
-      { label: 'Current', value: 'SAR 0.00', caption: 'Due within 1 year', tone: 'warning' },
-      { label: 'Long-Term', value: 'SAR 0.00', caption: 'Due after 1 year', tone: 'info' },
+      { label: 'Total Liabilities', value: '0.00 SAR', caption: 'Outstanding', highlight: true },
+      { label: 'Current', value: '0.00 SAR', caption: 'Due within 1 year', tone: 'warning' },
+      { label: 'Long-Term', value: '0.00 SAR', caption: 'Due after 1 year', tone: 'info' },
       { label: 'Next Payment', value: '—', caption: 'Upcoming' },
     ],
     sections: [
@@ -262,9 +262,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Owner equity, capital contributions and withdrawals',
     icon: 'Coins',
     stats: [
-      { label: 'Total Equity', value: 'SAR 0.00', caption: 'Net worth', highlight: true },
-      { label: 'Contributions', value: 'SAR 0.00', caption: 'This year', tone: 'info' },
-      { label: 'Withdrawals', value: 'SAR 0.00', caption: 'This year' },
+      { label: 'Total Equity', value: '0.00 SAR', caption: 'Net worth', highlight: true },
+      { label: 'Contributions', value: '0.00 SAR', caption: 'This year', tone: 'info' },
+      { label: 'Withdrawals', value: '0.00 SAR', caption: 'This year' },
       { label: 'Partners', value: 0, caption: 'Active' },
     ],
     sections: [
@@ -282,10 +282,10 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Accumulated profits retained in the business',
     icon: 'Vault',
     stats: [
-      { label: 'Retained Earnings', value: 'SAR 0.00', caption: 'Cumulative', highlight: true },
-      { label: 'This Year', value: 'SAR 0.00', caption: 'Net income', tone: 'info' },
-      { label: 'Distributions', value: 'SAR 0.00', caption: 'Paid out' },
-      { label: 'Reserves', value: 'SAR 0.00', caption: 'Set aside' },
+      { label: 'Retained Earnings', value: '0.00 SAR', caption: 'Cumulative', highlight: true },
+      { label: 'This Year', value: '0.00 SAR', caption: 'Net income', tone: 'info' },
+      { label: 'Distributions', value: '0.00 SAR', caption: 'Paid out' },
+      { label: 'Reserves', value: '0.00 SAR', caption: 'Set aside' },
     ],
     sections: [
       {
@@ -304,9 +304,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     action: { label: 'Add Cost Center', icon: 'Plus' },
     stats: [
       { label: 'Cost Centers', value: 0, caption: 'Active', highlight: true },
-      { label: 'Total Costs', value: 'SAR 0.00', caption: 'This period', tone: 'info' },
+      { label: 'Total Costs', value: '0.00 SAR', caption: 'This period', tone: 'info' },
       { label: 'Over Budget', value: 0, caption: 'Centers', tone: 'warning' },
-      { label: 'Unallocated', value: 'SAR 0.00', caption: 'Needs assignment' },
+      { label: 'Unallocated', value: '0.00 SAR', caption: 'Needs assignment' },
     ],
     sections: [
       {
@@ -324,9 +324,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Track and categorise business losses',
     icon: 'TrendingDown',
     stats: [
-      { label: 'Total Losses', value: 'SAR 0.00', caption: 'This year', highlight: true },
+      { label: 'Total Losses', value: '0.00 SAR', caption: 'This year', highlight: true },
       { label: 'Write-Offs', value: 0, caption: 'Items', tone: 'warning' },
-      { label: 'Bad Debt', value: 'SAR 0.00', caption: 'Uncollectable' },
+      { label: 'Bad Debt', value: '0.00 SAR', caption: 'Uncollectable' },
       { label: 'Insurance Claims', value: 0, caption: 'Filed' },
     ],
     sections: [
@@ -345,9 +345,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     icon: 'Users',
     stats: [
       { label: 'Partners', value: 0, caption: 'Active', highlight: true },
-      { label: 'Net Balance', value: 'SAR 0.00', caption: 'All partners', tone: 'info' },
-      { label: 'Drawings', value: 'SAR 0.00', caption: 'This year' },
-      { label: 'Contributions', value: 'SAR 0.00', caption: 'This year' },
+      { label: 'Net Balance', value: '0.00 SAR', caption: 'All partners', tone: 'info' },
+      { label: 'Drawings', value: '0.00 SAR', caption: 'This year' },
+      { label: 'Contributions', value: '0.00 SAR', caption: 'This year' },
     ],
     sections: [
       {
@@ -365,9 +365,9 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     icon: 'Receipt',
     action: { label: 'Add Expense', icon: 'Plus' },
     stats: [
-      { label: 'This Month', value: 'SAR 0.00', caption: 'Total expenses', highlight: true },
+      { label: 'This Month', value: '0.00 SAR', caption: 'Total expenses', highlight: true },
       { label: 'Pending Approval', value: 0, caption: 'Awaiting', tone: 'warning' },
-      { label: 'Reimbursable', value: 'SAR 0.00', caption: 'Employee claims', tone: 'info' },
+      { label: 'Reimbursable', value: '0.00 SAR', caption: 'Employee claims', tone: 'info' },
       { label: 'Categories', value: 0, caption: 'Used this month' },
     ],
     sections: [
@@ -386,8 +386,8 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Comprehensive expense management with policies and limits',
     icon: 'Wallet',
     stats: [
-      { label: 'Total Budget', value: 'SAR 0.00', caption: 'Allocated', highlight: true },
-      { label: 'Spent', value: 'SAR 0.00', caption: 'This period', tone: 'info' },
+      { label: 'Total Budget', value: '0.00 SAR', caption: 'Allocated', highlight: true },
+      { label: 'Spent', value: '0.00 SAR', caption: 'This period', tone: 'info' },
       { label: 'Over Budget', value: 0, caption: 'Departments', tone: 'warning' },
       { label: 'Claims Pending', value: 0, caption: 'Awaiting review' },
     ],
@@ -407,10 +407,10 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Track sales targets, performance and commissions',
     icon: 'ShoppingCart',
     stats: [
-      { label: 'Revenue', value: 'SAR 0.00', caption: 'This month', highlight: true },
-      { label: 'Target', value: 'SAR 0.00', caption: 'Monthly goal', tone: 'info' },
+      { label: 'Revenue', value: '0.00 SAR', caption: 'This month', highlight: true },
+      { label: 'Target', value: '0.00 SAR', caption: 'Monthly goal', tone: 'info' },
       { label: 'Achievement', value: '0%', caption: 'Of target' },
-      { label: 'Avg Ticket', value: 'SAR 0.00', caption: 'Per sale' },
+      { label: 'Avg Ticket', value: '0.00 SAR', caption: 'Per sale' },
     ],
     sections: [
       {
@@ -472,7 +472,7 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
       { label: 'Active Warranties', value: 0, caption: 'Covered items', highlight: true },
       { label: 'Open Claims', value: 0, caption: 'In progress', tone: 'info' },
       { label: 'Expiring Soon', value: 0, caption: 'Within 30 days', tone: 'warning' },
-      { label: 'Claims Value', value: 'SAR 0.00', caption: 'This year' },
+      { label: 'Claims Value', value: '0.00 SAR', caption: 'This year' },
     ],
     sections: [
       {
@@ -493,7 +493,7 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     stats: [
       { label: 'Active Contracts', value: 0, caption: 'In force', highlight: true },
       { label: 'Expiring', value: 0, caption: 'Within 30 days', tone: 'warning' },
-      { label: 'Revenue', value: 'SAR 0.00', caption: 'Monthly recurring', tone: 'info' },
+      { label: 'Revenue', value: '0.00 SAR', caption: 'Monthly recurring', tone: 'info' },
       { label: 'Renewal Rate', value: '0%', caption: 'This year' },
     ],
     sections: [
@@ -516,7 +516,7 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
       { label: 'Open Claims', value: 0, caption: 'In progress', highlight: true },
       { label: 'Awaiting Auth', value: 0, caption: 'Pending insurer', tone: 'warning' },
       { label: 'Approved', value: 0, caption: 'This month', tone: 'info' },
-      { label: 'Claim Value', value: 'SAR 0.00', caption: 'This month' },
+      { label: 'Claim Value', value: '0.00 SAR', caption: 'This month' },
     ],
     sections: [
       {
@@ -762,7 +762,7 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
       { label: 'Standard Rate', value: '15%', caption: 'Current', highlight: true },
       { label: 'Exempt Items', value: 0, caption: 'Configured', tone: 'info' },
       { label: 'Next Return', value: '—', caption: 'Due date' },
-      { label: 'VAT Collected', value: 'SAR 0.00', caption: 'This period' },
+      { label: 'VAT Collected', value: '0.00 SAR', caption: 'This period' },
     ],
     sections: [
       {
@@ -779,10 +779,10 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     subtitle: 'Zakat calculation rules and payment tracking',
     icon: 'Heart',
     stats: [
-      { label: 'Zakat Due', value: 'SAR 0.00', caption: 'Estimated', highlight: true },
-      { label: 'Paid', value: 'SAR 0.00', caption: 'This year', tone: 'info' },
+      { label: 'Zakat Due', value: '0.00 SAR', caption: 'Estimated', highlight: true },
+      { label: 'Paid', value: '0.00 SAR', caption: 'This year', tone: 'info' },
       { label: 'Next Due', value: '—', caption: 'Filing date' },
-      { label: 'Assets Base', value: 'SAR 0.00', caption: 'Zakatable' },
+      { label: 'Assets Base', value: '0.00 SAR', caption: 'Zakatable' },
     ],
     sections: [
       {
@@ -884,7 +884,7 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     icon: 'Building2',
     stats: [
       { label: 'Franchises', value: 0, caption: 'Active', highlight: true },
-      { label: 'Revenue', value: 'SAR 0.00', caption: 'Network total', tone: 'info' },
+      { label: 'Revenue', value: '0.00 SAR', caption: 'Network total', tone: 'info' },
       { label: 'Compliance', value: '0%', caption: 'Average score' },
       { label: 'New Applications', value: 0, caption: 'Pending', tone: 'warning' },
     ],
@@ -925,7 +925,7 @@ export const FINANCE_COMPLIANCE_DEFS: readonly FeatureDef[] = [
     icon: 'MapPin',
     stats: [
       { label: 'Locations', value: 0, caption: 'Active branches', highlight: true },
-      { label: 'Total Revenue', value: 'SAR 0.00', caption: 'All locations', tone: 'info' },
+      { label: 'Total Revenue', value: '0.00 SAR', caption: 'All locations', tone: 'info' },
       { label: 'Best Performer', value: '—', caption: 'By revenue' },
       { label: 'Needs Attention', value: 0, caption: 'Below target', tone: 'warning' },
     ],

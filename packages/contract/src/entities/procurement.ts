@@ -163,7 +163,7 @@ export const requisitionRow = appRow({
   priority: requisitionPriority,
   status: requisitionStatus,
   neededBy: z.string().nullable(),
-  /** `"SAR 1,250"` — formatted from `estimatedTotalHalalas` at the boundary. */
+  /** `"1,250 SAR"` — formatted from `estimatedTotalHalalas` at the boundary. */
   amount: z.string(),
   estimatedTotalHalalas: z.number().int().min(0),
   notes: z.string().nullable(),
@@ -244,7 +244,7 @@ export const purchaseOrderRow = appRow({
   supplierName: z.string(),
   requisitionId: ulid.nullable(),
   status: purchaseOrderStatus,
-  /** `"SAR 1,840"` — formatted from `totalHalalas` at the boundary. */
+  /** `"1,840 SAR"` — formatted from `totalHalalas` at the boundary. */
   amount: z.string(),
   subtotalHalalas: z.number().int().min(0),
   taxHalalas: z.number().int().min(0),
