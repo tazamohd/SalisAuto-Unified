@@ -383,12 +383,54 @@ Done steps get a check glyph on `--salis-blue`; the current step is an orange do
 
 Both are pure `BiLabel` consumers, so Phase 0's primitive carries the Arabic.
 
-### Phase 2 — the job flow, end to end (12 screens)
+### Phase 2 — the job flow, end to end (12 screens) — 4 of 12 DONE
 CheckIn → Inspection → Estimate → JobCards → JobCardDetail → QualityCheck → Delivery,
 plus AppointmentsCalendar, BookAppointment, **Arrivals** (net-new), TechBoard, TechMyJobs.
 All seven of the job-flow screens are already PRODUCTION_READY, so this is restyle +
 the Stepper + the boards' added affordances. Arrivals needs the booking-request concept
 checked against the schema first.
+
+| Screen | Commit | What the board added that is now live |
+|---|---|---|
+| CheckIn | `dcdcde8` | Fifth fuel level (`Empty` — a dry tank was logged as a quarter full); the vehicle's last odometer reading under the field, `aria-describedby`-linked; dual labels; the filled policy notice; footer action bar |
+| Inspection | `373b7cd` | Three-way result counts (OK / Monitor / Needs repair) from the findings; per-system verdict chip beside the fraction; dual labels via a new non-hook `biLabelBoth` |
+| Estimate | `9486b07` | The estimate's own reference and status in the heading; Parts and Labour subtotals; `Recommended` mark on lines an inspection finding raised; dual labels |
+| JobCards | `6c12a06` | Technician column from `assignedTechId`, resolved against `technicians`, "Unassigned" where there is none |
+
+Each commit message carries that screen's deferrals and the reason for each. The
+recurring ones: no data source on the row (the board's measured readings, the job
+card's Total, "Valid until"), no delivery mechanism (the estimate's WhatsApp/SMS
+channel picker), or the mechanism already exists elsewhere with real persistence (the
+per-line accept checkbox lives on the customer approval screen, which sends
+`acceptedLineIds`).
+
+**Two corrections to earlier entries in this plan.**
+
+1. **CheckIn's technician/bay assignment was deferred on a wrong premise.** The reason
+   given was "no bay collection, no mutation". Both halves are wrong: there is a `bays`
+   collection (`ServiceBayRow`, read by `AppointmentForm`) and
+   `server/src/routes/job-assignment.ts` persists an assignment. So assigning a
+   technician and a bay at check-in is **real remaining work**, not a justified
+   deferral. It is not small — it needs that route's body, its permission and a picker —
+   so it is listed as its own item below rather than bolted onto the CheckIn commit.
+2. **JobCards has a second writer.** The board's tab strip filters by **stage**
+   (Checked in / In repair / Quality check / Ready), and another lane is already
+   building it on this screen: the untracked `tests/component/workshop-stage-frame.test.tsx`
+   pins the strip, its counts, and reading and writing the stage through the URL — which
+   the board itself does not show. A status strip was built here and then removed
+   before committing rather than shipping two strips filtering different columns. That
+   lane's tests fail today because its own `useStageDraft` / `WorkshopSignature` are
+   mid-flight; those failures are not from this port.
+
+**Open work this phase has surfaced**
+
+- Assign a technician and a bay at check-in, through `routes/job-assignment.ts`
+  (correction 1 above).
+- The shared breadcrumb header the boards draw on every screen. Still blocked on the
+  same collision: `Breadcrumbs.tsx` and `useBreadcrumbs.ts` are another lane's
+  untracked work.
+- Bulk actions on the job card list — real per-card assignment exists, a bulk route
+  does not, and `DataTable` has no row selection.
 
 ### Phase 3 — parts and purchasing (8 screens)
 Inventory → **PartDetail** → PartsRequest → PartsQuotes → PurchaseOrder →
