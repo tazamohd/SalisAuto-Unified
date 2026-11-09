@@ -9,6 +9,7 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useBiLabel } from '@/components/ui/BiLabel'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -19,7 +20,15 @@ import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
-const FUEL_LEVELS = ['1/4', '1/2', '3/4', 'Full'] as const
+/** The five levels the Workshop Flow canvas's check-in board offers, which is
+ *  one more than this screen had: there was no way to record an **empty** tank,
+ *  so a vehicle that arrived dry was logged as a quarter full.
+ *
+ *  The board draws them as the mono glyphs `E · 1/4 · 1/2 · 3/4 · F`, to fit
+ *  five across. They are words here because the glyphs are abbreviations, and
+ *  `Empty`/`Full` already carry Arabic (`فارغ`/`كامل`) where `E`/`F` would be
+ *  two new keys that mean nothing to read aloud in either language. */
+const FUEL_LEVELS = ['Empty', '1/4', '1/2', '3/4', 'Full'] as const
 const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
 
 /** Stage 1 of the workshop loop — receive the vehicle and open the job card.
@@ -82,6 +91,16 @@ export function WorkshopCheckIn() {
   const [belongings, setBelongings] = useState<readonly string[]>([])
   const [addOns, setAddOns] = useState<readonly string[]>([])
 
+  /* Every heading on the canvas's boards carries both languages — "المركبة
+   * والعميل · Vehicle & customer". `PageHeader` and `Panel` take a `string`
+   * title, not a node, so the joined form is what goes in; it is the same
+   * string the boards set. Hooks, so they sit above the early returns. */
+  const pageName = useBiLabel('Vehicle Check-In')
+  const customerPanel = useBiLabel('Customer Information')
+  const vehiclePanel = useBiLabel('Vehicle Information')
+  const detailsPanel = useBiLabel('Check-In Details')
+  const addOnPanel = useBiLabel('Add-On Suggestions')
+
   const isLoading = stage.loading || customers.isLoading || vehicles.isLoading
   const loadError = customers.error || vehicles.error
   const refetch = () => { void customers.refetch(); void vehicles.refetch() }
@@ -104,6 +123,14 @@ export function WorkshopCheckIn() {
   const addOnPackages = ((cannedJobs.data ?? []) as readonly RowOf<'cannedJobs'>[]).filter(
     (pkg) => pkg.active,
   )
+  /* The odometer the vehicle was last seen at. `mileageKm` is what the server
+   * serves; `mileage` is the design fixture's already-formatted string, which
+   * is all the mock has. Null when neither is on file — the hint disappears
+   * rather than claiming a reading of zero. */
+  const lastReading =
+    vehicle?.mileageKm != null
+      ? `${vehicle.mileageKm.toLocaleString('en-US')} km`
+      : (vehicle?.mileage ?? null)
   /* CC-09: the garage's own check-in policy, as `GET /workshop/check-in-policy`
    * serves it. The two walkaround flags are separate switches and this screen
    * reads them the way the server's `checkCheckInPolicy` does (the contract's
@@ -142,7 +169,7 @@ export function WorkshopCheckIn() {
 
       <PageHeader
         icon="ClipboardCheck"
-        title={t('Vehicle Check-In')}
+        title={pageName.both}
         subtitle={<span dir="ltr">{job ? `${job.id} · ${job.cust}` : '—'}</span>}
         compact={isMobile}
       />
@@ -153,7 +180,7 @@ export function WorkshopCheckIn() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
-          <Panel icon="User" title={t('Customer Information')}>
+          <Panel icon="User" title={customerPanel.both}>
             <FieldGrid>
               <ReadField label={t('Name')} value={job?.cust ?? '—'} emphasis />
               <ReadField
@@ -182,7 +209,7 @@ export function WorkshopCheckIn() {
             ) : null}
           </Panel>
 
-          <Panel icon="Car" title={t('Vehicle Information')}>
+          <Panel icon="Car" title={vehiclePanel.both}>
             <FieldGrid>
               <ReadField label={t('Make & Model')} value={job?.veh ?? '—'} emphasis />
               <ReadField label={t('Plate')} value={vehicle?.plate ?? '—'} code emphasis />
@@ -204,7 +231,7 @@ export function WorkshopCheckIn() {
         </div>
 
         <div className="flex flex-col gap-5">
-          <Panel icon="ClipboardList" title={t('Check-In Details')}>
+          <Panel icon="ClipboardList" title={detailsPanel.both}>
             <div className="flex flex-col gap-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col gap-1">
@@ -222,7 +249,21 @@ export function WorkshopCheckIn() {
                     inputMode="numeric"
                     inputSize="sm"
                     className="font-mono"
+                    aria-describedby={lastReading ? 'odometer-hint' : undefined}
                   />
+                  {/* The board puts the previous reading under the field — a
+                    * receiver typing 4,821 for a vehicle last seen at 41,980
+                    * has dropped a digit, and this is where that shows. From
+                    * the vehicle's own record; absent when there is none, not
+                    * a zero. */}
+                  {lastReading ? (
+                    <span id="odometer-hint" className="text-[11px] text-muted">
+                      {t('Last reading')}{' '}
+                      <span dir="ltr" className="font-mono">
+                        {lastReading}
+                      </span>
+                    </span>
+                  ) : null}
                 </div>
                 <div className="flex flex-col gap-1">
                   <span className="font-action text-[11px] font-medium text-heading">
@@ -291,7 +332,7 @@ export function WorkshopCheckIn() {
           </Panel>
 
           {offerAddOns ? (
-            <Panel icon="Sparkles" title={t('Add-On Suggestions')}>
+            <Panel icon="Sparkles" title={addOnPanel.both}>
               {addOnPackages.length === 0 ? (
                 <EmptyState
                   icon="PackageSearch"
@@ -325,21 +366,35 @@ export function WorkshopCheckIn() {
             </Panel>
           ) : null}
 
+          {/* The board states an unmet requirement as a filled orange notice
+            * with a warning glyph, not a line of coloured text — it sits
+            * directly above the button it is blocking, and `chip-orange`
+            * carries its own ink so it holds contrast in both themes. */}
           {policyBlock ? (
-            <p role="alert" className="font-action text-sm text-salis-orange-ink">
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-md bg-chip-orange px-3 py-2.5 text-[13px] font-semibold text-chip-orange-ink"
+            >
+              <Icon name="AlertTriangle" size={16} className="mt-px flex-shrink-0" />
               {policyBlock}
             </p>
           ) : null}
 
-          <Button
-            size="lg"
-            className="w-full"
-            onClick={() => void complete()}
-            disabled={stageBusy(stage) || policyBlock !== null}
-          >
-            <Icon name="Check" size={18} />
-            {t(stageLabel(stage, 'Complete Check-In'))}
-          </Button>
+          {/* The boards close every stage screen with its actions in a bar of
+            * their own, the primary at the end. "Save draft" sits beside it on
+            * the board; it is not here, because the draft store this screen
+            * would write to has not landed yet. */}
+          <div className="flex justify-end rounded-lg border border-border bg-card p-4">
+            <Button
+              size="lg"
+              className="w-full sm:w-auto"
+              onClick={() => void complete()}
+              disabled={stageBusy(stage) || policyBlock !== null}
+            >
+              <Icon name="Check" size={18} />
+              {t(stageLabel(stage, 'Complete Check-In'))}
+            </Button>
+          </div>
         </div>
       </div>
     </div>
