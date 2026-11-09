@@ -1,4 +1,9 @@
-/* SALIS AUTO color tokens — exact values from client/src/index.css + Layout.tsx */
+/* SALIS AUTO color tokens.
+   Brand hues: client/src/index.css + Layout.tsx — unchanged.
+   Neutrals, both ramps, and the chip/tint families: the Workshop Flow canvas's
+   own design system, `project/ds/salis-auto/tokens.json` (SALIS AUTO v1), which
+   is the newer shipment. See DESIGN-PORT-PLAN.md §3 for the value-by-value
+   difference this replaced. */
 :root{
 /* Brand */
 --salis-blue:#0A5ED7;--salis-blue-hover:#0952C0;
@@ -11,16 +16,33 @@
 --salis-gradient:linear-gradient(135deg,#0A5ED7 0%,#0BB3FF 100%); /* @kind color */
 --salis-gradient-hover:linear-gradient(135deg,#0952C0 0%,#0AA3EE 100%); /* @kind color */
 --salis-gradient-r:linear-gradient(90deg,#0A5ED7 0%,#0BB3FF 100%); /* @kind color */
-/* Neutrals — light (app values) */
---bg-page:#F8FAFC;--bg-page-alt:#E6E9ED;
---surface-card:#FFFFFF;--surface-inset:#F8FAFC;--surface-sidebar:#FFFFFF;
---border-default:#E2E8F0;--border-strong:#C9D1DA;
---text-primary:#0F172A;--text-heading:#0B1F3B;--text-body:#2A2F3A;--text-muted:#526176;--text-faint:#9BA4B0;
+/* Text and icons on an orange fill. Orange is a mid-tone: white on #F97316 is
+   about 2.3:1, so the canvas puts near-black on it instead and never white.
+   Every orange-filled control reads from this, not from a white default. */
+--on-orange:#1E0D00;
+/* Neutrals — light (canvas `surface` / `surface-raised` / `ink` / `muted` / `line`) */
+--bg-page:#F3F6FA;--bg-page-alt:#E6E9ED;
+--surface-card:#FFFFFF;--surface-inset:#F3F6FA;--surface-sidebar:#FFFFFF;
+--border-default:#DCE3EC;--border-strong:#C9D1DA;
+--text-primary:#16202E;--text-heading:#0B1F3B;--text-body:#2A2F3A;--text-muted:#5B6878;--text-faint:#9BA4B0;
+/* On the navy sidebar. The canvas's sidebar is navy in BOTH themes, so these do
+   not change under `.dark` — an item's idle, hover and selected states, and the
+   two muted greys its group headings and English sub-labels use. Phase 1 of the
+   port (`Sidebar`) reads these; `--surface-sidebar` is still white in light mode
+   until that board lands. */
+--navy-raised:#10284A;--navy-line:#22344B;
+--on-navy:#FFFFFF;--on-navy-idle:#D5DEEA;--on-navy-muted:#AFC0D6;
+/* Chips and status pills — solid fills with their own ink, so a chip keeps its
+   contrast over any surface. Distinct from the `--tint-*` rgba washes below,
+   which are decorative backgrounds that carry no text. */
+--chip-fill:#E8EEF6;
+--chip-blue-fill:#E3EEFD;--chip-blue-ink:#0A4FB8;
+--chip-orange-fill:#FFF0E4;--chip-orange-ink:#A84A0C;
 /* Semantic — BLUE means success (green is forbidden) */
 --success:var(--salis-blue);--success-fg:#FFFFFF;
 --info:var(--salis-blue-bright);--info-fg:#FFFFFF;
---warning:var(--salis-orange);--warning-fg:#FFFFFF;
---destructive:var(--salis-orange);--destructive-fg:#FFFFFF;
+--warning:var(--salis-orange);--warning-fg:var(--on-orange);
+--destructive:var(--salis-orange);--destructive-fg:var(--on-orange);
 --ring:var(--salis-blue);
 /* Charts (brand-safe only) */
 --chart-1:#0A5ED7;--chart-2:#0BB3FF;--chart-3:#38BDF8;--chart-4:#64748B;--chart-5:#F97316;
@@ -35,10 +57,13 @@
 --ring-light:#D7E5FA;--ring-dark:#173963;
 }
 .dark{
---bg-page:#0E1117;--bg-page-alt:#0E1117;
---surface-card:#151A23;--surface-inset:#0E1117;--surface-sidebar:#0B1F3B;
---border-default:#232A36;--border-strong:#232A36;
---text-primary:#FFFFFF;--text-heading:#FFFFFF;--text-body:#E6EAF0;--text-muted:#9BA4B0;--text-faint:#9BA4B0;
+--bg-page:#08121F;--bg-page-alt:#08121F;
+--surface-card:#0F1C2E;--surface-inset:#08121F;--surface-sidebar:#0B1F3B;
+--border-default:#22344B;--border-strong:#22344B;
+--text-primary:#E6EDF6;--text-heading:#E6EDF6;--text-body:#E6EDF6;--text-muted:#97A6B8;--text-faint:#97A6B8;
+--chip-fill:#172A42;
+--chip-blue-fill:#0E2D57;--chip-blue-ink:#8CC2FF;
+--chip-orange-fill:#3A1F0B;--chip-orange-ink:#FFB27A;
 --salis-orange-ink:#F97316;--salis-bright-ink:#0BB3FF;--salis-blue-ink:#0BB3FF;
 --success:var(--salis-blue-bright);--info:var(--salis-blue);
 --ring:var(--salis-blue-bright);

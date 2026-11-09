@@ -38,6 +38,24 @@ export default {
         card: 'var(--surface-card)',
         inset: 'var(--surface-inset)',
         sidebar: 'var(--surface-sidebar)',
+        // The navy sidebar, which the canvas draws the same way in both themes
+        // (there is no `Sidebar.Dark` artboard). `navy-raised` is the branch
+        // switcher's fill; the `on-navy-*` trio is the ink that sits on it.
+        'navy-raised': 'var(--navy-raised)',
+        'navy-line': 'var(--navy-line)',
+        'on-navy': 'var(--on-navy)',
+        'on-navy-idle': 'var(--on-navy-idle)',
+        'on-navy-muted': 'var(--on-navy-muted)',
+        // Near-black ink for orange fills — white on orange is only ~2.3:1.
+        'on-orange': 'var(--on-orange)',
+        // Chips and status pills: a solid fill with its own ink, so a chip keeps
+        // its contrast over any surface. Distinct from the `tint-*` washes,
+        // which are decorative and carry no text.
+        chip: 'var(--chip-fill)',
+        'chip-blue': 'var(--chip-blue-fill)',
+        'chip-blue-ink': 'var(--chip-blue-ink)',
+        'chip-orange': 'var(--chip-orange-fill)',
+        'chip-orange-ink': 'var(--chip-orange-ink)',
         border: 'var(--border-default)',
         'border-strong': 'var(--border-strong)',
         heading: 'var(--text-heading)',
