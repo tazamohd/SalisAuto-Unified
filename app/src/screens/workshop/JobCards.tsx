@@ -14,9 +14,15 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { rowId } from '../registry/writes'
+import type { JobRow } from './stages'
 import { JobCardForm } from './JobCardForm'
 
-type Job = RowOf<'jobs'>
+/** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
+ *  server serves and the generated fixture row does not — `assignedTechId`
+ *  among them, which is what the Technician column reads. Shared with the
+ *  stage screens rather than redeclared here. */
+type Job = JobRow
 
 /** Job card registry — the workshop's work queue.
  *
@@ -30,6 +36,20 @@ export function JobCards() {
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
+  /* The canvas's board carries a Technician column; the job card has had
+   * `assignedTechId` all along and this list never showed it, so a service
+   * advisor had to open a card to find out whether anyone was on it. */
+  const technicians = useCollection('technicians')
+  const technicianNames = useMemo(() => {
+    const byId = new Map<string, string>()
+    for (const tech of (technicians.data ?? []) as readonly RowOf<'technicians'>[]) {
+      const id = rowId(tech)
+      if (id) byId.set(id, tech.name)
+    }
+    return byId
+  }, [technicians.data])
+  const technicianOf = (job: Job): string | null =>
+    job.assignedTechId ? (technicianNames.get(job.assignedTechId) ?? null) : null
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
@@ -82,6 +102,10 @@ export function JobCards() {
     {
       header: 'Status',
       cell: (job) => <StatusBadge value={job.st} label={t((job.st ?? '').replace(/_/g, ' '))} />,
+    },
+    {
+      header: 'Technician',
+      cell: (job) => technicianOf(job) ?? <span className="text-muted">{t('Unassigned')}</span>,
     },
   ]
 
@@ -166,6 +190,9 @@ export function JobCards() {
                   />
                   <MobileCardRow>{job.cust}</MobileCardRow>
                   <MobileCardRow>{job.veh}</MobileCardRow>
+                  <MobileCardRow label={t('Technician')}>
+                    {technicianOf(job) ?? t('Unassigned')}
+                  </MobileCardRow>
                   <div className="flex items-center gap-2">
                     <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
                     <PriorityBadge value={job.pr} label={t(job.pr)} />
@@ -238,6 +265,9 @@ export function JobCards() {
             />
             <MobileCardRow>{job.cust}</MobileCardRow>
             <MobileCardRow>{job.veh}</MobileCardRow>
+            <MobileCardRow label={t('Technician')}>
+              {technicianOf(job) ?? t('Unassigned')}
+            </MobileCardRow>
             <div className="flex items-center gap-2">
               <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
               <PriorityBadge value={job.pr} label={t(job.pr)} />
