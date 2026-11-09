@@ -206,7 +206,7 @@ describe('WorkshopInspection — action-level RBAC', () => {
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
 
-    await screen.findByRole('heading', { name: 'Vehicle Inspection' })
+    await screen.findByRole('heading', { name: /Vehicle Inspection/ })
     expect(screen.getAllByRole('radio', { name: 'Pass' }).length).toBeGreaterThan(0)
   })
 
@@ -214,8 +214,8 @@ describe('WorkshopInspection — action-level RBAC', () => {
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
     renderWithProviders(<WorkshopInspection />, { role: 'accountant' })
 
-    await screen.findByRole('heading', { name: 'Vehicle Inspection' })
-    expect(screen.getByText('Engine & Transmission')).toBeInTheDocument()
+    await screen.findByRole('heading', { name: /Vehicle Inspection/ })
+    expect(screen.getByText(/Engine & Transmission/)).toBeInTheDocument()
     expect(screen.queryAllByRole('radio', { name: 'Pass' })).toHaveLength(0)
     expect(screen.queryByRole('button', { name: /Submit Inspection/ })).toBeNull()
   })

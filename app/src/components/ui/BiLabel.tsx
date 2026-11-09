@@ -95,6 +95,19 @@ export const BiLabel = memo(function BiLabel({
  *
  *  For the places a component cannot reach: an `aria-label`, a `title`, a
  *  `<option>`, a document title. `both` is the canvas's own joined form. */
+/** The canvas's joined form — `"<primary> · <secondary>"` — without a hook.
+ *
+ *  For a label built inside a loop, where a hook would break the rules of
+ *  hooks: a list of panel titles, a column header per column. Callers that are
+ *  not in a loop should use `useBiLabel().both`, which reads the preferences
+ *  itself. */
+export function biLabelBoth(label: string, rtl: boolean, ar: (source: string) => string): string {
+  const arabic = ar(label)
+  const primary = rtl ? arabic : label
+  const secondary = rtl ? label : arabic
+  return primary === secondary ? primary : `${primary} · ${secondary}`
+}
+
 export function useBiLabel(label: string): {
   primary: string
   secondary: string
@@ -112,7 +125,8 @@ export function useBiLabel(label: string): {
     secondary,
     otherLang: rtl ? 'en' : 'ar',
     // A string with no Arabic yet resolves to itself, and "Open jobs · Open
-    // jobs" reads as a bug rather than as a missing translation. Collapse it.
-    both: primary === secondary ? primary : `${primary} · ${secondary}`,
+    // jobs" reads as a bug rather than as a missing translation. `biLabelBoth`
+    // collapses that case.
+    both: biLabelBoth(label, rtl, ar),
   }
 }

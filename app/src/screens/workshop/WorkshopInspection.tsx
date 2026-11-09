@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Panel } from '@/components/ui/FieldGrid'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
+import { BiLabel, biLabelBoth, useBiLabel } from '@/components/ui/BiLabel'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
@@ -72,8 +73,37 @@ function verdictOf(severity: InspectionSeverity): Verdict {
   return severity === 'ok' ? 'pass' : 'fail'
 }
 
+/** What a finding means for the car, as the canvas's inspection board reports
+ *  it: sound, worth watching, or needing work.
+ *
+ *  This is a third reading of the same five severities, not a replacement for
+ *  either of the other two. `verdictOf` answers the question the buttons ask
+ *  ("did this pass?") and lumps `monitor` in with the failures; the board asks
+ *  the question the estimate asks, where a pad with life left in it is not a
+ *  repair. Both are true of a `monitor` finding, and a technician reading
+ *  "2 need repair" before pressing Build estimate wants this one. */
+type Outcome = 'ok' | 'monitor' | 'repair'
+
+function outcomeOf(severity: InspectionSeverity): Outcome {
+  if (severity === 'ok') return 'ok'
+  return severity === 'monitor' ? 'monitor' : 'repair'
+}
+
+/** The three counts, in the board's order, with the label each one carries.
+ *  `OK`, `Monitor` and `Needs repair` are all already in the dictionary — the
+ *  board's own wording, which is why it is used verbatim. */
+const OUTCOMES: readonly { key: Outcome; label: string; tone: string }[] = [
+  { key: 'ok', label: 'OK', tone: 'bg-tint-blue text-salis-blue' },
+  { key: 'monitor', label: 'Monitor', tone: 'bg-tint-neutral text-body' },
+  { key: 'repair', label: 'Needs repair', tone: 'bg-chip-orange text-chip-orange-ink' },
+]
+
+/** The same three, worst first — a system with one pad to replace and two
+ *  things to watch is reported as the repair. */
+const CATEGORY_OUTCOME = [...OUTCOMES].reverse()
+
 export function WorkshopInspection() {
-  const { t } = usePreferences()
+  const { t, rtl, ar } = usePreferences()
   /* Action-level RBAC (S3-3): recording a finding, editing its severity and
    * notes, and attaching media are all `jobcards:e` on the server
    * (`routes/inspection.ts` — creation included; there is no `jobcards:c`
@@ -124,6 +154,16 @@ export function WorkshopInspection() {
     () => findings.filter((f) => verdictOf(f.severity) === 'fail').length,
     [findings]
   )
+
+  /* The board's result panel, from the findings themselves. Nothing here is a
+   * fixture: a category with no findings yet contributes nothing to any of the
+   * three counts, which is why they do not add up to `total` until the
+   * checklist does. */
+  const tally = useMemo(() => {
+    const counts: Record<Outcome, number> = { ok: 0, monitor: 0, repair: 0 }
+    for (const f of findings) counts[outcomeOf(f.severity)] += 1
+    return counts
+  }, [findings])
 
   async function setVerdict(category: string, item: string, verdict: Verdict, severity?: InspectionSeverity) {
     const key = keyOf(category, item)
@@ -204,6 +244,8 @@ export function WorkshopInspection() {
   }
 
   const findingsUnavailable = findingsQuery.isError
+  const pageName = useBiLabel('Vehicle Inspection')
+  const resultName = useBiLabel('Result')
 
   return (
     <div className="flex max-w-[1200px] flex-col gap-6">
@@ -212,7 +254,7 @@ export function WorkshopInspection() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <PageHeader
           icon="SearchCheck"
-          title={t('Vehicle Inspection')}
+          title={pageName.both}
           subtitle={<span dir="ltr">{stage.job ? `${stage.job.id} · ${stage.job.veh}` : '—'}</span>}
           compact={isMobile}
         />
@@ -222,6 +264,24 @@ export function WorkshopInspection() {
       </div>
 
       <WorkflowStepper current={stage.stageLabel} />
+
+      {/* What the inspection has found so far — the board's result panel. Three
+        * readings rather than one "fail" count, because a pad worth watching
+        * and a pad worth replacing are different answers to the estimate. */}
+      <div
+        role="group"
+        aria-label={resultName.both}
+        className="grid grid-cols-3 gap-2 text-center"
+      >
+        {OUTCOMES.map((outcome) => (
+          <div key={outcome.key} className={cn('rounded-md px-2 py-3', outcome.tone)}>
+            <span dir="ltr" className="block font-mono text-2xl font-semibold">
+              {tally[outcome.key]}
+            </span>
+            <BiLabel label={outcome.label} size="sm" />
+          </div>
+        ))}
+      </div>
 
       <StageNotice stage={stage} />
 
@@ -253,14 +313,43 @@ export function WorkshopInspection() {
             const key = keyOf(category.label, item)
             return findingByKey.has(key) || naKeys.has(key)
           }).length
+          /* The board labels each system with what it found, not only with how
+           * much of it has been ticked. The fraction stays — it answers "am I
+           * finished here" — and the chip answers "what did I find", which is
+           * the question the next screen asks. Absent until there is something
+           * to report. */
+          const worst = CATEGORY_OUTCOME.find((outcome) =>
+            category.items.some((item) => {
+              const finding = findingByKey.get(keyOf(category.label, item))
+              return finding ? outcomeOf(finding.severity) === outcome.key : false
+            })
+          )
           return (
             <Panel
               key={category.label}
               icon={category.icon}
-              title={t(category.label)}
+              title={biLabelBoth(category.label, rtl, ar)}
               action={
-                <span className="font-mono text-[11px] font-semibold text-muted">
-                  {done}/{category.items.length}
+                <span className="flex items-center gap-2">
+                  {worst ? (
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-action text-[10px] font-semibold',
+                        worst.tone
+                      )}
+                    >
+                      <span dir="ltr" className="font-mono">
+                        {category.items.filter((item) => {
+                          const finding = findingByKey.get(keyOf(category.label, item))
+                          return finding ? outcomeOf(finding.severity) === worst.key : false
+                        }).length}
+                      </span>
+                      {t(worst.label)}
+                    </span>
+                  ) : null}
+                  <span className="font-mono text-[11px] font-semibold text-muted">
+                    {done}/{category.items.length}
+                  </span>
                 </span>
               }
             >
