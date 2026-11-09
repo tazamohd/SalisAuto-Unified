@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { BackLink } from '@/components/ui/BackLink'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { StatusBadge } from '@/components/ui/Badge'
+import { useBiLabel } from '@/components/ui/BiLabel'
 import { Select } from '@/components/ui/Select'
 import { Money, SummaryRow } from '@/components/ui/Money'
 import { Panel } from '@/components/ui/FieldGrid'
@@ -72,6 +74,26 @@ export function WorkshopEstimate() {
 
   const lineRows = lines.data?.rows ?? []
 
+  /* Which of these lines came out of the inspection.
+   *
+   * The canvas's estimate board draws a third group — "Recommended from
+   * inspection · Customer optional" — beside Parts and Labour. The link is
+   * real and already used elsewhere (`EstimateDetail` reads it to find
+   * declined work): an inspection finding carries the `estimateLineId` of the
+   * line raised for it. So the group is not a fourth table here; it is a mark
+   * on the lines that have a finding behind them, in whichever table they
+   * belong to. */
+  const jobFindings = useCollection('inspectionFindings', {
+    filter: { jobCardId: stage.job?._id ?? stage.job?.id ?? '' },
+  })
+  const recommendedLineIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const finding of (jobFindings.data ?? []) as readonly RowOf<'inspectionFindings'>[]) {
+      if (finding.estimateLineId) ids.add(finding.estimateLineId)
+    }
+    return ids
+  }, [jobFindings.data])
+
   const cannedJobs = useCollection('cannedJobs')
   const activeCannedJobs = ((cannedJobs.data ?? []) as readonly RowOf<'cannedJobs'>[]).filter((j) => j.active)
   const mayEditEstimate = can('estimates', 'e') && Boolean(estimate)
@@ -119,6 +141,16 @@ export function WorkshopEstimate() {
   }
   const parts = lineRows.filter((row) => row.kind !== 'labour')
   const labour = lineRows.filter((row) => row.kind === 'labour')
+
+  /* The board's summary opens with the parts and labour subtotals before the
+   * pre-tax figure. These are display-only sums of the same `qty × unit` the
+   * tables already print row by row, which is the one place §5b allows the
+   * browser to do arithmetic on money; the subtotal, VAT and total below are
+   * still the server's own numbers, never re-derived here. Absent until the
+   * lines have loaded, so the summary never shows a 0.00 that means
+   * "not loaded". */
+  const partsSar = parts.reduce((sum, row) => sum + (row.qty * row.unitPriceHalalas) / 100, 0)
+  const labourSar = labour.reduce((sum, row) => sum + (row.qty * row.unitPriceHalalas) / 100, 0)
 
   const subtotal = estimate?.subtotalHalalas != null ? estimate.subtotalHalalas / 100 : 0
   const vat = estimate?.taxHalalas != null ? estimate.taxHalalas / 100 : 0
@@ -168,15 +200,35 @@ export function WorkshopEstimate() {
     })
   }
 
+  const pageName = useBiLabel('Cost Estimate')
+  const pageParts = useBiLabel('Parts').both
+  const pageLabour = useBiLabel('Labor').both
+
   const partsColumns: Column<EstimateLineRow>[] = [
-    { header: 'Description', cell: (row) => row.description },
+    {
+      header: 'Description',
+      cell: (row) => (
+        <LineDescription
+          description={row.description}
+          recommended={recommendedLineIds.has(row.id)}
+        />
+      ),
+    },
     { header: 'Quantity', cell: (row) => String(row.qty) },
     { header: 'Unit Price', cell: (row) => <Money sar={row.unitPriceHalalas / 100} /> },
     { header: 'Total', cell: (row) => <Money sar={(row.qty * row.unitPriceHalalas) / 100} className="font-semibold" /> },
   ]
 
   const labourColumns: Column<EstimateLineRow>[] = [
-    { header: 'Description', cell: (row) => row.description },
+    {
+      header: 'Description',
+      cell: (row) => (
+        <LineDescription
+          description={row.description}
+          recommended={recommendedLineIds.has(row.id)}
+        />
+      ),
+    },
     { header: 'Hours', cell: (row) => row.qty.toFixed(1) },
     { header: 'Rate', cell: (row) => <span dir="ltr" className="font-mono">{`SAR ${(row.unitPriceHalalas / 100).toFixed(2)}/hr`}</span> },
     { header: 'Total', cell: (row) => <Money sar={(row.qty * row.unitPriceHalalas) / 100} className="font-semibold" /> },
@@ -196,7 +248,22 @@ export function WorkshopEstimate() {
           </div>
         )}
         <div>
-          <h1 className={`font-display font-black text-heading ${isMobile ? 'text-xl' : 'text-[26px]'}`}>{t('Cost Estimate')}</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className={`font-display font-black text-heading ${isMobile ? 'text-xl' : 'text-[26px]'}`}>
+              {pageName.both}
+            </h1>
+            {/* The board titles the screen with the estimate's own reference and
+              * where it stands, not only the job card's. Both come from the
+              * estimate row; nothing is drawn until one is linked. */}
+            {estimate ? (
+              <>
+                <span dir="ltr" className="font-mono text-base font-semibold text-muted">
+                  {estimate.id}
+                </span>
+                <StatusBadge value={estimate.status} label={t(estimate.status)} />
+              </>
+            ) : null}
+          </div>
           <p className="mt-0.5 text-sm text-muted" dir="ltr">
             {stage.job ? `${stage.job.id} · ${stage.job.veh}` : '—'}
           </p>
@@ -207,7 +274,7 @@ export function WorkshopEstimate() {
 
       <StageNotice stage={stage} />
 
-      <Panel icon="Package" title={t('Parts')}>
+      <Panel icon="Package" title={pageParts}>
         <DataTable
           caption="Parts line items"
           columns={partsColumns}
@@ -228,7 +295,7 @@ export function WorkshopEstimate() {
         />
       </Panel>
 
-      <Panel icon="Wrench" title={t('Labor')}>
+      <Panel icon="Wrench" title={pageLabour}>
         <DataTable
           caption="Labour line items"
           columns={labourColumns}
@@ -287,6 +354,12 @@ export function WorkshopEstimate() {
       ) : null}
 
       <Card className={`flex flex-col gap-2.5 p-6 ${isMobile ? 'w-full' : 'self-end sm:min-w-[360px]'}`}>
+        {lineRows.length > 0 ? (
+          <>
+            <SummaryRow label={t('Parts')} sar={partsSar} />
+            <SummaryRow label={t('Labor')} sar={labourSar} />
+          </>
+        ) : null}
         <SummaryRow label={t('Subtotal')} sar={subtotal} />
         <SummaryRow label={t('VAT (15%)')} sar={vat} />
         <div className="flex justify-between border-t border-border pt-2.5 text-lg font-extrabold text-heading">
@@ -330,3 +403,37 @@ export function WorkshopEstimate() {
   )
 }
 
+/** A line's description, marked when the inspection is why it is here.
+ *
+ *  The canvas groups these separately and tags the group "Customer optional",
+ *  which is accurate: a recommended line is one the customer opts into, and
+ *  that choice is already made — with real persistence — on the customer
+ *  approval screen, which sends the accepted line ids with the approval
+ *  (`estimateApproveBody.acceptedLineIds`, `EstimateApproval.tsx`). So this
+ *  marks which lines that choice will be about rather than offering a second
+ *  copy of the control here, where unticking a line would change nothing. */
+function LineDescription({
+  description,
+  recommended,
+}: {
+  description: string
+  recommended: boolean
+}) {
+  // `BiLabel` is not used for the chip itself: its sub-label is `text-muted`,
+  // a slate picked for a white card, and on the orange chip it reads as a
+  // different, dimmer word rather than the same word in the other language.
+  // These two spans carry the chip's own ink.
+  const { primary, secondary, otherLang } = useBiLabel('Recommended')
+  if (!recommended) return <>{description}</>
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      {description}
+      <span className="inline-flex items-baseline gap-1 rounded-full bg-chip-orange px-2 py-0.5 font-action text-chip-orange-ink">
+        <span className="text-[10px] font-semibold">{primary}</span>
+        <span aria-hidden="true" lang={otherLang} className="text-[10px] opacity-80">
+          · {secondary}
+        </span>
+      </span>
+    </span>
+  )
+}

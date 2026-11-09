@@ -16,12 +16,12 @@ import { renderWithProviders } from '../helpers/render'
 describe('WorkshopEstimate — applying a canned job (fixture build)', () => {
   it('renders the real seeded job', async () => {
     renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
-    expect(await screen.findByRole('heading', { level: 1, name: 'Cost Estimate' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /Cost Estimate/ })).toBeInTheDocument()
   })
 
   it('offers no canned-job picker without a linked estimate to apply one to', async () => {
     renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
-    await screen.findByRole('heading', { level: 1, name: 'Cost Estimate' })
+    await screen.findByRole('heading', { level: 1, name: /Cost Estimate/ })
     expect(screen.queryByText('Apply a Canned Job')).toBeNull()
   })
 })
