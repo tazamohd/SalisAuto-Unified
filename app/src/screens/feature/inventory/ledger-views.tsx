@@ -7,6 +7,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Select } from '@/components/ui/Select'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { formatSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { type Part, partRef } from './part-row'
 import {
@@ -187,6 +188,11 @@ export function MovementHistory({
     },
     { header: 'Reference', cell: (row) => row.ref ?? <Unknown />, code: true },
     { header: 'Reason', cell: (row) => row.reason ?? <Unknown /> },
+    {
+      header: 'Posted To',
+      cell: (row) => <PostedTo row={row} />,
+      code: true,
+    },
   ]
 
   return (
@@ -199,6 +205,7 @@ export function MovementHistory({
           movements={rows.length}
         />
       ) : null}
+      <ChartOfAccounts rows={rows} />
       <DataTable
         caption="Stock movements"
         className="border-0 shadow-none"
@@ -224,6 +231,9 @@ export function MovementHistory({
             <MobileCardRow label={t('On Hand After')}>
               <Qty value={shownBalances.get(row.id) ?? null} />
             </MobileCardRow>
+            <MobileCardRow label={t('Posted To')}>
+              <PostedTo row={row} />
+            </MobileCardRow>
             {row.reason ? (
               <MobileCardRow label={t('Reason')}>{row.reason}</MobileCardRow>
             ) : null}
@@ -232,6 +242,91 @@ export function MovementHistory({
         empty={<EmptyState icon="History" title={t(emptyTitle)} description={t(emptyDescription)} />}
       />
     </>
+  )
+}
+
+/** Where a movement reached the books.
+ *
+ *  A movement is a quantity until it is valued, and a valued movement is a
+ *  double entry in the chart of accounts. The row names the entry it became,
+ *  with the accounts it touched — and a movement that reached nothing says
+ *  that too, rather than looking the same as one that did. */
+function PostedTo({ row }: { row: MovementRow }) {
+  const { t } = usePreferences()
+  const code = row.journalEntryCode ?? null
+  const accounts = row.postedAccounts ?? []
+  if (!code) {
+    return (
+      <span className="text-[13px] text-muted">{t('Not posted')}</span>
+    )
+  }
+  return (
+    <span className="flex flex-col">
+      <span className="font-mono text-[13px] text-salis-blue" dir="ltr">
+        {code}
+      </span>
+      {accounts.length ? (
+        <span className="font-mono text-[11px] text-muted" dir="ltr">
+          {accounts.join(' · ')}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+/** What these movements did to the chart of accounts.
+ *
+ *  The point of a stock ledger is that it and the trial balance describe the
+ *  same organization, so the value that reached the books and the accounts it
+ *  went to are shown beside the quantities — and a ledger whose movements
+ *  reached nothing says so plainly instead of looking complete. */
+function ChartOfAccounts({ rows }: { rows: readonly MovementRow[] }) {
+  const { t } = usePreferences()
+  if (rows.length === 0) return null
+  const posted = rows.filter((row) => row.journalEntryCode)
+  const value = posted.reduce((sum, row) => sum + (row.valuedHalalas ?? 0), 0)
+  const accounts = [...new Set(posted.flatMap((row) => row.postedAccounts ?? []))]
+
+  if (posted.length === 0) {
+    return (
+      <div role="note" className="flex flex-col gap-1.5 rounded-lg border border-border bg-inset p-4">
+        <span className="text-[13px] font-semibold text-heading">{t('Chart of accounts')}</span>
+        <p className="text-[13px] text-muted">
+          {t(
+            'No movement of this part has reached the chart of accounts yet. A transfer moves stock between branches of the same organization, and a part with no recorded cost cannot be valued.',
+          )}
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-inset p-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="flex flex-col">
+          <span className="text-[11px] text-muted">{t('Posted Value')}</span>
+          <span className="font-mono text-sm font-semibold text-salis-blue" dir="ltr">
+            {formatSar(value / 100)}
+          </span>
+        </span>
+        <span className="flex flex-col">
+          <span className="text-[11px] text-muted">{t('Entries')}</span>
+          <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
+            {posted.length}
+          </span>
+        </span>
+        <span className="flex flex-col">
+          <span className="text-[11px] text-muted">{t('Accounts')}</span>
+          <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
+            {accounts.length ? accounts.join(' · ') : '—'}
+          </span>
+        </span>
+      </div>
+      <p className="flex items-center gap-2 text-[13px] text-muted">
+        <Icon name="ShieldCheck" size={15} className="flex-shrink-0 text-salis-blue" />
+        {t('These movements reached the chart of accounts.')}
+      </p>
+    </div>
   )
 }
 

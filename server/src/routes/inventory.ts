@@ -17,8 +17,14 @@
  *  *source* branch in `branch_id` (RLS lets a branch-scoped storekeeper write
  *  only into their own branch) and the destination in `to_branch_id`; the
  *  credit is the row whose delta is positive.
+ *
+ *  A movement is also a valuation: it posts a balanced double entry to the
+ *  chart of accounts in the same transaction that writes it, so the stock
+ *  ledger and the trial balance describe the same organization
+ *  (`accounting/stock-posting.ts`, and the mapping doc §3). `GET
+ *  /inventory/:id/movements` reports the entry each movement became.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
@@ -35,7 +41,8 @@ import {
   movementDelta,
 } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
-import { branches, inventoryMovements, parts } from '../db/schema'
+import { postStockMovement, STOCK_POSTING_SOURCE, type StockPostingResult } from '../accounting/stock-posting'
+import { branches, inventoryMovements, journalEntries, journalLines, parts } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -185,9 +192,80 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
         .from(inventoryMovements)
         .where(eq(inventoryMovements.partId, part.id))
         .orderBy(inventoryMovements.createdAt, inventoryMovements.id)
-      return { rows }
+      /* What each movement posted to the chart of accounts, so the ledger can
+       * be read as what it is: a movement is a quantity *and* an entry, and a
+       * row that moved stock without reaching the books has to say so rather
+       * than look the same as one that did. */
+      const postings = await postingsOf(tx, rows.map((row) => row.id))
+      return {
+        rows: rows.map((row) => {
+          const posting = postings.get(row.id)
+          return {
+            ...row,
+            journalEntryId: posting?.entryId ?? null,
+            journalEntryCode: posting?.code ?? null,
+            valuedHalalas: posting?.valueHalalas ?? 0,
+            postedAccounts: posting?.accounts ?? [],
+          }
+        }),
+      }
     })
   })
+}
+
+interface MovementPosting {
+  entryId: string
+  code: string
+  /** What the movement was worth, in halalas. */
+  valueHalalas: number
+  /** The accounts it posted to, in posting order. */
+  accounts: string[]
+}
+
+/** The journal entries the given movements posted, keyed by movement id.
+ *
+ *  One query for the whole ledger rather than one per movement: the drawer
+ *  asks for every row of a part at once, and a stock ledger of a few hundred
+ *  rows should not be a few hundred round trips. */
+async function postingsOf(
+  tx: Tx,
+  movementIds: readonly string[],
+): Promise<Map<string, MovementPosting>> {
+  const postings = new Map<string, MovementPosting>()
+  if (movementIds.length === 0) return postings
+  const lines = await tx
+    .select({
+      sourceId: journalEntries.sourceId,
+      entryId: journalEntries.id,
+      code: journalEntries.code,
+      accountCode: journalLines.accountCode,
+      debitHalalas: journalLines.debitHalalas,
+    })
+    .from(journalEntries)
+    .innerJoin(journalLines, eq(journalLines.journalEntryId, journalEntries.id))
+    .where(
+      and(
+        eq(journalEntries.source, STOCK_POSTING_SOURCE),
+        inArray(journalEntries.sourceId, [...movementIds]),
+        isNull(journalEntries.deletedAt),
+      ),
+    )
+    .orderBy(journalLines.sort)
+  for (const line of lines) {
+    /* `source_id` is nullable in the schema; a row filed under a source always
+     * has one, and the query above only asks for that source. */
+    if (!line.sourceId) continue
+    const posting = postings.get(line.sourceId) ?? {
+      entryId: line.entryId,
+      code: line.code,
+      valueHalalas: 0,
+      accounts: [],
+    }
+    posting.valueHalalas += line.debitHalalas
+    posting.accounts.push(line.accountCode)
+    postings.set(line.sourceId, posting)
+  }
+  return postings
 }
 
 type PartRow = typeof parts.$inferSelect
@@ -212,6 +290,8 @@ export interface BookedMovement {
   movementId: string
   /** Set only when the movement took the part to or below its reorder point. */
   lowStock: { sku: string; branchId: string | null } | null
+  /** What the movement posted to the chart of accounts. */
+  posting: StockPostingResult
 }
 
 /** Books one stock movement against the part `ref` (id or SKU): the row lock,
@@ -334,6 +414,29 @@ export async function bookMovement(
     })
   }
 
+  /* The movement reaches the chart of accounts in the same transaction that
+   * writes it, or not at all: a movement that is in the stock ledger and
+   * missing from the books is a ledger that disagrees with itself, and a
+   * half-posted one is worse than an unposted one.
+   *
+   *  What a unit is worth is the cost the books already carry, except where
+   *  the movement states its own — a receipt that knows what it was bought
+   *  for, a return that knows what it came back at. The contract refuses a
+   *  stated cost on the movements that *release* stock, so the cost of sales
+   *  is never the issuer's to choose.
+   *
+   *  A part with no cost on record cannot be valued, and an unknown cost is
+   *  not a zero cost: the movement is recorded, the stock is right, and the
+   *  entry is not posted. The reason travels back with the movement. */
+  const posting = await postStockMovement(tx, principal, {
+    movementId,
+    type: input.type,
+    qty: input.qty,
+    unitCostHalalas: input.unitCostHalalas ?? part.costHalalas,
+    partSku: part.sku,
+    ref: input.ref ?? null,
+  })
+
   await writeAudit(tx, {
     actor: principal,
     action: 'movement',
@@ -345,13 +448,18 @@ export async function bookMovement(
       reserved: updated.reserved,
       type: input.type,
       qty: input.qty,
+      /* What it posted, or why it posted nothing — the audit trail has to
+       * carry the accounting consequence too, not only the quantity. */
+      journalEntryId: posting.entryId,
+      valuedHalalas: posting.valueHalalas,
+      ...(posting.reason ? { postingReason: posting.reason } : {}),
       ...(transferId ? { transferId, toBranchId: input.toBranchId } : {}),
     },
     reason: input.reason ?? null,
     ...meta,
   })
 
-  return { before: part, updated, movementId, lowStock }
+  return { before: part, updated, movementId, lowStock, posting }
 }
 
 async function loadPart(tx: Tx, ref: string): Promise<PartRow> {

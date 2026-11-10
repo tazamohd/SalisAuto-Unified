@@ -336,6 +336,13 @@ const partSchema = z.object({
     .trim()
     .min(1, 'Enter the sell price.')
     .refine((value) => parseSar(value) >= 0, 'A price cannot be negative.'),
+  cost: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === '' || (!Number.isNaN(parseSar(value)) && parseSar(value) >= 0),
+      'Enter a cost of zero or more.',
+    ),
   reorder: z
     .string()
     .trim()
@@ -358,7 +365,7 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
 
   const form = useZodForm({
     schema: partSchema,
-    initial: { name: '', sku: '', price: '', reorder: '', opening: '' },
+    initial: { name: '', sku: '', price: '', cost: '', reorder: '', opening: '' },
     async onSubmit(values) {
       try {
         await create.mutateAsync({
@@ -366,6 +373,13 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
             name: values.name,
             sku: values.sku,
             priceHalalas: Math.round(parseSar(values.price) * 100),
+            /* What the books value a unit at. A part with no cost on record
+             * cannot be valued when it moves, so its stock never reaches the
+             * chart of accounts — the cost is recorded here, once, for the
+             * movements that follow. */
+            ...(values.cost.trim()
+              ? { costHalalas: Math.round(parseSar(values.cost) * 100) }
+              : {}),
             reorderLevel: Number(values.reorder),
             openingStock: Number(values.opening),
             backorderable: false,
@@ -401,6 +415,12 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
         <Field name="name" label="Part Name" required placeholder={t('Oil Filter (Toyota)')} />
         <Field name="sku" label="SKU" required placeholder={t('OF-TY-118')} />
         <Field name="price" label="Sell Price" kind="currency" required />
+        <Field
+          name="cost"
+          label="Cost Price"
+          kind="currency"
+          hint="What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. Leave it empty and the movements cannot be valued."
+        />
         <Field
           name="reorder"
           label="Reorder At"

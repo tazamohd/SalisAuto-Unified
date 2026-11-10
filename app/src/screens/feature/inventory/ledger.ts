@@ -109,7 +109,12 @@ export function checkReservationRelease(args: {
   return null
 }
 
-/** One row of `GET /inventory/:id/movements`. */
+/** One row of `GET /inventory/:id/movements`.
+ *
+ *  The posting fields are optional because the field is only there once a
+ *  build talks to a server that posts movements: a build reading the design
+ *  fixtures has no ledger at all, and one talking to an older server has no
+ *  posting to report. What is there is what the server said. */
 export interface MovementRow {
   id: string
   type: string
@@ -122,6 +127,17 @@ export interface MovementRow {
   toBranchId: string | null
   createdAt: string
   createdBy: string | null
+  /** The journal entry this movement posted to, or null when it posted
+   *  nothing: a transfer moves stock between branches of the same
+   *  organization, and a movement whose cost is not known cannot be valued. */
+  journalEntryId?: string | null
+  /** The entry's code, e.g. `JE-2026-0042`. */
+  journalEntryCode?: string | null
+  /** What the movement was worth, in halalas. Zero when it was not valued —
+   *  an unknown cost is not a zero cost, so nothing was posted. */
+  valuedHalalas?: number
+  /** The accounts it posted to, in posting order. */
+  postedAccounts?: string[]
 }
 
 /** The §A11 terms, each read off the ledger rather than stated. */

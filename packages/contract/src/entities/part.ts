@@ -65,6 +65,14 @@ export const movementCreate = z
      *  it: `reserved` falls with `onHand`, and the quantity is bounded by the
      *  reservation rather than by the unreserved balance. */
     fromReservation: z.boolean().optional(),
+    /** What one unit is worth, in halalas, stated on the movement itself.
+     *
+     *  This is how a part with no recorded cost is valued, and how a receipt
+     *  states the price it was actually bought at. It is accepted only on a
+     *  receipt, a return or an upward count: stock that *leaves* the shelf is
+     *  released at the cost the books already carry, so the person issuing it
+     *  cannot choose the cost of sales. */
+    unitCostHalalas: halalas.optional(),
   })
   .superRefine((value, ctx) => {
     if (value.type === 'transfer' && !value.toBranchId) {
@@ -81,9 +89,25 @@ export const movementCreate = z
         message: 'Only a consumption can draw on a reservation.',
       })
     }
+    if (value.unitCostHalalas !== undefined && !UNIT_COST_MAY_BE_STATED.includes(value.type)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['unitCostHalalas'],
+        message:
+          'Only a receipt, a return or an upward count can state a unit cost. Stock that leaves the shelf is valued at the cost the books already carry.',
+      })
+    }
   })
 
 export type MovementCreate = z.infer<typeof movementCreate>
+
+/** The movement types that may state the cost of what they move in.
+ *
+ *  A receipt, a return and an upward count all bring stock *in*, so the price
+ *  is a fact about the movement. A consumption, a write-off and a downward
+ *  count release stock the books already value, and a transfer moves it
+ *  between branches without changing what the organization holds. */
+const UNIT_COST_MAY_BE_STATED: readonly MovementType[] = ['in', 'return', 'adjust']
 
 /** `POST /inventory/:id/reservation` and its DELETE — the writes that make
  *  `parts.reserved` real instead of a column nothing sets (F-017). */
@@ -94,6 +118,37 @@ export const reservationBody = z.object({
 })
 
 export type ReservationBody = z.infer<typeof reservationBody>
+
+/** One row of `GET /inventory/:id/movements`: the stock ledger row, and what it
+ *  posted to the chart of accounts.
+ *
+ *  The posting is part of the row because the row is the movement: a movement
+ *  that changed the stock and did not reach the books is half a fact, and the
+ *  screen that shows the ledger has to be able to say which half it is. */
+export const movementLedgerRow = z.object({
+  id: z.string(),
+  type: movementType,
+  qty: z.number().int(),
+  /** The signed effect the server recorded. */
+  delta: z.number().int(),
+  ref: z.string().nullable(),
+  reason: z.string().nullable(),
+  toBranchId: z.string().nullable(),
+  createdAt: z.string(),
+  createdBy: z.string().nullable(),
+  /** The journal entry this movement posted, or null when it posted nothing —
+   *  a transfer, or a movement whose cost was not known. */
+  journalEntryId: z.string().nullable(),
+  /** The entry's code, e.g. `JE-2026-0042`. */
+  journalEntryCode: z.string().nullable(),
+  /** What the movement was valued at, in halalas. Zero when it was not
+   *  valued: an unknown cost is not a zero cost, so nothing was posted. */
+  valuedHalalas: z.number().int().min(0),
+  /** The accounts it posted to, in posting order. */
+  postedAccounts: z.array(z.string()),
+})
+
+export type MovementLedgerRow = z.infer<typeof movementLedgerRow>
 
 export const partRow = appRow({
   name: z.string(),

@@ -296,6 +296,78 @@ describe('the stock ledger for one part', () => {
   })
 })
 
+describe('the ledger and the chart of accounts', () => {
+  it('names the entry each movement posted to, and the value that reached the books', async () => {
+    const user = userEvent.setup()
+    const part = PARTS[0]!
+    const rows = [
+      movement({
+        id: 'A',
+        type: 'in',
+        qty: 20,
+        delta: 20,
+        journalEntryId: 'JE1',
+        journalEntryCode: 'JE-2026-0042',
+        valuedHalalas: 15_000,
+        postedAccounts: ['1200', '2000'],
+      }),
+    ]
+    renderWithProviders(<Inventory api={fakeApi({ rows })} />)
+    await waitFor(() => expect(screen.getByText(part.name)).toBeInTheDocument())
+
+    await user.click(screen.getByText(part.name))
+    const dialog = await screen.findByRole('dialog')
+
+    // The entry it became, the accounts it touched, and what it was worth.
+    await waitFor(() => expect(within(dialog).getByText('JE-2026-0042')).toBeInTheDocument())
+    expect(within(dialog).getAllByText('1200 · 2000').length).toBeGreaterThan(0)
+    expect(within(dialog).getByText('SAR 150.00')).toBeInTheDocument()
+  })
+
+  it('says a movement that reached nothing reached nothing', async () => {
+    const user = userEvent.setup()
+    const part = PARTS[0]!
+    // A part with no recorded cost: the stock moved, the books did not.
+    const rows = [movement({ id: 'A', type: 'in', qty: 20, delta: 20 })]
+    renderWithProviders(<Inventory api={fakeApi({ rows })} />)
+    await waitFor(() => expect(screen.getByText(part.name)).toBeInTheDocument())
+
+    await user.click(screen.getByText(part.name))
+    const dialog = await screen.findByRole('dialog')
+
+    await waitFor(() => expect(within(dialog).getAllByText(/not posted/i).length).toBeGreaterThan(0))
+    expect(within(dialog).getByText(/has reached the chart of accounts yet/i)).toBeInTheDocument()
+  })
+
+  it('says all of it in Arabic', async () => {
+    const user = userEvent.setup()
+    const part = PARTS[0]!
+    const rows = [
+      movement({
+        id: 'A',
+        type: 'in',
+        qty: 20,
+        delta: 20,
+        journalEntryId: 'JE1',
+        journalEntryCode: 'JE-2026-0042',
+        valuedHalalas: 15_000,
+        postedAccounts: ['1200', '2000'],
+      }),
+    ]
+    renderWithProviders(<Inventory api={fakeApi({ rows })} />, { language: 'ar' })
+    await waitFor(() => expect(screen.getByText(arabic(part.name))).toBeInTheDocument())
+
+    await user.click(screen.getByText(arabic(part.name)))
+    const dialog = await screen.findByRole('dialog')
+
+    await waitFor(() =>
+      expect(within(dialog).getByText(arabic('These movements reached the chart of accounts.'))).toBeInTheDocument(),
+    )
+    expect(within(dialog).getByText(arabic('Posted Value'))).toBeInTheDocument()
+    expect(within(dialog).getByText('JE-2026-0042')).toBeInTheDocument()
+  })
+})
+
 describe('recording a movement', () => {
   async function openReceive(api: MovementApi) {
     const user = userEvent.setup()

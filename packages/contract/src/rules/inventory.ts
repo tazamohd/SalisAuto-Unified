@@ -117,3 +117,120 @@ export function checkReceipt(args: {
   }
   return null
 }
+
+/* ── stock movements and the chart of accounts ───────────────────────────── */
+
+/** The accounts a stock movement posts to, by the code the seeded chart uses.
+ *
+ *  Every code here is in the seeded chart (`1200`, `2000`, `5000`, `6000`), so
+ *  the posting lands on accounts an organization already has rather than on
+ *  ones it has to be given first. `5000` is the chart's "Cost of Services" and
+ *  is the only cost-of-sales account the chart carries: parts consumed on a
+ *  job are cost of sales, and a chart without a second cost account has one
+ *  home for it. */
+export const STOCK_ACCOUNT = {
+  /** 1200 — Inventory: the stock itself. */
+  inventory: '1200',
+  /** 2000 — Accounts Payable: what a receipt is owed to a supplier. */
+  accountsPayable: '2000',
+  /** 5000 — Cost of Services: the chart's cost-of-sales account. */
+  costOfSales: '5000',
+  /** 6000 — Operating Expenses: write-offs and count differences. */
+  operatingExpenses: '6000',
+} as const
+
+export interface StockPostingLine {
+  accountCode: string
+  debitHalalas: number
+  creditHalalas: number
+}
+
+export interface StockPosting {
+  /** What the movement is worth, in halalas. */
+  valueHalalas: number
+  lines: StockPostingLine[]
+}
+
+/** What a stock movement does to the chart of accounts.
+ *
+ *  A movement is a quantity until it is valued, and a valued movement is a
+ *  double entry: stock is an asset, so every movement that changes what the
+ *  organization holds has to move an asset and something else by the same
+ *  amount. Without this rule the stock ledger and the trial balance describe
+ *  two different organizations — the quantity is right and the value is
+ *  missing, which is the failure this function exists to remove.
+ *
+ *  Returns null when the movement posts nothing:
+ *
+ *   - A transfer. The stock leaves one branch and arrives at another inside
+ *     the same organization, so the organization's inventory does not change
+ *     and an entry would only move value between two of its own rows.
+ *   - A movement whose value is unknown. An unknown cost is not a zero cost:
+ *     a zero-valued entry would leave the books looking right and the stock
+ *     wrong, and the caller is told why instead.
+ */
+export function stockMovementPosting(args: {
+  type: MovementType
+  qty: number
+  /** What one unit is worth, in halalas. Null when the cost is not known. */
+  unitCostHalalas: number | null
+}): StockPosting | null {
+  if (args.type === 'transfer') return null
+  if (args.unitCostHalalas === null || args.unitCostHalalas <= 0) return null
+  const value = args.qty * args.unitCostHalalas
+  const debit = (accountCode: string): StockPostingLine => ({
+    accountCode,
+    debitHalalas: value,
+    creditHalalas: 0,
+  })
+  const credit = (accountCode: string): StockPostingLine => ({
+    accountCode,
+    debitHalalas: 0,
+    creditHalalas: value,
+  })
+
+  switch (args.type) {
+    /* A receipt brings stock in and owes a supplier for it. Crediting 2000
+     * rather than a separate goods-received-not-invoiced account is the same
+     * treatment the goods receipt already gives (mapping doc §6). */
+    case 'in':
+      return {
+        valueHalalas: value,
+        lines: [debit(STOCK_ACCOUNT.inventory), credit(STOCK_ACCOUNT.accountsPayable)],
+      }
+    /* Stock consumed on a job is cost of sales, and the stock it came from
+     * leaves the balance sheet. */
+    case 'out':
+      return {
+        valueHalalas: value,
+        lines: [debit(STOCK_ACCOUNT.costOfSales), credit(STOCK_ACCOUNT.inventory)],
+      }
+    /* What comes back onto the shelf is stock again, and the cost of sales it
+     * was carrying comes back with it. The credit to the customer is the
+     * credit note's own entry, not this one's. */
+    case 'return':
+      return {
+        valueHalalas: value,
+        lines: [debit(STOCK_ACCOUNT.inventory), credit(STOCK_ACCOUNT.costOfSales)],
+      }
+    /* A write-off is an expense, and the stock leaves the balance sheet. */
+    case 'damage':
+      return {
+        valueHalalas: value,
+        lines: [debit(STOCK_ACCOUNT.operatingExpenses), credit(STOCK_ACCOUNT.inventory)],
+      }
+    /* A count that found more than the books show: stock up, and the
+     * difference lands in operating expenses as the variance it is. */
+    case 'adjust':
+      return {
+        valueHalalas: value,
+        lines: [debit(STOCK_ACCOUNT.inventory), credit(STOCK_ACCOUNT.operatingExpenses)],
+      }
+    /* The other direction of the same variance. */
+    case 'adjust_down':
+      return {
+        valueHalalas: value,
+        lines: [debit(STOCK_ACCOUNT.operatingExpenses), credit(STOCK_ACCOUNT.inventory)],
+      }
+  }
+}

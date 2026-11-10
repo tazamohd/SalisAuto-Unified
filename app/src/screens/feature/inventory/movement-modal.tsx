@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
 import { Modal } from '@/components/ui/Modal'
+import { parseSar } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -48,6 +49,13 @@ export interface MovementKind {
    *  a consumption may (contract `movementCreate`), and the modal offers the
    *  choice only when there is a reservation to draw on. */
   allowFromReservation?: boolean
+  /** Whether this kind may state the cost of what it moves in.
+   *
+   *  Only the kinds that bring stock *in* may: the price paid for a receipt
+   *  and the value of what came back are facts about the movement. Stock that
+   *  leaves the shelf is released at the cost the books already carry, so the
+   *  person issuing it does not get to choose the cost of sales. */
+  mayStateUnitCost?: boolean
 }
 
 /** The movement kinds the API can record.
@@ -70,6 +78,7 @@ export const MOVEMENT_KINDS: readonly MovementKind[] = [
     refLabel: 'Purchase Order / Delivery Note',
     refHint: 'The document this delivery arrived against, so the receipt can be traced.',
     quantityLabel: 'Quantity Received',
+    mayStateUnitCost: true,
   },
   {
     id: 'consume',
@@ -109,6 +118,7 @@ export const MOVEMENT_KINDS: readonly MovementKind[] = [
     refHint: 'The return this stock came back against, so the credit can be traced.',
     quantityLabel: 'Quantity Returned',
     reasonRequired: true,
+    mayStateUnitCost: true,
   },
   {
     id: 'adjust',
@@ -121,6 +131,7 @@ export const MOVEMENT_KINDS: readonly MovementKind[] = [
     refHint: 'The stock count this correction came from.',
     quantityLabel: 'Quantity To Add',
     reasonRequired: true,
+    mayStateUnitCost: true,
   },
   {
     id: 'adjust_down',
@@ -160,6 +171,17 @@ export const quantitySchema = z
   .refine((value) => Number(value) >= 1, 'Quantity must be at least one unit.')
   .refine((value) => Number(value) <= 1_000_000, 'That is larger than a single movement can be.')
 
+/** What one unit is worth, in riyals as the operator types it. Empty means
+ *  "not stated", which is different from zero: the part's recorded cost is
+ *  used instead, and a part with neither cannot be valued at all. */
+export const unitCostSchema = z
+  .string()
+  .trim()
+  .refine(
+    (value) => value === '' || (!Number.isNaN(parseSar(value)) && parseSar(value) >= 0),
+    'Enter a cost of zero or more.',
+  )
+
 function movementSchema(kind: MovementKind) {
   return z.object({
     qty: quantitySchema,
@@ -180,6 +202,7 @@ function movementSchema(kind: MovementKind) {
           .length(26, 'A branch id is 26 characters.')
           .regex(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/, 'That is not a branch id.')
       : z.string().trim(),
+    unitCost: kind.mayStateUnitCost ? unitCostSchema : z.string().trim(),
   })
 }
 
@@ -213,10 +236,16 @@ export function MovementModal({
 
   const form = useZodForm({
     schema,
-    initial: { qty: '', ref: '', reason: '', toBranchId: '' },
+    initial: { qty: '', ref: '', reason: '', toBranchId: '', unitCost: '' },
     async onSubmit(values) {
       const qty = Number(values.qty)
       const drawsReservation = canDrawReservation && fromReservation
+      // What one unit is worth, when the movement states it. Left out of the
+      // request entirely when it is empty, so the part's recorded cost is
+      // used instead.
+      const unitCostHalalas = values.unitCost.trim()
+        ? Math.round(parseSar(values.unitCost) * 100)
+        : undefined
       // The same rule the endpoint applies, run early so an impossible movement
       // is refused on the field rather than as a round trip. The server still
       // decides: it holds the row lock and the current quantity.
@@ -240,6 +269,7 @@ export function MovementModal({
             ...(values.reason ? { reason: values.reason } : {}),
             ...(values.toBranchId ? { toBranchId: values.toBranchId } : {}),
             ...(drawsReservation ? { fromReservation: true } : {}),
+            ...(unitCostHalalas !== undefined ? { unitCostHalalas } : {}),
           },
           // One key per submission attempt, so the retry of a request that
           // timed out is replayed rather than received twice.
@@ -315,6 +345,15 @@ export function MovementModal({
           placeholder="0"
           hint={kind.note ?? 'Whole units only.'}
         />
+        {kind.mayStateUnitCost ? (
+          <Field
+            name="unitCost"
+            label="Unit Cost"
+            kind="currency"
+            placeholder="0.00"
+            hint="What one unit is worth. The movement is valued at this, and reaches the chart of accounts at this amount. Left empty, the part's recorded cost is used."
+          />
+        ) : null}
         {canDrawReservation ? (
           <label className="flex cursor-pointer items-start gap-2.5 rounded border border-border bg-inset px-3.5 py-2.5 text-[13px] text-body">
             <input

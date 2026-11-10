@@ -32,6 +32,10 @@ export const ACCOUNT = {
   accountsPayable: '2000',
   vatPayable: '2100',
   revenue: '4000',
+  /* 5000 — "Cost of Services". The chart's cost-of-sales account: stock
+   * consumed on a job is cost of sales, and the chart carries one account for
+   * it. */
+  costOfSales: '5000',
   operatingExpenses: '6000',
   /* The five below are not in the seeded chart. They are provisioned on first
    * use from `PROVISIONED_ACCOUNTS` (see `ensureProvisionedAccounts`), so an

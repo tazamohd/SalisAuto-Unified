@@ -2,7 +2,7 @@
 
 **Status:** NORMATIVE · **Owner:** Finance / accounting domain · **Scope:** every journal entry the request path writes; `server/src/accounting/posting.ts` is the only writer.
 
-This document says which business events post to the general ledger, to which accounts, for what amount, and which events deliberately post nothing. The code must match it. A change to a posting rule changes this document in the same commit. The tests that pin it are `server/tests/ledger-posting.test.ts` (invoice, payment, goods receipt), `server/tests/gl-coverage.test.ts` (payroll, insurance claims, expenses, bank match) and `server/tests/supplier-bills.test.ts` (supplier bills: post, pay, void).
+This document says which business events post to the general ledger, to which accounts, for what amount, and which events deliberately post nothing. The code must match it. A change to a posting rule changes this document in the same commit. The tests that pin it are `server/tests/ledger-posting.test.ts` (invoice, payment, goods receipt), `server/tests/gl-coverage.test.ts` (payroll, insurance claims, expenses, bank match), `server/tests/supplier-bills.test.ts` (supplier bills: post, pay, void) and `server/tests/stock-posting.test.ts` (stock movements: value, accounts, transfers, unvalued movements).
 
 ## 1. Rules
 
@@ -54,6 +54,7 @@ The provisioned accounts are not added to the seed. The seed never runs in produ
 | Supplier bill posted | `POST /accounting/supplier-bills/:id/post` | `supplier_bill` | bill id | the bill date (the supplier's tax point) | the bill's expense account for net − accrual cleared; 1400 VAT | 2000 VAT + net − accrual cleared | bill gross, less the part of the net a goods receipt already credited to 2000 |
 | Supplier bill paid | `POST /accounting/supplier-bills/:id/payments` | `supplier_bill_payment` | payment id | paid-on date | 2000 | 1000 | amount paid |
 | Supplier bill voided after posting | `POST /accounting/supplier-bills/:id/void` | `supplier_bill_void` | bill id | today (UTC) | exact mirror of the `supplier_bill` entry | exact mirror of the `supplier_bill` entry | the posted amounts |
+| Stock movement recorded | `POST /inventory/:id/movement` (and the issue an approved part request books) | `inventory_movement` | the `inventory_movements` row id | today (UTC) | per movement type, see below | per movement type, see below | quantity × unit cost |
 
 Notes on the treatments:
 
@@ -61,6 +62,26 @@ Notes on the treatments:
 - **Insurance claims.** A claim relates to a repair whose revenue and receivable were already recognised against the customer when its invoice was issued. Crediting revenue at approval would count the repair twice. Crediting 1100 would move ledger receivables without moving any invoice's paid amount, and nothing links a claim to an invoice (only to a job card). So the approved amount is held in 2150 for the customer until it is applied to their invoice (see gaps). An approved claim cannot be rejected, so no reversal exists.
 - **Expenses.** Approval credits Accounts Payable, not cash, because an expense has a vendor. Recording the bill and paying it are separate events, as they are for goods receipts. Every category posts to 6000, and no input-VAT line is split out.
 - **Supplier bills** (BLK-013, Batch 4 pack S; `server/src/routes/payables.ts`). A goods receipt already credits 2000 with the received net value, so a bill linked to that purchase order must not credit 2000 for the same goods again. At posting, under the purchase-order row lock, the route measures the order's received value (Σ received quantity × unit price over its lines) less what other posted, part-paid or paid bills on the order have already cleared. A linked bill whose net fits in that remainder **clears** it (`accrual_cleared_halalas` = net) and posts only its VAT to 1400 / 2000; a bill whose net exceeds it is refused with 422 (tolerance 0 — freight or other extra charges go on a separate bill with no purchase order). An unlinked bill posts Dr its expense account (an Expense-class account, default 6000) for the whole net. A linked, fully cleared, zero-VAT bill posts nothing. Posting is `accounting:a`, checked against the role's ceiling on the gross, and refused to whoever recorded the bill or edited the draft — the recorder and last-editor columns plus every `create`/`update` row in the audit log (segregation of duties: whoever wrote the figures does not approve them). Paying follows the customer-refund precedent: `payments:c` plus `accounting:v`, under the `approvals` ceiling on the bill's cumulative paid total (accountant SAR 25,000, manager SAR 50,000 within its branch, owner unlimited), and requires an `Idempotency-Key`. Voiding a posted bill is `accounting:a` under the ceiling on the gross, allowed only while nothing has been paid, and posts the mirror read back from the ledger — so a cleared accrual returns to 2000 and becomes available to the next bill on the order.
+- **Stock movements** (`server/src/accounting/stock-posting.ts`; the rule is `stockMovementPosting` in the contract, so both sides of the wire read it). A movement is a quantity until it is valued, and a valued movement is a double entry: stock is an asset, so every movement that changes what the organization holds moves an asset and something else by the same amount. Without this the stock ledger and the trial balance describe two different organizations — the quantity is right and the value is missing.
+
+  | Movement type | Dr | Cr |
+  |---|---|---|
+  | `in` — received | 1200 | 2000 |
+  | `out` — consumed on a job | 5000 | 1200 |
+  | `return` — back onto the shelf | 1200 | 5000 |
+  | `damage` — written off | 6000 | 1200 |
+  | `adjust` — counted up | 1200 | 6000 |
+  | `adjust_down` — counted down | 6000 | 1200 |
+
+  A receipt credits 2000 rather than a separate goods-received-not-invoiced account, the same treatment the goods receipt already gives (see the known gap on GRNI). 5000 "Cost of Services" is the chart's only cost-of-sales account, and parts consumed on a job are cost of sales. A count difference and a write-off both land in 6000: the chart has no inventory-variance account, and the difference is what it is.
+
+  **Valuation.** A unit is worth the cost the books already carry (`parts.cost_halalas`), unless the movement states its own cost (`unitCostHalalas`). A stated cost is accepted only on the movements that bring stock *in* — `in`, `return` and `adjust` — because there the price is a fact about the movement. Stock that *leaves* the shelf is released at the recorded cost, so the person issuing it cannot choose the cost of sales.
+
+  **Chart provisioning.** A tenant with no chart of accounts yet gets the base chart provisioned before the movement is posted, the way an opening balance does it: the operator's first stock movement should be the thing that opens the books rather than something that has to be preceded by a hidden seed.
+
+  **Permission.** The posting carries no accounting permission of its own: it is the accounting consequence of an event the caller was already allowed to record (`inventory:e`). Requiring `accounting:a` to move stock would leave the books wrong for stock a storekeeper legitimately moved — and the parts role could already change what the stock is worth by setting a part's price and cost.
+
+  **A movement issued against a job** (`routes/part-requests.ts`) books through the same path with an `out` movement, so a part issued on a job relieves inventory and hits cost of sales exactly as a counter issue does.
 
 ## 4. Events that deliberately post nothing
 
@@ -72,6 +93,8 @@ Notes on the treatments:
 | Payroll run created or edited, payroll lines added or edited | A draft run has no accounting effect. Only posting freezes and recognises it. |
 | Expense rejected | Not built. When it is, it posts nothing, for the same reason as a claim rejection. |
 | Supplier bill recorded or edited as a draft; draft supplier bill voided | A draft has not been recognised. Only posting puts it on the books, so voiding a draft moves nothing. |
+| Stock transfer (`type: transfer`) | The stock leaves one branch and arrives at another inside the same organization, so what the organization holds does not change; an entry would only move value between two of its own rows. The two ledger rows are still written — the debit and the paired credit — so the quantity stays honest across branches. |
+| A stock movement whose cost is not known | An unknown cost is not a zero cost. The movement is recorded and the stock is right, and nothing is posted: a zero-valued entry would leave the books looking right and the stock wrong. The cost can be recorded on the part (`PATCH /inventory/:id`, `costHalalas`) or stated on the movement (`unitCostHalalas`) and the movement will reach the books. |
 
 ## 5. Catch-up for pre-ledger approvals
 
