@@ -14,6 +14,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { sodRuleFor } from '@/data/rbac'
 import { history, type EntityHistory, type RepositoryError } from '@/data/repository'
 import { Checklist, countChecked, type ChecklistItem } from '@/components/ui/Checklist'
+import { useBiLabel } from '@/components/ui/BiLabel'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -38,7 +39,20 @@ const QC_CHECKS: ChecklistItem[] = [
  *  one button. Whoever moves a card out of `repair` is claiming to have done
  *  the work, and that claim is exactly what the segregation-of-duties check
  *  reads back when someone tries to pass it — chaining both moves into one
- *  click would make every user fail their own QC. */
+ *  click would make every user fail their own QC.
+ *
+ *  **Workshop Flow canvas port.** The board's per-row status chip is live:
+ *  every check reads `QC Pass` or `Pending`, bilingually, flipping with its
+ *  own checkbox; the page and panel titles are dual labels; the work-summary
+ *  line icons sit in the board's blue tint chips. Two things the board draws
+ *  are absent on purpose. The technician's `★ 4.9` — no collection, contract
+ *  entity or route holds a per-technician rating, so the figure could only be
+ *  invented, which is what `check-no-fake` exists to stop. And the page-title
+ *  synonym "Quality Control" — the heading keeps `Quality Check`, the stage's
+ *  own name and the one the board's own stepper draws, so one screen does not
+ *  carry two names for the same step. The phone board drops the stepper; it
+ *  stays, for the same reason JobCardDetail keeps the odometer: it is the
+ *  real progress of this job card, not decoration. */
 /** What this screen does, in the SOD table's own words. */
 const QC_ACTIVITY = 'Pass quality check'
 
@@ -48,6 +62,10 @@ export function WorkshopQC() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const stage = useJobStage()
+  const pageName = useBiLabel('Quality Check')
+  const checklistTitle = useBiLabel('QC Checklist')
+  const summaryTitle = useBiLabel('Work Summary')
+  const technicianTitle = useBiLabel('Assigned Technician')
   const [checked, setChecked] = useState<Record<string, boolean>>({})
 
   const job = stage.job
@@ -149,7 +167,7 @@ export function WorkshopQC() {
 
       <PageHeader
         icon="ShieldCheck"
-        title={t('Quality Check')}
+        title={pageName.both}
         subtitle={<span dir="ltr">{job ? `${job.id} · ${job.veh}` : '—'}</span>}
         compact={isMobile}
       />
@@ -268,7 +286,7 @@ export function WorkshopQC() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Panel
           icon="ClipboardCheck"
-          title={t('QC Checklist')}
+          title={checklistTitle.both}
           action={
             <span className="font-mono text-[11px] font-semibold text-muted">
               {done}/{QC_CHECKS.length}
@@ -279,11 +297,13 @@ export function WorkshopQC() {
             items={QC_CHECKS}
             checked={checked}
             onToggle={(label) => setChecked((prev) => ({ ...prev, [label]: !prev[label] }))}
+            dual
+            statusLabels={{ on: 'QC Pass', off: 'Pending' }}
           />
         </Panel>
 
         <div className="flex flex-col gap-5">
-          <Panel icon="FileText" title={t('Work Summary')}>
+          <Panel icon="FileText" title={summaryTitle.both}>
             {lines.isLoading ? (
               <Loading inline label="Loading parts..." />
             ) : work.length === 0 ? (
@@ -299,12 +319,14 @@ export function WorkshopQC() {
                     key={item._id ?? `${item.desc}-${index}`}
                     className="flex items-center gap-2.5 text-[13px]"
                   >
-                    <Icon
-                      name={item.kind === 'labour' ? 'Wrench' : 'Package'}
-                      size={14}
-                      className="text-muted"
-                      aria-label={t(item.kind === 'labour' ? 'Labour' : 'Parts')}
-                    />
+                    {/* The board's tinted icon square, not a bare muted glyph. */}
+                    <span className="flex flex-shrink-0 rounded-md bg-tint-blue p-1 text-salis-blue">
+                      <Icon
+                        name={item.kind === 'labour' ? 'Wrench' : 'Package'}
+                        size={14}
+                        aria-label={t(item.kind === 'labour' ? 'Labour' : 'Parts')}
+                      />
+                    </span>
                     <span className="min-w-0 flex-1 truncate text-body">{item.desc}</span>
                     <Money sar={item.unit} className="font-semibold text-heading" />
                   </div>
@@ -313,7 +335,7 @@ export function WorkshopQC() {
             )}
           </Panel>
 
-          <Panel icon="User" title={t('Assigned Technician')}>
+          <Panel icon="User" title={technicianTitle.both}>
             {technician ? (
               <div className="flex items-center gap-2.5">
                 <Avatar name={technician.name} size={36} />

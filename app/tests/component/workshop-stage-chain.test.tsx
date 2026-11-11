@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { WorkshopCheckIn } from '@/screens/workshop/WorkshopCheckIn'
 import { WorkshopInspection } from '@/screens/workshop/WorkshopInspection'
 import { WorkshopEstimate } from '@/screens/workshop/WorkshopEstimate'
@@ -47,7 +47,9 @@ describe('WorkshopQC', () => {
   it('offers no quality decision on a card that is not at repair or QC', async () => {
     // Fixture rows carry no stage, so the card reads as still at check-in.
     renderWithProviders(<WorkshopQC />, { route: '/x', role: 'manager' })
-    await screen.findByRole('heading', { level: 1, name: 'Quality Check' })
+    // The board port dual-labels the heading, so the accessible name now
+    // carries both languages — match on the English half.
+    await screen.findByRole('heading', { level: 1, name: /Quality Check/ })
 
     expect(
       screen.getByText(/not at a stage quality control can act on/)
@@ -70,5 +72,17 @@ describe('WorkshopQC', () => {
     // constants — the same three lines for every job card in the database.
     expect(screen.queryByText('Yousef Al-Otaibi')).toBeNull()
     expect(screen.getByText('No billed work yet')).toBeInTheDocument()
+  })
+
+  it('gives every checklist row the board’s bilingual status chip', async () => {
+    renderWithProviders(<WorkshopQC />, { route: '/x', role: 'manager' })
+    await screen.findByRole('heading', { level: 1, name: /Quality Check/ })
+    // Six unticked rows, each wearing the board’s Pending chip in both
+    // languages — the joined form the canvas draws on a dense row.
+    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(6)
+    // Ticking one row flips its own chip and no other’s.
+    fireEvent.click(screen.getByRole('checkbox', { name: /Test Drive/ }))
+    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
+    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(5)
   })
 })

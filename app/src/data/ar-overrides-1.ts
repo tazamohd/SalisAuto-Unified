@@ -3198,4 +3198,17 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "RUH 4821": "RUH 4821",
   "Raise Order": "رفع أمر",
   "Raise a purchase requisition": "رفع طلب شراء",
+  // ── Workshop Flow canvas · WorkshopQC board — the quality gate's own
+  // vocabulary. The checklist row labels and the page/panel titles reach
+  // `biLabelBoth` as well as `t()`, and the per-row chip is dual too, so every
+  // one of these renders both languages on the screen.
+  "Quality Check": "فحص الجودة",
+  "QC Checklist": "قائمة فحص الجودة",
+  "Work Summary": "ملخص العمل",
+  "QC Pass": "اجتياز الفحص",
+  "Repair Verified": "تم التحقق من الإصلاح",
+  "Fluids Topped": "تمت تعبئة السوائل",
+  "Test Drive": "تجربة قيادة",
+  "Cleaned": "تم التنظيف",
+  "Documents Ready": "المستندات جاهزة",
 }
