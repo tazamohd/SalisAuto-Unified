@@ -4,12 +4,12 @@ import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Badge, StatusBadge } from '@/components/ui/Badge'
+import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, useEntity, type RowOf } from '@/data/useCollection'
+import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
 import { estimateOtp, type RepositoryError } from '@/data/repository'
 import {
@@ -18,8 +18,6 @@ import {
   transitionFailureMessage,
   type EstimateLineRow,
 } from './api'
-
-type Line = RowOf<'approvalLines'> & { _id?: string }
 
 /** The live estimate row carries the VAT split and the expiry date the
  *  server now exposes (F-029, and `validUntil` wired for this screen); the
@@ -50,12 +48,6 @@ type OtpState =
   | { kind: 'rejected'; reason?: string; attemptsLeft?: number }
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
-
-const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = {
-  critical: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)', label: 'Critical' },
-  due: { bg: 'rgba(11,179,255,.13)', fg: 'var(--salis-bright-ink)', label: 'Due now' },
-  advisory: { bg: 'rgba(100,116,139,.13)', fg: 'var(--text-muted)', label: 'Advisory' },
-}
 
 /** Human copy for a verify verdict. Only a wrong code leaves the challenge
  *  alive (the input stays, with the attempts the server says remain); every
@@ -93,14 +85,55 @@ function Header({ estimate }: { estimate?: Estimate }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-display text-[15px] font-extrabold text-heading">SALIS AUTO</p>
-        <p className="truncate text-[11px] text-muted">
-          {estimate ? `${estimate.cust} · ${estimate.veh}` : `${t('Riyadh Main')} · ${t('Service Advisor')}`}
-        </p>
+        {/* The customer and the vehicle, but only once the server has named
+            them. Before that — a link with no estimate, an estimate still
+            loading — the header says nothing rather than naming a branch and
+            a role it has not read (SAL-12). */}
+        {estimate ? (
+          <p className="truncate text-[11px] text-muted">
+            {estimate.cust} · {estimate.veh}
+          </p>
+        ) : null}
       </div>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-tint-blue px-2.5 py-1 font-action text-[11px] font-semibold text-salis-blue">
         <Icon name="ShieldCheck" size={12} />
         {t('Secure link')}
       </span>
+    </div>
+  )
+}
+
+/** The one state for a link with no estimate behind it (SAL-12).
+ *
+ *  A link that never carried an estimate and a link that named one the server
+ *  does not have are the same situation for the customer, so they get the same
+ *  answer: nothing to approve, and one way out — a new link from the advisor.
+ *
+ *  Deliberately bare. The screen it replaced filled this space with the
+ *  design bundle's generic recommended-work lines, a summary that admitted it
+ *  had no total, and a list of approval controls that could not work — so a
+ *  customer with no estimate was shown a full page of somebody else's fixture
+ *  work. There is no business detail here at all: no customer, no vehicle, no
+ *  lines, no totals, no controls. */
+function MissingEstimateLink({ id }: { id?: string }) {
+  const { t } = usePreferences()
+  return (
+    <div className="mx-auto flex max-w-[1180px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+      <Header />
+      <Card className="p-6">
+        <EmptyState
+          icon="FileQuestion"
+          title={t('No estimate attached')}
+          description={t(
+            'This link does not point at an estimate. Ask your advisor to send you a new link with the estimate attached.',
+          )}
+        />
+        {id ? (
+          <p className="mt-1 text-center text-[11px] text-muted" dir="ltr">
+            {id}
+          </p>
+        ) : null}
+      </Card>
     </div>
   )
 }
@@ -131,21 +164,35 @@ function Header({ estimate }: { estimate?: Estimate }) {
  *  (`estimateOtp === null`) shows the step disabled with an explicit
  *  "no API configured" note and makes no request — it never pretends to sign.
  *
- *  Without `?estimate=`, this is the legacy "no estimate on hand" state:
- *  generic `approvalLines` data with a note that no total can be shown,
- *  kept for the coverage that already pins it (`workshop-approval-gaps.
- *  test.tsx`, the golden path `customer-estimate-approval.spec.ts`). */
+ *  A link with no estimate behind it — no `?estimate=` at all, or an id the
+ *  server does not recognise — renders one missing-link state and stops
+ *  (SAL-12). It used to fill the gap with the design bundle's generic
+ *  recommended-work lines, so a customer who opened a link with no estimate
+ *  was shown somebody else's fixture work next to a note admitting no total
+ *  could be shown. There is no work to approve without an estimate, so there
+ *  is nothing to show: no customer, no vehicle, no lines, no totals and no
+ *  approval controls.
+ *
+ *  The one-time code is **not** offered for an id the server has already said
+ *  does not exist: that is the difference between "the details did not load"
+ *  (a stale cache, a slow network — the signature can still be taken, because
+ *  the OTP endpoints act on the server's own record) and "there is no such
+ *  estimate" (nothing to sign). */
 export function CustomerApproval() {
   const { t, rtl, language } = usePreferences()
   const [params] = useSearchParams()
   const estimateId = params.get('estimate') ?? undefined
 
-  const approvalLines = useCollection('approvalLines')
-  const genericRows = (approvalLines.data ?? []) as readonly Line[]
-
   const estimateQuery = useEntity('estimates', estimateId)
   const estimate = estimateQuery.data as Estimate | undefined
   const ref = estimate?._id ?? estimate?.id
+
+  /* The server's own verdict on the id the link carried: "no such estimate"
+   * is final, and the link has nothing behind it. Any other failure (a
+   * network failure, a 500) is not — the estimate may exist and the step
+   * below stays live, as it has always been. */
+  const unknownEstimate =
+    estimateQuery.isError && estimateQuery.error?.code === 'not_found'
 
   const lines = useQuery<{ rows: EstimateLineRow[] }, RepositoryError>({
     queryKey: ['estimate-lines', ref],
@@ -219,120 +266,14 @@ export function CustomerApproval() {
     }
   }
 
-  /* ── no estimate link: the legacy generic-lines state, unchanged ────────── */
-  if (!estimateId) {
-    if (approvalLines.isError) {
-      return (
-        <ErrorState
-          title={t("Couldn't load this")}
-          description={approvalLines.error?.message}
-          onRetry={() => void approvalLines.refetch()}
-        />
-      )
-    }
-    return (
-      <div className="mx-auto flex max-w-[1180px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <Header />
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_minmax(290px,330px)]">
-          <div className="flex min-w-0 flex-col gap-4">
-            <Card className="overflow-hidden p-0">
-              <div className="border-0 border-b border-solid border-border p-3.5">
-                <p className="font-display text-[15px] font-bold text-heading">{t('What we found')}</p>
-                <p className="mt-0.5 text-[12px] text-muted">
-                  {t('The work your advisor recommends, with the reason for each.')}
-                </p>
-              </div>
-              {approvalLines.isLoading ? (
-                <div className="p-4">
-                  <Loading inline label="Loading..." />
-                </div>
-              ) : genericRows.length === 0 ? (
-                <div className="p-4">
-                  <EmptyState icon="ClipboardCheck" title={t('Nothing to approve')} />
-                </div>
-              ) : (
-                <ul className="m-0 flex list-none flex-col p-0">
-                  {genericRows.map((line, index) => {
-                    const urg = URGENCY_TINT[line.urgency] ?? URGENCY_TINT.advisory
-                    const note = rtl ? line.ar_note || line.note : line.note
-                    return (
-                      <li
-                        key={line._id ?? String(line.id)}
-                        className={
-                          'flex items-start gap-3 p-3.5 ' +
-                          (index ? 'border-0 border-t border-solid border-border' : '')
-                        }
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-[13.5px] font-semibold text-heading">
-                              {rtl ? line.ar || line.item : line.item}
-                            </p>
-                            <Badge background={urg.bg} color={urg.fg}>
-                              {t(urg.label)}
-                            </Badge>
-                            {line.kind === 'labour' ? (
-                              <span className="rounded-full bg-muted/[.14] px-1.5 py-0.5 font-action text-[10px] font-semibold text-muted">
-                                {t('Labour')}
-                              </span>
-                            ) : null}
-                          </div>
-                          {note ? <p className="mt-1 text-[12px] text-muted">{note}</p> : null}
-                        </div>
-                        <div className="flex-shrink-0 text-end">
-                          <p className="text-[11px] text-muted">
-                            {line.qty} × <Money sar={line.unit} bare className="text-muted" />
-                          </p>
-                          <Money sar={line.unit} className="text-[12px] text-heading" />
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </Card>
-          </div>
-
-          <div className="flex min-w-0 flex-col gap-3.5">
-            <Card className="p-4">
-              <p className="mb-3 font-display text-sm font-bold text-heading">{t('Summary')}</p>
-              <p className="rounded-lg bg-inset p-3 text-[11.5px] leading-relaxed text-muted">
-                {t(
-                  'The subtotal, VAT and total due are computed by the estimate the server issues — never in the browser. This link has no estimate attached, so no total is shown here.'
-                )}
-              </p>
-            </Card>
-
-            <Card className="p-4">
-              <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Authorise the work')}</p>
-              <p className="text-[11.5px] leading-relaxed text-muted">
-                {t(
-                  'Approving requires a one-time code, a captured e-signature and the linked estimate. This link carries no estimate to sign.'
-                )}
-              </p>
-              <ul className="mt-3 flex list-none flex-col gap-2 p-0">
-                {[
-                  { icon: 'Smartphone', label: t('One-time code verification') },
-                  { icon: 'PenTool', label: t('Captured e-signature') },
-                  { icon: 'FileCheck', label: t('Linked estimate approval') },
-                ].map((item) => (
-                  <li key={item.label} className="flex items-center gap-2.5 text-[12px] text-body">
-                    <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-inset text-muted">
-                      <Icon name={item.icon} size={13} />
-                    </span>
-                    {item.label}
-                    <span className="ms-auto font-action text-[10px] font-semibold text-muted">
-                      {t('Not connected')}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </div>
-        </div>
-      </div>
-    )
+  /* ── no estimate behind the link: one missing-link state, and nothing else ─
+   *
+   *  Either the link never carried an estimate, or it named one the server
+   *  does not have. Both are the same situation for the customer — there is
+   *  nothing here to approve — so both get the same answer and the same
+   *  recovery, and neither gets a line of work that was never theirs. */
+  if (!estimateId || unknownEstimate) {
+    return <MissingEstimateLink id={estimateId} />
   }
 
   /* ── an estimate link: the real record, wherever it could be resolved ───── */

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27",
+  "generatedAt": "2026-11-11",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -3026,7 +3026,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "approvalLines",
         "estimates",
         "estimates/:id/request-approval-otp",
         "estimates/:id/verify-approval-otp"
@@ -5893,7 +5892,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "jobs",
+        "technicians"
       ],
       "crud": {
         "create": true,
@@ -15952,7 +15952,8 @@
       "dataBacked": true,
       "dataSource": [
         "cannedJobs",
-        "estimates"
+        "estimates",
+        "inspectionFindings"
       ],
       "crud": {
         "create": false,

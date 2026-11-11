@@ -315,23 +315,34 @@ export function CustomerRegister() {
               )}
             </div>
 
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={agreed}
-              onClick={() => setAgreed((value) => !value)}
-              className="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 font-action text-[13px] text-body focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-            >
-              <span
-                className={cn(
-                  'inline-flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[4px] transition-all duration-150',
-                  agreed ? 'border-none bg-salis-gradient text-white' : 'border-[1.5px] border-border-strong bg-inset text-transparent'
-                )}
+            <div className="flex items-start gap-2">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={agreed}
+                onClick={() => setAgreed((value) => !value)}
+                className="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 font-action text-[13px] text-body focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
               >
-                <Icon name="Check" size={12} strokeWidth={3} />
+                <span
+                  className={cn(
+                    'inline-flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[4px] transition-all duration-150',
+                    agreed ? 'border-none bg-salis-gradient text-white' : 'border-[1.5px] border-border-strong bg-inset text-transparent'
+                  )}
+                >
+                  <Icon name="Check" size={12} strokeWidth={3} />
+                </span>
+                <span>{t('I have read and agree to the')}</span>
+              </button>
+              <span className="font-action text-[13px] text-body">
+                <Link to="/terms-conditions" className="font-medium text-salis-blue hover:underline" target="_blank" rel="noopener noreferrer">
+                  {t('Terms & Conditions')}
+                </Link>
+                &nbsp;&amp;&nbsp;
+                <Link to="/privacy-policy" className="font-medium text-salis-blue hover:underline" target="_blank" rel="noopener noreferrer">
+                  {t('Privacy Policy')}
+                </Link>
               </span>
-              <span>{t('I agree to the Terms & Privacy Policy')}</span>
-            </button>
+            </div>
             {errors.agreed && <p className="text-xs text-salis-orange">{t(errors.agreed)}</p>}
 
             <Button type="submit" size="lg" className="w-full" disabled={busy}>

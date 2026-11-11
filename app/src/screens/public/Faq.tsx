@@ -23,7 +23,7 @@ const FAQS: readonly FaqItem[] = [
   },
   {
     question: 'Is there an audit trail?',
-    answer: 'Yes. It records who changed what, when, from what, to what, and every refusal too.',
+    answer: 'Status changes and approvals are recorded against the job-card lifecycle. Extending consistent audit logging across every module is in progress.',
   },
   {
     question: 'Are Arabic and English both supported?',

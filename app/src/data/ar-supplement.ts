@@ -4283,4 +4283,26 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "مسارات التنبيه وهذاcreen part of every build. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
   "An absent page or an absent scrape is not a missing feature: this screen separates the code that ships from the configuration an operator turns on.":
     "غياب صفحة أو غياب التقاط ليس نقصًا في الميزة: هذه الشاشة تفصل الشيفرة المضمّنة عن الإعداد الذي يشغّله المشغّل.",
+
+  // ── SAL-12 · the customer approval link with no estimate behind it ──
+  // The link a customer opens is either the one their advisor sent them or it
+  // is not. Either way there is nothing to approve, and the page says so in
+  // one line rather than filling the space with work that was never theirs.
+  "No estimate attached": "لا يوجد عرض سعر مرفق",
+  "This link does not point at an estimate. Ask your advisor to send you a new link with the estimate attached.":
+    "هذا الرابط لا يشير إلى عرض سعر. اطلب من مستشارك إرسال رابط جديد مرفق به عرض السعر.",
+
+  // ── SAL-07 · why an invoice cannot take a payment ──
+  // The refusal is shown before the amount is typed, so the user knows what
+  // the invoice's state forbids rather than discovering it on submit.
+  "A cancelled invoice cannot take a payment.": "لا يمكن للفاتورة الملغاة أن تستقبل دفعة.",
+  "An invoice must be issued before it can take a payment.": "يجب إصدار الفاتورة قبل أن تقبل دفعة.",
+  "This invoice is settled in full.": "هذه الفاتورة مسددة بالكامل.",
+  "A fully credited invoice cannot take a payment.": "لا يمكن لفاتورة ذات رصيد دائن كامل أن تستقبل دفعة.",
+  "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared.":
+    "هذه الفاتورة في انتظار اعتماد هيئة الزكاة والضريبة والجمارك، ولا تقبل دفعة قبل اعتمادها.",
+  "ZATCA rejected this invoice. Cancel it and issue a corrected invoice.":
+    "رفضت هيئة الزكاة والضريبة والجمارك هذه الفاتورة. ألغِها وأصدر فاتورة صحيحة.",
+  "This invoice is already paid in full.": "هذه الفاتورة مدفوعة بالكامل بالفعل.",
+  "This invoice cannot take a payment.": "لا يمكن لهذه الفاتورة أن تستقبل دفعة.",
 }

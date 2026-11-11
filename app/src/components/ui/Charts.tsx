@@ -84,15 +84,41 @@ export function CountBars({
   )
 }
 
-/** Donut built from a conic gradient, as the design's Job Status chart is. */
+/** What a donut's segment values are.
+ *
+ *  The same shape draws a balance sheet and a count of job cards per service,
+ *  and the two are not the same kind of number: an amount is money and reads
+ *  `SAR 1.00`, a count is a tally of records and reads `12`. Rendering every
+ *  segment through `Money` showed "SAR 1.00" beside every service on the BI
+ *  dashboard (SAL-09) — so the chart asks what it is holding instead of
+ *  guessing from the number. */
+export type DonutValueKind = 'money' | 'count'
+
+/** A count, grouped and left-to-right.
+ *
+ *  `en-US` grouping keeps the digits and the separator in one left-to-right
+ *  run, so an Arabic page reads "1,250" rather than a bidi-reversed string.
+ *  No currency prefix and no decimals: a count is neither. */
+export function formatCount(value: number): string {
+  if (!Number.isFinite(value)) return '—'
+  return Math.trunc(value).toLocaleString('en-US')
+}
+
+/** Donut built from a conic gradient, as the design's Job Status chart is.
+ *
+ *  `valueKind` says what the segment values are. It defaults to `'money'`, so
+ *  every financial donut keeps its currency formatting — the SAR prefix is
+ *  not stripped globally, it is asked for per chart. */
 export function Donut({
   segments,
   centerValue,
   centerLabel,
+  valueKind = 'money',
 }: {
   segments: readonly { label: string; value: number }[]
   centerValue: string
   centerLabel: string
+  valueKind?: DonutValueKind
 }) {
   const { t } = usePreferences()
   const total = segments.reduce((sum, s) => sum + s.value, 0) || 1
@@ -125,7 +151,13 @@ export function Donut({
               style={{ background: CHART_COLORS[index % CHART_COLORS.length] }}
             />
             <span className="min-w-[120px] text-body">{t(segment.label)}</span>
-            <Money sar={segment.value} className="text-muted" />
+            {valueKind === 'count' ? (
+              <span className="font-mono text-muted" dir="ltr">
+                {formatCount(segment.value)}
+              </span>
+            ) : (
+              <Money sar={segment.value} className="text-muted" />
+            )}
           </div>
         ))}
       </div>

@@ -703,7 +703,7 @@ export function BIDashboard() {
           { label: 'Receivable', value: formatSar(totals.receivable), caption: 'Outstanding', tone: 'warning' },
         ]} />
         <Section title={t('Jobs by Service')}>
-          {jobs.length === 0 ? noJobs : <Donut segments={bySvc} centerValue={String(jobs.length)} centerLabel="jobs" />}
+          {jobs.length === 0 ? noJobs : <Donut segments={bySvc} centerValue={String(jobs.length)} centerLabel="jobs" valueKind="count" />}
         </Section>
         <Section title={t('Ledger Composition')}>
           <BarList rows={[
@@ -742,6 +742,7 @@ export function BIDashboard() {
               segments={bySvc}
               centerValue={String(jobs.length)}
               centerLabel="jobs"
+              valueKind="count"
             />
           )}
         </Section>

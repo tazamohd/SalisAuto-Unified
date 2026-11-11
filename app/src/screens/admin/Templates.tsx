@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -113,10 +112,7 @@ export function Templates() {
         <Icon name="Info" size={16} />
       </span>
       <p className="m-0 text-[13px] text-body">
-        {t('Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.')}{' '}
-        <Link to="/brand-identity" className="font-medium text-salis-blue hover:underline">
-          {t('Brand identity')}
-        </Link>
+        {t('Templates are stored and checked here. An invoice, estimate or job-card template can be drawn onto a real record in your brand. Messages (SMS, WhatsApp, email) are not sent from them yet.')}
       </p>
     </Card>
   )

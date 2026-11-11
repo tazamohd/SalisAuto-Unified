@@ -119,7 +119,7 @@ export function FindGarage() {
   }
 
   return (
-    <main id="main-content" className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 py-10 md:px-10">
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 py-10 md:px-10">
       <SectionIntro
         eyebrow={t('For car owners')}
         title={t('Find a Garage')}
@@ -269,6 +269,6 @@ export function FindGarage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   )
 }
