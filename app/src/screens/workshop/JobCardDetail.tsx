@@ -9,6 +9,7 @@ import { Panel } from '@/components/ui/FieldGrid'
 import { Money, SummaryRow } from '@/components/ui/Money'
 import { Avatar } from '@/components/ui/Avatar'
 import { PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
+import { BiLabel, useBiLabel } from '@/components/ui/BiLabel'
 import { WORKSHOP_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -28,15 +29,16 @@ import { AssignmentOfferPanel } from './AssignmentOffer'
  *  16px dots, and stacks every panel into a single column. Both are here.
  *
  *  **Where this screen deviates from the design, and why.** The prototype fills
- *  its panels with figures that no column in `job_cards` holds — an estimated
- *  completion time, a service advisor, a bay, a fuel level, four invented part
- *  lines and a parts/labour split of the total. Rendering those from constants
- *  is the fake-completion this codebase gates against, and computing the money
- *  split in the browser is what Part 5b forbids outright ("the server computes,
- *  the client displays"). So each panel renders what the API actually returns
- *  and says plainly when there is nothing: an empty parts list is a fact about
- *  this job card, not a hole in the screen. The gaps are filed as requests
- *  rather than papered over.
+ *  its panels with figures that no column in `job_cards` holds — a service
+ *  advisor, a bay, a fuel level, four invented part lines and a parts/labour
+ *  split of the total. (Its estimated completion time is now real: CC-08's
+ *  server-owned `etaAt`, withdrawn while `etaPaused` is true.) Rendering the
+ *  rest from constants is the fake-completion this codebase gates against, and
+ *  computing the money split in the browser is what Part 5b forbids outright
+ *  ("the server computes, the client displays"). So each panel renders what the
+ *  API actually returns and says plainly when there is nothing: an empty parts
+ *  list is a fact about this job card, not a hole in the screen. The gaps are
+ *  filed as requests rather than papered over.
  */
 export function JobCardDetail() {
   const { t, rtl } = usePreferences()
@@ -234,24 +236,21 @@ function MobileLayout({
             <p className="mt-px truncate text-[11px] text-muted">
               {job.veh}
               {vehicle ? ` · ${vehicle.plate}` : ''}
+              {/* The board's phone layout drops the odometer; the reading is
+                  real check-in data, so it rides the vehicle line rather than
+                  being lost with the cell the board never drew. */}
+              {job.odometerKm !== null && job.odometerKm !== undefined
+                ? ` · ${formatKm(job.odometerKm)}`
+                : ''}
             </p>
           </div>
         </Card>
 
+        {/* The board's two quick stats, now both real: the creation stamp and
+            CC-08's live finish estimate. */}
         <div className="grid grid-cols-2 gap-2">
           <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
-          <Stat
-            label={t('Odometer Reading')}
-            value={
-              job.odometerKm !== null && job.odometerKm !== undefined ? (
-                <span dir="ltr">{formatKm(job.odometerKm)}</span>
-              ) : vehicle ? (
-                <span dir="ltr">{vehicle.mileage}</span>
-              ) : (
-                NOT_RECORDED
-              )
-            }
-          />
+          <Stat label={t('Est. Completion')} value={<Eta job={job} short />} />
         </div>
 
         <Card className="flex items-center gap-2.5 rounded-[10px] p-3">
@@ -333,11 +332,15 @@ function MobileStageStrip({ current }: { current: string }) {
               </span>
               <span
                 className={cn(
-                  'whitespace-nowrap font-action text-[9px] font-semibold',
                   isCurrent ? 'text-salis-blue' : isDone ? 'text-heading' : 'text-muted'
                 )}
               >
-                {t(stage)}
+                <BiLabel
+                  label={stage}
+                  inline
+                  size="sm"
+                  className="whitespace-nowrap font-action"
+                />
               </span>
             </span>
             {index < WORKSHOP_STAGES.length - 1 ? (
@@ -368,11 +371,12 @@ function CustomerPanel({
   vehicle?: VehicleRow
   hideContact: boolean
 }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
+  const title = useBiLabel('Customer & Vehicle')
   const contact = [customer?.phone, customer?.email].filter(Boolean).join(' · ')
 
   return (
-    <Panel icon="User" title={rtl ? AR.customerVehicle : 'Customer & Vehicle'}>
+    <Panel icon="User" title={title.both}>
       <div className="flex items-center gap-3 rounded-[10px] border border-border bg-inset p-3">
         <Avatar name={job.cust} size={40} />
         <div className="min-w-0">
@@ -414,17 +418,18 @@ function CustomerPanel({
 }
 
 function AssignmentPanel({ job, technician }: { job: JobRow; technician?: TechnicianRow }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
+  const title = useBiLabel('Assignment & Schedule')
 
   return (
-    <Panel icon="Users" title={rtl ? AR.assignment : 'Assignment & Schedule'}>
+    <Panel icon="Users" title={title.both}>
       {technician ? (
         <div className="flex items-center gap-2.5 rounded-[10px] border border-border bg-inset p-3">
           <Avatar name={technician.name} size={36} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-heading">{technician.name}</p>
             <p className="mt-px text-[11px] text-muted">
-              {technician.specialty || (rtl ? AR.leadTechnician : 'Lead Technician')}
+              {technician.specialty || t('Lead Technician')}
             </p>
           </div>
           {technician.rating ? (
@@ -448,11 +453,13 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
       <AssignmentOfferPanel jobRef={job._id ?? job.id} />
 
       <div className="grid grid-cols-2 gap-2.5">
-        {/* Check-In Time is the record's own creation stamp. The design's other
-            three cells — Est. Completion, Service Advisor, Bay — have no column
-            in `job_cards`; service and priority are what the record does carry. */}
-        <Cell label={rtl ? AR.checkInTime : 'Check-In Time'} value={<CreatedAt value={job._createdAt} />} />
-        <Cell label={t('Last Updated')} value={<CreatedAt value={job._updatedAt} />} />
+        {/* Check-In Time is the record's own creation stamp. Est. Completion is
+            CC-08's live `etaAt`, server-owned and withdrawn while `etaPaused`
+            is true. The design's other two cells — Service Advisor and Bay —
+            still have no column in `job_cards`; service and priority are what
+            the record does carry. */}
+        <Cell label={t('Check-In Time')} value={<CreatedAt value={job._createdAt} />} />
+        <Cell label={t('Est. Completion')} value={<Eta job={job} />} />
         <Cell
           label={t('Service')}
           value={<ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />}
@@ -472,12 +479,13 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
  *  the prototype's three were three different jobs' worth of work drawn onto
  *  one card. */
 function ServicesPanel({ job }: { job: JobRow }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
+  const title = useBiLabel('Services')
   const index = railIndexFor(job.stage)
   const state = index >= 5 ? 'Completed' : index === 0 ? 'Pending' : 'In Progress'
 
   return (
-    <Panel icon="Wrench" title={rtl ? AR.services : 'Services'}>
+    <Panel icon="Wrench" title={title.both}>
       <div className="flex items-center gap-2.5 py-2.5">
         <span className="flex flex-shrink-0 rounded-lg bg-salis-blue/[.08] p-1.5 text-salis-blue">
           <Icon name="Wrench" size={14} />
@@ -506,10 +514,11 @@ function PartsPanel({
   invoice?: InvoiceRow
 }) {
   const { t } = usePreferences()
+  const title = useBiLabel('Parts')
   const parts = lines.filter((line) => line.kind === 'part')
 
   return (
-    <Panel icon="Package" title={t('Parts')}>
+    <Panel icon="Package" title={title.both}>
       {loading ? (
         <Loading inline label="Loading parts..." />
       ) : parts.length === 0 ? (
@@ -651,17 +660,20 @@ function CreatedAt({ value, short }: { value?: string; short?: boolean }) {
  * one way whichever endpoint served it. */
 const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
 
-/** Five labels the design writes in Arabic that `data/generated/ar.ts` does not
- *  carry. That file belongs to the Arabic agent, so the strings live here, taken
- *  verbatim from `JobCardDetail.dc.html` rather than translated by guess — and
- *  they are a standing request to fold into the generated dictionary. */
-const AR = {
-  customerVehicle: 'العميل والمركبة',
-  assignment: 'التعيين والجدول',
-  leadTechnician: 'الفني الرئيسي',
-  checkInTime: 'وقت الاستلام',
-  services: 'الخدمات',
-} as const
+/** CC-08's live finish estimate — the board's one blue figure. While
+ *  `etaPaused` is true the timer is stopped and the server withdraws the
+ *  estimate, so the cell says the work is paused rather than showing a time
+ *  that stopped being true; no `etaAt` yet is an em dash, not a guess. */
+function Eta({ job, short }: { job: JobRow; short?: boolean }) {
+  const { t } = usePreferences()
+  if (job.etaPaused) return <>{t('Paused')}</>
+  if (!job.etaAt) return <>{NOT_RECORDED}</>
+  return (
+    <span className="font-semibold text-salis-blue">
+      <CreatedAt value={job.etaAt} short={short} />
+    </span>
+  )
+}
 
 /* ------------------------------------------------------------------- types */
 
