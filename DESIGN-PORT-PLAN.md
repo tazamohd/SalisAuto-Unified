@@ -383,7 +383,7 @@ Done steps get a check glyph on `--salis-blue`; the current step is an orange do
 
 Both are pure `BiLabel` consumers, so Phase 0's primitive carries the Arabic.
 
-### Phase 2 — the job flow, end to end (12 screens) — 4 of 12 DONE
+### Phase 2 — the job flow, end to end (12 screens) — 6 of 12 DONE
 CheckIn → Inspection → Estimate → JobCards → JobCardDetail → QualityCheck → Delivery,
 plus AppointmentsCalendar, BookAppointment, **Arrivals** (net-new), TechBoard, TechMyJobs.
 All seven of the job-flow screens are already PRODUCTION_READY, so this is restyle +
@@ -396,6 +396,8 @@ checked against the schema first.
 | Inspection | `373b7cd` | Three-way result counts (OK / Monitor / Needs repair) from the findings; per-system verdict chip beside the fraction; dual labels via a new non-hook `biLabelBoth` |
 | Estimate | `9486b07` | The estimate's own reference and status in the heading; Parts and Labour subtotals; `Recommended` mark on lines an inspection finding raised; dual labels |
 | JobCards | `6c12a06` | Technician column from `assignedTechId`, resolved against `technicians`, "Unassigned" where there is none |
+| JobCardDetail | `56a406a` | **Est. Completion is now real** — CC-08's server-owned `etaAt` in the board's blue cell, `Paused` while `etaPaused` withdraws it (desktop cell + mobile quick stat); dual panel titles via `useBiLabel` replacing the screen's old one-language `AR` const — its five strings moved into `ar-overrides-1.ts`, closing the "standing request" that const carried; the mobile stage strip dual-labelled. Still deferred, with reasons in the screen's docstring: Bay and Service Advisor cells (no columns in `job_cards`), fuel level (captured nowhere), the parts/labour split (Part 5b — the server computes). One deliberate departure: the phone keeps the check-in odometer on the vehicle line, where the board's mobile artboard drops it, because the reading is real data a mobile user would otherwise lose |
+| QualityCheck | `b8ca664` | The board's **per-row status chip** — every check reads `QC Pass` or `Pending`, bilingually, flipping with its own checkbox. `Checklist` grew opt-in `dual`/`statusLabels` props for it (Delivery untouched until its own port; the chip renders outside the `<label>` so a screen reader is told a row is checked once, not twice). Dual page and panel titles, with nine keys added to `ar-overrides-1.ts`; work-summary line icons in the board's blue tint chips. Deferred, reasons in the screen's docstring: the technician `★ 4.9` (no rating field in any contract entity, collection or route — the board's figure is invented), and the page-title synonym "Quality Control" (the heading keeps `Quality Check`, the stage's own name and the one the board's own stepper draws). The phone board drops the stepper; kept, for the same reason JobCardDetail keeps the odometer |
 
 Each commit message carries that screen's deferrals and the reason for each. The
 recurring ones: no data source on the row (the board's measured readings, the job
