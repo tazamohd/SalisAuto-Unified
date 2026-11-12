@@ -35,6 +35,23 @@ import type {
   CrTicketRow,
   CrUndoable,
 } from './rows-control-room'
+// Control Room · health group
+import type {
+  CrAnalytics,
+  CrFunnelStep,
+  CrHealth,
+  CrHealthActed,
+  CrIncidentDetail,
+  CrIncidentTarget,
+  CrIncidentUpdateDraft,
+  CrIncidentUpdateSent,
+  CrReleaseCreated,
+  CrReleaseDraft,
+  CrReleaseRuleKey,
+  CrReleases,
+  CrReleaseTarget,
+} from './rows-control-room'
+import { demoHealthGroup, liveHealthGroup } from './apis-control-room-health'
 import { RepositoryError } from './types'
 
 /** The operator acting, as the session names them. */
@@ -59,6 +76,23 @@ export interface ControlRoomApi {
   createTicket(draft: CrTicketDraft): Promise<CrTicketCreated>
   /** The tenant directory. Live: `GET /platform/organizations`. */
   tenants(query?: { q?: string }): Promise<CrTenantRow[]>
+  // Control Room · health group
+  /** «صحة المنصة»: every health line, the platform's load, who is on call. */
+  health(): Promise<CrHealth>
+  /** Take the one action a health line offers. */
+  actOnHealthCheck(checkId: string, actor: CrActor): Promise<CrHealthActed>
+  /** One incident with its timeline, affected tenants, updates and review.
+   *  `id` is the incident's id or its code. */
+  incident(id: string): Promise<CrIncidentDetail>
+  actOnIncident(incidentId: string, target: CrIncidentTarget, actor: CrActor): Promise<CrUndoable>
+  sendIncidentUpdate(incidentId: string, draft: CrIncidentUpdateDraft): Promise<CrIncidentUpdateSent>
+  analytics(): Promise<CrAnalytics>
+  /** Send the help message to the workshops stopped before `step`. */
+  nudgeFunnelStep(step: CrFunnelStep): Promise<CrUndoable>
+  releases(): Promise<CrReleases>
+  actOnRelease(target: CrReleaseTarget, actor: CrActor): Promise<CrUndoable>
+  setReleaseRule(rule: CrReleaseRuleKey, on: boolean): Promise<CrUndoable>
+  createRelease(draft: CrReleaseDraft, actor: CrActor): Promise<CrReleaseCreated>
 }
 
 /** How long before its SLA runs out a ticket counts as close to it. */
@@ -109,6 +143,8 @@ export function createLiveControlRoomApi(baseUrl: string): ControlRoomApi {
       const list = await platform.listOrganizations({ q: query.q, pageSize: 100, sort: 'name', dir: 'asc' })
       return list.rows.map(tenantFromOrganization)
     },
+    // Control Room · health group
+    ...liveHealthGroup(),
   }
 }
 
@@ -339,7 +375,16 @@ export function createDemoControlRoomApi(seed: () => CrDemoData = () => seedCont
     return clone(rows)
   }
 
-  return { mode: 'demo', home, decide, approveRequests, createTicket, tenants }
+  return {
+    mode: 'demo',
+    home,
+    decide,
+    approveRequests,
+    createTicket,
+    tenants,
+    // Control Room · health group
+    ...demoHealthGroup(() => store().data),
+  }
 }
 
 /** The one Control Room client the screens use. */

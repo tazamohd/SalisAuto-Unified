@@ -24,6 +24,8 @@ import type {
   CrTenantRow,
   CrTicketRow,
 } from './rows-control-room'
+// Control Room · health group
+import { seedHealthGroup, type CrHealthGroupDemo } from './fixtures-control-room-health'
 
 export interface CrDemoData {
   staff: CrStaffRow[]
@@ -38,6 +40,8 @@ export interface CrDemoData {
   /** The home queue, in the order the design lists it: `kind:id` of the
    *  record each line is about. */
   queue: readonly string[]
+  // Control Room · health group
+  healthGroup: CrHealthGroupDemo
 }
 
 const MINUTE = 60_000
@@ -117,8 +121,9 @@ export function seedControlRoom(now: Date = new Date()): CrDemoData {
       affectedTenants: 17,
       startedAt: todayAt(9, 12),
       leadId: 'st-faisal',
-      updatesSent: 1,
-      lastUpdateAt: todayAt(9, 40),
+      /* Two so far, 9:40 and 10:05 (CRIncident: the next one is «التحديث 3»). */
+      updatesSent: 2,
+      lastUpdateAt: todayAt(10, 5),
     },
     {
       id: 'inc-26-030',
@@ -221,5 +226,7 @@ export function seedControlRoom(now: Date = new Date()): CrDemoData {
       'request:req-26-0405',
       'churn:at-risk',
     ],
+    // Control Room · health group
+    healthGroup: seedHealthGroup(now),
   }
 }

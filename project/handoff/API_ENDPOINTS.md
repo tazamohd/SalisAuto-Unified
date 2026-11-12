@@ -93,6 +93,18 @@ Planned and not served. The live client throws `RepositoryError('unsupported')` 
 - `POST /platform/support-tickets` → body `CrTicketDraft`; assigns the ticket and stamps the SLA due time by priority (P1 1 h, P2 4 h, P3 24 h)
 - Incidents, release notes, security, analytics, billing, partners, staff and on-call: owned by the Control Room screens that need them, and added here when they are built.
 
+Control Room · health group (`Control-Room-Health`, `-Incident`, `-Analytics`, `-Releases`). Planned and not served. The client is `apis-control-room-health.ts`, and its live side throws `RepositoryError('unsupported')` for each of these. No route today serves platform-wide health: `GET /system/status` is one tenant's own view under `settings:v`, so it is not reused here.
+- `GET  /platform/health` → `CrHealth` (every health line, with metrics, alert rule and owner; platform load; on-call now and next; the active incident)
+- `POST /platform/health/checks/:id/actions` → take the line's one action (`add_workers | escalate | renew_certificate`) and return the line; `DELETE` undoes it
+- `GET  /platform/incidents/:idOrCode` → `CrIncidentDetail` (timeline, affected tenants with pending invoices, updates, status page, follow-ups)
+- `POST /platform/incidents/:id/steps/:stepId/approve`, `POST /platform/incidents/:id/follow-ups/:followUpId/task` → each with a `DELETE` to undo
+- `POST /platform/incidents/:id/updates` → body `CrIncidentUpdateDraft` (`message`, `channels: all | in_app`, `attachToTickets`); numbers the update, stamps the status page when `channels` is `all`, sets the next update due in 30 min; `DELETE /platform/incidents/:id/updates/:updateId` undoes it
+- `GET  /platform/analytics` → `CrAnalytics` (30-day onboarding funnel, feature adoption, retention, top cancellation reason)
+- `POST /platform/analytics/funnel/:step/nudge` → send the help message to the workshops stopped before `step`; `DELETE` undoes it
+- `GET  /platform/releases` → `CrReleases` (releases, feature flags, what's-new announcements, last deploy, release rules)
+- `POST /platform/releases` → body `CrReleaseDraft`; refuses `rollout: everyone` while `gradual_required` is on, and `when: now` in peak hours (16:00–21:00 local) while `no_peak_hours` is on, naming the field (422)
+- `POST /platform/releases/:id/approve`, `POST /platform/releases/:id/expand` (to 50% of active tenants), `POST /platform/feature-flags/:id/advance`, `PUT /platform/release-rules/:key` → each with an inverse
+
 ## Subscription (tenant admin)
 - `GET  /subscription` — current plan + entitlements + usage
 - `GET  /subscription/plans`
