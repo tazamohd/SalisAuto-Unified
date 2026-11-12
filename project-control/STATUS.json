@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "totals": {
-    "capabilities": 439,
-    "product": 380,
+    "capabilities": 441,
+    "product": 382,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 439,
+    "rendered": 441,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
     "dataBacked": 311,
-    "e2eCovered": 439,
-    "contentAsserted": 439,
+    "e2eCovered": 441,
+    "contentAsserted": 441,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 313,
+    "hasLoadingState": 314,
     "hasErrorState": 307,
-    "hasEmptyState": 314,
+    "hasEmptyState": 315,
     "hasSuccessState": 85,
-    "axeSwept": 439,
+    "axeSwept": 441,
     "successStateOwed": 0,
-    "tabletVerified": 439,
-    "arabicVerified": 439,
+    "tabletVerified": 441,
+    "arabicVerified": 441,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -41,7 +41,7 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 71,
+      "IMPLEMENTED": 73,
       "DATA_BACKED": 219,
       "TESTED": 64,
       "VISUAL_VERIFIED": 0,
@@ -72,11 +72,11 @@
       "dataBacked": 3
     },
     "app": {
-      "total": 316,
-      "rendered": 316,
+      "total": 318,
+      "rendered": 318,
       "placeholder": 0,
       "mobileOwed": 1,
-      "e2e": 316,
+      "e2e": 318,
       "dataBacked": 285
     },
     "call-center": {
@@ -242,11 +242,11 @@
       "dataBacked": 1
     },
     "featuremap": {
-      "total": 205,
-      "rendered": 205,
+      "total": 207,
+      "rendered": 207,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 205,
+      "e2e": 207,
       "dataBacked": 179
     }
   },
@@ -538,6 +538,14 @@
       "mobileOwed": 0,
       "e2e": 2,
       "dataBacked": 2
+    },
+    "partnerportal": {
+      "total": 2,
+      "rendered": 2,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 2,
+      "dataBacked": 0
     }
   }
 }

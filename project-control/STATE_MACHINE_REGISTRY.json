@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 104,
+    "machines": 108,
     "withDeclaredTransitions": 60,
-    "stateSetOnly": 44
+    "stateSetOnly": 48
   },
   "machines": [
     {
@@ -3322,6 +3322,78 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/partWarranty.ts"
+    },
+    {
+      "id": "SM-PARTNER-partnerOrgStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "partner",
+      "name": "partnerOrgStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "suspended"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/partner.ts"
+    },
+    {
+      "id": "SM-PARTNER-partnerInviteStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "partner",
+      "name": "partnerInviteStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "accepted",
+        "revoked",
+        "expired"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/partner.ts"
+    },
+    {
+      "id": "SM-PARTNER-partnerLinkStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "partner",
+      "name": "partnerLinkStatus",
+      "statement": "`pending_partner`: a workshop invited the partner and waits for it. `pending_workshop`: the partner invited the workshop and waits for it. Only the side that did NOT invite may accept; a trigger in the database (`partner_links_guard`, 0152) holds that, not only the route.",
+      "states": [
+        "pending_partner",
+        "pending_workshop",
+        "active",
+        "declined",
+        "revoked"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/partner.ts"
+    },
+    {
+      "id": "SM-PARTNER-partnerApplicationStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "partner",
+      "name": "partnerApplicationStatus",
+      "statement": null,
+      "states": [
+        "draft",
+        "submitted",
+        "needs_info",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/partner.ts"
     },
     {
       "id": "SM-PAYMENT-TOKEN-paymentTokenStatus",

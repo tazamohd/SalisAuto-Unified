@@ -142,6 +142,14 @@ export const moduleId = z.enum([
    *  left in place for `superadmin: vcedax` on `owner` and `test`. */
   'impersonation',
   /* ── end OC-07 ── */
+  /* ── Partner portals ── */
+  'partnerportal',
+  'partnerteam',
+  'partnerlinks',
+  'partnerinsurer',
+  'partnerfleet',
+  'partnersupplier',
+  /* ── end partner portals ── */
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -160,6 +168,10 @@ export const roleId = z.enum([
   'procurement',
   'supplier',
   'customer',
+  /* An external organisation's user (insurer, fleet, supplier) — see the
+   * partner portals. Scope `partner`: sees its own home tenant and, through
+   * `partner_workshop_links`, the rows of the workshops linked to it. */
+  'partner',
   /* The all-access QA account. Not a business role: `test` holds every action
    * on every module, so one login can walk the whole product end to end, and
    * it is the only role `/auth/switch-role` will act as another one from.
@@ -172,7 +184,7 @@ export type RoleId = z.infer<typeof roleId>
 /** Row visibility. `platform` sees every tenant; `all` sees the whole
  *  organization; `branch`, `own`, `self`, `assigned` and `external` narrow it
  *  further. Enforced by Postgres RLS, not by a WHERE clause. */
-export const dataScope = z.enum(['platform', 'all', 'org', 'branch', 'own', 'self', 'assigned', 'external'])
+export const dataScope = z.enum(['platform', 'all', 'org', 'branch', 'own', 'self', 'assigned', 'external', 'partner'])
 export type DataScope = z.infer<typeof dataScope>
 
 /** module → role → granted actions, e.g. `'vcedax'`. `''` means denied.
@@ -201,30 +213,30 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * on the same broad view grant every operating role already holds on this
    * module rather than gating it behind a narrower one. `supplier`/
    * `customer` stay blank: neither role has a notification feed. */
-  'dashboard': { 'owner': 'vedx', 'superadmin': 'vedx', 'manager': 'vedx', 'advisor': 'ved', 'technician': 'ved', 'qc': 'ved', 'parts': 'ved', 'accountant': 'vedx', 'hr': 'ved', 'frontdesk': 'ved', 'callcenter': 'ved', 'procurement': 'ved', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'jobcards': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vcea', 'technician': 've', 'qc': 'va', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
-  'appointments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vced', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vced', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': 'vc', 'test': 'vcedax' },
-  'estimates': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
-  'customers': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'vce', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'dashboard': { 'owner': 'vedx', 'superadmin': 'vedx', 'manager': 'vedx', 'advisor': 'ved', 'technician': 'ved', 'qc': 'ved', 'parts': 'ved', 'accountant': 'vedx', 'hr': 'ved', 'frontdesk': 'ved', 'callcenter': 'ved', 'procurement': 'ved', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'jobcards': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vcea', 'technician': 've', 'qc': 'va', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax', 'partner': '' },
+  'appointments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vced', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vced', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': 'vc', 'test': 'vcedax', 'partner': '' },
+  'estimates': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax', 'partner': '' },
+  'customers': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'vce', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
   /* `customer: vc` — a customer adds their own car from the portal. The row
    * is theirs by construction: `selfColumns` writes `customerId` from the
    * principal and `r_self`'s WITH CHECK refuses anything else, so `c` here
    * can only ever create a vehicle the customer owns. No `e`/`d`: the garage
    * corrects a plate or a VIN, since its records hang off them. */
-  'vehicles': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vc', 'test': 'vcedax' },
-  'inventory': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': '', 'parts': 'vcedax', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcex', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'procurement': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vc', 'accountant': 'vax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'v', 'customer': '', 'test': 'vcedax' },
-  'invoices': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
-  'payments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'accounting': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'hr': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': 'vcedax', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'technicians': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': '', 'hr': 'vcedx', 'frontdesk': 'v', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'crm': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'callcenter': { 'owner': 'vx', 'superadmin': 'v', 'manager': 'vx', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'vcedx', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'reports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': 'v', 'technician': '', 'qc': 'v', 'parts': 'vx', 'accountant': 'vx', 'hr': 'vx', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'approvals': { 'owner': 'vax', 'superadmin': 'vx', 'manager': 'vax', 'advisor': 'va', 'technician': '', 'qc': '', 'parts': 'va', 'accountant': 'vax', 'hr': 'va', 'frontdesk': '', 'callcenter': '', 'procurement': 'vax', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'kiosk': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vcex', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'execreports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'vehicles': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vc', 'test': 'vcedax', 'partner': '' },
+  'inventory': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': '', 'parts': 'vcedax', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcex', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'procurement': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vc', 'accountant': 'vax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'v', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'invoices': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax', 'partner': '' },
+  'payments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'accounting': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'hr': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': 'vcedax', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'technicians': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': '', 'hr': 'vcedx', 'frontdesk': 'v', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'crm': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'callcenter': { 'owner': 'vx', 'superadmin': 'v', 'manager': 'vx', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'vcedx', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'reports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': 'v', 'technician': '', 'qc': 'v', 'parts': 'vx', 'accountant': 'vx', 'hr': 'vx', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'approvals': { 'owner': 'vax', 'superadmin': 'vx', 'manager': 'vax', 'advisor': 'va', 'technician': '', 'qc': '', 'parts': 'va', 'accountant': 'vax', 'hr': 'va', 'frontdesk': '', 'callcenter': '', 'procurement': 'vax', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'kiosk': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vcex', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'execreports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
   /* `c`/`e` added for `customer` on `portalcustomer` (BLK-013 wave 2, pack
    * AE). The customer portal now writes: a customer rates their own finished
    * job and writes to the service desk (`c`) and edits their own phone and
@@ -235,26 +247,26 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * `vx` on `portaltech`: the technician's clock is pack T's `timeclock`
    * module and their profile needs only `portaltech:v`. No other role moves,
    * and neither role gains a letter on any operational module. */
-  'portaltech': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': 'vx', 'qc': 'vx', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'portalcustomer': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vcex', 'test': 'vcedax' },
-  'portalsupplier': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'v', 'supplier': 'vx', 'customer': '', 'test': 'vcedax' },
-  'portalprocure': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'insurance': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'ai': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'vce', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'aiadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'admin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'departments': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': 'vc', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'settings': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 've', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'superadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'audit': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'network': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vced', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'vce', 'customer': '', 'test': 'vcedax' },
+  'portaltech': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': 'vx', 'qc': 'vx', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'portalcustomer': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vcex', 'test': 'vcedax', 'partner': '' },
+  'portalsupplier': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'v', 'supplier': 'vx', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'portalprocure': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'insurance': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'ai': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'vce', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'aiadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'admin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'departments': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': 'vc', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'settings': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 've', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'superadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'audit': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'network': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vced', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'vce', 'customer': '', 'test': 'vcedax', 'partner': '' },
   /* BLK-013 wave 2, pack AF — see the `moduleId` comment above and D-072.
    * Manager holds `vce` with no delete and no export, and is narrowed to its
    * own branch by RLS (`scope: 'branch'`). `superadmin` holds `v`, as it does
    * on every other tenant module. */
-  'compliance': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'quality': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': 'vce', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'safety': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'v', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'compliance': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'quality': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': 'vce', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
+  'safety': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'v', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
   /* ── BLK-013 pack T: time & attendance ── */
   /* v = read (RLS decides WHICH rows: own for a technician, the branch for a
    * manager, the org for hr/owner); c = punch — clock in/out and break
@@ -268,16 +280,32 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * technician. qc and accountant are '' by default; changing either is one
    * cell. The policy (`PUT /time-clock/policy`) is org configuration and is
    * gated on `settings:e`, so no settings cell moves either. */
-  'timeclock': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcex', 'advisor': '', 'technician': 'vc', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'vex', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'timeclock': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcex', 'advisor': '', 'technician': 'vc', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'vex', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
   /* ── end pack T ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
-  'performance': { 'owner': 'vcedax', 'superadmin': '', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'vcedax', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'performance': { 'owner': 'vcedax', 'superadmin': '', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'vcedax', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
   /* ── end pack U ── */
   /* ── OC-07: support impersonation ── */
   /* Only the platform operator, and only start/view/end. See the module's own
    * note in `moduleId` above for why `owner` and `test` are empty here. */
-  'impersonation': { 'owner': '', 'superadmin': 'vcd', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'impersonation': { 'owner': '', 'superadmin': 'vcd', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': '' },
   /* ── end OC-07 ── */
+  /* ── Partner portals (drizzle/0149+, docs/partner-portals/ARCHITECTURE.md) ──
+   * The `partner` role is the user role of every external organisation's
+   * people (insurer, fleet, supplier). What a MEMBER may do inside the partner
+   * is `PARTNER_ROLE_GRANTS` (entities/partner.ts); this table only decides
+   * whether the role may reach the module at all. `partnerlinks` is also the
+   * WORKSHOP's side of the relationship: owner and manager invite, accept and
+   * revoke the partners their workshop works with. `test` holds every letter by
+   * construction, like every column; it carries no partner membership, so it
+   * reaches nothing inside a partner. */
+  'partnerportal': { 'owner': '', 'superadmin': '', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': 'v' },
+  'partnerteam': { 'owner': '', 'superadmin': '', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': 'vcedx' },
+  'partnerlinks': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': 'vced' },
+  'partnerinsurer': { 'owner': '', 'superadmin': '', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': 'vcedax' },
+  'partnerfleet': { 'owner': '', 'superadmin': '', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': 'vcedax' },
+  'partnersupplier': { 'owner': '', 'superadmin': '', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax', 'partner': 'vcedax' },
+  /* ── end partner portals ── */
 }
 
 export interface RoleMeta {
@@ -301,6 +329,9 @@ export const ROLE_META: Readonly<Record<RoleId, RoleMeta>> = {
   'procurement': { scope: 'all', limitSar: 20000 },
   'supplier': { scope: 'external', limitSar: 0 },
   'customer': { scope: 'self', limitSar: 0 },
+  /* Approval limits are per member (`partner_members.approval_limit_halalas`),
+   * not per role: a partner's reviewers and managers differ. */
+  'partner': { scope: 'partner', limitSar: 0 },
   /* Organization-wide, not `platform`: "do everything" stops at the tenant
    * boundary. A test account that could read another organization's rows would
    * make every isolation guarantee conditional on which demo user is signed
@@ -308,21 +339,27 @@ export const ROLE_META: Readonly<Record<RoleId, RoleMeta>> = {
   'test': { scope: 'all', limitSar: null },
 }
 
-/** Field-level redaction: named fields hidden from named roles. */
+/** Field-level redaction: named fields hidden from named roles.
+ *
+ *  `partner` is on every list: a partner organisation reaches a workshop's rows
+ *  only through its links, and it starts with none of these fields. A portal
+ *  that genuinely needs one (an insurer reading the claimant's contact details)
+ *  removes `partner` from that one list deliberately, in its own change, with
+ *  the reason beside it. */
 export const FIELD_RULES: readonly { field: string; ar: string; hidden: readonly RoleId[] }[] = [
-  { field: 'Part cost / margin', ar: 'تكلفة القطعة / الهامش', hidden: ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer', 'supplier'] },
-  { field: 'Labour cost rate', ar: 'تكلفة أجر العمل', hidden: ['technician', 'qc', 'frontdesk', 'callcenter', 'customer', 'supplier'] },
-  { field: 'Employee salary', ar: 'راتب الموظف', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer'] },
-  { field: 'Supplier purchase price', ar: 'سعر الشراء من المورد', hidden: ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer'] },
-  { field: 'Customer contact details', ar: 'بيانات اتصال العميل', hidden: ['technician', 'qc', 'supplier'] },
-  { field: 'Bank account details', ar: 'بيانات الحساب البنكي', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'hr', 'procurement', 'supplier', 'customer'] },
-  { field: 'Branch P&L', ar: 'أرباح وخسائر الفرع', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer'] },
+  { field: 'Part cost / margin', ar: 'تكلفة القطعة / الهامش', hidden: ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer', 'supplier', 'partner'] },
+  { field: 'Labour cost rate', ar: 'تكلفة أجر العمل', hidden: ['technician', 'qc', 'frontdesk', 'callcenter', 'customer', 'supplier', 'partner'] },
+  { field: 'Employee salary', ar: 'راتب الموظف', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer', 'partner'] },
+  { field: 'Supplier purchase price', ar: 'سعر الشراء من المورد', hidden: ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer', 'partner'] },
+  { field: 'Customer contact details', ar: 'بيانات اتصال العميل', hidden: ['technician', 'qc', 'supplier', 'partner'] },
+  { field: 'Bank account details', ar: 'بيانات الحساب البنكي', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'hr', 'procurement', 'supplier', 'customer', 'partner'] },
+  { field: 'Branch P&L', ar: 'أرباح وخسائر الفرع', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer', 'partner'] },
   /* DVHC (Sprint 2, P0). RLS lets a customer read their own job's inspection
    * findings — the point of a customer-facing health-check report — but a
    * technician's internal note is a column those rows carry, not a row a
    * policy could deny outright. `server/src/registry.ts`'s `REDACTIONS` nulls
    * it for whatever role this rule hides it from. */
-  { field: 'Inspection internal notes', ar: 'ملاحظات الفحص الداخلية', hidden: ['customer', 'supplier'] },
+  { field: 'Inspection internal notes', ar: 'ملاحظات الفحص الداخلية', hidden: ['customer', 'supplier', 'partner'] },
 ]
 
 /** Segregation of duties — two responsibilities one person must not hold. */

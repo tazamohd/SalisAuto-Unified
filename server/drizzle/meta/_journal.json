@@ -1042,6 +1042,48 @@
       "when": 1793352000001,
       "tag": "0148_daily_closes",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1793355600001,
+      "tag": "0149_partner_organizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1793359200001,
+      "tag": "0150_partner_members",
+      "breakpoints": true
+    },
+    {
+      "idx": 151,
+      "version": "7",
+      "when": 1793362800001,
+      "tag": "0151_partner_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1793366400001,
+      "tag": "0152_partner_workshop_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1793370000001,
+      "tag": "0153_partner_applications",
+      "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1793373600001,
+      "tag": "0154_partner_application_documents",
+      "breakpoints": true
     }
   ]
 }

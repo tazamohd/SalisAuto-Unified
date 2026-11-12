@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-08
 
-PostgreSQL, accessed through Drizzle ORM. 263 tables, 4820 columns, 149 migrations.
+PostgreSQL, accessed through Drizzle ORM. 269 tables, 4915 columns, 155 migrations.
 
 ## Migrations
 
@@ -165,24 +165,30 @@ PostgreSQL, accessed through Drizzle ORM. 263 tables, 4820 columns, 149 migratio
 | `server/drizzle/0146_job_cards_release_clause.sql` | — |
 | `server/drizzle/0147_coa_odoo_fields.sql` | — |
 | `server/drizzle/0148_daily_closes.sql` | — |
+| `server/drizzle/0149_partner_organizations.sql` | — |
+| `server/drizzle/0150_partner_members.sql` | — |
+| `server/drizzle/0151_partner_invites.sql` | — |
+| `server/drizzle/0152_partner_workshop_links.sql` | — |
+| `server/drizzle/0153_partner_applications.sql` | — |
+| `server/drizzle/0154_partner_application_documents.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 288 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 288 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 288 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 295 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 295 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 41 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 294 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 246 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 74 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 250 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 76 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **323 of 741** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 418 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **327 of 750** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 423 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -654,3 +660,16 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `data_subject_requests` | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
 | `data_subject_requests` | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
 | `data_subject_requests` | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |
+| `partner_organizations` | `partner_organizations_org_idx` | yes | orgId |
+| `partner_organizations` | `partner_organizations_kind_idx` | no | kind, status |
+| `partner_organizations` | `partner_organizations_cr_kind_idx` | yes | crNumber, kind |
+| `partner_members` | `partner_members_user_idx` | yes | userId |
+| `partner_members` | `partner_members_partner_idx` | no | partnerOrgId, status |
+| `partner_invites` | `partner_invites_token_idx` | yes | tokenHash |
+| `partner_invites` | `partner_invites_partner_idx` | no | partnerOrgId, createdAt |
+| `partner_invites` | `partner_invites_email_idx` | no | orgId, email |
+| `partner_workshop_links` | `partner_workshop_links_pair_idx` | yes | orgId, partnerOrgId |
+| `partner_workshop_links` | `partner_workshop_links_partner_idx` | no | partnerOrgId, status |
+| `partner_applications` | `partner_applications_open_cr_idx` | yes | crNumber, kind |
+| `partner_applications` | `partner_applications_status_idx` | no | status, submittedAt |
+| `partner_application_documents` | `partner_application_documents_type_idx` | yes | applicationId, docType |

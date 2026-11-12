@@ -178,7 +178,10 @@ const SWITCHABLE_BASE_ROLE: RoleId = 'test'
  *  cross-tenant reader (S0-T4). `test` itself stays in the list (scope `all`),
  *  because acting as `test` is how the account returns to itself. */
 export const SWITCHABLE_TARGET_ROLES: readonly RoleId[] = ROLE_IDS.filter(
-  (role) => role !== 'superadmin' && scopeOf(role) !== 'platform',
+  /* `partner` is excluded for the reason `superadmin` is: its authority is a
+   * `partner_members` row, not the role, so the test account acting as it
+   * would read an empty portal and prove nothing. */
+  (role) => role !== 'superadmin' && scopeOf(role) !== 'platform' && scopeOf(role) !== 'partner',
 )
 
 export class RegistrationRefused extends Error {

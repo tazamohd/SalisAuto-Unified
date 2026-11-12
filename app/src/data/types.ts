@@ -18,6 +18,8 @@ export type RoleId =
   | 'procurement'
   | 'supplier'
   | 'customer'
+  /** An external organisation's user (insurer, fleet, supplier). */
+  | 'partner'
   /** The all-access QA account. Not a business role: it holds every action on
    *  every module so one login can walk the whole product, and it is the only
    *  role allowed to act as another one (`/auth/switch-role`). Every request it
@@ -26,7 +28,7 @@ export type RoleId =
 
 /** Row-level visibility. Enforced by the DB (Postgres RLS) in production; the
  *  frontend only uses it to explain scope in the UI. */
-export type DataScope = 'platform' | 'all' | 'org' | 'branch' | 'own' | 'self' | 'assigned' | 'external'
+export type DataScope = 'platform' | 'all' | 'org' | 'branch' | 'own' | 'self' | 'assigned' | 'external' | 'partner'
 
 /** The 34 permission modules. A module is the unit RBAC grants against. */
 export type ModuleId =
@@ -39,6 +41,10 @@ export type ModuleId =
   /* ── BLK-013 pack T: time & attendance ── */
   | 'timeclock'
   /* ── end pack T ── */
+  /* ── Partner portals ── */
+  | 'partnerportal' | 'partnerteam' | 'partnerlinks'
+  | 'partnerinsurer' | 'partnerfleet' | 'partnersupplier'
+  /* ── end partner portals ── */
 
 /** v=view, c=create, e=edit, d=delete, a=approve, x=export.
  *

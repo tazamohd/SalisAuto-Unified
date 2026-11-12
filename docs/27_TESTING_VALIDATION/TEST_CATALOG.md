@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-08
 
-716 spec files containing 7588 test cases.
+720 spec files containing 7666 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,12 +22,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 560 | 5676 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 564 | 5753 | Handler behaviour, repository seam, presentation |
 | E2E | 62 | 490 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 29 | 378 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 22 | 301 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 21 | 389 | The shared rule functions both sides depend on |
-| SECURITY | 17 | 327 | Permission grants, tenant isolation, segregation of duties, session handling |
+| SECURITY | 17 | 328 | Permission grants, tenant isolation, segregation of duties, session handling |
 | DATA_FIDELITY | 3 | 18 | That the seeded data matches what the design bundle carried |
 | ACCESSIBILITY | 2 | 9 | Axe sweeps, ratcheted per route and viewport |
 
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 301 | 4134 |
-| app | 341 | 2886 |
+| server | 302 | 4175 |
+| app | 344 | 2923 |
 | browser | 74 | 568 |
 
 ## Suites
@@ -360,6 +360,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/native-deep-link.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/native-pages.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/part-warranty-history.test.tsx` | UNIT_OR_API | 3 | manager |
+| `app/tests/partner-entry.test.tsx` | UNIT_OR_API | 19 | supplier |
+| `app/tests/partner-shell.test.tsx` | UNIT_OR_API | 9 | — |
+| `app/tests/partner-vocabulary.test.ts` | UNIT_OR_API | 8 | — |
 | `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 24 | manager, procurement, parts |
 | `app/tests/port-design-guards.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
@@ -380,7 +383,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/public-seo.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/public-shell.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/push-registration.test.tsx` | UNIT_OR_API | 14 | advisor |
-| `app/tests/rbac-matrix.test.ts` | SECURITY | 65 | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer, test |
+| `app/tests/rbac-matrix.test.ts` | SECURITY | 66 | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer, test |
 | `app/tests/read-empty-states.test.tsx` | UNIT_OR_API | 20 | owner, manager, hr |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/screen-seam-wiring.test.tsx` | UNIT_OR_API | 18 | owner, accountant |
@@ -650,6 +653,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/otp-resend-cooldown.test.ts` | UNIT_OR_API | 4 | — |
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 17 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
+| `server/tests/partner-foundation.test.ts` | UNIT_OR_API | 41 | customer, owner, supplier, technician, superadmin |
 | `server/tests/parts-network-accepted-quotation-regression.test.ts` | UNIT_OR_API | 2 | procurement |
 | `server/tests/parts-network-bulk.test.ts` | UNIT_OR_API | 12 | procurement, parts, owner, technician, supplier |
 | `server/tests/parts-network.test.ts` | UNIT_OR_API | 34 | procurement, supplier, technician, parts |

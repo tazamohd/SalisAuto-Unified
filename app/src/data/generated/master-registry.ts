@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-07'
+export const REGISTRY_GENERATED_AT = '2026-11-12'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -8491,5 +8491,47 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/240-Client-Portal-Privacy-Requests.png"
+  },
+  {
+    "screenId": "F-241",
+    "name": "Partner-Home",
+    "title": "Partner Home",
+    "route": "/partner",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerportal",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "F-242",
+    "name": "Partner-Security",
+    "title": "Partner Security",
+    "route": "/partner/security",
+    "surface": "app",
+    "shell": "PartnerShell",
+    "module": "partnerportal",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
   }
 ]

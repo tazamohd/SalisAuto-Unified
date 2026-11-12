@@ -150,6 +150,7 @@ import { registerPlatformReadAudit } from './audit/platform-reads'
 /* ── end ── */
 import {
   buildAuth,
+  createPartnerOnboarding,
   isPublicAuthPath,
   loadAuthConfig,
   registerAuth,
@@ -178,6 +179,7 @@ import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integr
 import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
 // ── Workshop Flow · finance ──
 import { registerDailyCloseRoutes } from './routes/daily-close'
+import { registerPartnerFoundation } from './partner'
 import { mediaStoreFor, storageStatus } from './storage/media'
 import { pushTransportFor, type PushTransport } from './notify/push'
 import { registerPushRoutes } from './routes/push'
@@ -278,7 +280,16 @@ const PUBLIC_PATHS = new Set([
  *  share token, hashed in `vehicle_history_shares`, revocable and expiring,
  *  resolved by the route under its own lookup principal. Without it here the
  *  page every share link opens answered 401 to the customer it was sent to. */
-const PUBLIC_PREFIXES = ['/api/v1/public/estimates/', '/api/v1/public/waiting-room/', '/api/v1/public/vehicle-history/']
+const PUBLIC_PREFIXES = [
+  '/api/v1/public/estimates/',
+  '/api/v1/public/waiting-room/',
+  '/api/v1/public/vehicle-history/',
+  /* Partner Portals: an organization applying to become a partner, and a
+   * colleague accepting a team invite. Authorised by a bearer secret the caller
+   * holds (the application token, the invite token), both hashed at rest. */
+  '/api/v1/public/partner-applications',
+  '/api/v1/public/partner-invites/',
+]
 
 const API_PREFIX = '/api/v1'
 
@@ -1042,6 +1053,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
        * nothing else, so a workspace works while its registration is read. */
       registerActivityGate(api, { db: deps.db }, API_PREFIX)
       registerAuth(api, auth)
+      /* Partner Portals · foundation: sign-up, invites, links, platform review. */
+      registerPartnerFoundation(api, {
+        db: deps.db,
+        onboarding: createPartnerOnboarding({ db: deps.db, config: auth.config }),
+        transport: auth.transport,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it
        * corrects; one that reverses a debit note is served by the debit-note

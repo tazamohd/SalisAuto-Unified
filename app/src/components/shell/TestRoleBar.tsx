@@ -9,15 +9,17 @@ import type { Role, RoleId } from '@/data/types'
 /** The roles the switcher offers. Mirrors the server's
  *  `SWITCHABLE_TARGET_ROLES` (server/src/auth/service.ts) and is derived the
  *  same way — from the role metadata, not listed by hand: every role whose data
- *  scope is not `platform`, plus the explicit `superadmin` exclusion the server
- *  keeps as a second, independent reason. A `platform` scope is the branch
+ *  scope is neither `platform` nor `partner`, plus the explicit `superadmin`
+ *  exclusion the server keeps as a second, independent reason. A `partner` role
+ *  is a membership of a partner organisation, which the tester does not have,
+ *  so the server refuses it too. A `platform` scope is the branch
  *  every row-level policy bypasses on, so the server refuses those targets with
  *  a 403; offering them here only showed the tester a door that is locked. The
  *  server remains the authority — this is a display filter. `test` stays in,
  *  because acting as `test` is the way back. Not exported: the test reads the
  *  rendered options instead, and a component file keeps to components. */
 const SWITCHABLE_ROLES: readonly Role[] = (ROLES as readonly Role[]).filter(
-  (r) => r.id !== 'superadmin' && r.scope !== 'platform',
+  (r) => r.id !== 'superadmin' && r.scope !== 'platform' && r.scope !== 'partner',
 )
 
 /** The role switcher, for the one account that has it.

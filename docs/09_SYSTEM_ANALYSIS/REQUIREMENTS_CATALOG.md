@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 368 requirements
+**Status:** GENERATED · **Sources as of:** 2026-11-08 · 380 requirements
 
 ## What these requirements are, and what they are not
 
@@ -47,7 +47,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 111 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 111 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 17 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 8 screens and 71 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 71 | 8 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PORTALS-001 | The system provides portals and channels through 40 screens and 17 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules. | CAP-PORTALS | 17 | 40 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PORTALS-001 | The system provides portals and channels through 42 screens and 17 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk`, `partnerportal`, `partnerteam`, `partnerlinks`, `partnerinsurer`, `partnerfleet`, `partnersupplier` permission modules. | CAP-PORTALS | 17 | 42 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-AI-001 | The system provides ai and automation through 22 screens and 42 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 42 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PLATFORM-001 | The system provides administration and platform through 54 screens and 247 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 247 | 54 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-IDENTITY-001 | The system provides identity and access through 30 screens and 23 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 23 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -100,8 +100,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | NFR-REL-001 | A replayed Idempotency-Key returns the stored response and creates no second business effect; the same key with a different body is refused. | server/src/http/idempotency.ts + idempotency_keys unique index | CODE_AND_SCHEMA |
 | NFR-REL-002 | Concurrent updates are resolved optimistically on a database-maintained version column; a stale write is refused, not silently applied. | bump_version trigger on every tenant table | DATABASE_CONSTRAINT |
 | NFR-A11Y-001 | Colour-contrast violations do not increase. The axe sweep is ratcheted per route and per viewport. | project-control/BASELINE.json axeColourContrastNodes + app/e2e/a11y.spec.ts | RATCHETED_BASELINE |
-| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 439 of 439, rtlHazards 0 | MEASURED_REGISTRY |
-| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 439 of 439 | MEASURED_REGISTRY |
+| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 441 of 441, rtlHazards 0 | MEASURED_REGISTRY |
+| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 441 of 441 | MEASURED_REGISTRY |
 | NFR-PERF-001 | Bundle size and golden-path timings stay within the recorded ratchet. | app/scripts/check-bundle.mjs, app/scripts/golden-paths.mjs | RATCHETED_BASELINE |
 | NFR-OPS-001 | The service exposes liveness and readiness probes that are reachable without a token. | GET /health, GET /ready (server/src/routes/health.ts) | CODE |
 
@@ -372,49 +372,61 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-CONSENT-RECORDS | `consent_records` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PDPL-REQUEST-SETTINGS | `pdpl_request_settings` holds 10 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DATA-SUBJECT-REQUESTS | `data_subject_requests` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-PARTNER-ORGANIZATIONS | `partner_organizations` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-PARTNER-MEMBERS | `partner_members` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-PARTNER-INVITES | `partner_invites` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-PARTNER-WORKSHOP-LINKS | `partner_workshop_links` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-PARTNER-APPLICATIONS | `partner_applications` holds 17 columns, is not tenant-scoped and is protected by row-level security. |
+| DR-PARTNER-APPLICATION-DOCUMENTS | `partner_application_documents` holds 7 columns, is not tenant-scoped and is protected by row-level security. |
 
 ## Security requirements
 
 | ID | Statement |
 | --- | --- |
-| SR-RBAC-DASHBOARD | Access to `dashboard` is granted to 13 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-JOBCARDS | Access to `jobcards` is granted to 12 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-APPOINTMENTS | Access to `appointments` is granted to 9 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-ESTIMATES | Access to `estimates` is granted to 11 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-CUSTOMERS | Access to `customers` is granted to 9 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-VEHICLES | Access to `vehicles` is granted to 11 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-INVENTORY | Access to `inventory` is granted to 9 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-PROCUREMENT | Access to `procurement` is granted to 8 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-INVOICES | Access to `invoices` is granted to 9 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-PAYMENTS | Access to `payments` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-ACCOUNTING | Access to `accounting` is granted to 5 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-HR | Access to `hr` is granted to 6 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-TECHNICIANS | Access to `technicians` is granted to 9 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-CRM | Access to `crm` is granted to 6 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-CALLCENTER | Access to `callcenter` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-REPORTS | Access to `reports` is granted to 10 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-APPROVALS | Access to `approvals` is granted to 9 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-KIOSK | Access to `kiosk` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-EXECREPORTS | Access to `execreports` is granted to 5 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-PORTALTECH | Access to `portaltech` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-PORTALCUSTOMER | Access to `portalcustomer` is granted to 8 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-PORTALSUPPLIER | Access to `portalsupplier` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-PORTALPROCURE | Access to `portalprocure` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-INSURANCE | Access to `insurance` is granted to 5 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-AI | Access to `ai` is granted to 6 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-AIADMIN | Access to `aiadmin` is granted to 3 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-ADMIN | Access to `admin` is granted to 4 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-DEPARTMENTS | Access to `departments` is granted to 6 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-SETTINGS | Access to `settings` is granted to 4 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-SUPERADMIN | Access to `superadmin` is granted to 3 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-AUDIT | Access to `audit` is granted to 5 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-NETWORK | Access to `network` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-COMPLIANCE | Access to `compliance` is granted to 4 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-QUALITY | Access to `quality` is granted to 5 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-SAFETY | Access to `safety` is granted to 5 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-TIMECLOCK | Access to `timeclock` is granted to 6 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-PERFORMANCE | Access to `performance` is granted to 4 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-IMPERSONATION | Access to `impersonation` is granted to 2 of 15 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-DASHBOARD | Access to `dashboard` is granted to 13 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-JOBCARDS | Access to `jobcards` is granted to 12 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-APPOINTMENTS | Access to `appointments` is granted to 9 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-ESTIMATES | Access to `estimates` is granted to 11 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-CUSTOMERS | Access to `customers` is granted to 9 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-VEHICLES | Access to `vehicles` is granted to 11 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-INVENTORY | Access to `inventory` is granted to 9 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PROCUREMENT | Access to `procurement` is granted to 8 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-INVOICES | Access to `invoices` is granted to 9 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PAYMENTS | Access to `payments` is granted to 7 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-ACCOUNTING | Access to `accounting` is granted to 5 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-HR | Access to `hr` is granted to 6 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-TECHNICIANS | Access to `technicians` is granted to 9 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-CRM | Access to `crm` is granted to 6 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-CALLCENTER | Access to `callcenter` is granted to 7 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-REPORTS | Access to `reports` is granted to 10 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-APPROVALS | Access to `approvals` is granted to 9 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-KIOSK | Access to `kiosk` is granted to 7 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-EXECREPORTS | Access to `execreports` is granted to 5 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PORTALTECH | Access to `portaltech` is granted to 7 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PORTALCUSTOMER | Access to `portalcustomer` is granted to 8 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PORTALSUPPLIER | Access to `portalsupplier` is granted to 7 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PORTALPROCURE | Access to `portalprocure` is granted to 7 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-INSURANCE | Access to `insurance` is granted to 5 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-AI | Access to `ai` is granted to 6 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-AIADMIN | Access to `aiadmin` is granted to 3 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-ADMIN | Access to `admin` is granted to 4 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-DEPARTMENTS | Access to `departments` is granted to 6 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-SETTINGS | Access to `settings` is granted to 4 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-SUPERADMIN | Access to `superadmin` is granted to 3 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-AUDIT | Access to `audit` is granted to 5 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-NETWORK | Access to `network` is granted to 7 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-COMPLIANCE | Access to `compliance` is granted to 4 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-QUALITY | Access to `quality` is granted to 5 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-SAFETY | Access to `safety` is granted to 5 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-TIMECLOCK | Access to `timeclock` is granted to 6 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PERFORMANCE | Access to `performance` is granted to 4 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-IMPERSONATION | Access to `impersonation` is granted to 2 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PARTNERPORTAL | Access to `partnerportal` is granted to 2 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PARTNERTEAM | Access to `partnerteam` is granted to 2 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PARTNERLINKS | Access to `partnerlinks` is granted to 5 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PARTNERINSURER | Access to `partnerinsurer` is granted to 2 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PARTNERFLEET | Access to `partnerfleet` is granted to 2 of 16 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-PARTNERSUPPLIER | Access to `partnersupplier` is granted to 2 of 16 roles, with the grants in the RBAC matrix. |
 | SR-SOD-001 | "Raise purchase order" and "Approve purchase order" must not be performed by the same person (risk: high). |
 | SR-SOD-002 | "Create supplier" and "Approve supplier payment" must not be performed by the same person (risk: high). |
 | SR-SOD-003 | "Post journal entry" and "Approve journal entry" must not be performed by the same person (risk: high). |

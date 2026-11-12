@@ -1,18 +1,18 @@
 # MVP Capability Matrix
 
-Generated: 2026-11-07 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-11-12 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 156 | 35.5% |
-| NEEDS OWNERSHIP FIX | 219 | 49.9% |
-| MVP GAP | 5 | 1.1% |
+| DONE | 156 | 35.4% |
+| NEEDS OWNERSHIP FIX | 219 | 49.7% |
+| MVP GAP | 7 | 1.6% |
 | EXTERNAL DEPENDENCY | 7 | 1.6% |
-| POST-MVP | 28 | 6.4% |
-| FUTURE | 24 | 5.5% |
-| **TOTAL** | **439** | 100% |
+| POST-MVP | 28 | 6.3% |
+| FUTURE | 24 | 5.4% |
+| **TOTAL** | **441** | 100% |
 
 ## Scope classes
 
@@ -20,9 +20,9 @@ The three words the owner is asked to accept. `MVP` is a step of a frozen journe
 
 | Scope class | Screens | Share |
 |---|---:|---:|
-| MVP | 275 | 62.6% |
-| FULL | 136 | 31.0% |
-| REFERENCE | 28 | 6.4% |
+| MVP | 277 | 62.8% |
+| FULL | 136 | 30.8% |
+| REFERENCE | 28 | 6.3% |
 
 Registry status rungs (source of truth, not reclassified silently):
 
@@ -31,7 +31,7 @@ Registry status rungs (source of truth, not reclassified silently):
 | PRODUCTION_READY | 26 | DONE |
 | TESTED | 64 | DONE |
 | DATA_BACKED | 219 | NEEDS OWNERSHIP FIX |
-| IMPLEMENTED | 71 | DONE (auth content) or MVP GAP |
+| IMPLEMENTED | 73 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
 
@@ -66,7 +66,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 48 | 46 | 247 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
-| CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 38 | 38 | 17 |
+| CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 40 | 38 | 17 |
 | CAP-PORTALS | NATIVE | NOT_FROZEN | FULL | 2 | 0 | 0 |
 | CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 15 | 15 | 38 |
 | CAP-REPORTING | ALL | NOT_FROZEN | FULL | 17 | 17 | 5 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 439 of 439 attributed. Endpoints: 1456 of 1456. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 441 of 441 attributed. Endpoints: 1456 of 1456. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

@@ -63,7 +63,7 @@ function domains(t: T): readonly Domain[] {
     {
       key: 'admin', icon: 'ShieldCheck', name: t('Administration'), arabic: 'الإدارة',
       blurb: t('Organisation, branch, user — the boundaries a workshop draws around itself, enforced by row-level security rather than by a policy document nobody has read. The permission matrix is edited here, in the open.'),
-      modules: [t('Tenants, branches, users — territory'), t('14 roles × 38 modules — the matrix'), t('Audit log — every change, every refusal')],
+      modules: [t('Tenants, branches, users — territory'), t('15 roles × 44 modules — the matrix'), t('Audit log — every change, every refusal')],
     },
     {
       key: 'auth', icon: 'KeyRound', name: t('Authentication'), arabic: 'الدخول',

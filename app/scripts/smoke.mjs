@@ -1520,6 +1520,8 @@ const EXPECTED_TEXT = {
   '/brand-identity': "Brand Identity",
   '/privacy-requests': "Privacy Requests",
   '/client-portal-privacy-requests': "Client Portal Privacy Requests",
+  '/partner': "Partner Home",
+  '/partner/security': "Partner Security",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

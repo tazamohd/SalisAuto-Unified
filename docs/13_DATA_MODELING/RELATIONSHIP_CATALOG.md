@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-08
 
 ## The one thing to read first
 
-Of 741 relationships in the model, **323 are backed by a database foreign key** and **418 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 750 relationships in the model, **327 are backed by a database foreign key** and **423 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -761,6 +761,15 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-PDPL-REQUEST-SETTINGS-BRANCH-ID | `pdpl_request_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DATA-SUBJECT-REQUESTS-ORG-ID | `data_subject_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DATA-SUBJECT-REQUESTS-BRANCH-ID | `data_subject_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTNER-ORGANIZATIONS-ORG-ID | `partner_organizations` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTNER-ORGANIZATIONS-BRANCH-ID | `partner_organizations` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTNER-MEMBERS-ORG-ID | `partner_members` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-PARTNER-MEMBERS-BRANCH-ID | `partner_members` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTNER-MEMBERS-USER-ID | `partner_members` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-PARTNER-INVITES-ORG-ID | `partner_invites` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTNER-INVITES-BRANCH-ID | `partner_invites` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTNER-WORKSHOP-LINKS-ORG-ID | `partner_workshop_links` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTNER-WORKSHOP-LINKS-BRANCH-ID | `partner_workshop_links` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 
 ## Reference columns with no resolvable target
 
@@ -880,3 +889,10 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `erasure_request_items` | `request_id` |
 | `consent_records` | `subject_id` |
 | `data_subject_requests` | `subject_id` |
+| `partner_organizations` | `application_id` |
+| `partner_members` | `partner_org_id` |
+| `partner_invites` | `partner_org_id` |
+| `partner_invites` | `accepted_user_id` |
+| `partner_workshop_links` | `partner_org_id` |
+| `partner_applications` | `partner_org_id` |
+| `partner_application_documents` | `application_id` |

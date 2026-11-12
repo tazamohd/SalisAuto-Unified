@@ -70,6 +70,16 @@ const CAPABILITIES = [
 CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
 /* ── end pack T ── */
 
+/* ── Partner portals: foundation ── */
+// The six partner modules (an external insurer, fleet or supplier organisation
+// signing in to its own portal) are a channel into the workshop, so they join
+// CAP-PORTALS beside the technician, customer and supplier portals. Pushed, as
+// above, so parallel changes merge as appends.
+CAPABILITIES.find((capability) => capability.id === 'CAP-PORTALS').modules.push(
+  'partnerportal', 'partnerteam', 'partnerlinks', 'partnerinsurer', 'partnerfleet', 'partnersupplier',
+)
+/* ── end Partner portals ── */
+
 /* ── Screen and endpoint attribution (GAP-005) ─────────────────────────────
  *
  * A screen is attributed by the most specific fact the registry holds about

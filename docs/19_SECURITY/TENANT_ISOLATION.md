@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-08
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**288 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 252 tenant-scoped tables, **0 lack a policy**.
+**295 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 256 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -948,6 +948,38 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own` | `daily_closes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
 | `r_self` | `daily_closes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `daily_closes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_partner` | `x` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' -- AND org_id IN (SELECT app_partner_tenants())` |
+| `p_tenant` | `partner_organizations` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `partner_organizations` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `partner_organizations` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `partner_organizations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `partner_organizations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `partner_members` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `partner_members` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `partner_members` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `partner_members` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `partner_members` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `partner_invites` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `partner_invites` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `partner_invites` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `partner_invites` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `partner_invites` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `partner_workshop_links` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_partner` | `partner_workshop_links` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'partner' AND partner_org_id = (SELECT app_partner_org())` |
+| `r_branch` | `partner_workshop_links` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `partner_workshop_links` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `partner_workshop_links` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `partner_workshop_links` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_directory` | `partner_organizations` | PERMISSIVE | SELECT | `(SELECT app_scope()) IN ('all','org','branch') AND status = 'active' AND deleted_at IS NULL` |
+| `p_partner_directory` | `organizations` | PERMISSIVE | SELECT | `(SELECT app_scope()) = 'partner' AND kind = 'garage' AND status = 'active' AND deleted_at IS NULL` |
+| `p_tenant` | `partner_applications` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_own` | `partner_applications` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `partner_applications` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `partner_applications` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `partner_application_documents` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_own` | `partner_application_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `partner_application_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `partner_application_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1259,6 +1291,13 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `chart_of_accounts_sync_class` | `chart_of_accounts` | `chart_of_accounts_sync_class` | `server/drizzle/0147_coa_odoo_fields.sql` |
 | `account_groups_bump_version` | `account_groups` | `bump_version` | `server/drizzle/0147_coa_odoo_fields.sql` |
 | `daily_closes_bump_version` | `daily_closes` | `bump_version` | `server/drizzle/0148_daily_closes.sql` |
+| `partner_organizations_bump_version` | `partner_organizations` | `bump_version` | `server/drizzle/0149_partner_organizations.sql` |
+| `partner_members_bump_version` | `partner_members` | `bump_version` | `server/drizzle/0150_partner_members.sql` |
+| `partner_invites_bump_version` | `partner_invites` | `bump_version` | `server/drizzle/0151_partner_invites.sql` |
+| `partner_links_guard` | `partner_workshop_links` | `partner_links_guard` | `server/drizzle/0152_partner_workshop_links.sql` |
+| `partner_workshop_links_bump_version` | `partner_workshop_links` | `bump_version` | `server/drizzle/0152_partner_workshop_links.sql` |
+| `partner_applications_bump_version` | `partner_applications` | `bump_version` | `server/drizzle/0153_partner_applications.sql` |
+| `partner_application_documents_bump_version` | `partner_application_documents` | `bump_version` | `server/drizzle/0154_partner_application_documents.sql` |
 
 ## Sequence: a request that reads tenant data
 

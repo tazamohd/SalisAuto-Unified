@@ -163,10 +163,13 @@ describe('POST /auth/switch-role cannot leave the tenant (S0-T4)', () => {
     expect(await actingRoleOfTestAccount()).toBeNull()
   })
 
-  it('derives the allow-list from the matrix: every non-platform role, and no other', () => {
+  it('derives the allow-list from the matrix: every in-tenant role, and no other', () => {
+    /* `partner` is out for the reason `platform` is: its authority is a
+     * `partner_members` row, not the role, so acting as it proves nothing. */
     expect([...SWITCHABLE_TARGET_ROLES].sort()).toEqual(
-      ROLE_IDS.filter((role) => ROLE_META[role].scope !== 'platform').sort(),
+      ROLE_IDS.filter((role) => ROLE_META[role].scope !== 'platform' && ROLE_META[role].scope !== 'partner').sort(),
     )
+    expect(SWITCHABLE_TARGET_ROLES).not.toContain('partner')
     expect(SWITCHABLE_TARGET_ROLES).toContain('test')
   })
 

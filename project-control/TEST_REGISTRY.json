@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 716,
-    "cases": 7588,
+    "suites": 720,
+    "cases": 7666,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 378,
-      "SECURITY": 327,
-      "UNIT_OR_API": 5676,
+      "SECURITY": 328,
+      "UNIT_OR_API": 5753,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -10048,6 +10048,147 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-PARTNER-ENTRY-TEST-TSX",
+      "file": "app/tests/partner-entry.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartnerSignIn",
+        "PartnerInvite",
+        "PartnerJoin"
+      ],
+      "cases": [
+        "signs in with a password and lands on the partner overview",
+        "asks for the second factor when the server owes one, and finishes with the code",
+        "does not call the server with an empty form",
+        "shows the organisation field, and sends the hint, once the server says the address is ambiguous",
+        "keeps a wrong password on the form with the reason, and never reaches the second step",
+        "sends a reset request and shows the same confirmation whoever asks",
+        "is in Arabic in an Arabic session",
+        "shows exactly what the invitation grants, and that two-step is required",
+        "accepts with a name and a password, then goes to sign-in carrying the organisation",
+        "refuses to send without a name or a password",
+        "shows one answer for a used, withdrawn, expired or unknown link",
+        "shows the password policy reason beside the field",
+        "does not move past the kind step until one is chosen",
+        "shows the server’s own reason, in the session language, when the registry is not connected",
+        "shows a real registry record and fills the name only when asked",
+        "does not create an application from an invalid form",
+        "creates the application, uploads each required document, and submits only when all are in",
+        "resumes a saved application after a refresh instead of starting a second one",
+        "is in Arabic in an Arabic session"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/partner/sign-in",
+          "norm": "partner/sign-in"
+        },
+        {
+          "method": null,
+          "path": "/partner",
+          "norm": "partner"
+        },
+        {
+          "method": null,
+          "path": "/force-password-change",
+          "norm": "force-password-change"
+        },
+        {
+          "method": null,
+          "path": "/partner/invite/:token",
+          "norm": "partner/invite/*"
+        },
+        {
+          "method": null,
+          "path": "/partner/join",
+          "norm": "partner/join"
+        }
+      ],
+      "touchesRoles": [
+        "supplier"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTNER-SHELL-TEST-TSX",
+      "file": "app/tests/partner-shell.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartnerShell and the overview"
+      ],
+      "cases": [
+        "names the organisation and the member, and shows the real pending count on the bell",
+        "offers only destinations whose screens exist: the nav is the overview alone until a portal registers more",
+        "lists the workshop link waiting for an answer and accepts it for a member who may",
+        "hides the answer buttons from a member without the edit grant",
+        "points a member who has not turned on two-step verification at the setup screen",
+        "sends a link request and offers Undo that withdraws it",
+        "says why when the account is not a partner member, using the server wording in the session language",
+        "offers a retry, not a dead end, when the server cannot be reached",
+        "draws the Arabic organisation name and role in an Arabic session"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/partner/me",
+          "norm": "partner/me"
+        },
+        {
+          "method": null,
+          "path": "/partner",
+          "norm": "partner"
+        },
+        {
+          "method": null,
+          "path": "/partner/insurer/",
+          "norm": "partner/insurer"
+        },
+        {
+          "method": null,
+          "path": "/partner/security",
+          "norm": "partner/security"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PARTNER-VOCABULARY-TEST-TS",
+      "file": "app/tests/partner-vocabulary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "partner vocabulary",
+        "partner navigation"
+      ],
+      "cases": [
+        "names every role exactly as the contract does",
+        "names every kind exactly as the contract does",
+        "labels every document type the application can ask for",
+        "uses only icons the registry can draw",
+        "opens every kind on the foundation overview, which is a mapped screen",
+        "keeps each portal agent inside its own screen-name and route prefix",
+        "has at most four phone tabs per kind, so «More» is always reachable",
+        "only gives short rail labels to items that exist"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/partner",
+          "norm": "partner"
+        },
+        {
+          "method": null,
+          "path": "/partner/${kind}/",
+          "norm": "partner/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
       "file": "app/tests/parts-flow-screens.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10848,8 +10989,8 @@
         "critical permission boundaries"
       ],
       "cases": [
-        "defines exactly 15 roles",
-        "defines exactly 38 modules",
+        "defines exactly 16 roles",
+        "defines exactly 44 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -10868,7 +11009,8 @@
         "every registered screen has a module or is named ungated — none is open by omission",
         "feature-map screens follow the module of the data they read",
         "all SCREEN_MODULE entries map to a module with at least one role that can view",
-        "returns non-empty nav for every role",
+        "returns non-empty nav for every role that uses the operational shell",
+        "gives the partner role no operational nav",
         "every item in the filtered nav is viewable by that role",
         "no empty groups in the result",
         "owner sees the most nav groups",
@@ -10914,7 +11056,7 @@
         "customer holds exactly the modules its portal reads, and nothing more",
         "audit module is limited to owner, manager, accountant, superadmin — and the test account"
       ],
-      "caseCount": 65,
+      "caseCount": 66,
       "touches": [
         {
           "method": null,
@@ -11531,7 +11673,7 @@
         "stays inside its own organization: scope is `all`, never `platform`",
         "lands on the dashboard after signing in",
         "renders nothing for an ordinary account",
-        "offers every tenant-scoped role, and never the platform one",
+        "offers every tenant-scoped role, and never the platform or partner one",
         "switches the acting role while the account stays the test one",
         "does not offer the switcher to a role the test account switched into",
         "creates an account and signs it in as the owner of its own workshop",
@@ -12599,7 +12741,7 @@
         "effective grants override static PERMS in the client checks"
       ],
       "cases": [
-        "is the documented 15 roles × 38 modules × 6 actions",
+        "is the documented 16 roles × 44 modules × 6 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -28319,6 +28461,209 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PARTNER-FOUNDATION-TEST-TS",
+      "file": "server/tests/partner-foundation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the partner context: only linked workshops are visible",
+        "withPartner refuses what is not an active partner member",
+        "GET /partner/me",
+        "links: who invited whom",
+        "team invites",
+        "partner applications (PartnerJoin)",
+        "the tables themselves"
+      ],
+      "cases": [
+        "sees nothing before any link exists",
+        "an invited, declined or revoked link opens nothing; an active one opens exactly its workshop",
+        "another partner is not given a workshop because a different partner is linked to it",
+        "a partner reads rows of every workshop it is linked to, and never an unlinked one",
+        "cannot write into an unlinked workshop, and can into a linked one only through the policy",
+        "a non-partner scope with the partner GUC forged still sees nothing through the partner policy",
+        "without withPartner, a partner user (scope partner) reads only its own home organization",
+        "a workshop principal",
+        "a partner-role user with no membership row",
+        "a suspended member and a suspended partner",
+        "requires two-step verification for every route but GET /partner/me",
+        "a workshop role cannot reach /partner/*",
+        "returns the organisation, kind, role, limits and the ACTIVE linked workshops only",
+        "a partner invites a workshop by slug; only the workshop can accept; revoking closes the reach",
+        "a workshop invites a partner; only the partner can accept",
+        "another partner cannot see, answer or revoke a link that is not its own: 404, never 403",
+        "a link cannot be repointed at another workshop or partner",
+        "the workshop directory exposes active partners by name and kind only",
+        "creates a seven-day invite, mails the link, and stores only a hash",
+        "previews without consuming; shows organisation, role, limit and 2FA",
+        "refuses a duplicate, a role from another kind, and an owner made by a non-owner",
+        "a surveyor cannot invite anyone",
+        "rejects a weak password, then accepts: user created in the partner home org, member recorded, invite spent",
+        "the new member signs in through the ordinary login, with orgSlug, and lands in the partner as a reviewer who still has to enrol 2FA",
+        "an expired and a revoked invite are 404",
+        "resending replaces the link: the old one stops working",
+        "another partner's invite is invisible to this partner's team list and cannot be revoked: 404",
+        "keeps at least one active owner and forbids editing yourself",
+        "the registry lookup is an honest 503 with the reason in both languages until an authority adapter exists",
+        "creates a draft, hands back a token once, and stores only its hash",
+        "validates the CR and VAT shapes and refuses unknown keys",
+        "one open application per CR and kind; a registered partner is a conflict too",
+        "the token fence: wrong token, wrong id, no token are all the same 404",
+        "refuses to submit until every required document is in, then submits",
+        "only the platform operator reviews, and a rejection or a request for information needs a reason",
+        "approving creates the organisation, the partner and the owner invitation in one go; the owner then signs in",
+        "the platform can read a submitted document; another applicant cannot",
+        "rejecting records the reason and frees the CR for a new application",
+        "every partner table has row-level security enabled and forced, and a tenant policy",
+        "a workshop principal reads no partner team, invite or application",
+        "money columns on members are bigint halalas and cannot be negative"
+      ],
+      "caseCount": 41,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/partner/me",
+          "norm": "partner/me"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/team",
+          "norm": "partner/team"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/links",
+          "norm": "partner/links"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/links/${linkId}/respond",
+          "norm": "partner/links/*/respond"
+        },
+        {
+          "method": "GET",
+          "path": "/partner-links",
+          "norm": "partner-links"
+        },
+        {
+          "method": "POST",
+          "path": "/partner-links/${linkId}/respond",
+          "norm": "partner-links/*/respond"
+        },
+        {
+          "method": "POST",
+          "path": "/partner-links/${linkId}/revoke",
+          "norm": "partner-links/*/revoke"
+        },
+        {
+          "method": "POST",
+          "path": "/partner-links",
+          "norm": "partner-links"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/links/${id}/revoke",
+          "norm": "partner/links/*/revoke"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/links",
+          "norm": "partner/links"
+        },
+        {
+          "method": "GET",
+          "path": "/partner-directory",
+          "norm": "partner-directory"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/team/invites",
+          "norm": "partner/team/invites"
+        },
+        {
+          "method": "GET",
+          "path": "/public/partner-invites/${inviteToken}",
+          "norm": "public/partner-invites/*"
+        },
+        {
+          "method": "POST",
+          "path": "/public/partner-invites/${inviteToken}/accept",
+          "norm": "public/partner-invites/*/accept"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "DELETE",
+          "path": "/partner/team/invites/${b.body.invite.id}",
+          "norm": "partner/team/invites/*"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/team/invites/${made.body.invite.id}/resend",
+          "norm": "partner/team/invites/*/resend"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partner/team/members/${self.id}",
+          "norm": "partner/team/members/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/public/partner-applications/${id}/documents",
+          "norm": "public/partner-applications/*/documents"
+        },
+        {
+          "method": "POST",
+          "path": "/public/partner-applications/registry-lookup",
+          "norm": "public/partner-applications/registry-lookup"
+        },
+        {
+          "method": "POST",
+          "path": "/public/partner-applications",
+          "norm": "public/partner-applications"
+        },
+        {
+          "method": "GET",
+          "path": "/public/partner-applications/${applicationId}",
+          "norm": "public/partner-applications/*"
+        },
+        {
+          "method": "POST",
+          "path": "/public/partner-applications/${applicationId}/submit",
+          "norm": "public/partner-applications/*/submit"
+        },
+        {
+          "method": "GET",
+          "path": "/platform/partner-applications",
+          "norm": "platform/partner-applications"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/partner-applications/${applicationId}/decision",
+          "norm": "platform/partner-applications/*/decision"
+        },
+        {
+          "method": "GET",
+          "path": "/platform/partner-applications/${applicationId}",
+          "norm": "platform/partner-applications/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/platform/partner-applications/${applicationId}/documents/${doc.id}/file",
+          "norm": "platform/partner-applications/*/documents/*/file"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner",
+        "supplier",
+        "technician",
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
       "file": "server/tests/parts-network-accepted-quotation-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -33580,7 +33925,7 @@
       "cases": [
         "grants exactly the same actions for every module and role",
         "covers every module the client knows about",
-        "agrees on data scope and approval ceiling for all 15 roles",
+        "agrees on data scope and approval ceiling for all 16 roles",
         "carries the same segregation-of-duties pairs and field rules"
       ],
       "caseCount": 4,

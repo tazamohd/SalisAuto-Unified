@@ -77,7 +77,12 @@ export function RequireAccess({
     return <Navigate to="/session-expired" state={{ from: location.pathname }} replace />
   }
   if (!signedIn) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />
+    /* A partner who is not signed in goes to the partner door, not the
+     * workshop's: the two sign-ins are different forms (the partner one has a
+     * second-factor step). Partner screens are named `Partner-…`. */
+    return (
+      <Navigate to={screen.startsWith('Partner-') ? '/partner/sign-in' : '/login'} state={{ from: location.pathname }} replace />
+    )
   }
   /* The one screen such a session may open is the one it is being sent to, so
    * the guard must not bounce it there from itself. */

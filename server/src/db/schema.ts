@@ -8610,3 +8610,171 @@ export const dataSubjectRequests = pgTable(
 )
 
 /* ── end OC-03 ── */
+
+/* ── Partner Portals · foundation (drizzle/0149–0154) ──
+ *
+ * An insurer, a fleet or rental company or a parts supplier that works with
+ * many workshop tenants. The partner has a home `organizations` row (its
+ * users, sessions and audit live there); `partner_organizations` is one-to-one
+ * with it. The cross-tenant reach is `partner_workshop_links` read through
+ * `app_partner_tenants()` by a `p_partner` policy on each portal table —
+ * `docs/partner-portals/ARCHITECTURE.md`. */
+
+export const partnerOrganizations = pgTable(
+  'partner_organizations',
+  {
+    ...tenant,
+    /** `fleet` · `supplier` · `insurer`. */
+    kind: varchar('kind', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    crNumber: varchar('cr_number', { length: 20 }),
+    vatNumber: varchar('vat_number', { length: 20 }),
+    city: varchar('city', { length: 80 }),
+    address: varchar('address', { length: 300 }),
+    /** `active` · `suspended`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    /** The application this partner came from. */
+    applicationId: varchar('application_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    perOrg: uniqueIndex('partner_organizations_org_idx').on(t.orgId),
+    byKind: index('partner_organizations_kind_idx').on(t.kind, t.status),
+    perCr: uniqueIndex('partner_organizations_cr_kind_idx')
+      .on(t.crNumber, t.kind)
+      .where(sql`${t.crNumber} is not null and ${t.deletedAt} is null`),
+  }),
+)
+
+export const partnerMembers = pgTable(
+  'partner_members',
+  {
+    ...tenant,
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** One of `PARTNER_ROLES` (0150's CHECK). */
+    partnerRole: varchar('partner_role', { length: 24 }).notNull(),
+    /** `active` · `suspended`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    /** NULL is "approves nothing", not "unlimited". Halalas. */
+    approvalLimitHalalas: money('approval_limit_halalas'),
+    requestLimitHalalas: money('request_limit_halalas'),
+    /** `PartnerMemberScope`: named vehicles and a label. */
+    scope: jsonb('scope').$type<{ vehicleIds?: string[]; label?: string }>().notNull().default({}),
+    mfaRequired: boolean('mfa_required').notNull().default(true),
+  },
+  (t) => ({
+    perUser: uniqueIndex('partner_members_user_idx').on(t.userId),
+    byPartner: index('partner_members_partner_idx').on(t.partnerOrgId, t.status),
+  }),
+)
+
+export const partnerInvites = pgTable(
+  'partner_invites',
+  {
+    ...tenant,
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH }).notNull(),
+    email: varchar('email', { length: 254 }).notNull(),
+    name: varchar('name', { length: 200 }),
+    partnerRole: varchar('partner_role', { length: 24 }).notNull(),
+    approvalLimitHalalas: money('approval_limit_halalas'),
+    requestLimitHalalas: money('request_limit_halalas'),
+    scope: jsonb('scope').$type<{ vehicleIds?: string[]; label?: string }>().notNull().default({}),
+    /** SHA-256 of the 256-bit link token; the token itself is never stored. */
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    acceptedUserId: varchar('accepted_user_id', { length: ULID_LENGTH }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byToken: uniqueIndex('partner_invites_token_idx').on(t.tokenHash),
+    byPartner: index('partner_invites_partner_idx').on(t.partnerOrgId, t.createdAt),
+    byEmail: index('partner_invites_email_idx').on(t.orgId, t.email),
+  }),
+)
+
+/** `org_id` is the WORKSHOP tenant; `partner_org_id` the partner. */
+export const partnerWorkshopLinks = pgTable(
+  'partner_workshop_links',
+  {
+    ...tenant,
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH }).notNull(),
+    /** `pending_partner` · `pending_workshop` · `active` · `declined` · `revoked`. */
+    status: varchar('status', { length: 20 }).notNull(),
+    /** `partner` · `workshop` — who invited whom. */
+    initiatedBy: varchar('initiated_by', { length: 10 }).notNull(),
+    invitedByName: varchar('invited_by_name', { length: 200 }),
+    respondedBy: varchar('responded_by', { length: ULID_LENGTH }),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+  },
+  (t) => ({
+    perPair: uniqueIndex('partner_workshop_links_pair_idx').on(t.orgId, t.partnerOrgId),
+    byPartner: index('partner_workshop_links_partner_idx').on(t.partnerOrgId, t.status),
+  }),
+)
+
+/** No tenant until approval: `org_id` is NULL, so no tenant policy matches. */
+const applicationBase = {
+  id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+  orgId: varchar('org_id', { length: ULID_LENGTH }).references(() => organizations.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  createdBy: varchar('created_by', { length: ULID_LENGTH }),
+  updatedBy: varchar('updated_by', { length: ULID_LENGTH }),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  version: integer('version').notNull().default(1),
+}
+
+export const partnerApplications = pgTable(
+  'partner_applications',
+  {
+    ...applicationBase,
+    kind: varchar('kind', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    crNumber: varchar('cr_number', { length: 20 }).notNull(),
+    vatNumber: varchar('vat_number', { length: 20 }),
+    city: varchar('city', { length: 80 }),
+    address: varchar('address', { length: 300 }),
+    contactName: varchar('contact_name', { length: 200 }).notNull(),
+    contactEmail: varchar('contact_email', { length: 254 }).notNull(),
+    contactPhone: varchar('contact_phone', { length: 32 }).notNull(),
+    /** `draft` · `submitted` · `needs_info` · `approved` · `rejected`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    /** SHA-256 of the applicant's bearer token. */
+    accessTokenHash: varchar('access_token_hash', { length: 64 }).notNull(),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decisionNote: varchar('decision_note', { length: 1000 }),
+    partnerOrgId: varchar('partner_org_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    openPerCr: uniqueIndex('partner_applications_open_cr_idx')
+      .on(t.crNumber, t.kind)
+      .where(sql`${t.status} in ('draft','submitted','needs_info') and ${t.deletedAt} is null`),
+    queue: index('partner_applications_status_idx').on(t.status, t.submittedAt),
+  }),
+)
+
+export const partnerApplicationDocuments = pgTable(
+  'partner_application_documents',
+  {
+    ...applicationBase,
+    applicationId: varchar('application_id', { length: ULID_LENGTH }).notNull(),
+    /** One of `PARTNER_DOCUMENT_TYPES`. */
+    docType: varchar('doc_type', { length: 32 }).notNull(),
+    fileName: varchar('file_name', { length: 200 }).notNull(),
+    contentType: varchar('content_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    /** Server-generated; never sent to a client. */
+    storageKey: varchar('storage_key', { length: 300 }).notNull(),
+    sha256: varchar('sha256', { length: 64 }).notNull(),
+  },
+  (t) => ({
+    perType: uniqueIndex('partner_application_documents_type_idx').on(t.applicationId, t.docType),
+  }),
+)
+
+/* ── end partner portals foundation ── */

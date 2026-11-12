@@ -1981,8 +1981,16 @@ for (const e of entries) {
    * than a rule a fabricated screen could fall into by accident; the screen
    * itself claims no statistic (see its docblock). */
   const guideContent = e.name === 'Sales-Guide'
+  /* `Partner-Home` and `Partner-Security` read the signed-in partner's own
+   * organisation through `usePartnerMe` / `partnerApi` (`GET /partner/me`, the
+   * link routes, the two-step setup) — live server data, but through the
+   * partner client and not `useCollection`, because a partner account is not a
+   * tenant row and has no fixture to fall back to (`apis-partner.ts` says why
+   * there is no mock). Named, like the entries above, rather than crediting
+   * `usePartnerMe` generally. */
+  const partnerContent = e.name === 'Partner-Home' || e.name === 'Partner-Security'
   const contentSurface =
-    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent
+    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent || partnerContent
   const noBackend = isHonestGap(e.name, e.route)
   if (product && rendered && !e.dataBacked && !contentSurface && !noBackend) f.push('MOCK_ONLY')
   if (product && rendered && !e.dataBacked && contentSurface) f.push('CONTENT_ONLY')

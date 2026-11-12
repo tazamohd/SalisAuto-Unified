@@ -327,6 +327,9 @@ const LOGIN_DESTINATION: Partial<Record<RoleId, string>> = {
   superadmin: '/super-admin',
   callcenter: '/call-center',
   procurement: '/procurement-portal',
+  /* A partner account has no workshop to land in; its kind's home is reached
+   * from the partner overview, which reads the organisation's kind. */
+  partner: '/partner',
 }
 
 /** Where a signed-in account lands. The role decides for the portal roles;

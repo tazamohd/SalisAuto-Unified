@@ -9,7 +9,7 @@
 
 # System design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26
+**Status:** GENERATED · **Sources as of:** 2026-11-08
 
 High- and low-level design of each cross-cutting mechanism.
 
@@ -43,6 +43,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/ERROR_HANDLING.md`](../ERROR_HANDLING.md) | Error Handling | `MOVE` |
 | [`docs/FILES_STORAGE.md`](../FILES_STORAGE.md) | Files and Storage | `MOVE` |
 | [`docs/NOTIFICATIONS.md`](../NOTIFICATIONS.md) | Notifications and Message Delivery | `MOVE` |
+| [`docs/partner-portals/ARCHITECTURE.md`](../partner-portals/ARCHITECTURE.md) | Partner portals — architecture and recipes | `KEEP` |
 | [`docs/step-templates-design.md`](../step-templates-design.md) | CC-11 — Step-level service templates (design only) | `KEEP` |
 | [`docs/system/architecture/auth-architecture.md`](../system/architecture/auth-architecture.md) | Auth Architecture | `MOVE` |
 | [`docs/system/architecture/backend-architecture.md`](../system/architecture/backend-architecture.md) | Backend Architecture | `MOVE` |

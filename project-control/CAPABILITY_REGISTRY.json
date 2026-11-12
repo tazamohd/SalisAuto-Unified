@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 439,
-    "screensTotal": 439,
+    "screensMapped": 441,
+    "screensTotal": 441,
     "endpointsMapped": 1456,
     "endpointsTotal": 1456
   },
@@ -1895,7 +1895,13 @@
         "portalcustomer",
         "portalsupplier",
         "portalprocure",
-        "kiosk"
+        "kiosk",
+        "partnerportal",
+        "partnerteam",
+        "partnerlinks",
+        "partnerinsurer",
+        "partnerfleet",
+        "partnersupplier"
       ],
       "domains": [
         "portals"
@@ -1922,7 +1928,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 40,
+      "screenCount": 42,
       "screens": [
         "D-CustomerPortal",
         "D-CustomerPortal.Booking",
@@ -1963,7 +1969,9 @@
         "F-125",
         "F-126",
         "F-236",
-        "F-240"
+        "F-240",
+        "F-241",
+        "F-242"
       ],
       "dataBackedScreens": 38,
       "entities": [],
@@ -1982,6 +1990,7 @@
         "procurement",
         "supplier",
         "customer",
+        "partner",
         "test"
       ],
       "goldenPaths": [

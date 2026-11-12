@@ -298,6 +298,9 @@ interface SessionValue {
    *  working until it expired, which is exactly the window the control exists
    *  to close. */
   endImpersonation: () => Promise<EndImpersonationResult>
+  /** Adopts a token pair a sign-in produced outside `signInWithPassword` (the
+   *  partner sign-in, which has a second-factor step). Same `adopt` as every sign-in. */
+  adoptSignIn: SessionValue['adoptImpersonation']
 }
 
 const SessionContext = createContext<SessionValue | null>(null)
@@ -952,6 +955,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),
       impersonation,
       adoptImpersonation: adopt,
+      adoptSignIn: adopt,
       endImpersonation,
     }
   }, [

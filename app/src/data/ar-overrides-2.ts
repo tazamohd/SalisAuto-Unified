@@ -747,7 +747,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "That code is not correct.": "هذا الرمز غير صحيح.",
   "That slot was just taken — pick another time.": "حُجز هذا الموعد للتو — اختر وقتًا آخر.",
   "The": "",
-  "The 14 × 38 permission matrix": "مصفوفة الصلاحيات ١٤ × ٣٨",
+  "The 15 × 44 permission matrix": "مصفوفة الصلاحيات ١٥ × ٤٤",
   "The AI era": "عصر الذكاء الاصطناعي",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها — اربط واجهة برمجة تطبيقات حية لعرض الأرقام. الشاشات أدناه لا تزال تعمل.",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها.",
@@ -1840,7 +1840,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Where to find a human.": "أين تجد إنسانًا.",
 
   // PlatformArchitecture.tsx
-  "14 roles × 38 modules — the matrix": "١٤ دورًا × ٣٨ وحدة — المصفوفة",
+  "15 roles × 44 modules — the matrix": "١٥ دورًا × ٤٤ وحدة — المصفوفة",
   "A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
     "الدور ليس قائمة اختيار؛ إنه حدّ. ثمان وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
   "AR / AP, bank reconciliation and budgets": "الذمم الدائنة والمدينة، والتسوية البنكية، والموازنات",

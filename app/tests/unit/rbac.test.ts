@@ -58,9 +58,9 @@ describe('matrix shape', () => {
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
    * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`.
    * MERGE HOTSPOT: sum with any other pack's new module. */
-  it('is the documented 15 roles × 38 modules × 6 actions', () => {
-    expect(ROLE_IDS).toHaveLength(15)
-    expect(MODULES).toHaveLength(38)
+  it('is the documented 16 roles × 44 modules × 6 actions', () => {
+    expect(ROLE_IDS).toHaveLength(16)
+    expect(MODULES).toHaveLength(44)
     expect(ACTIONS).toHaveLength(6)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })
@@ -712,6 +712,8 @@ describe('approval ceilings', () => {
     procurement: 20_000,
     supplier: 0,
     customer: 0,
+    /* An external organisation's user: no workshop approval authority. */
+    partner: 0,
     /* The all-access test account: unlimited, like the owner, because approving
      * is one of the things it exists to exercise. */
     test: null,

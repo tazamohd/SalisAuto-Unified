@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-08
 
-263 tables. 252 are tenant-scoped (carry `org_id`) and 256 have row-level security enabled and forced.
+269 tables. 256 are tenant-scoped (carry `org_id`) and 262 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -287,6 +287,12 @@
 | ENT-CONSENT-RECORDS | `consent_records` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PDPL-REQUEST-SETTINGS | `pdpl_request_settings` | 10 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DATA-SUBJECT-REQUESTS | `data_subject_requests` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PARTNER-ORGANIZATIONS | `partner_organizations` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PARTNER-MEMBERS | `partner_members` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-PARTNER-INVITES | `partner_invites` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-PARTNER-WORKSHOP-LINKS | `partner_workshop_links` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PARTNER-APPLICATIONS | `partner_applications` | 17 | no | no | no | no | no | yes | — | 0 |
+| ENT-PARTNER-APPLICATION-DOCUMENTS | `partner_application_documents` | 7 | no | no | no | no | no | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 
@@ -314,3 +320,5 @@ Not a defect in every case — `dtc_codes` is a reference table and has no tenan
 | `document_sequences` | `id`, `branch_id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `zatca_egs_units` | `branch_id`, `deleted_at` |
 | `zatca_submissions` | `branch_id`, `created_by`, `updated_by`, `deleted_at`, `version` |
+| `partner_applications` | `id`, `org_id`, `branch_id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
+| `partner_application_documents` | `id`, `org_id`, `branch_id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |

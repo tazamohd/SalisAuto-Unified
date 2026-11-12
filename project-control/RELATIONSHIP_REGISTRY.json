@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 741,
-    "declared": 323,
-    "inferred": 418,
-    "orphanReferenceColumns": 112
+    "relationships": 750,
+    "declared": 327,
+    "inferred": 423,
+    "orphanReferenceColumns": 119
   },
   "orphanReferences": [
     {
@@ -461,6 +461,34 @@
     {
       "table": "data_subject_requests",
       "column": "subject_id"
+    },
+    {
+      "table": "partner_organizations",
+      "column": "application_id"
+    },
+    {
+      "table": "partner_members",
+      "column": "partner_org_id"
+    },
+    {
+      "table": "partner_invites",
+      "column": "partner_org_id"
+    },
+    {
+      "table": "partner_invites",
+      "column": "accepted_user_id"
+    },
+    {
+      "table": "partner_workshop_links",
+      "column": "partner_org_id"
+    },
+    {
+      "table": "partner_applications",
+      "column": "partner_org_id"
+    },
+    {
+      "table": "partner_application_documents",
+      "column": "application_id"
     }
   ],
   "relationships": [
@@ -11567,6 +11595,141 @@
     {
       "id": "REL-DATA-SUBJECT-REQUESTS-BRANCH-ID",
       "from": "data_subject_requests",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-ORGANIZATIONS-ORG-ID",
+      "from": "partner_organizations",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-ORGANIZATIONS-BRANCH-ID",
+      "from": "partner_organizations",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-MEMBERS-ORG-ID",
+      "from": "partner_members",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-MEMBERS-BRANCH-ID",
+      "from": "partner_members",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-MEMBERS-USER-ID",
+      "from": "partner_members",
+      "fromColumn": "user_id",
+      "to": "users",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-INVITES-ORG-ID",
+      "from": "partner_invites",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-INVITES-BRANCH-ID",
+      "from": "partner_invites",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-WORKSHOP-LINKS-ORG-ID",
+      "from": "partner_workshop_links",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-PARTNER-WORKSHOP-LINKS-BRANCH-ID",
+      "from": "partner_workshop_links",
       "fromColumn": "branch_id",
       "to": "branches",
       "toColumn": "id",

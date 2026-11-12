@@ -80,7 +80,7 @@ export function liveOtpTransport(input: {
           : message.channel === 'invite'
             ? {
                 kind: 'invite' as const,
-                link: `${base}/invite-acceptance?token=${encodeURIComponent(message.code)}`,
+                link: `${base}${message.linkPath ?? '/invite-acceptance'}?token=${encodeURIComponent(message.code)}`,
                 orgName: null,
                 days: Math.max(1, Math.round(auth.INVITE_TTL_MINUTES / 1440)),
               }

@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-08
 
-Every column of every table, 4820 in total.
+Every column of every table, 4915 in total.
 
 ## `organizations`
 
@@ -7703,3 +7703,161 @@ A data subject's access, correction or erasure request. `dueOn` and `responseDay
 | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
 | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
 | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |
+
+## `partner_organizations`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `cr_number` | varchar(20) | nullable | — | — | — |
+| `vat_number` | varchar(20) | nullable | — | — | — |
+| `city` | varchar(80) | nullable | — | — | — |
+| `address` | varchar(300) | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'active' | — |
+| `application_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partner_organizations_org_idx` | yes | orgId |
+| `partner_organizations_kind_idx` | no | kind, status |
+| `partner_organizations_cr_kind_idx` | yes | crNumber, kind |
+
+## `partner_members`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `partner_role` | varchar(24) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'active' | — |
+| `approval_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `request_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `scope` | jsonb | NOT NULL | — | {} | — |
+| `mfa_required` | boolean | NOT NULL | — | true | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partner_members_user_idx` | yes | userId |
+| `partner_members_partner_idx` | no | partnerOrgId, status |
+
+## `partner_invites`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `email` | varchar(254) | NOT NULL | — | — | — |
+| `name` | varchar(200) | nullable | — | — | — |
+| `partner_role` | varchar(24) | NOT NULL | — | — | — |
+| `approval_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `request_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `scope` | jsonb | NOT NULL | — | {} | — |
+| `token_hash` | varchar(64) | NOT NULL | — | — | — |
+| `expires_at` | timestamptz | NOT NULL | — | — | — |
+| `accepted_at` | timestamptz | nullable | — | — | — |
+| `accepted_user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `revoked_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partner_invites_token_idx` | yes | tokenHash |
+| `partner_invites_partner_idx` | no | partnerOrgId, createdAt |
+| `partner_invites_email_idx` | no | orgId, email |
+
+## `partner_workshop_links`
+
+`org_id` is the WORKSHOP tenant; `partner_org_id` the partner.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `status` | varchar(20) | NOT NULL | — | — | — |
+| `initiated_by` | varchar(10) | NOT NULL | — | — | — |
+| `invited_by_name` | varchar(200) | nullable | — | — | — |
+| `responded_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `responded_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partner_workshop_links_pair_idx` | yes | orgId, partnerOrgId |
+| `partner_workshop_links_partner_idx` | no | partnerOrgId, status |
+
+## `partner_applications`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `cr_number` | varchar(20) | NOT NULL | — | — | — |
+| `vat_number` | varchar(20) | nullable | — | — | — |
+| `city` | varchar(80) | nullable | — | — | — |
+| `address` | varchar(300) | nullable | — | — | — |
+| `contact_name` | varchar(200) | NOT NULL | — | — | — |
+| `contact_email` | varchar(254) | NOT NULL | — | — | — |
+| `contact_phone` | varchar(32) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `access_token_hash` | varchar(64) | NOT NULL | — | — | — |
+| `submitted_at` | timestamptz | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+| `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `decision_note` | varchar(1000) | nullable | — | — | — |
+| `partner_org_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partner_applications_open_cr_idx` | yes | crNumber, kind |
+| `partner_applications_status_idx` | no | status, submittedAt |
+
+## `partner_application_documents`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `application_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `doc_type` | varchar(32) | NOT NULL | — | — | — |
+| `file_name` | varchar(200) | NOT NULL | — | — | — |
+| `content_type` | varchar(100) | NOT NULL | — | — | — |
+| `size_bytes` | integer | NOT NULL | — | — | — |
+| `storage_key` | varchar(300) | NOT NULL | — | — | — |
+| `sha256` | varchar(64) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partner_application_documents_type_idx` | yes | applicationId, docType |

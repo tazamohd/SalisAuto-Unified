@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26",
+  "generatedAt": "2026-11-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -30,6 +30,7 @@
     "procurement",
     "supplier",
     "customer",
+    "partner",
     "test"
   ],
   "modules": [
@@ -70,7 +71,13 @@
     "safety",
     "timeclock",
     "performance",
-    "impersonation"
+    "impersonation",
+    "partnerportal",
+    "partnerteam",
+    "partnerlinks",
+    "partnerinsurer",
+    "partnerfleet",
+    "partnersupplier"
   ],
   "dataScopes": [
     "platform",
@@ -80,7 +87,8 @@
     "own",
     "self",
     "assigned",
-    "external"
+    "external",
+    "partner"
   ],
   "roleMeta": {
     "owner": {
@@ -167,6 +175,12 @@
       "approvalCeilingHalalas": 0,
       "unlimited": false
     },
+    "partner": {
+      "scope": "partner",
+      "approvalLimitSar": 0,
+      "approvalCeilingHalalas": 0,
+      "unlimited": false
+    },
     "test": {
       "scope": "all",
       "approvalLimitSar": null,
@@ -217,7 +231,8 @@
         "frontdesk",
         "callcenter",
         "customer",
-        "supplier"
+        "supplier",
+        "partner"
       ]
     },
     {
@@ -229,7 +244,8 @@
         "frontdesk",
         "callcenter",
         "customer",
-        "supplier"
+        "supplier",
+        "partner"
       ]
     },
     {
@@ -244,7 +260,8 @@
         "callcenter",
         "procurement",
         "supplier",
-        "customer"
+        "customer",
+        "partner"
       ]
     },
     {
@@ -256,7 +273,8 @@
         "qc",
         "frontdesk",
         "callcenter",
-        "customer"
+        "customer",
+        "partner"
       ]
     },
     {
@@ -265,7 +283,8 @@
       "hiddenFrom": [
         "technician",
         "qc",
-        "supplier"
+        "supplier",
+        "partner"
       ]
     },
     {
@@ -281,7 +300,8 @@
         "hr",
         "procurement",
         "supplier",
-        "customer"
+        "customer",
+        "partner"
       ]
     },
     {
@@ -296,7 +316,8 @@
         "callcenter",
         "procurement",
         "supplier",
-        "customer"
+        "customer",
+        "partner"
       ]
     },
     {
@@ -304,16 +325,17 @@
       "fieldAr": "ملاحظات الفحص الداخلية",
       "hiddenFrom": [
         "customer",
-        "supplier"
+        "supplier",
+        "partner"
       ]
     }
   ],
   "totals": {
-    "modules": 38,
-    "roles": 15,
-    "cells": 570,
-    "granted": 260,
-    "denied": 310
+    "modules": 44,
+    "roles": 16,
+    "cells": 704,
+    "granted": 275,
+    "denied": 429
   },
   "matrix": {
     "dashboard": {
@@ -331,7 +353,8 @@
       "procurement": "ved",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "jobcards": {
       "owner": "vcedax",
@@ -348,7 +371,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "v",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "appointments": {
       "owner": "vcedax",
@@ -365,7 +389,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "vc",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "estimates": {
       "owner": "vcedax",
@@ -382,7 +407,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "v",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "customers": {
       "owner": "vcedax",
@@ -399,7 +425,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "vehicles": {
       "owner": "vcedax",
@@ -416,7 +443,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "vc",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "inventory": {
       "owner": "vcedax",
@@ -433,7 +461,8 @@
       "procurement": "vcex",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "procurement": {
       "owner": "vcedax",
@@ -450,7 +479,8 @@
       "procurement": "vcedax",
       "supplier": "v",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "invoices": {
       "owner": "vcedax",
@@ -467,7 +497,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "v",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "payments": {
       "owner": "vcedax",
@@ -484,7 +515,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "accounting": {
       "owner": "vax",
@@ -501,7 +533,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "hr": {
       "owner": "vcedax",
@@ -518,7 +551,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "technicians": {
       "owner": "vcedax",
@@ -535,7 +569,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "crm": {
       "owner": "vcedax",
@@ -552,7 +587,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "callcenter": {
       "owner": "vx",
@@ -569,7 +605,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "reports": {
       "owner": "vx",
@@ -586,7 +623,8 @@
       "procurement": "vx",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "approvals": {
       "owner": "vax",
@@ -603,7 +641,8 @@
       "procurement": "vax",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "kiosk": {
       "owner": "v",
@@ -620,7 +659,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "execreports": {
       "owner": "vx",
@@ -637,7 +677,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "portaltech": {
       "owner": "v",
@@ -654,7 +695,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "portalcustomer": {
       "owner": "v",
@@ -671,7 +713,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "vcex",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "portalsupplier": {
       "owner": "v",
@@ -688,7 +731,8 @@
       "procurement": "v",
       "supplier": "vx",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "portalprocure": {
       "owner": "v",
@@ -705,7 +749,8 @@
       "procurement": "vx",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "insurance": {
       "owner": "vax",
@@ -722,7 +767,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "ai": {
       "owner": "vcedax",
@@ -739,7 +785,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "aiadmin": {
       "owner": "vcedax",
@@ -756,7 +803,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "admin": {
       "owner": "vcedax",
@@ -773,7 +821,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "departments": {
       "owner": "vcedax",
@@ -790,7 +839,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "settings": {
       "owner": "vcedax",
@@ -807,7 +857,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "superadmin": {
       "owner": "vcedax",
@@ -824,7 +875,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "audit": {
       "owner": "vx",
@@ -841,7 +893,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "network": {
       "owner": "vcedax",
@@ -858,7 +911,8 @@
       "procurement": "vcedax",
       "supplier": "vce",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "compliance": {
       "owner": "vcedax",
@@ -875,7 +929,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "quality": {
       "owner": "vcedax",
@@ -892,7 +947,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "safety": {
       "owner": "vcedax",
@@ -909,7 +965,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "timeclock": {
       "owner": "vcedax",
@@ -926,7 +983,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "performance": {
       "owner": "vcedax",
@@ -943,7 +1001,8 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
     },
     "impersonation": {
       "owner": "",
@@ -960,7 +1019,116 @@
       "procurement": "",
       "supplier": "",
       "customer": "",
-      "test": "vcedax"
+      "test": "vcedax",
+      "partner": ""
+    },
+    "partnerportal": {
+      "owner": "",
+      "superadmin": "",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax",
+      "partner": "v"
+    },
+    "partnerteam": {
+      "owner": "",
+      "superadmin": "",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax",
+      "partner": "vcedx"
+    },
+    "partnerlinks": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax",
+      "partner": "vced"
+    },
+    "partnerinsurer": {
+      "owner": "",
+      "superadmin": "",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax",
+      "partner": "vcedax"
+    },
+    "partnerfleet": {
+      "owner": "",
+      "superadmin": "",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax",
+      "partner": "vcedax"
+    },
+    "partnersupplier": {
+      "owner": "",
+      "superadmin": "",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax",
+      "partner": "vcedax"
     }
   },
   "cells": [
@@ -1110,6 +1278,13 @@
     {
       "module": "dashboard",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "dashboard",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -1267,6 +1442,13 @@
     },
     {
       "module": "jobcards",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "jobcards",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -1412,6 +1594,13 @@
         "create"
       ],
       "denied": false
+    },
+    {
+      "module": "appointments",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
     },
     {
       "module": "appointments",
@@ -1559,6 +1748,13 @@
     },
     {
       "module": "estimates",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "estimates",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -1697,6 +1893,13 @@
     {
       "module": "customers",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "customers",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -1849,6 +2052,13 @@
     },
     {
       "module": "vehicles",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "vehicles",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -1990,6 +2200,13 @@
     {
       "module": "inventory",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "inventory",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -2138,6 +2355,13 @@
     },
     {
       "module": "procurement",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "procurement",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -2282,6 +2506,13 @@
     },
     {
       "module": "invoices",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "invoices",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -2421,6 +2652,13 @@
     },
     {
       "module": "payments",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "payments",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -2549,6 +2787,13 @@
     },
     {
       "module": "accounting",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "accounting",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -2677,6 +2922,13 @@
     {
       "module": "hr",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "hr",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -2819,6 +3071,13 @@
     {
       "module": "technicians",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "technicians",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -2961,6 +3220,13 @@
     },
     {
       "module": "crm",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "crm",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3091,6 +3357,13 @@
     },
     {
       "module": "callcenter",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "callcenter",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3228,6 +3501,13 @@
     },
     {
       "module": "reports",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "reports",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3362,6 +3642,13 @@
     {
       "module": "approvals",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "approvals",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -3495,6 +3782,13 @@
     },
     {
       "module": "kiosk",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "kiosk",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3619,6 +3913,13 @@
     },
     {
       "module": "execreports",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "execreports",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3739,6 +4040,13 @@
     {
       "module": "portaltech",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portaltech",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -3874,6 +4182,13 @@
     },
     {
       "module": "portalcustomer",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalcustomer",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3999,6 +4314,13 @@
     },
     {
       "module": "portalsupplier",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalsupplier",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -4118,6 +4440,13 @@
     {
       "module": "portalprocure",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalprocure",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4246,6 +4575,13 @@
     {
       "module": "insurance",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "insurance",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4386,6 +4722,13 @@
     },
     {
       "module": "ai",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -4506,6 +4849,13 @@
     {
       "module": "aiadmin",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "aiadmin",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4634,6 +4984,13 @@
     {
       "module": "admin",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "admin",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4767,6 +5124,13 @@
     {
       "module": "departments",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "departments",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4902,6 +5266,13 @@
     },
     {
       "module": "settings",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "settings",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5028,6 +5399,13 @@
     },
     {
       "module": "superadmin",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "superadmin",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5146,6 +5524,13 @@
     {
       "module": "audit",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "audit",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -5295,6 +5680,13 @@
     },
     {
       "module": "network",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "network",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5420,6 +5812,13 @@
     },
     {
       "module": "compliance",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5549,6 +5948,13 @@
     },
     {
       "module": "quality",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5670,6 +6076,13 @@
     {
       "module": "safety",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "partner",
       "grant": "",
       "actions": [],
       "denied": true
@@ -5809,6 +6222,13 @@
     },
     {
       "module": "timeclock",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5939,6 +6359,13 @@
     },
     {
       "module": "performance",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -6055,6 +6482,774 @@
     },
     {
       "module": "impersonation",
+      "role": "partner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerportal",
+      "role": "owner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerportal",
+      "role": "partner",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerportal",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerteam",
+      "role": "owner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerteam",
+      "role": "partner",
+      "grant": "vcedx",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerteam",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerlinks",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerlinks",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerlinks",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerlinks",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerlinks",
+      "role": "partner",
+      "grant": "vced",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerlinks",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "owner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "partner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerinsurer",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerfleet",
+      "role": "owner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnerfleet",
+      "role": "partner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnerfleet",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnersupplier",
+      "role": "owner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "partnersupplier",
+      "role": "partner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "partnersupplier",
       "role": "test",
       "grant": "vcedax",
       "actions": [

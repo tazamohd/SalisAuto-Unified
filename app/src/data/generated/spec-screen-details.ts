@@ -1416,5 +1416,17 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "roles": "Customer",
     "group": "Client Portal",
     "screenshot": "spec-shots/240-Client-Portal-Privacy-Requests.png"
+  },
+  "241": {
+    "purpose": "The partner organisation's overview: its role, workshop links and security nudge.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
+  },
+  "242": {
+    "purpose": "Two-step sign-in setup for a partner account.",
+    "roles": "Partner",
+    "group": "Partner Portals",
+    "screenshot": ""
   }
 }

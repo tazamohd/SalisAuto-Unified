@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9967,6 +9967,7 @@
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-LOGIN-LOCKOUT-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS",
+        "TS-SERVER-TESTS-PARTNER-FOUNDATION-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-GRACE-TEST-TS",

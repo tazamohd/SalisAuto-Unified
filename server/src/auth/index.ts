@@ -20,6 +20,8 @@ import { createAuthService, LoginThrottle, type AuthService } from './service'
 import { createTokenSigner, type TokenSigner } from './tokens'
 
 export { isPublicAuthPath } from './routes'
+export { createPartnerOnboarding } from './partner-onboarding'
+export type { PartnerOnboarding } from './partner-onboarding'
 export { withAuthPlane, sessionPrincipal } from './context'
 export { loadAuthConfig } from './config'
 export type { AuthConfig } from './config'

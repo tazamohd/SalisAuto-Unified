@@ -67,6 +67,8 @@ export const RULES = [
 
   // ── gov-access/ — the government and regulated-authority boundary register
   { match: 'gov-access/', action: 'KEEP', target: '17_API_INTEGRATION', why: 'The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section.' },
+  // ── partner-portals/ — how the partner-portal foundation is built and extended
+  { match: 'partner-portals/', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'The recipe the insurer, fleet and supplier portal agents follow: the partner model, who owns which migration range and shared file, and how to add a table, route, contract entity and screen. A living engineering guide that points at code, so it belongs with the system design.' },
 
   // ── finance/ — the Odoo-style finance build's backlog, decisions and package plans
   { match: 'finance/', action: 'KEEP', target: '24_COMMERCIAL_FINANCIAL', why: 'Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section.' },

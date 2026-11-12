@@ -133,7 +133,7 @@ describe('TestRoleBar', () => {
     expect(screen.queryByTestId('test-role-bar')).toBeNull()
   })
 
-  it('offers every tenant-scoped role, and never the platform one', async () => {
+  it('offers every tenant-scoped role, and never the platform or partner one', async () => {
     // The server refuses a `platform`-scope target (and `superadmin` by name)
     // with a 403 — SWITCHABLE_TARGET_ROLES in server/src/auth/service.ts. The
     // bar offers exactly what the server would accept, no more.
@@ -141,7 +141,7 @@ describe('TestRoleBar', () => {
     renderWithProviders(<TestRoleBar />, { role: 'test' })
     await user.click(screen.getByRole('button', { expanded: false }))
     const options = await screen.findAllByRole('option')
-    const switchable = ROLES.filter((r) => r.scope !== 'platform' && r.id !== 'superadmin')
+    const switchable = ROLES.filter((r) => r.scope !== 'platform' && r.scope !== 'partner' && r.id !== 'superadmin')
     expect(options).toHaveLength(switchable.length)
     expect(screen.queryByRole('option', { name: /Super Admin/ })).toBeNull()
     for (const name of [/Test/, /Customer/, /Supplier/, /Technician/]) {

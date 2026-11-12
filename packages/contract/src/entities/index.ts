@@ -188,3 +188,4 @@ export * from './daily-close'
 /* -- Design port T10: ZATCA administration, read side -- */
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */
+export * from './partner'

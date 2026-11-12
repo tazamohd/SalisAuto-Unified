@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -188,6 +188,12 @@
       "organizations",
       "part_branch_stock",
       "part_warranty_claims",
+      "partner_application_documents",
+      "partner_applications",
+      "partner_invites",
+      "partner_members",
+      "partner_organizations",
+      "partner_workshop_links",
       "partners_current_account",
       "parts",
       "parts_availability",
@@ -295,6 +301,7 @@
       "workshop_tool_checkouts",
       "workshop_tool_requests",
       "workshop_tools",
+      "x",
       "zatca_egs_units",
       "zatca_submissions"
     ],
@@ -478,6 +485,12 @@
       "organizations",
       "part_branch_stock",
       "part_warranty_claims",
+      "partner_application_documents",
+      "partner_applications",
+      "partner_invites",
+      "partner_members",
+      "partner_organizations",
+      "partner_workshop_links",
       "partners_current_account",
       "parts",
       "parts_availability",
@@ -8805,6 +8818,294 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0148_daily_closes.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "x",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' -- AND org_id IN (SELECT app_partner_tenants())",
+        "purpose": null,
+        "file": "server/drizzle/0149_partner_organizations.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "partner_organizations",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0149_partner_organizations.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "partner_organizations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0149_partner_organizations.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "partner_organizations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0149_partner_organizations.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "partner_organizations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0149_partner_organizations.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "partner_organizations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0149_partner_organizations.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "partner_members",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0150_partner_members.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "partner_members",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0150_partner_members.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "partner_members",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0150_partner_members.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "partner_members",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0150_partner_members.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "partner_members",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0150_partner_members.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "partner_invites",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0151_partner_invites.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "partner_invites",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0151_partner_invites.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "partner_invites",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0151_partner_invites.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "partner_invites",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0151_partner_invites.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "partner_invites",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0151_partner_invites.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "partner_workshop_links",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "p_partner",
+        "appliesTo": "partner_workshop_links",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'partner' AND partner_org_id = (SELECT app_partner_org())",
+        "purpose": null,
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "partner_workshop_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "partner_workshop_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "partner_workshop_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "partner_workshop_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "p_directory",
+        "appliesTo": "partner_organizations",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) IN ('all','org','branch') AND status = 'active' AND deleted_at IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "p_partner_directory",
+        "appliesTo": "organizations",
+        "type": "PERMISSIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) = 'partner' AND kind = 'garage' AND status = 'active' AND deleted_at IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "partner_applications",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0153_partner_applications.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "partner_applications",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0153_partner_applications.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "partner_applications",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0153_partner_applications.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "partner_applications",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0153_partner_applications.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "partner_application_documents",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0154_partner_application_documents.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "partner_application_documents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0154_partner_application_documents.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "partner_application_documents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0154_partner_application_documents.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "partner_application_documents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0154_partner_application_documents.sql"
       }
     ],
     "triggers": [
@@ -10644,6 +10945,48 @@
         "table": "daily_closes",
         "function": "bump_version",
         "file": "server/drizzle/0148_daily_closes.sql"
+      },
+      {
+        "name": "partner_organizations_bump_version",
+        "table": "partner_organizations",
+        "function": "bump_version",
+        "file": "server/drizzle/0149_partner_organizations.sql"
+      },
+      {
+        "name": "partner_members_bump_version",
+        "table": "partner_members",
+        "function": "bump_version",
+        "file": "server/drizzle/0150_partner_members.sql"
+      },
+      {
+        "name": "partner_invites_bump_version",
+        "table": "partner_invites",
+        "function": "bump_version",
+        "file": "server/drizzle/0151_partner_invites.sql"
+      },
+      {
+        "name": "partner_links_guard",
+        "table": "partner_workshop_links",
+        "function": "partner_links_guard",
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "partner_workshop_links_bump_version",
+        "table": "partner_workshop_links",
+        "function": "bump_version",
+        "file": "server/drizzle/0152_partner_workshop_links.sql"
+      },
+      {
+        "name": "partner_applications_bump_version",
+        "table": "partner_applications",
+        "function": "bump_version",
+        "file": "server/drizzle/0153_partner_applications.sql"
+      },
+      {
+        "name": "partner_application_documents_bump_version",
+        "table": "partner_application_documents",
+        "function": "bump_version",
+        "file": "server/drizzle/0154_partner_application_documents.sql"
       }
     ],
     "contextFunctions": [
@@ -10653,11 +10996,13 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 252,
-      "rlsEnabled": 288,
-      "forced": 288,
+      "tenantScopedTables": 256,
+      "rlsEnabled": 295,
+      "forced": 294,
       "tenantScopedWithoutRls": [],
-      "rlsWithoutForce": []
+      "rlsWithoutForce": [
+        "x"
+      ]
     },
     "evidence": [
       "server/drizzle/0000_init.sql",
@@ -10808,7 +11153,13 @@
       "server/drizzle/0145_vehicle_history_shares_initplan.sql",
       "server/drizzle/0146_job_cards_release_clause.sql",
       "server/drizzle/0147_coa_odoo_fields.sql",
-      "server/drizzle/0148_daily_closes.sql"
+      "server/drizzle/0148_daily_closes.sql",
+      "server/drizzle/0149_partner_organizations.sql",
+      "server/drizzle/0150_partner_members.sql",
+      "server/drizzle/0151_partner_invites.sql",
+      "server/drizzle/0152_partner_workshop_links.sql",
+      "server/drizzle/0153_partner_applications.sql",
+      "server/drizzle/0154_partner_application_documents.sql"
     ]
   },
   "authenticationSurface": [

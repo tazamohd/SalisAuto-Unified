@@ -603,6 +603,20 @@ export const ROLES = [
     "color": "var(--salis-orange)"
   },
   {
+    "id": "partner",
+    "label": "Partner user",
+    "ar": "مستخدم شريك",
+    "icon": "Building2",
+    "demo": {
+      "name": "Partner User",
+      "ar": "مستخدم شريك",
+      "email": "partner@salisauto.sa"
+    },
+    "scope": "partner",
+    "limit": 0,
+    "color": "var(--salis-blue)"
+  },
+  {
     "id": "test",
     "label": "Test User",
     "ar": "مستخدم اختبار",
@@ -1025,11 +1039,41 @@ export const PERMS: PermissionMatrix = {
   "impersonation": {
     "superadmin": "vcd",
     "test": "vcedax"
+  },
+  "partnerportal": {
+    "partner": "v",
+    "test": "vcedax"
+  },
+  "partnerteam": {
+    "partner": "vcedx",
+    "test": "vcedax"
+  },
+  "partnerlinks": {
+    "owner": "vcedax",
+    "superadmin": "v",
+    "manager": "vce",
+    "partner": "vced",
+    "test": "vcedax"
+  },
+  "partnerinsurer": {
+    "partner": "vcedax",
+    "test": "vcedax"
+  },
+  "partnerfleet": {
+    "partner": "vcedax",
+    "test": "vcedax"
+  },
+  "partnersupplier": {
+    "partner": "vcedax",
+    "test": "vcedax"
   }
 }
 
 /** Screens that bypass RBAC entirely (auth, errors, design reference). */
 export const RBAC_UNGATED: readonly string[] = [
+  "PartnerSignIn",
+  "PartnerJoin",
+  "PartnerInvite",
   "CustomerRegister",
   "PublicPortal.FindGarage",
   "Index",
@@ -1185,6 +1229,8 @@ export const RBAC_UNGATED: readonly string[] = [
  * (`scripts/build-registry.mjs` `pickObject`), so a comment between the
  * entries would fail the build rather than document it. */
 export const SCREEN_MODULE: Record<string, string> = {
+  "Partner-Home": "partnerportal",
+  "Partner-Security": "partnerportal",
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
   "TechnicianKB": "technicians",
@@ -1559,7 +1605,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "frontdesk",
       "callcenter",
       "customer",
-      "supplier"
+      "supplier",
+      "partner"
     ]
   },
   {
@@ -1571,7 +1618,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "frontdesk",
       "callcenter",
       "customer",
-      "supplier"
+      "supplier",
+      "partner"
     ]
   },
   {
@@ -1586,7 +1634,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "callcenter",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "partner"
     ]
   },
   {
@@ -1598,7 +1647,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "qc",
       "frontdesk",
       "callcenter",
-      "customer"
+      "customer",
+      "partner"
     ]
   },
   {
@@ -1607,7 +1657,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "hidden": [
       "technician",
       "qc",
-      "supplier"
+      "supplier",
+      "partner"
     ]
   },
   {
@@ -1623,7 +1674,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "hr",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "partner"
     ]
   },
   {
@@ -1638,7 +1690,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "callcenter",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "partner"
     ]
   },
   {
@@ -1646,7 +1699,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "ar": "ملاحظات الفحص الداخلية",
     "hidden": [
       "customer",
-      "supplier"
+      "supplier",
+      "partner"
     ]
   }
 ]

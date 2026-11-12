@@ -18,6 +18,14 @@ import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
 
+/** The partner portals' chrome. Lazy because it is only wanted once a partner is
+ *  inside the portal, and it pulls the nav tables, the drawer and the partner
+ *  client with it; `Shell` is any component that takes children, and the route
+ *  table already renders shells under its one `Suspense`. */
+const PartnerShell = lazy(() =>
+  import('@/components/shell/PartnerShell').then((m) => ({ default: m.PartnerShell }))
+) as unknown as Shell
+
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
  *  mapping are byte-for-byte what they were — only the loading strategy changed.
@@ -258,6 +266,16 @@ export const SCREEN_ENTRIES = composeScreens({
     ['Register', 'CustomerRegister', 'SSOLogin', 'SocialLogin', 'RoleSelection', 'WorkspaceSelection', 'OrganizationSelection', 'ProfileCompletion', 'InviteAcceptance', 'Onboarding'],
     { ungated: true }
   ),
+  /* Partner portals · foundation. The entry pages are public and bare; the
+   * signed-in pages sit in `PartnerShell`. Routed as spec screens. */
+  'partner-entry': lazyBarrel(
+    () => import('@/screens/domains/partner'),
+    ['PartnerSignIn', 'PartnerJoin', 'PartnerInvite'],
+    { shell: null, ungated: true }
+  ),
+  partner: lazyBarrel(() => import('@/screens/domains/partner'), ['Partner-Home', 'Partner-Security'], {
+    shell: PartnerShell,
+  }),
   dashboard: lazyBarrel(() => import('@/screens/domains/dashboard'), [
     'Dashboard-Home',
     'Dashboard-Main',
@@ -707,6 +725,20 @@ const PARTS_FLOW_ROUTES = [
 ] as const
 // ── end Workshop Flow · parts ──
 
+// ── Partner portals · foundation ──
+/** The partner entry pages: public, bare, no role check. The invitation token
+ *  is the whole credential of `/partner/invite/:token`. */
+const PARTNER_ENTRY_ROUTES = [
+  { name: 'PartnerSignIn', path: '/partner/sign-in' },
+  { name: 'PartnerJoin', path: '/partner/join' },
+  { name: 'PartnerInvite', path: '/partner/invite/:token' },
+] as const
+
+/* The shared signed-in partner pages (`Partner-Home`, `Partner-Security`) are
+ * registered as spec screens (`spec-screens.ts`), so the spec route loop below
+ * routes them through `RequireAccess` with the shell the domain declares. */
+// ── end Partner portals · foundation ──
+
 /** The one assistant surface, and the retired routes that redirect to it. */
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
@@ -827,6 +859,12 @@ export function AppRoutes() {
               element={<RequireAccess screen={name}>{Floor ? <Floor /> : null}</RequireAccess>}
             />
           )
+        })}
+
+        {/* ── Partner portals · foundation ── */}
+        {PARTNER_ENTRY_ROUTES.map(({ name, path }) => {
+          const Screen = SCREEN_ENTRIES[name]?.component
+          return <Route key={name} path={path} element={Screen ? <Screen /> : null} />
         })}
 
         {/* ── Workshop Flow · parts ── */}

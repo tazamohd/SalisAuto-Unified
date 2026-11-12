@@ -64,6 +64,9 @@ export interface OtpMessage {
   /** The language the message goes out in; the transport's default when
    *  absent (`MESSAGING_DEFAULT_LOCALE`). */
   locale?: 'ar' | 'en'
+  /** Where the link in an `invite` e-mail points, instead of the staff
+   *  acceptance page. A partner-team invite sets it to `/partner/invite`. */
+  linkPath?: string
 }
 
 export interface OtpTransport {

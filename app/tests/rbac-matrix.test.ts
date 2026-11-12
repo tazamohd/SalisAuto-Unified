@@ -23,7 +23,7 @@ import { REGISTRY } from '../src/data/generated/master-registry'
 const ALL_ROLE_IDS: RoleId[] = [
   'owner', 'superadmin', 'manager', 'advisor', 'technician', 'qc',
   'parts', 'accountant', 'hr', 'frontdesk', 'callcenter', 'procurement',
-  'supplier', 'customer', 'test',
+  'supplier', 'customer', 'partner', 'test',
 ]
 
 const ALL_MODULES = [
@@ -44,6 +44,10 @@ const ALL_MODULES = [
   /* ── OC-07: support impersonation ── */
   'impersonation',
   /* ── end OC-07 ── */
+  /* ── Partner portals: the foundation's six modules ── */
+  'partnerportal', 'partnerteam', 'partnerlinks',
+  'partnerinsurer', 'partnerfleet', 'partnersupplier',
+  /* ── end partner portals ── */
 ]
 
 const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
@@ -53,16 +57,18 @@ const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
 // ---------------------------------------------------------------------------
 
 describe('RBAC data integrity', () => {
-  it('defines exactly 15 roles', () => {
-    expect(ROLES).toHaveLength(15)
+  it('defines exactly 16 roles', () => {
+    expect(ROLES).toHaveLength(16)
   })
 
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
-   * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`.
+   * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`
+   * + the partner portals' six (`partnerportal`, `partnerteam`, `partnerlinks`,
+   * `partnerinsurer`, `partnerfleet`, `partnersupplier`).
    * MERGE HOTSPOT: a parallel pack adding its own module adds its own one
    * here too. */
-  it('defines exactly 38 modules', () => {
-    expect(Object.keys(PERMS)).toHaveLength(38)
+  it('defines exactly 44 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(44)
   })
 
   it('ROLES ids match the expected list', () => {
@@ -310,11 +316,18 @@ describe('canScreen()', () => {
 // ---------------------------------------------------------------------------
 
 describe('navFor()', () => {
-  it('returns non-empty nav for every role', () => {
-    for (const roleId of ALL_ROLE_IDS) {
+  it('returns non-empty nav for every role that uses the operational shell', () => {
+    for (const roleId of ALL_ROLE_IDS.filter((id) => id !== 'partner')) {
       const nav = navFor(roleId)
       expect(nav.length, `${roleId} nav should not be empty`).toBeGreaterThan(0)
     }
+  })
+
+  /* A partner organisation's member never sees the workshop sidebar: its
+   * chrome is `PartnerShell`, whose nav comes from `data/partner-nav.ts`. An
+   * operational nav for this role would be a door into screens it cannot open. */
+  it('gives the partner role no operational nav', () => {
+    expect(navFor('partner')).toHaveLength(0)
   })
 
   it('every item in the filtered nav is viewable by that role', () => {
@@ -412,7 +425,7 @@ describe('fieldHidden()', () => {
 
   it('Bank account details is the most restricted field', () => {
     const bankRule = FIELD_RULES.find((r) => r.field === 'Bank account details')!
-    expect(bankRule.hidden.length).toBe(10)
+    expect(bankRule.hidden.length).toBe(11)
     expect(bankRule.hidden).not.toContain('owner')
     expect(bankRule.hidden).not.toContain('manager')
     expect(bankRule.hidden).not.toContain('accountant')

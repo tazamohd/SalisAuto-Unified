@@ -1652,5 +1652,19 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "title": "Client Portal Privacy Requests",
     "route": "/client-portal-privacy-requests",
     "designScreen": null
+  },
+  {
+    "id": "241",
+    "name": "Partner-Home",
+    "title": "Partner Home",
+    "route": "/partner",
+    "designScreen": null
+  },
+  {
+    "id": "242",
+    "name": "Partner-Security",
+    "title": "Partner Security",
+    "route": "/partner/security",
+    "designScreen": null
   }
 ]

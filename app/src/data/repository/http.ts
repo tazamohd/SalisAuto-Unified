@@ -95,7 +95,9 @@ export async function request<TResult>(
   const { acceptBody, anonymous, ...fetchInit } = init
   const headers = new Headers(init.headers)
   headers.set('accept', 'application/json')
-  if (init.body) headers.set('content-type', 'application/json')
+  /* A FormData body carries its own multipart boundary; forcing JSON here would
+   * make the server reject the upload. */
+  if (init.body && !(init.body instanceof FormData)) headers.set('content-type', 'application/json')
   const token = anonymous ? null : accessToken()
   if (token) headers.set('authorization', `Bearer ${token}`)
   if (init.idempotencyKey) headers.set('idempotency-key', init.idempotencyKey)

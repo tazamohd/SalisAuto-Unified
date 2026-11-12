@@ -1,19 +1,19 @@
 {
-  "total": 439,
+  "total": 441,
   "counts": {
     "DONE": 156,
     "NEEDS OWNERSHIP FIX": 219,
-    "MVP GAP": 5,
+    "MVP GAP": 7,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
   },
   "scopeClasses": {
-    "MVP": 275,
+    "MVP": 277,
     "FULL": 136,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-11-12",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -203,7 +203,7 @@
       "capability": "CAP-PORTALS",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 38,
+      "screens": 40,
       "dataBacked": 38,
       "endpoints": 17
     },
@@ -298,8 +298,8 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 439,
-      "attributed": 439,
+      "total": 441,
+      "attributed": 441,
       "ok": true
     },
     "endpoints": {

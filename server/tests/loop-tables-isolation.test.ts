@@ -102,6 +102,7 @@ function principal(scope: DataScope, org: Org, overrides: Partial<Principal> = {
     assigned: 'technician',
     self: 'customer',
     external: 'supplier',
+    partner: 'partner',
   }
   return {
     userId: overrides.userId ?? SEED.systemUserId,

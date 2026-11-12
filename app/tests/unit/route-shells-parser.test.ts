@@ -108,7 +108,7 @@ describe('against the real route table', () => {
   it('names no shell this repository does not have', () => {
     /* `KioskShell` was in the registry for months. Nothing that is not either a
      * real component or the two sentinels may appear again. */
-    const real = new Set([DEFAULT_SHELL, NO_SHELL, 'PortalShell', 'PublicShell', 'CustomerAppShell'])
+    const real = new Set([DEFAULT_SHELL, NO_SHELL, 'PortalShell', 'PublicShell', 'CustomerAppShell', 'PartnerShell'])
     expect([...new Set(shells.values())].filter((s) => !real.has(s))).toEqual([])
   })
 })
