@@ -74,6 +74,25 @@ match and deny every row.
 - `GET  /platform/system-health`
 - `GET  /platform/audit-log`
 
+### Control Room (platform operator console, `/control-room`)
+The client is `app/src/data/repository/apis-control-room.ts`, and the row shapes are in `rows-control-room.ts`. The server routes below were read from `server/src/routes/` on 2026-11-12.
+
+Served today and used by the Control Room:
+- `GET  /platform/organizations` → tenant rows (`controlRoomApi.tenants`).
+
+Also served today, and the planned screens should reuse them rather than add new routes:
+- `GET  /platform/organizations/:id`, `POST /platform/organizations/:id/suspend|activate`
+- `GET  /platform/registrations[/:id]`, `POST /platform/registrations/:id/verification/:state`, `POST /platform/registrations/:id/registry-check`
+- `GET  /platform/audit`
+- `GET|POST /platform/impersonation`, `DELETE /platform/impersonation/:id`
+
+Planned and not served. The live client throws `RepositoryError('unsupported')` for each of these, and the screen shows a "not served yet" state:
+- `GET  /platform/control-room/home` → `CrHome` (the decision queue, counts, component health, today's figures, on-call)
+- `POST /platform/control-room/decisions/:id` → take one queue decision; `DELETE` undoes it
+- `POST /platform/requests/approve` → body `{ids}`, bulk approval; undo by reverting the same ids
+- `POST /platform/support-tickets` → body `CrTicketDraft`; assigns the ticket and stamps the SLA due time by priority (P1 1 h, P2 4 h, P3 24 h)
+- Incidents, release notes, security, analytics, billing, partners, staff and on-call: owned by the Control Room screens that need them, and added here when they are built.
+
 ## Subscription (tenant admin)
 - `GET  /subscription` — current plan + entitlements + usage
 - `GET  /subscription/plans`

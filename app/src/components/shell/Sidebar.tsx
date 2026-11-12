@@ -15,8 +15,9 @@ export function useDesignNav(): DesignNavGroup[] {
   return useMemo(() => designNavFor(canScreen, featureOff), [canScreen, featureOff])
 }
 
-/** Focus ring on navy: 3px blue-bright, 2px offset (MASTER §7). */
-const FOCUS_ON_NAVY =
+/** Focus ring on navy: 3px blue-bright, 2px offset (MASTER §7). Exported for
+ *  the other navy navs (the Control Room's sidebar and rail). */
+export const FOCUS_ON_NAVY =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
 
 /** Secondary text on navy. `muted` is tuned for white and raised surfaces and
@@ -164,7 +165,9 @@ function CountBadge({ useCount }: { useCount: () => number | undefined }) {
   )
 }
 
-function SidebarFooter({ onNavigate, withThemeToggle }: { onNavigate?: () => void; withThemeToggle: boolean }) {
+/** Language, theme (in a drawer), sign-out and the signed-in user. Exported so
+ *  every navy sidebar ends the same way; the Control Room's reuses it. */
+export function SidebarFooter({ onNavigate, withThemeToggle }: { onNavigate?: () => void; withThemeToggle: boolean }) {
   const { t, rtl, toggleLanguage, theme, toggleTheme } = usePreferences()
   const { userName, roleMeta } = useSession()
   const row = cn(
