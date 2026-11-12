@@ -98,6 +98,34 @@ describe('design nav', () => {
     expect(forRole('customer')).toEqual([])
   })
 
+  it('keeps an item whose own page is denied when one of its tabs is allowed', () => {
+    const scheduleFor = (role: string) =>
+      designNavFor((screen) => canScreen(screen, role), (screen) => featureOff(screen))
+        .flatMap((g) => g.items)
+        .find((i) => i.key === 'schedule')
+    // `parts` may open Technicians & bays but not the technician schedule.
+    expect(canScreen('TechnicianSchedule', 'parts')).toBe(false)
+    expect(canScreen('Floor-Board', 'parts')).toBe(true)
+    const schedule = scheduleFor('parts')
+    expect(schedule?.route).toBe('/floor-board')
+    expect(schedule?.screen).toBe('Floor-Board')
+    expect(schedule?.tabs?.map((t) => t.route)).toEqual(['/floor-board'])
+    expect(designNavItemFor('/floor-board', designNavFor((s) => canScreen(s, 'parts'), () => false))?.key).toBe('schedule')
+  })
+
+  it('never takes away a destination a role may open', () => {
+    for (const role of ['owner', 'manager', 'advisor', 'technician', 'parts', 'accountant', 'callcenter', 'frontdesk']) {
+      const seen = new Set(
+        designNavFor((s) => canScreen(s, role), () => false).flatMap((g) =>
+          g.items.flatMap((i) => [i.screen, ...(i.tabs ?? []).map((t) => t.screen)])
+        )
+      )
+      for (const screen of [...ITEMS.map((i) => i.screen), ...TABS.map((t) => t.screen)]) {
+        if (canScreen(screen, role)) expect(seen.has(screen), `${role} ${screen}`).toBe(true)
+      }
+    }
+  })
+
   it('drops tabs a role cannot open', () => {
     const onlyInvoices = designNavFor((screen) => screen !== 'Receipts', () => false)
     const invoices = onlyInvoices.flatMap((g) => g.items).find((i) => i.key === 'invoices')

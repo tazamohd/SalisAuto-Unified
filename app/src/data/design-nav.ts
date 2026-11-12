@@ -367,7 +367,12 @@ export const PENDING_ROUTES: readonly { key: DesignNavKey; route: string; wants:
 
 /** The design nav as this session may see it: items and tabs the role cannot
  *  open, or whose feature the tenant switched off, are gone (not disabled),
- *  and a group left empty goes with them — the same rule as `navFor`. */
+ *  and a group left empty goes with them — the same rule as `navFor`.
+ *
+ *  Tabs are checked on their own, not through their item: a role that may
+ *  not open an item's first page but may open one of its tabs keeps the item,
+ *  and the link opens the first tab it may open. Folding pages into tabs must
+ *  not take away a destination the role had as a link of its own. */
 export function designNavFor(
   canScreen: (screen: string) => boolean,
   featureOff: (screen: string) => boolean
@@ -375,9 +380,13 @@ export function designNavFor(
   const open = (screen: string) => canScreen(screen) && !featureOff(screen)
   return DESIGN_NAV.map((group) => ({
     ...group,
-    items: group.items
-      .filter((item) => open(item.screen))
-      .map((item) => (item.tabs ? { ...item, tabs: item.tabs.filter((t) => open(t.screen)) } : item)),
+    items: group.items.flatMap((item): DesignNavItem[] => {
+      if (!item.tabs) return open(item.screen) ? [item] : []
+      const tabs = item.tabs.filter((t) => open(t.screen))
+      if (open(item.screen)) return [{ ...item, tabs }]
+      const first = tabs[0]
+      return first ? [{ ...item, route: first.route, screen: first.screen, tabs }] : []
+    }),
   })).filter((group) => group.items.length > 0)
 }
 

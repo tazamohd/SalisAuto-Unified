@@ -5,6 +5,8 @@ import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
 import { activeDemoAccount } from '@/data/demo-accounts'
 import {
+  APPROVALS_ROUTE,
+  APPROVALS_SCREEN,
   designNavFor,
   designNavItemFor,
   designNavMatches,
@@ -15,6 +17,7 @@ import {
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { BrandWordmark } from './BrandLogo'
+import { useApprovalsWaiting } from './Topbar'
 
 /** The design nav, filtered to what this session may open. */
 export function useDesignNav(): DesignNavGroup[] {
@@ -71,6 +74,7 @@ export function Sidebar({
         <Wordmark onNavigate={onNavigate} />
         <BranchSwitcher onNavigate={onNavigate} />
         <MenuSearch value={query} onChange={setQuery} />
+        {inDrawer ? <DrawerApprovalsLink active={pathname === APPROVALS_ROUTE} onNavigate={onNavigate} /> : null}
         <div className="flex flex-col gap-1.5">
           {shown.map(({ group, items }) => {
             const holdsActive = items.some((item) => item.key === activeKey)
@@ -129,6 +133,33 @@ export function Sidebar({
       </nav>
       <SidebarFooter onNavigate={onNavigate} withThemeToggle={inDrawer} />
     </aside>
+  )
+}
+
+/** Approvals left the sidebar for the desktop header bar. Below 860px that
+ *  bar is replaced by the mobile app bar, which has no room for it, so the
+ *  drawer carries the inbox for the roles that may open it. */
+function DrawerApprovalsLink({ active, onNavigate }: { active: boolean; onNavigate?: () => void }) {
+  const { t } = usePreferences()
+  const { canScreen } = useSession()
+  const waiting = useApprovalsWaiting()
+  if (!canScreen(APPROVALS_SCREEN)) return null
+  return (
+    <Link
+      to={APPROVALS_ROUTE}
+      onClick={onNavigate}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'flex min-h-11 flex-shrink-0 items-center gap-3 rounded-md px-3 text-sm no-underline',
+        'transition-colors duration-200 motion-reduce:transition-none',
+        FOCUS_ON_NAVY,
+        active ? 'bg-salis-blue font-semibold text-white' : 'text-white/85 hover:bg-sidebar-hover hover:text-white'
+      )}
+    >
+      <Icon name="Inbox" size={20} className="flex-shrink-0" />
+      <span className="min-w-0 flex-1 truncate">{t('Approval Inbox')}</span>
+      {waiting > 0 ? <CountBadge useCount={() => waiting} /> : null}
+    </Link>
   )
 }
 

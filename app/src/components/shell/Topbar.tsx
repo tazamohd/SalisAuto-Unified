@@ -66,18 +66,30 @@ export function Topbar() {
   )
 }
 
-/** The approvals inbox, moved out of the sidebar (Sidebar Redesign, option
- *  B). The orange count is the server's own queue — the same query the inbox
- *  runs — so it is drawn only on a live API, and only while non-zero. */
-function ApprovalsButton({ onClick }: { onClick: () => void }) {
-  const { t } = usePreferences()
+/** How often the shell re-reads the approvals queue for its count. The shell
+ *  stays mounted across navigation and the app does not refetch on window
+ *  focus, and decisions are made on screens that do not invalidate this
+ *  query, so without a poll the count would hold whatever it read first. */
+const APPROVALS_POLL_MS = 60_000
+
+/** Items in the server's approvals queue the caller may decide — the same
+ *  query the inbox runs. `0` without a live API: there is no queue to count. */
+export function useApprovalsWaiting(): number {
   const queue = useQuery<ApprovalQueue>({
     queryKey: ['approvals', 'queue'],
     queryFn: () => approvals!.list(),
     enabled: Boolean(approvals),
     retry: false,
+    refetchInterval: APPROVALS_POLL_MS,
   })
-  const waiting = queue.data?.rows.filter((row) => row.approval.canApprove).length ?? 0
+  return queue.data?.rows.filter((row) => row.approval.canApprove).length ?? 0
+}
+
+/** The approvals inbox, moved out of the sidebar (Sidebar Redesign, option
+ *  B). The orange count is drawn only on a live API, and only while non-zero. */
+function ApprovalsButton({ onClick }: { onClick: () => void }) {
+  const { t } = usePreferences()
+  const waiting = useApprovalsWaiting()
   return (
     <HeaderIconButton
       label={waiting > 0 ? `${t('Approval Inbox')} · ${waiting}` : t('Approval Inbox')}

@@ -180,6 +180,20 @@ describe('AppShell — mobile', () => {
     expect(within(bar).getByRole('button', { name: 'Back' })).toBeInTheDocument()
   })
 
+  it('carries the approvals inbox in the drawer, for a role that may open it', async () => {
+    setViewportWidth(375)
+    mount('/dashboard')
+    const drawer = document.getElementById('app-nav-drawer') as HTMLElement
+    expect(within(drawer).getByRole('link', { name: 'Approval Inbox' })).toHaveAttribute('href', '/approval-inbox')
+  })
+
+  it('leaves approvals out of the drawer for a role that may not open it', () => {
+    setViewportWidth(375)
+    mount('/dashboard', { role: 'technician' })
+    const drawer = document.getElementById('app-nav-drawer') as HTMLElement
+    expect(within(drawer).queryByRole('link', { name: 'Approval Inbox' })).toBeNull()
+  })
+
   it('publishes the tab bar height so the Toast stacks above it', () => {
     setViewportWidth(375)
     mount('/dashboard')
