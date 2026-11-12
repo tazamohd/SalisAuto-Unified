@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 785,
-    "cases": 8136,
+    "cases": 8149,
     "byKind": {
       "INVENTORY_INTEGRITY": 320,
       "ACCESSIBILITY": 21,
       "E2E": 634,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5936,
+      "UNIT_OR_API": 5949,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -5289,8 +5289,13 @@
         "AppShell — mobile"
       ],
       "cases": [
-        "draws the three design groups with each link in both languages",
+        "draws the option B groups with one-line links in the reading language",
         "leads with the Arabic name in an Arabic session",
+        "starts Settings collapsed and toggles a group from its heading",
+        "filters the menu by a link name or a page folded into it",
+        "draws the folded-in pages as tabs and keeps the owning link lit",
+        "draws no tab strip on a record below a tab",
+        "opens the approvals inbox from the header",
         "marks the current route with aria-current and the blue fill",
         "leaves out links the role cannot open",
         "has one orange primary in the header, and it opens check-in",
@@ -5298,11 +5303,13 @@
         "swaps the sidebar for the app bar and the four-tab bar",
         "opens the nav drawer from «المزيد»",
         "titles a nav screen in the app bar and gives a deeper one a back button",
+        "carries the approvals inbox in the drawer, for a role that may open it",
+        "leaves approvals out of the drawer for a role that may not open it",
         "publishes the tab bar height so the Toast stacks above it",
         "lets a screen action bar take the bottom edge, then hands it back",
         "returns to the sidebar when the viewport widens"
       ],
-      "caseCount": 12,
+      "caseCount": 19,
       "touches": [
         {
           "method": null,
@@ -5316,8 +5323,33 @@
         },
         {
           "method": null,
+          "path": "/users-teams",
+          "norm": "users-teams"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
+        {
+          "method": null,
+          "path": "/receipts",
+          "norm": "receipts"
+        },
+        {
+          "method": null,
           "path": "/job-cards/JC-1042",
           "norm": "job-cards/*"
+        },
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
         },
         {
           "method": null,
@@ -13778,16 +13810,37 @@
         "design nav"
       ],
       "cases": [
-        "draws the canvas: three groups, six · seven · seven links",
-        "points every link at a registered screen on its own route",
+        "draws option B: ten groups, twenty-seven links",
+        "points every link and tab at a registered screen on its own route",
+        "opens each item on its first tab, and no route belongs to two items",
         "names every link in both languages with a registered icon",
         "lists each stand-in route against the item that uses it",
         "drops links a role cannot open and the groups they empty, as navFor does",
+        "keeps an item whose own page is denied when one of its tabs is allowed",
+        "never takes away a destination a role may open",
+        "drops tabs a role cannot open",
         "drops links whose feature the tenant switched off",
-        "resolves a nested path to the nav item that owns it"
+        "resolves a nested path to the nav item that owns it",
+        "finds the tab a path is on and tells nav roots from records",
+        "matches a menu search against names and folded-in tabs"
       ],
-      "caseCount": 7,
+      "caseCount": 13,
       "touches": [
+        {
+          "method": null,
+          "path": "/floor-board",
+          "norm": "floor-board"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
         {
           "method": null,
           "path": "/job-cards",
@@ -13807,12 +13860,28 @@
           "method": null,
           "path": "/nowhere",
           "norm": "nowhere"
+        },
+        {
+          "method": null,
+          "path": "/call-center/logs",
+          "norm": "call-center/logs"
+        },
+        {
+          "method": null,
+          "path": "/call-center",
+          "norm": "call-center"
         }
       ],
       "touchesRoles": [
+        "parts",
         "owner",
         "technician",
-        "customer"
+        "customer",
+        "manager",
+        "advisor",
+        "accountant",
+        "callcenter",
+        "frontdesk"
       ]
     },
     {

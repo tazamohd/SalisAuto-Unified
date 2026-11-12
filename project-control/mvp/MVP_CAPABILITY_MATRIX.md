@@ -6,8 +6,8 @@ Generated: 2026-11-12 from `project-control/MASTER_REGISTRY.json` (generator: `a
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 158 | 34.2% |
-| NEEDS OWNERSHIP FIX | 233 | 50.4% |
+| DONE | 159 | 34.4% |
+| NEEDS OWNERSHIP FIX | 232 | 50.2% |
 | MVP GAP | 12 | 2.6% |
 | EXTERNAL DEPENDENCY | 7 | 1.5% |
 | POST-MVP | 28 | 6.1% |
@@ -29,8 +29,8 @@ Registry status rungs (source of truth, not reclassified silently):
 | Registry status | Count | MVP class mapping |
 |---|---:|---|
 | PRODUCTION_READY | 29 | DONE |
-| TESTED | 62 | DONE |
-| DATA_BACKED | 233 | NEEDS OWNERSHIP FIX |
+| TESTED | 63 | DONE |
+| DATA_BACKED | 232 | NEEDS OWNERSHIP FIX |
 | IMPLEMENTED | 79 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
