@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-463 capabilities · 463 rendering · 0 placeholder · 325 data-backed.
+463 capabilities · 463 rendering · 0 placeholder · 329 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -240,9 +240,9 @@
 | WorkshopReports | `/workshop-reports` | app | reports | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
 | WorkshopSignature | `/workshop-signature` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
 | WorkspaceSelection | `/workspace-selection` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
-| Blocked-Work | `/blocked-work` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 11 roles | route | IMPLEMENTED |
-| Reception-Queue | `/reception-queue` | app | appointments | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 8 roles | route | IMPLEMENTED |
-| BookAppointment | `/book-appointment` | app | appointments | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 8 roles | route | IMPLEMENTED |
+| Blocked-Work | `/blocked-work` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
+| Reception-Queue | `/reception-queue` | app | appointments | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
+| BookAppointment | `/book-appointment` | app | appointments | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | Floor-Board | `/floor-board` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | GatePass | `/gate-pass` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | Claim-Settlement | `/claims/settlements` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
@@ -262,7 +262,7 @@
 | Parts-Quotes | `/parts-quotes/:requestId` | app | network | DONE | MISSING | DONE | VERIFIED | PARTIAL | DONE | 7 roles | route | DATA_BACKED |
 | Goods-Receipt | `/goods-receipt/:poId` | app | procurement | DONE | MISSING | DONE | PARTIAL | PARTIAL | DONE | 8 roles | route | DATA_BACKED |
 | EstimateApproval | `/estimate-approval` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
-| WaitingRoomBoard | `/waiting-room` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| WaitingRoomBoard | `/waiting-room` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | SharedVehicleHistory | `/shared-vehicle-history` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Dashboard Home | `/dashboard-home` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 13 roles | route | DATA_BACKED |
 | Welcome Page | `/welcome-page` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 13 roles | route | DATA_BACKED |

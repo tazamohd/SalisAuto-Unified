@@ -145,6 +145,11 @@ const OWNS_MOBILE_CHROME: ReadonlySet<string> = new Set<string>([
   '/fleet-contract',
   '/fleet-plan',
   '/fleet-invoice',
+  /* CustomerProfile.Mobile.dc.html — the staff-side customer profile:
+   * `MobileSubHeader` (back, name, call) over one scroller over the action
+   * bar's «New job card». No overflow control is drawn, so the menu opener is
+   * the tablet gate's. */
+  '/customer-detail',
 ])
 
 export function ownsMobileChrome(pathname: string): boolean {

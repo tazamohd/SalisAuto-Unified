@@ -3496,6 +3496,10 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Booked today": "محجوز اليوم",
   "Open profile": "فتح الملف",
   "Your desk": "مكتبك",
+  "Loading the garage’s services and bays…": "جارٍ تحميل خدمات الورشة ومسارات الخدمة…",
+  "Could not load the garage’s services and bays": "تعذّر تحميل خدمات الورشة ومسارات الخدمة",
+  "No services or bays set up yet": "لم تُضبط خدمات أو مسارات خدمة بعد",
+  "You can still book: type the service and the bay, and set them up later in the workshop settings.": "يمكنك الحجز مع ذلك: اكتب الخدمة ومسار الخدمة، واضبطهما لاحقًا في إعدادات الورشة.",
   /* ClaimSubmit's empty state */
   "No insurance policies yet": "لا توجد وثائق تأمين بعد",
   "A claim is filed against a policy. Add the policy on the Policies tab of Insurance claims, then come back to file.": "تُقدَّم المطالبة على وثيقة تأمين. أضف الوثيقة من تبويب الوثائق في مطالبات التأمين، ثم عد لتقديم المطالبة.",

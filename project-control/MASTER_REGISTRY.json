@@ -11,15 +11,15 @@
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
-    "mockOnly": 8,
+    "mockOnly": 5,
     "noBackend": 0,
-    "dataBacked": 325,
+    "dataBacked": 329,
     "e2eCovered": 463,
     "contentAsserted": 441,
     "renderedWithoutAssertion": 22,
-    "hasLoadingState": 333,
-    "hasErrorState": 328,
-    "hasEmptyState": 333,
+    "hasLoadingState": 334,
+    "hasErrorState": 329,
+    "hasEmptyState": 334,
     "hasSuccessState": 89,
     "axeSwept": 439,
     "successStateOwed": 0,
@@ -3054,6 +3054,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointments",
         "customers",
         "invoices",
         "jobs",
@@ -16341,8 +16342,12 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "job-holds/:id/release",
+        "jobs/:id/holds",
+        "workshop/blocked-work"
+      ],
       "crud": {
         "create": false,
         "read": true,
@@ -16366,13 +16371,12 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
-        "MOCK_ONLY"
+        "NO_CONTENT_ASSERTION"
       ]
     },
     {
@@ -16415,8 +16419,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "reception/queue",
+        "waiting-room/displays"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -16440,13 +16447,12 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
-        "MOCK_ONLY"
+        "NO_CONTENT_ASSERTION"
       ]
     },
     {
@@ -16484,13 +16490,16 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "DONE",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "serviceBays",
+        "services"
+      ],
       "crud": {
         "create": true,
         "read": true,
@@ -16514,13 +16523,12 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
-        "MOCK_ONLY"
+        "NO_CONTENT_ASSERTION"
       ]
     },
     {
@@ -16568,7 +16576,8 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "technicians"
+        "technicians",
+        "workshop/blocked-work"
       ],
       "crud": {
         "create": true,
@@ -17972,8 +17981,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "public/waiting-room/:id"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -17997,13 +18008,12 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_CONTENT_ASSERTION",
-        "CONTENT_ONLY"
+        "NO_CONTENT_ASSERTION"
       ]
     },
     {

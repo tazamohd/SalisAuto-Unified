@@ -4607,10 +4607,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
-      "MOCK_ONLY"
+      "NO_CONTENT_ASSERTION"
     ],
     "inNav": true,
     "designSource": null,
@@ -4629,10 +4628,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
-      "MOCK_ONLY"
+      "NO_CONTENT_ASSERTION"
     ],
     "inNav": true,
     "designSource": "project/workshop-flow/Arrivals.dc.html",
@@ -4651,10 +4649,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
-      "MOCK_ONLY"
+      "NO_CONTENT_ASSERTION"
     ],
     "inNav": false,
     "designSource": "project/workshop-flow/BookAppointment.dc.html",
@@ -5078,10 +5075,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_CONTENT_ASSERTION",
-      "CONTENT_ONLY"
+      "NO_CONTENT_ASSERTION"
     ],
     "inNav": false,
     "designSource": null,

@@ -221,6 +221,7 @@ export function AppointmentForm({
   layout = 'modal',
   compact = false,
   onBooked,
+  notice,
 }: {
   open: boolean
   onClose: () => void
@@ -238,6 +239,8 @@ export function AppointmentForm({
   compact?: boolean
   /** `page` only: called with what was booked, in place of `onClose`. */
   onBooked?: (booking: BookedSummary) => void
+  /** `page` only: shown above the first section — the page's own notice. */
+  notice?: ReactNode
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -607,6 +610,7 @@ export function AppointmentForm({
       <BookingPageLayout
         form={form}
         compact={compact}
+        notice={notice}
         technicianLabel={technicianOptions.find((option) => option.value === form.values.technicianId)?.label}
         sections={[
           { title: 'Customer & vehicle', body: customerFields },
@@ -764,12 +768,14 @@ export function AppointmentForm({
 function BookingPageLayout({
   form,
   compact,
+  notice,
   technicianLabel,
   sections,
   extra,
 }: {
   form: ReturnType<typeof useZodForm<AppointmentFormValues, AppointmentFormOutput>>
   compact: boolean
+  notice?: ReactNode
   technicianLabel?: string
   sections: readonly { title: string; body: ReactNode }[]
   extra: ReactNode
@@ -828,6 +834,7 @@ function BookingPageLayout({
       <Form form={form} className="flex min-h-0 flex-1 flex-col gap-0">
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
           <FormErrorSummary />
+          {notice}
           {body}
           {extra}
         </div>
@@ -848,6 +855,7 @@ function BookingPageLayout({
     <Form form={form}>
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+          {notice}
           {body}
           {extra}
         </div>

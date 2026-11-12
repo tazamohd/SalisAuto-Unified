@@ -213,6 +213,7 @@ const REGISTRY_ALIAS = new Map([
   ['CustomerHome', 'CustomerApp.Home'],
   ['CustomerPay', 'CustomerApp.Orders'],
   ['CustomerBooking', 'CustomerPortal.Booking'],
+  ['CustomerEstimate', 'EstimateApproval'],
   ['PartsQuotes', 'PartsNetwork.Quotations'],
   ['RevenueReport', 'SalesReports'],
   ['ShiftRoster', 'Staff-Scheduling'],
@@ -231,7 +232,16 @@ const REGISTRY_ALIAS = new Map([
   ['ProfitLoss', 'Profit-Analysis'],
   ['Claims', 'Insurance-Claims'],
   ['ClaimSettlement', 'Claim-Settlement'],
+  // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
+  ['CustomerProfile', 'CustomerDetail'],
 ])
+
+/** Boards whose screen is public by design: reached from a link with no
+ *  session, so there is no signed-in role to gate and an RBAC module would be
+ *  a fiction. Exempt from that one check only, and only while the registry
+ *  still calls the entry `surface: 'public'` — a staff screen listed here by
+ *  mistake still owes its module. Decided by the owner, 2026-11-12. */
+const PUBLIC_BY_DESIGN = new Set(['CustomerEstimate'])
 
 const entryFor = (screen) => {
   const names = [screen, ...(ALIASES_OF.get(screen) ?? [])]
@@ -303,7 +313,8 @@ for (const name of screens) {
     if (boards.mobile && !pointsAt(entry.designMobileSource, boards.mobile))
       gaps.push(`designMobileSource is not ${boards.mobile}`)
     if ((entry.flags ?? []).includes('PLACEHOLDER')) gaps.push('flagged PLACEHOLDER')
-    if (!entry.module || entry.module === 'ungated') gaps.push('no RBAC module')
+    const publicByDesign = PUBLIC_BY_DESIGN.has(name) && entry.surface === 'public'
+    if (!publicByDesign && (!entry.module || entry.module === 'ungated')) gaps.push('no RBAC module')
     if (!Array.isArray(entry.dataSource) || entry.dataSource.length === 0)
       gaps.push('no dataSource')
     for (const state of ['loadingState', 'emptyState', 'errorState', 'successState']) {

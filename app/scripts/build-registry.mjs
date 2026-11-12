@@ -399,6 +399,7 @@ const CANVAS_NAME = new Map([
   ['CustomerApp.Home', 'CustomerHome'],
   ['CustomerApp.Orders', 'CustomerPay'],
   ['CustomerPortal.Booking', 'CustomerBooking'],
+  ['EstimateApproval', 'CustomerEstimate'],
   ['PartsNetwork.Quotations', 'PartsQuotes'],
   ['SalesReports', 'RevenueReport'],
   ['Staff-Scheduling', 'ShiftRoster'],
@@ -416,6 +417,8 @@ const CANVAS_NAME = new Map([
   ['Profit-Analysis', 'ProfitLoss'],
   ['Insurance-Claims', 'Claims'],
   ['Claim-Settlement', 'ClaimSettlement'],
+  // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
+  ['CustomerDetail', 'CustomerProfile'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
@@ -862,7 +865,11 @@ const BESPOKE_APIS = (() => {
      * continuation line inside one is indented further. Anchoring on that keeps
      * `reportUrl(` on its own line from reading as a method of its own and
      * taking the endpoint with it. */
-    const methods = [...body.matchAll(/\n {4}(?:async )?(\w+)\(/g)]
+    /* Both method shapes the factories use: shorthand (`list() {`) and an
+     * arrow property (`queue: () => request(…)`, as `createWorkshopFloorApi`
+     * writes every one of its methods). Reading only the first left that
+     * accessor's screens with no data source at all. */
+    const methods = [...body.matchAll(/\n {4}(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g)]
     const byMethod = new Map()
     methods.forEach((m, i) => {
       const segment = body.slice(m.index, i + 1 < methods.length ? methods[i + 1].index : body.length)

@@ -8,7 +8,7 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-004 | CRITICAL | 8 rendered capabilities are mock-only | 05 | W2 |
+| BLK-004 | CRITICAL | 5 rendered capabilities are mock-only | 05 | W2 |
 | BLK-012 | HIGH | 22 rendering capabilities are visited but assert nothing | 07 | W2 |
 | BLK-006 | HIGH | 1 built screens owe their designed mobile layout | 18 | W3 |
 | BLK-010 | MEDIUM | 5 screen files are unreachable from any route | 02 | W0 |
@@ -23,9 +23,9 @@ _None — every product screen has a backend collection._
 
 | Flag | Count | Meaning |
 |---|---|---|
-| CONTENT_ONLY | 73 | auth or public surface: renders content, reads no collection by design |
+| CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
 | NO_CONTENT_ASSERTION | 22 | the route is visited but nothing is asserted about it |
-| MOCK_ONLY | 8 | renders, but from fixtures rather than an API |
+| MOCK_ONLY | 5 | renders, but from fixtures rather than an API |
 | TABLET_MISSING | 3 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | ARABIC_MISSING | 2 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
 | DESKTOP_ONLY | 1 | renders on desktop with no mobile treatment |
