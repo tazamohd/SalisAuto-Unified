@@ -50,9 +50,9 @@ describe('AccountTree', () => {
     const { container } = renderWithProviders(<AccountTree groups={groups} accounts={accounts} />)
     const row = (key: string) => container.querySelector<HTMLElement>(`li[data-group="${key}"]`)!
     /* 250.50 + 49.50 */
-    expect(within(row('G-RECV')).getByText('SAR 300.00')).toBeInTheDocument()
+    expect(within(row('G-RECV')).getByText('300.00 SAR')).toBeInTheDocument()
     /* 100.00 + 300.00 */
-    expect(within(row('G-ASSETS')).getByText('SAR 400.00')).toBeInTheDocument()
+    expect(within(row('G-ASSETS')).getByText('400.00 SAR')).toBeInTheDocument()
   })
 
   it('collapsing a group hides what it holds but keeps its total', async () => {
@@ -61,7 +61,7 @@ describe('AccountTree', () => {
     await user.click(screen.getByRole('button', { name: 'Collapse group Receivables' }))
     expect(order(container)).toEqual(['G-ASSETS', '1000', 'G-RECV', '2000'])
     const recv = container.querySelector<HTMLElement>('li[data-group="G-RECV"]')!
-    expect(within(recv).getByText('SAR 300.00')).toBeInTheDocument()
+    expect(within(recv).getByText('300.00 SAR')).toBeInTheDocument()
   })
 
   it('hides filtered-out accounts, and groups left empty, without changing the roll-up', () => {
@@ -70,7 +70,7 @@ describe('AccountTree', () => {
     )
     expect(order(container)).toEqual(['G-ASSETS', '1000', '2000'])
     const assets = container.querySelector<HTMLElement>('li[data-group="G-ASSETS"]')!
-    expect(within(assets).getByText('SAR 400.00')).toBeInTheDocument()
+    expect(within(assets).getByText('400.00 SAR')).toBeInTheDocument()
   })
 
   it('keeps an empty group listed, so it can be opened, until a search is on', () => {

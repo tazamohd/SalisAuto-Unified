@@ -146,7 +146,7 @@ describe('PurchaseAgentPriceCompare', () => {
     expect(await screen.findByText('Brake Pads (Front)')).toBeInTheDocument()
     expect(screen.getByText('NQT-0001')).toBeInTheDocument()
     expect(screen.getByText('Lowest')).toBeInTheDocument()
-    expect(screen.getByText('SAR 6.00')).toBeInTheDocument()
+    expect(screen.getByText('6.00 SAR')).toBeInTheDocument()
     /* Tiles are the server totals, not a count of the one request shown. */
     expect(screen.getByText('31')).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/saved|savings of/i)
@@ -182,7 +182,7 @@ describe('PurchaseAgentReports', () => {
     renderWithProviders(<PurchaseAgentReports />, { role: 'procurement' })
 
     expect(await screen.findByText('2026-08')).toBeInTheDocument()
-    expect(screen.getAllByText('SAR 11,500.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('11,500.00 SAR').length).toBeGreaterThan(0)
     /* 12,960 minutes is 9.0 days — one division, at the boundary. */
     expect(screen.getAllByText('9.0').length).toBeGreaterThan(0)
     expect(screen.getByText(/No savings figure is shown/)).toBeInTheDocument()
@@ -268,6 +268,6 @@ describe('PartsMarketplace', () => {
 
     expect(await screen.findByText('No pending offers')).toBeInTheDocument()
     expect(screen.getByText(/Nothing here is a listing someone typed in/)).toBeInTheDocument()
-    expect(container.textContent).not.toMatch(/SAR \d/)
+    expect(container.textContent).not.toMatch(/\d SAR/)
   })
 })

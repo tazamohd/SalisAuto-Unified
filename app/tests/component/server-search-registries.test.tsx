@@ -131,7 +131,7 @@ beforeEach(() => {
       id: `EST-DQ${pad(n)}`,
       cust: `Deepcust ${pad(n)}`,
       veh: `Deepveh ${pad(n)}`,
-      amount: 'SAR 100',
+      amount: '100 SAR',
       status: 'draft',
     })),
     technicians: range(REGISTRY_ROWS).map((n) => ({

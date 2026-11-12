@@ -1,6 +1,6 @@
 /** Moves and items (finance F1-04): Odoo's `account.move` / `account.move.line`
  *  fields on the posted ledger, written once at posting, and the two mutable
- *  twin tables that hold the state a frozen row cannot (`drizzle/0149`).
+ *  twin tables that hold the state a frozen row cannot (`drizzle/0150`).
  *
  *  Through the real routes on the demo organization. Matching a payment against
  *  its invoice is F1-07, so after a payment the invoice's `payment_state` stays

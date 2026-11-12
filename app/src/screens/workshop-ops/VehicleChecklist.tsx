@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
@@ -55,9 +55,9 @@ function pointsFrom(text: string): ChecklistPoint[] {
 }
 
 function statusBadge(t: (s: string) => string, row: Checklist) {
-  if (row.status === 'in_progress') return <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('In Progress')}</Badge>
-  if (row.failCount > 0) return <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Needs Work')}</Badge>
-  return <Badge background="var(--salis-blue)" color="white">{t('Completed')}</Badge>
+  if (row.status === 'in_progress') return <StatusChip tone="progress">{t('In Progress')}</StatusChip>
+  if (row.failCount > 0) return <StatusChip tone="attention">{t('Needs Work')}</StatusChip>
+  return <StatusChip tone="done">{t('Completed')}</StatusChip>
 }
 
 export function VehicleChecklist() {

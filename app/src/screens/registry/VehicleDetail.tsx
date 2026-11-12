@@ -1,14 +1,19 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { DetailPage, type DetailRecord, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
-import { Badge, StatusBadge } from '@/components/ui/Badge'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { MonoId } from '@/components/ui/MonoId'
+import { CHECK_IN_ROUTE } from '@/data/design-nav'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { Skeleton } from '@/components/ui/States'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
 import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
+import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { Comments, type Comment } from '@/components/ui/Comments'
-import { MediaGallery, type MediaItem } from '@/components/ui/MediaGallery'
 import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -21,6 +26,7 @@ import { DocumentVerificationPanel } from './DocumentVerificationPanel'
 import { VehicleExpiryPanel } from './VehicleExpiryPanel'
 import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
+import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
 import { VehiclePartyFormModal } from './VehiclePartyForm'
 import { ROLE_LABELS } from './vehicle-party-roles'
 import { VehicleMaintenance } from './VehicleMaintenance'
@@ -80,6 +86,7 @@ export function VehicleDetail() {
   const [params] = useSearchParams()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [booking, setBooking] = useState(false)
   /* The party-roles panel: `null` closed, `{}` adding, `{ party }` editing. */
   const [partyModal, setPartyModal] = useState<{ party?: VehicleParty } | null>(null)
   const { confirm } = useModal()
@@ -146,17 +153,21 @@ export function VehicleDetail() {
     [worked, vehicleOwner, vehicleMake, t]
   )
 
-  const attachments: AttachmentFile[] = useMemo(
-    () =>
-      vehicleMake
-        ? [
-            { id: 'att-1', name: 'registration_card.pdf', size: '1.5 MB', type: 'PDF' },
-            { id: 'att-2', name: 'insurance_policy.pdf', size: '2.8 MB', type: 'PDF' },
-            { id: 'att-3', name: 'vehicle_photo.jpg', size: '4.2 MB', type: 'Image' },
-          ]
-        : [],
-    [vehicleMake]
-  )
+  /* The papers actually filed against this car through Document Management;
+   * nothing is invented when none have been uploaded. */
+  const linkedDocuments = useLinkedDocuments('vehicle', vehicleId, can('admin', 'v'))
+
+  const onDownloadDocument = (file: AttachmentFile) => {
+    const row = linkedDocuments.rowById(file.id)
+    if (!row) return
+    void downloadDocument(row).catch((cause: unknown) => {
+      toast.show({
+        title: t('Download failed'),
+        description: cause instanceof Error ? cause.message : String(cause),
+        error: true,
+      })
+    })
+  }
 
   const comments: Comment[] = useMemo(
     () =>
@@ -169,19 +180,6 @@ export function VehicleDetail() {
           }))
         : [],
     [worked, vehicleOwner, vehicleMake, t]
-  )
-
-  const mediaItems: MediaItem[] = useMemo(
-    () =>
-      vehicleMake
-        ? [
-            { id: 'photo-1', src: '/images/vehicle-front.jpg', alt: t('Front view'), caption: t('Front view') },
-            { id: 'photo-2', src: '/images/vehicle-side.jpg', alt: t('Side view'), caption: t('Side view') },
-            { id: 'photo-3', src: '/images/vehicle-rear.jpg', alt: t('Rear view'), caption: t('Rear view') },
-            { id: 'photo-4', src: '/images/vehicle-interior.jpg', alt: t('Interior'), caption: t('Interior') },
-          ]
-        : [],
-    [vehicleMake, t]
   )
 
   if (vehicles.isLoading) return <DetailPage title={t('All Vehicles')} loading />
@@ -211,6 +209,23 @@ export function VehicleDetail() {
 
   const id = vehicleId
 
+  const canBook = can('appointments', 'c')
+  const canJobCard = can('jobcards', 'c')
+  /* The profile's one orange action is «بطاقة عمل · New job card»: a job card
+   * starts at check-in. Booking is the secondary route to the same visit. */
+  const jobCardButton = (
+    <Button onClick={() => navigate(CHECK_IN_ROUTE)}>
+      <Icon name="Plus" size={16} />
+      <Bilingual inline en="New job card" ar="بطاقة عمل" subClassName="text-current opacity-80" />
+    </Button>
+  )
+  const bookButton = (
+    <Button variant="secondary" onClick={() => setBooking(true)}>
+      <Icon name="CalendarPlus" size={16} />
+      <Bilingual inline en="Book Appointment" />
+    </Button>
+  )
+
   const summary: DetailStat[] = [
     {
       label: 'Odometer',
@@ -239,15 +254,15 @@ export function VehicleDetail() {
   const jobRecords: DetailRecord[] = worked.map((job) => ({
     id: job.id,
     to: `/job-detail?id=${encodeURIComponent(job.id)}`,
-    primary: <span dir="ltr">{job.id}</span>,
+    primary: <MonoId id={job.id} />,
     secondary: t(job.svc.replace(/_/g, ' ')),
-    badge: <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />,
+    badge: <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>,
   }))
 
   const estimateRecords: DetailRecord[] = quoted.map((estimate) => ({
     id: estimate.id,
     to: `/estimate-detail?id=${encodeURIComponent(estimate.id)}`,
-    primary: <span dir="ltr">{estimate.id}</span>,
+    primary: <MonoId id={estimate.id} />,
     secondary: estimate.cust,
     meta: (
       <Money sar={parseSar(estimate.amount)} className="text-[13px] font-semibold text-heading" />
@@ -288,9 +303,13 @@ export function VehicleDetail() {
   const partyRolesPanel = (
     <div className="flex flex-col gap-2">
       {partiesQuery.isLoading ? (
-        <p className="text-[13px] text-muted">{t('Loading...')}</p>
+        <div aria-busy="true" className="flex flex-col gap-2">
+          <Skeleton className="h-10" />
+          <Skeleton className="h-10" />
+          <span className="sr-only" role="status">{t('Loading...')}</span>
+        </div>
       ) : parties.length === 0 ? (
-        <p className="text-[13px] text-muted">{t('No party roles recorded yet.')}</p>
+        <p className="m-0 text-[13px] text-muted">{t('No party roles recorded yet.')}</p>
       ) : (
         parties.map((partyRow: VehicleParty) => (
           <div
@@ -301,12 +320,11 @@ export function VehicleDetail() {
               <div className="flex items-center gap-2">
                 <span className="text-[13px] font-semibold text-heading">{t(ROLE_LABELS[partyRow.role])}</span>
                 {partyRow.active ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-salis-blue">
-                    <Icon name="CheckCircle" size={12} />
+                  <StatusChip tone="progress" icon={<Icon name="CheckCircle" size={12} />}>
                     {t('Active')}
-                  </span>
+                  </StatusChip>
                 ) : (
-                  <span className="text-[11px] font-semibold text-muted">{t('Ended')}</span>
+                  <StatusChip tone="neutral">{t('Ended')}</StatusChip>
                 )}
               </div>
               <div className="truncate text-[12px] text-muted">
@@ -320,7 +338,7 @@ export function VehicleDetail() {
                   type="button"
                   aria-label={t('Edit role')}
                   onClick={() => setPartyModal({ party: partyRow })}
-                  className="rounded-md p-1.5 text-muted hover:text-heading"
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted hover:text-heading focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
                 >
                   <Icon name="Pencil" size={14} />
                 </button>
@@ -328,7 +346,7 @@ export function VehicleDetail() {
                   type="button"
                   aria-label={t('Remove role')}
                   onClick={() => void handleRemoveParty(partyRow)}
-                  className="rounded-md p-1.5 text-muted hover:text-salis-orange"
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted hover:text-orange-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
                 >
                   <Icon name="Trash2" size={14} />
                 </button>
@@ -339,9 +357,9 @@ export function VehicleDetail() {
       )}
       {canEditParties ? (
         <div>
-          <Button variant="subtle" onClick={() => setPartyModal({})}>
+          <Button variant="secondary" onClick={() => setPartyModal({})}>
             <Icon name="UserPlus" size={14} />
-            {t('Add role')}
+            <Bilingual inline en="Add role" />
           </Button>
         </div>
       ) : null}
@@ -389,18 +407,6 @@ export function VehicleDetail() {
       span: 'full' as const,
       children: <DocumentVerificationPanel subjectKind="vehicle" subjectId={rowId(vehicle)} />,
     },
-    ...(mediaItems.length > 0 && !isMobile
-      ? [
-          {
-            id: 'photos',
-            title: 'Vehicle Photos',
-            icon: 'Camera',
-            on: 'desktop' as const,
-            span: 'full' as const,
-            children: <MediaGallery items={mediaItems} columns={4} />,
-          } satisfies DetailSection,
-        ]
-      : []),
     /* GL-07: the parts fitted to this car, when each one's warranty ends, and
      * the new/old part photos from the job card. Keyed by the vehicle's own
      * id — a fixture row without one has no history to read, so the section is
@@ -421,7 +427,7 @@ export function VehicleDetail() {
 
   /* One row per reading, newest first — the server sorts them that way. The
    * reading is the figure; where it was taken and when, the line under it;
-   * and a reading a supervisor overrode says so, in orange, with the reason
+   * and a reading a supervisor overrode says so, in the attention tone, with the reason
    * they gave, because a lower number on a car's record is a question and the
    * answer belongs next to it. */
   const odometerRecords: DetailRecord[] = readRows.map((reading) => ({
@@ -438,17 +444,14 @@ export function VehicleDetail() {
     )}`,
     meta:
       reading.flagged && reading.overrideReason ? (
-        <span className="max-w-[14rem] truncate text-[11px] text-muted" title={reading.overrideReason}>
+        <span className="max-w-[14rem] truncate text-xs text-muted" title={reading.overrideReason}>
           {reading.overrideReason}
         </span>
       ) : undefined,
     badge: reading.flagged ? (
-      <Badge background="var(--tint-orange)" color="var(--salis-orange)">
-        <span className="inline-flex items-center gap-1">
-          <Icon name="AlertTriangle" size={12} />
-          {t('Rollback override')}
-        </span>
-      </Badge>
+      <StatusChip tone="attention" icon={<Icon name="AlertTriangle" size={12} />}>
+        {t('Rollback override')}
+      </StatusChip>
     ) : undefined,
   }))
 
@@ -475,18 +478,20 @@ export function VehicleDetail() {
         }
         status={<VehicleStatusBadge value={vehicle.status} />}
         actions={
-          can('vehicles', 'e') || can('vehicles', 'd') ? (
+          can('vehicles', 'e') || can('vehicles', 'd') || ((canBook || canJobCard) && !isMobile) ? (
             <>
+              {canJobCard && !isMobile ? jobCardButton : null}
+              {canBook && !isMobile ? bookButton : null}
               {can('vehicles', 'e') ? (
-                <Button variant="subtle" onClick={() => setEditing(true)}>
+                <Button variant="secondary" onClick={() => setEditing(true)}>
                   <Icon name="Pencil" size={14} />
-                  {t('Edit')}
+                  <Bilingual inline en="Edit" />
                 </Button>
               ) : null}
               {can('vehicles', 'd') ? (
-                <Button variant="subtle" onClick={() => setDeleting(true)}>
+                <Button variant="secondary" onClick={() => setDeleting(true)}>
                   <Icon name="Trash2" size={14} />
-                  {t('Delete')}
+                  <Bilingual inline en="Delete" />
                 </Button>
               ) : null}
             </>
@@ -509,8 +514,8 @@ export function VehicleDetail() {
           ) : undefined
         }
         attachments={
-          attachments.length > 0 && !isMobile ? (
-            <Attachments files={attachments} title={t('Documents')} />
+          linkedDocuments.files.length > 0 && !isMobile ? (
+            <Attachments files={linkedDocuments.files} title={t('Documents')} onDownload={onDownloadDocument} />
           ) : undefined
         }
         sections={detailSections}
@@ -557,6 +562,25 @@ export function VehicleDetail() {
           },
         ]}
       />
+
+      {isMobile && canJobCard ? (
+        <BottomActionBar
+          secondary={canBook ? { label: t('Book Appointment'), icon: 'CalendarPlus', onClick: () => setBooking(true) } : undefined}
+        >
+          <Button size="lg" className="flex-1" onClick={() => navigate(CHECK_IN_ROUTE)}>
+            <Icon name="Plus" size={18} />
+            <Bilingual inline en="New job card" ar="بطاقة عمل" subClassName="text-current opacity-80" />
+          </Button>
+        </BottomActionBar>
+      ) : null}
+
+      {booking ? (
+        <AppointmentForm
+          open
+          onClose={() => setBooking(false)}
+          prefill={{ customerName: vehicle.owner, customerId: vehicle.customerId ?? undefined, plate: vehicle.plate }}
+        />
+      ) : null}
 
       {editing ? (
         <VehicleFormModal open onClose={() => setEditing(false)} vehicle={vehicle} />

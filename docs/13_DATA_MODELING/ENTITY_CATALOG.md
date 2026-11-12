@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-276 tables. 265 are tenant-scoped (carry `org_id`) and 269 have row-level security enabled and forced.
+277 tables. 266 are tenant-scoped (carry `org_id`) and 270 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -70,6 +70,7 @@
 | ENT-INVOICE-SUMMARY-ROLLUP | `invoice_summary_rollup` | 12 | yes | yes | no | no | no | yes | 7 | 0 |
 | ENT-INVOICE-LINES | `invoice_lines` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
+| ENT-DAILY-CLOSES | `daily_closes` | 21 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-CREDIT-NOTES | `credit_notes` | 46 | yes | yes | yes | yes | yes | yes | 7 | 0 |
 | ENT-CREDIT-NOTE-LINES | `credit_note_lines` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |

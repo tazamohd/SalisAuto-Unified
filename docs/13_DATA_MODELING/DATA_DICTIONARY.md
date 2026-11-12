@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-07
 
-Every column of every table, 5067 in total.
+Every column of every table, 5088 in total.
 
 ## `organizations`
 
@@ -1439,6 +1439,38 @@ The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`
 | --- | --- | --- |
 | `payments_invoice_idx` | no | orgId, invoiceId |
 
+## `daily_closes`
+
+The branch's end-of-day cash-up (`drizzle/0146`). One row per branch per business day. The expected figures are summed from `payments` by the route inside the transaction that writes the row, never sent by a client; the variance is `counted − expected` and the only signed money here. `closed` is final (the route refuses a second close with 409).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `business_date` | date | NOT NULL | — | — | — |
+| `opened_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `closed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `expected_cash_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `counted_cash_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `variance_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `card_total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `transfer_total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `invoice_count` | integer | NOT NULL | — | 0 | — |
+| `status` | varchar(16) | NOT NULL | — | 'open' | — |
+| `note` | varchar(500) | nullable | — | — | — |
+| `closed_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
+
 ## `receipts`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -2393,7 +2425,7 @@ The lines that make a journal entry double-entry (DF-001, DF-003). `journal_entr
 
 ## `journal_entry_payment_state`
 
-The mutable twin of a frozen invoice / refund entry (finance F1-04, `drizzle/0149`): Odoo keeps `payment_state` and `amount_residual` on the move; here they live beside it because a posted `journal_entries` row refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every entry whose `move_type` is not `entry`; F1-07's matching updates it. No `tenant` spread: it has no id, soft-delete or version of its own.
+The mutable twin of a frozen invoice / refund entry (finance F1-04, `drizzle/0150`): Odoo keeps `payment_state` and `amount_residual` on the move; here they live beside it because a posted `journal_entries` row refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every entry whose `move_type` is not `entry`; F1-07's matching updates it. No `tenant` spread: it has no id, soft-delete or version of its own.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -2410,7 +2442,7 @@ The mutable twin of a frozen invoice / refund entry (finance F1-04, `drizzle/014
 
 ## `journal_line_reconcile_state`
 
-The mutable twin of a frozen journal line on a reconcilable account (finance F1-04, `drizzle/0149`): Odoo's `amount_residual` and `matching_number`. Created by `postJournalEntry` with residual = debit − credit; F1-07's matching engine is the only writer after that.
+The mutable twin of a frozen journal line on a reconcilable account (finance F1-04, `drizzle/0150`): Odoo's `amount_residual` and `matching_number`. Created by `postJournalEntry` with residual = debit − credit; F1-07's matching engine is the only writer after that.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -7913,7 +7945,7 @@ A data subject's access, correction or erasure request. `dueOn` and `responseDay
 
 ## `account_taxes`
 
-Odoo's `account.tax` (finance F1-06, `drizzle/0151`): org-level (`account_taxes_org_level` CHECK, SQL only). `amountBps` is basis points for a `percent` tax and halalas for a `fixed` one. `treatment` is the stored e-invoice category (standard / zero_rated / exempt / out_of_scope). Archived with `active`; deletable only while no line names it.
+Odoo's `account.tax` (finance F1-06, `drizzle/0152`): org-level (`account_taxes_org_level` CHECK, SQL only). `amountBps` is basis points for a `percent` tax and halalas for a `fixed` one. `treatment` is the stored e-invoice category (standard / zero_rated / exempt / out_of_scope). Archived with `active`; deletable only while no line names it.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

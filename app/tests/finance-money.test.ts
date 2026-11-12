@@ -127,6 +127,8 @@ describe('reading an amount a person typed', () => {
     expect(toHalalas('1840')).toBe(184_000)
     expect(toHalalas('1,840.00')).toBe(184_000)
     expect(toHalalas('SAR 1,840.50')).toBe(184_050)
+    expect(toHalalas('1,840.50 SAR')).toBe(184_050)
+    expect(toHalalas('(1,200.00 SAR)')).toBe(-120_000)
     expect(toHalalas('0.01')).toBe(1)
     expect(toHalalas('0')).toBe(0)
     expect(toHalalas('.5')).toBe(50)
@@ -173,7 +175,7 @@ describe('reading an amount a person typed', () => {
 
 describe('reading money off a row', () => {
   const serverRow = {
-    amount: 'SAR 1,840',
+    amount: '1,840 SAR',
     subtotalHalalas: 160_000,
     taxHalalas: 24_000,
     discountHalalas: 0,
@@ -193,7 +195,7 @@ describe('reading money off a row', () => {
   })
 
   it('falls back to the total in the fixture’s display string, and says so', () => {
-    const money = invoiceMoney({ amount: 'SAR 1,840' })
+    const money = invoiceMoney({ amount: '1,840 SAR' })
     expect(money.fromServer).toBe(false)
     expect(money.totalHalalas).toBe(184_000)
     // The split is unknowable from a display string, so it is not invented.

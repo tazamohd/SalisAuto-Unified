@@ -363,7 +363,7 @@ export const insurancePolicyRow = appRow({
   customerId: ulid.nullable(),
   vehicleId: ulid.nullable(),
   vehicleLabel: z.string(),
-  /** `"SAR 1,200"` — formatted from `premiumHalalas` at the boundary. */
+  /** `"1,200 SAR"` — formatted from `premiumHalalas` at the boundary. */
   premium: z.string(),
   premiumHalalas: z.number().int().min(0),
   coverage: z.string(),

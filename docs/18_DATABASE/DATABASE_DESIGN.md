@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-07
 
-PostgreSQL, accessed through Drizzle ORM. 276 tables, 5067 columns, 154 migrations.
+PostgreSQL, accessed through Drizzle ORM. 277 tables, 5088 columns, 155 migrations.
 
 ## Migrations
 
@@ -164,30 +164,31 @@ PostgreSQL, accessed through Drizzle ORM. 276 tables, 5067 columns, 154 migratio
 | `server/drizzle/0145_vehicle_history_shares_initplan.sql` | — |
 | `server/drizzle/0146_job_cards_release_clause.sql` | — |
 | `server/drizzle/0147_coa_odoo_fields.sql` | — |
-| `server/drizzle/0148_journals_settings_sequences.sql` | — |
-| `server/drizzle/0149_moves_and_items.sql` | — |
-| `server/drizzle/0150_partners_payment_terms.sql` | — |
-| `server/drizzle/0151_taxes.sql` | — |
-| `server/drizzle/0152_payments_and_matching.sql` | — |
-| `server/drizzle/0153_odoo_external_ids.sql` | — |
+| `server/drizzle/0148_daily_closes.sql` | — |
+| `server/drizzle/0149_journals_settings_sequences.sql` | — |
+| `server/drizzle/0150_moves_and_items.sql` | — |
+| `server/drizzle/0151_partners_payment_terms.sql` | — |
+| `server/drizzle/0152_taxes.sql` | — |
+| `server/drizzle/0153_payments_and_matching.sql` | — |
+| `server/drizzle/0154_odoo_external_ids.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 301 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 301 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 34 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 301 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 302 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 302 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 302 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 256 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 78 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 257 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 79 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **392 of 825** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 433 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **393 of 827** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 434 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -302,6 +303,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoice_lines` | `invoice_lines_tax_idx` | no | orgId, taxId |
 | `invoice_lines` | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
 | `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
+| `daily_closes` | `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
 | `receipts` | `receipts_org_id_key` | yes | orgId, id |
 | `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |

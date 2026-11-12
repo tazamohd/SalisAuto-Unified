@@ -22,10 +22,10 @@ describe('PaymentStateChip', () => {
 
   it('draws owed money in orange and settled money in blue', () => {
     const { unmount } = renderWithProviders(<PaymentStateChip state="not_paid" />)
-    expect(screen.getByText('Not paid').getAttribute('style')).toContain('orange')
+    expect(screen.getByText('Not paid').closest('span.rounded-full')?.className).toContain('orange')
     unmount()
     renderWithProviders(<PaymentStateChip state="paid" />)
-    expect(screen.getByText('Paid').getAttribute('style')).toContain('blue')
+    expect(screen.getByText('Paid').closest('span.rounded-full')?.className).toContain('blue')
   })
 
   it('renders nothing for a draft with no move or an unknown state', () => {

@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Money, SummaryRow } from '@/components/ui/Money'
@@ -328,33 +330,22 @@ export function InvoiceCreate() {
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-xl bg-salis-blue opacity-30 blur-lg" aria-hidden />
-            <div className="relative flex rounded-xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-              <Icon name="FilePlus" size={isMobile ? 20 : 28} />
-            </div>
-          </div>
-          <div>
-            <h1 className={isMobile ? 'font-display text-xl font-black text-heading' : 'font-display text-[26px] font-black text-heading'}>
-              {t('Create Invoice')}
-            </h1>
-            {/* The invoice number is assigned by the API, per tenant and in
-                sequence. Before the draft exists there is no number, and
-                printing a guess here is how two invoices end up claiming one. */}
-            <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">
-              {saved?.id ?? t('Number assigned on save')}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 rounded border border-salis-blue/[.2] bg-salis-blue/[.08] px-3 py-1.5">
-          <Icon name="ShieldCheck" size={14} className="text-salis-blue" />
-          <span className="font-action text-xs font-semibold text-salis-blue">
-            {t('ZATCA Ready')}
+      {/* The invoice number is assigned by the API, per tenant and in
+          sequence. Before the draft exists there is no number, and printing a
+          guess here is how two invoices end up claiming one. */}
+      <PageHeader
+        title="Create Invoice"
+        titleEn="Create invoice"
+        subtitle={
+          <span dir="ltr" className="font-mono text-sm">
+            {saved?.id ?? t('Number assigned on save')}
           </span>
-        </div>
-      </div>
+        }
+      >
+        <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={14} />}>
+          {t('ZATCA Ready')}
+        </StatusChip>
+      </PageHeader>
 
       <Form form={form} className="gap-6">
         <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]'}>
@@ -515,7 +506,7 @@ export function InvoiceCreate() {
                         stacked
                       />
                       <div className="grid grid-cols-2 gap-2">
-                        <label className="flex flex-col gap-1 text-[11px] font-semibold text-muted">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
                           {t('Qty')}
                           <Input
                             type="number"
@@ -530,7 +521,7 @@ export function InvoiceCreate() {
                             className="text-center font-mono"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 text-[11px] font-semibold text-muted">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
                           {t('Unit Price')}
                           <Input
                             inputMode="decimal"
@@ -690,7 +681,7 @@ export function InvoiceCreate() {
             <Card className="flex flex-col gap-2.5 p-5">
               <h2 className="text-sm font-bold text-heading">
                 {t('Invoice Summary')}
-                <span className="ms-2 font-action text-[11px] font-normal text-muted">
+                <span className="ms-2 font-action text-xs font-normal text-muted">
                   {saved ? t('From the server') : t('Provisional')}
                 </span>
               </h2>
@@ -715,13 +706,13 @@ export function InvoiceCreate() {
                   className="font-extrabold"
                 />
               </div>
-              <p className="text-[11px] leading-[1.5] text-muted">
+              <p className="text-xs leading-[1.5] text-muted">
                 {saved
                   ? t('Priced by the server from the lines above, at the ZATCA rate.')
                   : t('A preview. The server prices the invoice when the draft is saved.')}
               </p>
               {saved && drift(saved, provisional) ? (
-                <p className="text-[11px] leading-[1.5] text-salis-orange-ink">
+                <p className="text-xs leading-[1.5] text-salis-orange-ink">
                   {t(
                     'The preview and the server disagree about this invoice. The server’s figures are shown; the difference is a defect worth reporting.'
                   )}
@@ -786,7 +777,7 @@ export function InvoiceCreate() {
                 </>
               )}
               {!isLive ? (
-                <p className="text-[11px] leading-[1.5] text-muted">
+                <p className="text-xs leading-[1.5] text-muted">
                   {t(
                     'This build has no API configured, so an invoice cannot be raised. Set VITE_API_URL to save a draft.'
                   )}
@@ -799,10 +790,10 @@ export function InvoiceCreate() {
                 <Icon name="ShieldCheck" size={14} className="text-salis-blue" />
                 <p className="font-action text-xs font-bold text-heading">{t('Tax Invoice')}</p>
               </div>
-              <p className="text-[11px] leading-[1.5] text-muted">
+              <p className="text-xs leading-[1.5] text-muted">
                 {t('ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority.')}
               </p>
-              <div className="mt-1 flex flex-col gap-1 border-t border-border pt-2 text-[11px]">
+              <div className="mt-1 flex flex-col gap-1 border-t border-border pt-2 text-xs">
                 {/* The registration a document is actually issued under is
                     captured from the organization at issue — never a literal
                     a draft-time screen names on its own. Before that, this
@@ -838,7 +829,7 @@ function Th({ children, className = '' }: { children: React.ReactNode; className
   return (
     <th
       scope="col"
-      className={`border-b border-border px-3 py-2.5 font-action text-[11px] font-semibold uppercase tracking-[.03em] text-muted ${className}`}
+      className={`border-b border-border px-3 py-2.5 font-action text-xs font-semibold uppercase tracking-[.03em] text-muted ${className}`}
     >
       {children}
     </th>

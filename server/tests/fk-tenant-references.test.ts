@@ -129,7 +129,7 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
   { conname: 'timesheets_employee_fk', references: 'FOREIGN KEY (org_id, employee_id) REFERENCES employees(org_id, id) ON DELETE RESTRICT' },
   { conname: 'leave_requests_employee_fk', references: 'FOREIGN KEY (org_id, employee_id) REFERENCES employees(org_id, id) ON DELETE RESTRICT' },
   { conname: 'leave_requests_approver_fk', references: 'FOREIGN KEY (org_id, approver_id) REFERENCES users(org_id, id) ON DELETE RESTRICT' },
-  // ── Finance F1-06: taxes (0151) ──
+  // ── Finance F1-06: taxes (0152) ──
   { conname: 'account_taxes_account_fk', references: 'FOREIGN KEY (org_id, account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
   { conname: 'account_taxes_refund_account_fk', references: 'FOREIGN KEY (org_id, refund_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
   { conname: 'account_tax_grids_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
@@ -138,7 +138,7 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
   { conname: 'invoice_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
   { conname: 'invoice_lines_income_account_fk', references: 'FOREIGN KEY (org_id, income_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
   { conname: 'credit_note_lines_tax_fk', references: 'FOREIGN KEY (org_id, tax_id) REFERENCES account_taxes(org_id, id) ON DELETE RESTRICT' },
-  // ── Finance F1-07: payments and matching (0152) ──
+  // ── Finance F1-07: payments and matching (0153) ──
   { conname: 'payment_method_lines_journal_fk', references: 'FOREIGN KEY (org_id, journal_id) REFERENCES account_journals(org_id, id) ON DELETE RESTRICT' },
   { conname: 'payment_method_lines_payment_account_fk', references: 'FOREIGN KEY (org_id, payment_account_id) REFERENCES chart_of_accounts(org_id, id) ON DELETE RESTRICT' },
   { conname: 'account_payments_partner_fk', references: 'FOREIGN KEY (org_id, partner_id) REFERENCES partners(org_id, id) ON DELETE RESTRICT' },

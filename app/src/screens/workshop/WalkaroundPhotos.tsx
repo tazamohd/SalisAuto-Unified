@@ -86,7 +86,7 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
           <span className="text-xs">{t('Photograph the vehicle')}</span>
         </PhotoCaptureButton>
       )}
-      <span className="text-[11px] text-muted">
+      <span className="text-xs text-muted">
         {isLive
           ? t('Photos are saved to this job card. Tap a photo to mark damage on it.')
           : t('Photos are saved to the job card on the live API. Set VITE_API_URL to run against the API.')}

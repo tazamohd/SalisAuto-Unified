@@ -1,4 +1,4 @@
-/** Partners (finance F1-05, Odoo `res.partner`, `drizzle/0150`).
+/** Partners (finance F1-05, Odoo `res.partner`, `drizzle/0151`).
  *
  *   - the migration's backfill gives every customer and every supplier exactly
  *     one partner (re-run here against the seeded fixture, whose rows the sync
@@ -65,7 +65,7 @@ async function partnerOfCustomer(customerId: string): Promise<PartnerRow[]> {
 let phoneSeq = 0
 const phone = () => `+966 55 ${String(700_0000 + (phoneSeq += 1)).slice(0, 3)} ${String(1000 + phoneSeq)}`
 
-describe('the 0150 backfill', () => {
+describe('the 0151 backfill', () => {
   it('gives every customer and every supplier exactly one partner', async () => {
     const before = await rows<{ customers: number; suppliers: number }>(sql`
       select (select count(*)::int from customers) as customers, (select count(*)::int from suppliers) as suppliers`)
@@ -76,7 +76,7 @@ describe('the 0150 backfill', () => {
      * they were inserted. Drop those partners and run the migration's own
      * backfill statements, under the platform scope as the migration does. */
     const migration = readFileSync(
-      fileURLToPath(new URL('../drizzle/0150_partners_payment_terms.sql', import.meta.url)),
+      fileURLToPath(new URL('../drizzle/0151_partners_payment_terms.sql', import.meta.url)),
       'utf8',
     )
     const backfill = migration

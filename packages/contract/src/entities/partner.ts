@@ -1,7 +1,7 @@
 /** Partners (finance F1-05): Odoo's `res.partner`, the one counterparty table.
  *
  *  Every customer and every supplier has exactly one partner, kept in step by
- *  database triggers (`drizzle/0150`): the partner is a mirror of the
+ *  database triggers (`drizzle/0151`): the partner is a mirror of the
  *  customer's or supplier's name, phone and e-mail, and the home of what
  *  accounting needs to know about the counterparty — its identification (VAT
  *  and commercial registration numbers, the Saudi National Address), its

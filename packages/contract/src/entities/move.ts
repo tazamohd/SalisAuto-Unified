@@ -49,7 +49,7 @@ export type MoveState = (typeof MOVE_STATES)[number]['value']
 export const isInvoiceMoveType = (moveType: string): boolean => moveType !== 'entry' && MOVE_TYPE_VALUES.includes(moveType as MoveType)
 
 /** The `state` the database derives from an entry's `status`. Mirrors the
- *  `journal_entry_state_sync` trigger (`drizzle/0149`), for rows that predate
+ *  `journal_entry_state_sync` trigger (`drizzle/0150`), for rows that predate
  *  it and carry no stored state. */
 export function moveStateOfStatus(status: string): MoveState {
   if (status === 'posted') return 'posted'

@@ -1,4 +1,4 @@
-/** Payments (finance F1-07, Odoo `account.payment`, `drizzle/0152`).
+/** Payments (finance F1-07, Odoo `account.payment`, `drizzle/0153`).
  *
  *   - a counter payment writes one `account_payments` row and posts it in
  *     Odoo's shape: cash is immediate (`paid`, Dr the cash journal's own

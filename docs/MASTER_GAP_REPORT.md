@@ -9,6 +9,8 @@ Computed from the registry. Every line is a query, not an opinion.
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
 | BLK-013 | HIGH | 2 rendered capabilities have no backend collection yet | 05 | W3 |
+| BLK-006 | HIGH | 1 built screens owe their designed mobile layout | 18 | W3 |
+| BLK-010 | MEDIUM | 6 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -23,12 +25,12 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | Flag | Count | Meaning |
 |---|---|---|
-| CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
+| CONTENT_ONLY | 71 | auth or public surface: renders content, reads no collection by design |
 | NO_BACKEND | 2 | shows the honest gap state: no collection exists yet for it to read |
+| DESKTOP_ONLY | 1 | renders on desktop with no mobile treatment |
+| MOBILE_MISSING | 1 | a .Mobile design exists and is not built |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
-| DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
-| MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
 | MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
 | NO_RBAC_MODULE | 0 | no RBAC module maps to this screen |
@@ -73,7 +75,12 @@ _None — the registry covers every design file._
 
 ## Screen files no route reaches
 
-_None._
+- `app/src/screens/dashboard/OperationalDashboard.tsx`
+- `app/src/screens/finance/bank-recon-parts.tsx`
+- `app/src/screens/hr/payroll-modals.tsx`
+- `app/src/screens/hr/staff-modals.tsx`
+- `app/src/screens/workshop/delivery-parts.tsx`
+- `app/src/screens/workshop/workshop-qc-parts.tsx`
 
 ## Retained as reference, deliberately not routed
 

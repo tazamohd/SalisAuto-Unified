@@ -1974,7 +1974,7 @@ export const invoiceLines = pgTable(
   },
   (t) => ({
     byInvoice: index('invoice_lines_invoice_idx').on(t.orgId, t.invoiceId),
-    /* Finance F1-06 (`drizzle/0151`): the lines that name a tax, for the delete rule. */
+    /* Finance F1-06 (`drizzle/0152`): the lines that name a tax, for the delete rule. */
     byTax: index('invoice_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     byCannedJob: index('invoice_lines_canned_job_idx').on(t.orgId, t.cannedJobId),
     /* ADR-009 Tier 1 (`drizzle/0137`): an invoice's total is the sum of its
@@ -2019,6 +2019,36 @@ export const payments = pgTable(
       columns: [t.orgId, t.invoiceId],
       foreignColumns: [invoices.orgId, invoices.id],
     }).onDelete('restrict'),
+  }),
+)
+
+// ── Workshop Flow · finance ──
+/** The branch's end-of-day cash-up (`drizzle/0146`). One row per branch per
+ *  business day. The expected figures are summed from `payments` by the route
+ *  inside the transaction that writes the row, never sent by a client; the
+ *  variance is `counted − expected` and the only signed money here. `closed`
+ *  is final (the route refuses a second close with 409). */
+export const dailyCloses = pgTable(
+  'daily_closes',
+  {
+    ...tenant,
+    /** Not null here: a till is one branch's. */
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    businessDate: date('business_date').notNull(),
+    openedBy: varchar('opened_by', { length: ULID_LENGTH }),
+    closedBy: varchar('closed_by', { length: ULID_LENGTH }),
+    expectedCashHalalas: money('expected_cash_halalas').notNull().default(0),
+    countedCashHalalas: money('counted_cash_halalas'),
+    varianceHalalas: money('variance_halalas'),
+    cardTotalHalalas: money('card_total_halalas').notNull().default(0),
+    transferTotalHalalas: money('transfer_total_halalas').notNull().default(0),
+    invoiceCount: integer('invoice_count').notNull().default(0),
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    note: varchar('note', { length: 500 }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    perBranchDay: uniqueIndex('daily_closes_branch_day_idx').on(t.orgId, t.branchId, t.businessDate),
   }),
 )
 
@@ -2823,7 +2853,7 @@ export const accountGroups = pgTable(
   }),
 )
 
-/* ── finance F1-03: journals, default accounts, sequences (`drizzle/0148`) ── */
+/* ── finance F1-03: journals, default accounts, sequences (`drizzle/0149`) ── */
 
 /** Odoo's `account.journal`. Every posting is made in one, and its entries are
  *  numbered from the journal's own gapless sequence per year
@@ -3091,11 +3121,11 @@ export const journalEntries = pgTable(
      *  the business event, and make a double-post detectable. */
     source: varchar('source', { length: 32 }),
     sourceId: varchar('source_id', { length: ULID_LENGTH }),
-    /** The journal the entry was posted in (finance F1-03, `drizzle/0148`).
+    /** The journal the entry was posted in (finance F1-03, `drizzle/0149`).
      *  NULL for entries posted before journals existed: they keep their
      *  `JE-YYYY-NNNN` code and are shown as "Legacy JE". */
     journalId: varchar('journal_id', { length: ULID_LENGTH }),
-    /** Odoo `account.move.move_type` (finance F1-04, `drizzle/0149`): `entry`
+    /** Odoo `account.move.move_type` (finance F1-04, `drizzle/0150`): `entry`
      *  for a plain journal entry, `out_invoice` / `out_refund` for sales
      *  documents, `in_invoice` / `in_refund` for purchases. Written once by
      *  `postJournalEntry`; history keeps the default `entry`. */
@@ -3107,7 +3137,7 @@ export const journalEntries = pgTable(
      *  reason. NULL where the posting has no stable counterparty. */
     partnerId: varchar('partner_id', { length: ULID_LENGTH }),
     /** Odoo's `state` (`draft` / `posted` / `cancel`), derived from `status` by
-     *  the `journal_entries_state_sync` trigger. NULL on rows older than 0149. */
+     *  the `journal_entries_state_sync` trigger. NULL on rows older than 0150. */
     state: varchar('state', { length: 8 }),
     invoiceDate: date('invoice_date'),
     invoiceDateDue: date('invoice_date_due'),
@@ -3172,7 +3202,7 @@ export const journalLines = pgTable(
     creditHalalas: money('credit_halalas').notNull().default(0),
     narration: text('narration'),
     sort: integer('sort').notNull().default(0),
-    /* ── finance F1-04 (`drizzle/0149`): Odoo `account.move.line`. Written at
+    /* ── finance F1-04 (`drizzle/0150`): Odoo `account.move.line`. Written at
      *  insert by `postJournalEntry`, never updated; the mutable residual and
      *  matching state is `journal_line_reconcile_state`. ── */
     /** A `partners` id from F1-05 on; a customer / supplier id on lines
@@ -3214,7 +3244,7 @@ export const journalLines = pgTable(
 )
 
 /** The mutable twin of a frozen invoice / refund entry (finance F1-04,
- *  `drizzle/0149`): Odoo keeps `payment_state` and `amount_residual` on the
+ *  `drizzle/0150`): Odoo keeps `payment_state` and `amount_residual` on the
  *  move; here they live beside it because a posted `journal_entries` row
  *  refuses UPDATE (`drizzle/0106`). Created by `postJournalEntry` for every
  *  entry whose `move_type` is not `entry`; F1-07's matching updates it. No
@@ -3243,7 +3273,7 @@ export const journalEntryPaymentState = pgTable(
 )
 
 /** The mutable twin of a frozen journal line on a reconcilable account
- *  (finance F1-04, `drizzle/0149`): Odoo's `amount_residual` and
+ *  (finance F1-04, `drizzle/0150`): Odoo's `amount_residual` and
  *  `matching_number`. Created by `postJournalEntry` with residual = debit −
  *  credit; F1-07's matching engine is the only writer after that. */
 export const journalLineReconcileState = pgTable(
@@ -3268,7 +3298,7 @@ export const journalLineReconcileState = pgTable(
   }),
 )
 
-/* ── finance F1-05: partners and payment terms (`drizzle/0150`) ── */
+/* ── finance F1-05: partners and payment terms (`drizzle/0151`) ── */
 
 /** Odoo's `account.payment.term`. Org-level (`payment_terms_org_level` CHECK,
  *  SQL only). `lines` is the contract's `paymentTermLines`: an array of
@@ -9110,7 +9140,7 @@ export const dataSubjectRequests = pgTable(
 
 /* ── end OC-03 ── */
 
-/** Odoo's `account.tax` (finance F1-06, `drizzle/0151`): org-level
+/** Odoo's `account.tax` (finance F1-06, `drizzle/0152`): org-level
  *  (`account_taxes_org_level` CHECK, SQL only). `amountBps` is basis points for
  *  a `percent` tax and halalas for a `fixed` one. `treatment` is the stored
  *  e-invoice category (standard / zero_rated / exempt / out_of_scope). Archived
@@ -9205,7 +9235,7 @@ export const accountTaxGrids = pgTable(
   }),
 )
 
-/* ── finance F1-07: payments and matching (`drizzle/0152`) ── */
+/* ── finance F1-07: payments and matching (`drizzle/0153`) ── */
 
 /** Odoo's `account.payment.method.line`: how money of one method moves through
  *  one journal in one direction. `paymentAccountId` NULL means the outstanding
@@ -9351,7 +9381,7 @@ export const journalLinePartialReconciles = pgTable(
   }),
 )
 
-/* ── finance F1-08: Odoo external ids (`drizzle/0153`) ── */
+/* ── finance F1-08: Odoo external ids (`drizzle/0154`) ── */
 
 /** Odoo's `ir.model.data` for the Odoo import: which record of ours an Odoo
  *  export row (its `id` column) made, so a second run of the same file updates

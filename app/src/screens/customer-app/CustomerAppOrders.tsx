@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
-import { Money } from '@/components/ui/Money'
+import { Money, moneyText } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { usePagedCollection } from '@/data/useCollection'
+import { MonoId } from '@/components/ui/MonoId'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { EstimateStatusBadge, InvoiceStatusBadge } from '@/screens/registry/badges'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
@@ -102,34 +104,34 @@ export function CustomerAppOrders() {
 
       <Section title="Service jobs" total={jobs.data?.page.total} />
       {jobRows.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('No service jobs yet')}</p>
+        <p className="m-0 text-xs text-muted">{t('No service jobs yet')}</p>
       ) : (
         jobRows.map((job, index) => (
           <AppListRow
             key={job._id ?? `${job.id}-${index}`}
             icon="Wrench"
             title={t(job.veh)}
-            subtitle={<span dir="ltr">{job.id}</span>}
+            subtitle={<MonoId id={job.id} className="text-xs font-normal text-muted" />}
             onClick={() => navigate('/customer-app/service-tracking')}
-            trailing={<span className="text-[11px] text-muted">{t(job.stage ?? job.st)}</span>}
+            trailing={<StatusChip tone={toneOf(job.stage ?? job.st)}>{t(job.stage ?? job.st)}</StatusChip>}
           />
         ))
       )}
 
       <Section title="Estimates" total={estimates.data?.page.total} />
       {estimateRows.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('No estimates yet')}</p>
+        <p className="m-0 text-xs text-muted">{t('No estimates yet')}</p>
       ) : (
         estimateRows.map((estimate, index) => (
           <AppListRow
             key={estimate._id ?? `${estimate.id}-${index}`}
             icon="FileText"
-            title={<span dir="ltr">{estimate.id}</span>}
+            title={<MonoId id={estimate.id} />}
             subtitle={
               typeof estimate.totalHalalas === 'number' ? (
                 <Money sar={fromHalalas(estimate.totalHalalas)} />
               ) : (
-                estimate.amount
+                moneyText(estimate.amount ?? '')
               )
             }
             trailing={<EstimateStatusBadge value={estimate.status} />}
@@ -139,7 +141,7 @@ export function CustomerAppOrders() {
 
       <Section title="Invoices" total={invoices.data?.page.total} />
       {invoiceRows.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('No invoices yet')}</p>
+        <p className="m-0 text-xs text-muted">{t('No invoices yet')}</p>
       ) : (
         invoiceRows.map((invoice, index) => {
           const money = invoiceMoney(invoice)
@@ -147,7 +149,7 @@ export function CustomerAppOrders() {
             <AppListRow
               key={invoice._id ?? `${invoice.id}-${index}`}
               icon="Receipt"
-              title={<span dir="ltr">{invoice.id}</span>}
+              title={<MonoId id={invoice.id} />}
               subtitle={
                 <>
                   <Money sar={fromHalalas(money.totalHalalas)} />

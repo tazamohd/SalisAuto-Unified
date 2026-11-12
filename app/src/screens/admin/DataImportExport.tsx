@@ -193,7 +193,7 @@ export function DataImportExport() {
           {IMPORT_COLUMNS[entity].join(', ')}
         </span>
         {'. '}
-        {t('Money is in halalas (SAR 18.40 is 1840). Up to this many rows per file:')}{' '}
+        {t('Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:')}{' '}
         <span dir="ltr" className="font-mono">{IMPORT_ROW_LIMIT}</span>
       </p>
       <label className="flex flex-col gap-1 text-[12.5px] text-body">

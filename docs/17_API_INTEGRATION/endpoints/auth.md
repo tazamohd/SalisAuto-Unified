@@ -22,7 +22,7 @@
 | POST | `/api/v1/auth/login` | — | public | — | — | 19 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | — | token | — | — | 10 | `server/src/auth/routes.ts` |
-| PATCH | `/api/v1/auth/me` | — | token | — | — | 6 | `server/src/auth/routes.ts` |
+| PATCH | `/api/v1/auth/me` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/providers` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/refresh` | — | public | — | — | 14 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/register` | — | public | — | — | 3 | `server/src/auth/routes.ts` |

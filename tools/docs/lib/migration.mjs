@@ -71,6 +71,9 @@ export const RULES = [
   // ── finance/ — the Odoo-style finance build's backlog, decisions and package plans
   { match: 'finance/', action: 'KEEP', target: '24_COMMERCIAL_FINANCIAL', why: 'Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section.' },
 
+  // ── messaging/ — the unified inbox's provider boundary and open questions
+  { match: 'messaging/', action: 'KEEP', target: '22_PORTALS_CHANNELS', why: 'Open questions for the call-center inbox (WhatsApp, SMS and e-mail providers, retention, consent) written where the Workshop Flow inbox stops short of a live channel; AGENTS.md keeps such questions in docs rather than code comments. Indexed from the portals and channels section.' },
+
   // ── system/
   { match: 'system/adr/', action: 'KEEP', target: '31_ARCHITECTURE_DECISIONS', why: 'ADRs are immutable by convention; indexed, never rewritten.' },
   { match: 'system/runbooks/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Accurate procedures; indexed from RUNBOOK_INDEX.md.' },

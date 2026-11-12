@@ -9,18 +9,18 @@
     "externalDependency": 31,
     "rendered": 439,
     "placeholder": 0,
-    "designedMobileOwed": 0,
+    "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 2,
-    "dataBacked": 308,
+    "dataBacked": 309,
     "e2eCovered": 439,
     "contentAsserted": 439,
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
-    "hasSuccessState": 83,
+    "hasSuccessState": 87,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -31,16 +31,23 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 65,
+    "crudCreate": 69,
     "crudRead": 223,
-    "crudUpdate": 65,
-    "crudDelete": 41,
+    "crudUpdate": 68,
+    "crudDelete": 44,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 0,
-    "productionReady": 25
+    "orphanScreenFiles": 6,
+    "productionReady": 26
   },
   "unregisteredDesigns": [],
-  "orphanScreenFiles": [],
+  "orphanScreenFiles": [
+    "src/screens/dashboard/OperationalDashboard.tsx",
+    "src/screens/finance/bank-recon-parts.tsx",
+    "src/screens/hr/payroll-modals.tsx",
+    "src/screens/hr/staff-modals.tsx",
+    "src/screens/workshop/delivery-parts.tsx",
+    "src/screens/workshop/workshop-qc-parts.tsx"
+  ],
   "entries": [
     {
       "screenId": "D-AccountLocked",
@@ -644,24 +651,24 @@
       "purpose": "Booking list",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
+      "mobile": "MISSING",
+      "responsive": "MISSING",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "appointments"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -684,7 +691,10 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOBILE_MISSING",
+        "DESKTOP_ONLY"
+      ]
     },
     {
       "screenId": "D-ApprovalInbox",
@@ -718,8 +728,8 @@
       "purpose": "Approve/reject items above your delegated limit",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -755,7 +765,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -2222,6 +2232,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "vehicles"
       ],
       "crud": {
@@ -2295,6 +2306,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointments",
+        "jobs",
         "vehicles"
       ],
       "crud": {
@@ -2442,6 +2455,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "loanContracts",
         "vehicles"
       ],
@@ -4529,7 +4543,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -4538,7 +4552,7 @@
         "vehicles"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": false,
         "delete": false
@@ -5743,8 +5757,6 @@
       "dataBacked": true,
       "dataSource": [
         "customers",
-        "estimates",
-        "inspectionFindings",
         "invoiceLines",
         "invoices",
         "jobs",
@@ -5825,7 +5837,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "jobs",
+        "technicians"
       ],
       "crud": {
         "create": true,
@@ -8588,13 +8601,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/me"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -8618,13 +8633,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PromptLibrary",
@@ -15721,8 +15734,6 @@
         "customers",
         "inspectionFindings",
         "inspectionMedia",
-        "jobs",
-        "technicians",
         "vehicles",
         "workshop/check-in-policy"
       ],
@@ -15804,8 +15815,7 @@
         "estimates",
         "gatePasses",
         "invoiceLines",
-        "invoices",
-        "vehicles"
+        "invoices"
       ],
       "crud": {
         "create": false,
@@ -16042,8 +16052,7 @@
         "invoiceLines",
         "invoices",
         "jobs/:id/history",
-        "technicians",
-        "vehicles"
+        "technicians"
       ],
       "crud": {
         "create": false,
@@ -16569,17 +16578,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "customers"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -17460,17 +17469,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "vehicles"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -25256,6 +25265,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "employees",
         "payrollLines",
         "payrollRuns"
       ],

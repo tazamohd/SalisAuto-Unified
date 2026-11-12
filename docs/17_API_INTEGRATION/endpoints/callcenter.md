@@ -28,8 +28,8 @@
 | GET | `/api/v1/support-tickets/:id` | callcenter:? | token | `supportTickets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/support-tickets/:id/history` | callcenter:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/support-tickets/export` | callcenter:? | token | `supportTickets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/support/chat/threads` | callcenter:v | token | — | — | 1 | `server/src/routes/chat.ts` |
-| POST | `/api/v1/support/chat/threads` | callcenter:c | token | — | — | 1 | `server/src/routes/chat.ts` |
+| GET | `/api/v1/support/chat/threads` | callcenter:v | token | — | — | 2 | `server/src/routes/chat.ts` |
+| POST | `/api/v1/support/chat/threads` | callcenter:c | token | — | — | 2 | `server/src/routes/chat.ts` |
 | GET | `/api/v1/support/chat/threads/:id` | callcenter:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | POST | `/api/v1/support/chat/threads/:id/messages` | callcenter:c | token | — | — | 1 | `server/src/routes/chat.ts` |
 | POST | `/api/v1/support/chat/threads/:id/status` | callcenter:e | token | — | — | 1 | `server/src/routes/chat.ts` |

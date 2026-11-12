@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Icon } from '@/components/ui/Icon'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -40,21 +40,20 @@ export function FleetTracking() {
   const available = vehicles.filter((v) => v.status === t('Available')).length
 
   const kpis = [
-    { label: t('Total Fleet'), value: String(vehicles.length), icon: 'Truck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Active'), value: String(active), icon: 'Navigation', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('In Service'), value: String(inService), icon: 'Wrench', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-    { label: t('Available'), value: String(available), icon: 'CheckCircle', bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
+    { label: t('Total Fleet'), labelEn: 'Total Fleet', value: String(vehicles.length), icon: 'Truck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Active'), labelEn: 'Active', value: String(active), icon: 'Navigation', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('In Service'), labelEn: 'In Service', value: String(inService), icon: 'Wrench', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Available'), labelEn: 'Available', value: String(available), icon: 'CheckCircle', bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
   ]
 
   function statusBadge(status: string) {
-    if (status === t('Active')) return <Badge background="var(--tint-blue)" color="var(--salis-blue)">{status}</Badge>
-    if (status === t('In Service')) return <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{status}</Badge>
-    return <Badge background="var(--tint-navy)" color="var(--text-heading)">{status}</Badge>
+    const tone = status === t('Active') ? 'progress' : status === t('In Service') ? 'attention' : 'neutral'
+    return <StatusChip tone={tone}>{status}</StatusChip>
   }
 
   const columns: Column<FleetVehicle>[] = [
     { header: 'Vehicle', cell: (v) => v.vehicle },
-    { header: 'Plate', cell: (v) => v.plate, code: true },
+    { header: 'Plate', kind: 'plate', cell: (v) => v.plate },
     { header: 'Driver', cell: (v) => v.driver },
     { header: 'Last Location', cell: (v) => v.lastLocation },
     { header: 'Status', cell: (v) => statusBadge(v.status) },
@@ -85,7 +84,7 @@ export function FleetTracking() {
           {kpis.map((k) => (
             <MobileCard key={k.label}>
               <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
-              <p className="mt-1.5 text-[11px] text-muted">{k.label}</p>
+              <p className="mt-1.5 text-xs text-muted">{k.label}</p>
               <p className="font-mono text-sm font-bold text-heading">{k.value}</p>
             </MobileCard>
           ))}
@@ -97,9 +96,9 @@ export function FleetTracking() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Truck" title={t('Fleet Tracking')} subtitle={t('Operations')} />
+      <PageHeader icon="Truck" title={t('Fleet Tracking')} titleEn="Fleet Tracking" subtitle={t('Operations')} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
         ))}

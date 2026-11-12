@@ -1,5 +1,5 @@
 /** `journal_entries.state` is Odoo's word for the lifecycle and is derived from
- *  `status` by the `journal_entries_state_sync` trigger (`drizzle/0149`), so the
+ *  `status` by the `journal_entries_state_sync` trigger (`drizzle/0150`), so the
  *  frozen predicate `drizzle/0106` reads (`status = 'posted'`) never moves.
  *
  *  What this pins: `state` mirrors `status` on INSERT and on the draft → posted

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 439,
     "screensTotal": 439,
-    "endpointsMapped": 1508,
-    "endpointsTotal": 1508
+    "endpointsMapped": 1511,
+    "endpointsTotal": 1511
   },
   "capabilities": [
     {
@@ -947,7 +947,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 58,
+      "endpointCount": 60,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -956,6 +956,8 @@
         "API-POST-CREDIT-NOTES-ID-CARD-REFUND",
         "API-POST-CREDIT-NOTES-ID-ISSUE",
         "API-POST-CREDIT-NOTES-ID-REFUND",
+        "API-GET-DAILY-CLOSE",
+        "API-POST-DAILY-CLOSE",
         "API-GET-DEBIT-NOTES-ID",
         "API-POST-DEBIT-NOTES-ID-CANCEL",
         "API-GET-DEBIT-NOTES-ID-CREDIT-NOTES",
@@ -2167,7 +2169,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 246,
+      "endpointCount": 247,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2402,6 +2404,7 @@
         "API-GET-SECURITY-SUMMARY",
         "API-GET-SUBSCRIPTION",
         "API-POST-SUBSCRIPTION-REQUESTS",
+        "API-GET-SYSTEM-STATUS",
         "API-PUT-TIME-CLOCK-POLICY",
         "API-POST-WEBHOOKS-MESSAGING-UNIFONIC",
         "API-POST-WEBHOOKS-PAYMENTS-MOYASAR",
@@ -2581,7 +2584,7 @@
         "D-Welcome",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 2,
+      "dataBackedScreens": 3,
       "entities": [],
       "rules": [],
       "roles": [],

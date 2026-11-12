@@ -1,7 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { AppSection } from '@/components/shell/CustomerAppShell'
-import { Badge } from '@/components/ui/Badge'
+import { MonoId } from '@/components/ui/MonoId'
+import { StageProgressBar } from '@/components/ui/StageProgressBar'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { railIndexFor } from '@/screens/workshop/stages'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
@@ -36,34 +39,34 @@ function PickupBlock({ card }: { card: CustomerWorkCard }) {
   const { pickup } = card
   if (pickup.state === 'not_applicable') return null
   return (
-    <div className="flex flex-col gap-1.5 rounded-[12px] border border-border bg-inset p-3">
+    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-inset p-3">
       <div className="flex items-center gap-2">
         <Icon name="KeyRound" size={14} className="text-salis-blue" />
         <span className="text-[13px] font-semibold text-heading">{t('Ready for pickup')}</span>
       </div>
       {pickup.state === 'issued' ? (
         <>
-          <span className="text-[12px] text-muted">{t('Show this code to the guard at the gate.')}</span>
+          <span className="text-xs text-muted">{t('Show this code to the guard at the gate.')}</span>
           <span dir="ltr" translate="no" className="font-mono text-[22px] font-bold tracking-widest text-heading">
             {pickup.code}
           </span>
         </>
       ) : null}
       {pickup.state === 'not_issued' && pickup.reason === 'awaiting_payment' ? (
-        <span className="text-[12px] text-muted">
+        <span className="text-xs text-muted">
           {t('Your pickup code has not been issued yet. It is released once your invoice is paid.')}
         </span>
       ) : null}
       {pickup.state === 'not_issued' && pickup.reason !== 'awaiting_payment' ? (
-        <span className="text-[12px] text-muted">
+        <span className="text-xs text-muted">
           {t('Your pickup code has not been issued yet. The workshop will release it when your vehicle is ready.')}
         </span>
       ) : null}
       {pickup.state === 'expired' ? (
-        <span className="text-[12px] text-muted">{t('This pickup code has expired. Ask the workshop for a new one.')}</span>
+        <span className="text-xs text-muted">{t('This pickup code has expired. Ask the workshop for a new one.')}</span>
       ) : null}
       {pickup.state === 'used' ? (
-        <span className="text-[12px] text-muted">{t('This vehicle has already left the workshop.')}</span>
+        <span className="text-xs text-muted">{t('This vehicle has already left the workshop.')}</span>
       ) : null}
     </div>
   )
@@ -74,16 +77,12 @@ function InvoiceBlock({ invoice }: { invoice: CustomerWorkInvoice }) {
   const pay = useMutation({ mutationFn: () => customerWorkApi!.payOnline(invoice.id) })
   const refusal = pay.error as { messages?: { en: string; ar: string }; message?: string } | null
   return (
-    <div className="flex flex-col gap-1.5 rounded-[12px] border border-border bg-card p-3">
+    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3">
       <div className="flex items-center justify-between gap-2">
-        <span dir="ltr" className="font-mono text-[12px] text-heading">
-          {invoice.code}
-        </span>
-        <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
-          {t(invoice.status)}
-        </Badge>
+        <MonoId id={invoice.code} />
+        <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
       </div>
-      <dl className="m-0 grid grid-cols-3 gap-2 text-[12px]">
+      <dl className="m-0 grid grid-cols-3 gap-2 text-xs">
         <div>
           <dt className="text-muted">{t('Total')}</dt>
           <dd className="m-0 font-semibold text-heading">
@@ -105,12 +104,12 @@ function InvoiceBlock({ invoice }: { invoice: CustomerWorkInvoice }) {
       </dl>
       {invoice.balanceHalalas > 0 ? (
         <>
-          <Button variant="outline" size="sm" onClick={() => pay.mutate()} disabled={pay.isPending}>
+          <Button variant="secondary" size="md" onClick={() => pay.mutate()} loading={pay.isPending} disabled={pay.isPending}>
             <Icon name="CreditCard" size={14} />
             {t('Pay online')}
           </Button>
           {refusal ? (
-            <p role="alert" className="m-0 text-[12px] text-salis-orange">
+            <p role="alert" className="m-0 text-xs text-orange-ink">
               {refusal.messages?.[language === 'ar' ? 'ar' : 'en'] ?? refusal.message}
             </p>
           ) : null}
@@ -128,36 +127,33 @@ function WorkCard({ card }: { card: CustomerWorkCard }) {
     onSuccess: (link) => navigate(link.path),
   })
   return (
-    <section className="flex flex-col gap-2.5 rounded-[14px] border border-border bg-card p-3.5">
+    <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-semibold text-heading">{card.vehicleLabel}</div>
-          <span dir="ltr" className="font-mono text-[11px] text-muted">
-            {card.code}
-          </span>
+          <div className="truncate text-sm font-semibold text-heading">{card.vehicleLabel}</div>
+          <MonoId id={card.code} />
         </div>
-        <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
-          {t(card.stage)}
-        </Badge>
+        <StatusChip tone={toneOf(card.stage)}>{t(card.stage)}</StatusChip>
       </div>
+      <StageProgressBar current={railIndexFor(card.stage) + 1} className="px-0" />
 
       {card.approval ? (
-        <div className="flex flex-col gap-1.5 rounded-[12px] border border-salis-orange bg-inset p-3">
+        <div className="flex flex-col gap-1.5 rounded-xl border border-orange-tint-border bg-orange-tint p-3">
           <div className="flex items-center gap-2">
-            <Icon name="AlertTriangle" size={14} className="text-salis-orange" />
+            <Icon name="AlertTriangle" size={14} className="text-orange-ink" />
             <span className="text-[13px] font-semibold text-heading">{t('Approval needed')}</span>
           </div>
-          <span className="text-[12px] text-muted">
+          <span className="text-xs text-muted">
             {t('An estimate is waiting for your approval.')}{' '}
             <span dir="ltr" className="font-mono">
               {card.approval.estimateCode}
             </span>
           </span>
-          <Button size="sm" onClick={() => open.mutate()} disabled={open.isPending}>
+          <Button variant="primary" size="md" onClick={() => open.mutate()} loading={open.isPending} disabled={open.isPending}>
             {t('Review and approve')}
           </Button>
           {open.isError ? (
-            <p role="alert" className="m-0 text-[12px] text-salis-orange">
+            <p role="alert" className="m-0 text-xs text-orange-ink">
               {failureText(open.error, t) ?? t('The approval page could not be opened.')}
             </p>
           ) : null}

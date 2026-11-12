@@ -25628,67 +25628,9 @@
           "type": "varchar(26)",
           "primaryKey": false,
           "notNull": false
-        },
-        "move_type": {
-          "name": "move_type",
-          "type": "varchar(16)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'entry'"
-        },
-        "partner_id": {
-          "name": "partner_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "state": {
-          "name": "state",
-          "type": "varchar(8)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "invoice_date": {
-          "name": "invoice_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "invoice_date_due": {
-          "name": "invoice_date_due",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reversed_entry_id": {
-          "name": "reversed_entry_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
-        "journal_entries_org_partner_idx": {
-          "name": "journal_entries_org_partner_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "partner_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "journal_org_code_idx": {
           "name": "journal_org_code_idx",
           "columns": [
@@ -25828,21 +25770,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "journal_entries_reversed_fk": {
-          "name": "journal_entries_reversed_fk",
-          "tableFrom": "journal_entries",
-          "tableTo": "journal_entries",
-          "columnsFrom": [
-            "org_id",
-            "reversed_entry_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "journal_entries_journal_fk": {
           "name": "journal_entries_journal_fk",
           "tableFrom": "journal_entries",
@@ -25850,209 +25777,6 @@
           "columnsFrom": [
             "org_id",
             "journal_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.journal_entry_payment_state": {
-      "name": "journal_entry_payment_state",
-      "schema": "",
-      "columns": {
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "journal_entry_id": {
-          "name": "journal_entry_id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "payment_state": {
-          "name": "payment_state",
-          "type": "varchar(12)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'not_paid'"
-        },
-        "amount_residual_halalas": {
-          "name": "amount_residual_halalas",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "journal_entry_payment_state_org_state_idx": {
-          "name": "journal_entry_payment_state_org_state_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "payment_state",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "journal_entry_payment_state_org_id_organizations_id_fk": {
-          "name": "journal_entry_payment_state_org_id_organizations_id_fk",
-          "tableFrom": "journal_entry_payment_state",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "journal_entry_payment_state_entry_fk": {
-          "name": "journal_entry_payment_state_entry_fk",
-          "tableFrom": "journal_entry_payment_state",
-          "tableTo": "journal_entries",
-          "columnsFrom": [
-            "org_id",
-            "journal_entry_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.journal_line_reconcile_state": {
-      "name": "journal_line_reconcile_state",
-      "schema": "",
-      "columns": {
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "journal_line_id": {
-          "name": "journal_line_id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "amount_residual_halalas": {
-          "name": "amount_residual_halalas",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "matching_number": {
-          "name": "matching_number",
-          "type": "varchar(16)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "journal_line_reconcile_state_org_matching_idx": {
-          "name": "journal_line_reconcile_state_org_matching_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "matching_number",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "journal_line_reconcile_state_org_id_organizations_id_fk": {
-          "name": "journal_line_reconcile_state_org_id_organizations_id_fk",
-          "tableFrom": "journal_line_reconcile_state",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "journal_line_reconcile_state_line_fk": {
-          "name": "journal_line_reconcile_state_line_fk",
-          "tableFrom": "journal_line_reconcile_state",
-          "tableTo": "journal_lines",
-          "columnsFrom": [
-            "org_id",
-            "journal_line_id"
           ],
           "columnsTo": [
             "org_id",
@@ -26173,78 +25897,9 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "partner_id": {
-          "name": "partner_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(200)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "date_maturity": {
-          "name": "date_maturity",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tax_id": {
-          "name": "tax_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tax_base_line_id": {
-          "name": "tax_base_line_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "analytic_distribution": {
-          "name": "analytic_distribution",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "part_id": {
-          "name": "part_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "quantity": {
-          "name": "quantity",
-          "type": "numeric(14, 3)",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
-        "journal_lines_org_id_key": {
-          "name": "journal_lines_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "journal_lines_entry_idx": {
           "name": "journal_lines_entry_idx",
           "columns": [
@@ -50343,6 +49998,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "6827ae8b-05ec-4feb-9904-37d6329e4d4a",
-  "prevId": "d1f0f1fa-8120-4c56-9b05-e32302940c70"
+  "id": "d1f0f1fa-8120-4c56-9b05-e32302940c70",
+  "prevId": "8c794540-4605-4a81-8d29-53c35d6bde16"
 }

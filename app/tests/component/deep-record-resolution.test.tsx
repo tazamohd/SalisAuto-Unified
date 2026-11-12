@@ -109,7 +109,7 @@ beforeEach(() => {
       name: `Deep Customer ${pad(n)}`,
       phone: `+966 50 000 00${pad(n)}`,
       vehicles: 1,
-      spent: 'SAR 100',
+      spent: '100 SAR',
       last: '1 week ago',
     })),
     jobs: range.map((n) => ({
@@ -129,7 +129,7 @@ beforeEach(() => {
       id: `EST-D0${pad(n)}`,
       cust: `Deep Customer ${pad(n)}`,
       veh: `Deep Make ${pad(n)}`,
-      amount: 'SAR 1,000',
+      amount: '1,000 SAR',
       status: 'draft',
     })),
     vehicles: range.map((n) => ({
@@ -146,7 +146,7 @@ beforeEach(() => {
     leads: range.map((n) => ({
       name: `Deep Lead ${pad(n)}`,
       company: 'Deep Co',
-      value: 'SAR 1,000',
+      value: '1,000 SAR',
       source: 'Website',
       stage: 'new',
       date: 'Jul 20, 2026',
@@ -201,13 +201,10 @@ describe('DEF-002: detail screens open the 30th record, not only page 1', () => 
 
   it('WorkshopCheckIn ?id= (useJobStage) acts on job card 30', async () => {
     renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/workshop-check-in?id=DEEP0030' })
-    /* The code and the customer were one `PageHeader` subtitle ("DEEP0030 ·
-     * Deep Customer 30") before the port. `CheckIn.dc.html` separates them —
-     * the code sits in the header strip and the customer in the identity
-     * block — so both are asserted, which is what this test is about: the
-     * right record was resolved from `?id=`. */
-    expect(await screen.findByText('DEEP0030')).toBeInTheDocument()
-    expect(screen.getByText(/Deep Customer 30/)).toBeInTheDocument()
+    // The job ID is its own mono link to the card in the stage header; the
+    // customer's name sits beside it and again in the customer panel.
+    expect(await screen.findByRole('link', { name: 'DEEP0030' })).toHaveAttribute('href', '/job-card-detail?id=DEEP0030')
+    expect(screen.getAllByText('Deep Customer 30').length).toBeGreaterThan(0)
   })
 
   it('EstimateDetail ?id= opens estimate 30 by its code', async () => {

@@ -2,7 +2,7 @@
  *
  *  Money rests in the database as an integer count of halalas and is formatted
  *  exactly here, on the way out. The design bundle renders money three
- *  different ways — `"SAR 1,840"`, a bare SAR number, and inside a wider
+ *  different ways — `"1,840 SAR"`, a bare SAR number, and inside a wider
  *  sentence — so the *presentation* varies while the stored value does not.
  */
 import { formatSar, halalasToSar } from '@salis/contract'

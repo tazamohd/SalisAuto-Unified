@@ -54,10 +54,10 @@ describe('poTotals — integer halalas, VAT at the KSA rate', () => {
 
   it('sums lines and adds 15% VAT', () => {
     const totals = poTotals([
-      { qty: 50, unitPriceHalalas: 2800 }, // SAR 28 × 50 = 1,400
-      { qty: 40, unitPriceHalalas: 3200 }, // SAR 32 × 40 = 1,280
-      { qty: 30, unitPriceHalalas: 1800 }, // SAR 18 × 30 = 540
-      { qty: 60, unitPriceHalalas: 1200 }, // SAR 12 × 60 = 720
+      { qty: 50, unitPriceHalalas: 2800 }, // 28 SAR × 50 = 1,400
+      { qty: 40, unitPriceHalalas: 3200 }, // 32 SAR × 40 = 1,280
+      { qty: 30, unitPriceHalalas: 1800 }, // 18 SAR × 30 = 540
+      { qty: 60, unitPriceHalalas: 1200 }, // 12 SAR × 60 = 720
     ])
     expect(totals.subtotalHalalas).toBe(394_000)
     expect(totals.vatHalalas).toBe(59_100)

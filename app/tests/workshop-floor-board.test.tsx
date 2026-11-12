@@ -30,8 +30,8 @@ describe('FloorBoard', () => {
     renderScreen(FloorBoard, { role: 'manager' })
 
     await screen.findByText('Toyota Camry 2022')
-    // The KPI card: the label's row, then the value beside it.
-    const onFloor = screen.getByText('On the floor').parentElement!.parentElement!
+    // The KPI card, a group named by its label.
+    const onFloor = screen.getByRole('group', { name: 'On the floor' })
     expect(within(onFloor).getByText('4')).toBeInTheDocument()
     expect(screen.getByText(/read from the live API/)).toBeInTheDocument()
   })
@@ -46,7 +46,7 @@ describe('FloorBoard', () => {
   it('hides the check-in action from a role that cannot open a job card', async () => {
     renderScreen(FloorBoard, { role: 'technician' })
 
-    await screen.findByText('Floor Board')
+    await screen.findByRole('heading', { level: 1, name: 'Floor Board' })
     expect(screen.queryByRole('button', { name: /Check in a vehicle/ })).toBeNull()
   })
 })

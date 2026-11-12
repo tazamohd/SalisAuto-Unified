@@ -237,7 +237,7 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
         claimId: after.id,
         incidentId: after.incidentId,
         eventType: 'claim_approved',
-        summary: `Claim ${after.claimNumber} approved for SAR ${(approved / 100).toFixed(2)}.`,
+        summary: `Claim ${after.claimNumber} approved for ${(approved / 100).toFixed(2)} SAR.`,
         actorRole: principal.role,
         actorLabel: principal.userId,
         source: 'system',

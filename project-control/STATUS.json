@@ -7,18 +7,18 @@
     "externalDependency": 31,
     "rendered": 439,
     "placeholder": 0,
-    "designedMobileOwed": 0,
+    "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 2,
-    "dataBacked": 308,
+    "dataBacked": 309,
     "e2eCovered": 439,
     "contentAsserted": 439,
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
-    "hasSuccessState": 83,
+    "hasSuccessState": 87,
     "axeSwept": 439,
     "successStateOwed": 0,
     "tabletVerified": 439,
@@ -29,23 +29,23 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 65,
+    "crudCreate": 69,
     "crudRead": 223,
-    "crudUpdate": 65,
-    "crudDelete": 41,
+    "crudUpdate": 68,
+    "crudDelete": 44,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 0,
-    "productionReady": 25
+    "orphanScreenFiles": 6,
+    "productionReady": 26
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 74,
-      "DATA_BACKED": 216,
-      "TESTED": 65,
+      "IMPLEMENTED": 73,
+      "DATA_BACKED": 217,
+      "TESTED": 64,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 25,
+      "PRODUCTION_READY": 26,
       "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },
@@ -69,13 +69,13 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 30,
-      "dataBacked": 2
+      "dataBacked": 3
     },
     "app": {
       "total": 316,
       "rendered": 316,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 1,
       "e2e": 316,
       "dataBacked": 283
     },
@@ -143,7 +143,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 30,
-      "dataBacked": 2
+      "dataBacked": 3
     },
     "admin": {
       "total": 26,
@@ -165,7 +165,7 @@
       "total": 22,
       "rendered": 22,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 1,
       "e2e": 22,
       "dataBacked": 22
     },
@@ -257,7 +257,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 99,
-      "dataBacked": 4
+      "dataBacked": 5
     },
     "settings": {
       "total": 13,
@@ -287,7 +287,7 @@
       "total": 5,
       "rendered": 5,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 1,
       "e2e": 5,
       "dataBacked": 5
     },

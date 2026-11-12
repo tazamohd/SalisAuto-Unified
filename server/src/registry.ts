@@ -1324,7 +1324,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   define({
-    /* Odoo's `account.journal` (finance F1-03, `drizzle/0148`). Org-level but
+    /* Odoo's `account.journal` (finance F1-03, `drizzle/0149`). Org-level but
      * for cash journals, which may belong to a branch; `r_branch` shows a
      * branch the organization's journals and its own cash journal. Retired
      * with `active`, never deleted: entries and their numbers name it. */
@@ -1371,7 +1371,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     /* Finance F1-04: the payment state and residual live in the entry's
      * mutable twin (`journal_entry_payment_state`), not on the frozen row. One
      * query per page; an entry with no twin (a plain entry, or any posted
-     * before 0149) simply has no payment state. */
+     * before 0150) simply has no payment state. */
     augment: async (tx, rows) => {
       const ids = rows.map((row) => String(row.id))
       if (ids.length === 0) return rows
@@ -1412,7 +1412,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       journalAr: row.journalId ? row.code.split('/')[0] : LEGACY_JOURNAL_LABEL.ar,
       journalId: row.journalId,
       /* Finance F1-04 (Odoo `account.move`). `moveType` of an entry posted
-       * before 0149 is the column default `entry`; its `state` is derived from
+       * before 0150 is the column default `entry`; its `state` is derived from
        * `status`, as the trigger does for new rows. */
       moveType: row.moveType,
       state: row.state ?? moveStateOfStatus(row.status),
@@ -1430,7 +1430,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* Odoo's `account.payment.term` (finance F1-05, `drizzle/0150`).
+  /* Odoo's `account.payment.term` (finance F1-05, `drizzle/0151`).
    * Org-level. Deletable only while no partner names it (the writer's
    * `beforeDelete`, 409 in both languages); `active` retires one otherwise. */
   define({
@@ -1455,7 +1455,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* Odoo's `account.tax` (finance F1-06, `drizzle/0151`). Org-level.
+  /* Odoo's `account.tax` (finance F1-06, `drizzle/0152`). Org-level.
    * Deletable only while no document line or journal line names it (the
    * writer's `beforeDelete`, 409 in both languages); `active` retires one
    * otherwise. `accountCode` / `refundAccountCode` are read-only conveniences
@@ -1529,7 +1529,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* Odoo's `res.partner` (finance F1-05, `drizzle/0150`): the one
+  /* Odoo's `res.partner` (finance F1-05, `drizzle/0151`): the one
    * counterparty table, a mirror of each customer and supplier (kept in step
    * by triggers) plus the accounting fields neither carries. Read on
    * `customers:v` or `procurement:v` (the supplier directory's module); a
@@ -4241,7 +4241,7 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
   /* Salary and pay (vertical B). The raw `*Halalas` keys are already swept by
    * `GLOBAL_REDACTIONS` for the `Employee salary` rule; these entries add the
    * *formatted* strings the presenter emits beside them, so a role the rule
-   * hides pay from receives neither the number nor `"SAR 8,500"` on the wire —
+   * hides pay from receives neither the number nor `"8,500 SAR"` on the wire —
    * redacting one without the other would leak the value in the string. */
   employees: [{ ruleField: 'Employee salary', rowKeys: ['salary'] }],
   payrollRuns: [

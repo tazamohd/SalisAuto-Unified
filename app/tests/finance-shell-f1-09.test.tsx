@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event'
 import { FINANCE_GLOSSARY } from '@contract'
 import { NAV } from '@/data/generated/nav'
 import { navFor } from '@/data/rbac'
-import { Sidebar } from '@/components/shell/Sidebar'
 import { FinanceList } from '@/components/finance/FinanceList'
 import { FinanceForm } from '@/components/finance/FinanceForm'
 import { AccountingConfig } from '@/screens/accounting/AccountingConfig'
@@ -12,10 +11,11 @@ import { renderWithProviders } from './helpers/render'
 
 /** The finance shell (finance F1-09, H1, H4, H6).
  *
- *  - the Accounting sidebar group reads as Odoo's six tabs, in order, with
- *    receivables, payables, budgets and cost centres inside them and their old
- *    routes unchanged; the tab headings come from the glossary in both
- *    languages;
+ *  - the Accounting nav group (the generated `NAV`, which the registry, search
+ *    and role tests read) is Odoo's six tabs, in order, with receivables,
+ *    payables, budgets and cost centres inside them and their old routes
+ *    unchanged. The operational sidebar itself is the design port's three
+ *    groups (`design-nav.ts`), which link Finance as one entry;
  *  - the list view searches, filters, groups, keeps a favourite and exports
  *    what it shows;
  *  - the form view lays out a status rail, smart buttons and notebook tabs;
@@ -47,14 +47,6 @@ describe('the Accounting sidebar group', () => {
     expect(at('Accounting Settings')?.route).toBe('/accounting/configuration')
     expect(at('Trial Balance')?.route).toBe('/trial-balance')
     expect(at('General Ledger')?.route).toBe('/general-ledger')
-  })
-
-  it('shows the accountant every tab heading, in both languages', () => {
-    window.localStorage.clear()
-    renderWithProviders(<Sidebar />, { role: 'accountant' })
-    const headings = [...document.querySelectorAll('[data-nav-section]')].map((el) => el.textContent)
-    expect(headings).toContain(`${FINANCE_GLOSSARY.tabCustomers.en} · ${FINANCE_GLOSSARY.tabCustomers.ar}`)
-    expect(headings).toContain(`${FINANCE_GLOSSARY.tabConfiguration.en} · ${FINANCE_GLOSSARY.tabConfiguration.ar}`)
   })
 
   it('leaves a cashier-only role without the Configuration tab', () => {

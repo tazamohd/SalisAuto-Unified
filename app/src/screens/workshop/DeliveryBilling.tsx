@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { MonoId } from '@/components/ui/MonoId'
 import { Input } from '@/components/ui/Input'
 import { Money } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
@@ -223,20 +224,20 @@ export function DeliveryBilling({
   return (
     <div className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-3">
       {nothing ? (
-        <p className="m-0 text-[12.5px] text-muted">
+        <p className="m-0 text-sm text-muted">
           {t('No approved estimate on this job card to invoice yet.')}
         </p>
       ) : null}
 
       {toInvoice.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="m-0 text-[12.5px] text-muted">
+          <p className="m-0 text-sm text-muted">
             {t('Approved estimates not yet invoiced')}: <span dir="ltr">{toInvoice.map((row) => row.id).join(', ')}</span>
           </p>
           {mayRaise && mayIssue ? (
             <div className="flex flex-wrap items-end gap-2">
               <div className="flex flex-col gap-1">
-                <label htmlFor="delivery-invoice-due" className="font-action text-[11px] font-medium text-heading">
+                <label htmlFor="delivery-invoice-due" className="text-sm font-semibold text-heading">
                   {t('Due date')}
                 </label>
                 <Input
@@ -244,17 +245,19 @@ export function DeliveryBilling({
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  inputSize="sm"
                   dir="ltr"
+                  className="font-mono"
                 />
               </div>
-              <Button size="sm" onClick={() => void raise()} disabled={busy}>
+              {/* Secondary: the delivery screen's one orange action is the
+                * hand-over itself (MASTER §1.3). */}
+              <Button variant="secondary" onClick={() => void raise()} loading={busy}>
                 <Icon name="Receipt" size={16} />
-                {busy ? t('Saving...') : t('Raise invoice')}
+                {t('Raise invoice')}
               </Button>
             </div>
           ) : (
-            <p className="m-0 text-[11.5px] text-muted">
+            <p className="m-0 text-xs text-muted">
               {t('Raising and issuing the invoice needs create and edit on invoices.')}
             </p>
           )}
@@ -288,30 +291,28 @@ export function DeliveryBilling({
           <div key={ref} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="font-mono text-[12.5px] font-semibold text-heading" dir="ltr">
-                  {row.id}
-                </span>
+                <MonoId id={row.id} />
                 <StatusBadge value={row.status} label={t(row.status.replace(/_/g, ' '))} />
               </div>
               <div className="flex items-center gap-2">
                 {row.balanceHalalas != null && row.status !== 'draft' ? (
-                  <span className="text-[12px] text-muted">
+                  <span className="text-sm text-muted">
                     {t('Balance')} <Money sar={row.balanceHalalas / 100} />
                   </span>
                 ) : null}
                 {row.status === 'draft' && mayIssue ? (
-                  <Button size="sm" variant="outline" onClick={() => void issueDraft(row)} disabled={busy}>
+                  <Button size="sm" variant="secondary" onClick={() => void issueDraft(row)} disabled={busy}>
                     {t('Issue invoice')}
                   </Button>
                 ) : null}
                 {settles && settle !== 'account' && mayRegister ? (
-                  <Button size="sm" onClick={() => void register(row)} disabled={busy}>
+                  <Button size="sm" variant="secondary" onClick={() => void register(row)} disabled={busy}>
                     <Icon name="CreditCard" size={16} />
                     {settle === 'partial' ? term('partialPayment') : term('payNow')}
                   </Button>
                 ) : null}
                 {settles && settle !== 'account' && !mayRegister ? (
-                  <Button size="sm" onClick={() => setPaying(row as PayableInvoice)} disabled={busy}>
+                  <Button size="sm" variant="secondary" onClick={() => setPaying(row as PayableInvoice)} disabled={busy}>
                     <Icon name="CreditCard" size={16} />
                     {t('Record payment')}
                   </Button>
@@ -337,7 +338,7 @@ export function DeliveryBilling({
                 </ChipGroup>
                 {settle === 'partial' ? (
                   <div className="flex flex-col gap-1">
-                    <label htmlFor={`delivery-partial-amount-${ref}`} className="font-action text-[11px] font-medium text-heading">
+                    <label htmlFor={`delivery-partial-amount-${ref}`} className="text-sm font-semibold text-heading">
                       {term('partialPayment')}
                     </label>
                     <Input
@@ -357,7 +358,7 @@ export function DeliveryBilling({
       })}
 
       {onAccount ? (
-        <p className="m-0 flex items-center gap-1.5 text-[12.5px] text-body" role="status">
+        <p className="m-0 flex items-center gap-1.5 text-sm text-body" role="status">
           <Icon name="Building2" size={14} className="flex-shrink-0 text-salis-blue" />
           <span>
             {t('On account')}: <span className="font-semibold text-heading">{onAccountName}</span>
@@ -366,7 +367,7 @@ export function DeliveryBilling({
       ) : null}
 
       {invoices.length > 0 && invoices.every((row) => row.status === 'paid') && toInvoice.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('Every invoice on this job card is settled.')}</p>
+        <p className="m-0 text-sm text-muted">{t('Every invoice on this job card is settled.')}</p>
       ) : null}
 
       {paying ? (

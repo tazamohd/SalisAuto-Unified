@@ -1039,43 +1039,50 @@
     {
       "idx": 148,
       "version": "7",
-      "when": 1793355600000,
-      "tag": "0148_journals_settings_sequences",
+      "when": 1793352000001,
+      "tag": "0148_daily_closes",
       "breakpoints": true
     },
     {
       "idx": 149,
       "version": "7",
-      "when": 1793359200000,
-      "tag": "0149_moves_and_items",
+      "when": 1793355600000,
+      "tag": "0149_journals_settings_sequences",
       "breakpoints": true
     },
     {
       "idx": 150,
       "version": "7",
-      "when": 1793362800000,
-      "tag": "0150_partners_payment_terms",
+      "when": 1793359200000,
+      "tag": "0150_moves_and_items",
       "breakpoints": true
     },
     {
       "idx": 151,
       "version": "7",
-      "when": 1793366400000,
-      "tag": "0151_taxes",
+      "when": 1793362800000,
+      "tag": "0151_partners_payment_terms",
       "breakpoints": true
     },
     {
       "idx": 152,
       "version": "7",
-      "when": 1793370000000,
-      "tag": "0152_payments_and_matching",
+      "when": 1793366400000,
+      "tag": "0152_taxes",
       "breakpoints": true
     },
     {
       "idx": 153,
       "version": "7",
+      "when": 1793370000000,
+      "tag": "0153_payments_and_matching",
+      "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
       "when": 1793373600000,
-      "tag": "0153_odoo_external_ids",
+      "tag": "0154_odoo_external_ids",
       "breakpoints": true
     }
   ]

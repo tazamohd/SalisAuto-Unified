@@ -1,15 +1,20 @@
 import { useMemo, useState } from 'react'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { Icon } from '@/components/ui/Icon'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { Input } from '@/components/ui/Input'
+import { PlateTag } from '@/components/ui/PlateTag'
 import { Search } from '@/components/ui/Search'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { VehicleStatusBadge } from '@/screens/registry/badges'
+import { VehicleFormModal } from '@/screens/registry/VehicleForm'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { VehicleDriverDocumentsPanel } from './VehicleDriverDocumentsPanel'
 
@@ -40,14 +45,21 @@ type Vehicle = RowOf<'vehicles'> & {
   year?: string | number | null
 }
 
+/** A plate in its bordered mono tag; the em dash when the record has none. */
+function PlateCell({ plate }: { plate: string | undefined | null }) {
+  const text = derived(plate)
+  return text === UNKNOWN ? <span className="text-muted">{UNKNOWN}</span> : <PlateTag plate={text} />
+}
+
 export function VehiclesList() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
+  const { can } = useSession()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('vehicles')
   const rows = (data?.rows ?? []) as readonly Vehicle[]
   const total = data?.page.total
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<Vehicle | null>(null)
+  const [creating, setCreating] = useState(false)
 
   const filtered = useMemo(() => {
     if (!search.trim()) return rows
@@ -59,76 +71,87 @@ export function VehiclesList() {
     )
   }, [rows, search])
 
-  if (isLoading) return <Loading label={t('Loading vehicles...')} />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
-
   const countOf = (status: string) => rows.filter((r) => r.status === status).length
 
-  const kpis = [
-    { label: t('Total Vehicles'), value: total === undefined ? UNKNOWN : String(total), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Active'), value: String(countOf('active')), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-  ]
-
   const columns: Column<Vehicle>[] = [
-    { header: 'Plate', cell: (r) => derived(r.plate), code: true },
-    { header: 'Make / Model', cell: (r) => derived(r.make) },
+    { header: 'Plate', cell: (r) => <PlateCell plate={r.plate} /> },
+    { header: 'Make / Model', cell: (r) => <span className="font-semibold text-heading">{derived(r.make)}</span> },
     { header: 'Owner', cell: (r) => derived(r.owner) },
     { header: 'Year', cell: (r) => derived(r.year), code: true },
-    { header: 'Mileage', cell: (r) => derived(r.mileage) },
+    { header: 'Mileage', cell: (r) => derived(r.mileage), code: true },
+    { header: 'Last visit', cell: (r) => (r.last ? t(r.last) : UNKNOWN), kind: 'date' },
     { header: 'Status', cell: (r) => <VehicleStatusBadge value={r.status} /> },
   ]
 
-  const table = (
-    <DataTable
-      caption="Registered vehicles"
-      columns={columns}
-      rows={filtered}
-      rowKey={(r, i) => r._id ?? `${r.plate}-${i}`}
-      onRowClick={(r) => setSelected((was) => (was?._id === r._id ? null : r))}
-      empty={
-        <EmptyState icon="Car" title={t('No vehicles found')} />
-      }
-      mobileCard={(r) => (
-        <>
-          <MobileCardHeader title={derived(r.make)} trailing={<VehicleStatusBadge value={r.status} />} />
-          <MobileCardRow label={t('Plate')}>{derived(r.plate)}</MobileCardRow>
-          <MobileCardRow label={t('Owner')}>{derived(r.owner)}</MobileCardRow>
-        </>
-      )}
-    />
+  const toolbar = (
+    <ListToolbar>
+      <Search
+        value={search}
+        onChange={setSearch}
+        placeholder={t('Search vehicles...')}
+        className="w-full sm:w-[320px]"
+      />
+    </ListToolbar>
   )
 
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Car" title={t('Vehicles')} subtitle={t('Registry')} />
-        <Input inputSize="sm" placeholder={t('Search vehicles...')} value={search} onChange={(e) => setSearch(e.target.value)} />
-        {table}
-        {selected?._id ? (
-          <VehicleDriverDocumentsPanel vehicleId={selected._id} vehicleLabel={derived(selected.plate)} />
-        ) : null}
-      </div>
-    )
-  }
+  const panel = selected?._id ? (
+    <VehicleDriverDocumentsPanel vehicleId={selected._id} vehicleLabel={derived(selected.plate)} />
+  ) : null
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <PageHeader icon="Car" title={t('Vehicles')} subtitle={t('Registry')} />
-        <Search value={search} onChange={setSearch} placeholder={t('Search vehicles...')} className="w-full sm:w-[260px]" compact />
-      </div>
+    <>
+      <ListPage
+        header={{
+          title: 'Vehicles',
+          titleEn: 'Vehicles',
+          subtitle: t('Registry'),
+          primaryAction: can('vehicles', 'c') ? (
+            <Button onClick={() => setCreating(true)}>
+              <Icon name="Plus" size={16} />
+              <Bilingual inline en="Add New Vehicle" subClassName="text-current opacity-80" />
+            </Button>
+          ) : undefined,
+        }}
+      >
+        <div className="grid grid-cols-2 gap-4">
+          <KpiCard
+            label={t('Total Vehicles')}
+            labelEn="Total Vehicles"
+            value={total === undefined ? UNKNOWN : String(total)}
+            icon="Car"
+          />
+          <KpiCard label={t('Active')} labelEn="Active" value={String(countOf('active'))} icon="CheckCircle" />
+        </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} />
-        ))}
-      </div>
+        {isError ? (
+          <Card>
+            <ErrorState description={error?.message} onRetry={() => void refetch()} />
+          </Card>
+        ) : (
+          <DataTable
+            caption="Registered vehicles"
+            columns={columns}
+            rows={filtered}
+            rowKey={(r, i) => r._id ?? `${r.plate}-${i}`}
+            loading={isLoading}
+            toolbar={toolbar}
+            onRowClick={(r) => setSelected((was) => (was?._id === r._id ? null : r))}
+            empty={<EmptyState icon="Car" title={t('No vehicles found')} />}
+            mobileCard={(r) => (
+              <>
+                <MobileCardHeader title={derived(r.make)} trailing={<VehicleStatusBadge value={r.status} />} />
+                <MobileCardRow label={t('Plate')}>
+                  <PlateCell plate={r.plate} />
+                </MobileCardRow>
+                <MobileCardRow label={t('Owner')}>{derived(r.owner)}</MobileCardRow>
+              </>
+            )}
+          />
+        )}
 
-      {table}
-
-      {selected?._id ? (
-        <VehicleDriverDocumentsPanel vehicleId={selected._id} vehicleLabel={derived(selected.plate)} />
-      ) : null}
-    </div>
+        {panel}
+      </ListPage>
+      <VehicleFormModal open={creating} onClose={() => setCreating(false)} />
+    </>
   )
 }

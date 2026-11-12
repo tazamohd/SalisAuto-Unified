@@ -82,7 +82,7 @@ function serverInvoice(over: Record<string, unknown> = {}) {
     _id: '01JX0000000000000000000001',
     id: 'INV-2026-0142',
     cust: 'Ahmed Al-Rashid',
-    amount: 'SAR 1,840',
+    amount: '1,840 SAR',
     due: 'Jul 28, 2026',
     status: 'unpaid',
     subtotalHalalas: 160_000,
@@ -163,9 +163,9 @@ beforeEach(() => {
   rows.invoices = [serverInvoice()]
   rows.expenses = []
   rows.chartOfAccounts = [
-    { _id: 'A1', code: '1000', name: 'Cash', type: 'Assets', balance: 'SAR 500,000', children: 0 },
-    { _id: 'A2', code: '2000', name: 'Payables', type: 'Liabilities', balance: 'SAR 200,000', children: 0 },
-    { _id: 'A3', code: '3000', name: 'Capital', type: 'Equity', balance: 'SAR 100,000', children: 0 },
+    { _id: 'A1', code: '1000', name: 'Cash', type: 'Assets', balance: '500,000 SAR', children: 0 },
+    { _id: 'A2', code: '2000', name: 'Payables', type: 'Liabilities', balance: '200,000 SAR', children: 0 },
+    { _id: 'A3', code: '3000', name: 'Capital', type: 'Equity', balance: '100,000 SAR', children: 0 },
   ]
   rows.receipts = []
   rows.journalEntries = []
@@ -196,9 +196,9 @@ describe('SalesReports — invoicesSummary', () => {
     renderScreen(SalesReports, { role: 'accountant' })
     expect(screen.queryByText(GAP_HEADING)).not.toBeInTheDocument()
     expect(screen.getByText(LIVE_HEADING)).toBeInTheDocument()
-    expect(screen.getByText('SAR 5,000.00')).toBeInTheDocument() // invoiced
-    expect(screen.getByText('SAR 3,000.00')).toBeInTheDocument() // paid
-    expect(screen.getByText('SAR 750.00')).toBeInTheDocument() // output VAT
+    expect(screen.getByText('5,000.00 SAR')).toBeInTheDocument() // invoiced
+    expect(screen.getByText('3,000.00 SAR')).toBeInTheDocument() // paid
+    expect(screen.getByText('750.00 SAR')).toBeInTheDocument() // output VAT
   })
 })
 
@@ -218,7 +218,7 @@ describe('TaxManagement — taxReturn', () => {
     const { TaxManagement } = await import('@/screens/finance/TaxManagement')
     renderScreen(TaxManagement, { role: 'accountant' })
     expect(screen.queryByText(GAP_HEADING)).not.toBeInTheDocument()
-    expect(screen.getByText('SAR 750.00')).toBeInTheDocument() // output VAT figure
+    expect(screen.getByText('750.00 SAR')).toBeInTheDocument() // output VAT figure
     expect(screen.getByText('Not modelled')).toBeInTheDocument()
     expect(screen.getByText(/no net payable is shown/)).toBeInTheDocument()
   })
@@ -270,7 +270,7 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
     // Regression pin for the page-25 truncation bug: `useLedgerTotals()`
     // sums only the page of `chartOfAccounts` `useCollection` fetched, and
     // the default fixture in `beforeEach` carries no Revenue or Expense
-    // accounts at all — a client sum would show SAR 0.00 for both. The fix
+    // accounts at all — a client sum would show 0.00 SAR for both. The fix
     // reads `useTrialBalance()` instead, so the real trial-balance figures
     // show through no matter what page of chartOfAccounts happens to be
     // cached.
@@ -278,9 +278,9 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
     finance.tb = TRIAL_BALANCE
     const { FinancialReports } = await import('@/screens/accounting/Reports')
     renderScreen(FinancialReports, { role: 'accountant' })
-    expect(screen.getAllByText('SAR 1,200,000.00').length).toBeGreaterThan(0) // revenue
-    expect(screen.getAllByText('SAR 800,000.00').length).toBeGreaterThan(0) // expense
-    expect(screen.getAllByText('SAR 400,000.00').length).toBeGreaterThan(0) // net profit
+    expect(screen.getAllByText('1,200,000.00 SAR').length).toBeGreaterThan(0) // revenue
+    expect(screen.getAllByText('800,000.00 SAR').length).toBeGreaterThan(0) // expense
+    expect(screen.getAllByText('400,000.00 SAR').length).toBeGreaterThan(0) // net profit
   })
 
   it('live: gaps the per-category expense chart instead of a paginated sum', async () => {
@@ -290,7 +290,7 @@ describe('FinancialReports — trialBalance, F-008 banner stays visible', () => 
     // mode must say so rather than chart an undercount that looks complete.
     flags.live = true
     finance.tb = TRIAL_BALANCE
-    rows.expenses = [{ category: 'Rent', amount: 'SAR 5,000' }]
+    rows.expenses = [{ category: 'Rent', amount: '5,000 SAR' }]
     const { FinancialReports } = await import('@/screens/accounting/Reports')
     renderScreen(FinancialReports, { role: 'accountant' })
     expect(screen.getByText(/GET \/expenses\/summary/)).toBeInTheDocument()
@@ -365,8 +365,8 @@ describe('GeneralLedger — one account’s journal items', () => {
     expect(screen.getByText('Counter sale')).toBeInTheDocument()
     expect(screen.getByText('Bank deposit')).toBeInTheDocument()
     // Running balance after the first item, and the closing balance it ends on.
-    expect(screen.getAllByText('SAR 800.00').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('SAR 700.00').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('800.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('700.00 SAR').length).toBeGreaterThan(0)
   })
 })
 
@@ -386,7 +386,7 @@ describe('TrialBalance — by period', () => {
     renderScreen(TrialBalance, { role: 'accountant' })
     expect(screen.getByText(/accounting\/reports\/trial-balance-by-period/)).toBeInTheDocument()
     expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
-    expect(screen.getAllByText('SAR 500.00').length).toBeGreaterThan(0) // initial
+    expect(screen.getAllByText('500.00 SAR').length).toBeGreaterThan(0) // initial
     expect(
       screen.queryByText('The trial balance does not balance — total debits do not equal total credits.'),
     ).not.toBeInTheDocument()
@@ -498,8 +498,8 @@ describe('IncomeStatement — trialBalance accounts', () => {
     renderScreen(IncomeStatement, { role: 'accountant' })
     expect(screen.getByText('Service Revenue')).toBeInTheDocument()
     expect(screen.getByText('Salaries and Wages')).toBeInTheDocument()
-    expect(screen.getAllByText('SAR 1,200,000.00').length).toBeGreaterThan(0) // total revenue
-    expect(screen.getAllByText('SAR 400,000.00').length).toBeGreaterThan(0) // net income
+    expect(screen.getAllByText('1,200,000.00 SAR').length).toBeGreaterThan(0) // total revenue
+    expect(screen.getAllByText('400,000.00 SAR').length).toBeGreaterThan(0) // net income
   })
 })
 
@@ -551,7 +551,7 @@ describe('BankReconciliation — bankStatements + match', () => {
         description: 'MADA settlement',
         reference: 'REF-8842',
         account: 'Main',
-        amount: 'SAR 1,840',
+        amount: '1,840 SAR',
         amountHalalas: 184_000,
         direction: 'credit',
         matched: false,

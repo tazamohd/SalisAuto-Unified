@@ -52,7 +52,7 @@ export function ClientPortalReminders() {
 
   return frame(
     <>
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className="p-6">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="CalendarClock" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Upcoming appointments')}</h2>
@@ -62,7 +62,7 @@ export function ClientPortalReminders() {
         ) : (
           <ul className="m-0 grid list-none gap-3 p-0">
             {data.appointments.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
                 <div className="min-w-0">
                   <p className="m-0 text-sm font-semibold text-heading">{a.service ?? t('Service')}</p>
                   <p className="m-0 text-[13px] text-muted">
@@ -79,7 +79,7 @@ export function ClientPortalReminders() {
         )}
       </Card>
 
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className="p-6">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden><Icon name="Wrench" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Service due')}</h2>
@@ -99,7 +99,7 @@ export function ClientPortalReminders() {
         ) : (
           <ul className="m-0 grid list-none gap-3 p-0">
             {data.vehicles.map((v) => (
-              <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
+              <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
                 <div className="min-w-0">
                   <p className="m-0 text-sm font-semibold text-heading">{v.makeModel}</p>
                   <p className="m-0 text-[13px] text-muted">

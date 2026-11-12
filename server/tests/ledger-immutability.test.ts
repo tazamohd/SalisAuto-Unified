@@ -671,7 +671,7 @@ describe('a payment is canceled by a mirror entry (finance F1-07)', () => {
 
 /* ═══════════════════════════ the twin tables are the mutable half (F1-04) ═══ */
 
-describe('the mutable twins of a posted entry and its lines (drizzle/0149)', () => {
+describe('the mutable twins of a posted entry and its lines (drizzle/0150)', () => {
   /** The payment-state twin of an entry and the reconcile-state twin of one of
    *  its lines, written on the platform plane. */
   async function withTwins(): Promise<Entry> {

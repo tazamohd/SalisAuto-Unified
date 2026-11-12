@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 721,
-    "cases": 7604,
+    "suites": 745,
+    "cases": 7807,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 21,
       "E2E": 490,
-      "FINANCIAL_INTEGRITY": 444,
+      "FINANCIAL_INTEGRITY": 469,
       "SECURITY": 327,
-      "UNIT_OR_API": 5614,
+      "UNIT_OR_API": 5792,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3884,6 +3884,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ADMIN-SYSTEM-STATUS-TEST-TSX",
+      "file": "app/tests/admin-system-status.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SystemStatus"
+      ],
+      "cases": [
+        "names every empty source instead of drawing it healthy",
+        "shows the recorded retention run, drill and sample as the server sent them",
+        "says which background jobs have no status source",
+        "lists each integration with its status word",
+        "shows a retryable error when the status cannot be read"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ADMIN-TOOLS-SCANNER-VOICE-GAP-TEST-TSX",
       "file": "app/tests/admin-tools-scanner-voice-gap.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3982,6 +4003,51 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-CLAIM-SETTLEMENT-TEST-TSX",
+      "file": "app/tests/claim-settlement.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClaimSettlement"
+      ],
+      "cases": [
+        "shows the server totals: approved, claimed, paid and what still waits",
+        "lists only the approved claim by default and the paid one under Paid",
+        "keeps the single orange action off until an approved claim is chosen, and says why",
+        "pays only after the confirmation, and posts the chosen claim",
+        "does not pay when the confirmation is cancelled",
+        "shows the server’s 409 when the claim was already paid",
+        "refuses a role without insurance edit, naming the reason"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-CLIENT-PORTAL-STATEMENT-TEST-TSX",
+      "file": "app/tests/client-portal-statement.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClientPortalStatement"
+      ],
+      "cases": [
+        "adds up the chosen month from the server’s per-invoice halalas",
+        "leaves a draft off the statement",
+        "says so, and prints nothing, for a month with no issued invoices",
+        "withholds the totals when the list holds fewer invoices than the account has",
+        "prints through the browser when the statement is complete"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPLIANCE-TAX-SCREENS-TEST-TSX",
       "file": "app/tests/compliance-tax-screens.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4076,16 +4142,18 @@
       "cases": [
         "shows the policy the server reports, not the shipped defaults",
         "says when a tenant has never chosen",
-        "changing the model calls the API with just that field",
+        "renders the models the server does not offer as disabled, and says so",
+        "changing the confinement calls the API with just that field",
+        "hides the grant editor while no active model reads grants",
         "reports a refusal in the server’s own words",
         "lists a grant and withdraws it",
-        "saves a grant with the letters that were picked",
+        "saves a grant with the letters that were picked, once a grant-bearing model is active",
         "refuses to save without a person, and does not call the API",
         "on a build with no API, says so instead of offering switches",
-        "still renders when the server reports the strictest model",
+        "still renders when the server reports the strictest model as active",
         "renders nothing for a role the matrix keeps out of admin"
       ],
-      "caseCount": 10,
+      "caseCount": 12,
       "touches": [],
       "touchesRoles": [
         "advisor",
@@ -4245,6 +4313,57 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
+      "file": "app/tests/component/app-shell.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AppShell — desktop",
+        "AppShell — mobile"
+      ],
+      "cases": [
+        "draws the three design groups with each link in both languages",
+        "leads with the Arabic name in an Arabic session",
+        "marks the current route with aria-current and the blue fill",
+        "leaves out links the role cannot open",
+        "has one orange primary in the header, and it opens check-in",
+        "opens the global search palette from the header search field",
+        "swaps the sidebar for the app bar and the four-tab bar",
+        "opens the nav drawer from «المزيد»",
+        "titles a nav screen in the app bar and gives a deeper one a back button",
+        "publishes the tab bar height so the Toast stacks above it",
+        "lets a screen action bar take the bottom edge, then hands it back",
+        "returns to the sidebar when the viewport widens"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/job-cards/JC-1042",
+          "norm": "job-cards/*"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-REMINDERS-TEST-TSX",
       "file": "app/tests/component/appointment-reminders.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4317,14 +4436,16 @@
         "palette-driven badges"
       ],
       "cases": [
-        "applies the background and foreground it is handed",
-        "separates strong from ordinary by its fill, not by its weight",
-        "colours a service, status and priority pill from the design tables",
+        "renders the tone the colours it is handed belong to, not the colours",
+        "maps each hue family onto its tone",
+        "reads a strong (solid) pill as done, or attention when it was orange",
+        "lets an explicit tone win over the colour props",
+        "tones a service, status and priority pill",
         "humanises a snake_case value and accepts an explicit label",
-        "falls back to the neutral tint for a status the palette has never seen",
+        "tones a status the palette has never seen from STATUS_TONE, else neutral",
         "keeps every palette entry inside the brand hues"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },
@@ -4365,6 +4486,25 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BUTTON-TEST-TSX",
+      "file": "app/tests/component/Button.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Button"
+      ],
+      "cases": [
+        "renders the primary as a flat orange fill with on-orange text",
+        "keeps outline and subtle as the secondary treatment",
+        "paints disabled as a colour change rather than a fade",
+        "marks a busy button, keeps its name and swallows the click",
+        "calls onClick when not busy"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-CALL-CENTER-LOGS-TEST-TSX",
@@ -5432,7 +5572,9 @@
       "describes": [
         "DataTable — desktop",
         "DataTable — keyboard reachable rows",
-        "DataTable — mobile card layout"
+        "DataTable — mobile card layout",
+        "DataTable — sortable headers",
+        "DataTable — selection and the bulk bar"
       ],
       "cases": [
         "renders one row per record under translated headers",
@@ -5449,11 +5591,30 @@
         "makes each card tappable when rows open something",
         "shows the same empty and loading states as the table",
         "switches layouts live when the viewport crosses the breakpoint",
-        "renders every row of the card list, not a truncated one"
+        "renders every row of the card list, not a truncated one",
+        "puts a real button inside <th aria-sort> and cycles ascending → descending",
+        "reports the sort and leaves the order alone when the server sorts",
+        "renders ids, plates and halala totals by column kind, LTR",
+        "stacks the English under an Arabic header without changing its name",
+        "shows the navy bar with the count once a row is ticked, and Clear empties it",
+        "offers Clear filters on the designed empty row"
       ],
-      "caseCount": 15,
-      "touches": [],
-      "touchesRoles": []
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": null,
+          "path": "/jobs/${b.id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/jobs/JC-26-04181",
+          "norm": "jobs/JC-26-04181"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
@@ -5720,7 +5881,8 @@
         "validation",
         "server rejections",
         "dirty tracking",
-        "field kinds"
+        "field kinds",
+        "field states"
       ],
       "cases": [
         "holds an error back until the field has been left, or a submit refused",
@@ -5739,9 +5901,12 @@
         "pins Latin runs LTR so Arabic cannot reorder a phone number or a date",
         "echoes what a typed amount will actually be stored as",
         "offers a placeholder option so a select cannot look pre-answered",
-        "accumulates a multiselect as chips with checkbox semantics"
+        "accumulates a multiselect as chips with checkbox semantics",
+        "says why a value is trusted, wired to the control it describes",
+        "draws an auto-filled value on blue tint so it reads as \"check this\"",
+        "marks an optional field in both languages, keeping the visible label"
       ],
-      "caseCount": 17,
+      "caseCount": 20,
       "touches": [],
       "touchesRoles": []
     },
@@ -5756,7 +5921,7 @@
       "cases": [
         "shows the empty state and names the missing royalty aggregate on a fixture build",
         "lists a recorded unit with its rate in basis points shown as a percentage",
-        "live: shows the server’s royalty, and \"Not in force\" rather than SAR 0 for a prospect",
+        "live: shows the server’s royalty, and \"Not in force\" rather than 0 SAR for a prospect",
         "live: renders the royalty error state when the aggregate fails"
       ],
       "caseCount": 4,
@@ -5986,9 +6151,10 @@
         "fills a phone screen rather than floating in the middle of it",
         "resolves true when the user confirms",
         "resolves false on cancel, and on Escape",
-        "gives a destructive confirmation orange, never red"
+        "gives a destructive confirmation orange, never red",
+        "puts the consequential action first and the safe one after it, with the record ID in mono"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": []
     },
@@ -6100,6 +6266,25 @@
         "owner",
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OFFLINEBANNER-TEST-TSX",
+      "file": "app/tests/component/OfflineBanner.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OfflineBanner"
+      ],
+      "cases": [
+        "says nothing while online, from a region that is already mounted",
+        "appears on the offline event and goes on the online one",
+        "starts offline when the page opened offline",
+        "names the queued changes only when it is told the count",
+        "speaks Arabic"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ORGANIZATIONS-TEST-TSX",
@@ -6941,6 +7126,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
+      "file": "app/tests/component/StageProgressBar.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "StageProgressBar"
+      ],
+      "cases": [
+        "is a progressbar that says where the job is, in words",
+        "translates the label in Arabic",
+        "colours done blue, current orange and the rest chip",
+        "draws four segments for the parts flow",
+        "claims no position it was not given"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-STATES-TEST-TSX",
       "file": "app/tests/component/States.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6949,6 +7153,7 @@
         "Loading",
         "EmptyState",
         "ErrorState",
+        "ErrorState refs",
         "PermissionDenied",
         "ReadOnlyNotice"
       ],
@@ -6957,19 +7162,46 @@
         "takes the caller’s label, in Arabic too",
         "has an inline form for a toolbar, with the same announcement",
         "respects reduced motion in both forms",
+        "holds the skeleton back for 300 ms, with the caption already mounted",
         "keeps skeletons out of the accessibility tree",
         "says what is missing and what to do about it",
+        "renders its one primary action as the orange primary button",
         "falls back to honest generic copy, never to invented rows",
         "is an alert with a retry that actually retries",
         "reassures that nothing was lost, and takes a second way out",
+        "prints the support reference in mono, left to right, only when given one",
+        "mints references in the board’s ERR-XXXXXX form, and not the same one twice",
+        "is the same component under the board’s name",
         "explains the refusal without implying the check happened here",
         "can point the user at whoever can grant it",
         "says the record can be read but not changed",
         "takes screen-specific wording"
       ],
-      "caseCount": 13,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-STATUSCHIP-TEST-TSX",
+      "file": "app/tests/component/StatusChip.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "StatusChip",
+        "STATUS_TONE"
+      ],
+      "cases": [
+        "paints each tone with its token pair, one line, as a pill",
+        "defaults to neutral and hides a decorative icon from assistive tech",
+        "tones every job and invoice status the screens render",
+        "matches the design table for the meanings it names",
+        "reads an unknown or missing status as neutral"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-SUBSCRIPTION-TEST-TSX",
@@ -7218,14 +7450,21 @@
         "lists a real technician with its real specialty and job count",
         "opens the real edit form on row click and saves a change for real",
         "excludes an unrated technician from Avg Rating rather than scoring it zero",
-        "creates a new technician for real through the Add Technician button"
+        "creates a new technician for real through the Add Technician button",
+        "opens a technician profile from the list, read from the record itself",
+        "says a technician is not found instead of showing another one"
       ],
-      "caseCount": 4,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
           "path": "/technicians",
           "norm": "technicians"
+        },
+        {
+          "method": null,
+          "path": "/technician-management",
+          "norm": "technician-management"
         }
       ],
       "touchesRoles": [
@@ -7386,6 +7625,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TOAST-TEST-TSX",
+      "file": "app/tests/component/Toast.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Toast"
+      ],
+      "cases": [
+        "goes away by itself after five seconds",
+        "pauses while the pointer is over it, and resumes with the time that was left",
+        "pauses while focus is inside it",
+        "runs its action and closes",
+        "is a navy card with no shadow, lifted above a bottom action bar"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TOOLS-TEST-TSX",
       "file": "app/tests/component/tools.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7494,6 +7752,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TRISTATECONTROL-TEST-TSX",
+      "file": "app/tests/component/TriStateControl.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TriStateControl"
+      ],
+      "cases": [
+        "is one named radio group of three, none checked to start",
+        "moves and selects with the arrow keys, wrapping at both ends (LTR)",
+        "follows the screen in RTL: ArrowLeft is the next option",
+        "labels each option in both languages and never by colour alone",
+        "offers 64px targets in the tablet size"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
       "file": "app/tests/component/ux-states-live.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7576,6 +7853,25 @@
         "parts",
         "procurement"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VALIDATIONSUMMARY-TEST-TSX",
+      "file": "app/tests/component/ValidationSummary.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ValidationSummary"
+      ],
+      "cases": [
+        "takes focus when it appears, so the user lands on what to fix",
+        "leaves focus alone when its host already moves it",
+        "counts the refusals and links each to its field",
+        "counts a refusal it has no field to link to",
+        "says the count the way Arabic does"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-VEHICLE-CHECKLIST-TEST-TSX",
@@ -7822,16 +8118,60 @@
         "WorkflowStepper"
       ],
       "cases": [
-        "renders the six stages in order, as an ordered list",
-        "gives every stage both readings, in an English session too",
+        "renders the six stages in order, each a link to its own screen",
+        "announces each step in the board’s bilingual form, with its state",
         "marks the current stage for assistive tech, and only that one",
-        "numbers the stages still to come and ticks the ones already done",
+        "ticks the stages behind, numbers the current one and those to come",
         "walks the whole rail as the job progresses",
+        "leads with Arabic and follows with English in an Arabic session",
         "marks nothing current for a stage outside the rail",
-        "accepts a different set of stages for a different flow"
+        "draws the four-step parts flow, and takes caller destinations over the defaults",
+        "accepts a different set of stages, linking only where a destination is given",
+        "builds the announcement from its parts"
       ],
-      "caseCount": 7,
-      "touches": [],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        },
+        {
+          "method": null,
+          "path": "/goods-receipt",
+          "norm": "goods-receipt"
+        },
+        {
+          "method": null,
+          "path": "/leads",
+          "norm": "leads"
+        }
+      ],
       "touchesRoles": []
     },
     {
@@ -8100,7 +8440,7 @@
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
         "titles the panels in Arabic, from the design’s own wording",
-        "replaces the desktop rail with the board’s six-segment bar",
+        "replaces the desktop rail with the six-segment stage bar",
         "gives the customer’s phone a tel: link a thumb can use"
       ],
       "caseCount": 9,
@@ -8459,6 +8799,29 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-FINANCE-DAILY-CLOSE-TEST-TSX",
+      "file": "app/tests/finance-daily-close.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "DailyClose"
+      ],
+      "cases": [
+        "shows the server's expected totals for the day",
+        "shows a shortfall in the attention tone and will not close it without a reason",
+        "closes with the count and the reason, under an Idempotency-Key",
+        "offers no close action on a closed day",
+        "is read-only for a role that cannot approve payments",
+        "says why when the day cannot be read, and retries"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
       "file": "app/tests/finance-integrity.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -8575,6 +8938,54 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-FINANCE-QUOTES-TEST-TSX",
+      "file": "app/tests/finance-quotes.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Quotes",
+        "QuoteNew"
+      ],
+      "cases": [
+        "lists the estimates with no job card, each linked to its estimate",
+        "works the win rate out of the decided quotes only",
+        "offers a new quote only to a role that can create estimates",
+        "names every missing field before sending anything",
+        "saves a quote with no job card, in halalas, and shows VAT on its own line"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-FINANCE-REPORT-EXPORT-TEST-TSX",
+      "file": "app/tests/finance-report-export.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "ReportExport"
+      ],
+      "cases": [
+        "offers the finance lists, and CSV only",
+        "says plainly that the server sends no scheduled reports",
+        "switches the columns with the report"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-FINANCE-REPORT-WIRING-TEST-TSX",
       "file": "app/tests/finance-report-wiring.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -8668,7 +9079,7 @@
         "reuses the key when the same payment is retried after a failure",
         "mints a new key when the amount changes, because that is a different payment",
         "shows the server’s own words when it refuses, and claims nothing",
-        "renders the page RTL and keeps the amount LTR, prefix and all",
+        "renders the page RTL and keeps the amount LTR, currency and all",
         "shows the server’s subtotal, VAT, total and balance",
         "says so when the lines do not add up to the subtotal the server holds",
         "stays quiet when the lines and the server agree",
@@ -8713,7 +9124,6 @@
       "cases": [
         "is the six Odoo tabs in order",
         "keeps receivables, payables, budgets and cost centres inside the tabs on their old routes",
-        "shows the accountant every tab heading, in both languages",
         "leaves a cashier-only role without the Configuration tab",
         "searches, filters and groups the rows it is given",
         "keeps a favourite in this browser and applies it again",
@@ -8721,7 +9131,7 @@
         "lays out the status rail, the smart buttons and the notebook",
         "is tabs over the configuration records, with the Odoo import one link away"
       ],
-      "caseCount": 9,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -8745,8 +9155,8 @@
         }
       ],
       "touchesRoles": [
-        "accountant",
-        "frontdesk"
+        "frontdesk",
+        "accountant"
       ]
     },
     {
@@ -8787,6 +9197,27 @@
       "caseCount": 19,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-FLEET-BULK-MAINTENANCE-TEST-TSX",
+      "file": "app/tests/fleet-bulk-maintenance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FleetBulkMaintenance"
+      ],
+      "cases": [
+        "shows each vehicle with the server’s due state",
+        "keeps booking off until vehicles, a date and a bay are chosen, and says which is missing",
+        "chooses due and overdue vehicles, then books one appointment each a slot apart",
+        "lists a vehicle that could not be booked instead of calling the batch a success",
+        "refuses a role that cannot create appointments"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-FORCE-PASSWORD-CHANGE-TEST-TSX",
@@ -9028,7 +9459,7 @@
         "the create gate is UX, honestly surfaced"
       ],
       "cases": [
-        "lists an employee with name, title, department and status — and no salary",
+        "lists an employee with number, name, title, department and salary",
         "opens the employee detail with the full record",
         "renders a null salary as a locked placeholder, never a zero",
         "enables adding for a role with hr:create",
@@ -9115,6 +9546,53 @@
       "caseCount": 7,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-INBOX-TEST-TSX",
+      "file": "app/tests/inbox.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Inbox"
+      ],
+      "cases": [
+        "fixture: says it reads from the live API instead of inventing a conversation",
+        "live: lists chat and portal conversations with their channel and who is waiting",
+        "live: the channel chips filter the list",
+        "live: opening a chat shows its messages and the reply goes to that chat thread",
+        "live: a role without the create grant reads the chat but gets no composer",
+        "live: a portal conversation names the job card the message is about",
+        "live: lists the call log follow-ups due, overdue ones marked"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/support/chat/threads",
+          "norm": "support/chat/threads"
+        },
+        {
+          "method": null,
+          "path": "/crm/portal-messages",
+          "norm": "crm/portal-messages"
+        },
+        {
+          "method": null,
+          "path": "/inbox",
+          "norm": "inbox"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "customer",
+        "owner",
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-INSURANCE-API-TEST-TS",
@@ -9723,6 +10201,77 @@
         "customer",
         "owner",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
+      "file": "app/tests/parts-flow-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "GoodsReceipt",
+        "planReceipt",
+        "PartsQuotes",
+        "PartDetail"
+      ],
+      "cases": [
+        "prefills what is outstanding and books it under an idempotency key",
+        "asks for over-receipt approval before sending overReceiptApproved",
+        "tells a role that may view but not receive why it cannot",
+        "issues an approved part request waiting on one of the order SKUs",
+        "shows the empty state for an order with no lines",
+        "shows a load error with Retry when the order cannot be read",
+        "says receiving needs the live server on a fixture build",
+        "skips blank and zero, refuses a fraction, books within and approved over",
+        "refuses the over-receipt instead of booking it when the role cannot approve one",
+        "compares the quotations and accepts the cheapest one that covers the quantity",
+        "lets the user pick another quotation before accepting",
+        "shows the empty state when no member has quoted yet",
+        "says the request was not found for an unknown number",
+        "keeps Accept disabled and says why without the live server",
+        "shows a load error with Retry when the quotations fail",
+        "bestQuotation prefers covering the quantity, then price, then lead time",
+        "reads the fixture part by SKU with its stock figures",
+        "lists movements newest first with the balance each one left",
+        "opens the stock ledger dialog from Adjust stock",
+        "counts the units job cards are waiting for from open part requests",
+        "derives suppliers from purchase-order lines that carry the SKU",
+        "shows not found for an unknown SKU",
+        "shows a load error with Retry when the movements fail",
+        "suppliersFromLines keeps the most recent price per supplier"
+      ],
+      "caseCount": 24,
+      "touches": [
+        {
+          "method": null,
+          "path": "/goods-receipt/PO-2026-0090",
+          "norm": "goods-receipt/PO-2026-0090"
+        },
+        {
+          "method": null,
+          "path": "/goods-receipt/:poId",
+          "norm": "goods-receipt/*"
+        },
+        {
+          "method": null,
+          "path": "/parts-quotes/:requestId",
+          "norm": "parts-quotes/*"
+        },
+        {
+          "method": null,
+          "path": "/parts/:id",
+          "norm": "parts/*"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/send-request",
+          "norm": "parts-network/send-request"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "procurement",
+        "parts"
       ]
     },
     {
@@ -10881,6 +11430,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-SETTINGS-NOTIFICATION-SETTINGS-TEST-TSX",
+      "file": "app/tests/settings-notification-settings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "NotificationSettings"
+      ],
+      "cases": [
+        "draws one switch per category with the server default filled in",
+        "saves the new value for that category and nothing else",
+        "says email and SMS are unavailable and offers no switch for them",
+        "says plainly when no phone is registered, and lists one that is",
+        "shows a retryable error when the preferences cannot be read"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-SETTINGS-ROLE-MANAGEMENT-DEMO-TEST-TSX",
       "file": "app/tests/settings-role-management-demo.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11733,6 +12303,52 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
+      "file": "app/tests/unit/design-nav.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "design nav"
+      ],
+      "cases": [
+        "draws the canvas: three groups, six · seven · seven links",
+        "points every link at a registered screen on its own route",
+        "names every link in both languages with a registered icon",
+        "lists each stand-in route against the item that uses it",
+        "drops links a role cannot open and the groups they empty, as navFor does",
+        "drops links whose feature the tenant switched off",
+        "resolves a nested path to the nav item that owns it"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/job-cards/JC-1042",
+          "norm": "job-cards/*"
+        },
+        {
+          "method": null,
+          "path": "/job-cardsx",
+          "norm": "job-cardsx"
+        },
+        {
+          "method": null,
+          "path": "/nowhere",
+          "norm": "nowhere"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-ESTIMATE-OTP-API-TEST-TS",
       "file": "app/tests/unit/estimate-otp-api.test.ts",
       "kind": "UNIT_OR_API",
@@ -11751,6 +12367,23 @@
         "still rejects a 401 that carries the error envelope (no session)"
       ],
       "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-FORMAT-DUAL-DATE-TEST-TS",
+      "file": "app/tests/unit/format-dual-date.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "formatDualDate"
+      ],
+      "cases": [
+        "pairs the Umm al-Qura day with the Gregorian one (MASTER §9)",
+        "reads the day in Riyadh time, so a late UTC evening is already tomorrow",
+        "returns null for a value that is not a date"
+      ],
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },
@@ -12020,6 +12653,23 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-LINKED-DOCUMENTS-TEST-TS",
+      "file": "app/tests/unit/linked-documents.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "linked documents → Attachments rail"
+      ],
+      "cases": [
+        "formats sizes in the unit a person would say",
+        "keys the icon on the MIME type the server proved",
+        "maps a server row to the rail, preferring the filed title and the live _id"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-MOBILE-VERSION-TEST-TS",
       "file": "app/tests/unit/mobile-version.test.ts",
       "kind": "UNIT_OR_API",
@@ -12047,30 +12697,44 @@
       "describes": [
         "formatSar",
         "parseSar",
-        "<Money>"
+        "moneyText",
+        "<Money>",
+        "formatHalalas (master §9: integer halalas → \"1,546.75 SAR\")"
       ],
       "cases": [
-        "writes the handoff convention: SAR, comma thousands, two decimals",
+        "writes the master §9 suffix form: comma thousands, two decimals, then SAR",
         "shows zero as a real amount, not an empty cell",
         "keeps the sign on a negative — a credit note is not a debit",
         "separates thousands at every magnitude a workshop ledger reaches",
         "always shows two decimals, padding and truncating alike",
         "rounds half away from zero at the halaba",
         "absorbs binary floating-point noise from a summed column",
-        "drops the prefix on request, for a column that carries it in the header",
+        "drops the currency on request, for a column that carries it in the header",
+        "writes whole riyals when asked for no decimals",
+        "brackets a negative inside the currency when parens is set",
         "loses the sign on a residue that rounds away to nothing (F-007)",
         "refuses a non-finite amount rather than printing one (F-007)",
         "reads the display strings the mock tables actually store",
+        "reads the suffix form the app itself writes, and a bare amount",
         "reads every money string in the seeded tables as a finite number",
         "keeps a leading minus",
         "returns 0 for anything it cannot read, rather than NaN",
         "round-trips whatever formatSar wrote",
         "reads an accounting-style negative in brackets as negative (F-007)",
+        "moves a fixture string\\'s prefix currency after the amount, unchanged otherwise",
+        "leaves a string already in suffix form, or not money at all, as it came",
         "pins the amount LTR so bidi cannot move the currency to the wrong end",
         "stays LTR and monospaced on an English page too",
-        "renders bare when the column header carries the currency"
+        "renders bare when the column header carries the currency",
+        "formats integer halalas with comma thousands, two decimals and a trailing SAR",
+        "keeps the sign on a credit, and drops it from a zero",
+        "is exact past the float range, on bigint",
+        "refuses a value that is not a halala amount rather than rounding it",
+        "drops the currency on request",
+        "renders through <Money halalas> mono and LTR on an Arabic page",
+        "shows VAT on its own line from the server-computed amount"
       ],
-      "caseCount": 19,
+      "caseCount": 31,
       "touches": [],
       "touchesRoles": []
     },
@@ -12192,7 +12856,7 @@
         "separates authority from ceiling — QC approves a job card it cannot pay for",
         "refuses a zero-ceiling role even with no amount to judge",
         "escalates the moment an amount passes the ceiling",
-        "holds an advisor to SAR 5,000 — the estimate screen's escalation case",
+        "holds an advisor to 5,000 SAR — the estimate screen's escalation case",
         "never lets the engine and the approvals grant disagree",
         "denies approval to a role it has never heard of",
         "keeps a technician away from the quality gate",
@@ -13272,7 +13936,7 @@
         "refuses a technician outright",
         "reports the state to a role that administers security settings",
         "tells every other role nothing, rather than \"off\" or a 403",
-        "refuses an accountant the tenant has granted admin, outside the list",
+        "does not hold an accountant to the list on the strength of an inert grant",
         "still leaves an ungranted non-administrative role alone",
         "refuses turning the list on with no networks on it",
         "refuses withdrawing the last network while the list is in force",
@@ -20718,6 +21382,52 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS",
+      "file": "server/tests/daily-close.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /daily-close",
+        "POST /daily-close",
+        "isolation"
+      ],
+      "cases": [
+        "sums the day's payments per tender for the caller's own branch, net of same-day refunds",
+        "refuses a date that is not a real day",
+        "is refused to a role without payments access",
+        "needs payments approval, not only payments create",
+        "refuses a write without an Idempotency-Key",
+        "opens the day with a provisional count and the server-computed expected cash",
+        "refuses to close with an unexplained variance",
+        "closes once; a replay returns the same answer and a second close is a conflict",
+        "closes a balanced day without a note",
+        "refuses a business date in the future",
+        "does not let a branch-scoped role read or write another branch's till",
+        "lets an org-wide role name a branch, and sums only that branch's payments",
+        "refuses a branch that is not one of the organization\\'s, as not found",
+        "never shows one tenant another tenant's close"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "GET",
+          "path": "/daily-close",
+          "norm": "daily-close"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "technician",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-DASHBOARD-WIDGETS-TEST-TS",
       "file": "server/tests/dashboard-widgets.test.ts",
       "kind": "UNIT_OR_API",
@@ -23815,6 +24525,40 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-IDENTITY-CALLBACKS-TEST-TS",
+      "file": "server/tests/identity-callbacks.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "with no asynchronous adapter registered (today)",
+        "the asynchronous split",
+        "accepting a provider callback",
+        "claiming a delivery id"
+      ],
+      "cases": [
+        "refuses the asynchronous capability when nothing is registered for it",
+        "will not quietly fall back to the manual adapter",
+        "names the identity port in that refusal, so a route reports the right integration",
+        "does not consider the manual adapter asynchronous",
+        "requires all four asynchronous methods, not a flag that claims them",
+        "starts a check and returns what a poller needs to follow it",
+        "reports pending rather than inventing an outcome while the provider is silent",
+        "refuses a synchronous verify rather than answering for the provider",
+        "never parses a delivery whose signature does not verify",
+        "tells a forger nothing about which part was wrong",
+        "parses and applies a delivery that does verify",
+        "acknowledges a replay without re-applying it",
+        "logs the delivery under the identity provider, where payments already de-duplicates",
+        "records a delivery it cannot match to a check as ignored, so a redelivery is still recognised",
+        "lets exactly one of two simultaneous deliveries win",
+        "refuses a delivery id too long to de-duplicate rather than truncating it",
+        "refuses an empty delivery id"
+      ],
+      "caseCount": 17,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-IDENTITY-VERIFIER-PORT-TEST-TS",
       "file": "server/tests/identity-verifier-port.test.ts",
       "kind": "UNIT_OR_API",
@@ -25752,7 +26496,7 @@
         "the posting path writes its lines before the entry is posted",
         "the correction path still works",
         "a payment is canceled by a mirror entry (finance F1-07)",
-        "the mutable twins of a posted entry and its lines (drizzle/0149)"
+        "the mutable twins of a posted entry and its lines (drizzle/0150)"
       ],
       "cases": [
         "are row-level BEFORE UPDATE/DELETE on both journal tables",
@@ -28481,7 +29225,7 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "the 0150 backfill",
+        "the 0151 backfill",
         "the sync triggers",
         "the partners collection",
         "journal entries name their partner"
@@ -36219,6 +36963,39 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-SYSTEM-STATUS-TEST-TS",
+      "file": "server/tests/system-status.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /system/status"
+      ],
+      "cases": [
+        "reports readiness and names every empty source as null rather than healthy",
+        "returns the newest health sample, retention run and restore drill, the drill without its notes or target",
+        "never shows another tenant's retention run or restore drill",
+        "is open to a role holding settings:v and refused to the rest"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/system/status",
+          "norm": "system/status"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "technician",
+        "accountant",
+        "hr",
+        "frontdesk",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-TAXES-EDGE-CASES-TEST-TS",
       "file": "server/tests/taxes-edge-cases.test.ts",
       "kind": "ACCESSIBILITY",
@@ -36893,8 +37670,9 @@
         "the resolver, as a function",
         "confineScope",
         "access model: role (the default)",
-        "access model: role_user",
-        "access model: assigned",
+        "the switch: only role-based access is active",
+        "access model: role_user (inactive — a stored row reads as role)",
+        "access model: assigned (inactive — a stored row reads as role)",
         "branch confinement",
         "the admin surface",
         "what a grant does not move",
@@ -36913,33 +37691,34 @@
         "never narrows a scope that is already narrower",
         "leaves a branchless user alone rather than blinding them",
         "stores grants and ignores them",
-        "lets a per-user revoke refuse what the role grants",
-        "lets a per-user grant widen past the role",
-        "grants exactly the actions written, no more",
-        "moves one user without moving their colleagues",
-        "denies a module nobody assigned, however generous the role",
-        "allows exactly what was assigned",
-        "still cannot exceed the actions on the assignment itself",
+        "names role as the one active model",
+        "a per-user revoke no longer refuses what the role grants",
+        "a per-user grant no longer widens past the role",
+        "reports the model in force, not the row, to the admin surface",
+        "no longer denies a module nobody assigned",
+        "an assignment neither narrows nor widens the role",
         "is off by default: an org-wide role sees another branch’s rows",
         "hides another branch’s rows once confinement is on",
         "confines the owner under all, and spares it under staff",
         "refuses a single row from another branch, not just the list",
         "does not change what the role may *do*, only what it may see",
         "reads the shipped defaults before a tenant has chosen",
-        "changes the policy, and the next request is already under it",
-        "writes a grant over HTTP and enforces it on the next request",
-        "withdrawing a grant restores the role’s own answer",
+        "refuses an inactive model, in both languages, and changes nothing",
+        "still accepts the active model, and a confinement change on its own",
+        "brings a row that still names an inactive model in line on the next write",
+        "writes a grant over HTTP, stores it, and the next request ignores it",
+        "withdrawing a grant is a 204 and leaves the role’s own answer as it was",
         "lists the org’s grants, with the target’s name and role joined in",
         "refuses a grant for a user who is not in this organization",
         "is closed to a role the static matrix does not call an administrator",
         "cannot be entered by granting somebody admin — the escalation loop stays closed",
         "audits the policy change and the grant, naming actor and target",
-        "can hand over approve authority, but never the role’s money ceiling",
-        "reports a per-user revoke in the entitlements the UI gates on",
-        "reports an assignment as the whole entitlement",
+        "moves neither approve authority nor the role’s money ceiling while grants are inert",
+        "reports the role’s entitlements untouched by a stored revoke",
+        "reports the role’s entitlements untouched by a stored assignment",
         "keeps one org’s policy and grants out of another’s answer"
       ],
-      "caseCount": 36,
+      "caseCount": 37,
       "touches": [
         {
           "method": "GET",
@@ -36952,9 +37731,9 @@
           "norm": "accounting/coa"
         },
         {
-          "method": "POST",
-          "path": "/customers",
-          "norm": "customers"
+          "method": "GET",
+          "path": "/admin/access-policy",
+          "norm": "admin/access-policy"
         },
         {
           "method": "GET",
@@ -36962,14 +37741,14 @@
           "norm": "invoices"
         },
         {
-          "method": "GET",
-          "path": "/customers/${SECOND_BRANCH_CUSTOMER}",
-          "norm": "customers/*"
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
         },
         {
           "method": "GET",
-          "path": "/admin/access-policy",
-          "norm": "admin/access-policy"
+          "path": "/customers/${SECOND_BRANCH_CUSTOMER}",
+          "norm": "customers/*"
         },
         {
           "method": "PATCH",
@@ -36993,16 +37772,6 @@
         },
         {
           "method": "GET",
-          "path": "/approvals",
-          "norm": "approvals"
-        },
-        {
-          "method": "GET",
-          "path": "/auth/me",
-          "norm": "auth/me"
-        },
-        {
-          "method": null,
           "path": "/auth/me",
           "norm": "auth/me"
         }

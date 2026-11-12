@@ -172,282 +172,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.account_journals": {
-      "name": "account_journals",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "code": {
-          "name": "code",
-          "type": "varchar(8)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(200)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name_ar": {
-          "name": "name_ar",
-          "type": "varchar(200)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "type": {
-          "name": "type",
-          "type": "varchar(16)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "default_account_id": {
-          "name": "default_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "suspense_account_id": {
-          "name": "suspense_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "profit_account_id": {
-          "name": "profit_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "loss_account_id": {
-          "name": "loss_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "active": {
-          "name": "active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "odoo_external_id": {
-          "name": "odoo_external_id",
-          "type": "varchar(128)",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "account_journals_org_code_idx": {
-          "name": "account_journals_org_code_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "code",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"account_journals\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "account_journals_org_id_key": {
-          "name": "account_journals_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "account_journals_org_type_branch_idx": {
-          "name": "account_journals_org_type_branch_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "type",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "branch_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "account_journals_org_id_organizations_id_fk": {
-          "name": "account_journals_org_id_organizations_id_fk",
-          "tableFrom": "account_journals",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "account_journals_default_account_fk": {
-          "name": "account_journals_default_account_fk",
-          "tableFrom": "account_journals",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "default_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "account_journals_suspense_account_fk": {
-          "name": "account_journals_suspense_account_fk",
-          "tableFrom": "account_journals",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "suspense_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "account_journals_profit_account_fk": {
-          "name": "account_journals_profit_account_fk",
-          "tableFrom": "account_journals",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "profit_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "account_journals_loss_account_fk": {
-          "name": "account_journals_loss_account_fk",
-          "tableFrom": "account_journals",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "loss_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.admin_ip_allowlist": {
       "name": "admin_ip_allowlist",
       "schema": "",
@@ -7427,637 +7151,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.company_accounting_settings": {
-      "name": "company_accounting_settings",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "receivable_individual_account_id": {
-          "name": "receivable_individual_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "receivable_corporate_account_id": {
-          "name": "receivable_corporate_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payable_account_id": {
-          "name": "payable_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "income_labour_account_id": {
-          "name": "income_labour_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "income_parts_account_id": {
-          "name": "income_parts_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "expense_account_id": {
-          "name": "expense_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "discount_allowed_account_id": {
-          "name": "discount_allowed_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "suspense_account_id": {
-          "name": "suspense_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "outstanding_receipts_account_id": {
-          "name": "outstanding_receipts_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "outstanding_payments_account_id": {
-          "name": "outstanding_payments_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cash_difference_account_id": {
-          "name": "cash_difference_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "exchange_difference_account_id": {
-          "name": "exchange_difference_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "output_vat_account_id": {
-          "name": "output_vat_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "input_vat_account_id": {
-          "name": "input_vat_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_refunds_account_id": {
-          "name": "customer_refunds_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "goods_received_not_billed_account_id": {
-          "name": "goods_received_not_billed_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "inventory_account_id": {
-          "name": "inventory_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "insurance_claims_receivable_account_id": {
-          "name": "insurance_claims_receivable_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "insurance_settlements_held_account_id": {
-          "name": "insurance_settlements_held_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "salaries_payable_account_id": {
-          "name": "salaries_payable_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payroll_deductions_account_id": {
-          "name": "payroll_deductions_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "salaries_expense_account_id": {
-          "name": "salaries_expense_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cash_account_id": {
-          "name": "cash_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bank_account_id": {
-          "name": "bank_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "mada_clearing_account_id": {
-          "name": "mada_clearing_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fiscal_lock_date": {
-          "name": "fiscal_lock_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "company_accounting_settings_org_idx": {
-          "name": "company_accounting_settings_org_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "company_accounting_settings_org_id_organizations_id_fk": {
-          "name": "company_accounting_settings_org_id_organizations_id_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_receivable_individual_account_fk": {
-          "name": "cas_receivable_individual_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "receivable_individual_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_receivable_corporate_account_fk": {
-          "name": "cas_receivable_corporate_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "receivable_corporate_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_payable_account_fk": {
-          "name": "cas_payable_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "payable_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_income_labour_account_fk": {
-          "name": "cas_income_labour_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "income_labour_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_income_parts_account_fk": {
-          "name": "cas_income_parts_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "income_parts_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_expense_account_fk": {
-          "name": "cas_expense_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "expense_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_discount_allowed_account_fk": {
-          "name": "cas_discount_allowed_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "discount_allowed_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_suspense_account_fk": {
-          "name": "cas_suspense_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "suspense_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_outstanding_receipts_account_fk": {
-          "name": "cas_outstanding_receipts_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "outstanding_receipts_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_outstanding_payments_account_fk": {
-          "name": "cas_outstanding_payments_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "outstanding_payments_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_cash_difference_account_fk": {
-          "name": "cas_cash_difference_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "cash_difference_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_exchange_difference_account_fk": {
-          "name": "cas_exchange_difference_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "exchange_difference_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_output_vat_account_fk": {
-          "name": "cas_output_vat_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "output_vat_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_input_vat_account_fk": {
-          "name": "cas_input_vat_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "input_vat_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_customer_refunds_account_fk": {
-          "name": "cas_customer_refunds_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "customer_refunds_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_goods_received_not_billed_account_fk": {
-          "name": "cas_goods_received_not_billed_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "goods_received_not_billed_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_inventory_account_fk": {
-          "name": "cas_inventory_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "inventory_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_insurance_claims_receivable_account_fk": {
-          "name": "cas_insurance_claims_receivable_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "insurance_claims_receivable_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_insurance_settlements_held_account_fk": {
-          "name": "cas_insurance_settlements_held_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "insurance_settlements_held_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_salaries_payable_account_fk": {
-          "name": "cas_salaries_payable_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "salaries_payable_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_payroll_deductions_account_fk": {
-          "name": "cas_payroll_deductions_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "payroll_deductions_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_salaries_expense_account_fk": {
-          "name": "cas_salaries_expense_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "salaries_expense_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_cash_account_fk": {
-          "name": "cas_cash_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "cash_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_bank_account_fk": {
-          "name": "cas_bank_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "bank_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "cas_mada_clearing_account_fk": {
-          "name": "cas_mada_clearing_account_fk",
-          "tableFrom": "company_accounting_settings",
-          "tableTo": "chart_of_accounts",
-          "columnsFrom": [
-            "org_id",
-            "mada_clearing_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.compliance_obligations": {
       "name": "compliance_obligations",
       "schema": "",
@@ -10859,6 +9952,195 @@
           ],
           "columnsTo": [
             "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.daily_closes": {
+      "name": "daily_closes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(26)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "branch_id": {
+          "name": "branch_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "business_date": {
+          "name": "business_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opened_by": {
+          "name": "opened_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_by": {
+          "name": "closed_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expected_cash_halalas": {
+          "name": "expected_cash_halalas",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "counted_cash_halalas": {
+          "name": "counted_cash_halalas",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "variance_halalas": {
+          "name": "variance_halalas",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_total_halalas": {
+          "name": "card_total_halalas",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "transfer_total_halalas": {
+          "name": "transfer_total_halalas",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "invoice_count": {
+          "name": "invoice_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'open'"
+        },
+        "note": {
+          "name": "note",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "daily_closes_branch_day_idx": {
+          "name": "daily_closes_branch_day_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "branch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "business_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "daily_closes_org_id_organizations_id_fk": {
+          "name": "daily_closes_org_id_organizations_id_fk",
+          "tableFrom": "daily_closes",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
             "id"
           ],
           "onDelete": "restrict",
@@ -25622,12 +24904,6 @@
           "type": "varchar(26)",
           "primaryKey": false,
           "notNull": false
-        },
-        "journal_id": {
-          "name": "journal_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -25648,33 +24924,6 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "journal_entries_org_journal_date_idx": {
-          "name": "journal_entries_org_journal_date_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "journal_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "entry_date",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -25765,21 +25014,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "journal_entries_journal_fk": {
-          "name": "journal_entries_journal_fk",
-          "tableFrom": "journal_entries",
-          "tableTo": "account_journals",
-          "columnsFrom": [
-            "org_id",
-            "journal_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -25989,89 +25223,6 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.journal_sequences": {
-      "name": "journal_sequences",
-      "schema": "",
-      "columns": {
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "journal_id": {
-          "name": "journal_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "year": {
-          "name": "year",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "next_number": {
-          "name": "next_number",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "journal_sequences_org_id_organizations_id_fk": {
-          "name": "journal_sequences_org_id_organizations_id_fk",
-          "tableFrom": "journal_sequences",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "journal_sequences_journal_fk": {
-          "name": "journal_sequences_journal_fk",
-          "tableFrom": "journal_sequences",
-          "tableTo": "account_journals",
-          "columnsFrom": [
-            "org_id",
-            "journal_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "journal_sequences_pk": {
-          "name": "journal_sequences_pk",
-          "columns": [
-            "org_id",
-            "journal_id",
-            "year"
-          ]
-        }
-      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -49998,6 +49149,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "d1f0f1fa-8120-4c56-9b05-e32302940c70",
+  "id": "8c794540-4605-4a81-8d29-53c35d6bde16",
   "prevId": "1c499882-07e4-40d8-83b0-688a2bc9d304"
 }

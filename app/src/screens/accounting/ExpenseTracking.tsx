@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Money, parseSar } from '@/components/ui/Money'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { Input } from '@/components/ui/Input'
@@ -47,10 +47,11 @@ interface ExpenseRow {
   status: string
 }
 
-const STATUS_PALETTE: Record<string, readonly [string, string]> = {
-  approved: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  rejected: ['var(--tint-neutral)', 'var(--text-muted)'],
+/** Approved is finished, pending waits on someone, rejected is closed (MASTER §2). */
+const EXPENSE_TONE: Record<string, StatusTone> = {
+  approved: 'done',
+  pending: 'attention',
+  rejected: 'neutral',
 }
 
 export function ExpenseTracking() {
@@ -87,14 +88,13 @@ export function ExpenseTracking() {
   ]
 
   const columns: Column<ExpenseRow>[] = [
-    { header: 'ID', cell: (e) => e.code, code: true },
+    { header: 'ID', kind: 'id', cell: (e) => e.code },
     { header: 'Date', cell: (e) => <span dir="ltr" className="text-muted">{t(e.date)}</span> },
     { header: 'Category', cell: (e) => t(e.category) },
     { header: 'Vendor', cell: (e) => e.vendor || '—' },
     { header: 'Amount', cell: (e) => <Money sar={e.amountSar} className="font-semibold" />, className: 'text-end' },
     { header: 'Status', cell: (e) => {
-      const [bg, fg] = STATUS_PALETTE[e.status] ?? STATUS_PALETTE.pending
-      return <Badge background={bg} color={fg}>{t(e.status)}</Badge>
+      return <StatusChip tone={EXPENSE_TONE[e.status] ?? 'attention'}>{t(e.status)}</StatusChip>
     } },
   ]
 
@@ -112,7 +112,7 @@ export function ExpenseTracking() {
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+          <span className="text-xs font-medium text-muted">{t('Search')}</span>
           <Input
             type="search"
             value={query}
@@ -130,10 +130,9 @@ export function ExpenseTracking() {
         rows={filtered as ExpenseRow[]}
         rowKey={(e) => e.code}
         mobileCard={(e) => {
-          const [bg, fg] = STATUS_PALETTE[e.status] ?? STATUS_PALETTE.pending
           return (
             <>
-              <MobileCardHeader title={e.code} code trailing={<Badge background={bg} color={fg}>{t(e.status)}</Badge>} />
+              <MobileCardHeader title={e.code} code trailing={<StatusChip tone={EXPENSE_TONE[e.status] ?? 'attention'}>{t(e.status)}</StatusChip>} />
               <MobileCardRow>{t(e.category)}</MobileCardRow>
               <MobileCardRow label={t('Amount')}><Money sar={e.amountSar} className="font-semibold text-heading" /></MobileCardRow>
             </>

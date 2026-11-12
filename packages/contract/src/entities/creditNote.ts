@@ -165,7 +165,7 @@ export const creditNoteRow = appRow({
   discountHalalas: z.number().int().min(0),
   taxHalalas: z.number().int().min(0),
   totalHalalas: z.number().int().min(0),
-  /** `"SAR 1,840"`. */
+  /** `"1,840 SAR"`. */
   amount: z.string(),
   /** The part of the credit that reduced what the customer still owed. */
   appliedToReceivableHalalas: z.number().int().min(0),

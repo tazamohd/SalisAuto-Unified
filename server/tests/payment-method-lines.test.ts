@@ -1,5 +1,5 @@
 /** Payment method lines (finance F1-07, Odoo `account.payment.method.line`,
- *  `drizzle/0152`, `server/src/payment-writers.ts`,
+ *  `drizzle/0153`, `server/src/payment-writers.ts`,
  *  `server/src/accounting/payment-methods.ts`).
  *
  *   - the seed opens the template's lines: cash in and out on each branch's

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge } from '@/components/ui/Badge'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { Skeleton } from '@/components/ui/States'
 import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -31,8 +33,9 @@ import { OpsNote } from '../workshop/ops-notes'
  *  counted, so the dashboard list, this panel and the notification the daily
  *  job filed cannot disagree about a date.
  *
- *  The palette has no green. A paper that is close to its date is **orange**;
- *  one with room to run is **blue**, which is this product's colour for "all
+ *  The palette has no green. A paper that is close to its date is the
+ *  attention tone (orange, with an icon and its days in words); one with room
+ *  to run is the in-progress blue, which is this product's colour for "all
  *  right" and not a severity scale.
  */
 
@@ -100,7 +103,13 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
 
   return (
     <div className="space-y-3">
-      {list.isLoading ? <p className="text-muted">{t('Loading the documents…')}</p> : null}
+      {list.isLoading ? (
+        <div aria-busy="true" className="flex flex-col gap-2">
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+          <span className="sr-only" role="status">{t('Loading the documents…')}</span>
+        </div>
+      ) : null}
 
       {list.isError ? (
         <OpsNote title="The documents could not be read">
@@ -116,12 +125,17 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
         {documents.map((doc) => (
           <li key={doc._id} className="rounded-lg border border-border bg-card px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-heading">{t(KIND_LABEL[doc.kind])}</span>
+              <Bilingual en={KIND_LABEL[doc.kind]} />
               <ExpiryBadge doc={doc} />
             </div>
-            <p className="mt-1 text-[13px] text-muted">
-              {t('Expires On')} {doc.expiresOn}
-              {doc.referenceNumber ? ` · ${doc.referenceNumber}` : ''}
+            <p className="m-0 mt-1 text-[13px] text-muted">
+              {t('Expires On')} <span dir="ltr" className="font-mono font-semibold text-heading">{doc.expiresOn}</span>
+              {doc.referenceNumber ? (
+                <>
+                  {' · '}
+                  <span dir="ltr" className="font-mono">{doc.referenceNumber}</span>
+                </>
+              ) : null}
             </p>
           </li>
         ))}
@@ -132,8 +146,8 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
           {adding ? (
             <div className="space-y-2 rounded-lg border border-border bg-card p-4">
               <div className="flex flex-wrap gap-3">
-                <label className="block text-[13px] text-muted">
-                  {t('Document')}
+                <label className="block">
+                  <Bilingual en="Document" className="text-sm" />
                   <Select
                     className="mt-1 block"
                     value={kind}
@@ -146,21 +160,20 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
                     ))}
                   </Select>
                 </label>
-                <label className="block text-[13px] text-muted">
-                  {t('Reference number')}
+                <label className="block">
+                  <Bilingual en="Reference number" className="text-sm" />
                   <Input
                     className="mt-1 block"
-                    inputSize="sm"
+                    dir="ltr"
                     value={referenceNumber}
                     onChange={(event) => setReferenceNumber(event.target.value)}
                     placeholder={t('As printed on the document')}
                   />
                 </label>
-                <label className="block text-[13px] text-muted">
-                  {t('Expires On')}
+                <label className="block">
+                  <Bilingual en="Expires On" className="text-sm" />
                   <Input
                     className="mt-1 block"
-                    inputSize="sm"
                     type="date"
                     value={expiresOn}
                     onChange={(event) => setExpiresOn(event.target.value)}
@@ -169,22 +182,25 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
-                  variant="primary"
-                  size="sm"
+                  variant="secondary"
+                  className="min-h-11"
                   disabled={expiresOn.trim().length === 0 || save.isPending}
                   onClick={() => save.mutate()}
                 >
                   {t('Save')}
                 </Button>
-                <Button variant="subtle" size="sm" onClick={() => setAdding(false)}>
+                <Button variant="subtle" className="min-h-11" onClick={() => setAdding(false)}>
                   {t('Cancel')}
                 </Button>
+                {expiresOn.trim().length === 0 ? (
+                  <span className="self-center text-xs text-muted">{t('Pick the date the document runs out.')}</span>
+                ) : null}
               </div>
             </div>
           ) : (
-            <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+            <Button variant="secondary" onClick={() => setAdding(true)}>
               <Icon name="CalendarClock" size={14} />
-              {t('Record a document')}
+              <Bilingual inline en="Record a document" />
             </Button>
           )}
         </div>
@@ -193,11 +209,12 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
   )
 }
 
-/** How much room the date has. Orange when it is close, blue when it is not:
- *  the palette has no green, and "close" is a warning rather than a failure. */
+/** How much room the date has. Attention when it is close or past, the
+ *  in-progress blue when it is not: the palette has no green, and "close" is a
+ *  warning rather than a failure. The words carry the meaning as well. */
 function ExpiryBadge({ doc }: { doc: VehicleExpiryDocumentRow }) {
   const { t } = usePreferences()
-  const urgent = doc.daysLeft <= 7
+  const urgent = doc.expired || doc.daysLeft <= 7
   const label = doc.expired
     ? t('Expired')
     : doc.daysLeft === 0
@@ -206,11 +223,11 @@ function ExpiryBadge({ doc }: { doc: VehicleExpiryDocumentRow }) {
         ? t('One Day Left')
         : `${doc.daysLeft} ${t('Days Left')}`
   return (
-    <Badge
-      background={urgent ? 'var(--tint-orange)' : 'var(--tint-blue)'}
-      color={urgent ? 'var(--salis-orange-ink)' : 'var(--salis-blue-ink)'}
+    <StatusChip
+      tone={urgent ? 'attention' : 'progress'}
+      icon={urgent ? <Icon name="AlertTriangle" size={12} /> : undefined}
     >
       {label}
-    </Badge>
+    </StatusChip>
   )
 }

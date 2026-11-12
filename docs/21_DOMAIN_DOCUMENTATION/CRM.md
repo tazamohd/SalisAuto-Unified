@@ -121,8 +121,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/opportunities/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 1 |
-| POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 1 |
+| GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 2 |
+| POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 2 |
 | GET | `/api/v1/crm/referrals` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals` | crm:c | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals/:id/cancel` | crm:e | explicit | — | 1 |
@@ -166,8 +166,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/support-tickets/:id` | callcenter:? | generated | — | 2 |
 | GET | `/api/v1/support-tickets/:id/history` | callcenter:v | explicit | — | 1 |
 | GET | `/api/v1/support-tickets/export` | callcenter:? | generated | — | 2 |
-| GET | `/api/v1/support/chat/threads` | callcenter:v | explicit | — | 1 |
-| POST | `/api/v1/support/chat/threads` | callcenter:c | explicit | — | 1 |
+| GET | `/api/v1/support/chat/threads` | callcenter:v | explicit | — | 2 |
+| POST | `/api/v1/support/chat/threads` | callcenter:c | explicit | — | 2 |
 | GET | `/api/v1/support/chat/threads/:id` | callcenter:v | explicit | — | 1 |
 | POST | `/api/v1/support/chat/threads/:id/messages` | callcenter:c | explicit | — | 1 |
 | POST | `/api/v1/support/chat/threads/:id/status` | callcenter:e | explicit | — | 1 |

@@ -22,7 +22,7 @@ Screens never call HTTP. They call `app/src/data/repository.ts`, which is backed
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Screens reading the live API | 308 | 439 |
+| Screens reading the live API | 309 | 439 |
 | Screens reading design fixtures | 0 | 439 |
 | Rendering | 439 | 439 |
 | Content-asserted end to end | 439 | 439 |

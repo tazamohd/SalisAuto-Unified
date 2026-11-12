@@ -596,7 +596,7 @@ describe('contracts', () => {
       status: 'draft',
       counterpartyName: customer.name,
       valueHalalas: 1_840_000,
-      value: 'SAR 18,400',
+      value: '18,400 SAR',
       noticeDeadline: addDays(TODAY, 275),
       expiring: false,
       lapsed: false,
