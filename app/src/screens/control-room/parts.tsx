@@ -24,6 +24,8 @@ import { Icon } from '@/components/ui/Icon'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+// Control Room · tenants group
+import { Toggle } from '@/components/ui/Toggle'
 
 const FOCUS =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
@@ -239,3 +241,87 @@ export function useUndoToast() {
     })
   }
 }
+
+/* ═══════════════════════ Control Room · tenants group ═══════════════════════ */
+
+/** A `CrActionRow` whose title opens the record it is about (a tenant line
+ *  opens the tenant). Without `to` it is exactly a `CrActionRow`. */
+export function CrRecordRow({ to, ...row }: CrActionRowProps & { to?: string | null }) {
+  if (!to) return <CrActionRow {...row} />
+  const { title, subtitle, chip, value, action, outcome } = row
+  return (
+    <div className="flex min-h-[60px] flex-wrap items-center gap-2.5 border-t border-border py-2">
+      <span className="flex min-w-0 flex-[1_1_220px] flex-col gap-0.5">
+        <span className="flex flex-wrap items-center gap-2">
+          <Link to={to} className={cn('rounded-sm text-sm font-semibold text-heading no-underline hover:text-link hover:underline', FOCUS)}>
+            {title}
+          </Link>
+          {chip ? <StatusChip tone={chip.tone}>{chip.label}</StatusChip> : null}
+        </span>
+        <span className="text-xs text-muted">{subtitle}</span>
+      </span>
+      <CrRowEnd value={value} action={action} outcome={outcome} />
+    </div>
+  )
+}
+
+/** The end of a decision line — its figure, then its action or the outcome
+ *  that replaced it — drawn exactly as `CrActionRow` draws them. */
+function CrRowEnd({ value, action, outcome }: Pick<CrActionRowProps, 'value' | 'action' | 'outcome'>) {
+  return (
+    <>
+      {value ? (
+        <span dir="ltr" className="font-mono text-sm font-semibold text-heading">
+          {value}
+        </span>
+      ) : null}
+      {outcome ? (
+        <span role="status" className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue-ink">
+          <Icon name="Check" size={16} />
+          {outcome}
+        </span>
+      ) : action ? (
+        <button
+          type="button"
+          onClick={action.onClick}
+          disabled={action.busy}
+          aria-busy={action.busy || undefined}
+          className={cn(
+            'inline-flex h-10 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-salis-blue bg-salis-blue px-3.5 text-[13px] font-semibold text-white',
+            'transition-[filter] duration-200 hover:brightness-[.96] active:brightness-[.92] disabled:cursor-progress disabled:opacity-70',
+            FOCUS,
+          )}
+        >
+          {action.label}
+        </button>
+      ) : null}
+    </>
+  )
+}
+
+/** A labelled switch line for a panel: label, a muted note, the switch. */
+export function CrSwitchRow({
+  label,
+  note,
+  on,
+  onToggle,
+  disabled,
+}: {
+  /** Already translated; also the switch's accessible name. */
+  label: string
+  note?: string
+  on: boolean
+  onToggle: () => void
+  disabled?: boolean
+}) {
+  return (
+    <div className="flex min-h-[52px] items-center justify-between gap-3 border-t border-border py-1.5">
+      <span className="flex min-w-0 flex-col">
+        <span className="text-sm font-semibold text-heading">{label}</span>
+        {note ? <span className="text-xs text-muted">{note}</span> : null}
+      </span>
+      <Toggle on={on} onToggle={onToggle} label={label} disabled={disabled} />
+    </div>
+  )
+}
+/* ═════════════════════ end Control Room · tenants group ═════════════════════ */

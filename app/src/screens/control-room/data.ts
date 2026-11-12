@@ -10,6 +10,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { controlRoomApi, type CrActor } from '@/data/repository/apis-control-room'
 import type { CrTicketDraft } from '@/data/repository/rows-control-room'
+// Control Room · tenants group
+import type { CrTenantStatusInput } from '@/data/repository/apis-control-room-tenants'
+import type { CrPartnerDraft, CrTenantControl } from '@/data/repository/rows-control-room'
 import { RepositoryError } from '@/data/repository'
 
 export const CR_QUERY_ROOT = ['control-room'] as const
@@ -59,3 +62,88 @@ export function useControlRoomActions() {
   })
   return { decide, approveRequests, createTicket }
 }
+
+/* ═══════════════════════ Control Room · tenants group ═══════════════════════
+ * CRTenants, CRTenant, CRBilling, CRPartners. Keys sit under `CR_QUERY_ROOT`,
+ * so every write here also refreshes the home page's queue and counts (a
+ * billing approval is a home-queue request too). */
+
+export const crTenantsKeys = {
+  directory: (q = '') => [...CR_QUERY_ROOT, 'tenant-directory', q] as const,
+  tenant: (id: string) => [...CR_QUERY_ROOT, 'tenant', id] as const,
+  billing: [...CR_QUERY_ROOT, 'billing'] as const,
+  partners: [...CR_QUERY_ROOT, 'partners'] as const,
+}
+
+const notServedRetry = (count: number, error: unknown) => !isNotServed(error) && count < 2
+
+export function useCrTenantDirectory(q = '') {
+  return useQuery({ queryKey: crTenantsKeys.directory(q), queryFn: () => controlRoomApi.tenantDirectory({ q }), retry: notServedRetry })
+}
+
+export function useCrTenant(id: string) {
+  return useQuery({
+    queryKey: crTenantsKeys.tenant(id),
+    queryFn: () => controlRoomApi.tenantDetail(id),
+    /* A tenant that does not exist will not appear on a retry either. */
+    retry: (count, error) => notServedRetry(count, error) && !(error instanceof RepositoryError && error.code === 'not_found'),
+    enabled: id.length > 0,
+  })
+}
+
+export function useCrBilling() {
+  return useQuery({ queryKey: crTenantsKeys.billing, queryFn: () => controlRoomApi.billing(), retry: notServedRetry })
+}
+
+export function useCrPartners() {
+  return useQuery({ queryKey: crTenantsKeys.partners, queryFn: () => controlRoomApi.partners(), retry: notServedRetry })
+}
+
+/** Every write of the four screens, each refreshing the area and handing its
+ *  `undo` back for the toast. */
+export function useCrTenantsActions() {
+  const client = useQueryClient()
+  const refresh = () => client.invalidateQueries({ queryKey: CR_QUERY_ROOT })
+  const withRefresh = async <T extends { undo: () => Promise<void> }>(result: T): Promise<T> => {
+    await refresh()
+    return { ...result, undo: async () => { await result.undo(); await refresh() } }
+  }
+
+  return {
+    assignSuccess: useMutation({
+      mutationFn: async (tenantIds: readonly string[]) => withRefresh(await controlRoomApi.assignTenantSuccess(tenantIds)),
+    }),
+    logCall: useMutation({
+      mutationFn: async (tenantId: string) => withRefresh(await controlRoomApi.logTenantCall(tenantId)),
+    }),
+    setStatus: useMutation({
+      mutationFn: async ({ tenantId, input, actor }: { tenantId: string; input: CrTenantStatusInput; actor: CrActor }) =>
+        withRefresh(await controlRoomApi.setTenantStatus(tenantId, input, actor)),
+    }),
+    setControl: useMutation({
+      mutationFn: async ({ tenantId, control, on }: { tenantId: string; control: CrTenantControl; on: boolean }) =>
+        withRefresh(await controlRoomApi.setTenantControl(tenantId, control, on)),
+    }),
+    requestSupportAccess: useMutation({
+      mutationFn: async ({ tenantId, actor }: { tenantId: string; actor: CrActor }) =>
+        withRefresh(await controlRoomApi.requestSupportAccess(tenantId, actor)),
+    }),
+    decideItem: useMutation({
+      mutationFn: async ({ tenantId, itemId }: { tenantId: string; itemId: string }) =>
+        withRefresh(await controlRoomApi.decideTenantItem(tenantId, itemId)),
+    }),
+    billingAction: useMutation({
+      mutationFn: async (itemId: string) => withRefresh(await controlRoomApi.billingAction(itemId)),
+    }),
+    sendReminders: useMutation({
+      mutationFn: async () => withRefresh(await controlRoomApi.sendPaymentReminders()),
+    }),
+    partnerAction: useMutation({
+      mutationFn: async (partnerId: string) => withRefresh(await controlRoomApi.partnerAction(partnerId)),
+    }),
+    createPartner: useMutation({
+      mutationFn: async (draft: CrPartnerDraft) => withRefresh(await controlRoomApi.createPartner(draft)),
+    }),
+  }
+}
+/* ═════════════════════ end Control Room · tenants group ═════════════════════ */

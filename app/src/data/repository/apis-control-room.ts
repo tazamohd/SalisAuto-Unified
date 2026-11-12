@@ -23,6 +23,8 @@
  * every first paint downloads (the reason `apis-registration.ts` gives). */
 import { API_URL } from './active'
 import { createPlatformApi, type PlatformOrganizationRow } from './apis-blk013'
+// Control Room · tenants group
+import { createDemoTenantsGroup, createLiveTenantsGroup, type CrTenantsGroupApi } from './apis-control-room-tenants'
 import { seedControlRoom, type CrDemoData } from './fixtures-control-room'
 import type {
   CrDecision,
@@ -109,6 +111,8 @@ export function createLiveControlRoomApi(baseUrl: string): ControlRoomApi {
       const list = await platform.listOrganizations({ q: query.q, pageSize: 100, sort: 'name', dir: 'asc' })
       return list.rows.map(tenantFromOrganization)
     },
+    // Control Room · tenants group
+    ...createLiveTenantsGroup(platform),
   }
 }
 
@@ -339,8 +343,23 @@ export function createDemoControlRoomApi(seed: () => CrDemoData = () => seedCont
     return clone(rows)
   }
 
-  return { mode: 'demo', home, decide, approveRequests, createTicket, tenants }
+  return {
+    mode: 'demo',
+    home,
+    decide,
+    approveRequests,
+    createTicket,
+    tenants,
+    // Control Room · tenants group
+    ...createDemoTenantsGroup({ store, markDone, approveRequests }),
+  }
 }
+
+// Control Room · tenants group — CRTenants, CRTenant, CRBilling, CRPartners
+// (`./apis-control-room-tenants.ts`); this second declaration merges into the
+// interface above.
+export interface ControlRoomApi extends CrTenantsGroupApi {}
+// end Control Room · tenants group
 
 /** The one Control Room client the screens use. */
 export const controlRoomApi: ControlRoomApi = API_URL ? createLiveControlRoomApi(API_URL) : createDemoControlRoomApi()
