@@ -1,0 +1,2380 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-27T09:55:58Z"
+ },
+ "attachments": {},
+ "designSystems": [
+  {
+   "title": "SALIS AUTO Design System",
+   "namespace": "salis-auto",
+   "artifact": "https://claude.ai/artifact/KdfzwbS4iWNQhrTJwH3kPw",
+   "version": null,
+   "copiedAt": "2026-10-27T09:55:58Z"
+  }
+ ],
+ "title": "SALIS AUTO — Partner Portals",
+ "launch": {
+  "view": "canvas",
+  "page": "web-light"
+ },
+ "pages": [
+  {
+   "id": "web-light",
+   "name": "Web · Light فاتح"
+  },
+  {
+   "id": "tab-light",
+   "name": "Tablet · Light فاتح"
+  },
+  {
+   "id": "and-light",
+   "name": "Android · Light فاتح"
+  },
+  {
+   "id": "ios-light",
+   "name": "iOS · Light فاتح"
+  },
+  {
+   "id": "web-dark",
+   "name": "Web · Dark داكن"
+  },
+  {
+   "id": "tab-dark",
+   "name": "Tablet · Dark داكن"
+  },
+  {
+   "id": "and-dark",
+   "name": "Android · Dark داكن"
+  },
+  {
+   "id": "ios-dark",
+   "name": "iOS · Dark داكن"
+  }
+ ],
+ "boards": {
+  "PartnerJoin.Web.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1440,
+   "h": 900,
+   "title": "تسجيل الشركاء · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "INSHome.Web.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "title": "لوحة المطالبات · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "INSClaims.Web.dc.html": {
+   "x": 1560,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "title": "المطالبات · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "INSClaim.Web.dc.html": {
+   "x": 3120,
+   "y": 1720,
+   "w": 1440,
+   "h": 1060,
+   "title": "CLM-26-55120 · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "INSNetwork.Web.dc.html": {
+   "x": 4680,
+   "y": 1720,
+   "w": 1440,
+   "h": 860,
+   "title": "شبكة الورش · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "INSPayments.Web.dc.html": {
+   "x": 6240,
+   "y": 1720,
+   "w": 1440,
+   "h": 860,
+   "title": "المدفوعات والتسويات · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "INSSettings.Web.dc.html": {
+   "x": 7800,
+   "y": 1720,
+   "w": 1440,
+   "h": 860,
+   "title": "الفريق والإعدادات · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "FLTHome.Web.dc.html": {
+   "x": 0,
+   "y": 3340,
+   "w": 1440,
+   "h": 900,
+   "title": "صباح الخير، وليد · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "FLTVehicles.Web.dc.html": {
+   "x": 1560,
+   "y": 3340,
+   "w": 1440,
+   "h": 900,
+   "title": "المركبات والسائقون · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "FLTRequest.Web.dc.html": {
+   "x": 3120,
+   "y": 3340,
+   "w": 1440,
+   "h": 900,
+   "title": "طلب خدمة · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "FLTApprovals.Web.dc.html": {
+   "x": 4680,
+   "y": 3340,
+   "w": 1440,
+   "h": 860,
+   "title": "الموافقات · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "FLTBilling.Web.dc.html": {
+   "x": 6240,
+   "y": 3340,
+   "w": 1440,
+   "h": 860,
+   "title": "الفواتير والعقود · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "FLTSettings.Web.dc.html": {
+   "x": 7800,
+   "y": 3340,
+   "w": 1440,
+   "h": 860,
+   "title": "الفريق والحدود · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "SUPHome.Web.dc.html": {
+   "x": 0,
+   "y": 4800,
+   "w": 1440,
+   "h": 900,
+   "title": "لوحة المورد · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "SUPRequests.Web.dc.html": {
+   "x": 1560,
+   "y": 4800,
+   "w": 1440,
+   "h": 860,
+   "title": "طلبات القطع · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "SUPOrders.Web.dc.html": {
+   "x": 3120,
+   "y": 4800,
+   "w": 1440,
+   "h": 860,
+   "title": "الأوامر والتوصيل · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "SUPCatalog.Web.dc.html": {
+   "x": 4680,
+   "y": 4800,
+   "w": 1440,
+   "h": 860,
+   "title": "الكتالوج والأسعار · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "SUPFinance.Web.dc.html": {
+   "x": 6240,
+   "y": 4800,
+   "w": 1440,
+   "h": 860,
+   "title": "الفواتير والمرتجعات · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "PartnerSignIn.Web.dc.html": {
+   "x": 0,
+   "y": 6260,
+   "w": 1440,
+   "h": 840,
+   "title": "دخول الشركاء · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "PartnerInvite.Web.dc.html": {
+   "x": 1560,
+   "y": 6260,
+   "w": 1440,
+   "h": 860,
+   "title": "انضم لفريق النخبة لتأجير السيارات · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "PTStates.Web.dc.html": {
+   "x": 3120,
+   "y": 6260,
+   "w": 1440,
+   "h": 1200,
+   "title": "حالات بوابات الشركاء · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "INSSurvey.Web.dc.html": {
+   "x": 0,
+   "y": 8020,
+   "w": 1440,
+   "h": 1040,
+   "title": "المعاينة · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "SUPDelivery.Web.dc.html": {
+   "x": 1560,
+   "y": 8020,
+   "w": 1440,
+   "h": 1000,
+   "title": "تطبيق السائق · Web",
+   "is_interactive": true,
+   "page": "web-light",
+   "expand": "fill"
+  },
+  "PartnerJoin.Tab.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1180,
+   "h": 820,
+   "title": "تسجيل الشركاء · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "INSHome.Tab.dc.html": {
+   "x": 0,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "لوحة المطالبات · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "INSClaims.Tab.dc.html": {
+   "x": 1300,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "المطالبات · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "INSClaim.Tab.dc.html": {
+   "x": 2600,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "CLM-26-55120 · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "INSNetwork.Tab.dc.html": {
+   "x": 3900,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "شبكة الورش · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "INSPayments.Tab.dc.html": {
+   "x": 5200,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "المدفوعات والتسويات · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "INSSettings.Tab.dc.html": {
+   "x": 6500,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "الفريق والإعدادات · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "FLTHome.Tab.dc.html": {
+   "x": 0,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "صباح الخير، وليد · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "FLTVehicles.Tab.dc.html": {
+   "x": 1300,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "المركبات والسائقون · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "FLTRequest.Tab.dc.html": {
+   "x": 2600,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "طلب خدمة · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "FLTApprovals.Tab.dc.html": {
+   "x": 3900,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "الموافقات · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "FLTBilling.Tab.dc.html": {
+   "x": 5200,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "الفواتير والعقود · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "FLTSettings.Tab.dc.html": {
+   "x": 6500,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "الفريق والحدود · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "SUPHome.Tab.dc.html": {
+   "x": 0,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "لوحة المورد · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "SUPRequests.Tab.dc.html": {
+   "x": 1300,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "طلبات القطع · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "SUPOrders.Tab.dc.html": {
+   "x": 2600,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "الأوامر والتوصيل · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "SUPCatalog.Tab.dc.html": {
+   "x": 3900,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "الكتالوج والأسعار · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "SUPFinance.Tab.dc.html": {
+   "x": 5200,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "الفواتير والمرتجعات · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "PartnerSignIn.Tab.dc.html": {
+   "x": 0,
+   "y": 5780,
+   "w": 1180,
+   "h": 820,
+   "title": "دخول الشركاء · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "PartnerInvite.Tab.dc.html": {
+   "x": 1300,
+   "y": 5780,
+   "w": 1180,
+   "h": 820,
+   "title": "انضم لفريق النخبة لتأجير السيارات · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "PTStates.Tab.dc.html": {
+   "x": 2600,
+   "y": 5780,
+   "w": 1180,
+   "h": 820,
+   "title": "حالات بوابات الشركاء · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "INSSurvey.Tab.dc.html": {
+   "x": 0,
+   "y": 7160,
+   "w": 1180,
+   "h": 820,
+   "title": "المعاينة · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "SUPDelivery.Tab.dc.html": {
+   "x": 1300,
+   "y": 7160,
+   "w": 1180,
+   "h": 820,
+   "title": "تطبيق السائق · Tablet",
+   "is_interactive": true,
+   "page": "tab-light"
+  },
+  "PartnerJoin.And.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 412,
+   "h": 915,
+   "title": "تسجيل الشركاء · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "INSHome.And.dc.html": {
+   "x": 0,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "لوحة المطالبات · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "INSClaims.And.dc.html": {
+   "x": 532,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "المطالبات · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "INSClaim.And.dc.html": {
+   "x": 1064,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "CLM-26-55120 · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "INSNetwork.And.dc.html": {
+   "x": 1596,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "شبكة الورش · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "INSPayments.And.dc.html": {
+   "x": 2128,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "المدفوعات والتسويات · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "INSSettings.And.dc.html": {
+   "x": 2660,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "الفريق والإعدادات · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "FLTHome.And.dc.html": {
+   "x": 0,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "صباح الخير، وليد · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "FLTVehicles.And.dc.html": {
+   "x": 532,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "المركبات والسائقون · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "FLTRequest.And.dc.html": {
+   "x": 1064,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "طلب خدمة · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "FLTApprovals.And.dc.html": {
+   "x": 1596,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "الموافقات · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "FLTBilling.And.dc.html": {
+   "x": 2128,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "الفواتير والعقود · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "FLTSettings.And.dc.html": {
+   "x": 2660,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "الفريق والحدود · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "SUPHome.And.dc.html": {
+   "x": 0,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "لوحة المورد · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "SUPRequests.And.dc.html": {
+   "x": 532,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "طلبات القطع · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "SUPOrders.And.dc.html": {
+   "x": 1064,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "الأوامر والتوصيل · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "SUPCatalog.And.dc.html": {
+   "x": 1596,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "الكتالوج والأسعار · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "SUPFinance.And.dc.html": {
+   "x": 2128,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "الفواتير والمرتجعات · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "PartnerSignIn.And.dc.html": {
+   "x": 0,
+   "y": 6160,
+   "w": 412,
+   "h": 915,
+   "title": "دخول الشركاء · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "PartnerInvite.And.dc.html": {
+   "x": 532,
+   "y": 6160,
+   "w": 412,
+   "h": 915,
+   "title": "انضم لفريق النخبة لتأجير السيارات · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "PTStates.And.dc.html": {
+   "x": 1064,
+   "y": 6160,
+   "w": 412,
+   "h": 915,
+   "title": "حالات بوابات الشركاء · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "INSSurvey.And.dc.html": {
+   "x": 0,
+   "y": 7635,
+   "w": 412,
+   "h": 915,
+   "title": "المعاينة · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "SUPDelivery.And.dc.html": {
+   "x": 532,
+   "y": 7635,
+   "w": 412,
+   "h": 915,
+   "title": "تطبيق السائق · Android",
+   "is_interactive": true,
+   "page": "and-light"
+  },
+  "PartnerJoin.iOS.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "تسجيل الشركاء · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "INSHome.iOS.dc.html": {
+   "x": 0,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "لوحة المطالبات · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "INSClaims.iOS.dc.html": {
+   "x": 510,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "المطالبات · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "INSClaim.iOS.dc.html": {
+   "x": 1020,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "CLM-26-55120 · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "INSNetwork.iOS.dc.html": {
+   "x": 1530,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "شبكة الورش · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "INSPayments.iOS.dc.html": {
+   "x": 2040,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "المدفوعات والتسويات · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "INSSettings.iOS.dc.html": {
+   "x": 2550,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "الفريق والإعدادات · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "FLTHome.iOS.dc.html": {
+   "x": 0,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "صباح الخير، وليد · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "FLTVehicles.iOS.dc.html": {
+   "x": 510,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "المركبات والسائقون · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "FLTRequest.iOS.dc.html": {
+   "x": 1020,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "طلب خدمة · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "FLTApprovals.iOS.dc.html": {
+   "x": 1530,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "الموافقات · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "FLTBilling.iOS.dc.html": {
+   "x": 2040,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "الفواتير والعقود · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "FLTSettings.iOS.dc.html": {
+   "x": 2550,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "الفريق والحدود · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "SUPHome.iOS.dc.html": {
+   "x": 0,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "لوحة المورد · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "SUPRequests.iOS.dc.html": {
+   "x": 510,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "طلبات القطع · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "SUPOrders.iOS.dc.html": {
+   "x": 1020,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "الأوامر والتوصيل · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "SUPCatalog.iOS.dc.html": {
+   "x": 1530,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "الكتالوج والأسعار · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "SUPFinance.iOS.dc.html": {
+   "x": 2040,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "الفواتير والمرتجعات · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "PartnerSignIn.iOS.dc.html": {
+   "x": 0,
+   "y": 5876,
+   "w": 390,
+   "h": 844,
+   "title": "دخول الشركاء · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "PartnerInvite.iOS.dc.html": {
+   "x": 510,
+   "y": 5876,
+   "w": 390,
+   "h": 844,
+   "title": "انضم لفريق النخبة لتأجير السيارات · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "PTStates.iOS.dc.html": {
+   "x": 1020,
+   "y": 5876,
+   "w": 390,
+   "h": 844,
+   "title": "حالات بوابات الشركاء · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "INSSurvey.iOS.dc.html": {
+   "x": 0,
+   "y": 7280,
+   "w": 390,
+   "h": 844,
+   "title": "المعاينة · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "SUPDelivery.iOS.dc.html": {
+   "x": 510,
+   "y": 7280,
+   "w": 390,
+   "h": 844,
+   "title": "تطبيق السائق · iOS",
+   "is_interactive": true,
+   "page": "ios-light"
+  },
+  "PartnerJoin.Web.Dark.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1440,
+   "h": 900,
+   "title": "تسجيل الشركاء · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "INSHome.Web.Dark.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "title": "لوحة المطالبات · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "INSClaims.Web.Dark.dc.html": {
+   "x": 1560,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "title": "المطالبات · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "INSClaim.Web.Dark.dc.html": {
+   "x": 3120,
+   "y": 1720,
+   "w": 1440,
+   "h": 1060,
+   "title": "CLM-26-55120 · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "INSNetwork.Web.Dark.dc.html": {
+   "x": 4680,
+   "y": 1720,
+   "w": 1440,
+   "h": 860,
+   "title": "شبكة الورش · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "INSPayments.Web.Dark.dc.html": {
+   "x": 6240,
+   "y": 1720,
+   "w": 1440,
+   "h": 860,
+   "title": "المدفوعات والتسويات · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "INSSettings.Web.Dark.dc.html": {
+   "x": 7800,
+   "y": 1720,
+   "w": 1440,
+   "h": 860,
+   "title": "الفريق والإعدادات · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "FLTHome.Web.Dark.dc.html": {
+   "x": 0,
+   "y": 3340,
+   "w": 1440,
+   "h": 900,
+   "title": "صباح الخير، وليد · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "FLTVehicles.Web.Dark.dc.html": {
+   "x": 1560,
+   "y": 3340,
+   "w": 1440,
+   "h": 900,
+   "title": "المركبات والسائقون · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "FLTRequest.Web.Dark.dc.html": {
+   "x": 3120,
+   "y": 3340,
+   "w": 1440,
+   "h": 900,
+   "title": "طلب خدمة · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "FLTApprovals.Web.Dark.dc.html": {
+   "x": 4680,
+   "y": 3340,
+   "w": 1440,
+   "h": 860,
+   "title": "الموافقات · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "FLTBilling.Web.Dark.dc.html": {
+   "x": 6240,
+   "y": 3340,
+   "w": 1440,
+   "h": 860,
+   "title": "الفواتير والعقود · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "FLTSettings.Web.Dark.dc.html": {
+   "x": 7800,
+   "y": 3340,
+   "w": 1440,
+   "h": 860,
+   "title": "الفريق والحدود · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "SUPHome.Web.Dark.dc.html": {
+   "x": 0,
+   "y": 4800,
+   "w": 1440,
+   "h": 900,
+   "title": "لوحة المورد · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "SUPRequests.Web.Dark.dc.html": {
+   "x": 1560,
+   "y": 4800,
+   "w": 1440,
+   "h": 860,
+   "title": "طلبات القطع · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "SUPOrders.Web.Dark.dc.html": {
+   "x": 3120,
+   "y": 4800,
+   "w": 1440,
+   "h": 860,
+   "title": "الأوامر والتوصيل · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "SUPCatalog.Web.Dark.dc.html": {
+   "x": 4680,
+   "y": 4800,
+   "w": 1440,
+   "h": 860,
+   "title": "الكتالوج والأسعار · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "SUPFinance.Web.Dark.dc.html": {
+   "x": 6240,
+   "y": 4800,
+   "w": 1440,
+   "h": 860,
+   "title": "الفواتير والمرتجعات · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "PartnerSignIn.Web.Dark.dc.html": {
+   "x": 0,
+   "y": 6260,
+   "w": 1440,
+   "h": 840,
+   "title": "دخول الشركاء · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "PartnerInvite.Web.Dark.dc.html": {
+   "x": 1560,
+   "y": 6260,
+   "w": 1440,
+   "h": 860,
+   "title": "انضم لفريق النخبة لتأجير السيارات · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "PTStates.Web.Dark.dc.html": {
+   "x": 3120,
+   "y": 6260,
+   "w": 1440,
+   "h": 1200,
+   "title": "حالات بوابات الشركاء · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "INSSurvey.Web.Dark.dc.html": {
+   "x": 0,
+   "y": 8020,
+   "w": 1440,
+   "h": 1040,
+   "title": "المعاينة · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "SUPDelivery.Web.Dark.dc.html": {
+   "x": 1560,
+   "y": 8020,
+   "w": 1440,
+   "h": 1000,
+   "title": "تطبيق السائق · Web · داكن",
+   "is_interactive": true,
+   "page": "web-dark",
+   "expand": "fill"
+  },
+  "PartnerJoin.Tab.Dark.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1180,
+   "h": 820,
+   "title": "تسجيل الشركاء · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "INSHome.Tab.Dark.dc.html": {
+   "x": 0,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "لوحة المطالبات · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "INSClaims.Tab.Dark.dc.html": {
+   "x": 1300,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "المطالبات · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "INSClaim.Tab.Dark.dc.html": {
+   "x": 2600,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "CLM-26-55120 · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "INSNetwork.Tab.Dark.dc.html": {
+   "x": 3900,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "شبكة الورش · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "INSPayments.Tab.Dark.dc.html": {
+   "x": 5200,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "المدفوعات والتسويات · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "INSSettings.Tab.Dark.dc.html": {
+   "x": 6500,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "الفريق والإعدادات · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "FLTHome.Tab.Dark.dc.html": {
+   "x": 0,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "صباح الخير، وليد · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "FLTVehicles.Tab.Dark.dc.html": {
+   "x": 1300,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "المركبات والسائقون · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "FLTRequest.Tab.Dark.dc.html": {
+   "x": 2600,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "طلب خدمة · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "FLTApprovals.Tab.Dark.dc.html": {
+   "x": 3900,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "الموافقات · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "FLTBilling.Tab.Dark.dc.html": {
+   "x": 5200,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "الفواتير والعقود · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "FLTSettings.Tab.Dark.dc.html": {
+   "x": 6500,
+   "y": 3020,
+   "w": 1180,
+   "h": 820,
+   "title": "الفريق والحدود · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "SUPHome.Tab.Dark.dc.html": {
+   "x": 0,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "لوحة المورد · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "SUPRequests.Tab.Dark.dc.html": {
+   "x": 1300,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "طلبات القطع · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "SUPOrders.Tab.Dark.dc.html": {
+   "x": 2600,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "الأوامر والتوصيل · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "SUPCatalog.Tab.Dark.dc.html": {
+   "x": 3900,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "الكتالوج والأسعار · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "SUPFinance.Tab.Dark.dc.html": {
+   "x": 5200,
+   "y": 4400,
+   "w": 1180,
+   "h": 820,
+   "title": "الفواتير والمرتجعات · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "PartnerSignIn.Tab.Dark.dc.html": {
+   "x": 0,
+   "y": 5780,
+   "w": 1180,
+   "h": 820,
+   "title": "دخول الشركاء · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "PartnerInvite.Tab.Dark.dc.html": {
+   "x": 1300,
+   "y": 5780,
+   "w": 1180,
+   "h": 820,
+   "title": "انضم لفريق النخبة لتأجير السيارات · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "PTStates.Tab.Dark.dc.html": {
+   "x": 2600,
+   "y": 5780,
+   "w": 1180,
+   "h": 820,
+   "title": "حالات بوابات الشركاء · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "INSSurvey.Tab.Dark.dc.html": {
+   "x": 0,
+   "y": 7160,
+   "w": 1180,
+   "h": 820,
+   "title": "المعاينة · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "SUPDelivery.Tab.Dark.dc.html": {
+   "x": 1300,
+   "y": 7160,
+   "w": 1180,
+   "h": 820,
+   "title": "تطبيق السائق · Tablet · داكن",
+   "is_interactive": true,
+   "page": "tab-dark"
+  },
+  "PartnerJoin.And.Dark.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 412,
+   "h": 915,
+   "title": "تسجيل الشركاء · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "INSHome.And.Dark.dc.html": {
+   "x": 0,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "لوحة المطالبات · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "INSClaims.And.Dark.dc.html": {
+   "x": 532,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "المطالبات · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "INSClaim.And.Dark.dc.html": {
+   "x": 1064,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "CLM-26-55120 · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "INSNetwork.And.Dark.dc.html": {
+   "x": 1596,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "شبكة الورش · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "INSPayments.And.Dark.dc.html": {
+   "x": 2128,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "المدفوعات والتسويات · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "INSSettings.And.Dark.dc.html": {
+   "x": 2660,
+   "y": 1735,
+   "w": 412,
+   "h": 915,
+   "title": "الفريق والإعدادات · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "FLTHome.And.Dark.dc.html": {
+   "x": 0,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "صباح الخير، وليد · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "FLTVehicles.And.Dark.dc.html": {
+   "x": 532,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "المركبات والسائقون · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "FLTRequest.And.Dark.dc.html": {
+   "x": 1064,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "طلب خدمة · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "FLTApprovals.And.Dark.dc.html": {
+   "x": 1596,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "الموافقات · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "FLTBilling.And.Dark.dc.html": {
+   "x": 2128,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "الفواتير والعقود · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "FLTSettings.And.Dark.dc.html": {
+   "x": 2660,
+   "y": 3210,
+   "w": 412,
+   "h": 915,
+   "title": "الفريق والحدود · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "SUPHome.And.Dark.dc.html": {
+   "x": 0,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "لوحة المورد · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "SUPRequests.And.Dark.dc.html": {
+   "x": 532,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "طلبات القطع · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "SUPOrders.And.Dark.dc.html": {
+   "x": 1064,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "الأوامر والتوصيل · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "SUPCatalog.And.Dark.dc.html": {
+   "x": 1596,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "الكتالوج والأسعار · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "SUPFinance.And.Dark.dc.html": {
+   "x": 2128,
+   "y": 4685,
+   "w": 412,
+   "h": 915,
+   "title": "الفواتير والمرتجعات · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "PartnerSignIn.And.Dark.dc.html": {
+   "x": 0,
+   "y": 6160,
+   "w": 412,
+   "h": 915,
+   "title": "دخول الشركاء · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "PartnerInvite.And.Dark.dc.html": {
+   "x": 532,
+   "y": 6160,
+   "w": 412,
+   "h": 915,
+   "title": "انضم لفريق النخبة لتأجير السيارات · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "PTStates.And.Dark.dc.html": {
+   "x": 1064,
+   "y": 6160,
+   "w": 412,
+   "h": 915,
+   "title": "حالات بوابات الشركاء · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "INSSurvey.And.Dark.dc.html": {
+   "x": 0,
+   "y": 7635,
+   "w": 412,
+   "h": 915,
+   "title": "المعاينة · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "SUPDelivery.And.Dark.dc.html": {
+   "x": 532,
+   "y": 7635,
+   "w": 412,
+   "h": 915,
+   "title": "تطبيق السائق · Android · داكن",
+   "is_interactive": true,
+   "page": "and-dark"
+  },
+  "PartnerJoin.iOS.Dark.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "تسجيل الشركاء · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "INSHome.iOS.Dark.dc.html": {
+   "x": 0,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "لوحة المطالبات · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "INSClaims.iOS.Dark.dc.html": {
+   "x": 510,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "المطالبات · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "INSClaim.iOS.Dark.dc.html": {
+   "x": 1020,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "CLM-26-55120 · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "INSNetwork.iOS.Dark.dc.html": {
+   "x": 1530,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "شبكة الورش · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "INSPayments.iOS.Dark.dc.html": {
+   "x": 2040,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "المدفوعات والتسويات · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "INSSettings.iOS.Dark.dc.html": {
+   "x": 2550,
+   "y": 1664,
+   "w": 390,
+   "h": 844,
+   "title": "الفريق والإعدادات · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "FLTHome.iOS.Dark.dc.html": {
+   "x": 0,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "صباح الخير، وليد · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "FLTVehicles.iOS.Dark.dc.html": {
+   "x": 510,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "المركبات والسائقون · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "FLTRequest.iOS.Dark.dc.html": {
+   "x": 1020,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "طلب خدمة · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "FLTApprovals.iOS.Dark.dc.html": {
+   "x": 1530,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "الموافقات · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "FLTBilling.iOS.Dark.dc.html": {
+   "x": 2040,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "الفواتير والعقود · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "FLTSettings.iOS.Dark.dc.html": {
+   "x": 2550,
+   "y": 3068,
+   "w": 390,
+   "h": 844,
+   "title": "الفريق والحدود · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "SUPHome.iOS.Dark.dc.html": {
+   "x": 0,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "لوحة المورد · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "SUPRequests.iOS.Dark.dc.html": {
+   "x": 510,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "طلبات القطع · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "SUPOrders.iOS.Dark.dc.html": {
+   "x": 1020,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "الأوامر والتوصيل · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "SUPCatalog.iOS.Dark.dc.html": {
+   "x": 1530,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "الكتالوج والأسعار · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "SUPFinance.iOS.Dark.dc.html": {
+   "x": 2040,
+   "y": 4472,
+   "w": 390,
+   "h": 844,
+   "title": "الفواتير والمرتجعات · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "PartnerSignIn.iOS.Dark.dc.html": {
+   "x": 0,
+   "y": 5876,
+   "w": 390,
+   "h": 844,
+   "title": "دخول الشركاء · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "PartnerInvite.iOS.Dark.dc.html": {
+   "x": 510,
+   "y": 5876,
+   "w": 390,
+   "h": 844,
+   "title": "انضم لفريق النخبة لتأجير السيارات · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "PTStates.iOS.Dark.dc.html": {
+   "x": 1020,
+   "y": 5876,
+   "w": 390,
+   "h": 844,
+   "title": "حالات بوابات الشركاء · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "INSSurvey.iOS.Dark.dc.html": {
+   "x": 0,
+   "y": 7280,
+   "w": 390,
+   "h": 844,
+   "title": "المعاينة · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  },
+  "SUPDelivery.iOS.Dark.dc.html": {
+   "x": 510,
+   "y": 7280,
+   "w": 390,
+   "h": 844,
+   "title": "تطبيق السائق · iOS · داكن",
+   "is_interactive": true,
+   "page": "ios-dark"
+  }
+ },
+ "order": [
+  "PartnerJoin.Web.dc.html",
+  "INSHome.Web.dc.html",
+  "INSClaims.Web.dc.html",
+  "INSClaim.Web.dc.html",
+  "INSNetwork.Web.dc.html",
+  "INSPayments.Web.dc.html",
+  "INSSettings.Web.dc.html",
+  "FLTHome.Web.dc.html",
+  "FLTVehicles.Web.dc.html",
+  "FLTRequest.Web.dc.html",
+  "FLTApprovals.Web.dc.html",
+  "FLTBilling.Web.dc.html",
+  "FLTSettings.Web.dc.html",
+  "SUPHome.Web.dc.html",
+  "SUPRequests.Web.dc.html",
+  "SUPOrders.Web.dc.html",
+  "SUPCatalog.Web.dc.html",
+  "SUPFinance.Web.dc.html",
+  "PartnerSignIn.Web.dc.html",
+  "PartnerInvite.Web.dc.html",
+  "PTStates.Web.dc.html",
+  "INSSurvey.Web.dc.html",
+  "SUPDelivery.Web.dc.html",
+  "PartnerJoin.Tab.dc.html",
+  "INSHome.Tab.dc.html",
+  "INSClaims.Tab.dc.html",
+  "INSClaim.Tab.dc.html",
+  "INSNetwork.Tab.dc.html",
+  "INSPayments.Tab.dc.html",
+  "INSSettings.Tab.dc.html",
+  "FLTHome.Tab.dc.html",
+  "FLTVehicles.Tab.dc.html",
+  "FLTRequest.Tab.dc.html",
+  "FLTApprovals.Tab.dc.html",
+  "FLTBilling.Tab.dc.html",
+  "FLTSettings.Tab.dc.html",
+  "SUPHome.Tab.dc.html",
+  "SUPRequests.Tab.dc.html",
+  "SUPOrders.Tab.dc.html",
+  "SUPCatalog.Tab.dc.html",
+  "SUPFinance.Tab.dc.html",
+  "PartnerSignIn.Tab.dc.html",
+  "PartnerInvite.Tab.dc.html",
+  "PTStates.Tab.dc.html",
+  "INSSurvey.Tab.dc.html",
+  "SUPDelivery.Tab.dc.html",
+  "PartnerJoin.And.dc.html",
+  "INSHome.And.dc.html",
+  "INSClaims.And.dc.html",
+  "INSClaim.And.dc.html",
+  "INSNetwork.And.dc.html",
+  "INSPayments.And.dc.html",
+  "INSSettings.And.dc.html",
+  "FLTHome.And.dc.html",
+  "FLTVehicles.And.dc.html",
+  "FLTRequest.And.dc.html",
+  "FLTApprovals.And.dc.html",
+  "FLTBilling.And.dc.html",
+  "FLTSettings.And.dc.html",
+  "SUPHome.And.dc.html",
+  "SUPRequests.And.dc.html",
+  "SUPOrders.And.dc.html",
+  "SUPCatalog.And.dc.html",
+  "SUPFinance.And.dc.html",
+  "PartnerSignIn.And.dc.html",
+  "PartnerInvite.And.dc.html",
+  "PTStates.And.dc.html",
+  "INSSurvey.And.dc.html",
+  "SUPDelivery.And.dc.html",
+  "PartnerJoin.iOS.dc.html",
+  "INSHome.iOS.dc.html",
+  "INSClaims.iOS.dc.html",
+  "INSClaim.iOS.dc.html",
+  "INSNetwork.iOS.dc.html",
+  "INSPayments.iOS.dc.html",
+  "INSSettings.iOS.dc.html",
+  "FLTHome.iOS.dc.html",
+  "FLTVehicles.iOS.dc.html",
+  "FLTRequest.iOS.dc.html",
+  "FLTApprovals.iOS.dc.html",
+  "FLTBilling.iOS.dc.html",
+  "FLTSettings.iOS.dc.html",
+  "SUPHome.iOS.dc.html",
+  "SUPRequests.iOS.dc.html",
+  "SUPOrders.iOS.dc.html",
+  "SUPCatalog.iOS.dc.html",
+  "SUPFinance.iOS.dc.html",
+  "PartnerSignIn.iOS.dc.html",
+  "PartnerInvite.iOS.dc.html",
+  "PTStates.iOS.dc.html",
+  "INSSurvey.iOS.dc.html",
+  "SUPDelivery.iOS.dc.html",
+  "PartnerJoin.Web.Dark.dc.html",
+  "INSHome.Web.Dark.dc.html",
+  "INSClaims.Web.Dark.dc.html",
+  "INSClaim.Web.Dark.dc.html",
+  "INSNetwork.Web.Dark.dc.html",
+  "INSPayments.Web.Dark.dc.html",
+  "INSSettings.Web.Dark.dc.html",
+  "FLTHome.Web.Dark.dc.html",
+  "FLTVehicles.Web.Dark.dc.html",
+  "FLTRequest.Web.Dark.dc.html",
+  "FLTApprovals.Web.Dark.dc.html",
+  "FLTBilling.Web.Dark.dc.html",
+  "FLTSettings.Web.Dark.dc.html",
+  "SUPHome.Web.Dark.dc.html",
+  "SUPRequests.Web.Dark.dc.html",
+  "SUPOrders.Web.Dark.dc.html",
+  "SUPCatalog.Web.Dark.dc.html",
+  "SUPFinance.Web.Dark.dc.html",
+  "PartnerSignIn.Web.Dark.dc.html",
+  "PartnerInvite.Web.Dark.dc.html",
+  "PTStates.Web.Dark.dc.html",
+  "INSSurvey.Web.Dark.dc.html",
+  "SUPDelivery.Web.Dark.dc.html",
+  "PartnerJoin.Tab.Dark.dc.html",
+  "INSHome.Tab.Dark.dc.html",
+  "INSClaims.Tab.Dark.dc.html",
+  "INSClaim.Tab.Dark.dc.html",
+  "INSNetwork.Tab.Dark.dc.html",
+  "INSPayments.Tab.Dark.dc.html",
+  "INSSettings.Tab.Dark.dc.html",
+  "FLTHome.Tab.Dark.dc.html",
+  "FLTVehicles.Tab.Dark.dc.html",
+  "FLTRequest.Tab.Dark.dc.html",
+  "FLTApprovals.Tab.Dark.dc.html",
+  "FLTBilling.Tab.Dark.dc.html",
+  "FLTSettings.Tab.Dark.dc.html",
+  "SUPHome.Tab.Dark.dc.html",
+  "SUPRequests.Tab.Dark.dc.html",
+  "SUPOrders.Tab.Dark.dc.html",
+  "SUPCatalog.Tab.Dark.dc.html",
+  "SUPFinance.Tab.Dark.dc.html",
+  "PartnerSignIn.Tab.Dark.dc.html",
+  "PartnerInvite.Tab.Dark.dc.html",
+  "PTStates.Tab.Dark.dc.html",
+  "INSSurvey.Tab.Dark.dc.html",
+  "SUPDelivery.Tab.Dark.dc.html",
+  "PartnerJoin.And.Dark.dc.html",
+  "INSHome.And.Dark.dc.html",
+  "INSClaims.And.Dark.dc.html",
+  "INSClaim.And.Dark.dc.html",
+  "INSNetwork.And.Dark.dc.html",
+  "INSPayments.And.Dark.dc.html",
+  "INSSettings.And.Dark.dc.html",
+  "FLTHome.And.Dark.dc.html",
+  "FLTVehicles.And.Dark.dc.html",
+  "FLTRequest.And.Dark.dc.html",
+  "FLTApprovals.And.Dark.dc.html",
+  "FLTBilling.And.Dark.dc.html",
+  "FLTSettings.And.Dark.dc.html",
+  "SUPHome.And.Dark.dc.html",
+  "SUPRequests.And.Dark.dc.html",
+  "SUPOrders.And.Dark.dc.html",
+  "SUPCatalog.And.Dark.dc.html",
+  "SUPFinance.And.Dark.dc.html",
+  "PartnerSignIn.And.Dark.dc.html",
+  "PartnerInvite.And.Dark.dc.html",
+  "PTStates.And.Dark.dc.html",
+  "INSSurvey.And.Dark.dc.html",
+  "SUPDelivery.And.Dark.dc.html",
+  "PartnerJoin.iOS.Dark.dc.html",
+  "INSHome.iOS.Dark.dc.html",
+  "INSClaims.iOS.Dark.dc.html",
+  "INSClaim.iOS.Dark.dc.html",
+  "INSNetwork.iOS.Dark.dc.html",
+  "INSPayments.iOS.Dark.dc.html",
+  "INSSettings.iOS.Dark.dc.html",
+  "FLTHome.iOS.Dark.dc.html",
+  "FLTVehicles.iOS.Dark.dc.html",
+  "FLTRequest.iOS.Dark.dc.html",
+  "FLTApprovals.iOS.Dark.dc.html",
+  "FLTBilling.iOS.Dark.dc.html",
+  "FLTSettings.iOS.Dark.dc.html",
+  "SUPHome.iOS.Dark.dc.html",
+  "SUPRequests.iOS.Dark.dc.html",
+  "SUPOrders.iOS.Dark.dc.html",
+  "SUPCatalog.iOS.Dark.dc.html",
+  "SUPFinance.iOS.Dark.dc.html",
+  "PartnerSignIn.iOS.Dark.dc.html",
+  "PartnerInvite.iOS.Dark.dc.html",
+  "PTStates.iOS.Dark.dc.html",
+  "INSSurvey.iOS.Dark.dc.html",
+  "SUPDelivery.iOS.Dark.dc.html"
+ ],
+ "notes": {
+  "t_web-light_pt_join": {
+   "kind": "title1",
+   "text": "تسجيل الشركاء",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-light"
+  },
+  "t_web-light_pt_ins": {
+   "kind": "title1",
+   "text": "بوابة شركة التأمين",
+   "x": 0,
+   "y": 1460,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-light"
+  },
+  "t_web-light_pt_fleet": {
+   "kind": "title1",
+   "text": "بوابة شركة الأسطول",
+   "x": 0,
+   "y": 3080,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-light"
+  },
+  "t_web-light_pt_sup": {
+   "kind": "title1",
+   "text": "بوابة المورد",
+   "x": 0,
+   "y": 4540,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-light"
+  },
+  "t_web-light_pt_access": {
+   "kind": "title1",
+   "text": "دخول الشركاء والحالات",
+   "x": 0,
+   "y": 6000,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-light"
+  },
+  "t_web-light_pt_field": {
+   "kind": "title1",
+   "text": "تطبيقات الميدان للشركاء",
+   "x": 0,
+   "y": 7760,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-light"
+  },
+  "t_tab-light_pt_join": {
+   "kind": "title1",
+   "text": "تسجيل الشركاء",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-light"
+  },
+  "t_tab-light_pt_ins": {
+   "kind": "title1",
+   "text": "بوابة شركة التأمين",
+   "x": 0,
+   "y": 1380,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-light"
+  },
+  "t_tab-light_pt_fleet": {
+   "kind": "title1",
+   "text": "بوابة شركة الأسطول",
+   "x": 0,
+   "y": 2760,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-light"
+  },
+  "t_tab-light_pt_sup": {
+   "kind": "title1",
+   "text": "بوابة المورد",
+   "x": 0,
+   "y": 4140,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-light"
+  },
+  "t_tab-light_pt_access": {
+   "kind": "title1",
+   "text": "دخول الشركاء والحالات",
+   "x": 0,
+   "y": 5520,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-light"
+  },
+  "t_tab-light_pt_field": {
+   "kind": "title1",
+   "text": "تطبيقات الميدان للشركاء",
+   "x": 0,
+   "y": 6900,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-light"
+  },
+  "t_and-light_pt_join": {
+   "kind": "title1",
+   "text": "تسجيل الشركاء",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-light"
+  },
+  "t_and-light_pt_ins": {
+   "kind": "title1",
+   "text": "بوابة شركة التأمين",
+   "x": 0,
+   "y": 1475,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-light"
+  },
+  "t_and-light_pt_fleet": {
+   "kind": "title1",
+   "text": "بوابة شركة الأسطول",
+   "x": 0,
+   "y": 2950,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-light"
+  },
+  "t_and-light_pt_sup": {
+   "kind": "title1",
+   "text": "بوابة المورد",
+   "x": 0,
+   "y": 4425,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-light"
+  },
+  "t_and-light_pt_access": {
+   "kind": "title1",
+   "text": "دخول الشركاء والحالات",
+   "x": 0,
+   "y": 5900,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-light"
+  },
+  "t_and-light_pt_field": {
+   "kind": "title1",
+   "text": "تطبيقات الميدان للشركاء",
+   "x": 0,
+   "y": 7375,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-light"
+  },
+  "t_ios-light_pt_join": {
+   "kind": "title1",
+   "text": "تسجيل الشركاء",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-light"
+  },
+  "t_ios-light_pt_ins": {
+   "kind": "title1",
+   "text": "بوابة شركة التأمين",
+   "x": 0,
+   "y": 1404,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-light"
+  },
+  "t_ios-light_pt_fleet": {
+   "kind": "title1",
+   "text": "بوابة شركة الأسطول",
+   "x": 0,
+   "y": 2808,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-light"
+  },
+  "t_ios-light_pt_sup": {
+   "kind": "title1",
+   "text": "بوابة المورد",
+   "x": 0,
+   "y": 4212,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-light"
+  },
+  "t_ios-light_pt_access": {
+   "kind": "title1",
+   "text": "دخول الشركاء والحالات",
+   "x": 0,
+   "y": 5616,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-light"
+  },
+  "t_ios-light_pt_field": {
+   "kind": "title1",
+   "text": "تطبيقات الميدان للشركاء",
+   "x": 0,
+   "y": 7020,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-light"
+  },
+  "t_web-dark_pt_join": {
+   "kind": "title1",
+   "text": "تسجيل الشركاء",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-dark"
+  },
+  "t_web-dark_pt_ins": {
+   "kind": "title1",
+   "text": "بوابة شركة التأمين",
+   "x": 0,
+   "y": 1460,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-dark"
+  },
+  "t_web-dark_pt_fleet": {
+   "kind": "title1",
+   "text": "بوابة شركة الأسطول",
+   "x": 0,
+   "y": 3080,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-dark"
+  },
+  "t_web-dark_pt_sup": {
+   "kind": "title1",
+   "text": "بوابة المورد",
+   "x": 0,
+   "y": 4540,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-dark"
+  },
+  "t_web-dark_pt_access": {
+   "kind": "title1",
+   "text": "دخول الشركاء والحالات",
+   "x": 0,
+   "y": 6000,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-dark"
+  },
+  "t_web-dark_pt_field": {
+   "kind": "title1",
+   "text": "تطبيقات الميدان للشركاء",
+   "x": 0,
+   "y": 7760,
+   "w": 240,
+   "maxW": 8000,
+   "page": "web-dark"
+  },
+  "t_tab-dark_pt_join": {
+   "kind": "title1",
+   "text": "تسجيل الشركاء",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-dark"
+  },
+  "t_tab-dark_pt_ins": {
+   "kind": "title1",
+   "text": "بوابة شركة التأمين",
+   "x": 0,
+   "y": 1380,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-dark"
+  },
+  "t_tab-dark_pt_fleet": {
+   "kind": "title1",
+   "text": "بوابة شركة الأسطول",
+   "x": 0,
+   "y": 2760,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-dark"
+  },
+  "t_tab-dark_pt_sup": {
+   "kind": "title1",
+   "text": "بوابة المورد",
+   "x": 0,
+   "y": 4140,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-dark"
+  },
+  "t_tab-dark_pt_access": {
+   "kind": "title1",
+   "text": "دخول الشركاء والحالات",
+   "x": 0,
+   "y": 5520,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-dark"
+  },
+  "t_tab-dark_pt_field": {
+   "kind": "title1",
+   "text": "تطبيقات الميدان للشركاء",
+   "x": 0,
+   "y": 6900,
+   "w": 240,
+   "maxW": 8000,
+   "page": "tab-dark"
+  },
+  "t_and-dark_pt_join": {
+   "kind": "title1",
+   "text": "تسجيل الشركاء",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-dark"
+  },
+  "t_and-dark_pt_ins": {
+   "kind": "title1",
+   "text": "بوابة شركة التأمين",
+   "x": 0,
+   "y": 1475,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-dark"
+  },
+  "t_and-dark_pt_fleet": {
+   "kind": "title1",
+   "text": "بوابة شركة الأسطول",
+   "x": 0,
+   "y": 2950,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-dark"
+  },
+  "t_and-dark_pt_sup": {
+   "kind": "title1",
+   "text": "بوابة المورد",
+   "x": 0,
+   "y": 4425,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-dark"
+  },
+  "t_and-dark_pt_access": {
+   "kind": "title1",
+   "text": "دخول الشركاء والحالات",
+   "x": 0,
+   "y": 5900,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-dark"
+  },
+  "t_and-dark_pt_field": {
+   "kind": "title1",
+   "text": "تطبيقات الميدان للشركاء",
+   "x": 0,
+   "y": 7375,
+   "w": 240,
+   "maxW": 8000,
+   "page": "and-dark"
+  },
+  "t_ios-dark_pt_join": {
+   "kind": "title1",
+   "text": "تسجيل الشركاء",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-dark"
+  },
+  "t_ios-dark_pt_ins": {
+   "kind": "title1",
+   "text": "بوابة شركة التأمين",
+   "x": 0,
+   "y": 1404,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-dark"
+  },
+  "t_ios-dark_pt_fleet": {
+   "kind": "title1",
+   "text": "بوابة شركة الأسطول",
+   "x": 0,
+   "y": 2808,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-dark"
+  },
+  "t_ios-dark_pt_sup": {
+   "kind": "title1",
+   "text": "بوابة المورد",
+   "x": 0,
+   "y": 4212,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-dark"
+  },
+  "t_ios-dark_pt_access": {
+   "kind": "title1",
+   "text": "دخول الشركاء والحالات",
+   "x": 0,
+   "y": 5616,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-dark"
+  },
+  "t_ios-dark_pt_field": {
+   "kind": "title1",
+   "text": "تطبيقات الميدان للشركاء",
+   "x": 0,
+   "y": 7020,
+   "w": 240,
+   "maxW": 8000,
+   "page": "ios-dark"
+  }
+ }
+}
