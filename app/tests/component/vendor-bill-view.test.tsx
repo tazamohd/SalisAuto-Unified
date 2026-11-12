@@ -161,6 +161,26 @@ describe('VendorBillView', () => {
   })
 })
 
+describe('railCurrent', () => {
+  it('puts posted and partially paid bills on Posted, and only a paid bill on Paid', async () => {
+    const { railCurrent } = await import('@/screens/accounting/VendorBillView')
+    expect(railCurrent({ status: 'draft' }, false, false)).toBe('Draft')
+    expect(railCurrent({ status: 'draft' }, true, false)).toBe('Received')
+    expect(railCurrent({ status: 'draft' }, true, true)).toBe('Three-way match')
+    expect(railCurrent({ status: 'posted' }, true, true)).toBe('Posted')
+    expect(railCurrent({ status: 'partially_paid' }, false, false)).toBe('Posted')
+    expect(railCurrent({ status: 'paid' }, true, true)).toBe('Paid')
+  })
+
+  it('marks Posted as the current step on a posted bill', async () => {
+    await seed('supplierBills', bill({ id: 'BILL-2031-0205', code: 'BILL-2031-0205', supplierBillNumber: 'GP-904', status: 'posted', purchaseOrderId: null, purchaseOrderCode: null }))
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant', route: '/accounts-payable?bill=BILL-2031-0205' })
+    const current = await screen.findByRole('group', { current: 'step' })
+    expect(current.getAttribute('aria-label')).toContain('Step 2 of 3: Posted')
+  })
+})
+
 describe('SupplierForm', () => {
   it('opens from ?supplier= and saves an edit through the collection', async () => {
     await seed('suppliers', { id: 'SUP-0901', code: 'SUP-0901', name: 'Gulf Parts Trading', nameAr: null, contact: 'Fahad', contactPhone: null, contactEmail: null, status: 'active' })
@@ -185,5 +205,22 @@ describe('SupplierForm', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Najd Filters/ })).toBeInTheDocument()
     expect(screen.getByText('Inactive')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+  })
+
+  it('keeps unsaved edits: the status action is disabled while the form is dirty', async () => {
+    await seed('suppliers', { id: 'SUP-0903', code: 'SUP-0903', name: 'Qassim Tyres', nameAr: null, contact: null, contactPhone: null, contactEmail: null, status: 'active' })
+    const update = vi.spyOn(repository.suppliers, 'update')
+    update.mockClear()
+    const { SuppliersList } = await import('@/screens/parts/SuppliersList')
+    renderWithProviders(<SuppliersList />, { role: 'procurement', route: '/suppliers?supplier=SUP-0903' })
+
+    const toggle = await screen.findByRole('button', { name: 'Deactivate supplier' })
+    expect(toggle).toBeEnabled()
+    fireEvent.change(screen.getByLabelText(/Supplier Name/), { target: { value: 'Qassim Tyres Est.' } })
+    expect(toggle).toBeDisabled()
+    expect(toggle.getAttribute('title')).toBe('Save your changes before changing the supplier status.')
+    fireEvent.click(toggle)
+    expect(update).not.toHaveBeenCalled()
+    expect((screen.getByLabelText(/Supplier Name/) as HTMLInputElement).value).toBe('Qassim Tyres Est.')
   })
 })

@@ -147,6 +147,7 @@ function SupplierForm({ supplier, listHref }: { supplier: SupplierRow; listHref:
   useUnsavedChangesGuard(form.dirty && !form.pending)
 
   async function toggleStatus() {
+    if (form.dirty) return
     const next = supplier.status === 'active' ? 'inactive' : 'active'
     setStatusBusy(true)
     try {
@@ -201,7 +202,18 @@ function SupplierForm({ supplier, listHref }: { supplier: SupplierRow; listHref:
             </div>
             {mayEdit ? (
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="lg" onClick={() => void toggleStatus()} loading={statusBusy} disabled={form.pending}>
+                {/* Disabled while the form has unsaved edits: the status write
+                  * bumps the row's version, which re-seeds the form and would
+                  * drop them. Save (or undo) the edits first. */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => void toggleStatus()}
+                  loading={statusBusy}
+                  disabled={form.pending || form.dirty}
+                  title={form.dirty ? t('Save your changes before changing the supplier status.') : undefined}
+                >
                   {t(active ? 'Deactivate supplier' : 'Reactivate supplier')}
                 </Button>
                 <SubmitButton label="Save" />

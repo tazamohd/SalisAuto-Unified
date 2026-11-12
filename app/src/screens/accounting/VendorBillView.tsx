@@ -76,14 +76,15 @@ const STATUS_CHIP_TONE: Record<SupplierBillStatus, StatusTone> = {
 const LINKED_STAGES = ['Purchase order', 'Received', 'Three-way match', 'Posted', 'Paid'] as const
 const DIRECT_STAGES = ['Draft', 'Posted', 'Paid'] as const
 
-/** The rail position for a bill. A paid bill sits on its last step: the rail
- *  has no "every step done" state, and Paid is the step it reached. */
-function railCurrent(bill: SupplierBillRow, linked: boolean, fullyReceived: boolean): string {
+/** The rail position for a bill. Posted and partially paid bills sit on
+ *  Posted; only a paid bill reaches Paid (the rail has no "every step done"
+ *  state, so Paid is drawn as its current step). */
+export function railCurrent(bill: Pick<SupplierBillRow, 'status'>, linked: boolean, fullyReceived: boolean): string {
   if (bill.status === 'draft') {
     if (!linked) return 'Draft'
     return fullyReceived ? 'Three-way match' : 'Received'
   }
-  return 'Paid'
+  return bill.status === 'paid' ? 'Paid' : 'Posted'
 }
 
 const sarText = (halalas: number) => (halalas / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

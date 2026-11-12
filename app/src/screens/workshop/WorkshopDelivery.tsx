@@ -556,7 +556,7 @@ export function WorkshopDelivery() {
       </div>
 
       <StageActions
-        note={billing.invoicing ? t('Issue the invoice before handing the vehicle over.') : undefined}
+        note={billing.invoicing ? t('The invoice is still to be raised or issued.') : undefined}
         primary={
           mayDeliver ? (
             <Button

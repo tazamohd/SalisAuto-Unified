@@ -147,6 +147,21 @@ describe('DailyClose', () => {
     expect(screen.getByRole('status', { name: 'Variance' })).toHaveTextContent('-1,342.09 SAR')
   })
 
+  it('will not close on an invalid recount, even after a valid one filled the total', async () => {
+    const user = userEvent.setup()
+    renderScreen(DailyClose, { role: 'manager' })
+
+    const fiveHundreds = await screen.findByLabelText(/Number of notes of 500\.00 SAR/)
+    await user.type(fiveHundreds, '7')
+    await user.type(screen.getByLabelText(/Variance reason/), 'Float short')
+    await user.clear(fiveHundreds)
+    await user.type(fiveHundreds, '2.5')
+    await user.click(screen.getByRole('button', { name: 'Close the day' }))
+
+    expect(await screen.findByText('Enter the number of notes as a whole number.', { selector: 'a, li, p, span' })).toBeInTheDocument()
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('says why when the day cannot be read, and retries', async () => {
     get.mockRejectedValue(new Error('boom'))
     renderScreen(DailyClose, { role: 'manager' })

@@ -57,6 +57,10 @@ export const MONTH_CLOSE_STAGES = [
 
 /** Where each step is done. There is no lock-date screen, so that step is a
  *  named step without a link. */
+/** Invoice statuses still owed by a customer (issued, not settled). Drafts,
+ *  clearance-pending, rejected, cancelled and credited ones are not. */
+const COLLECTIBLE: ReadonlySet<string> = new Set(['unpaid', 'partial', 'overdue'])
+
 const MONTH_CLOSE_HREFS: Partial<Record<string, string>> = {
   'Bank rec': '/bank-reconciliation',
   'AR / AP review': '/accounts-receivable',
@@ -176,7 +180,11 @@ function CustomerInvoicesCard() {
     live: financeReports !== null,
   })
   const data = summary.data
-  const openCount = data ? data.byStatus.filter((s) => s.outstandingHalalas > 0).reduce((n, s) => n + s.count, 0) : 0
+  /* Only issued invoices are collectible: the headline `outstandingHalalas`
+   * sums every status, drafts and cancelled ones included. */
+  const collectible = data ? data.byStatus.filter((s) => COLLECTIBLE.has(s.status) && s.outstandingHalalas > 0) : []
+  const openCount = collectible.reduce((n, s) => n + s.count, 0)
+  const toCollect = collectible.reduce((sum, s) => sum + s.outstandingHalalas, 0)
   return (
     <JournalCard
       title="Customer invoices"
@@ -193,7 +201,7 @@ function CustomerInvoicesCard() {
         (data ? (
           <>
             <Row label={`${t('To collect')} (${openCount})`}>
-              <Money halalas={data.outstandingHalalas} />
+              <Money halalas={toCollect} />
             </Row>
             <Row label={t('Collected')}>
               <Money halalas={data.paidHalalas} />

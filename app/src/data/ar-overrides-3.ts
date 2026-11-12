@@ -3691,4 +3691,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Supplier deactivated": "أُوقف المورد",
   "Enter the supplier name.": "أدخل اسم المورد.",
   "Enter a valid email address.": "أدخل بريدًا إلكترونيًا صحيحًا.",
+  "Save your changes before changing the supplier status.": "احفظ تغييراتك قبل تغيير حالة المورد.",
+  "Enter the number of notes as a whole number.": "أدخل عدد الأوراق النقدية كعدد صحيح.",
+  "Enter the coins as an amount, e.g. 12.50.": "أدخل العملات المعدنية كمبلغ، مثل 12.50.",
 }

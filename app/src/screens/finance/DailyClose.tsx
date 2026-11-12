@@ -249,6 +249,14 @@ function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header
 
   function validate(action: DailyCloseBody['action']): ValidationIssue[] {
     const found: ValidationIssue[] = []
+    /* An invalid recount leaves the earlier total in place, so it must block. */
+    const badNote = NOTES.find((value) => !noteValid(notes[value] ?? ''))
+    if (badNote !== undefined) {
+      found.push({ fieldId: `daily-close-note-${badNote}`, message: t('Enter the number of notes as a whole number.') })
+    }
+    if (!coinsValid) {
+      found.push({ fieldId: COINS_FIELD, message: t('Enter the coins as an amount, e.g. 12.50.') })
+    }
     if (counted.trim() !== '' && countedHalalas === null) {
       found.push({ fieldId: COUNT_FIELD, message: t('Enter the counted cash as an amount, e.g. 1840.00.') })
     }

@@ -63,9 +63,11 @@ beforeEach(() => {
     vatHalalas: 1_173_913,
     discountHalalas: 0,
     paidHalalas: 4_769_950,
-    outstandingHalalas: 14_230_050,
+    outstandingHalalas: 14_730_050,
     byStatus: [
-      { status: 'issued', count: 5, invoicedHalalas: 0, outstandingHalalas: 10_000_000 },
+      /* A draft carries a balance but is not owed yet: it must not count. */
+      { status: 'draft', count: 2, invoicedHalalas: 0, outstandingHalalas: 500_000 },
+      { status: 'unpaid', count: 5, invoicedHalalas: 0, outstandingHalalas: 10_000_000 },
       { status: 'partial', count: 3, invoicedHalalas: 0, outstandingHalalas: 4_230_050 },
       { status: 'paid', count: 4, invoicedHalalas: 0, outstandingHalalas: 0 },
     ],
