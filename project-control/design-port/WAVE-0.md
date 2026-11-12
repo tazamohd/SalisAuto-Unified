@@ -2500,3 +2500,200 @@ loaded, Reorder, available, Filter by stock level, Not put away, Part name or SK
 Reorder low stock, Request from network, Bin, Available / reorder point, and the no-match hint.
 Inventory & Parts, Stock Value, Low, Out of stock, In stock, On order, Location, All locations,
 Open purchase orders and SKUs were already in the dictionary, which wins (P6).
+
+## Screens — PurchaseOrder, 2026-11-12
+
+`PurchaseOrder{,.Mobile}.dc.html` → `PurchaseOrder` at `/purchase-order`, both compositions. Class
+A, a reskin. **Identity, checked first:** the registry entry `PurchaseOrder` (module
+`procurement`) is declared by the `procurement` barrel (`screens/domains/procurement.ts`) as
+`network/ProcurementPurchaseOrder.tsx`'s `PurchaseOrder`, and `routes/index.tsx` loads it from that
+barrel. The board's name and the registry's are the same, so neither `CANVAS_NAME` nor
+`REGISTRY_ALIAS` changed. The route is in `OWNS_MOBILE_CHROME` (inert while `AppShell` keeps its
+phone header; added for consistency with the earlier ports). The screen stays in
+`ProcurementPurchaseOrder.tsx`; the board's pieces (section shell, qty stepper, lines table and
+phone rows, summary rows, ceiling note, stock alert) are in the new sibling
+`purchase-order/board.tsx`. The supplier's facts are the shared `parts/supplier-facts.tsx`.
+
+Desktop in a `max-w-[1240px]` column: breadcrumb Inventory / Purchase Orders, the title «أمر شراء ·
+Purchase order» with the below-reorder chip, the line that the number arrives on save, the parts
+`WorkflowStepper` at stage three, then the board's two columns: supplier and dates, «البنود · Order
+lines» and the stock alert (left); «Summary», the ceiling note, Raise Order (the one orange
+action) and Save Draft (right). «Approval & Receiving» (the existing `OrdersPanel`) runs full width
+below. Phone: `MobileSubHeader` (back to Inventory, «3 of 4»; the menu opener is the tablet gate's),
+the four-segment `StageProgressBar`, one scroller (supplier card, lines with the 44 px stepper, VAT
+and total, ceiling note, stock alert, approvals), `MobileActionBar` with Raise Order and Save Draft.
+
+#### What turned out to be real
+
+- **The qty stepper.** − / qty / + on every line, on desktop and phone (`aria-live` on the
+  quantity, translated `Decrease quantity · <part>` / `Increase quantity · <part>` names). The
+  quantity stops at one: an unwanted line is removed, not ordered at zero. Amount and the totals
+  move with it.
+- **On hand.** The part's stock when the line was added (`DraftLine.stock`), orange at or under its
+  reorder point.
+- **Subtotal, VAT 15 %, Total.** `poTotals` over the lines in integer halalas, labelled a preview:
+  the server sums the order from its lines on save (`purchaseOrderTotals`).
+- **«Needs approval».** The board's orange note, for the threshold the app has: the raiser's own
+  approval ceiling (`approvalLimit(role)`), which the server re-checks on approve. The board's fixed
+  «Above SAR 1,000 → branch manager» is not a rule anywhere in the code.
+- **Supplier block.** The supplier picker (with «Add», `SupplierModal`), and under it the chosen
+  supplier's contact, phone and e-mail (the supplier row) and its VAT number, district and city
+  (its partner, `GET /partners/:id`, readable on `procurement:v`) and, for a role with
+  `accounting:v`, its payment term by name (`paymentTerms`). Shown only when recorded.
+- **Expected.** The order's `expectedDate`, a required date field as before; the order date is today.
+- **`?supplier=<id>` preselects the supplier** — new, so that the Suppliers board's «New PO» lands
+  with its supplier chosen.
+- **Suggestion strip.** Drawn as the stock alert: parts at or under reorder, each with «Order»
+  adding a line at the shortfall. That is the real basis of the board's suggestion; the sentence
+  itself (same supplier, one delivery run) is not, see below.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **The order code, «Draft» chip, «from RFQ-…» and «for JC-…» in the header.** This screen builds a
+  new order; codes are assigned by the server on save (`nextCode('PO')`). A purchase order has a
+  `requisitionId` but no quotation or job-card reference, so neither link can be drawn even for a
+  saved one. The board is a saved draft; the app's draft is edited only through
+  `PATCH /procurement/purchase-orders/:id`, which no screen opens yet. *Owner question: should
+  `/purchase-order?id=` open a saved draft for editing (the route exists server-side)?*
+- **«Deliver to» (Olaya main store / Malaz branch).** An order is raised into the caller's branch
+  (`branchId: principal.branchId`); the create body has no destination and nothing lists branches
+  by name to a client.
+- **«Terms: Net 30» as an order field.** The order carries no term; the supplier's partner term is
+  shown under the supplier instead, to a role that may read it.
+- **The per-line «1 for JC-26-04181» chip.** An order line has no job reference.
+- **The suggestion sentence** (front pads and plugs, same supplier, one trip). Nothing relates a
+  part to a supplier's catalogue.
+- **Print.** Nothing exists to print before the order is saved, and the branded document engine
+  (`server/src/branding/assemble.ts`) has no purchase-order kind.
+- **«Send to supplier» / «Send for approval».** Nothing transmits an order to a supplier;
+  `place: true` only stamps `orderedAt` and the order stays a draft until approved. The CTA keeps
+  the screen's «Raise Order».
+
+#### Kept although the boards do not draw them
+
+Edit and Remove per line, the line modal («Add Item»), «Add» supplier, the order date, the
+segregation-of-duties note, the read-only and no-API notices, and «Approval & Receiving» (approve
+within the ceiling, receive by line id) — the screen's existing lifecycle.
+
+#### Found on the way
+
+- The registry's empty-state detector reads the screen's own file, so the lines' empty state is
+  built in `ProcurementPurchaseOrder.tsx` and passed into `LinesTable` / `LineRows`.
+- `tests/procurement-screens.test.tsx`: the two «Order» clicks now name the part
+  (`Order · <part>`), the stock-alert buttons' new accessible names; assertions unchanged.
+- `scripts/smoke.mjs`: `/purchase-order` expects «Purchase order» (override in the shadowing
+  block); the generated «PurchaseOrder» only matched by accident inside «Purchase Orders».
+
+#### Added to the Arabic catalog (PurchaseOrder)
+
+Three keys in `ar-overrides-3.ts`: Order lines («البنود», the board's), Decrease quantity, Increase
+quantity. Purchase order, Purchase Orders, Summary, Subtotal, VAT (15%), Total and the rest were
+already in the dictionary, which wins (P6).
+
+## Screens — Suppliers, 2026-11-12
+
+`Suppliers{,.Mobile}.dc.html` → `Suppliers` at `/suppliers`, both compositions. Class A, a reskin.
+**Identity, checked first — and the brief's premise was half right.** `/suppliers` has a generic
+definition (`feature/definitions/operations.ts`, id `068`), but the route does not render it: the
+`parts` barrel declares `Suppliers: SuppliersList` (`screens/parts/SuppliersList.tsx`), and the
+feature-map route loop renders an owned component ahead of the kit (`routes/index.tsx`, «a domain
+that has built the real screen outranks both the kit and the placeholder»). So the screen reskinned
+is `SuppliersList`, and the definition is left in place, as Staff, Reviews, Leave and Payroll left
+theirs. The names match, so neither alias map changed; `designSource` comes from `PORTED.json`
+through the feature-map branch of `build-registry.mjs`, as for Reviews. The route is in
+`OWNS_MOBILE_CHROME`. The board's pieces (figures, scorecard row, detail panel, the two report
+reads, «New supplier») are in the new sibling `parts/suppliers-board.tsx`.
+
+Desktop in a `max-w-[1240px]` column: breadcrumb Inventory / Suppliers, the title with «Supplier
+bills» and the one orange action «New supplier», the figures, the search, then the scorecard
+(left) and the selected supplier (right). Phone: `MobileSubHeader` (back to Inventory, «n Active»;
+the menu opener is the tablet gate's) over one scroller (figures 2-up, search, the name-and-status
+scorecard, the selected supplier) and `MobileActionBar` with «New supplier» for a role that may add
+one (the board draws no action bar; the desktop's orange action needs a home on the phone).
+
+#### What turned out to be real
+
+- **The directory.** `GET /procurement/suppliers`, searched on the server (`q` over code, name,
+  Arabic name, contact) at the page-size ceiling, sorted by name — not filtered in the browser over
+  the first page, which is what the screen did before. «n of N shown» when the server holds more.
+- **Active, and «+ n inactive».** The server's `page.total` for one-row pages, unfiltered and
+  `filter[status]=active`; the inactive count is their difference, shown only when neither total is
+  a lower bound.
+- **Payables and Overdue bills** (the orange tile). `GET /accounting/payables/summary`:
+  `outstandingHalalas` with the open-bill count, and `overdueHalalas` with the count of bills in
+  the past-due buckets. Live only, `accounting:v` only; the query key is Accounts Payable's, so a
+  payment there refreshes it here.
+- **Avg lead time.** `GET /procurement/reports/summary?from=<1 Jan>`: `leadTime.avgMinutes`
+  (ordered → received on orders received this year), as days to one decimal. Live, staff-scoped
+  (`procurement:v`; the server refuses a supplier or customer session, and the screen does not ask).
+- **Scorecard: lead time, orders, purchases this year.** The same report's `bySupplier` (committed
+  orders from approval onwards, VAT-inclusive) and `leadTime.bySupplier`, matched on the supplier's
+  ULID. A supplier with nothing on the report shows a dash. Spend is hidden from a role with
+  `Supplier purchase price` redacted. Without the report the scorecard draws only the name and
+  status columns.
+- **The selected supplier.** Both names, the code (to the partner form, `?supplier=<code>`),
+  status, contact, phone, e-mail, the partner's VAT number, district and city, its payment term
+  (`accounting:v`), and four tiles: lead time, orders, purchases, and «Received this year» (the
+  lead-time sample, so the average is never read without its size).
+- **«New PO».** To `/purchase-order?supplier=<id>`, which now preselects it; shown to a role with
+  `procurement:c` that may open the screen, for any supplier (the server raises an order against an
+  inactive one too, so the board's tiers are not turned into a rule here). **«Bills»** to
+  `/accounts-payable` for a role that may open it. **«New supplier»** is the purchase order
+  screen's `SupplierModal` (`POST /procurement/suppliers`), live only.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **On-time delivery % and «Below target 3 months running».** An order has `expectedAt` and
+  `receivedAt`, so on-time is derivable, but no route aggregates it; computing it in the browser
+  would mean reading every order. *Owner question: add an on-time share per supplier to
+  `GET /procurement/reports/summary` (`received_at <= expected_at + 1 day`)?*
+- **Price index (100 = market).** No market reference price is recorded; the report says
+  `savingsTracked: false` for the same reason.
+- **Returns rate.** No return to a supplier is recorded: the stock ledger's `return` movement is a
+  customer return (`packages/contract/src/entities/part.ts`) and carries no supplier.
+- **Preferred / Watch tiers.** A supplier is `active` or `inactive`; the chip shows that.
+- **Categories** («Toyota · Hyundai · Brakes»). No column; the row shows the code instead.
+- **«المتحدة · 3 أيام» under Overdue bills** (the worst supplier and days late). The payables
+  summary is not grouped by supplier; the count of past-due bills is shown.
+- **«Last 6 months».** The window is the calendar year, the one range the scorecard's «this year»
+  columns and the lead-time figure share.
+- **The suggestion strip.** No recommendation source.
+- **«Bills» filtered to the supplier.** `Accounts-Payable` takes no supplier parameter; the link
+  opens the whole bill list.
+
+#### Kept although the boards do not draw them, and removed
+
+Kept: the search, the code link to the partner form, and «Accounting» (the partner card in a
+drawer), now a button in the detail panel rather than a row click. Removed: the «Total Suppliers»
+tile (the Active tile carries both counts) and the five-column table, replaced by the scorecard.
+
+#### Found on the way
+
+- `build-registry.mjs` credits `requisitions` and `purchaseOrders` to any file that calls
+  `procurementApi()`. «New supplier» needs it only to create a supplier, so the call lives in
+  `suppliers-board.tsx` (`useNewSupplier`), and the registry's `dataSource` stays `suppliers`.
+- `useRecord` with no ref reads the list's first row; `SupplierFacts` mounts its partner and term
+  reads only with an id, so a supplier without a partner never shows someone else's VAT number.
+- The demo build's supplier fixture is empty, so the quadrant sweep sees the empty state; the
+  scorecard and the panel are proved by `tests/component/suppliers-port.test.tsx`.
+
+#### Tests
+
+- `tests/component/suppliers-port.test.tsx` (new, 11): breadcrumb and title; active and inactive
+  from the server's totals; payables, overdue and lead time from the two summaries; the scorecard
+  row's figures and dashes; the panel's partner VAT number and address and «New PO» href; selection;
+  server search and no-match; empty; error with retry; a supplier session reads no report; phone.
+- `tests/purchase-order-port.test.tsx` (new, 6): title and stepper; empty lines; the qty stepper
+  moving amount and total and stopping at one; `?supplier=` preselect with contact; a role without
+  `procurement:c`; phone stage bar and action bar.
+- `tests/component/vendor-bill-view.test.tsx` (the `?supplier=` partner form) passes unchanged.
+- `app/e2e/quadrants/PurchaseOrder.spec.ts` and `Suppliers.spec.ts` (new).
+
+#### Added to the Arabic catalog (Suppliers)
+
+Fifteen keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: New supplier,
+Scorecard («الأداء»), Payment terms, Overdue bills, Purchases this year, New PO, Orders this year,
+Received this year, open bills, bills past due, the lead-time context line, the two read-failure
+lines, and the two empty-state descriptions. Suppliers, Active Suppliers, Avg Lead Time, Payables,
+Supplier bills, No suppliers found and No suppliers added yet were already in the dictionary, which
+wins (P6).

@@ -357,7 +357,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     const part = LOW_STOCK[0]!
     await waitFor(() => expect(screen.getByText(part.name)).toBeInTheDocument())
 
-    await user.click(screen.getAllByRole('button', { name: /^Order$/ })[0]!)
+    await user.click(screen.getAllByRole('button', { name: `Order · ${part.name}` })[0]!)
 
     const qty = Math.max(part.reorder - part.stock, 1)
     const unit = Math.round(parseSar(part.price) * 100)
@@ -390,7 +390,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     const part = LOW_STOCK[0]!
     await waitFor(() => expect(screen.getByText(part.name)).toBeInTheDocument())
 
-    await user.click(screen.getAllByRole('button', { name: /^Order$/ })[0]!)
+    await user.click(screen.getAllByRole('button', { name: `Order · ${part.name}` })[0]!)
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
     await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))

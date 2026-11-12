@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 785,
-    "cases": 8149,
+    "suites": 789,
+    "cases": 8186,
     "byKind": {
       "INVENTORY_INTEGRITY": 320,
       "ACCESSIBILITY": 21,
-      "E2E": 634,
+      "E2E": 654,
       "FINANCIAL_INTEGRITY": 491,
       "SECURITY": 327,
-      "UNIT_OR_API": 5949,
+      "UNIT_OR_API": 5966,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3206,6 +3206,49 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-QUADRANTS-PURCHASEORDER-SPEC-TS",
+      "file": "app/e2e/quadrants/PurchaseOrder.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "PurchaseOrder — desktop",
+        "PurchaseOrder — mobile"
+      ],
+      "cases": [
+        "PurchaseOrder — desktop",
+        "renders the board’s breadcrumb, title, stepper, supplier, lines and summary",
+        "a part ordered from the stock alert becomes a line the stepper moves",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "PurchaseOrder — mobile",
+        "owns its chrome: sub-header, one scroller, action bar",
+        "draws the stage bar, the supplier card and the stock alert",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-QUADRANTS-QUALITYCHECK-SPEC-TS",
       "file": "app/e2e/quadrants/QualityCheck.spec.ts",
       "kind": "E2E",
@@ -3388,6 +3431,49 @@
           "method": null,
           "path": "/staff-directory",
           "norm": "staff-directory"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
+      "file": "app/e2e/quadrants/Suppliers.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Suppliers — desktop",
+        "Suppliers — mobile"
+      ],
+      "cases": [
+        "Suppliers — desktop",
+        "renders the board’s breadcrumb, title, figures and search",
+        "an empty directory shows its empty state, not an empty scorecard",
+        "draws none of the board’s fixture copy",
+        "fits 1280 with nothing spilling sideways",
+        "Suppliers — mobile",
+        "owns its chrome: sub-header and one scroller",
+        "draws the figures and the search in the scroller",
+        "fits the phone, with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/suppliers",
+          "norm": "suppliers"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
         }
       ],
       "touchesRoles": [
@@ -8525,6 +8611,52 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
+      "file": "app/tests/component/suppliers-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Suppliers — the board on desktop",
+        "Suppliers — the phone board"
+      ],
+      "cases": [
+        "draws the breadcrumb and the title over the directory",
+        "counts active and inactive from the server’s totals, not the page",
+        "shows payables, overdue bills and lead time from the two server summaries",
+        "lists the directory as a scorecard and selects the first supplier",
+        "opens the selected supplier with its partner’s VAT number and address",
+        "selecting another supplier moves the panel to it",
+        "searches on the server and says when nothing matched",
+        "an empty directory says so",
+        "a failed read offers a retry",
+        "a supplier session reads no cross-supplier report and sees no payables",
+        "heads the page with the active count and drops the performance columns from the rows"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/suppliers",
+          "norm": "suppliers"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        }
+      ],
+      "touchesRoles": [
+        "supplier",
+        "procurement",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SUPPORT-CHAT-DASHBOARD-TEST-TSX",
       "file": "app/tests/component/support-chat-dashboard.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12441,6 +12573,46 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
+      "file": "app/tests/purchase-order-port.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PurchaseOrder — the board on desktop",
+        "PurchaseOrder — the phone board"
+      ],
+      "cases": [
+        "draws the breadcrumb, the title and the parts-flow stepper",
+        "an empty order shows its empty state until a line is added",
+        "the stepper moves a line’s quantity, its amount and the total, and stops at one",
+        "preselects the supplier the Suppliers screen linked with, and shows its contact",
+        "a role that may not raise orders sees the notice and the approvals panel, no form",
+        "stage bar, one scroller and the action bar’s Raise Order and Save Draft"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-PUSH-REGISTRATION-TEST-TSX",

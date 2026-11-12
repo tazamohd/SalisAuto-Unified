@@ -1559,6 +1559,8 @@ Object.assign(EXPECTED_TEXT, {
   '/customers/new': 'New customer',
   // PartsRequest port: the form's section title replaced «Part Details».
   '/parts-network/send-request': 'Requested part & availability',
+  // PurchaseOrder port: the board's title replaced «Create Purchase Order».
+  '/purchase-order': 'Purchase order',
   '/quotes/new': 'Quick quote',
   '/daily-close': 'Branch cash box',
   '/report-export': 'Export reports',
