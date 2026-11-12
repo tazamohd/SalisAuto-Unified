@@ -38,9 +38,10 @@ export function usePolicyIndex(): ReadonlyMap<string, InsurancePolicyRow> {
   return index
 }
 
-/** The phone `MobileTopHeader`-less header the claim boards draw: back chevron,
- *  title and subtitle on navy. The boards draw no overflow control, so the
- *  menu opener is the tablet gate's addition, as on every ported sub-screen. */
+/** The phone header every claim board draws: back chevron, then title and
+ *  subtitle on navy (`MobileSubHeader`). No board draws an overflow control, so
+ *  the menu opener is the tablet gate's addition, as on every ported
+ *  sub-screen. */
 export function ClaimsSubHeader({
   backTo,
   title,

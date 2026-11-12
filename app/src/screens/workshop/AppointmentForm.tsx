@@ -813,7 +813,7 @@ function BookingPageLayout({
   const body = sections.map((section, index) => {
     const pair = tPair(section.title)
     return (
-      <section key={section.title} className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-5" aria-label={t(section.title)}>
+      <section key={section.title} className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-5">
         <h2 className="m-0 font-display text-base font-bold text-heading">
           <span dir="ltr">{index + 1}</span> · {pair.primary}
           {pair.secondary ? <span className="font-ui text-sm font-normal text-muted"> · {pair.secondary}</span> : null}

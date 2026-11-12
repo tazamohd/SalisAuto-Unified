@@ -166,7 +166,7 @@ export function AppointmentCalendar() {
     }
   }
 
-  const bookedLine = `${dayRows.length} ${t(dayRows.length === 1 ? 'booking' : 'bookings')}`
+  const bookedLine = `${t('Bookings')} · ${dayRows.length}`
 
   const body = appointments.isError ? (
     <Card>

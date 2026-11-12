@@ -3567,7 +3567,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Last visit": "آخر زيارة",
   "match the search": "تطابق البحث",
   "Pick the date the document runs out.": "اختر تاريخ انتهاء المستند.",
-  "No appointments this week": "لا توجد مواعيد هذا الأسبوع",
   "Insurer settlements": "تسويات التأمين",
   // Finance F1-01 — chart of accounts tree, account groups, Odoo account fields.
   "A group’s balance is the sum of every account inside it, archived accounts included.": "رصيد المجموعة هو مجموع أرصدة كل الحسابات التي تضمها، بما فيها الحسابات المؤرشفة.",

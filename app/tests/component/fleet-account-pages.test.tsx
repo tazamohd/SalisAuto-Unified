@@ -247,9 +247,9 @@ describe('FleetPlan', () => {
 
     // The toast and the loading regions are live regions too; the
     // confirmation is the one that holds the outcome.
-    const status = (await screen.findByText('appointments booked')).closest<HTMLElement>('[role="status"]')
-    expect(status).not.toBeNull()
-    if (!status) return
+    const found = (await screen.findByText('appointments booked')).closest<HTMLElement>('[role="status"]')
+    expect(found).not.toBeNull()
+    const status = found as HTMLElement
     expect(within(status).getByText(/2026-11-20 · 9:00 AM – 11:00 AM · Bay 1/)).toBeInTheDocument()
     expect(within(status).getByRole('link', { name: 'Fleet account' })).toHaveAttribute('href', `/fleet-contract?id=${FLEET_ID}`)
     expect(h.create).toHaveBeenCalledTimes(2)
