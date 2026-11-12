@@ -83,10 +83,14 @@ export function RecordPaymentModal({
   invoice,
   open,
   onClose,
+  initialMethod = 'Mada',
 }: {
   invoice: PayableInvoice
   open: boolean
   onClose: () => void
+  /** The method the form opens on. The delivery desk passes the one the
+   *  advisor already picked beside the amount due, so it is not asked twice. */
+  initialMethod?: PaymentMethod
 }) {
   const { t, rtl } = usePreferences()
   const toast = useToast()
@@ -163,7 +167,7 @@ export function RecordPaymentModal({
         money.fromServer && money.balanceHalalas > 0
           ? fromHalalas(money.balanceHalalas).toFixed(2)
           : '',
-      method: 'Mada',
+      method: initialMethod,
       reference: '',
       paidOn: new Date().toISOString().slice(0, 10),
       note: '',
@@ -277,7 +281,7 @@ export function RecordPaymentModal({
               }
             />
           </div>
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             {t('Balance as the server reports it after this payment.')}
           </p>
         </div>
@@ -325,7 +329,7 @@ export function RecordPaymentModal({
           <Field name="note" label="Note" kind="textarea" rows={2} />
 
           {!isLive ? (
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               {t('Writes need the API. Set VITE_API_URL to record a real payment.')}
             </p>
           ) : null}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 101,
+    "machines": 104,
     "withDeclaredTransitions": 60,
-    "stateSetOnly": 41
+    "stateSetOnly": 44
   },
   "machines": [
     {
@@ -3025,6 +3025,22 @@
       "evidence": "packages/contract/src/entities/crm-loyalty.ts"
     },
     {
+      "id": "SM-DAILY-CLOSE-dailyCloseStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "daily-close",
+      "name": "dailyCloseStatus",
+      "statement": null,
+      "states": [
+        "open",
+        "closed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/daily-close.ts"
+    },
+    {
       "id": "SM-DOCUMENT-TEMPLATE-templateStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "document-template",
@@ -3624,6 +3640,42 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/workshop-tool.ts"
+    },
+    {
+      "id": "SM-ZATCA-ADMIN-zatcaUnitStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "zatca-admin",
+      "name": "zatcaUnitStatus",
+      "statement": "The EGS unit's onboarding progress, in order; `revoked` retires it.",
+      "states": [
+        "csr_generated",
+        "compliance_issued",
+        "compliance_checked",
+        "active",
+        "revoked"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/zatca-admin.ts"
+    },
+    {
+      "id": "SM-ZATCA-ADMIN-zatcaSubmissionStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "zatca-admin",
+      "name": "zatcaSubmissionStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "done",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/zatca-admin.ts"
     }
   ]
 }

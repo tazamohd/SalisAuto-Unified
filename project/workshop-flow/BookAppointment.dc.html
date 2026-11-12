@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Book appointment — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F6FA}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+textarea::placeholder,input::placeholder{color:#5B6878}
+a,button,input,select,textarea,label,tr{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+button:hover,a[style*="border-radius"]:hover{filter:brightness(.96)}
+a:active,button:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <div style="flex: 1 1 264px; background: #0B1F3B"><dc-import name="Sidebar" active="appointments" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+      <nav aria-label="مسار التنقل · Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6878">
+        <a href="AppointmentsCalendar.dc.html" style="text-decoration: none">المواعيد</a><span aria-hidden="true">/</span><span style="color: #16202E; font-weight: 600">حجز جديد · New booking</span>
+      </nav>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px 40px 48px; width: 100%; max-width: 1240px; box-sizing: border-box">
+      <h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #0B1F3B">حجز موعد <span style="font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500; color: #5B6878">· Book an appointment</span></h1>
+
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+        <section role="status" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 24px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; text-align: center">
+          <span style="width: 64px; height: 64px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
+          <span style="font-size: 22px; font-weight: 700; color: #0B1F3B">تم الحجز وأُرسل التأكيد</span>
+          <span style="font-size: 14px; color: #5B6878">{{ summaryLine }} · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #16202E">APT-26-03381</span></span>
+          <a href="AppointmentsCalendar.dc.html" style="margin-top: 8px; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #0A5ED7; color: #0A5ED7; font-size: 14px; font-weight: 600; text-decoration: none">عرض في الجدول · View in calendar</a>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+          <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+            <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+              <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #0B1F3B">1 · العميل والمركبة <span style="font-weight: 500; color: #5B6878; font-size: 13px">· Customer &amp; vehicle</span></h2>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">رقم الجوال · Mobile number
+                <input value="+966 55 913 4470" dir="ltr" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #0A5ED7; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #16202E; text-align: right">
+              </label>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: #E3EEFD; color: #0A4FB8">
+                <span style="flex: 1 1 200px; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">سلطان الحربي · عميل منذ 2024</span><span style="font-size: 12px">هيونداي توسان 2021 · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">RUH 3417</span> · آخر زيارة 61,400 كم</span></span>
+                <button type="button" style="height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #0A5ED7; background: #FFFFFF; color: #0A4FB8; font: inherit; font-size: 13px; font-weight: 600">مركبة أخرى · Other vehicle</button>
+              </div>
+            </section>
+
+            <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+              <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #0B1F3B">2 · الخدمات <span style="font-weight: 500; color: #5B6878; font-size: 13px">· Services (pick one or more)</span></h2>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{ services }}" as="s" hint-placeholder-count="6">
+                  <button type="button" aria-pressed="{{ s.on }}" onClick="{{ s.toggle }}" style="{{ s.style }}">
+                    <span style="font-size: 14px; font-weight: 600">{{ s.ar }}</span>
+                    <span style="font-size: 12px; opacity: 0.85">{{ s.en }} · <span dir="ltr">{{ s.dur }}</span></span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+
+            <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+              <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #0B1F3B">3 · اليوم والوقت <span style="font-weight: 500; color: #5B6878; font-size: 13px">· Day &amp; time — needs <span dir="ltr">{{ durLabel }}</span></span></h2>
+              <div role="radiogroup" aria-label="اليوم · Day" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+                  <button type="button" role="radio" aria-checked="{{ d.on }}" aria-disabled="{{ d.closed }}" onClick="{{ d.pick }}" style="{{ d.style }}">
+                    <span style="font-size: 13px; font-weight: 600">{{ d.ar }}</span>
+                    <span style="font-size: 12px">{{ d.h }}</span>
+                    <span dir="ltr" style="font-size: 11px; opacity: 0.85">{{ d.g }}</span>
+                  </button>
+                </sc-for>
+              </div>
+              <div role="radiogroup" aria-label="الوقت · Time" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{ slots }}" as="t" hint-placeholder-count="12">
+                  <button type="button" role="radio" aria-checked="{{ t.on }}" aria-disabled="{{ t.off }}" aria-label="{{ t.aria }}" onClick="{{ t.pick }}" style="{{ t.style }}">
+                    <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600">{{ t.label }}</span>
+                    <span style="font-size: 10px">{{ t.note }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+
+          <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+            <section style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+              <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #0B1F3B">ملخص الحجز · Summary</h2>
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="color: #5B6878">الموعد · When</span><span style="font-weight: 600; text-align: left">{{ whenLabel }}</span></div>
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="color: #5B6878">المدة · Duration</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ durLabel }}</span></div>
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="color: #5B6878">المنصة والفني · Bay &amp; tech</span><span style="font-weight: 600">{{ bayLabel }}</span></div>
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="color: #5B6878">التكلفة التقديرية · Est.</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ est }}</span></div>
+              <fieldset style="margin: 4px 0 0; padding: 12px 0 0; border: 0; border-top: 1px solid #DCE3EC; display: flex; flex-direction: column; gap: 8px">
+                <legend style="font-size: 13px; font-weight: 600; padding: 0">التذكيرات · Reminders</legend>
+                <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px"><input type="checkbox" checked="" style="width: 20px; height: 20px; margin: 0; accent-color: #0A5ED7">واتساب قبل يوم · WhatsApp 1 day before</label>
+                <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px"><input type="checkbox" checked="" style="width: 20px; height: 20px; margin: 0; accent-color: #0A5ED7">رسالة قبل ساعتين · SMS 2 h before</label>
+              </fieldset>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">ملاحظات · Notes
+                <textarea rows="2" placeholder="مثال: صوت من الجهة الأمامية" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #DCE3EC; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 400; color: #16202E; resize: vertical"></textarea>
+              </label>
+              <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ confirm }}" style="min-height: 52px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-size: 15px; font-weight: 600">تأكيد الحجز · Confirm booking</button>
+              </sc-if>
+              <sc-if value="{{ notReady }}" hint-placeholder-val="{{ false }}">
+                <button type="button" disabled="" aria-describedby="book-why" style="min-height: 52px; border-radius: 8px; border: 1px dashed #DCE3EC; background: #F3F6FA; color: #5B6878; font: inherit; font-size: 15px; font-weight: 600; cursor: not-allowed">تأكيد الحجز · Confirm booking</button>
+                <span id="book-why" style="font-size: 12px; color: #5B6878; text-align: center">{{ why }}</span>
+              </sc-if>
+            </section>
+          </aside>
+        </div>
+      </sc-if>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { svc: { periodic: true, brakes: false }, day: 1, slot: '10:00', done: false }; }
+  renderVals() {
+    const S = [['periodic', 'صيانة دورية', 'Periodic service', 1.5, 450], ['oil', 'تغيير زيت', 'Oil change', 0.5, 180], ['brakes', 'فحص الفرامل', 'Brake check', 1, 150], ['ac', 'التكييف', 'A/C service', 1.5, 350], ['tyres', 'إطارات', 'Tyres', 0.75, 120], ['inspect', 'فحص شامل', 'Full inspection', 1, 170]];
+    const sel = this.state.svc;
+    const services = S.map(([k, ar, en, d, p]) => {
+      const on = !!sel[k];
+      return { ar, en, dur: d >= 1 ? d + ' h' : Math.round(d * 60) + ' min', on: on ? 'true' : 'false', toggle: () => this.setState(s => ({ svc: { ...s.svc, [k]: !on } })),
+        style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 60px; padding: 8px 12px; border-radius: 8px; font: inherit; text-align: right; ' + (on ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') };
+    });
+    const dur = S.filter(s => sel[s[0]]).reduce((a, s) => a + s[3], 0);
+    const est = S.filter(s => sel[s[0]]).reduce((a, s) => a + s[4], 0);
+    const durLabel = dur ? (dur >= 1 ? dur + ' h' : Math.round(dur * 60) + ' min') : '—';
+    const D = [['السبت', '13 جمادى الأولى', 'Sat 24', false], ['الأحد', '14', 'Sun 25', false], ['الاثنين', '15', 'Mon 26', false], ['الثلاثاء', '16', 'Tue 27', false], ['الأربعاء', '17', 'Wed 28', false], ['الخميس', '18', 'Thu 29', false], ['الجمعة', 'مغلق · Closed', 'Fri 30', true]];
+    const day = this.state.day;
+    const days = D.map(([ar, h, g, closed], i) => {
+      const on = i === day;
+      return { ar, h, g, closed: closed ? 'true' : 'false', on: on ? 'true' : 'false', pick: () => { if (!closed) this.setState({ day: i, slot: '' }); },
+        style: 'display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 64px; padding: 6px 2px; border-radius: 8px; font: inherit; ' + (closed ? 'background: #F3F6FA; color: #5B6878; border: 1px dashed #DCE3EC; cursor: not-allowed' : on ? 'background: #0A5ED7; color: #FFFFFF; border: 1px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') };
+    });
+    const busy = { 0: ['8:00', '8:30', '9:00', '9:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00'], 1: ['8:00', '11:30', '12:00', '15:30', '16:00'], 2: ['9:00', '9:30', '14:00'], 3: [], 4: ['10:00', '10:30', '11:00'], 5: ['8:00', '8:30', '13:00', '13:30', '14:00', '14:30'] }[day] || [];
+    const times = []; for (let m = 8 * 60; m <= 17 * 60; m += 30) times.push(Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'));
+    const toMin = (t) => { const [h, mm] = t.split(':').map(Number); return h * 60 + mm; };
+    const fits = (t) => { const st = toMin(t), en = st + Math.max(dur, 0.5) * 60; if (en > 18 * 60) return false; return !busy.some(b => toMin(b) >= st && toMin(b) < en); };
+    const lbl = (t) => { const [h, mm] = t.split(':').map(Number); return ((h - 1) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+    const slots = times.map(t => {
+      const ok = fits(t), on = this.state.slot === t && ok;
+      return { label: lbl(t), note: ok ? (on ? 'مختار' : 'متاح') : 'محجوز', on: on ? 'true' : 'false', off: ok ? 'false' : 'true', aria: lbl(t) + (ok ? ' متاح · available' : ' محجوز · unavailable'),
+        pick: () => { if (ok) this.setState({ slot: t }); },
+        style: 'display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 52px; border-radius: 8px; font: inherit; ' + (!ok ? 'background: #F3F6FA; color: #5B6878; border: 1px solid #F3F6FA; text-decoration: line-through; cursor: not-allowed' : on ? 'background: #F97316; color: #1E0D00; border: 1px solid #F97316' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') };
+    });
+    const slotOk = !!this.state.slot && fits(this.state.slot);
+    const ready = dur > 0 && slotOk;
+    const whenLabel = slotOk ? D[day][0] + ' ' + D[day][1] + ' · ' + lbl(this.state.slot) : '—';
+    return { services, days, slots, durLabel, est: est ? 'من ' + est.toFixed(2) + ' SAR' : '—',
+      whenLabel, bayLabel: slotOk ? 'منصة 4 · نواف الحربي' : '—', ready, notReady: !ready,
+      why: !dur ? 'اختر خدمة واحدة على الأقل · Pick a service' : 'اختر وقتاً متاحاً · Pick an open time',
+      done: this.state.done, notDone: !this.state.done, confirm: () => this.setState({ done: true }),
+      summaryLine: 'سلطان الحربي · ' + whenLabel };
+  }
+}
+</script>
+</body>
+</html>

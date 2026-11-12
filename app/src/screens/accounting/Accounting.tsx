@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { ListPageHeader } from '@/components/shell/ListPage'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileActionBar, MobileCardHeader, MobileCardRow, MobilePageHeader, MobileSubHeader } from '@/components/shell/MobileShell'
+import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { Link } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -12,10 +14,14 @@ import { Money, parseSar } from '@/components/ui/Money'
 import { ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { RaiseReceiptModal } from '@/screens/finance/RaiseReceiptModal'
 import { paymentMethodLabel } from '@/screens/finance/api'
+import { ACCOUNT_TYPES } from '@contract'
+import { Toggle } from '@/components/ui/Toggle'
 import { AccountFormModal } from './AccountFormModal'
+import { AccountGroupFormModal } from './AccountGroupFormModal'
+import { buildAccountTree, type TreeNode } from './coa-tree'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
 import { ExpenseFormModal } from './ExpenseFormModal'
 import { DepartmentFormModal } from './DepartmentFormModal'
@@ -74,94 +80,265 @@ function useFilter<TRow>(rows: readonly TRow[], fields: (row: TRow) => (string |
 
 // ── Chart of accounts ───────────────────────────────────────────────────────
 type Account = RowOf<'chartOfAccounts'>
+type AccountGroup = RowOf<'accountGroups'>
+
+/** The five-class badge, from the row's derived `type`. */
+function ClassBadge({ value }: { value: string }) {
+  const { t } = usePreferences()
+  const [bg, fg] = ACCOUNT_TYPE[value] ?? ACCOUNT_TYPE.Expense
+  return (
+    <Badge background={bg} color={fg}>
+      {t(value)}
+    </Badge>
+  )
+}
+
+const ACCOUNT_TYPE_LABEL = new Map<string, { en: string; ar: string }>(ACCOUNT_TYPES.map((type) => [type.value, type]))
+
+/** A row's name in the reader's language: the Arabic name when there is one. */
+function localName(row: { name: string; nameAr?: string }, rtl: boolean, t: (key: string) => string): string {
+  return rtl && row.nameAr ? row.nameAr : t(row.name)
+}
+
+/** Whether a node, or anything under it, passes the screen's filters. With
+ *  no filter active every group shows, an empty one included — the tree is
+ *  the only place a group is opened for editing, so a group with no accounts
+ *  yet must stay reachable. */
+function visible(node: TreeNode, keep: (account: Account) => boolean, filtering: boolean): boolean {
+  if (node.kind === 'account') return keep(node.account)
+  if (!filtering) return true
+  return node.children.some((child) => visible(child, keep, filtering))
+}
+
+/** The chart as a tree: groups, by code-prefix range and nested by parent,
+ *  holding their accounts, with each group's balance rolled up from every
+ *  account beneath it. Roll-ups are always the whole group's total —
+ *  archived accounts included, since their balances are still on the books —
+ *  and `keep` only decides which rows are shown. */
+export function AccountTree({
+  groups,
+  accounts,
+  keep = () => true,
+  filtering = false,
+  onEditAccount,
+  onEditGroup,
+}: {
+  groups: readonly AccountGroup[]
+  accounts: readonly Account[]
+  keep?: (account: Account) => boolean
+  /** A search is narrowing the rows: groups left with nothing to show are
+   *  hidden. (Hiding archived accounts alone keeps every group on screen.) */
+  filtering?: boolean
+  onEditAccount?: (account: Account) => void
+  onEditGroup?: (group: AccountGroup) => void
+}) {
+  const { t, rtl } = usePreferences()
+  const tree = useMemo(() => buildAccountTree(groups, accounts), [groups, accounts])
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
+
+  const toggle = (key: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+
+  const rows: ReactNode[] = []
+  const walk = (nodes: readonly TreeNode[], depth: number) => {
+    for (const node of nodes) {
+      if (!visible(node, keep, filtering)) continue
+      const indent = { paddingInlineStart: `${12 + depth * 20}px` }
+      if (node.kind === 'group') {
+        const { group } = node
+        const key = group._id ?? `${group.codePrefixStart}-${group.codePrefixEnd}`
+        const open = !collapsed.has(key)
+        const name = localName(group, rtl, t)
+        rows.push(
+          <li
+            key={`g-${key}`}
+            data-kind="group"
+            data-group={key}
+            className="flex items-center gap-2 border-b border-border bg-inset py-2.5 pe-3"
+            style={indent}
+          >
+            <button
+              type="button"
+              className="flex rounded p-0.5 text-muted hover:text-heading"
+              aria-expanded={open}
+              aria-label={`${t(open ? 'Collapse group' : 'Expand group')} ${name}`}
+              onClick={() => toggle(key)}
+            >
+              <Icon name={open ? 'ChevronDown' : rtl ? 'ChevronLeft' : 'ChevronRight'} size={16} />
+            </button>
+            <Icon name="FolderTree" size={15} className="text-salis-blue" />
+            <span dir="ltr" className="font-mono text-xs text-muted">
+              {group.codePrefixStart === group.codePrefixEnd
+                ? group.codePrefixStart
+                : `${group.codePrefixStart}–${group.codePrefixEnd}`}
+            </span>
+            {onEditGroup ? (
+              <button
+                type="button"
+                className="min-w-0 truncate text-start font-semibold text-heading hover:text-salis-blue"
+                aria-label={`${t('Edit Group')} ${name}`}
+                onClick={() => onEditGroup(group)}
+              >
+                {name}
+              </button>
+            ) : (
+              <span className="min-w-0 truncate font-semibold text-heading">{name}</span>
+            )}
+            <span className="flex-1" />
+            <Money sar={node.balanceHalalas / 100} className="font-semibold text-heading" />
+          </li>,
+        )
+        if (open) walk(node.children, depth + 1)
+      } else {
+        const { account } = node
+        const name = localName(account, rtl, t)
+        const label = account.accountType ? ACCOUNT_TYPE_LABEL.get(account.accountType) : undefined
+        rows.push(
+          <li
+            key={`a-${account._id ?? account.code}`}
+            data-kind="account"
+            data-code={account.code}
+            className="flex flex-wrap items-center gap-2 border-b border-border py-2.5 pe-3"
+            style={indent}
+          >
+            <span dir="ltr" className="font-mono text-[13px] font-semibold text-heading">
+              {account.code}
+            </span>
+            {onEditAccount ? (
+              <button
+                type="button"
+                className="min-w-0 truncate text-start text-body hover:text-salis-blue"
+                aria-label={`${t('Edit Account')} ${account.code} ${name}`}
+                onClick={() => onEditAccount(account)}
+              >
+                {name}
+              </button>
+            ) : (
+              <span className="min-w-0 truncate text-body">{name}</span>
+            )}
+            {label ? <span className="text-xs text-muted">{rtl ? label.ar : label.en}</span> : null}
+            <ClassBadge value={account.type} />
+            {account.deprecated ? (
+              <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
+                {t('Archived')}
+              </Badge>
+            ) : null}
+            <span className="flex-1" />
+            <Money sar={node.balanceHalalas / 100} className="font-semibold" />
+          </li>,
+        )
+      }
+    }
+  }
+  walk(tree, 0)
+
+  if (rows.length === 0) return <EmptyState icon="BookOpen" title={t('No accounts yet')} />
+  return (
+    <ul aria-label={t('Chart of accounts')} className="m-0 list-none p-0">
+      {rows}
+    </ul>
+  )
+}
 
 export function ChartOfAccounts() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const { data: accounts = [], isLoading, isError, error, refetch } = useCollection('chartOfAccounts')
-  const { query, setQuery, filtered } = useFilter(accounts, (a) => [a.code, a.name, a.type])
+  /* Whole collections, not one page: a group's balance is the sum of every
+   * account in it, and a first page of 25 would leave accounts out of it. */
+  const { data: accounts = [], isLoading, isError, error, refetch } = useWholeCollection('chartOfAccounts')
+  const { data: groups = [] } = useWholeCollection('accountGroups')
+  const [query, setQuery] = useState('')
+  const [showArchived, setShowArchived] = useState(false)
   const [addingAccount, setAddingAccount] = useState(false)
+  const [addingGroup, setAddingGroup] = useState(false)
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null)
+  const [editingGroup, setEditingGroup] = useState<AccountGroup | null>(null)
+
+  const keep = useCallback(
+    (account: Account) => {
+      if (account.deprecated && !showArchived) return false
+      const needle = query.trim().toLowerCase()
+      if (!needle) return true
+      return [account.code, account.name, account.nameAr ?? '', t(account.name)].some((value) =>
+        value.toLowerCase().includes(needle),
+      )
+    },
+    [query, showArchived, t],
+  )
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
-  const typeBadge = (value: string) => {
-    const [bg, fg] = ACCOUNT_TYPE[value] ?? ACCOUNT_TYPE.Expense
-    return (
-      <Badge background={bg} color={fg}>
-        {t(value)}
-      </Badge>
-    )
-  }
-
-  const columns: Column<Account>[] = [
-    { header: 'Account Code', cell: (a) => a.code, code: true },
-    { header: 'Account Name', cell: (a) => t(a.name) },
-    { header: 'Account Type', cell: (a) => typeBadge(a.type) },
-    { header: 'Sub-Accounts', cell: (a) => a.children },
-    { header: 'Balance', cell: (a) => <Money sar={parseSar(a.balance)} className="font-semibold" /> },
-  ]
-
-  if (isMobile) {
-    return (
-      <>
-        <MobilePageHeader icon="BookOpen" title={t('Chart of Accounts')} subtitle={t(ACCOUNTING)} />
-        <DataTable
-          caption="Chart of accounts"
-          columns={columns}
-          rows={filtered}
-          rowKey={(a) => a.code}
-          loading={isLoading}
-          mobileCard={(a) => (
-            <>
-              <MobileCardHeader title={a.code} code trailing={typeBadge(a.type)} />
-              <MobileCardRow>{t(a.name)}</MobileCardRow>
-              <MobileCardRow label={t('Balance')}>
-                <Money sar={parseSar(a.balance)} className="font-semibold text-heading" />
-              </MobileCardRow>
-              <MobileCardRow label={t('Sub-Accounts')}>{a.children}</MobileCardRow>
-            </>
-          )}
-          empty={<EmptyState icon="BookOpen" title={t('No accounts yet')} />}
-        />
-      </>
-    )
-  }
+  const canEdit = can('accounting', 'e')
+  const actions = can('accounting', 'c') ? (
+    <>
+      <Button size="md" variant="subtle" onClick={() => setAddingGroup(true)}>
+        <Icon name="FolderTree" size={16} />
+        {t('Add Group')}
+      </Button>
+      <Button size="md" onClick={() => setAddingAccount(true)}>
+        <Icon name="Plus" size={16} />
+        {t('Add Account')}
+      </Button>
+    </>
+  ) : null
 
   return (
     <>
-      <ListPageHeader
-        title={t('Chart of Accounts')}
-        subtitle={t(ACCOUNTING)}
-        search={{ value: query, onChange: setQuery, placeholder: t('Search accounts...') }}
-        actions={
-          can('accounting', 'c') ? (
-            <Button size="md" onClick={() => setAddingAccount(true)}>
-              <Icon name="Plus" size={16} />
-              {t('Add Account')}
-            </Button>
-          ) : null
-        }
-      />
+      {isMobile ? (
+        <>
+          <MobilePageHeader icon="BookOpen" title={t('Chart of Accounts')} subtitle={t(ACCOUNTING)} />
+          <Input
+            icon="Search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('Search accounts...')}
+            aria-label={t('Search accounts...')}
+          />
+          {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+        </>
+      ) : (
+        <ListPageHeader
+          title={t('Chart of Accounts')}
+          subtitle={t(ACCOUNTING)}
+          search={{ value: query, onChange: setQuery, placeholder: t('Search accounts...') }}
+          actions={actions}
+        />
+      )}
+      <div className="flex items-center gap-3">
+        <Toggle on={showArchived} onToggle={() => setShowArchived((on) => !on)} label={t('Show archived accounts')} />
+        <span className="text-[13px] text-body">{t('Show archived accounts')}</span>
+      </div>
       <AccountFormModal open={addingAccount} onClose={() => setAddingAccount(false)} />
-      <DataTable
-        caption="Chart of accounts"
-        columns={columns}
-        rows={filtered}
-        rowKey={(a) => a.code}
-        loading={isLoading}
-        mobileCard={(a) => (
-          <>
-            <MobileCardHeader title={a.code} code trailing={typeBadge(a.type)} />
-            <MobileCardRow>{t(a.name)}</MobileCardRow>
-            <MobileCardRow label={t('Balance')}>
-              <Money sar={parseSar(a.balance)} className="font-semibold text-heading" />
-            </MobileCardRow>
-            <MobileCardRow label={t('Sub-Accounts')}>{a.children}</MobileCardRow>
-          </>
+      <AccountGroupFormModal open={addingGroup} onClose={() => setAddingGroup(false)} />
+      {editingAccount ? (
+        <AccountFormModal open onClose={() => setEditingAccount(null)} existingRecord={editingAccount} />
+      ) : null}
+      {editingGroup ? (
+        <AccountGroupFormModal open onClose={() => setEditingGroup(null)} existingRecord={editingGroup} />
+      ) : null}
+      <Card className="overflow-hidden p-0">
+        {isLoading ? (
+          <div className="p-6 text-[13px] text-muted">{t('Loading...')}</div>
+        ) : (
+          <AccountTree
+            groups={groups}
+            accounts={accounts}
+            keep={keep}
+            filtering={query.trim() !== ''}
+            onEditAccount={canEdit ? setEditingAccount : undefined}
+            onEditGroup={canEdit ? setEditingGroup : undefined}
+          />
         )}
-        empty={<EmptyState icon="BookOpen" title={t('No accounts yet')} />}
-      />
+      </Card>
+      <p className="text-xs text-muted" dir={rtl ? 'rtl' : 'ltr'}>
+        {t('A group’s balance is the sum of every account inside it, archived accounts included.')}
+      </p>
     </>
   )
 }
@@ -331,15 +508,30 @@ export function JournalEntries() {
 // ── Expenses ────────────────────────────────────────────────────────────────
 type Expense = RowOf<'expenses'>
 
+/** Expenses — the Expenses boards in `project/workshop-flow/`.
+ *
+ *  Desktop: breadcrumb, title and the board's two cross-links over two
+ *  columns — the board's "New expense" and its "Recent". Phone:
+ *  `MobileSubHeader` over one scroller over `MobileActionBar`;
+ *  `/expenses` is in `OWNS_MOBILE_CHROME`.
+ *
+ *  The board's inline form is not drawn. Its cost centre, reclaimable-VAT
+ *  switch, supplier VAT number and receipt photo have no column on an expense
+ *  (`server/src/db/schema.ts` holds code, date, category, vendor, amount and
+ *  status), and its VAT figure would be computed in the browser from the
+ *  gross amount, which the money rule forbids. "New expense" opens the
+ *  existing form, which records what an expense does hold. The board's
+ *  "last month by category" totals are absent for the same money rule: the
+ *  server returns no per-category sum. Recorded in WAVE-0. */
 export function Expenses() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
+  const openNav = useMobileNav()
   const { data: expenses = [], isLoading, isError, error, refetch } = useCollection('expenses')
   const { query, setQuery, filtered } = useFilter(expenses, (e) => [e.id, e.category, e.vendor])
   const [creatingExpense, setCreatingExpense] = useState(false)
-
-  if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+  const mayCreate = can('accounting', 'c')
 
   const columns: Column<Expense>[] = [
     { header: 'Expense #', cell: (e) => e.id, code: true },
@@ -350,10 +542,34 @@ export function Expenses() {
     { header: 'Status', cell: (e) => <LedgerStatus value={e.status} /> },
   ]
 
-  if (isMobile) {
-    return (
-      <>
-        <MobilePageHeader icon="Receipt" title={t('Expenses')} subtitle={t(ACCOUNTING)} />
+  const newExpense = (
+    <Button size="md" className={isMobile ? 'w-full' : undefined} onClick={() => setCreatingExpense(true)}>
+      <Icon name="Plus" size={16} />
+      {t('New Expense')}
+    </Button>
+  )
+
+  const recent = (
+    <Card className="flex min-w-0 flex-col gap-3 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0 flex items-baseline gap-2 font-display text-title-md text-heading">
+          {t('Recent')}
+          <span dir="ltr" className="font-mono text-label font-normal text-muted">
+            {filtered.length}
+          </span>
+        </h2>
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t('Search')}
+          aria-label={t('Search')}
+          className="max-w-xs"
+        />
+      </div>
+      {isError ? (
+        <ErrorState description={error?.message} onRetry={() => void refetch()} />
+      ) : (
         <DataTable
           caption="Expenses"
           columns={columns}
@@ -372,45 +588,95 @@ export function Expenses() {
           )}
           empty={<EmptyState icon="Receipt" title={t('No expenses recorded')} />}
         />
+      )}
+    </Card>
+  )
+
+  const modal = <ExpenseFormModal open={creatingExpense} onClose={() => setCreatingExpense(false)} />
+
+  if (isMobile) {
+    return (
+      <>
+        <MobileSubHeader
+          backTo="/dashboard"
+          title={t('Expenses')}
+          subtitle={t(ACCOUNTING)}
+          action={
+            openNav ? (
+              <button
+                type="button"
+                onClick={openNav}
+                /* The phone board draws no overflow control; the tablet gate
+                   requires a visible menu button on every app-shell route at a
+                   phone width, so it is added here as on the stage screens. */
+                aria-label={t('Open menu')}
+                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+              >
+                <Icon name="MoreHorizontal" size={20} />
+              </button>
+            ) : null
+          }
+        />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          {recent}
+        </div>
+        {mayCreate ? <MobileActionBar primary={newExpense} /> : null}
+        {modal}
       </>
     )
   }
 
   return (
-    <>
-      <ListPageHeader
-        title={t('Expenses')}
-        subtitle={t(ACCOUNTING)}
-        search={{ value: query, onChange: setQuery }}
-        actions={
-          can('accounting', 'c') ? (
-            <Button size="md" onClick={() => setCreatingExpense(true)}>
-              <Icon name="Plus" size={16} />
-              {t('New Expense')}
-            </Button>
-          ) : null
+    <div className="flex w-full max-w-[1240px] flex-col gap-6">
+      <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-label text-muted">
+        <Link to="/profit-analysis" className="text-muted no-underline hover:text-salis-blue">
+          {t('Finance')}
+        </Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page" className="text-body">
+          {t('Expenses')}
+        </span>
+      </nav>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 font-display text-title-xl text-heading">{t('Expenses')}</h1>
+          <span className="text-copy text-muted">{t(ACCOUNTING)}</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/bank-reconciliation"
+            className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 text-label font-semibold text-body no-underline hover:text-salis-blue"
+          >
+            {t('Bank Reconciliation')}
+          </Link>
+          <Link
+            to="/profit-analysis"
+            className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 text-label font-semibold text-body no-underline hover:text-salis-blue"
+          >
+            {t('Profit & Loss')}
+          </Link>
+        </div>
+      </div>
+      <div
+        className={
+          mayCreate
+            ? 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+            : 'flex flex-col gap-6'
         }
-      />
-      <ExpenseFormModal open={creatingExpense} onClose={() => setCreatingExpense(false)} />
-      <DataTable
-        caption="Expenses"
-        columns={columns}
-        rows={filtered}
-        rowKey={(e) => e.id}
-        loading={isLoading}
-        mobileCard={(e) => (
-          <>
-            <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
-            <MobileCardRow>{e.vendor}</MobileCardRow>
-            <MobileCardRow label={t('Category')}>{t(e.category)}</MobileCardRow>
-            <MobileCardRow label={t('Amount')}>
-              <Money sar={parseSar(e.amount)} className="font-semibold text-heading" />
-            </MobileCardRow>
-          </>
-        )}
-        empty={<EmptyState icon="Receipt" title={t('No expenses recorded')} />}
-      />
-    </>
+      >
+        {mayCreate ? (
+          <Card className="flex flex-col gap-3 p-5">
+            <h2 className="m-0 font-display text-title-md text-heading">{t('New Expense')}</h2>
+            <p className="m-0 text-copy text-muted">
+              {t('Record an expense with its vendor, category, date and amount.')}
+            </p>
+            <div>{newExpense}</div>
+          </Card>
+        ) : null}
+        {recent}
+      </div>
+      {modal}
+    </div>
   )
 }
 

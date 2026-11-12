@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { MonoId } from '@/components/ui/MonoId'
 import { Input } from '@/components/ui/Input'
 import { Money } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -18,6 +20,16 @@ import {
   writeFailureMessage,
 } from '@/screens/finance/api'
 import { RecordPaymentModal, paymentBlockedReason, type PayableInvoice } from '@/screens/finance/RecordPaymentModal'
+import type { PaymentMethod } from '@/screens/finance/api'
+
+/** The board's payment-method row, as far as the contract holds it.
+ *
+ *  `Delivery.dc.html` draws four: mada, Apple Pay, cash and bank transfer.
+ *  Three are `paymentMethod` values; Apple Pay is not, so it is omitted rather
+ *  than filed under a method it is not (recorded in WAVE-0). None of these
+ *  takes money online: the desk records money already received at the
+ *  terminal or the counter, and the online port (G-16) has no provider. */
+const DESK_METHODS: readonly PaymentMethod[] = ['Mada', 'Cash', 'Bank transfer']
 
 /** Statuses an issued invoice can still take money in. */
 const PAYABLE = new Set(['unpaid', 'partial', 'overdue'])
@@ -59,6 +71,7 @@ export function DeliveryBilling({
   const [dueDate, setDueDate] = useState(today)
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
+  const [method, setMethod] = useState<PaymentMethod>('Mada')
 
   const mayRaise = isLive && can('invoices', 'c') && can('estimates', 'v')
   const mayIssue = isLive && can('invoices', 'e')
@@ -135,20 +148,20 @@ export function DeliveryBilling({
   return (
     <div className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-3">
       {nothing ? (
-        <p className="m-0 text-[12.5px] text-muted">
+        <p className="m-0 text-sm text-muted">
           {t('No approved estimate on this job card to invoice yet.')}
         </p>
       ) : null}
 
       {toInvoice.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="m-0 text-[12.5px] text-muted">
+          <p className="m-0 text-sm text-muted">
             {t('Approved estimates not yet invoiced')}: <span dir="ltr">{toInvoice.map((row) => row.id).join(', ')}</span>
           </p>
           {mayRaise && mayIssue ? (
             <div className="flex flex-wrap items-end gap-2">
               <div className="flex flex-col gap-1">
-                <label htmlFor="delivery-invoice-due" className="font-action text-[11px] font-medium text-heading">
+                <label htmlFor="delivery-invoice-due" className="text-sm font-semibold text-heading">
                   {t('Due date')}
                 </label>
                 <Input
@@ -156,21 +169,40 @@ export function DeliveryBilling({
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  inputSize="sm"
                   dir="ltr"
+                  className="font-mono"
                 />
               </div>
-              <Button size="sm" onClick={() => void raise()} disabled={busy}>
+              {/* Secondary: the delivery screen's one orange action is the
+                * hand-over itself (MASTER §1.3). */}
+              <Button variant="secondary" onClick={() => void raise()} loading={busy}>
                 <Icon name="Receipt" size={16} />
-                {busy ? t('Saving...') : t('Raise invoice')}
+                {t('Raise invoice')}
               </Button>
             </div>
           ) : (
-            <p className="m-0 text-[11.5px] text-muted">
+            <p className="m-0 text-xs text-muted">
               {t('Raising and issuing the invoice needs create and edit on invoices.')}
             </p>
           )}
         </div>
+      ) : null}
+
+      {payable.length > 0 && mayPay ? (
+        <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+          <legend className="mb-2.5 p-0 text-label font-semibold text-heading">{t('Payment method')}</legend>
+          <ChipGroup label={t('Payment method')} className="grid grid-cols-3 gap-2">
+            {DESK_METHODS.map((value) => (
+              <Chip
+                key={value}
+                label={t(value)}
+                selected={method === value}
+                onToggle={() => setMethod(value)}
+                className="min-h-14 rounded-lg text-copy font-semibold"
+              />
+            ))}
+          </ChipGroup>
+        </fieldset>
       ) : null}
 
       {invoices.map((row) => {
@@ -178,24 +210,22 @@ export function DeliveryBilling({
         return (
           <div key={row._id ?? row.id} className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="font-mono text-[12.5px] font-semibold text-heading" dir="ltr">
-                {row.id}
-              </span>
+              <MonoId id={row.id} />
               <StatusBadge value={row.status} label={t(row.status.replace(/_/g, ' '))} />
             </div>
             <div className="flex items-center gap-2">
               {row.balanceHalalas != null && row.status !== 'draft' ? (
-                <span className="text-[12px] text-muted">
+                <span className="text-sm text-muted">
                   {t('Balance')} <Money sar={row.balanceHalalas / 100} />
                 </span>
               ) : null}
               {row.status === 'draft' && mayIssue ? (
-                <Button size="sm" variant="outline" onClick={() => void issueDraft(row)} disabled={busy}>
+                <Button size="sm" variant="secondary" onClick={() => void issueDraft(row)} disabled={busy}>
                   {t('Issue invoice')}
                 </Button>
               ) : null}
               {payable.includes(row) && mayPay && !blocked ? (
-                <Button size="sm" onClick={() => setPaying(row as PayableInvoice)} disabled={busy}>
+                <Button size="sm" variant="secondary" onClick={() => setPaying(row as PayableInvoice)} disabled={busy}>
                   <Icon name="CreditCard" size={16} />
                   {t('Record payment')}
                 </Button>
@@ -206,13 +236,14 @@ export function DeliveryBilling({
       })}
 
       {invoices.length > 0 && invoices.every((row) => row.status === 'paid') && toInvoice.length === 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">{t('Every invoice on this job card is settled.')}</p>
+        <p className="m-0 text-sm text-muted">{t('Every invoice on this job card is settled.')}</p>
       ) : null}
 
       {paying ? (
         <RecordPaymentModal
           invoice={paying}
           open
+          initialMethod={method}
           onClose={() => {
             setPaying(null)
             void refresh()

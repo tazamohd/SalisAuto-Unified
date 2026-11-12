@@ -4,9 +4,11 @@ import { Badge, PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui
 import { PR_BADGE, ST_BADGE, SVC_BADGE } from '@/data/generated/badges'
 import { renderWithProviders } from '../helpers/render'
 
-/** Status pills. The colour is data, not a tone enum, so these check that the
- *  component reads the design's palette tables — and that the palette itself
- *  holds to the brand rule of blue and orange only. */
+/** Status pills. Call sites still describe a pill by the colours of the
+ *  design's palette tables; the component reads those for their hue family
+ *  and renders one of the four Workshop Flow tones (StatusChip). These check
+ *  that mapping — and that the palette itself holds to the brand rule of blue
+ *  and orange only. */
 
 /** `rgb`/`rgba` string → channels. */
 function channels(colour: string): [number, number, number] {
@@ -19,53 +21,102 @@ function hexChannels(hex: string): [number, number, number] {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
 }
 
+const TONES = {
+  neutral: ['bg-chip', 'text-body'],
+  progress: ['bg-blue-tint', 'text-blue-ink'],
+  done: ['bg-salis-blue', 'text-white'],
+  attention: ['bg-orange-tint', 'text-orange-ink'],
+} as const
+
+/** The element carries exactly the named tone's classes and no other tone's. */
+function expectTone(el: HTMLElement, tone: keyof typeof TONES) {
+  const classes = el.className.split(/\s+/)
+  for (const [name, pair] of Object.entries(TONES)) {
+    for (const cls of pair) {
+      if (name === tone) expect(classes, `${tone} needs ${cls}`).toContain(cls)
+      else if (!(TONES[tone] as readonly string[]).includes(cls)) expect(classes, `${tone} must not carry ${cls}`).not.toContain(cls)
+    }
+  }
+}
+
 describe('Badge', () => {
-  it('applies the background and foreground it is handed', () => {
+  it('renders the tone the colours it is handed belong to, not the colours', () => {
     renderWithProviders(
-      <Badge background="rgba(10,94,215,.1)" color="#0A5ED7">
+      <Badge background="var(--tint-blue)" color="var(--salis-blue)">
         Posted
       </Badge>
     )
     const badge = screen.getByText('Posted')
-    expect(badge).toHaveStyle({ color: 'rgb(10, 94, 215)' })
+    expectTone(badge, 'progress')
     expect(badge.className).toContain('rounded-full')
+    expect(badge.className).toContain('whitespace-nowrap')
+    // No inline colour: only the token classes paint the pill.
+    expect(badge.getAttribute('style')).toBeNull()
   })
 
-  it('uses the heavier weight only for the strong variant', () => {
-    const { unmount } = renderWithProviders(
-      <Badge background="#0A5ED7" color="#fff" strong>
-        High
-      </Badge>
-    )
-    expect(screen.getByText('High').className).toContain('font-semibold')
-    unmount()
-
+  it('maps each hue family onto its tone', () => {
     renderWithProviders(
-      <Badge background="#0A5ED7" color="#fff">
-        Low
+      <>
+        <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">Late</Badge>
+        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">Waiting</Badge>
+        <Badge background="var(--salis-blue)" color="white">Paid</Badge>
+        <Badge background="rgba(11,179,255,.12)" color="var(--salis-bright-ink)">Partial</Badge>
+        <Badge background="rgba(107,114,128,.08)" color="var(--text-muted)">Type</Badge>
+        <Badge background="var(--tint-navy)" color="var(--salis-navy)">Archived</Badge>
+      </>
+    )
+    expectTone(screen.getByText('Late'), 'attention')
+    expectTone(screen.getByText('Waiting'), 'attention')
+    expectTone(screen.getByText('Paid'), 'done')
+    expectTone(screen.getByText('Partial'), 'progress')
+    expectTone(screen.getByText('Type'), 'neutral')
+    expectTone(screen.getByText('Archived'), 'neutral')
+  })
+
+  it('reads a strong (solid) pill as done, or attention when it was orange', () => {
+    renderWithProviders(
+      <>
+        <Badge background="var(--salis-blue)" color="white" strong>Low</Badge>
+        <Badge background="var(--salis-orange)" color="white" strong>Urgent</Badge>
+      </>
+    )
+    expectTone(screen.getByText('Low'), 'done')
+    expectTone(screen.getByText('Urgent'), 'attention')
+  })
+
+  it('lets an explicit tone win over the colour props', () => {
+    renderWithProviders(
+      <Badge tone="done" background="var(--tint-orange)" color="var(--salis-orange)">
+        Ready
       </Badge>
     )
-    expect(screen.getByText('Low').className).toContain('font-medium')
+    expectTone(screen.getByText('Ready'), 'done')
   })
 })
 
 describe('palette-driven badges', () => {
-  it('colours a service, status and priority pill from the design tables', () => {
+  it('tones a service, status and priority pill', () => {
     renderWithProviders(
       <>
         <ServiceBadge value="maintenance" />
+        <ServiceBadge value="repair" />
         <StatusBadge value="pending" />
+        <StatusBadge value="completed" />
         <PriorityBadge value="high" />
+        <PriorityBadge value="low" />
       </>
     )
-    // Text reads the table's hue at its ink depth, which is what clears AA on
-    // the tint behind it: blue maintenance, orange pending.
-    expect(SVC_BADGE.maintenance[1]).toBe('var(--salis-blue)')
-    expect(screen.getByText('maintenance')).toHaveStyle({ color: 'var(--salis-blue-ink)' })
-    expect(ST_BADGE.pending[1]).toBe('var(--salis-orange)')
-    expect(screen.getByText('pending')).toHaveStyle({ color: 'var(--salis-orange-ink)' })
-    // Priority pills are a solid fill with white text.
-    expect(screen.getByText('high')).toHaveStyle({ color: 'rgb(255, 255, 255)' })
+    // Service types keep the design table's hue family.
+    expect(SVC_BADGE.maintenance[0]).toBe('var(--tint-blue)')
+    expectTone(screen.getByText('maintenance'), 'progress')
+    expect(SVC_BADGE.repair[0]).toBe('var(--tint-orange)')
+    expectTone(screen.getByText('repair'), 'attention')
+    // Job statuses follow STATUS_TONE: not started is neutral, finished solid.
+    expectTone(screen.getByText('pending'), 'neutral')
+    expectTone(screen.getByText('completed'), 'done')
+    expect(PR_BADGE.high[0]).toBe('var(--salis-orange)')
+    expectTone(screen.getByText('high'), 'attention')
+    expectTone(screen.getByText('low'), 'neutral')
   })
 
   it('humanises a snake_case value and accepts an explicit label', () => {
@@ -79,10 +130,15 @@ describe('palette-driven badges', () => {
     expect(screen.getByText('خدمة الإطارات')).toBeInTheDocument()
   })
 
-  it('falls back to the neutral tint for a status the palette has never seen', () => {
-    renderWithProviders(<StatusBadge value="awaiting_parts" />)
-    const badge = screen.getByText('awaiting parts')
-    expect(badge).toHaveStyle({ color: 'var(--text-muted)' })
+  it('tones a status the palette has never seen from STATUS_TONE, else neutral', () => {
+    renderWithProviders(
+      <>
+        <StatusBadge value="awaiting_parts" />
+        <StatusBadge value="something_new" />
+      </>
+    )
+    expectTone(screen.getByText('awaiting parts'), 'attention')
+    expectTone(screen.getByText('something new'), 'neutral')
   })
 
   it('keeps every palette entry inside the brand hues', () => {

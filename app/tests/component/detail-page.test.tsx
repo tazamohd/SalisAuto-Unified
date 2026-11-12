@@ -106,7 +106,7 @@ describe('surface', () => {
         summary={[
           { label: 'Member Since', value: '2024', on: 'desktop' },
           { label: 'Last Visit', value: '2 weeks ago', on: 'mobile' },
-          { label: 'Total Spent', value: 'SAR 12,840' },
+          { label: 'Total Spent', value: '12,840 SAR' },
         ]}
       />
     )
@@ -222,7 +222,7 @@ describe('Arabic', () => {
       <DetailPage
         title="Ahmed Al-Rashid"
         back={{ to: '/customers', label: 'Customers' }}
-        summary={[{ label: 'Total Spent', value: 'SAR 12,840' }]}
+        summary={[{ label: 'Total Spent', value: '12,840 SAR' }]}
       />,
       { language: 'ar' }
     )

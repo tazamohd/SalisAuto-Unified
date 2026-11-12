@@ -1,24 +1,24 @@
 import { useState } from 'react'
-import { BackLink } from '@/components/ui/BackLink'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { useQuery } from '@tanstack/react-query'
+import { cn } from '@/lib/cn'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { TriStateControl, type InspectionResult } from '@/components/ui/TriStateControl'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Money } from '@/components/ui/Money'
-import { Panel } from '@/components/ui/FieldGrid'
-import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { sodRuleFor } from '@/data/rbac'
 import { history, isLive, RepositoryError, type EntityHistory } from '@/data/repository'
-import { Checklist, countChecked, type ChecklistItem } from '@/components/ui/Checklist'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { StageNotice, stageBusy, stageLabel } from './StageNotice'
+import { StageNotice, stageBusy } from './StageNotice'
+import { ItemsLeftBadge, StageActions, StageHeader, StagePanel, useIsWorkshopTablet } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { fetchQcChecklist, recordQcResult, type QcChecklistItem } from './api'
 import { Textarea } from '@/components/ui/Textarea'
@@ -51,9 +51,14 @@ export function WorkshopQC() {
   const { t, rtl } = usePreferences()
   const { role, roleMeta, can } = useSession()
   const isMobile = useIsMobile()
+  const isTablet = useIsWorkshopTablet()
   const toast = useToast()
   const stage = useJobStage()
-  const [checked, setChecked] = useState<Record<string, boolean>>({})
+  /* Each item's result on the three-way control (MASTER §5). Only «سليم ·
+   * OK» records the item as passed: Monitor and Needs repair are both "not
+   * passed" to the server (D-219), which refuses a pass that has any — so the
+   * quality gate reads exactly as strictly as the checkbox did. */
+  const [results, setResults] = useState<Record<string, InspectionResult>>({})
   const [returnReason, setReturnReason] = useState('')
   const [recording, setRecording] = useState(false)
 
@@ -69,14 +74,15 @@ export function WorkshopQC() {
     enabled: isLive,
   })
   const qcItems = checklist.data?.items ?? STANDARD_QC_CHECKS
-  /* The Checklist component keys by label; the label shown is the garage's own
-   * Arabic one where it gave one. The key is what the server records. */
-  const QC_CHECKS: ChecklistItem[] = qcItems.map((item) => ({ label: rtl && item.labelAr ? item.labelAr : item.label }))
-  const itemResults = () =>
-    qcItems.map((item, index) => ({ key: item.key, passed: Boolean(checked[QC_CHECKS[index]!.label]) }))
+  /* The label shown is the garage's own Arabic one where it gave one. The key
+   * is what the server records. */
+  const labelOf = (item: QcChecklistItem) => (rtl && item.labelAr ? item.labelAr : item.label)
+  const itemResults = () => qcItems.map((item) => ({ key: item.key, passed: results[item.key] === 'ok' }))
 
-  const done = countChecked(QC_CHECKS, checked)
-  const complete = done === QC_CHECKS.length
+  const done = qcItems.filter((item) => results[item.key] === 'ok').length
+  const answered = qcItems.filter((item) => results[item.key]).length
+  const returned = qcItems.filter((item) => results[item.key] === 'repair').length
+  const complete = done === qcItems.length
 
   // Named from the SOD table rather than hardcoded here, so the table is the
   // rule and this screen only says which activity it performs.
@@ -144,7 +150,7 @@ export function WorkshopQC() {
     if (!complete) {
       toast.show({
         title: t('Incomplete checklist'),
-        description: `${done}/${QC_CHECKS.length} ${t('checks recorded')}`,
+        description: `${done}/${qcItems.length} ${t('checks recorded')}`,
         error: true,
       })
       return
@@ -154,7 +160,7 @@ export function WorkshopQC() {
      * conflict. A refused record stops here; nothing moved. */
     if (!(await record('pass'))) return
     await stage.advance('delivery', {
-      reason: `qc ${done}/${QC_CHECKS.length} passed`,
+      reason: `qc ${done}/${qcItems.length} passed`,
       then: '/workshop-signature',
     })
   }
@@ -165,7 +171,7 @@ export function WorkshopQC() {
     if (!(await record('return', reason))) return
     if (await stage.advance('repair', { reason: `returned to repair by qc: ${reason}`.slice(0, 500) })) {
       setReturnReason('')
-      setChecked({})
+      setResults({})
     }
   }
 
@@ -194,31 +200,34 @@ export function WorkshopQC() {
     : undefined
   const work = (lines.data ?? []) as readonly LineRow[]
 
+  const returnHelp = returned
+    ? t('Items marked Needs repair go back with the reason you write here.')
+    : t('Say what failed, so the technician knows what to fix.')
+
   return (
-    <div className="flex max-w-[1200px] flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
-
-      <PageHeader
-        icon="ShieldCheck"
-        title={t('Quality Check')}
-        subtitle={<span dir="ltr">{job ? `${job.id} · ${job.veh}` : '—'}</span>}
-        compact={isMobile}
+    <div className="flex flex-col gap-6">
+      <StageHeader
+        stage="Quality Check"
+        title="Quality Check"
+        titleEn="Quality Check"
+        job={job}
+        meta={
+          <span dir="ltr" className="font-mono text-sm font-semibold text-heading">
+            {answered}/{qcItems.length}
+          </span>
+        }
       />
-
-      <WorkflowStepper current={stage.stageLabel} />
 
       <StageNotice stage={stage} />
 
       {sodConflict ? (
-        <Card className="flex items-start gap-3 border-salis-orange/40 p-4">
-          <span className="flex flex-shrink-0 rounded bg-salis-orange/[.12] p-2 text-salis-orange-ink">
-            <Icon name="AlertTriangle" size={18} />
-          </span>
+        <Card tint="orange" className="flex items-start gap-3 p-4">
+          <Icon name="AlertTriangle" size={20} className="mt-0.5 flex-shrink-0 text-orange-ink" />
           <div>
-            <p className="font-action text-sm font-semibold text-heading">
+            <p className="m-0 text-sm font-semibold text-orange-ink">
               {t('Segregation of duties')}
             </p>
-            <p className="mt-0.5 text-[13px] text-muted">
+            <p className="m-0 mt-0.5 text-sm text-body">
               {t('The technician who performed the repair cannot pass its quality check.')}{' '}
               {t('Ask a QC inspector or the branch manager to sign off.')}
             </p>
@@ -233,7 +242,7 @@ export function WorkshopQC() {
             <Icon name="History" size={16} className="flex-shrink-0 text-salis-blue" />
             <div className="min-w-0">
               <p className="font-action text-sm font-semibold text-heading">{t('Audit trail')}</p>
-              <p className="mt-0.5 text-[12px] text-muted">
+              <p className="mt-0.5 text-xs text-muted">
                 {t('Who did what on this job card, and any duties held by one person.')}
               </p>
             </div>
@@ -255,15 +264,15 @@ export function WorkshopQC() {
               {conflictActorIds.size > 0 ? (
                 <div
                   role="note"
-                  className="flex items-start gap-2.5 border-0 border-b border-solid border-border bg-salis-orange/[.07] p-3.5"
+                  className="flex items-start gap-2.5 border-0 border-b border-solid border-border bg-orange-tint p-3.5"
                 >
-                  <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+                  <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-orange-ink" />
                   <div className="min-w-0">
-                    <p className="text-[12.5px] font-bold text-salis-orange-ink">
+                    <p className="text-sm font-bold text-orange-ink">
                       {t('Segregation-of-duties conflict')}
                     </p>
                     {trail.data?.sodConflicts.map((c) => (
-                      <p key={`${c.a}-${c.b}`} className="mt-0.5 text-[11.5px] text-body">
+                      <p key={`${c.a}-${c.b}`} className="mt-0.5 text-xs text-body">
                         {t(c.a)} + {t(c.b)} — {c.risk}
                       </p>
                     ))}
@@ -280,16 +289,16 @@ export function WorkshopQC() {
                         className={
                           'flex items-start gap-3 p-3.5 ' +
                           (index ? 'border-0 border-t border-solid border-border ' : '') +
-                          (conflicted ? 'bg-salis-orange/[.06]' : '')
+                          (conflicted ? 'bg-orange-tint' : '')
                         }
                       >
                         <Icon
                           name={conflicted ? 'AlertTriangle' : 'CircleDot'}
                           size={14}
-                          className={'mt-0.5 flex-shrink-0 ' + (conflicted ? 'text-salis-orange-ink' : 'text-muted')}
+                          className={'mt-0.5 flex-shrink-0 ' + (conflicted ? 'text-orange-ink' : 'text-muted')}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="text-[12.5px] font-semibold text-heading">
+                          <p className="text-sm font-semibold text-heading">
                             {t(entry.action)}
                             {entry.activities.length ? (
                               <span className="ms-1.5 font-normal text-muted">
@@ -297,7 +306,7 @@ export function WorkshopQC() {
                               </span>
                             ) : null}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-muted">
+                          <p className="mt-0.5 text-xs text-muted">
                             {entry.actorRole || t('unknown role')}
                             {entry.at ? ` · ${t(entry.at)}` : ''}
                           </p>
@@ -316,25 +325,44 @@ export function WorkshopQC() {
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Panel
+      <div className="flex flex-wrap items-start gap-6">
+        <StagePanel
           icon="ClipboardCheck"
-          title={t('QC Checklist')}
+          title="QC Checklist"
+          className="flex-[999_1_560px]"
           action={
-            <span className="font-mono text-[11px] font-semibold text-muted">
-              {done}/{QC_CHECKS.length}
-            </span>
+            complete ? (
+              <StatusChip tone="done">{t('Ready for Delivery')}</StatusChip>
+            ) : (
+              <ItemsLeftBadge left={qcItems.length - answered} />
+            )
           }
         >
-          <Checklist
-            items={QC_CHECKS}
-            checked={checked}
-            onToggle={(label) => setChecked((prev) => ({ ...prev, [label]: !prev[label] }))}
-          />
-        </Panel>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {qcItems.map((item) => {
+              const label = labelOf(item)
+              return (
+                <li
+                  key={item.key}
+                  className="flex flex-wrap items-center gap-3 border-0 border-b border-solid border-border py-4 first:pt-0 last:border-b-0 last:pb-0"
+                >
+                  <span className="min-w-[140px] flex-1 text-[15px] font-semibold text-heading">{t(label)}</span>
+                  <TriStateControl
+                    label={label}
+                    value={results[item.key] ?? null}
+                    size={isTablet ? 'lg' : 'md'}
+                    disabled={!atQc || recording}
+                    onChange={(next) => setResults((prev) => ({ ...prev, [item.key]: next }))}
+                    className={isMobile ? 'w-full' : 'min-w-0 flex-[1_1_420px]'}
+                  />
+                </li>
+              )
+            })}
+          </ul>
+        </StagePanel>
 
-        <div className="flex flex-col gap-5">
-          <Panel icon="FileText" title={t('Work Summary')}>
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          <StagePanel icon="FileText" title="Work Summary">
             {lines.isLoading ? (
               <Loading inline label="Loading parts..." />
             ) : work.length === 0 ? (
@@ -344,33 +372,33 @@ export function WorkshopQC() {
                 description={t('Parts appear here once they are billed to this job card.')}
               />
             ) : (
-              <div className="flex flex-col gap-2.5">
+              <ul className="m-0 flex list-none flex-col gap-3 p-0">
                 {work.map((item, index) => (
-                  <div
+                  <li
                     key={item._id ?? `${item.desc}-${index}`}
-                    className="flex items-center gap-2.5 text-[13px]"
+                    className="flex items-center gap-2.5 text-sm"
                   >
                     <Icon
                       name={item.kind === 'labour' ? 'Wrench' : 'Package'}
-                      size={14}
-                      className="text-muted"
+                      size={16}
+                      className="flex-shrink-0 text-muted"
                       aria-label={t(item.kind === 'labour' ? 'Labour' : 'Parts')}
                     />
                     <span className="min-w-0 flex-1 truncate text-body">{item.desc}</span>
                     <Money sar={item.unit} className="font-semibold text-heading" />
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
-          </Panel>
+          </StagePanel>
 
-          <Panel icon="User" title={t('Assigned Technician')}>
+          <StagePanel icon="User" title="Assigned Technician">
             {technician ? (
-              <div className="flex items-center gap-2.5">
-                <Avatar name={technician.name} size={36} />
+              <div className="flex items-center gap-3">
+                <Avatar name={technician.name} size={40} />
                 <div>
-                  <p className="text-[13px] font-semibold text-heading">{technician.name}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">
+                  <p className="m-0 text-sm font-semibold text-heading">{technician.name}</p>
+                  <p className="m-0 mt-0.5 text-xs text-muted">
                     {sodConflict
                       ? `${t('Signed in as')} ${roleMeta.label}`
                       : technician.specialty || t('Assigned Technician')}
@@ -378,62 +406,86 @@ export function WorkshopQC() {
                 </div>
               </div>
             ) : (
-              <p className="text-[13px] text-muted">{t('No technician assigned yet')}</p>
+              <p className="m-0 text-sm text-muted">{t('No technician assigned yet')}</p>
             )}
-          </Panel>
+          </StagePanel>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {atRepair || atQc ? null : (
-          <p className="me-auto text-[13px] text-muted">
-            {t('This job card is not at a stage quality control can act on.')}{' '}
+      {atRepair || atQc ? null : (
+        <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-muted">
+          {t('This job card is not at a stage quality control can act on.')}{' '}
+          <StatusChip tone="neutral">
             <span dir="ltr" className="font-mono">
               {job?.stage ?? '—'}
             </span>
-          </p>
-        )}
+          </StatusChip>
+        </p>
+      )}
 
-        {atQc ? (
-          <label className="flex w-full flex-col gap-1 text-[12.5px] font-medium text-heading sm:w-auto sm:min-w-[320px] sm:flex-1">
-            {t('Why does it go back to repair?')}
-            <Textarea value={returnReason} onChange={(e) => setReturnReason(e.target.value)} maxLength={2000} rows={2} />
-          </label>
-        ) : null}
+      {atQc ? (
+        <StagePanel icon="RotateCcw" title="Return to Repair" tint={returned ? 'orange' : undefined}>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="qc-return-reason" className="text-sm font-semibold text-heading">
+              {t('Why does it go back to repair?')}
+            </label>
+            <Textarea
+              id="qc-return-reason"
+              value={returnReason}
+              onChange={(e) => setReturnReason(e.target.value)}
+              maxLength={2000}
+              rows={3}
+              aria-describedby="qc-return-help"
+            />
+            <span id="qc-return-help" className="text-xs text-muted">
+              {returnHelp}
+            </span>
+          </div>
+        </StagePanel>
+      ) : null}
 
-        {atQc ? (
-          <Button
-            variant="outline"
-            size="lg"
-            className="border-salis-orange text-salis-orange-ink hover:bg-salis-orange-ink hover:text-white"
-            onClick={() => void sendBack()}
-            disabled={stageBusy(stage) || recording || !returnReason.trim()}
-          >
-            <Icon name="RotateCcw" size={16} />
-            {t(stageLabel(stage, 'Return to Repair'))}
-          </Button>
-        ) : null}
-
-        {atRepair ? (
-          <Button
-            size="lg"
-            onClick={() => void handOver()}
-            disabled={stageBusy(stage)}
-          >
-            <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={16} />
-            {t(stageLabel(stage, 'Send to Quality Check'))}
-          </Button>
-        ) : (
-          <Button
-            size="lg"
-            onClick={() => void approve()}
-            disabled={sodConflict || !atQc || !mayPass || stageBusy(stage) || recording}
-          >
-            <Icon name="CheckCircle" size={16} />
-            {t(stageLabel(stage, 'Approve QC'))}
-          </Button>
-        )}
-      </div>
+      <StageActions
+        secondary={
+          atQc ? (
+            <Button
+              variant="secondary"
+              size="lg"
+              className={cn(isMobile && 'w-full', isTablet && 'min-h-16')}
+              onClick={() => void sendBack()}
+              loading={recording && Boolean(returnReason.trim())}
+              disabled={stageBusy(stage) || !returnReason.trim()}
+            >
+              <Icon name="RotateCcw" size={18} />
+              <Bilingual en="Return to Repair" ar="إعادة للإصلاح" inline />
+            </Button>
+          ) : null
+        }
+        primary={
+          atRepair ? (
+            <Button
+              size="lg"
+              className={cn(isMobile ? 'flex-1' : 'min-w-[240px]', isTablet && 'min-h-16')}
+              onClick={() => void handOver()}
+              loading={stage.status === 'saving'}
+              disabled={stageBusy(stage) && stage.status !== 'saving'}
+            >
+              <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={18} />
+              <Bilingual en="Send to Quality Check" ar="إرسال لفحص الجودة" inline />
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              className={cn(isMobile ? 'flex-1' : 'min-w-[240px]', isTablet && 'min-h-16')}
+              onClick={() => void approve()}
+              loading={stage.status === 'saving' || (recording && !returnReason.trim())}
+              disabled={sodConflict || !atQc || !mayPass || (stageBusy(stage) && stage.status !== 'saving')}
+            >
+              <Icon name="CheckCircle" size={18} />
+              <Bilingual en="Approve QC" ar="اعتماد الجودة والانتقال للتسليم" inline />
+            </Button>
+          )
+        }
+      />
     </div>
   )
 }

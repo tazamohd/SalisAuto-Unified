@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Badge } from '@/components/ui/Badge'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Modal } from '@/components/ui/Modal'
@@ -14,7 +16,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { fromHalalas } from '@/screens/finance/money'
 import { fetchCannedJobLines, type CannedJobLineRow } from '@/screens/workshop/canned-job-api'
-import { AbsentNote, KpiGrid, OpsPage, Section, ServerTotalsNote } from './OpsKit'
+import { AbsentNote, Section, ServerTotalsNote } from './OpsKit'
 import { opsApi } from './ops-api'
 import { useServiceTemplateSummary } from './useWorkshopOps'
 
@@ -61,6 +63,12 @@ function TemplateLines({ id }: { id: string }) {
   )
 }
 
+/** A secondary button drawn as a link: raised, line border, ink text. */
+const LINK_BUTTON =
+  'inline-flex h-11 items-center gap-2 rounded border border-border bg-card px-4 text-sm font-semibold text-body no-underline ' +
+  'transition-colors duration-200 hover:border-salis-blue hover:no-underline ' +
+  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
+
 export function ServiceTemplates() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
@@ -74,18 +82,18 @@ export function ServiceTemplates() {
 
   const kpis = summary.data
     ? [
-        { label: t('Templates'), value: String(summary.data.templates), icon: 'ClipboardList' },
-        { label: t('Active'), value: String(summary.data.active), icon: 'CheckCircle' },
-        { label: t('Retired'), value: String(summary.data.inactive), icon: 'Archive' },
-        { label: t('Categories'), value: String(summary.data.byCategory.length), icon: 'Tag' },
+        { label: t('Templates'), labelEn: 'Templates', value: String(summary.data.templates), icon: 'ClipboardList' },
+        { label: t('Active'), labelEn: 'Active', value: String(summary.data.active), icon: 'CheckCircle' },
+        { label: t('Retired'), labelEn: 'Retired', value: String(summary.data.inactive), icon: 'Archive' },
+        { label: t('Categories'), labelEn: 'Categories', value: String(summary.data.byCategory.length), icon: 'Tag' },
       ]
     : []
 
   const activeBadge = (row: Template) =>
     row.active ? (
-      <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Active')}</Badge>
+      <StatusChip tone="progress">{t('Active')}</StatusChip>
     ) : (
-      <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t('Retired')}</Badge>
+      <StatusChip tone="neutral">{t('Retired')}</StatusChip>
     )
 
   const columns: Column<Template>[] = [
@@ -97,24 +105,41 @@ export function ServiceTemplates() {
   ]
 
   return (
-    <OpsPage
-      icon="ClipboardList"
-      title={t('Service Templates')}
-      subtitle={t('Reusable job definitions with standard parts and labour')}
-      action={
-        mayEdit ? (
-          <Link to="/canned-jobs" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-salis-blue px-3 text-[13px] font-semibold text-white no-underline">
-            <Icon name="Pencil" size={14} />
-            {t('Edit in Canned Jobs')}
-          </Link>
-        ) : null
-      }
-    >
+    <div className="flex flex-col gap-6">
+      {/* InspectionTemplates.dc.html: templates with a link across to the
+          repair guides. This screen reads; editing happens in Canned Jobs,
+          whose Save is the orange action, so none is drawn here. */}
+      <PageHeader
+        title="Service Templates"
+        titleEn="Service Templates"
+        breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Service Templates' }]}
+        subtitle="Reusable job definitions with standard parts and labour"
+        secondaryActions={
+          <>
+            <Link to="/technician-kb" className={LINK_BUTTON}>
+              <Icon name="BookOpen" size={16} />
+              {t('Repair guides')}
+            </Link>
+            {mayEdit ? (
+              <Link to="/canned-jobs" className={LINK_BUTTON}>
+                <Icon name="Pencil" size={16} />
+                {t('Edit in Canned Jobs')}
+              </Link>
+            ) : null}
+          </>
+        }
+      />
       <AbsentNote>
         {t('Service templates are the canned-job catalogue: the same packages an advisor copies onto an estimate. How often each is used is not recorded.')}
       </AbsentNote>
       {opsApi === null ? <ServerTotalsNote endpoint="workshop/service-templates/summary" /> : null}
-      <KpiGrid kpis={kpis} />
+      {kpis.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {kpis.map((kpi) => (
+            <KpiCard key={kpi.label} {...kpi} />
+          ))}
+        </div>
+      ) : null}
 
       <Section title={t('Template Catalogue')}>
         {templates.isError ? (
@@ -154,6 +179,6 @@ export function ServiceTemplates() {
           </div>
         ) : null}
       </Modal>
-    </OpsPage>
+    </div>
   )
 }

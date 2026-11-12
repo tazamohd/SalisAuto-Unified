@@ -44,7 +44,12 @@ import type { Action, RoleId } from '@/data/types'
 
 const ROLE_IDS = ROLES.map((role) => role.id) as RoleId[]
 const MODULES = Object.keys(PERMS)
-const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
+/** All six, in the order `Action` declares them.
+ *
+ *  `d` was missing here, which was not only a wrong count: the deny-by-default
+ *  test below loops over this list, so delete was the one action never
+ *  asserted to be refused to a role its module does not name. */
+const ACTIONS: Action[] = ['v', 'c', 'e', 'd', 'a', 'x']
 
 /** Roles the design gives an unlimited ceiling. */
 const UNLIMITED: RoleId[] = ['owner', 'superadmin']
@@ -53,10 +58,10 @@ describe('matrix shape', () => {
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
    * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`.
    * MERGE HOTSPOT: sum with any other pack's new module. */
-  it('is the documented 15 roles × 38 modules × 5 actions', () => {
+  it('is the documented 15 roles × 38 modules × 6 actions', () => {
     expect(ROLE_IDS).toHaveLength(15)
     expect(MODULES).toHaveLength(38)
-    expect(ACTIONS).toHaveLength(5)
+    expect(ACTIONS).toHaveLength(6)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })
 
@@ -109,13 +114,19 @@ describe('can()', () => {
     }
   })
 
-  it('uses exactly six grant letters — one more than the Action union declares', () => {
-    // DEFECT (reported, not fixed): `Action` is documented as
-    // "v=view, c=create, e=edit, x=delete, a=approve", but the matrix also uses
-    // `d`, and 41 grants carry both `d` and `x`. So one of the two is really
-    // "export" and the type comment is wrong. Until that is settled,
-    // `can(module, 'x', role)` reads as "may delete" while the data may mean
-    // "may export" — e.g. accountant holds `vx` on `audit` and `execreports`.
+  it('uses exactly the six grant letters the Action union declares', () => {
+    // This was a reported defect: `Action` was documented as
+    // "v=view, c=create, e=edit, x=delete, a=approve" while the matrix used a
+    // sixth letter, `d`, with 41 grants carrying both. It is settled, and the
+    // reading that won is recorded in `src/data/types.ts`: **`x` is export and
+    // `d` is delete**, not the other way round. It mattered — under the old
+    // reading `accountant`, which holds `vx` on `audit`, would have had delete
+    // on the audit log, which the audit standard requires to be immutable.
+    //
+    // `docs/MASTER_RBAC_MATRIX.md` and the server agree: the generic export
+    // route in `server/src/routes/collections.ts` gates on `'x'` and audits
+    // the act as `export`. This test now pins the agreement rather than
+    // recording a disagreement.
     const letters = new Set<string>()
     for (const module of MODULES) {
       for (const grant of Object.values(PERMS[module])) {
@@ -125,10 +136,15 @@ describe('can()', () => {
     expect([...letters].sort()).toEqual(['a', 'c', 'd', 'e', 'v', 'x'])
   })
 
-  it.fails('confines grant letters to the declared Action union', () => {
-    // Self-clearing marker for the defect above: when `d`/`x` are reconciled
-    // with the `Action` type this test starts passing, and vitest then fails it
-    // as an unexpected pass so the marker gets removed.
+  it('confines grant letters to the declared Action union', () => {
+    // Was `it.fails`, as a self-clearing marker for the defect above: it was
+    // to start passing once `d`/`x` were reconciled with `Action`, at which
+    // point vitest fails an unexpected pass so the marker gets removed. That
+    // is what happened — the reconciliation landed in `types.ts` and the docs,
+    // and only this file's own `ACTIONS` list still carried the old five
+    // letters, which is what kept the marker alive long after the defect was
+    // gone. It is an ordinary assertion now, and it is the one that would
+    // catch a seventh letter appearing in the matrix.
     const letters = new Set<string>()
     for (const module of MODULES) {
       for (const grant of Object.values(PERMS[module])) {
@@ -750,10 +766,10 @@ describe('approval ceilings', () => {
     }
   })
 
-  it("holds an advisor to SAR 5,000 — the estimate screen's escalation case", () => {
+  it("holds an advisor to 5,000 SAR — the estimate screen's escalation case", () => {
     expect(canApprove('advisor', 5_000)).toBe(true)
     expect(canApprove('advisor', 5_000.01)).toBe(false)
-    // The rebuilt estimate totals SAR 1,546.75, which an advisor may approve
+    // The rebuilt estimate totals 1,546.75 SAR, which an advisor may approve
     // and a technician may not, whatever the amount.
     expect(canApprove('advisor', 1_546.75)).toBe(true)
     expect(canApprove('technician', 1_546.75)).toBe(false)

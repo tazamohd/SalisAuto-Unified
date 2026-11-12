@@ -50,8 +50,8 @@ describe('TaxManagement — recorded input VAT', () => {
   it('shows the input VAT and the net payable the server computed', async () => {
     const { TaxManagement } = await import('@/screens/finance/TaxManagement')
     renderScreen(TaxManagement, { role: 'accountant' })
-    expect(screen.getByText('SAR 123.45')).toBeInTheDocument()
-    expect(screen.getByText('SAR 626.55')).toBeInTheDocument()
+    expect(screen.getByText('123.45 SAR')).toBeInTheDocument()
+    expect(screen.getByText('626.55 SAR')).toBeInTheDocument()
     expect(screen.queryByText('Not modelled')).not.toBeInTheDocument()
   })
 })

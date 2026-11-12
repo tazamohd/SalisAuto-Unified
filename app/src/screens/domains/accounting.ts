@@ -52,6 +52,12 @@ import { AccountingConfig } from '../accounting/AccountingConfig'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { RefundManagement } from '../accounting/RefundManagement'
 /* ── end pack S ── */
+// ── Workshop Flow · finance ──
+import { DailyClose } from '../finance/DailyClose'
+import { QuoteNew } from '../finance/QuoteNew'
+import { Quotes } from '../finance/Quotes'
+import { ReportExport } from '../finance/ReportExport'
+// ── end Workshop Flow · finance ──
 
 export const SCREENS: DomainScreens = {
   InvoicePreview,
@@ -93,4 +99,12 @@ export const SCREENS: DomainScreens = {
    * already does). It now reads GET /credit-notes. */
   'Refund-Management': RefundManagement,
   /* ── end pack S ── */
+  // ── Workshop Flow · finance ──
+  // Quotes are estimates with no job card; the cash-up and the export are
+  // routed below in FINANCE_ROUTES (routes/index.tsx).
+  Quotes,
+  'Quote-New': QuoteNew,
+  'Daily-Close': DailyClose,
+  'Report-Export': ReportExport,
+  // ── end Workshop Flow · finance ──
 }

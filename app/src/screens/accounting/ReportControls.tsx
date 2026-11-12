@@ -29,7 +29,7 @@ export function DateRangeFilter({
   return (
     <div className="flex flex-wrap items-end gap-3">
       <label className="flex flex-col gap-1">
-        <span className="text-[11px] font-medium text-muted">{t('From')}</span>
+        <span className="text-xs font-medium text-muted">{t('From')}</span>
         <Input
           type="date"
           value={from}
@@ -41,7 +41,7 @@ export function DateRangeFilter({
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[11px] font-medium text-muted">{t('To')}</span>
+        <span className="text-xs font-medium text-muted">{t('To')}</span>
         <Input
           type="date"
           value={to}
@@ -117,7 +117,7 @@ export function AggregateGapNotice({ endpoint }: { endpoint: string }) {
           {t(
             'Each figure below is a value the API computed for one record. A cross-record total for the selected range needs a server aggregate that does not exist yet:',
           )}{' '}
-          <EndpointRef value={endpoint} className="text-[11px]" />
+          <EndpointRef value={endpoint} className="text-xs" />
           {'. '}
           {t('The rows here are exact and exportable; sum them in your ledger, not the browser.')}
         </p>
@@ -143,7 +143,7 @@ export function ServerTotalsNote({ endpoint }: { endpoint: string }) {
           {t(
             'Each total below is summed by the server over your whole organization for the selected range, not from the page of rows shown here:',
           )}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">
+          <span dir="ltr" translate="no" className="font-mono text-xs text-body">
             {endpoint}
           </span>
         </p>
@@ -174,7 +174,7 @@ export function ReportGap({
   return (
     <Section title={t('Connect the API')}>
       <EmptyState icon={icon} title={t(title)} description={t(detail)} />
-      <p className="flex items-start justify-center gap-1.5 text-[11px] text-muted">
+      <p className="flex items-start justify-center gap-1.5 text-xs text-muted">
         <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         {t('Server aggregate:')}{' '}
         <EndpointRef value={collection} />
@@ -189,7 +189,7 @@ export function Figure({ label, halalas, accent }: { label: string; halalas: num
   const { t } = usePreferences()
   return (
     <div className="rounded-lg border border-line bg-surface px-4 py-3">
-      <div className="text-[11px] uppercase tracking-wide text-muted">{t(label)}</div>
+      <div className="text-xs uppercase tracking-wide text-muted">{t(label)}</div>
       <div dir="ltr" className={`mt-1 font-mono text-lg font-semibold ${accent ? 'text-salis-orange-ink' : 'text-body'}`}>
         {formatSar(halalas / 100)}
       </div>
@@ -206,7 +206,7 @@ export function Figure({ label, halalas, accent }: { label: string; halalas: num
 export function ServerScopeNote() {
   const { t } = usePreferences()
   return (
-    <p className="flex items-center gap-1.5 text-[11px] text-muted">
+    <p className="flex items-center gap-1.5 text-xs text-muted">
       <Icon name="ShieldCheck" size={12} className="flex-shrink-0 text-salis-blue" />
       {t('Scoped to your organization and branch on the server.')}
     </p>

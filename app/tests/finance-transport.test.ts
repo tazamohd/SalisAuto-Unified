@@ -62,7 +62,7 @@ const INVOICE = {
   _id: '01JX0000000000000000000001',
   id: 'INV-2026-0143',
   cust: 'Ahmed Al-Rashid',
-  amount: 'SAR 2,116',
+  amount: '2,116 SAR',
   due: 'Aug 21, 2026',
   status: 'draft',
   subtotalHalalas: 184_000,
@@ -189,7 +189,7 @@ describe('issuing', () => {
         {
           error: {
             code: 'approval_required',
-            message: 'This amount is above your approval ceiling of SAR 25,000.',
+            message: 'This amount is above your approval ceiling of 25,000 SAR.',
             requestId: 'req-9',
           },
         },
@@ -199,7 +199,7 @@ describe('issuing', () => {
 
     await expect(api.issueInvoice('INV-1')).rejects.toMatchObject({
       code: 'approval_required',
-      message: 'This amount is above your approval ceiling of SAR 25,000.',
+      message: 'This amount is above your approval ceiling of 25,000 SAR.',
       requestId: 'req-9',
     })
     await expect(api.issueInvoice('INV-1')).rejects.toBeInstanceOf(data.RepositoryError)

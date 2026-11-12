@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-11-02
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
-Every one of the 1796 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1800 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 253 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 257 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -1478,6 +1478,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | --- | --- | --- | --- | --- |
 | [`finance/BACKLOG.md`](../finance/BACKLOG.md) | SALIS AUTO — Finance & Accounting backlog (Odoo-style) | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 | [`finance/DECISIONS.md`](../finance/DECISIONS.md) | Finance build — decisions | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
+| [`finance/report-scheduling.md`](../finance/report-scheduling.md) | Report scheduling — open questions | `KEEP` | `24_COMMERCIAL_FINANCIAL` | Living build record for the finance and accounting programme (backlog, decisions D1-D12, one plan and verification log per package). Written as the work lands and read by the orchestrator and implementer sessions; indexed from the commercial and financial section. |
 
 ### `docs/finance/packages/`
 
@@ -1501,6 +1502,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`gov-access/field-encryption.md`](../gov-access/field-encryption.md) | Field-level encryption — open questions (OC-02) | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/identity-verification.md`](../gov-access/identity-verification.md) | Identity verification — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/impersonation-audit-retention.md`](../gov-access/impersonation-audit-retention.md) | Impersonation audit rows and PDPL retention — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
+| [`gov-access/inbound-messaging.md`](../gov-access/inbound-messaging.md) | Inbound messaging — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/integration-center.md`](../gov-access/integration-center.md) | Integration Center — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/ledger-immutability.md`](../gov-access/ledger-immutability.md) | Ledger immutability — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/marketing-consent-pdpl.md`](../gov-access/marketing-consent-pdpl.md) | Marketing consent as PDPL evidence — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
@@ -1518,6 +1520,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`gov-access/store-tax-invoices.md`](../gov-access/store-tax-invoices.md) | Tax invoices for store orders — ZATCA, and the Salla order link | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/tam-unidentified-service.md`](../gov-access/tam-unidentified-service.md) | "TAM" — named in the V5-22 brief, not identifiable from this repository | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/taqdeer-damage-estimates.md`](../gov-access/taqdeer-damage-estimates.md) | Taqdeer — damage estimates and repair-cost assessment | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
+| [`gov-access/telephony.md`](../gov-access/telephony.md) | Inbound telephony / CTI — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/tool-calibration.md`](../gov-access/tool-calibration.md) | Tool calibration and metrology — open questions (G-08) | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/vehicle-driver-documents.md`](../gov-access/vehicle-driver-documents.md) | Vehicle and driver documents — open questions for an official source | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/workshop-floor-pdpl.md`](../gov-access/workshop-floor-pdpl.md) | Workshop floor (CC-10): open PDPL questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
@@ -1731,6 +1734,12 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`mermaid/user-scenarios/journey-supplier.md`](../mermaid/user-scenarios/journey-supplier.md) | Supplier Journey | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Mermaid source; indexed from scenarios. |
 | [`mermaid/user-scenarios/journey-technician.md`](../mermaid/user-scenarios/journey-technician.md) | Technician Journey | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Mermaid source; indexed from scenarios. |
 | [`mermaid/user-scenarios/README.md`](../mermaid/user-scenarios/README.md) | User Scenario Diagrams | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Mermaid source; indexed from scenarios. |
+
+### `docs/messaging/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`messaging/inbox-open-questions.md`](../messaging/inbox-open-questions.md) | Inbox — open questions (WhatsApp, SMS, templates) | `KEEP` | `22_PORTALS_CHANNELS` | Open questions for the call-center inbox (WhatsApp, SMS and e-mail providers, retention, consent) written where the Workshop Flow inbox stops short of a live channel; AGENTS.md keeps such questions in docs rather than code comments. Indexed from the portals and channels section. |
 
 ### `docs/orchestration/`
 

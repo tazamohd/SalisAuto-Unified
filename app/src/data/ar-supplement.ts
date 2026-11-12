@@ -1,5 +1,60 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
+  // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
+  // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
+  "Applying...": "جارٍ التطبيق...",
+  "Force password change": "تغيير كلمة المرور إلزامي",
+  "Job detail": "تفاصيل العمل",
+  "Breadcrumb": "مسار التنقل",
+  "Bulk actions": "إجراءات جماعية",
+  "Suggestion only": "اقتراح فقط",
+  "of target": "من الهدف",
+  // ── Design port · workshop flow (2026-11) ───────────────────────────────────
+  // The trail above a desktop list board's title. Taken from the artboards,
+  // which name that landmark themselves: `JobCards.dc.html` labels its
+  // breadcrumb nav in both scripts, and this is the Arabic half of it — the
+  // design's own word, not a fresh translation.
+
+  // The job-card detail board's section titles and work-item states, each taken
+  // from `JobCardDetail.dc.html` / `.Mobile.dc.html`, which write both scripts
+  // side by side. The Arabic half is lifted verbatim; none of it is translated
+  // by guess. "Vehicle received" is the wording the board's own activity log
+  // uses for the card's opening event.
+  "Work items": "بنود العمل",
+  "Add to estimate": "إضافة لعرض السعر",
+  "Technician notes": "ملاحظات الفني",
+  "Not started": "لم يبدأ",
+  "Vehicle received": "تم استلام المركبة",
+
+  // The check-in board's section titles and its auto-fill notice, from
+  // `CheckIn.dc.html` / `.Mobile.dc.html`. Everything else that screen needs —
+  // the odometer label, the fuel legend, the photo and assignment headings —
+  // was already in the dictionaries and is reused rather than retyped (P6).
+  "Last recorded": "آخر قراءة مسجلة",
+
+  // The inspection board's note under its evidence panel, from
+  // `Inspection.dc.html`, which writes it in both scripts. Everything else
+  // that screen needs — the three verdicts, the result and evidence headings,
+  // the estimate call to action, the technician label — was already in the
+  // dictionaries and is reused rather than retyped (P6).
+  "Photos are shared with the customer in the estimate": "تُرسل الصور للعميل مع عرض السعر",
+
+  // The estimate board's print control, from `Estimate.dc.html`, which writes
+  // it in both scripts and keeps the format's name in Latin. Everything else
+  // that screen needs — the group headings and their tags, the summary rows,
+  // the send section, the approval controls — was already in the dictionaries
+  // and is reused rather than retyped (P6).
+  "Preview PDF": "معاينة PDF",
+
+  // The quality-check boards' progress bar label and their open-items chip,
+  // from `QualityCheck.dc.html`, which writes both in both scripts; and the
+  // hint under its notes box, which on this screen is also the reason a
+  // return to repair must give.
+  "QC progress": "تقدم فحص الجودة",
+  "Items remaining": "بنود متبقية",
+  "Required to return the car to repair.": "مطلوبة لإعادة السيارة إلى الإصلاح.",
+
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
@@ -448,10 +503,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Cash": "نقدًا",
   "Marked cleared": "مُعلَّمة كمسوّاة",
   "No bank feed connected": "لا يوجد ربط بنكي متصل",
-  "Not yet cleared": "لم تُسوَّ بعد",
   "Receipts in view": "سندات القبض المعروضة",
   "Reconciliation needs statement lines to match receipts against. The server has no bank-statement collection yet, so no automated match can run. Nothing here is matched or unmatched — it is unreconciled.": "تحتاج التسوية إلى بنود كشف حساب لمطابقة سندات القبض بها. لا يملك الخادم بعد مجموعة لكشوف الحساب البنكية، لذا لا يمكن إجراء مطابقة تلقائية. لا شيء هنا مطابق أو غير مطابق — إنه غير مُسوّى.",
-  "Recorded cash items": "البنود النقدية المسجلة",
   "Statement lines": "بنود كشف الحساب",
   "System status, not a bank match": "حالة النظام، وليست مطابقة بنكية",
   "Accounts": "الحسابات",
@@ -569,7 +622,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Inactive Customers": "العملاء غير النشطين",
   "New Customers (30d)": "العملاء الجدد (30 يومًا)",
   "Customer records": "سجلات العملاء",
-  "Latest job cards": "أحدث بطاقات العمل",
   "Recent jobs": "الأعمال الأخيرة",
   "Total registered": "إجمالي المسجلين",
   "Upcoming appointments": "المواعيد القادمة",
@@ -991,12 +1043,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Dash Camera": "كاميرا داش",
   "Diagnostic Scan": "فحص تشخيصي",
   "Emergency Roadside Kit": "حقيبة طوارئ للطريق",
-  "From SAR 100": "من 100 SAR",
-  "From SAR 120": "من 120 SAR",
-  "From SAR 180": "من 180 SAR",
-  "From SAR 250": "من 250 SAR",
-  "From SAR 350": "من 350 SAR",
-  "From SAR 60": "من 60 SAR",
+  "From 100 SAR": "من 100 SAR",
+  "From 120 SAR": "من 120 SAR",
+  "From 180 SAR": "من 180 SAR",
+  "From 250 SAR": "من 250 SAR",
+  "From 350 SAR": "من 350 SAR",
+  "From 60 SAR": "من 60 SAR",
   "Phone Mount": "حامل جوال",
   "Seat Covers (Set)": "أغطية مقاعد (طقم)",
   "Services, Parts & Accessories": "الخدمات والقطع والإكسسوارات",
@@ -1321,8 +1373,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Section tabs": "علامات تبويب الأقسام",
 
   // ── screens/accounting/AccountFormModal.tsx ───────────────────────────────────
-  "Parent Code": "الرمز الرئيسي",
-  "Parent account code": "رمز الحساب الرئيسي",
 
   // ── screens/accounting/DepartmentFormModal.tsx ────────────────────────────────
   "Department Name": "اسم القسم",
@@ -1369,7 +1419,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Task Title": "عنوان المهمة",
 
   // ── screens/crm/CustomerReviews.tsx ───────────────────────────────────────────
-  "Customer reviews": "تقييمات العملاء",
 
   // ── screens/feature/definitions.ts ────────────────────────────────────────────
   "Decoded": "تم فك الترميز",
@@ -2476,9 +2525,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── screens/hr/StaffDirectory.tsx ─────────────────────────────────────────────
   "Loading employees...": "جارٍ تحميل الموظفين…",
-  "Active (this page)": "نشط (هذه الصفحة)",
-  "On leave (this page)": "في إجازة (هذه الصفحة)",
-  "Staff directory": "دليل الموظفين",
   "Employee number": "الرقم الوظيفي",
   "Name (Arabic)": "الاسم (بالعربية)",
   "Hire date": "تاريخ التعيين",
@@ -2941,7 +2987,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.": "لا يوجد سجل عميل يطابق بطاقة العمل هذه، لذا لا يمكن عرض بيانات التواصل. لا يزال بإمكانك إتمام الاستلام.",
   "Vehicle not in the register": "المركبة غير موجودة في السجل",
   "No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead.": "لا يوجد سجل مركبة يطابق بطاقة العمل هذه، لذا لا يمكن عرض رقم اللوحة والحالة ورقم الهيكل. لا يزال بإمكانك إتمام الاستلام.",
-  "Mark each check below. A Pass or Fail is saved as soon as you choose it.": "حدّد نتيجة كل بند أدناه. تُحفظ نتيجة «ناجح» أو «فاشل» فور اختيارها.",
+  // Reworded with the inspection port: the row's control is the board's three
+  // readings now, not a pass/fail pair, so the two verdict words came out of
+  // the sentence and the frame around them is unchanged. "النتيجة" is the word
+  // the board's own result panel uses.
   "No balances posted yet": "لم تُرحَّل أي أرصدة بعد",
   "No asset, liability or equity account carries a balance. The balance sheet fills in once journal entries post to them.": "لا يحمل أي حساب أصول أو التزامات أو حقوق ملكية رصيدًا. تكتمل الميزانية العمومية بعد ترحيل القيود اليومية إليها.",
   "No revenue or expenses posted yet": "لم تُرحَّل أي إيرادات أو مصروفات بعد",
@@ -3052,12 +3101,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Financial statements": "القوائم المالية",
   "Fleet contract": "عقد الأسطول",
   "Flow spec": "مواصفات التدفق",
-  "Force password change": "تغيير كلمة المرور إلزامي",
   "Forgot password": "نسيت كلمة المرور",
   "HR Payroll": "رواتب الموارد البشرية",
   "Invoice create": "إنشاء فاتورة",
   "Invoice preview": "معاينة الفاتورة",
-  "Job detail": "تفاصيل العمل",
   "Knowledge base": "قاعدة المعرفة",
   "Lead pipeline": "مسار العملاء المحتملين",
   "Loan reports": "تقارير التمويل",
@@ -4236,5 +4283,157 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
     "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
 
-}
+  // ── Workshop Flow: stepper, screen states, field primitives (2026-11) ──────
+  // Copy from the "Screen states" and "Workflow stepper" boards. The error
+  // summary's count is split so the numeral never sits inside a translated
+  // string: Arabic says one and two with their own forms, 3–10 with the
+  // plural and 11+ with the singular accusative.
+  "Job stage": "مرحلة البطاقة",
+  "Stage not started": "لم تبدأ المراحل",
+  "ref": "المرجع",
+  "There is 1 thing to fix": "يوجد خطأ واحد",
+  "There are 2 things to fix": "يوجد خطآن",
+  "There are": "يوجد",
+  "things to fix": "أخطاء",
+  "things to fix, 11 or more": "خطأً",
+  "(optional)": "(اختياري · optional)",
+  "Keep it": "رجوع",
+  "change will sync when you reconnect": "تغيير ستتم مزامنته عند عودة الاتصال",
+  "changes will sync when you reconnect": "تغييرات ستتم مزامنتها عند عودة الاتصال",
 
+  // ── Workshop stage rail (WorkflowStepper) ───────────────────────────────────
+  // Each disc announces its position and state, because "4" on its own tells a
+  // screen-reader user nothing about how far along the car is. The state words
+  // are stage-specific rather than the dictionary's generic "done": they agree
+  // with "المرحلة", which is feminine.
+  "Job stages": "مراحل البطاقة",
+  "stage done": "مكتملة",
+  "stage current": "الحالية",
+
+  // ── Design port T10 · SettingsTemplates → Templates ──
+  "Message templates": "قوالب الرسائل",
+  "Loading templates…": "جارٍ تحميل القوالب…",
+  "No template selected": "لم يُختر قالب",
+  "This template uses no placeholders.": "لا يستخدم هذا القالب أي متغيرات.",
+  "The preview is rendered by the API. This build has none, so none is shown.": "تُعرض المعاينة من خلال الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا تظهر معاينة.",
+  "Shown with labelled sample values, not a real customer’s.": "تُعرض بقيم مثال موسومة، لا ببيانات عميل حقيقي.",
+  // Main / Dashboard (Main.dc.html, Dashboard.Mobile.dc.html) — Arabic from the boards.
+  "View all": "عرض الكل",
+  "No active job cards": "لا توجد بطاقات نشطة",
+  "Today’s appointments": "مواعيد اليوم",
+  "Here is the workshop today.": "إليك الورشة اليوم.",
+  "Loading bays...": "جارٍ تحميل مسارات الخدمة...",
+  "Loading the workshop pipeline...": "جارٍ تحميل مسار الورشة...",
+  "The workshop’s counts, revenue and bays are computed by the server, and this build has no API.": "أعداد الورشة وإيرادها ومسارات الخدمة يحسبها الخادم، وهذا الإصدار لا يتصل بواجهة برمجية.",
+  "Today’s revenue (incl. VAT)": "إيراد اليوم (شامل الضريبة)",
+  "in repair": "قيد الإصلاح",
+  "occupied": "مشغولة",
+  "Good morning,": "صباح الخير،",
+  "Good afternoon,": "مساء الخير،",
+  "Good evening,": "مساء الخير،",
+  "no show": "لم يحضر",
+  "Cards": "البطاقات",
+
+
+  // ── Design port T10 · SettingsZatca → ZATCA-Settings ──
+  "E-invoicing": "الفوترة الإلكترونية",
+  "Onboarding status": "حالة الربط",
+  "Latest submissions": "آخر الإرسالات",
+  "Seller details on invoices": "بيانات البائع على الفواتير",
+  "Deployment mode": "وضع التشغيل",
+  "Unit environment": "بيئة الجهاز",
+  "Simulation": "محاكاة",
+  "Key and certificate request (CSR)": "المفتاح وطلب الشهادة (CSR)",
+  "Compliance certificate (CSID)": "شهادة الامتثال (CSID)",
+  "Compliance checks": "فحوصات الامتثال",
+  "Production certificate (PCSID)": "شهادة الإنتاج (PCSID)",
+  "Not done yet": "لم يكتمل بعد",
+  "samples checked": "عينات فُحصت",
+  "Certificate expires": "تنتهي الشهادة",
+  "The e-invoicing status is read from the API. This build has none, so none is shown.": "تُقرأ حالة الفوترة الإلكترونية من الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا تظهر حالة.",
+  "Reading the e-invoicing status…": "جارٍ قراءة حالة الفوترة الإلكترونية…",
+  "Reading the e-invoicing status needs the admin permission, which this role does not have.": "قراءة حالة الفوترة الإلكترونية تتطلب صلاحية الإدارة، وهذا الدور لا يملكها.",
+  "Could not read the e-invoicing status": "تعذّرت قراءة حالة الفوترة الإلكترونية",
+  "The ZATCA mode is off in this deployment, so no invoice is submitted to the authority.": "وضع ZATCA متوقف في هذا التشغيل، لذا لا تُرسل أي فاتورة إلى الهيئة.",
+  "This deployment’s ZATCA configuration is incomplete. Missing:": "إعدادات ZATCA في هذا التشغيل غير مكتملة. الناقص:",
+  "No EGS unit has been onboarded for this organization.": "لم يُربط أي جهاز EGS لهذه المنشأة.",
+  "The production certificate has expired.": "انتهت صلاحية شهادة الإنتاج.",
+  "Days until the certificate expires:": "الأيام المتبقية على انتهاء الشهادة:",
+  "Submission queue": "طابور الإرسال",
+  "Submissions are read from the API. This build has none, so none is shown.": "تُقرأ الإرسالات من الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا تظهر إرسالات.",
+  "Reading submissions…": "جارٍ قراءة الإرسالات…",
+  "The submission queue belongs to the organization; reading it needs an organization-wide role with invoice access.": "طابور الإرسال خاص بالمنشأة كلها؛ قراءته تتطلب دوراً على مستوى المنشأة مع صلاحية الفواتير.",
+  "Could not read submissions": "تعذّرت قراءة الإرسالات",
+  "No submissions yet": "لا توجد إرسالات بعد",
+  "A document appears here once it is queued for the authority.": "يظهر المستند هنا بعد إدراجه في طابور الإرسال إلى الهيئة.",
+  "Clearance submission": "إرسال للتخليص",
+  "Reporting submission": "إرسال للإبلاغ",
+  "Clearance done": "اكتمل التخليص",
+  "Reporting done": "اكتمل الإبلاغ",
+  "Attempts": "المحاولات",
+  "National address": "العنوان الوطني",
+  "Edit in settings": "التعديل في الإعدادات",
+
+  // ── Design port T10 · SettingsHome → Settings ──
+  "Settings categories": "فئات الإعدادات",
+  "Branches & bays": "الفروع ومسارات الخدمة",
+  "Branches and service bays": "الفروع ومسارات الخدمة",
+  "Mode": "الوضع",
+  "EGS unit on record": "جهاز EGS مسجّل",
+  "No EGS unit onboarded": "لا يوجد جهاز EGS مربوط",
+  "Onboarding status and submissions": "حالة الربط والإرسالات",
+  "templates on record": "قالباً مسجلاً",
+  "Read from the API. This build has none, so nothing is shown.": "تُقرأ من الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا يظهر شيء.",
+  "Your role cannot read this here.": "لا يستطيع دورك قراءة هذا هنا.",
+  "All integrations": "كل التكاملات",
+  "No integration in this build has an adapter yet.": "لا يوجد بعد تكامل له محوّل في هذا الإصدار.",
+  "Open audit log": "فتح سجل التدقيق",
+  "Nothing recorded yet.": "لم يُسجَّل شيء بعد.",
+  // ── Design port · Leave requests (T8) ───────────────────────────────────────
+  // "Staff" is the trail's first crumb, the word `LeaveRequests.dc.html` and its
+  // sibling boards use for the people section. The two toasts were dynamic
+  // `t(title)` calls until the decision moved onto the card, and had no Arabic.
+  "Staff": "الموظفون",
+  "Leave approved": "تمت الموافقة على الإجازة",
+  "Leave rejected": "تم رفض الإجازة",
+
+  // ── Mini ERP: BankRecon boards (section 13) ─────────────────────────────────
+  // From the boards' own Arabic where they write it ("بحاجة لقرارك",
+  // "42 / 45 مطابقة"); "Matched" itself keeps the dictionary's "متطابق".
+  "Needs your decision": "بحاجة لقرارك",
+  "Unmatched lines": "بنود غير مطابقة",
+  "No unmatched lines": "لا توجد بنود غير مطابقة",
+  "Every imported line is matched to the books.": "كل بنود الكشف المستوردة مطابقة مع الدفاتر.",
+  "Every line is matched": "اكتملت المطابقة",
+  "Matched with no receipt": "مطابَق دون سند قبض",
+  "Money in": "وارد",
+  "Money out": "صادر",
+  "Statement period": "فترة الكشف",
+  "matched": "مطابقة",
+
+  // ── Mini ERP: Expenses boards (section 13) ──────────────────────────────────
+  "Record an expense with its vendor, category, date and amount.": "سجّل مصروفاً بمورده وتصنيفه وتاريخه ومبلغه.",
+
+  // ── Design port · Payroll prep (T8) ────────────────────────────────────────
+  // "Payroll runs" heads the runs section; the totals note replaces the zeros a
+  // draft run would otherwise draw, since its totals are frozen only at post.
+  "Payroll runs": "مسيرات الرواتب",
+  "payroll runs": "مسيرات رواتب",
+  // ── Workshop delivery (Delivery.dc.html) ────────────────────────────────────
+  // The board writes both scripts; these are its own Arabic.
+  "Amount due incl. VAT": "المبلغ المستحق شامل الضريبة",
+  "Handover checklist": "قائمة التسليم",
+  "Or by": "أو بحلول",
+  "Loading service reminders...": "جارٍ تحميل تذكيرات الصيانة...",
+  "The service reminders could not be loaded": "تعذّر تحميل تذكيرات الصيانة",
+  "No service reminder for this vehicle": "لا يوجد تذكير صيانة لهذه المركبة",
+  "A reminder is added from the vehicle’s service reminders.": "يُضاف التذكير من تذكيرات الصيانة الخاصة بالمركبة.",
+  // ── Mini ERP: ProfitLoss boards (section 13), on Profit-Analysis ───────────
+  // The boards' own Arabic: "قائمة الدخل", "صافي الربح", "إجمالي الإيرادات",
+  // "ملخص إداري وليس قوائم مالية مدققة".
+  "Income statement": "قائمة الدخل",
+  "Net profit": "صافي الربح",
+  "Total revenue": "إجمالي الإيرادات",
+  "Management view, not audited statements.": "ملخص إداري وليس قوائم مالية مدققة.",
+
+}

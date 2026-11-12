@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-11-04
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
 ## The chain
 
@@ -26,20 +26,20 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 281 | 12 | 44 | 0 | 107 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 281 | 12 | 44 | 0 | 108 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 43 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 43 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 18 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 58 | 9 | 10 | 0 | 69 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 22 | 169 | 5 | 35 | 0 | 39 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 40 |
-| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 32 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 60 | 9 | 10 | 0 | 70 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 23 | 183 | 5 | 35 | 0 | 40 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 41 |
+| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 33 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 16 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 14 | 40 | 0 | 9 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 6 | 22 | 0 | 16 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 246 | 14 | 54 | 0 | 102 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 247 | 14 | 54 | 0 | 104 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 23 | 0 | 30 | 0 | 30 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 40 | 0 | 4 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 21 | 0 | 11 | 0 | 7 |
@@ -70,12 +70,16 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (167 of 1439)
+### Endpoints with no linked test (171 of 1456)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
 | Method | Path | Permission |
 | --- | --- | --- |
+| PATCH | `/api/v1/accounting/account-groups/:id` | accounting:e |
+| GET | `/api/v1/accounting/account-groups/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:d |
+| POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:e |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v |
@@ -132,12 +136,8 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v |
 | GET | `/api/v1/loaner-agreements/export` | vehicles:x |
 | DELETE | `/api/v1/loaner-vehicles/:id` | vehicles:d |
-| GET | `/api/v1/loaner-vehicles/:id/history` | vehicles:v |
-| POST | `/api/v1/loaner-vehicles/bulk-delete` | vehicles:d |
-| POST | `/api/v1/loaner-vehicles/bulk-update` | vehicles:e |
-| PATCH | `/api/v1/maintenance-templates/:id` | vehicles:e |
 
-_…and 107 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 111 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (8 of 30)
 

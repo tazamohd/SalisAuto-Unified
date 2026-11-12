@@ -94,7 +94,7 @@ describe('ComputerVisionQC', () => {
     /* The decisions table shows its skeleton rows — not the empty state, which
      * would claim there are no decisions before the read has answered. */
     await screen.findByText('Recent QC Decisions')
-    expect(first.container.querySelector('tbody .animate-pulse')).not.toBeNull()
+    expect(first.container.querySelector('tbody .animate-skeleton')).not.toBeNull()
     expect(screen.queryByText('No QC decisions yet')).not.toBeInTheDocument()
     first.unmount()
 

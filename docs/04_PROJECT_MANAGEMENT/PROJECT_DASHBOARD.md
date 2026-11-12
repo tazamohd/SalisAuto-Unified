@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-11-04
+**Status:** GENERATED · **Sources as of:** 2026-11-07
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -24,7 +24,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 439 | `STATUS.json` |
 | Rendering | 439 of 439 | `STATUS.json` |
-| Wired to the API | 310 of 439 | `STATUS.json` |
+| Wired to the API | 311 of 439 | `STATUS.json` |
 | Reading design fixtures | 0 of 439 | `STATUS.json` |
 | Product screens still to connect | 0 of 439 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
@@ -32,10 +32,10 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 439 of 439 | `STATUS.json` |
 | Tablet verified | 439 of 439 | `STATUS.json` |
-| API endpoints | 1439 | the route files |
-| Test cases | 7200 | the spec files |
+| API endpoints | 1456 | the route files |
+| Test cases | 7588 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 0 | `BLOCKERS.json` |
+| Open blockers | 2 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 14 of 14 (measured 2026-10-13) | `RELEASE_GATES.json` |
 
@@ -45,7 +45,10 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## Open blockers
 
-_None open._
+| ID | Severity | Title | What to do | Owner |
+| --- | --- | --- | --- | --- |
+| BLK-006 | HIGH | 1 built screens owe their designed mobile layout | A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables. | 18 |
+| BLK-010 | MEDIUM | 6 screen files are unreachable from any route | src/screens/dashboard/OperationalDashboard.tsx, src/screens/finance/bank-recon-parts.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/workshop-qc-parts.tsx | 02 |
 
 ## Open risks
 

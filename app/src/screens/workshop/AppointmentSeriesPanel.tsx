@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { Bilingual } from '@/components/ui/Bilingual'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
+import { Skeleton } from '@/components/ui/States'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { appointmentsApi, RepositoryError, type SeriesOccurrence, type SeriesOccurrences } from '@/data/repository'
+
+/** One date of a series, as a status chip: a kept date is in progress, a date
+ *  that is not booked (a clash) needs attention, a called-off one is inert. */
+const OCCURRENCE_TONE: Record<string, StatusTone> = {
+  booked: 'progress',
+  cancelled: 'neutral',
+  skipped: 'neutral',
+}
 
 /** The plan a booking belongs to, and what can be done with one date of it.
  *
@@ -147,15 +158,22 @@ export function AppointmentSeriesPanel({
     >
       <div className="flex items-center gap-2">
         <Icon name="RefreshCw" size={16} className="text-salis-blue" />
-        <h3 id="appointment-series-heading" className="font-display text-sm font-bold text-heading">
-          {t('This booking repeats')}
+        <h3 id="appointment-series-heading" className="m-0 font-display text-sm font-bold text-heading">
+          <Bilingual inline en="This booking repeats" />
         </h3>
       </div>
 
       {loading ? (
-        <p className="text-xs text-muted">{t('Loading the series...')}</p>
+        <div aria-busy="true" className="flex flex-col gap-2">
+          <Skeleton className="h-3 w-2/3" />
+          <Skeleton className="h-3 w-1/2" />
+          <span className="sr-only" role="status">
+            {t('Loading the series...')}
+          </span>
+        </div>
       ) : error ? (
-        <p role="status" className="text-xs font-semibold text-salis-orange">
+        <p role="alert" className="m-0 flex items-center gap-1.5 rounded-md bg-orange-tint p-3 text-xs font-semibold text-orange-ink">
+          <Icon name="AlertTriangle" size={14} />
           {error}
         </p>
       ) : (
@@ -172,12 +190,12 @@ export function AppointmentSeriesPanel({
             {occurrences.map((occurrence) => (
               <li
                 key={occurrence.date}
-                className="flex items-center justify-between gap-3 text-xs"
+                className="flex min-h-8 items-center justify-between gap-3 text-xs"
               >
                 <span className="font-mono" dir="ltr">
                   {occurrence.date}
                 </span>
-                <span className={occurrence.state === 'booked' ? 'text-muted' : 'font-semibold text-salis-orange'}>
+                <StatusChip tone={OCCURRENCE_TONE[occurrence.state] ?? 'attention'}>
                   {t(
                     occurrence.state === 'booked'
                       ? 'Booked'
@@ -187,7 +205,7 @@ export function AppointmentSeriesPanel({
                           ? 'Skipped'
                           : 'Not booked',
                   )}
-                </span>
+                </StatusChip>
               </li>
             ))}
           </ul>
@@ -196,15 +214,15 @@ export function AppointmentSeriesPanel({
 
       {canEdit && thisOccurrence && thisOccurrence.state === 'booked' ? (
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="subtle" size="md" onClick={() => void skipThisDate()} disabled={busy}>
+          <Button variant="secondary" size="md" onClick={() => void skipThisDate()} disabled={busy}>
             <Icon name="CalendarX" size={16} />
             {t('Skip This Date')}
           </Button>
-          <Button variant="subtle" size="md" onClick={() => void cancelThisDate()} disabled={busy}>
+          <Button variant="secondary" size="md" onClick={() => void cancelThisDate()} disabled={busy}>
             <Icon name="CalendarOff" size={16} />
             {t('Cancel This Date')}
           </Button>
-          <Button variant="subtle" size="md" onClick={() => void endSeries()} disabled={busy}>
+          <Button variant="secondary" size="md" onClick={() => void endSeries()} disabled={busy}>
             <Icon name="CalendarOff" size={16} />
             {t('Stop Repeating')}
           </Button>

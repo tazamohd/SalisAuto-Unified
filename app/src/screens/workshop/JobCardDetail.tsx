@@ -9,8 +9,15 @@ import { Card } from '@/components/ui/Card'
 import { Panel } from '@/components/ui/FieldGrid'
 import { Money, SummaryRow } from '@/components/ui/Money'
 import { Avatar } from '@/components/ui/Avatar'
-import { PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
-import { WORKSHOP_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
+import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
+import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
+import { StageProgressBar } from '@/components/ui/StageProgressBar'
+import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { MonoId } from '@/components/ui/MonoId'
+import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -42,7 +49,7 @@ import { AssignTechnicianControl } from './AssignTechnician'
  *  rather than papered over.
  */
 export function JobCardDetail() {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
   const { fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
@@ -71,6 +78,12 @@ export function JobCardDetail() {
   const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) })
   const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) })
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
+
+  /* The navy app bar names the card and its place on the rail, «2 من 6». */
+  useMobileAppBar({
+    title: job?.id,
+    caption: job ? `${railIndexFor(job.stage) + 1} ${t('of')} 6` : undefined,
+  })
 
   if (jobs.isLoading) return <Loading label="Loading job card..." />
 
@@ -128,72 +141,66 @@ export function JobCardDetail() {
   if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} />
 
   return (
-    <div className="flex max-w-[1200px] animate-fade-up motion-reduce:animate-none flex-col gap-6">
-      <div>
-        <Link
-          to="/job-cards"
-          className="inline-flex items-center gap-1.5 font-action text-[13px] text-muted no-underline hover:no-underline"
-        >
-          <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={14} />
-          {t('Back to Job Cards')}
-        </Link>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div
-              className="absolute inset-0 rounded-xl bg-salis-blue opacity-30 blur-lg"
-              aria-hidden
-            />
-            <div className="relative flex rounded-xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-              <Icon name="ClipboardList" size={28} />
-            </div>
-          </div>
-          <div>
-            <h1 className="font-display text-[26px] font-black text-heading" dir="ltr">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <BreadcrumbNav
+          items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Job Cards', to: '/job-cards' }, { label: job.id }]}
+        />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1
+              className="m-0 font-mono text-2xl font-semibold leading-8 text-heading desktop:text-[34px] desktop:leading-[40px]"
+              dir="ltr"
+            >
               {job.id}
             </h1>
-            <p className="mt-0.5 text-sm text-muted">
-              {t('Created')}: <CreatedAt value={job._createdAt} />
+            <p className="m-0 flex flex-wrap items-center gap-2 text-[15px] leading-6 text-muted">
+              <span className="font-semibold text-heading">{job.cust}</span>
+              <span aria-hidden="true">·</span>
+              <span>{job.veh}</span>
+              {vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : null}
+              <span aria-hidden="true">·</span>
+              <span>
+                {t('Created')}: <CreatedAt value={job._createdAt} />
+              </span>
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <JobStatusChip status={job.st} />
+            <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
+            <Button variant="secondary" onClick={() => window.print()}>
+              <Icon name="Printer" size={18} />
+              {t('Print')}
+            </Button>
+          </div>
         </div>
-        <span className="flex-1" />
-        <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
-        <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
-        <Button variant="subtle" size="md" onClick={() => window.print()}>
-          <Icon name="Printer" size={14} />
-          {t('Print')}
-        </Button>
       </div>
 
-      <WorkflowStepper current={stageLabel} />
+      <Card padded>
+        <WorkflowStepper current={stageLabel} />
+      </Card>
 
-      <NextStep job={job} invoice={invoice} />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <CustomerPanel
-          job={job}
-          customer={customer}
-          vehicle={vehicle}
-          hideContact={hideContact}
-        />
-        <AssignmentPanel job={job} technician={technician} />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <ServicesPanel job={job} />
-        <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
-      </div>
-
-      <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} />
-
-      <div className="flex justify-end">
-        <CostSummary invoice={invoice} className="w-full sm:w-[320px]" />
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <NextStep job={job} invoice={invoice} />
+          <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
+          <ServicesPanel job={job} />
+          <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
+          <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} />
+        </div>
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Assignment & Schedule')}>
+          <AssignmentPanel job={job} technician={technician} />
+          <CostSummary invoice={invoice} />
+        </aside>
       </div>
     </div>
   )
+}
+
+/** A job's status as the design's chip: tone by meaning, text translated. */
+function JobStatusChip({ status }: { status: string }) {
+  const { t } = usePreferences()
+  return <StatusChip tone={toneOf(status)}>{t(status.replace(/_/g, ' '))}</StatusChip>
 }
 
 /* --------------------------------------------------------------- next step */
@@ -206,21 +213,25 @@ export function JobCardDetail() {
 function NextStep({ job, invoice }: { job: JobRow; invoice?: InvoiceRow }) {
   const { t, rtl } = usePreferences()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const step = stageScreenFor(job)
 
   let body: ReactNode
   if (step) {
-    body = (
-      <Button size="md" onClick={() => navigate(step.href)}>
+    const go = (
+      <Button size={isMobile ? 'lg' : 'md'} className={isMobile ? 'flex-1' : undefined} onClick={() => navigate(step.href)}>
         {t(step.action)}
-        <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={14} />
+        <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={16} />
       </Button>
     )
+    // On a phone the screen's one primary sits in the bottom action bar
+    // (master §10); the card keeps naming the step it leads to.
+    body = isMobile ? <BottomActionBar>{go}</BottomActionBar> : go
   } else if (job.stage === 'invoiced') {
     body = (
       <div className="flex flex-wrap items-center gap-2">
         {invoice ? (
-          <Button variant="outline" size="md" onClick={() => navigate(`/invoice-detail?id=${encodeURIComponent(invoice.id)}`)}>
+          <Button variant="secondary" size="md" onClick={() => navigate(`/invoice-detail?id=${encodeURIComponent(invoice.id)}`)}>
             <Icon name="Receipt" size={14} />
             {t('Open the invoice')}
           </Button>
@@ -239,9 +250,9 @@ function NextStep({ job, invoice }: { job: JobRow; invoice?: InvoiceRow }) {
   }
 
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+    <Card tint="orange" className="flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="min-w-0">
-        <p className="m-0 text-xs font-semibold text-muted">{t('Next step')}</p>
+        <p className="m-0 text-xs font-semibold text-orange-ink">{t('Next step')}</p>
         <p className="m-0 text-sm font-bold text-heading">{t(railLabelFor(job.stage))}</p>
       </div>
       {body}
@@ -268,31 +279,31 @@ function MobileLayout({
 
   return (
     <div className="-mx-4 -my-4 flex flex-col">
-      <div className="flex items-center gap-2.5 border-b border-border bg-sidebar px-4 py-3.5">
+      <StageProgressBar current={railIndexFor(job.stage) + 1} className="border-b border-border bg-card" />
+      <div className="flex items-center gap-2.5 border-b border-border bg-card px-4 py-3">
         <Link to="/job-cards" aria-label={t('Back to Job Cards')} className="flex text-muted">
           <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={20} />
         </Link>
         <h1
-          className="min-w-0 flex-1 truncate font-display text-[17px] font-extrabold text-heading"
+          className="m-0 min-w-0 flex-1 truncate text-start font-mono text-lg font-semibold text-heading"
           dir="ltr"
         >
           {job.id}
         </h1>
-        <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+        <JobStatusChip status={job.st} />
         <PriorityBadge value={job.pr} label={t(job.pr)} />
       </div>
+      <p className="m-0 px-4 pt-3 text-xs font-semibold text-muted">{t(stageLabel)}</p>
 
-      <MobileStageStrip current={stageLabel} />
-
-      <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 p-4">
         <NextStep job={job} invoice={invoice} />
-        <Card className="flex items-center gap-2.5 rounded-xl p-3.5">
-          <Avatar name={job.cust} size={38} />
+        <Card dense className="flex items-center gap-3">
+          <Avatar name={job.cust} size={40} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-heading">{job.cust}</p>
-            <p className="mt-px truncate text-[11px] text-muted">
-              {job.veh}
-              {vehicle ? ` · ${vehicle.plate}` : ''}
+            <p className="m-0 truncate text-sm font-bold text-heading">{job.cust}</p>
+            <p className="m-0 mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted">
+              <span className="truncate">{job.veh}</span>
+              {vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : null}
             </p>
           </div>
         </Card>
@@ -313,22 +324,22 @@ function MobileLayout({
           />
         </div>
 
-        <Card className="flex items-center gap-2.5 rounded-[10px] p-3">
+        <Card dense className="flex items-center gap-3">
           {technician ? (
             <>
               <Avatar name={technician.name} size={32} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-heading">{technician.name}</p>
-                <p className="mt-px text-[10px] text-muted">{t('Assigned Technician')}</p>
+                <p className="m-0 truncate text-sm font-semibold text-heading">{technician.name}</p>
+                <p className="m-0 mt-0.5 text-xs text-muted">{t('Assigned Technician')}</p>
               </div>
               {technician.rating ? (
-                <span className="text-[11px] font-semibold text-salis-blue" dir="ltr">
+                <span className="font-mono text-xs font-semibold text-blue-ink" dir="ltr">
                   ★ {technician.rating}
                 </span>
               ) : null}
             </>
           ) : (
-            <p className="text-xs text-muted">{t('No technician assigned yet')}</p>
+            <p className="m-0 text-xs text-muted">{t('No technician assigned yet')}</p>
           )}
         </Card>
 
@@ -342,12 +353,12 @@ function MobileLayout({
         <CostSummary invoice={invoice} />
 
         {hideContact || !customer ? null : (
-          <Card className="flex flex-col gap-1 rounded-xl p-3.5">
-            <span className="font-action text-[11px] font-medium text-muted">{t('Phone')}</span>
+          <Card dense className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-muted">{t('Phone')}</span>
             <a
               href={`tel:${customer.phone.replace(/\s/g, '')}`}
               dir="ltr"
-              className="font-mono text-[13px]"
+              className="inline-flex min-h-11 items-center font-mono text-sm font-semibold text-link"
             >
               {customer.phone}
             </a>
@@ -355,63 +366,6 @@ function MobileLayout({
         )}
       </div>
     </div>
-  )
-}
-
-/** The phone's stage rail: 16px dots, 9px labels, scrolls sideways rather than
- *  compressing six steps into 390px. */
-function MobileStageStrip({ current }: { current: string }) {
-  const { t } = usePreferences()
-  const currentIndex = WORKSHOP_STAGES.indexOf(current as (typeof WORKSHOP_STAGES)[number])
-
-  return (
-    <ol
-      aria-label={t('Progress')}
-      tabIndex={0}
-      className="flex list-none items-center overflow-x-auto border-b border-border bg-card px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue"
-    >
-      {WORKSHOP_STAGES.map((stage, index) => {
-        const isCurrent = index === currentIndex
-        const isDone = index < currentIndex
-        return (
-          <li key={stage} className="flex flex-shrink-0 items-center">
-            <span
-              className="flex items-center gap-[3px]"
-              aria-current={isCurrent ? 'step' : undefined}
-            >
-              <span
-                className={cn(
-                  'flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold',
-                  isCurrent
-                    ? 'bg-salis-gradient text-white'
-                    : isDone
-                      ? 'bg-salis-blue text-white'
-                      : 'border border-border bg-inset text-muted'
-                )}
-              >
-                {isDone ? <Icon name="Check" size={9} strokeWidth={3} aria-label={t('Completed')} /> : index + 1}
-              </span>
-              <span
-                className={cn(
-                  'whitespace-nowrap font-action text-[9px] font-semibold',
-                  isCurrent ? 'text-salis-blue' : isDone ? 'text-heading' : 'text-muted'
-                )}
-              >
-                {t(stage)}
-              </span>
-            </span>
-            {index < WORKSHOP_STAGES.length - 1 ? (
-              <span
-                className={cn(
-                  'mx-0.5 h-0.5 w-2.5 flex-shrink-0 rounded-sm',
-                  isDone ? 'bg-salis-blue' : 'bg-border'
-                )}
-              />
-            ) : null}
-          </li>
-        )
-      })}
-    </ol>
   )
 }
 
@@ -433,7 +387,7 @@ function CustomerPanel({
 
   return (
     <Panel icon="User" title={rtl ? AR.customerVehicle : 'Customer & Vehicle'}>
-      <div className="flex items-center gap-3 rounded-[10px] border border-border bg-inset p-3">
+      <div className="flex items-center gap-3 rounded-lg border border-border bg-inset p-3">
         <Avatar name={job.cust} size={40} />
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-heading">{job.cust}</p>
@@ -451,7 +405,7 @@ function CustomerPanel({
 
       <div className="grid grid-cols-2 gap-2.5">
         <Cell label={t('Vehicle')} value={job.veh} />
-        <Cell label={t('Plate')} value={vehicle?.plate ?? NOT_RECORDED} code />
+        <Cell label={t('Plate')} value={vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : NOT_RECORDED} />
         {/* The card's own check-in reading first; the vehicle record's latest
             known mileage only for a card opened before the reading was taken. */}
         <Cell
@@ -479,22 +433,22 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
   return (
     <Panel icon="Users" title={rtl ? AR.assignment : 'Assignment & Schedule'}>
       {technician ? (
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-border bg-inset p-3">
+        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-inset p-3">
           <Avatar name={technician.name} size={36} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-heading">{technician.name}</p>
-            <p className="mt-px text-[11px] text-muted">
+            <p className="m-0 mt-0.5 text-xs text-muted">
               {technician.specialty || (rtl ? AR.leadTechnician : 'Lead Technician')}
             </p>
           </div>
           {technician.rating ? (
-            <span className="text-[11px] font-semibold text-salis-blue" dir="ltr">
+            <span className="font-mono text-xs font-semibold text-blue-ink" dir="ltr">
               ★ {technician.rating}
             </span>
           ) : null}
         </div>
       ) : (
-        <div className="rounded-[10px] border border-border bg-inset p-3">
+        <div className="rounded-lg border border-border bg-inset p-3">
           <EmptyState
             icon="Users"
             title={t('No technician assigned yet')}
@@ -541,16 +495,16 @@ function ServicesPanel({ job }: { job: JobRow }) {
   return (
     <Panel icon="Wrench" title={rtl ? AR.services : 'Services'}>
       <div className="flex items-center gap-2.5 py-2.5">
-        <span className="flex flex-shrink-0 rounded-lg bg-salis-blue/[.08] p-1.5 text-salis-blue">
+        <span className="flex flex-shrink-0 rounded-lg bg-blue-tint p-1.5 text-blue-ink">
           <Icon name="Wrench" size={14} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-medium text-body">
             {t(job.svc.replace(/_/g, ' '))}
           </p>
-          <p className="mt-px text-[11px] text-muted">{t(railLabelFor(job.stage))}</p>
+          <p className="m-0 mt-0.5 text-xs text-muted">{t(railLabelFor(job.stage))}</p>
         </div>
-        <StatusBadge value={index >= 5 ? 'completed' : index === 0 ? 'pending' : 'in_progress'} label={t(state)} />
+        <StatusChip tone={toneOf(index >= 5 ? 'completed' : index === 0 ? 'pending' : 'in_progress')}>{t(state)}</StatusChip>
       </div>
     </Panel>
   )
@@ -594,7 +548,7 @@ function PartsPanel({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-medium text-body">{line.desc}</p>
                 {line.part ? (
-                  <p className="mt-px font-mono text-[11px] text-muted" dir="ltr">
+                  <p className="m-0 mt-0.5 font-mono text-xs text-muted" dir="ltr">
                     {line.part}
                   </p>
                 ) : null}
@@ -636,13 +590,13 @@ function CostSummary({ invoice, className }: { invoice?: InvoiceRow; className?:
       <SummaryRow label={t('Subtotal')} halalas={invoice.subtotalHalalas} />
       <SummaryRow label={t('VAT (15%)')} halalas={invoice.taxHalalas} />
       <div className="h-px bg-border" />
-      <div className="flex items-center justify-between gap-3 text-xl font-extrabold text-heading">
+      <div className="flex items-center justify-between gap-3 text-xl font-bold text-heading">
         <span>{t('Grand Total')}</span>
-        <Money sar={halalas(invoice.totalHalalas)} className="font-extrabold" />
+        <Money sar={halalas(invoice.totalHalalas)} className="font-semibold" />
       </div>
-      <p className="text-[11px] text-muted">
-        {t('Invoice')} <span dir="ltr" className="font-mono">{invoice.id}</span> ·{' '}
-        {t(invoice.status)}
+      <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-muted">
+        {t('Invoice')} <MonoId id={invoice.id} to={`/invoice-detail?id=${encodeURIComponent(invoice.id)}`} />
+        <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
       </p>
     </Card>
   )
@@ -674,12 +628,12 @@ function Cell({
 }) {
   return (
     <div className="min-w-0">
-      <span className="font-action text-[11px] text-muted">{label}</span>
+      <span className="text-xs text-muted">{label}</span>
       <p
         dir={code ? 'ltr' : undefined}
         className={cn(
-          'mt-0.5 truncate font-semibold text-heading',
-          code ? 'font-mono text-[13px]' : 'text-[13px]'
+          'm-0 mt-0.5 truncate font-semibold text-heading',
+          code ? 'font-mono text-sm' : 'text-sm'
         )}
       >
         {value}
@@ -690,9 +644,9 @@ function Cell({
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <Card className="rounded-[10px] p-2.5">
-      <span className="text-[10px] text-muted">{label}</span>
-      <p className="mt-0.5 truncate text-xs font-semibold text-heading">{value}</p>
+    <Card dense>
+      <span className="text-xs text-muted">{label}</span>
+      <p className="m-0 mt-0.5 truncate text-sm font-semibold text-heading">{value}</p>
     </Card>
   )
 }

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Technicians (mobile) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+input:focus,select:focus,textarea:focus{border-color:#0A5ED7!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Dashboard.Mobile.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">الفنيون والمنصات<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Technicians &amp; bays · 1:40 م</span></h1>
+    
+  </header>
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <div role="tablist" aria-label="عرض · View" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E8EEF6">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+    </div>
+    <sc-if value="{{ isBays }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ bays }}" as="b" hint-placeholder-count="6">
+            <div style="{{ b.card }}">
+              <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 700">{{ b.n }}</span><span style="{{ b.chip }}">{{ b.st }}</span></span>
+              <span style="font-size: 14px; font-weight: 600">{{ b.veh }}</span>
+              <span style="font-size: 12px; color: #5B6878">{{ b.who }} · {{ b.note }}</span>
+              <sc-if value="{{ b.hasBar }}" hint-placeholder-val="{{ false }}"><span style="{{ b.track }}"><span style="{{ b.bar }}"></span></span></sc-if>
+            </div>
+          </sc-for></div></sc-if>
+    <sc-if value="{{ isTechs }}" hint-placeholder-val="{{ false }}"><section style="display: flex; flex-direction: column; padding: 0 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><sc-for list="{{ techs }}" as="t" hint-placeholder-count="6">
+            <a href="{{ t.href }}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 0; border-top: 1px solid #DCE3EC; color: #16202E; text-decoration: none">
+              <span aria-hidden="true" style="{{ t.avatar }}">{{ t.initials }}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; font-weight: 600">{{ t.name }}</span><span style="{{ t.chip }}">{{ t.st }}</span></span><span style="font-size: 12px; color: #5B6878">{{ t.role }} · {{ t.job }}</span></span>
+              <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600">{{ t.timer }}</span><span style="font-size: 11px; color: #5B6878">كفاءة <span dir="ltr">{{ t.eff }}</span></span></span>
+            </a>
+          </sc-for></section></sc-if>
+    <sc-if value="{{ isQueue }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 12px"><sc-if value="{{ hindPending }}" hint-placeholder-val="{{ true }}"><section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #E3EEFD; border: 1px solid #C4D9F8; border-radius: 12px">
+          <span style="font-size: 12px; font-weight: 600; color: #0A4FB8">اقتراح فقط · Suggestion only</span>
+          <span style="font-size: 14px">هند القرني متأخرة ووصلت الآن. عبدالله متخصص فرامل ومتاح، ومنصة 2 فارغة — إسنادها له يحافظ على موعد 2:45 م.</span>
+        </section></sc-if><section style="display: flex; flex-direction: column; padding: 0 14px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px"><sc-for list="{{ queue }}" as="q" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid #DCE3EC">
+              <span style="display: flex; justify-content: space-between; gap: 8px"><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ q.cust }}</span><span style="font-size: 12px; color: #5B6878">{{ q.veh }} · {{ q.svc }}</span></span><span style="{{ q.whenStyle }}">{{ q.when }}</span></span>
+              <sc-if value="{{ q.notDone }}" hint-placeholder-val="{{ true }}">
+                <span style="display: flex; flex-direction: column; gap: 8px">
+                  <span role="radiogroup" aria-label="الفني · Technician" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ q.opts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></span>
+                  <button type="button" onClick="{{ q.assign }}" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #0A5ED7; background: #0A5ED7; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">إسناد · Assign</button>
+                </span>
+              </sc-if>
+              <sc-if value="{{ q.done }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; font-weight: 600; color: #0A4FB8">{{ q.doneLine }}</span></sc-if>
+            </div>
+          </sc-for></section></div></sc-if>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EC">
+    <a href="TechMyJobs.Mobile.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 8px; border: 1px solid #0A5ED7; color: #0A5ED7; font-size: 15px; font-weight: 600; text-decoration: none">عرض الفني · Technician view</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'bays', asg: {}, pickTech: { hind: 'abdullah', nasser: 'yousef' } }; }
+  renderVals() {
+    const st = this.state, mob = true, sfx = mob ? '.Mobile.dc.html' : '.dc.html';
+    const chip = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; ';
+    const hindOn = !!st.asg.hind, nasserOn = !!st.asg.nasser;
+    const B = [
+      ['1', 'busy', 'كامري · RUH 4821', 'سعيد الزهراني', 'صيانة + فرامل · 3:55 / 4:30 س', 87],
+      ['2', hindOn && st.pickTech.hind !== 'yousef' ? 'busy' : 'free', hindOn && st.pickTech.hind !== 'yousef' ? 'راف 4 · RUH 1188' : 'فارغة منذ 1:00 م', hindOn && st.pickTech.hind !== 'yousef' ? 'عبدالله السبيعي' : 'يوسف الغامدي (متاح)', hindOn && st.pickTech.hind !== 'yousef' ? 'فحص الفرامل · بدأ الآن' : 'التالي: —', hindOn ? 2 : 0],
+      ['3', 'busy', 'لكزس ES · RUH 2207', 'ماجد العتيبي', 'فحص الجودة · 2:40 / 4:00 س', 66],
+      ['4', 'free', 'فارغة حتى 3:00 م', 'نواف الحربي', 'التالي: ليلى السليمان · يوكن', 0],
+      ['5', 'block', 'باترول · JED 5512', 'بانتظار القطع', 'PO-26-00112 · وصول متوقع غداً', 0],
+      ['6', 'free', 'فارغة منذ 11:00 ص', 'يوسف الغامدي', 'التالي: فهد القحطاني 3:45 م', 0]
+    ];
+    const BS = { busy: ['مشغولة', 'background: #E3EEFD; border: 1px solid #0A5ED7', chip + 'background: #0A5ED7; color: #FFFFFF'], free: ['فارغة', 'background: #FFFFFF; border: 1px solid #DCE3EC', chip + 'background: #E8EEF6; color: #16202E'], block: ['محجوزة', 'background: #F3F6FA; border: 2px dashed #DCE3EC', chip + 'background: #FFF0E4; color: #A84A0C'] };
+    const bays = B.map(([n, s, veh, who, note, pct]) => ({ n: 'منصة ' + n, veh, who, note, st: BS[s][0], chip: BS[s][2], hasBar: pct > 0,
+      card: 'display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; min-height: ' + (mob ? '0' : '128px') + '; box-sizing: border-box; ' + BS[s][1],
+      bar: 'display: block; height: 6px; border-radius: 999px; background: #0A5ED7; width: ' + pct + '%', track: 'height: 6px; border-radius: 999px; background: #DCE3EC; overflow: hidden' }));
+    const T = [
+      ['saeed', 'سعيد الزهراني', 'فني أول · Senior', 'work', 'JC-26-04181 · كامري', '3:55', '88%', true],
+      ['majed', 'ماجد العتيبي', 'فني · Technician', 'work', 'JC-26-04176 · لكزس QC', '2:40', '91%', false],
+      ['yousef', 'يوسف الغامدي', 'فني · Technician', 'idle', 'متاح منذ 1:00 م', '—', '74%', false],
+      ['nawaf', 'نواف الحربي', 'فني · Technician', 'break', 'استراحة · يعود 1:50 م', '—', '82%', false],
+      ['abdullah', 'عبدالله السبيعي', 'فني فرامل · Brakes', hindOn && st.pickTech.hind === 'abdullah' ? 'work' : 'idle', hindOn && st.pickTech.hind === 'abdullah' ? 'JC-26-04190 · راف 4' : 'متاح · Available', hindOn && st.pickTech.hind === 'abdullah' ? '0:00' : '—', '79%', false],
+      ['trainee', 'تركي المالكي', 'متدرب · Trainee', 'off', 'إجازة اليوم · On leave', '—', '—', false]
+    ];
+    const TS = { work: ['يعمل', chip + 'background: #0A5ED7; color: #FFFFFF'], idle: ['متاح', chip + 'background: #E3EEFD; color: #0A4FB8'], break: ['استراحة', chip + 'background: #E8EEF6; color: #16202E'], off: ['إجازة', chip + 'background: #E8EEF6; color: #5B6878'] };
+    const techs = T.map(([k, name, role, s, job, timer, eff, link]) => ({ name, role, job, timer, eff, st: TS[s][0], chip: TS[s][1], href: link ? 'TechnicianProfile' + sfx : '#',
+      initials: name.split(' ').map(w => w[0]).join(''), avatar: 'width: 40px; height: 40px; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; ' + (s === 'work' ? 'background: #0A5ED7; color: #FFFFFF' : 'background: #E8EEF6; color: #16202E') }));
+    const opts = [['abdullah', 'عبدالله السبيعي · فرامل · منصة 2'], ['yousef', 'يوسف الغامدي · منصة 6'], ['nawaf', 'نواف الحربي · منصة 4 (حتى 3:00)']];
+    const Q = [['hind', 'هند القرني', 'تويوتا راف 4 · RUH 1188', 'فحص الفرامل · 1 س', 'وصلت 1:42 م · متأخرة 12 د', true], ['nasser', 'ناصر الدوسري', 'نيسان باترول · RUH 6612', 'تغيير زيت · 30 د', 'موعد 4:30 م · لم يؤكد', false]];
+    const queue = Q.map(([k, cust, veh, svc, when, urgent]) => { const done = !!st.asg[k], pick = st.pickTech[k];
+      return { cust, veh, svc, when, done, notDone: !done, whenStyle: 'font-size: 12px; font-weight: 600; color: ' + (urgent ? '#A84A0C' : '#5B6878'),
+        opts: opts.map(([v, label]) => ({ label, on: v === pick ? 'true' : 'false', pick: () => this.setState(s => ({ pickTech: { ...s.pickTech, [k]: v } })), style: 'min-height: 44px; padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; text-align: right; ' + (v === pick ? 'background: #E3EEFD; color: #0A4FB8; border: 2px solid #0A5ED7' : 'background: #FFFFFF; color: #16202E; border: 1px solid #DCE3EC') })),
+        assign: () => this.setState(s => ({ asg: { ...s.asg, [k]: true } })), doneLine: '✓ أُسند إلى ' + opts.find(o => o[0] === pick)[1].split(' · ')[0] + ' · Assigned',
+        isFirst: k === 'hind' }; });
+    const unassigned = Q.filter(q => !st.asg[q[0]]).length;
+    const tabs = [['bays', 'المنصات'], ['techs', 'الفنيون'], ['queue', 'غير مسندة (' + unassigned + ')']].map(([k, label]) => ({ label, sel: k === st.tab ? 'true' : 'false', pick: () => this.setState({ tab: k }),
+      style: 'flex: 1; height: 44px; border-radius: 8px; border: 0; font: inherit; font-size: 13px; font-weight: 600; ' + (k === st.tab ? 'background: #FFFFFF; color: #0B1F3B' : 'background: transparent; color: #5B6878') }));
+    return { bays, techs, queue, tabs, unassigned: String(unassigned), isBays: st.tab === 'bays', isTechs: st.tab === 'techs', isQueue: st.tab === 'queue',
+      hindPending: !st.asg.hind, busyBays: String(bays.filter(b => b.st === 'مشغولة').length) };
+  }
+}
+</script>
+</body>
+</html>

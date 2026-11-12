@@ -192,11 +192,11 @@ export function describeSegment(criteria: SegmentCriteria): { ar: string; en: st
   }
   if (criteria.minTotalSpentHalalas !== undefined) {
     ar.push(`إنفاق لا يقل عن ${sar(criteria.minTotalSpentHalalas)} ريال`)
-    en.push(`spent at least SAR ${sar(criteria.minTotalSpentHalalas)}`)
+    en.push(`spent at least ${sar(criteria.minTotalSpentHalalas)} SAR`)
   }
   if (criteria.maxTotalSpentHalalas !== undefined) {
     ar.push(`إنفاق لا يزيد على ${sar(criteria.maxTotalSpentHalalas)} ريال`)
-    en.push(`spent at most SAR ${sar(criteria.maxTotalSpentHalalas)}`)
+    en.push(`spent at most ${sar(criteria.maxTotalSpentHalalas)} SAR`)
   }
   if (criteria.minVehicleCount !== undefined) {
     ar.push(`${criteria.minVehicleCount} مركبات على الأقل`)

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Button } from './Button'
@@ -14,24 +14,72 @@ import { Icon } from './Icon'
  *  `UI.LoadingStates.dc.html`; the design's palette rules hold, so a failure is
  *  Action Orange and never red. */
 
-/** Busy indicator.
+/** How long a load may take before it earns a skeleton. Under ~300 ms a
+ *  placeholder only flashes, which reads as flicker rather than progress
+ *  (MASTER §6). */
+const LOADING_DELAY_MS = 300
+
+/** Skeleton row widths from the "Screen states" board: the two text lines of
+ *  each row, as a percentage of the row. Varied so the block does not read as
+ *  a table of identical bars. */
+const SKELETON_LINES: readonly (readonly [string, string])[] = [
+  ['w-[70%]', 'w-[45%]'],
+  ['w-[55%]', 'w-[35%]'],
+  ['w-[80%]', 'w-[50%]'],
+  ['w-[60%]', 'w-[40%]'],
+  ['w-[75%]', 'w-[30%]'],
+]
+
+/** Pulse per the board: 1.6 s ease-in-out between full and half opacity,
+ *  switched off for `prefers-reduced-motion`. Opacity of a decorative block
+ *  only, so a throttled tab never hides real content.
  *
- *  The design deliberately avoids a spinning ring: progress is a linear
- *  indeterminate bar, and inline busy states pulse. Both animate transform or
- *  opacity of a decorative element only, so a throttled tab never hides real
- *  content (handoff README §11). */
+ *  The stock `animate-pulse` with the board's timing set by longhand, rather
+ *  than one arbitrary `animate-[…]` value: screens and their tests find a
+ *  table's skeleton rows by `.animate-pulse` (and the design-port tests by
+ *  `.animate-skeleton`, the effects.css keyframe), and Tailwind emits the
+ *  longhands after the shorthand, so they win. */
+const PULSE =
+  'animate-skeleton animate-pulse [animation-duration:1.6s] [animation-timing-function:ease-in-out] motion-reduce:animate-none'
+
+/** True once `delayMs` has passed. Zero or less is visible from the start. */
+function useDelayed(delayMs: number): boolean {
+  const [visible, setVisible] = useState(delayMs <= 0)
+  useEffect(() => {
+    if (delayMs <= 0) return
+    const timer = setTimeout(() => setVisible(true), delayMs)
+    return () => clearTimeout(timer)
+  }, [delayMs])
+  return visible
+}
+
+/** Busy state: skeleton rows — a label block, two lines, a pill — under a
+ *  `role="status"` caption, inside an `aria-busy` container.
+ *
+ *  The caption is mounted from the first render and only *shown* once the
+ *  skeleton appears: a live region announces changes to content it already
+ *  holds, so mounting it late is how a screen-reader user ends up hearing
+ *  nothing. The skeleton itself waits `delayMs` (default 300) so a fast load
+ *  never flashes placeholders. */
 export function Loading({
   label,
-  /** Row form, for a button or a toolbar rather than a whole panel. */
+  /** Row form, for a button or a toolbar rather than a whole panel. Shown at
+   *  once: it replaces a control's own content, which cannot simply vanish. */
   inline,
+  /** Skeleton rows in the panel form. */
+  rows = SKELETON_LINES.length,
+  delayMs = LOADING_DELAY_MS,
   className,
 }: {
   label?: string
   inline?: boolean
+  rows?: number
+  delayMs?: number
   className?: string
 }) {
   const { t } = usePreferences()
   const text = t(label ?? 'Loading...')
+  const visible = useDelayed(inline ? 0 : delayMs)
 
   if (inline) {
     return (
@@ -40,28 +88,34 @@ export function Loading({
         aria-live="polite"
         className={cn('inline-flex items-center gap-2.5 text-[13px] text-muted', className)}
       >
-        <span
-          aria-hidden
-          className="h-[15px] w-[15px] flex-shrink-0 animate-pulse rounded-[3px] bg-salis-blue/[.14] motion-reduce:animate-none"
-        />
+        <span aria-hidden className={cn('h-[15px] w-[15px] flex-shrink-0 rounded-[3px] bg-chip', PULSE)} />
         {text}
       </span>
     )
   }
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={cn('flex flex-col items-center gap-3 py-10', className)}
-    >
-      <span
-        aria-hidden
-        className="h-[3px] w-[180px] overflow-hidden rounded-full bg-tint-blue"
-      >
-        <span className="block h-full w-[30%] rounded-full bg-salis-gradient animate-[salis-linear-progress_1.5s_ease-in-out_infinite] motion-reduce:animate-none" />
+    <div aria-busy="true" className={cn('flex w-full flex-col', className)}>
+      {visible ? (
+        <div aria-hidden className="flex flex-col">
+          {Array.from({ length: rows }, (_, index) => {
+            const [first, second] = SKELETON_LINES[index % SKELETON_LINES.length]
+            return (
+              <div key={index} className="flex items-center gap-3 border-b border-border px-5 py-3.5">
+                <span className={cn('block h-3.5 w-24 flex-shrink-0 rounded bg-chip', PULSE)} />
+                <span className="flex flex-1 flex-col gap-1.5">
+                  <span className={cn('block h-3 rounded bg-chip', first, PULSE)} />
+                  <span className={cn('block h-3 rounded bg-chip', second, PULSE)} />
+                </span>
+                <span className={cn('block h-6 w-[72px] flex-shrink-0 rounded-full bg-chip', PULSE)} />
+              </div>
+            )
+          })}
+        </div>
+      ) : null}
+      <span role="status" aria-live="polite" className={visible ? 'px-5 py-3 text-xs text-muted' : 'sr-only'}>
+        {text}
       </span>
-      <span className="text-[13px] text-muted">{text}</span>
     </div>
   )
 }
@@ -70,27 +124,22 @@ export function Loading({
  *  content it stands in for — that is what stops the layout jumping when the
  *  data lands. */
 export function Skeleton({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn('block h-4 w-full animate-pulse rounded bg-inset motion-reduce:animate-none', className)}
-    />
-  )
+  return <span aria-hidden className={cn('block h-4 w-full rounded bg-chip', PULSE, className)} />
 }
 
 export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: number }) {
   const { t } = usePreferences()
   return (
-    <div role="status" aria-label={t('Loading')} className="w-full animate-pulse motion-reduce:animate-none">
+    <div role="status" aria-busy="true" aria-label={t('Loading')} className={cn('w-full', PULSE)}>
       <div className="flex gap-4 border-b border-border px-4 py-3">
         {Array.from({ length: cols }, (_, i) => (
-          <span key={i} aria-hidden className={cn('h-3 rounded bg-inset', i === 0 ? 'w-32' : 'w-20')} />
+          <span key={i} aria-hidden className={cn('h-3 rounded bg-chip', i === 0 ? 'w-32' : 'w-20')} />
         ))}
       </div>
       {Array.from({ length: rows }, (_, r) => (
         <div key={r} className="flex gap-4 border-b border-border px-4 py-4">
           {Array.from({ length: cols }, (_, c) => (
-            <span key={c} aria-hidden className={cn('h-3 rounded bg-inset', c === 0 ? 'w-40' : 'w-24')} />
+            <span key={c} aria-hidden className={cn('h-3 rounded bg-chip', c === 0 ? 'w-40' : 'w-24')} />
           ))}
         </div>
       ))}
@@ -101,47 +150,58 @@ export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
 export function CardSkeleton({ count = 3 }: { count?: number }) {
   const { t } = usePreferences()
   return (
-    <div role="status" aria-label={t('Loading')} className="grid gap-4 animate-pulse sm:grid-cols-2 lg:grid-cols-3 motion-reduce:animate-none">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label={t('Loading')}
+      className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', PULSE)}
+    >
       {Array.from({ length: count }, (_, i) => (
         <div key={i} aria-hidden className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
-          <span className="h-4 w-3/4 rounded bg-inset" />
-          <span className="h-3 w-1/2 rounded bg-inset" />
-          <span className="h-3 w-2/3 rounded bg-inset" />
+          <span className="h-4 w-3/4 rounded bg-chip" />
+          <span className="h-3 w-1/2 rounded bg-chip" />
+          <span className="h-3 w-2/3 rounded bg-chip" />
         </div>
       ))}
     </div>
   )
 }
 
-/** Neutral empty state. Screens pass their own copy when they can say something
- *  more useful than "nothing here" — the design's six examples all name the
- *  action that resolves the emptiness. */
+/** Empty state per the board: a 64 px blue-tint circle, one sentence of title,
+ *  one line of what to do, and ONE orange primary action.
+ *
+ *  Screens pass their own copy when they can say something more useful than
+ *  "nothing here" — the design's examples all name the action that resolves
+ *  the emptiness. `primaryAction` renders that action as the orange primary
+ *  button; `action` stays for a caller that needs its own control (a link, a
+ *  permission-gated button), and should itself be the single primary. */
 export function EmptyState({
   icon = 'Inbox',
   title,
   description,
   action,
+  primaryAction,
 }: {
   icon?: string
   title?: string
   description?: string
   action?: ReactNode
+  primaryAction?: { label: string; onClick: () => void }
 }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-col items-center gap-3 py-6 text-center">
-      <span className="flex rounded-full bg-inset p-4 text-muted">
-        <Icon name={icon} size={24} />
+    <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-tint text-blue-ink">
+        <Icon name={icon} size={28} />
       </span>
-      <div>
-        <p className="font-action text-sm font-semibold text-heading">
-          {t(title ?? 'No results')}
-        </p>
-        <p className="mt-1 text-[13px] text-muted">
-          {t(description ?? 'Nothing matches the current filters.')}
-        </p>
-      </div>
-      {action}
+      <p className="mt-1 text-[17px] font-semibold text-heading">{t(title ?? 'No results')}</p>
+      <p className="max-w-[300px] text-sm text-muted">{t(description ?? 'Nothing matches the current filters.')}</p>
+      {primaryAction ? (
+        <Button variant="primary" className="mt-2 min-h-11" onClick={primaryAction.onClick}>
+          {t(primaryAction.label)}
+        </Button>
+      ) : null}
+      {action ? <div className="mt-2">{action}</div> : null}
     </div>
   )
 }
@@ -170,47 +230,87 @@ export function SuccessState({
   )
 }
 
-/** A load that failed, with the retry the Definition of Done requires. An error
- *  the user cannot act on is a dead end, so `onRetry` is not optional. */
+/** A support reference for a failure, `ERR-` plus six hex digits — the form
+ *  the board prints («ref ERR-7F3A21»). Random, not derived from the error, so
+ *  it carries nothing about the record or the tenant; whoever raises it must
+ *  log it beside the error for it to be worth quoting. */
+export function generateErrorRef(): string {
+  const bytes = new Uint8Array(3)
+  globalThis.crypto.getRandomValues(bytes)
+  return 'ERR-' + [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase()
+}
+
+function RetryGlyph() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 12a9 9 0 1 1-3-6.7L21 8 M21 3v5h-5" />
+    </svg>
+  )
+}
+
+/** A load that failed, per the board's "Load error": `role="alert"`, an
+ *  orange-tint circle, the title, a line of reassurance, the support ref in
+ *  mono, and an outlined Retry. An error the user cannot act on is a dead end,
+ *  so `onRetry` is not optional. Orange, never red — the palette has no red. */
 export function ErrorState({
   title,
   description,
   onRetry,
   retryLabel,
+  errorRef,
   /** Extra route out, e.g. a link to service status. */
   secondaryAction,
 }: {
   title?: string
+  /** The reassurance line. Defaults to the generic "your data is safe" copy. */
   description?: string
   onRetry: () => void
   retryLabel?: string
+  /** Support reference, e.g. from `generateErrorRef()`. Shown only when the
+   *  caller has one; a ref nobody logged would send support nowhere. */
+  errorRef?: string
   secondaryAction?: ReactNode
 }) {
   const { t } = usePreferences()
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 py-6 text-center">
-      <span className="flex rounded-full bg-tint-orange p-4 text-salis-orange-ink">
-        <Icon name="CloudOff" size={24} />
+    <div role="alert" className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-orange-tint text-orange-ink">
+        <Icon name="AlertTriangle" size={28} />
       </span>
-      <div>
-        <p className="font-action text-sm font-semibold text-heading">
-          {title ?? t("Couldn't load this")}
+      <p className="mt-1 text-[17px] font-semibold text-heading">{title ?? t("Couldn't load this")}</p>
+      <p className="max-w-[380px] text-sm text-muted">
+        {description ??
+          t('The request failed. Your data is safe — retry, or check the service status if this keeps happening.')}
+      </p>
+      {errorRef ? (
+        <p className="font-mono text-xs text-muted">
+          <span>{t('ref')}</span>{' '}
+          <span dir="ltr">{errorRef}</span>
         </p>
-        <p className="mt-1 max-w-[380px] text-[13px] text-muted">
-          {description ??
-            t('The request failed. Your data is safe — retry, or check the service status if this keeps happening.')}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
+      ) : null}
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
         {secondaryAction}
-        <Button onClick={onRetry}>
-          <Icon name="RefreshCw" size={15} />
+        <Button variant="secondary" className="min-h-11" onClick={onRetry}>
+          <RetryGlyph />
           {t(retryLabel ?? 'Retry')}
         </Button>
       </div>
     </div>
   )
 }
+
+/** The board's name for the same state. */
+export const LoadError = ErrorState
 
 /** The client-side half of RBAC. The server is the boundary; this only explains
  *  the refusal, so it never implies a check happened here. */
@@ -226,7 +326,7 @@ export function PermissionDenied({
   const { t } = usePreferences()
   return (
     <div role="alert" className="flex flex-col items-center gap-3 py-6 text-center">
-      <span className="flex rounded-full bg-salis-blue/[.09] p-4 text-salis-blue">
+      <span className="flex rounded-full bg-blue-tint p-4 text-blue-ink">
         <Icon name="Lock" size={24} />
       </span>
       <div>
@@ -258,7 +358,7 @@ export function ReadOnlyNotice({
   return (
     <p
       className={cn(
-        'flex items-center gap-2 rounded border border-border bg-inset px-3 py-2 text-[13px] text-body',
+        'flex items-center gap-2 rounded border border-border bg-chip px-3 py-2 text-[13px] text-body',
         className
       )}
     >

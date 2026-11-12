@@ -209,8 +209,8 @@ describe('live BI screens', () => {
     live.bi = biApi()
     const { BusinessIntelligence } = await import('@/screens/bi/BusinessIntelligence')
     renderWithProviders(<BusinessIntelligence />, { role: 'owner' })
-    expect(await screen.findByText('SAR 45,000.00')).toBeInTheDocument()
-    expect(screen.getAllByText('SAR 800.00').length).toBeGreaterThan(0)
+    expect(await screen.findByText('45,000.00 SAR')).toBeInTheDocument()
+    expect(screen.getAllByText('800.00 SAR').length).toBeGreaterThan(0)
     expect(screen.getByText('Riyadh Main')).toBeInTheDocument()
     expect(screen.getByText('Why there is no jobs-completed figure')).toBeInTheDocument()
   })
@@ -239,18 +239,26 @@ describe('live BI screens', () => {
     renderWithProviders(<ProfitAnalysis />, { role: 'owner' })
     expect(await screen.findByText('40.0%')).toBeInTheDocument()
     expect(screen.getByText('35.0%')).toBeInTheDocument()
-    expect(screen.getByText('Cost of Services')).toBeInTheDocument()
+    // Once as an income-statement line and once in the share-of-revenue table.
+    expect(screen.getAllByText('Cost of Services').length).toBeGreaterThan(0)
+    // The board's two sections, filled from the report and not from a sum:
+    // the key-figures row and the income statement with the server's totals.
+    expect(screen.getByRole('region', { name: 'Key figures' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Income statement/ })).toBeInTheDocument()
+    expect(screen.getByText('Total revenue')).toBeInTheDocument()
+    // Once as a key figure, once as the statement's last line.
+    expect(screen.getAllByText('Net profit')).toHaveLength(2)
   })
 
   it('the KPI Dashboard shows a configured target, and names the decision for the rest', async () => {
     live.bi = biApi()
     const { KPIDashboard } = await import('@/screens/bi/KPIDashboard')
     renderWithProviders(<KPIDashboard />, { role: 'owner' })
-    expect(await screen.findByText('SAR 5,000.00')).toBeInTheDocument()
+    expect(await screen.findByText('5,000.00 SAR')).toBeInTheDocument()
     expect(screen.getAllByText('Target not configured').length).toBe(2)
     expect(screen.getByText('(D-011)')).toBeInTheDocument()
     expect(screen.getByText('D-011, D-012')).toBeInTheDocument()
-    /* An average over no invoices is a dash, not SAR 0.00. */
+    /* An average over no invoices is a dash, not 0.00 SAR. */
     expect(screen.getByText('—')).toBeInTheDocument()
   })
 
@@ -261,7 +269,7 @@ describe('live BI screens', () => {
     expect(await screen.findByText('Value to date, not a forecast')).toBeInTheDocument()
     expect(screen.getByText('Lapsing customers are not identified')).toBeInTheDocument()
     expect(screen.getByText('(D-017)')).toBeInTheDocument()
-    expect(screen.getByText('SAR 20,000.00')).toBeInTheDocument()
+    expect(screen.getByText('20,000.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('Ahmed Al-Rashid')).toBeInTheDocument()
   })
 
@@ -291,7 +299,7 @@ describe('live BI screens', () => {
     renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
     expect(await screen.findByText('Saeed Al-Zahrani')).toBeInTheDocument()
     expect(screen.getAllByText('75%').length).toBe(2)
-    expect(screen.getByText('SAR 1,500.00')).toBeInTheDocument()
+    expect(screen.getByText('1,500.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('Why there is no efficiency figure')).toBeInTheDocument()
   })
 

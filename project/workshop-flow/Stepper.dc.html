@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Workflow stepper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}
+a{transition:background-color .2s ease}
+a:hover{background-color:rgba(10,94,215,.08)}
+:focus-visible{outline:3px solid #0A5ED7;outline-offset:2px}
+nav[data-theme="dark"] :focus-visible{outline-color:#0BB3FF}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+</helmet>
+<nav dir="rtl" data-theme="{{ theme }}" aria-label="مراحل البطاقة · Job stages" style="{{ navStyle }}">
+  <sc-for list="{{ steps }}" as="s" hint-placeholder-count="6">
+    <a href="{{ s.href }}" aria-current="{{ s.cur }}" aria-label="{{ s.aria }}" style="{{ s.linkStyle }}">
+      <span style="{{ s.dot }}">
+        <sc-if value="{{ s.done }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></sc-if>
+        <sc-if value="{{ s.notDone }}" hint-placeholder-val="{{ true }}"><span>{{ s.num }}</span></sc-if>
+      </span>
+      <span style="display: flex; flex-direction: column; line-height: 1.25">
+        <span style="{{ s.label }}">{{ s.ar }}</span>
+        <span style="{{ s.enStyle }}">{{ s.en }}</span>
+      </span>
+      <sc-if value="{{ s.line }}" hint-placeholder-val="{{ true }}"><span style="{{ s.lineStyle }}"></span></sc-if>
+    </a>
+  </sc-for>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"current":{"editor":"int","min":1,"max":6,"default":4},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"flow":{"editor":"enum","options":["job","parts"],"default":"job"},"$preview":{"width":1100,"height":104}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cur = Number(this.props.current ?? 4);
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const T = dark
+      ? { bg: '#0F1C2E', line: '#22344B', ink: '#E6EDF6', muted: '#97A6B8', chip: '#172A42', now: '#FFB27A', doneLine: '#0BB3FF' }
+      : { bg: '#FFFFFF', line: '#DCE3EC', ink: '#16202E', muted: '#5B6878', chip: '#E8EEF6', now: '#A84A0C', doneLine: '#0A5ED7' };
+    const flows = {
+      job: [
+        ['الاستلام', 'Check-in', 'CheckIn.dc.html'],
+        ['الفحص', 'Inspection', 'Inspection.dc.html'],
+        ['عرض السعر', 'Estimate', 'Estimate.dc.html'],
+        ['الإصلاح', 'Repair', 'JobCardDetail.dc.html'],
+        ['فحص الجودة', 'Quality check', 'QualityCheck.dc.html'],
+        ['التسليم', 'Delivery', 'Delivery.dc.html']
+      ],
+      parts: [
+        ['طلب القطعة', 'Parts request', 'PartsRequest.dc.html'],
+        ['عروض الموردين', 'Supplier quotes', 'PartsQuotes.dc.html'],
+        ['أمر الشراء', 'Purchase order', 'PurchaseOrder.dc.html'],
+        ['الاستلام والصرف', 'Receive & issue', 'GoodsReceipt.dc.html']
+      ]
+    };
+    const data = (flows[this.props.flow] || flows.job).map(([ar, en, href]) => [ar, en, dark ? href.replace('.dc.html', '.Dark.dc.html') : href]);
+    const dotBase = 'width: 32px; height: 32px; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: \'JetBrains Mono\', monospace; font-size: 14px; font-weight: 600; ';
+    const steps = data.map(([ar, en, href], i) => {
+      const n = i + 1, done = n < cur, now = n === cur;
+      return {
+        ar, en, href, num: String(n), done, notDone: !done, line: i < data.length - 1,
+        cur: now ? 'step' : 'false',
+        aria: 'المرحلة ' + n + ' من ' + data.length + ': ' + ar + ' · Step ' + n + ' of ' + data.length + ': ' + en + (done ? ' — مكتملة · done' : now ? ' — الحالية · current' : ''),
+        dot: dotBase + (done ? 'background: #0A5ED7; color: #FFFFFF' : now ? 'background: #F97316; color: #1E0D00' : 'background: ' + T.chip + '; color: ' + T.muted),
+        label: 'font-size: 14px; font-weight: 600; color: ' + (now ? T.now : done ? T.ink : T.muted),
+        enStyle: 'font-size: 12px; color: ' + T.muted,
+        linkStyle: 'display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; border-radius: 8px; text-decoration: none; flex: 1 1 140px; color: ' + T.ink,
+        lineStyle: 'flex: 1; min-width: 16px; height: 2px; border-radius: 2px; background: ' + (done ? T.doneLine : T.line)
+      };
+    });
+    const navStyle = 'width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 20px 24px; border-radius: 12px; font-family: \'Inter\', \'Noto Sans Arabic\', system-ui, sans-serif; background: ' + T.bg + '; border: 1px solid ' + T.line + '; color: ' + T.ink;
+    return { steps, navStyle, theme: dark ? 'dark' : 'light' };
+  }
+}
+</script>
+</body>
+</html>

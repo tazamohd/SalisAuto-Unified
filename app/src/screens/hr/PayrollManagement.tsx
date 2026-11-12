@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Modal } from '@/components/ui/Modal'
@@ -18,7 +20,7 @@ import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
 import { actionFailureMessage, isRefusal, postPayrollRun } from './api'
 import { CommissionRulesCard, CommissionStatementCard } from './Commissions'
-import { ConnectApi, Pay, ProvenanceNote, StatusPill } from './bits'
+import { ConnectApi, Pay, StatusPill } from './bits'
 
 /** Payroll Management (`Payroll-Management`, `/payroll-management`).
  *
@@ -57,33 +59,29 @@ export function PayrollManagement() {
   const selected = rows.find((r) => (r._id ?? r.period) === selectedId) ?? null
 
   return (
-    <div className="flex max-w-[1100px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-            <Icon name="CreditCard" size={24} />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading">{t('Payroll Management')}</h1>
-            <p className="mt-1 text-sm text-muted">{t('Monthly payroll runs and their lines')}</p>
-          </div>
-        </div>
-        <Button
-          onClick={() => setCreating(true)}
-          disabled={!canCreate || !isLive}
-          title={
-            !isLive
-              ? t('Connect a live API to create a run')
-              : canCreate
-                ? undefined
-                : t('Your role cannot create a payroll run')
-          }
-        >
-          <Icon name="Plus" size={16} />
-          {t('New draft run')}
-        </Button>
-      </div>
-      <ProvenanceNote />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader
+        secondaryActions={<><Link to="/timesheet-management" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Timesheets')}</Link><Link to="/staff-directory" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Staff Directory')}</Link></>}
+        title="Payroll Management"
+        titleEn="Payroll Management"
+        subtitle="Monthly payroll runs and their lines"
+        primaryAction={
+          <Button
+            onClick={() => setCreating(true)}
+            disabled={!canCreate || !isLive}
+            title={
+              !isLive
+                ? t('Connect a live API to create a run')
+                : canCreate
+                  ? undefined
+                  : t('Your role cannot create a payroll run')
+            }
+          >
+            <Icon name="Plus" size={16} />
+            {t('New draft run')}
+          </Button>
+        }
+      />
 
       {!isLive ? (
         <ConnectApi

@@ -95,7 +95,7 @@ beforeEach(() => {
       email: 'ahmed@email.com',
       type: 'individual',
       vehicles: 2,
-      spent: 'SAR 12,840',
+      spent: '12,840 SAR',
       last: '2 weeks ago',
     },
   ]
@@ -118,10 +118,10 @@ beforeEach(() => {
     { id: 'A3F8B2C1', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'in_progress', pr: 'medium' },
   ]
   h.state.invoices = [
-    { id: 'INV-2026-0142', cust: 'Ahmed Al-Rashid', amount: 'SAR 1,840', due: 'Jul 28, 2026', status: 'unpaid' },
+    { id: 'INV-2026-0142', cust: 'Ahmed Al-Rashid', amount: '1,840 SAR', due: 'Jul 28, 2026', status: 'unpaid' },
   ]
   h.state.estimates = [
-    { id: 'EST-0231', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', amount: 'SAR 1,250', status: 'draft' },
+    { id: 'EST-0231', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', amount: '1,250 SAR', status: 'draft' },
   ]
 })
 

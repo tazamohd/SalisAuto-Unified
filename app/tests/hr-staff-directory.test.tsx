@@ -58,7 +58,7 @@ function employee(over: Record<string, unknown> = {}) {
     departmentId: '01DEPT',
     hireDate: '2024-02-01',
     status: 'active',
-    salary: 'SAR 6,500.00',
+    salary: '6,500.00 SAR',
     salaryHalalas: 650_000,
     ...over,
   }
@@ -101,7 +101,7 @@ describe('salary redaction is respected', () => {
     const table = screen.getByRole('table')
     expect(within(table).getByLabelText('Salary hidden for your role')).toBeInTheDocument()
     expect(within(table).queryByText('0.00')).not.toBeInTheDocument()
-    expect(within(table).queryByText('SAR 0.00')).not.toBeInTheDocument()
+    expect(within(table).queryByText('0.00 SAR')).not.toBeInTheDocument()
   })
 })
 

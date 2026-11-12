@@ -74,7 +74,7 @@ export function CustomerAppBooking() {
   /** The one honest statement about booking on this screen, and the route to
    *  the form that actually writes an appointment. */
   const bookingNotice = (
-    <Card className="flex flex-col gap-2.5 rounded-2xl p-4 shadow-sm">
+    <Card className="flex flex-col gap-2.5 rounded-xl p-4">
       <div className="flex items-start gap-2">
         <Icon name="Info" size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         <p className="text-[13px] text-body">
@@ -83,7 +83,7 @@ export function CustomerAppBooking() {
       </div>
       <Link
         to="/customer-portal/booking"
-        className="inline-flex h-9 w-fit items-center gap-2 rounded bg-salis-gradient px-3.5 font-action text-[13px] font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:no-underline"
+        className="inline-flex h-9 w-fit items-center gap-2 rounded bg-salis-blue px-3.5 font-action text-[13px] font-semibold text-white no-underline hover:no-underline"
       >
         <Icon name="CalendarCheck" size={16} />
         {t('Go to booking')}
@@ -153,7 +153,7 @@ export function CustomerAppBooking() {
         <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 lg:grid-cols-4">
           {rows.map(([icon, label]) => (
             <li key={label}>
-              <Card className="flex h-full flex-col gap-3 rounded-2xl p-4 shadow-sm">
+              <Card className="flex h-full flex-col gap-3 rounded-xl p-4">
                 <span className="flex w-fit rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden>
                   <Icon name={icon} size={18} />
                 </span>

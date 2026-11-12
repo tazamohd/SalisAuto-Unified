@@ -1126,18 +1126,59 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.chartOfAccounts,
     module: 'accounting',
     entity: 'account',
-    search: ['code', 'name'],
+    search: ['code', 'name', 'nameAr'],
     sortable: ['code', 'name', 'balanceHalalas'],
-    filterable: ['type', 'parentId'],
+    filterable: ['type', 'parentId', 'accountType', 'groupId', 'deprecated'],
     defaultSort: { column: 'code', dir: 'asc' },
     codeColumn: 'code',
+    /* Finance F1-01: an accountant adds, edits and archives accounts here.
+     * `type` is derived from `accountType` (the 0147 trigger), and the balance
+     * moves only by posting — neither is in `accountCreate`. Deleting an
+     * account the ledger has used is refused by its writer. */
+    writable: true,
+    deletable: true,
     present: (row) => ({
       ...meta(row),
       code: row.code,
       name: row.name,
+      nameAr: row.nameAr ?? '',
       type: row.type,
+      accountType: row.accountType,
+      reconcile: row.reconcile,
+      deprecated: row.deprecated,
+      currency: row.currency ?? '',
+      note: row.note ?? '',
+      groupId: row.groupId,
+      parentId: row.parentId,
+      odooExternalId: row.odooExternalId ?? '',
       balance: sarString(row.balanceHalalas),
+      balanceHalalas: count(row.balanceHalalas),
       children: count(row.childrenCount),
+    }),
+  }),
+
+  define({
+    /* Odoo's `account.group` (finance F1-01, `drizzle/0147`): headings over
+     * ranges of account codes. Org-level; the writer pins `branchId` null. */
+    key: 'accountGroups',
+    path: 'accounting/account-groups',
+    table: s.accountGroups,
+    module: 'accounting',
+    entity: 'account_group',
+    search: ['name', 'nameAr', 'codePrefixStart'],
+    sortable: ['codePrefixStart', 'name'],
+    filterable: ['parentId'],
+    defaultSort: { column: 'codePrefixStart', dir: 'asc' },
+    writable: true,
+    deletable: true,
+    present: (row) => ({
+      ...meta(row),
+      codePrefixStart: row.codePrefixStart,
+      codePrefixEnd: row.codePrefixEnd,
+      name: row.name,
+      nameAr: row.nameAr ?? '',
+      parentId: row.parentId,
+      odooExternalId: row.odooExternalId ?? '',
     }),
   }),
 
@@ -3806,7 +3847,7 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
   /* Salary and pay (vertical B). The raw `*Halalas` keys are already swept by
    * `GLOBAL_REDACTIONS` for the `Employee salary` rule; these entries add the
    * *formatted* strings the presenter emits beside them, so a role the rule
-   * hides pay from receives neither the number nor `"SAR 8,500"` on the wire —
+   * hides pay from receives neither the number nor `"8,500 SAR"` on the wire —
    * redacting one without the other would leak the value in the string. */
   employees: [{ ruleField: 'Employee salary', rowKeys: ['salary'] }],
   payrollRuns: [

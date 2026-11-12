@@ -63,7 +63,7 @@ const GROUPS: readonly FooterGroup[] = [
 export function Footer() {
   const t = useT()
   return (
-    <footer className="flex flex-wrap gap-10 border-t border-border bg-sidebar p-6 md:gap-[60px] md:p-10">
+    <footer className="flex flex-wrap gap-10 border-t border-border bg-card p-6 md:gap-[60px] md:p-10">
       <div className="min-w-[200px]">
         <div className="mb-3 flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-salis-gradient text-white">

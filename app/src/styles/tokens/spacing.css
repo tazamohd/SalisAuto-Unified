@@ -1,6 +1,10 @@
-/* SALIS AUTO spacing + radius tokens */
+/* SALIS AUTO spacing, radius and control-size tokens (MASTER §4, §5). */
 :root{
+/* Spacing scale 8 / 12 / 16 / 24 / 40 */
+--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-10:40px;
 --space-section:2rem;--space-content:1.5rem;--space-item:1rem;--space-tight:0.5rem;
---radius:0.5rem;--radius-md:0.5rem;--radius-lg:0.75rem;--radius-xl:1rem;--radius-2xl:1.25rem;--radius-full:9999px;
---h-input:44px;--h-btn:44px;--h-btn-sm:36px;--h-btn-lg:48px;--h-topbar:56px;--w-sidebar:280px;
+/* Buttons and inputs 8, cards 12, status chips pill */
+--radius:8px;--radius-md:8px;--radius-lg:12px;--radius-xl:1rem;--radius-2xl:1.25rem;--radius-pill:999px;--radius-full:9999px;
+/* 44px is the minimum height of any control; 52 the mobile action bar */
+--h-input:44px;--h-btn:44px;--h-btn-sm:36px;--h-btn-lg:52px;--h-topbar:56px;--w-sidebar:264px;
 }

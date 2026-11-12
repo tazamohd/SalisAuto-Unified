@@ -2005,6 +2005,36 @@ export const payments = pgTable(
   }),
 )
 
+// ── Workshop Flow · finance ──
+/** The branch's end-of-day cash-up (`drizzle/0146`). One row per branch per
+ *  business day. The expected figures are summed from `payments` by the route
+ *  inside the transaction that writes the row, never sent by a client; the
+ *  variance is `counted − expected` and the only signed money here. `closed`
+ *  is final (the route refuses a second close with 409). */
+export const dailyCloses = pgTable(
+  'daily_closes',
+  {
+    ...tenant,
+    /** Not null here: a till is one branch's. */
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    businessDate: date('business_date').notNull(),
+    openedBy: varchar('opened_by', { length: ULID_LENGTH }),
+    closedBy: varchar('closed_by', { length: ULID_LENGTH }),
+    expectedCashHalalas: money('expected_cash_halalas').notNull().default(0),
+    countedCashHalalas: money('counted_cash_halalas'),
+    varianceHalalas: money('variance_halalas'),
+    cardTotalHalalas: money('card_total_halalas').notNull().default(0),
+    transferTotalHalalas: money('transfer_total_halalas').notNull().default(0),
+    invoiceCount: integer('invoice_count').notNull().default(0),
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    note: varchar('note', { length: 500 }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    perBranchDay: uniqueIndex('daily_closes_branch_day_idx').on(t.orgId, t.branchId, t.businessDate),
+  }),
+)
+
 export const receipts = pgTable(
   'receipts',
   {
@@ -2720,16 +2750,57 @@ export const chartOfAccounts = pgTable(
     ...tenant,
     code: varchar('code', { length: 24 }).notNull(),
     name: varchar('name', { length: 200 }).notNull(),
+    /** The five-class view (`Assets` … `Expense`), derived from `accountType`
+     *  by the `chart_of_accounts_sync_class()` trigger (`drizzle/0147`) on
+     *  every write — what the posting sign rule and the statements read. */
     type: varchar('type', { length: 40 }).notNull(),
     balanceHalalas: money('balance_halalas').notNull().default(0),
     childrenCount: integer('children_count').notNull().default(0),
     parentId: varchar('parent_id', { length: ULID_LENGTH }),
+    /* ── finance F1-01: Odoo `account.account` fields (`drizzle/0147`) ── */
+    nameAr: varchar('name_ar', { length: 200 }),
+    /** Odoo's technical account type, one of `ACCOUNT_TYPES` in the contract
+     *  (CHECKed). A raw insert that names only `type` gets its class's default
+     *  from the trigger. */
+    accountType: varchar('account_type', { length: 32 }).notNull(),
+    reconcile: boolean('reconcile').notNull().default(false),
+    currency: varchar('currency', { length: 3 }),
+    /** Archived: kept for its history, refused by `postJournalEntry`. */
+    deprecated: boolean('deprecated').notNull().default(false),
+    note: text('note'),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+    /** Same-org reference to `account_groups.id`; no foreign key, like `parentId`. */
+    groupId: varchar('group_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('coa_org_code_idx').on(t.orgId, t.code),
+    byGroup: index('coa_org_group_idx').on(t.orgId, t.groupId),
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `journal_lines.account_id`. */
     orgScopedId: uniqueIndex('chart_of_accounts_org_id_key').on(t.orgId, t.id),
+  }),
+)
+
+/** Odoo's `account.group` (finance F1-01, `drizzle/0147`): a named range of
+ *  account codes by prefix, nested by `parentId`. Org-level like the chart
+ *  (`account_groups_org_level` CHECKs `branch_id IS NULL`). Nothing is ever
+ *  posted to a group; the chart screen rolls account balances up into it. */
+export const accountGroups = pgTable(
+  'account_groups',
+  {
+    ...tenant,
+    codePrefixStart: varchar('code_prefix_start', { length: 24 }).notNull(),
+    codePrefixEnd: varchar('code_prefix_end', { length: 24 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    parentId: varchar('parent_id', { length: ULID_LENGTH }),
+    odooExternalId: varchar('odoo_external_id', { length: 128 }),
+  },
+  (t) => ({
+    rangePerOrg: uniqueIndex('account_groups_org_range_idx')
+      .on(t.orgId, t.codePrefixStart, t.codePrefixEnd)
+      .where(sql`${t.deletedAt} is null`),
+    byParent: index('account_groups_org_parent_idx').on(t.orgId, t.parentId),
   }),
 )
 
@@ -5448,6 +5519,7 @@ export const TENANT_TABLES = [
   'public_leads',
   'customer_feedback',
   'chart_of_accounts',
+  'account_groups',
   'journal_entries',
   'expenses',
   'bank_statements',

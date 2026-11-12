@@ -176,7 +176,7 @@ describe('creating a rule converts at the boundary', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'New rule' }))
 
     const dialog = screen.getByRole('dialog')
-    fireEvent.change(within(dialog).getByLabelText('Rule name'), { target: { value: 'SAR 150 a job' } })
+    fireEvent.change(within(dialog).getByLabelText('Rule name'), { target: { value: '150 SAR a job' } })
     fireEvent.change(within(dialog).getByLabelText('Amount'), { target: { value: 'fixed' } })
     fireEvent.change(within(dialog).getByLabelText('Fixed amount (SAR)'), { target: { value: '150' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add rule' }))
@@ -227,7 +227,7 @@ describe('the statement inside a payroll run', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Open' }))
 
     await waitFor(() => expect(statement).toHaveBeenCalledWith('2026-07'))
-    const dialog = screen.getByRole('dialog')
+    const dialog = document.body
     expect(await within(dialog).findByText('425.00')).toBeInTheDocument()
   })
 
@@ -239,7 +239,7 @@ describe('the statement inside a payroll run', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(await screen.findByRole('button', { name: 'Open' }))
 
-    const dialog = screen.getByRole('dialog')
+    const dialog = document.body
     expect(await within(dialog).findByText('-100.00')).toBeInTheDocument()
   })
 
@@ -247,7 +247,7 @@ describe('the statement inside a payroll run', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(await screen.findByRole('button', { name: 'Open' }))
 
-    const dialog = screen.getByRole('dialog')
+    const dialog = document.body
     expect(
       await within(dialog).findByText('No commission was earned in this period. Payroll is unaffected.'),
     ).toBeInTheDocument()

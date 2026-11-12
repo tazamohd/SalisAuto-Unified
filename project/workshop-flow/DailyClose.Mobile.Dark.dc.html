@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Daily close (mobile) (dark) — SALIS AUTO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Montserrat:wght@600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+a{color:#8CC2FF}a:hover{color:#B5D8FF}
+textarea::placeholder{color:#97A6B8}
+a,button,input,select,textarea,label{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease}
+a,button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #0BB3FF;outline-offset:2px}
+header :focus-visible{outline-color:#0BB3FF}
+a:active,button:active,label:active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #08121F; color: #E6EDF6; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; background: #0B1F3B; color: #FFFFFF">
+    <a href="Invoices.Mobile.Dark.dc.html" aria-label="رجوع · Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+    <h1 style="margin: 0; flex: 1; display: flex; flex-direction: column; font-size: 17px; font-weight: 700">إقفال اليومية<span style="font-size: 12px; font-weight: 400; color: #AFC0D6">Daily close · السبت 13 جمادى الأولى</span></h1>
+  </header>
+
+  <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <section style="display: flex; flex-direction: column; gap: 4px; padding: 16px; background: #0F1C2E; border: 1px solid #22344B; border-radius: 12px">
+      <span style="font-size: 13px; color: #97A6B8">المُحصّل اليوم · Collected</span>
+      <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: #E6EDF6; text-align: right">16,903.25</span>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; padding-top: 6px"><span>مدى · mada <span style="color: #8CC2FF; font-weight: 600">✓ مطابق</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">12,001.31</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px"><span>تحويلات <span style="color: #FFB27A; font-weight: 600">2 معلقة</span></span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">1,859.35</span></div>
+    </section>
+    <section style="{{ cashBox }}">
+      <span style="font-size: 15px; font-weight: 700">عدّ الدرج · Count the drawer</span>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #97A6B8"><span>المتوقع · Expected</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace">3,542.59</span></div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">المعدود · Counted
+        <input value="{{ counted }}" onInput="{{ onCount }}" dir="ltr" inputmode="decimal" style="height: 52px; box-sizing: border-box; padding: 0 12px; border: 2px solid #0A5ED7; border-radius: 8px; background: #0F1C2E; font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #E6EDF6; text-align: right">
+      </label>
+      <span style="{{ varStyle }}">الفرق · Variance <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">{{ variance }}</span></span>
+      <sc-if value="{{ hasVar }}" hint-placeholder-val="{{ true }}">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">سبب الفرق (مطلوب) · Reason
+          <textarea rows="2" onInput="{{ onNote }}" placeholder="مثال: صرف لمواد تنظيف" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #F97316; border-radius: 8px; background: #0F1C2E; font: inherit; font-size: 14px; font-weight: 400; color: #E6EDF6; resize: none">{{ note }}</textarea>
+        </label>
+      </sc-if>
+    </section>
+    <sc-if value="{{ closed }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="padding: 14px 16px; border-radius: 12px; background: #0B1F3B; color: #FFFFFF; font-size: 14px; font-weight: 600">✓ أُقفلت اليومية · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">Z-26-0297</span></div>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 16px; background: #0F1C2E; border-top: 1px solid #22344B">
+    <sc-if value="{{ canClose }}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{ close }}" style="height: 52px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-size: 15px; font-weight: 600">إقفال اليومية · Close the day</button>
+    </sc-if>
+    <sc-if value="{{ blocked }}" hint-placeholder-val="{{ true }}">
+      <button type="button" disabled="" style="height: 52px; border-radius: 8px; border: 1px dashed #22344B; background: #08121F; color: #97A6B8; font: inherit; font-size: 15px; font-weight: 600; cursor: not-allowed">إقفال اليومية · Close the day</button>
+      <span style="font-size: 12px; color: #97A6B8; text-align: center">اكتب سبب الفرق أولاً · Explain the variance first</span>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { counted: '3,522.59', note: '', closed: false }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const c = parseFloat(String(this.state.counted).replace(/,/g, '')) || 0, v = Math.round((c - 3542.59) * 100) / 100, hasVar = v !== 0;
+    const ok = this.state.note.trim().length > 3, closed = this.state.closed;
+    return { counted: this.state.counted, onCount: (e) => this.setState({ counted: e.target.value }), variance: (v > 0 ? '+' : '') + fmt(v),
+      hasVar: hasVar && !closed, note: this.state.note, onNote: (e) => this.setState({ note: e.target.value }),
+      canClose: !closed && (!hasVar || ok), blocked: !closed && hasVar && !ok, closed, close: () => this.setState({ closed: true }),
+      cashBox: 'display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #0F1C2E; border-radius: 12px; ' + (hasVar ? 'border: 2px solid #F97316' : 'border: 1px solid #22344B'),
+      varStyle: 'font-size: 14px; font-weight: 600; color: ' + (hasVar ? '#FFB27A' : '#8CC2FF') };
+  }
+}
+</script>
+</body>
+</html>

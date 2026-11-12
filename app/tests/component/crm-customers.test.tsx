@@ -87,7 +87,7 @@ const AHMED = {
   phone: '+966 55 210 4471',
   email: 'ahmed@email.com',
   vehicles: 2,
-  spent: 'SAR 12,840',
+  spent: '12,840 SAR',
   last: '2 weeks ago',
 }
 
