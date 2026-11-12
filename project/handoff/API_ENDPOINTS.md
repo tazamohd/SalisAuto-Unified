@@ -93,6 +93,16 @@ Planned and not served. The live client throws `RepositoryError('unsupported')` 
 - `POST /platform/support-tickets` → body `CrTicketDraft`; assigns the ticket and stamps the SLA due time by priority (P1 1 h, P2 4 h, P3 24 h)
 - Incidents, release notes, security, analytics, billing, partners, staff and on-call: owned by the Control Room screens that need them, and added here when they are built.
 
+#### Control Room · requests group (Requests, Subscription review)
+Planned and not served; the live client throws `RepositoryError('unsupported')` for each, and both screens show a "not served yet" state. Shapes are in `rows-control-room.ts` under "Control Room · requests group".
+- `GET  /platform/requests` → `CrRequestsBoard` (open requests and those acted on, each with its tracking record: tab, owner, SLA due time, step, findings, the one action; the counts by filter and by tab; the bulk-approvable set; the viewer's staff id for «لي»). The SLA per tab is `REQUEST_SLA` in `apis-control-room.ts`: sign-up 4 h, plan change 1 working day, customization 2 working days, data import 24 h.
+- `POST /platform/requests/:id/action` → body `{}`; takes the request's one action and answers `CrRequestOutcome`; `409` if it was already acted on. `DELETE` the same path undoes it, including any tenant it admitted and the home-queue line it decided.
+- `GET  /platform/requests/:id/review` → `CrSignupReviewView`; `404` for a request that is not a sign-up. The CR and activity lines carry `officialCheck: { ref, state: 'not_connected' }` until G-05 / G-08 have an adapter. When this is built it should read the applicant's papers from `GET /platform/registrations/:id` (listed above) rather than duplicate them, and it must never report an authority's match that `POST /platform/registrations/:id/registry-check` did not return.
+- `POST /platform/requests/:id/decision` → body `CrReviewDecisionDraft` (`choice`: `approve` | `request_info` | `reject`, `message`, `notifyWhatsApp`); `422` with `field: 'message'` when asking for information or rejecting without a message; writes the audit row under the operator's name; `DELETE` undoes it.
+- `POST /platform/requests/:id/review/session` → books the onboarding session the sign-up's note asks for, answering `{ at }`; `409` if it is already booked; `DELETE` frees it.
+- The bulk suggestion on the requests page reuses `POST /platform/requests/approve` (above).
+- «حالات غرفة التحكم» (`Control-Room-States`) reads nothing: it is a reference of specimens.
+
 ## Subscription (tenant admin)
 - `GET  /subscription` — current plan + entitlements + usage
 - `GET  /subscription/plans`

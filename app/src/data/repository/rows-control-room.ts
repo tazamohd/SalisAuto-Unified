@@ -119,7 +119,11 @@ export interface CrTicketDraft {
 /* --------------------------------------------------------------- requests */
 
 /** What a tenant asked the platform for. */
-export type CrRequestKind = 'signup' | 'upgrade' | 'customization' | 'refund'
+export type CrRequestKind =
+  | 'signup' | 'upgrade' | 'customization' | 'refund'
+  // Control Room · requests group: a downgrade, a branch added to a plan, a
+  // data job (import, migration, copying set-up), a partner joining.
+  | 'downgrade' | 'branch' | 'data' | 'partner'
 
 export type CrRequestStatus = 'pending' | 'approved' | 'rejected'
 
@@ -271,3 +275,213 @@ export interface CrHome {
   nextSignup: CrRequestRow | null
   staff: CrStaffRow[]
 }
+
+/* ── Control Room · requests group ─────────────────────────────────────────
+ * «الطلبات» (Control-Room-Requests) and «مراجعة طلب اشتراك»
+ * (Control-Room-Review). A request keeps its `CrRequestRow`; what the queue
+ * needs on top of it (which tab, who owns it, when its SLA runs out, what the
+ * automatic checks found, the one action it offers) is its tracking record,
+ * keyed by the request id. */
+
+/** The tabs across the requests page. */
+export type CrRequestTrack = 'signup' | 'plan' | 'customization' | 'data' | 'partners'
+
+/** What exactly was asked for, finer than `CrRequestKind`: it picks the
+ *  chip, the line under the title and the action. */
+export type CrRequestTopic =
+  | 'subscription'
+  | 'trial'
+  | 'individual'
+  | 'plan_upgrade'
+  | 'plan_downgrade'
+  | 'branch_add'
+  | 'refund'
+  | 'invoice_template'
+  | 'template_import'
+  | 'custom_domain'
+  | 'custom_field'
+  | 'translation'
+  | 'customer_import'
+  | 'migration'
+  | 'setup_copy'
+  | 'insurer'
+  | 'fleet'
+  | 'supplier'
+
+/** «مسار كل طلب» — every request's path. The first two steps are automatic. */
+export type CrRequestStep = 'received' | 'auto_check' | 'review' | 'decision' | 'notified'
+
+/** The one action a request line offers. */
+export type CrRequestAction =
+  | 'approve'
+  | 'approve_discount'
+  | 'activate_trial'
+  | 'request_document'
+  | 'reject'
+  | 'refer_success'
+  | 'review_conversion'
+  | 'verify_domain'
+  | 'schedule'
+  | 'approve_skipping'
+  | 'book_session'
+  | 'run'
+
+/** What our own checks found on the papers a requester gave us. None of these
+ *  is an authority's answer: a CR or VAT number "passes the format check", a
+ *  licence is "on file" — the official checks (register rows G-05, G-08) are
+ *  not connected, and the screen says so rather than claiming a match. */
+export type CrRequestFinding =
+  | 'cr_vat_format_ok'
+  | 'cr_format_ok'
+  | 'vat_format_invalid'
+  | 'no_payment_method'
+  | 'cr_document_name_mismatch'
+  | 'needs_authorization'
+  | 'no_cr'
+  | 'home_based'
+  | 'licence_on_file'
+  | 'vat_certificate_mismatch'
+
+/** The action taken on a request this session, and what it did. Kept beside
+ *  the request so an Undo restores the line in place. */
+export interface CrRequestOutcome {
+  action: CrRequestAction
+  at: string
+  /** The operator who acted, as the session names them. */
+  byName: string
+  /** The staff member it went to (a referral to customer success). */
+  assigneeId: string | null
+  /** When a booked session or a scheduled job happens. */
+  scheduledFor: string | null
+  /** Rows a job processed (an import that skipped the invalid rows). */
+  count: number | null
+}
+
+export interface CrRequestTracking {
+  requestId: string
+  track: CrRequestTrack
+  topic: CrRequestTopic
+  action: CrRequestAction
+  /** The platform staff member responsible (`CrStaffRow.id`). */
+  ownerId: string | null
+  /** When the request's SLA runs out. */
+  dueAt: string
+  step: CrRequestStep
+  findings: CrRequestFinding[]
+  /** The plan a plan change starts from. */
+  fromPlan: CrPlan | null
+  trialDays: number | null
+  /** Customers in an import, vehicles in a fleet, users a partner asks for. */
+  quantity: number | null
+  /** Import rows that cannot be taken as they are. */
+  invalidRows: number | null
+  /** Workshops on SALIS a fleet already works with. */
+  linkedWorkshops: number | null
+  outcome: CrRequestOutcome | null
+}
+
+export interface CrRequestBoardRow {
+  request: CrRequestRow
+  tracking: CrRequestTracking
+}
+
+/** The four filter cards across the requests page. */
+export type CrRequestFilter = 'all' | 'mine' | 'due' | 'auto'
+
+/** Everything the requests page shows, in one read. */
+export interface CrRequestsBoard {
+  /** The staff member signed in, for «لي» (mine). */
+  viewerId: string | null
+  /** Open requests and the ones acted on this session, soonest SLA first. */
+  rows: CrRequestBoardRow[]
+  /** Open requests only. */
+  counts: {
+    all: number
+    mine: number
+    due: number
+    auto: number
+    byTrack: Record<CrRequestTrack, number>
+  }
+  /** Requests that passed every automatic check and need no person's
+   *  decision: the bulk suggestion. */
+  bulkApprovable: CrRequestRow[]
+  /** The sign-up the «مراجعة مفصلة» shortcut opens. */
+  nextSignup: CrRequestRow | null
+  staff: CrStaffRow[]
+}
+
+/** One line of the review's «التحقق» panel. */
+export type CrReviewCheckKey = 'cr' | 'vat' | 'signatory' | 'address' | 'activity' | 'payment' | 'risk' | 'note'
+
+export type CrReviewCheckState =
+  /** Our own format check passed; the authority's check is not connected. */
+  | 'format_valid'
+  | 'format_invalid'
+  /** The person confirmed the WhatsApp code we sent. */
+  | 'code_confirmed'
+  | 'code_pending'
+  /** As the applicant declared it; nothing checks it further. */
+  | 'as_declared'
+  /** An activity SALIS AUTO serves. */
+  | 'supported'
+  | 'unsupported'
+  | 'card_on_file'
+  | 'missing'
+  /** No match with a cancelled or overdue account on the platform. */
+  | 'low'
+  | 'high'
+  | 'needs_session'
+  | 'session_booked'
+
+export interface CrReviewCheck {
+  key: CrReviewCheckKey
+  state: CrReviewCheckState
+  /** The value as the applicant gave it — a number, a name, a sentence. */
+  value: string | null
+  valueAr: string | null
+  /** Set when the official answer belongs to an authority this platform has
+   *  no access to: the register row the screen points at. */
+  officialCheck: { ref: 'G-05' | 'G-08'; state: 'not_connected' } | null
+  /** How many branches the applicant placed on the map (address only). */
+  count: number | null
+  /** When a booked session happens (`session_booked`). */
+  at: string | null
+}
+
+export type CrReviewChoice = 'approve' | 'request_info' | 'reject'
+
+/** What «تأكيد القرار» sends. */
+export interface CrReviewDecisionDraft {
+  choice: CrReviewChoice
+  /** The message to the applicant, as the operator left it. */
+  message: string
+  notifyWhatsApp: boolean
+}
+
+export interface CrReviewDecision extends CrReviewDecisionDraft {
+  byName: string
+  at: string
+}
+
+/** A sign-up's review record. */
+export interface CrSignupReview {
+  requestId: string
+  checks: CrReviewCheck[]
+  users: number
+  startsOn: string
+  /** Days of the free start before the first invoice. */
+  firstInvoiceAfterDays: number
+  /** Who receives the set-up link: the authorized signatory. */
+  contact: { name: string; nameAr: string }
+  similarTenantId: string | null
+  decision: CrReviewDecision | null
+}
+
+/** Everything the review page shows, in one read. */
+export interface CrSignupReviewView {
+  request: CrRequestRow
+  tracking: CrRequestTracking | null
+  review: CrSignupReview
+  similarTenant: CrTenantRow | null
+}
+/* ── end Control Room · requests group ── */

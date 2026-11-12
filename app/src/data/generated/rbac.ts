@@ -414,6 +414,13 @@
 // PERMS moves. The other nineteen Control Room screens are added here, with
 // "superadmin" too, in the same change that routes each one.
 // ── end Control Room ──
+//
+// ── Control Room · requests group ──
+// "Control-Room-Requests", "Control-Room-Review" and "Control-Room-States"
+// are "superadmin", on the same terms as "Control-Room" above. The entries sit
+// beside it in SCREEN_MODULE with no marker there: port-design-data.mjs reads
+// that literal as JSON, so a comment inside it breaks the generator.
+// ── end Control Room · requests group ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -1389,6 +1396,9 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Notification-Settings": "settings",
   "System-Status": "settings",
   "Control-Room": "superadmin",
+  "Control-Room-Requests": "superadmin",
+  "Control-Room-Review": "superadmin",
+  "Control-Room-States": "superadmin",
   "Reception-Queue": "appointments",
   "Computer-Vision-QC": "jobcards",
   "Vehicle-Checklist": "jobcards",

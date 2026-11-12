@@ -34,6 +34,13 @@ import type {
   CrTicketDraft,
   CrTicketRow,
   CrUndoable,
+  // Control Room · requests group
+  CrRequestOutcome,
+  CrRequestTrack,
+  CrRequestTracking,
+  CrRequestsBoard,
+  CrReviewDecisionDraft,
+  CrSignupReviewView,
 } from './rows-control-room'
 import { RepositoryError } from './types'
 
@@ -59,6 +66,26 @@ export interface ControlRoomApi {
   createTicket(draft: CrTicketDraft): Promise<CrTicketCreated>
   /** The tenant directory. Live: `GET /platform/organizations`. */
   tenants(query?: { q?: string }): Promise<CrTenantRow[]>
+  // ── Control Room · requests group ──
+  /** «الطلبات»: open requests by tab, with their counts. */
+  requests(): Promise<CrRequestsBoard>
+  /** Take the one action a request line offers. */
+  actOnRequest(requestId: string, actor: CrActor): Promise<CrRequestActed>
+  /** «مراجعة طلب اشتراك»: one sign-up's checks and request. */
+  signupReview(requestId: string): Promise<CrSignupReviewView>
+  /** «تأكيد القرار»: approve, ask for information, or reject a sign-up. */
+  decideSignup(requestId: string, draft: CrReviewDecisionDraft, actor: CrActor): Promise<CrUndoable>
+  /** Book the onboarding session a sign-up's note asks for. */
+  bookReviewSession(requestId: string): Promise<CrSessionBooked>
+}
+
+// ── Control Room · requests group ──
+export interface CrRequestActed extends CrUndoable {
+  outcome: CrRequestOutcome
+}
+
+export interface CrSessionBooked extends CrUndoable {
+  at: string
 }
 
 /** How long before its SLA runs out a ticket counts as close to it. */
@@ -108,6 +135,22 @@ export function createLiveControlRoomApi(baseUrl: string): ControlRoomApi {
     async tenants(query = {}) {
       const list = await platform.listOrganizations({ q: query.q, pageSize: 100, sort: 'name', dir: 'asc' })
       return list.rows.map(tenantFromOrganization)
+    },
+    // ── Control Room · requests group ──
+    async requests() {
+      throw NOT_SERVED('the requests queue')
+    },
+    async actOnRequest() {
+      throw NOT_SERVED('request actions')
+    },
+    async signupReview() {
+      throw NOT_SERVED('sign-up reviews')
+    },
+    async decideSignup() {
+      throw NOT_SERVED('sign-up decisions')
+    },
+    async bookReviewSession() {
+      throw NOT_SERVED('onboarding sessions')
     },
   }
 }
@@ -339,8 +382,282 @@ export function createDemoControlRoomApi(seed: () => CrDemoData = () => seedCont
     return clone(rows)
   }
 
-  return { mode: 'demo', home, decide, approveRequests, createTicket, tenants }
+  return {
+    mode: 'demo',
+    home,
+    decide,
+    approveRequests,
+    createTicket,
+    tenants,
+    // Control Room · requests group
+    ...createDemoRequestsGroup(store),
+  }
 }
+
+/* ── Control Room · requests group ─────────────────────────────────────────
+ * The demo side of «الطلبات» and «مراجعة طلب اشتراك». Every write snapshots
+ * the records it touches and its `undo` puts those snapshots back, removes a
+ * tenant it admitted and clears the home-queue line it marked — so «تراجع»
+ * leaves the store exactly as it found it. Placed above `controlRoomApi`,
+ * which calls into it while the module loads. */
+
+/** The SLA each tab's requests get, as «المهل» states it. `workingDays` is
+ *  the platform team's working days (Sunday to Thursday). */
+export const REQUEST_SLA: Readonly<Record<Exclude<CrRequestTrack, 'partners'>, { hours: number } | { workingDays: number }>> = {
+  signup: { hours: 4 },
+  plan: { workingDays: 1 },
+  customization: { workingDays: 2 },
+  data: { hours: 24 },
+}
+
+const REQUEST_TRACKS: readonly CrRequestTrack[] = ['signup', 'plan', 'customization', 'data', 'partners']
+
+/** The next `weekday` (0 = Sunday) at `hour`:00 local time, strictly after
+ *  `from`. */
+export function nextWeekdayAt(from: Date, weekday: number, hour: number): Date {
+  const d = new Date(from)
+  d.setHours(hour, 0, 0, 0)
+  let ahead = (weekday - d.getDay() + 7) % 7
+  if (ahead === 0 && d.getTime() <= from.getTime()) ahead = 7
+  d.setDate(d.getDate() + ahead)
+  return d
+}
+
+function endOfDay(now: number): number {
+  const d = new Date(now)
+  d.setHours(23, 59, 59, 999)
+  return d.getTime()
+}
+
+/** Not yet acted on: what the counts and the bulk suggestion cover. */
+const isOpen = (request: CrRequestRow, tracking: CrRequestTracking) => request.status === 'pending' && !tracking.outcome
+
+function createDemoRequestsGroup(store: () => DemoState) {
+  const group = () => store().data.requestsGroup
+  const liveTracking = (requestId: string): CrRequestTracking => {
+    const tracking = group().tracking.find((t) => t.requestId === requestId)
+    if (!tracking) throw new RepositoryError('not_found', `Request ${requestId} was not found.`, { status: 404 })
+    return tracking
+  }
+  const conflict = () => new RepositoryError('conflict', 'This request has already been acted on.', { status: 409 })
+
+  /** Admits a sign-up as a tenant; returns the inverse. */
+  const admit = (request: CrRequestRow, users: number): (() => void) => {
+    const { data } = store()
+    const tenant: CrTenantRow = {
+      id: `t-${request.id}`,
+      name: request.tenantName,
+      nameAr: request.tenantNameAr,
+      city: request.city,
+      cityAr: request.cityAr,
+      plan: request.plan ?? 'starter',
+      status: 'active',
+      branches: request.branches,
+      users: { total: users, active: 0 },
+      mrrHalalas: request.amountHalalas,
+      lastActiveAt: null,
+      createdAt: new Date().toISOString(),
+    }
+    data.tenants.push(tenant)
+    request.tenantId = tenant.id
+    return () => {
+      const index = data.tenants.findIndex((t) => t.id === tenant.id)
+      if (index >= 0) data.tenants.splice(index, 1)
+    }
+  }
+
+  /** A decided request also decides its home-queue line, as the bulk
+   *  approval does; returns the inverse. */
+  const markHomeLine = (requestId: string): (() => void) => {
+    const { data, outcomes } = store()
+    const line = `request:${requestId}`
+    if (!data.queue.includes(line) || outcomes[line]) return () => undefined
+    outcomes[line] = { decisionId: line, assigneeId: null, assigneeName: null, at: new Date().toISOString() }
+    return () => {
+      delete store().outcomes[line]
+    }
+  }
+
+  /** Snapshots a request and its tracking; the inverse restores both. */
+  const snapshot = (request: CrRequestRow, tracking: CrRequestTracking | null) => {
+    const before = clone({ request, tracking })
+    return () => {
+      Object.assign(request, before.request)
+      if (tracking && before.tracking) Object.assign(tracking, before.tracking)
+    }
+  }
+
+  const usersFor = (requestId: string) => group().reviews.find((r) => r.requestId === requestId)?.users ?? 1
+
+  const requests = async (): Promise<CrRequestsBoard> => {
+    const { data } = store()
+    const now = Date.now()
+    const dayEnd = endOfDay(now)
+    const g = group()
+    const rows = g.tracking
+      .map((tracking) => ({ request: find(data.requests, tracking.requestId, 'Request'), tracking }))
+      .filter(({ request, tracking }) => request.status === 'pending' || tracking.outcome !== null)
+      .sort((a, b) => Date.parse(a.tracking.dueAt) - Date.parse(b.tracking.dueAt))
+    const open = rows.filter(({ request, tracking }) => isOpen(request, tracking))
+    const byTrack = Object.fromEntries(
+      REQUEST_TRACKS.map((key) => [key, open.filter((r) => r.tracking.track === key).length]),
+    ) as Record<CrRequestTrack, number>
+    const openIds = new Set(open.map((r) => r.request.id))
+    const reviewed = new Set(g.reviews.map((r) => r.requestId))
+    return clone({
+      viewerId: g.viewerId,
+      rows,
+      counts: {
+        all: open.length,
+        mine: open.filter((r) => r.tracking.ownerId === g.viewerId).length,
+        due: open.filter((r) => Date.parse(r.tracking.dueAt) <= dayEnd).length,
+        auto: open.filter((r) => r.request.autoChecksPassed).length,
+        byTrack,
+      },
+      bulkApprovable: data.requests.filter((r) => r.bulkEligible && openIds.has(r.id)),
+      nextSignup:
+        open.find((r) => r.request.kind === 'signup' && r.request.autoChecksPassed && reviewed.has(r.request.id))?.request ?? null,
+      staff: data.staff,
+    })
+  }
+
+  const actOnRequest = async (requestId: string, actor: CrActor): Promise<CrRequestActed> => {
+    const { data } = store()
+    const tracking = liveTracking(requestId)
+    const request = find(data.requests, requestId, 'Request')
+    if (!isOpen(request, tracking)) throw conflict()
+
+    const reverts = [snapshot(request, tracking)]
+    const now = new Date()
+    const outcome: CrRequestOutcome = {
+      action: tracking.action,
+      at: now.toISOString(),
+      byName: actor.name,
+      assigneeId: null,
+      scheduledFor: null,
+      count: null,
+    }
+    switch (tracking.action) {
+      case 'approve':
+      case 'approve_discount':
+      case 'activate_trial':
+      case 'approve_skipping':
+      case 'run':
+        request.status = 'approved'
+        tracking.step = 'notified'
+        if (request.kind === 'signup') reverts.push(admit(request, usersFor(requestId)))
+        if (tracking.action === 'approve_skipping' && tracking.quantity !== null) {
+          outcome.count = tracking.quantity - (tracking.invalidRows ?? 0)
+        }
+        reverts.push(markHomeLine(requestId))
+        break
+      case 'reject':
+        request.status = 'rejected'
+        tracking.step = 'notified'
+        reverts.push(markHomeLine(requestId))
+        break
+      case 'refer_success': {
+        const success = data.staff.find((s) => s.role === 'success') ?? null
+        tracking.ownerId = success?.id ?? tracking.ownerId
+        outcome.assigneeId = success?.id ?? null
+        break
+      }
+      case 'schedule':
+        /* A translation goes into next week's batch, which starts Sunday. */
+        outcome.scheduledFor = nextWeekdayAt(now, 0, 9).toISOString()
+        break
+      case 'book_session':
+        /* A migration runs in the quiet hours before the weekend: Friday 2 am. */
+        outcome.scheduledFor = nextWeekdayAt(now, 5, 2).toISOString()
+        break
+      case 'request_document':
+      case 'review_conversion':
+      case 'verify_domain':
+        tracking.step = 'review'
+        break
+    }
+    tracking.outcome = outcome
+    return {
+      outcome: clone(outcome),
+      async undo() {
+        for (const revert of [...reverts].reverse()) revert()
+      },
+    }
+  }
+
+  const signupReview = async (requestId: string): Promise<CrSignupReviewView> => {
+    const { data } = store()
+    const request = find(data.requests, requestId, 'Request')
+    const review = group().reviews.find((r) => r.requestId === requestId)
+    if (request.kind !== 'signup' || !review) {
+      throw new RepositoryError('not_found', `Request ${requestId} has no sign-up review.`, { status: 404 })
+    }
+    return clone({
+      request,
+      tracking: group().tracking.find((t) => t.requestId === requestId) ?? null,
+      review,
+      similarTenant: data.tenants.find((t) => t.id === review.similarTenantId) ?? null,
+    })
+  }
+
+  const decideSignup = async (requestId: string, draft: CrReviewDecisionDraft, actor: CrActor): Promise<CrUndoable> => {
+    const { data } = store()
+    const request = find(data.requests, requestId, 'Request')
+    const review = group().reviews.find((r) => r.requestId === requestId)
+    if (request.kind !== 'signup' || !review) {
+      throw new RepositoryError('not_found', `Request ${requestId} has no sign-up review.`, { status: 404 })
+    }
+    const tracking = group().tracking.find((t) => t.requestId === requestId) ?? null
+    if (request.status !== 'pending' || review.decision || tracking?.outcome) throw conflict()
+    const message = draft.message.trim()
+    if (draft.choice !== 'approve' && !message) {
+      throw new RepositoryError('validation_failed', 'Say what is missing, or why the request is refused.', { field: 'message', status: 422 })
+    }
+
+    const reviewBefore = clone(review)
+    const reverts = [snapshot(request, tracking), () => void Object.assign(review, reviewBefore)]
+    const at = new Date().toISOString()
+    const action = draft.choice === 'approve' ? 'approve' : draft.choice === 'reject' ? 'reject' : 'request_document'
+    if (draft.choice === 'approve') {
+      request.status = 'approved'
+      reverts.push(admit(request, review.users))
+    } else if (draft.choice === 'reject') {
+      request.status = 'rejected'
+    }
+    if (draft.choice !== 'request_info') reverts.push(markHomeLine(requestId))
+    if (tracking) {
+      tracking.step = draft.choice === 'request_info' ? 'review' : 'notified'
+      tracking.outcome = { action, at, byName: actor.name, assigneeId: null, scheduledFor: null, count: null }
+    }
+    review.decision = { choice: draft.choice, message, notifyWhatsApp: draft.notifyWhatsApp, byName: actor.name, at }
+    return {
+      async undo() {
+        for (const revert of [...reverts].reverse()) revert()
+      },
+    }
+  }
+
+  const bookReviewSession = async (requestId: string): Promise<CrSessionBooked> => {
+    const review = group().reviews.find((r) => r.requestId === requestId)
+    const note = review?.checks.find((c) => c.key === 'note')
+    if (!review || !note) throw new RepositoryError('not_found', `Request ${requestId} asks for no session.`, { status: 404 })
+    if (note.state !== 'needs_session') throw new RepositoryError('conflict', 'The session is already booked.', { status: 409 })
+    const before = clone(note)
+    /* The onboarding team books the first free morning of the week. */
+    const at = nextWeekdayAt(new Date(), 0, 10).toISOString()
+    note.state = 'session_booked'
+    note.at = at
+    return {
+      at,
+      async undo() {
+        Object.assign(note, before)
+      },
+    }
+  }
+
+  return { requests, actOnRequest, signupReview, decideSignup, bookReviewSession }
+}
+/* ── end Control Room · requests group ── */
 
 /** The one Control Room client the screens use. */
 export const controlRoomApi: ControlRoomApi = API_URL ? createLiveControlRoomApi(API_URL) : createDemoControlRoomApi()

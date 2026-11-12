@@ -139,3 +139,161 @@ export function useCrText() {
     [component, componentState, channel, priority, requester, plan, name, firstName, clock],
   )
 }
+
+/* ── Control Room · requests group ─────────────────────────────────────────
+ * Words for «الطلبات» and «مراجعة طلب اشتراك»: tabs, actions, what the checks
+ * found. One literal per case, as above. The imports sit here, not at the
+ * top, so this block stays self-contained for the merge. */
+import type {
+  CrRequestAction,
+  CrRequestFinding,
+  CrRequestTrack,
+  CrReviewCheckKey,
+  CrReviewCheckState,
+} from '@/data/repository/rows-control-room'
+import type { StatusTone } from '@/components/ui/StatusChip'
+
+export function useCrRequestText() {
+  const { t } = usePreferences()
+
+  const track = useCallback(
+    (code: CrRequestTrack): string => {
+      switch (code) {
+        case 'signup':
+          return t('New subscription')
+        case 'plan':
+          return t('Plan change')
+        case 'customization':
+          return t('Customization')
+        case 'data':
+          return t('Data & branches')
+        case 'partners':
+          return t('Partners')
+      }
+    },
+    [t],
+  )
+
+  const action = useCallback(
+    (code: CrRequestAction): string => {
+      switch (code) {
+        case 'approve':
+          return t('Approve')
+        case 'approve_discount':
+          return t('Approve discount')
+        case 'activate_trial':
+          return t('Activate the trial')
+        case 'request_document':
+          return t('Request a document')
+        case 'reject':
+          return t('Reject with the reason')
+        case 'refer_success':
+          return t('Refer to customer success')
+        case 'review_conversion':
+          return t('Review the conversion')
+        case 'verify_domain':
+          return t('Verify the domain')
+        case 'schedule':
+          return t('Put on the schedule')
+        case 'approve_skipping':
+          return t('Approve, skipping those rows')
+        case 'book_session':
+          return t('Book a session')
+        case 'run':
+          return t('Run it')
+      }
+    },
+    [t],
+  )
+
+  const finding = useCallback(
+    (code: CrRequestFinding): string => {
+      switch (code) {
+        case 'cr_vat_format_ok':
+          return t('CR and VAT numbers pass the format checks')
+        case 'cr_format_ok':
+          return t('CR number passes the format check')
+        case 'vat_format_invalid':
+          return t('VAT number fails the format check')
+        case 'no_payment_method':
+          return t('No payment method entered')
+        case 'cr_document_name_mismatch':
+          return t('The name on the CR document differs from the request')
+        case 'needs_authorization':
+          return t('Needs a letter of authorization')
+        case 'no_cr':
+          return t('No commercial registration')
+        case 'home_based':
+          return t('Home-based, with no workshop premises')
+        case 'licence_on_file':
+          return t('Licence number on file · official check not connected')
+        case 'vat_certificate_mismatch':
+          return t('VAT certificate does not match the trade name')
+      }
+    },
+    [t],
+  )
+
+  const checkKey = useCallback(
+    (code: CrReviewCheckKey): string => {
+      switch (code) {
+        case 'cr':
+          return t('Commercial registration')
+        case 'vat':
+          return t('VAT number')
+        case 'signatory':
+          return t('Authorized signatory')
+        case 'address':
+          return t('National address')
+        case 'activity':
+          return t('Activity')
+        case 'payment':
+          return t('Payment method')
+        case 'risk':
+          return t('Risk check')
+        case 'note':
+          return t('Note')
+      }
+    },
+    [t],
+  )
+
+  /** The chip a check line carries: blue for what stands, orange for what
+   *  needs a person. */
+  const checkState = useCallback(
+    (code: CrReviewCheckState): { label: string; tone: StatusTone } => {
+      switch (code) {
+        case 'format_valid':
+          return { label: t('Format valid'), tone: 'progress' }
+        case 'format_invalid':
+          return { label: t('Format invalid'), tone: 'attention' }
+        case 'code_confirmed':
+          return { label: t('Code confirmed'), tone: 'done' }
+        case 'code_pending':
+          return { label: t('Code not confirmed'), tone: 'attention' }
+        case 'as_declared':
+          return { label: t('As declared'), tone: 'neutral' }
+        case 'supported':
+          return { label: t('Allowed'), tone: 'done' }
+        case 'unsupported':
+          return { label: t('Outside what SALIS serves'), tone: 'attention' }
+        case 'card_on_file':
+          return { label: t('Card on file'), tone: 'done' }
+        case 'missing':
+          return { label: t('Not provided'), tone: 'attention' }
+        case 'low':
+          return { label: t('Low risk'), tone: 'progress' }
+        case 'high':
+          return { label: t('High risk'), tone: 'attention' }
+        case 'needs_session':
+          return { label: t('Needs a session'), tone: 'attention' }
+        case 'session_booked':
+          return { label: t('Session booked'), tone: 'done' }
+      }
+    },
+    [t],
+  )
+
+  return useMemo(() => ({ track, action, finding, checkKey, checkState }), [track, action, finding, checkKey, checkState])
+}
+/* ── end Control Room · requests group ── */
