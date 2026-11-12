@@ -1,18 +1,19 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { Section, StatRow } from '@/components/shell/FeatureScreen'
+import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { MobileActionBar, MobileCardHeader, MobileCardRow, MobileSubHeader } from '@/components/shell/MobileShell'
 import { useMobileNav } from '@/components/shell/mobile-chrome'
 import { Badge } from '@/components/ui/Badge'
+import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
+import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -25,7 +26,7 @@ import {
   ServerScopeNote,
 } from '@/screens/accounting/ReportControls'
 import { downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
-import { AccountSummary, NoFeedSummary, NoSourcePanel, type Statement } from './bank-recon-parts'
+import { AccountSummary, NoSourcePanel, type Statement } from './bank-recon-parts'
 import {
   MATCH_KIND_LABEL,
   MATCH_REASON_LABEL,
@@ -40,12 +41,29 @@ import { ImportSection } from './BankImportSection'
 
 /** Bank reconciliation — the BankRecon boards in `project/workshop-flow/`.
  *
- *  Desktop: breadcrumb and title over two columns — the open statement lines
- *  awaiting a decision, and the account they belong to with its matched count.
- *  Phone: `MobileSubHeader` over one scroller over `MobileActionBar`, the same
- *  sections stacked; `/bank-reconciliation` is in `OWNS_MOBILE_CHROME`. The
- *  book side, which the boards do not draw, stays below the board's sections:
- *  it is the list the match draws its receipts from.
+ *  Desktop: the design's own chrome — `FeatureHeader` (icon, title, subtitle,
+ *  the export and print) over `StatRow`'s four counts — then two columns: the
+ *  open statement lines awaiting a decision, and the account they belong to
+ *  with its matched count. Phone: `MobileSubHeader` over one scroller over
+ *  `MobileActionBar`, the same sections stacked; `/bank-reconciliation` is in
+ *  `OWNS_MOBILE_CHROME`. The book side, which the boards do not draw, stays
+ *  below the board's sections: it is the list the match draws its receipts
+ *  from.
+ *
+ *  The chrome here is main's, the panels are this branch's — the composition
+ *  the owner asked for. The merge that brought the Workshop Flow design port
+ *  onto this branch spliced both versions of this file together; resolving it
+ *  restored these panels (the functional superset: a real import, a ranked
+ *  match queue, and the payment / journal-entry match targets of
+ *  `0155_bank_statement_match_targets.sql`) on the pre-port chrome — a
+ *  hand-rolled breadcrumb and an `<h1>`, with no stats strip. That is now
+ *  replaced by `FeatureHeader` and `StatRow`, which is what the port drew, and
+ *  the breadcrumb is the shared `BreadcrumbNav` rather than markup of its own.
+ *  Receipt and match states are `StatusChip`, the port's status vocabulary and
+ *  already the convention on the other finance screens; the chips that are not
+ *  states — a line's direction, "Best match", a suggestion's reasons — stay
+ *  `Badge`, because the port specified no status tone for them and "money out"
+ *  is not a condition anyone must act on.
  *
  *  Reconciliation is a two-sided match: the cash the system recorded (its
  *  receipts) against the lines a bank statement reports. This screen shows the
@@ -63,22 +81,31 @@ import { ImportSection } from './BankImportSection'
 
 type Receipt = RowOf<'receipts'> & { _id?: string }
 
-/* Colours as `rgb()` rather than hex on purpose: the design-token guard scans
- * for hex literals, and these tints already live as tokens — cleared/settled is
- * brand blue, pending is warning orange, bounced is neutral. No green or red. */
-const RECEIPT_STATUS: Record<string, readonly [string, string]> = {
-  cleared: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  bounced: ['var(--tint-neutral)', 'var(--text-muted)'],
+/** Cleared is finished; pending and bounced both need someone to act
+ *  (MASTER §2: attention). Told apart by the word, never by colour alone. */
+const RECEIPT_TONE: Record<string, StatusTone> = {
+  cleared: 'done',
+  pending: 'attention',
+  bounced: 'attention',
 }
 
 function ReceiptStatus({ value }: { value: string }) {
   const { t } = usePreferences()
-  const [bg, fg] = RECEIPT_STATUS[value] ?? RECEIPT_STATUS.pending
   return (
-    <Badge background={bg} color={fg}>
+    <StatusChip tone={RECEIPT_TONE[value] ?? 'attention'}>
       {t(value[0].toUpperCase() + value.slice(1))}
-    </Badge>
+    </StatusChip>
+  )
+}
+
+/** A statement line's two states. Two call sites — the desktop column and the
+ *  phone card — so it is a component rather than the same ternary twice. */
+function MatchStatus({ matched }: { matched: boolean }) {
+  const { t } = usePreferences()
+  return matched ? (
+    <StatusChip tone="done">{t('Matched')}</StatusChip>
+  ) : (
+    <StatusChip tone="attention">{t('Unreconciled')}</StatusChip>
   )
 }
 
@@ -99,6 +126,25 @@ export function BankReconciliation() {
       ),
     [receipts, from, to],
   )
+
+  /* The board's four counts. Counts, never sums: the server returns no
+   * balance for a statement and the browser does not add money up. */
+  const cleared = rows.filter((receipt) => receipt.status === 'cleared').length
+  const pending = rows.length - cleared
+  const unmatched = statementRows.filter((line) => !line.matched).length
+  const stats: Stat[] = [
+    { label: 'Receipts in view', value: rows.length, caption: 'Recorded cash items', icon: 'Receipt' },
+    { label: 'Marked cleared', value: cleared, caption: 'System status, not a bank match', tone: 'info' },
+    { label: 'Awaiting clearance', value: pending, caption: 'Not yet cleared', tone: 'warning' },
+    isLive
+      ? {
+          label: 'Statement lines',
+          value: statementRows.length,
+          caption: `${unmatched} ${t('unreconciled')}`,
+          tone: unmatched > 0 ? 'warning' : 'info',
+        }
+      : { label: 'Statement lines', value: '—', caption: 'No bank feed connected' },
+  ]
 
   const exportRows = () => {
     const csv = toCsv(
@@ -149,7 +195,13 @@ export function BankReconciliation() {
       onRetry={() => void statements.refetch()}
     />
   ) : null
-  const summary = isLive ? <AccountSummary lines={statementRows} /> : <NoFeedSummary />
+  /* Per account, with the period each covers — a breakdown the counts strip
+   *  does not carry. On the fixtures there is no account and nothing to break
+   *  down, and `StatRow`'s fourth card already says "Statement lines —, no bank
+   *  feed connected", so there is no second card here saying it again:
+   *  `NoFeedSummary`, which was that card, is gone from `bank-recon-parts.tsx`.
+   *  It existed because this branch's version drew no counts strip at all. */
+  const summary = isLive ? <AccountSummary lines={statementRows} /> : null
   const book = (
     <BookSide
       rows={rows}
@@ -164,6 +216,8 @@ export function BankReconciliation() {
   if (isMobile) {
     return (
       <MobileLayout statements={statementRows} actions={actions}>
+        {/* The board carries its counts on the phone too, above the sections. */}
+        <StatRow stats={stats} />
         {decision}
         {summary}
         {record}
@@ -174,26 +228,24 @@ export function BankReconciliation() {
 
   return (
     <div className="flex w-full max-w-[1240px] flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-label text-muted">
-          <Link to="/profit-analysis" className="text-muted no-underline hover:text-salis-blue">
-            {t('Finance')}
-          </Link>
-          <span aria-hidden>/</span>
-          <span aria-current="page" className="text-body">
-            {t('Bank Reconciliation')}
-          </span>
-        </nav>
-        <div className="flex flex-wrap gap-2">{actions}</div>
-      </div>
-      <div className="flex flex-col gap-1">
-        <h1 className="m-0 font-display text-title-xl text-heading">{t('Bank Reconciliation')}</h1>
-        <span className="text-copy text-muted">{t('Recorded cash against the bank statement')}</span>
-      </div>
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <BreadcrumbNav items={[{ label: 'Finance', to: '/profit-analysis' }, { label: 'Bank Reconciliation' }]} />
+      <FeatureHeader
+        icon="Landmark"
+        title={t('Bank Reconciliation')}
+        subtitle={t('Recorded cash against the bank statement')}
+        actions={actions}
+      />
+      <StatRow stats={stats} />
+      {summary ? (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="flex min-w-0 flex-col gap-6">{decision}</div>
+          <div className="flex min-w-0 flex-col gap-6">{summary}</div>
+        </div>
+      ) : (
+        /* No statement source: nothing to break down per account, so the
+         * decision panel takes the full width rather than leaving a gap. */
         <div className="flex min-w-0 flex-col gap-6">{decision}</div>
-        <div className="flex min-w-0 flex-col gap-6">{summary}</div>
-      </div>
+      )}
       {record}
       {book}
     </div>
@@ -718,16 +770,7 @@ function StatementSection({
     },
     {
       header: 'Status',
-      cell: (l) =>
-        l.matched ? (
-          <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-            {t('Matched')}
-          </Badge>
-        ) : (
-          <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
-            {t('Unreconciled')}
-          </Badge>
-        ),
+      cell: (l) => <MatchStatus matched={l.matched} />,
     },
     {
       header: 'Book entry',
@@ -767,17 +810,7 @@ function StatementSection({
             <>
               <MobileCardHeader
                 title={l.description}
-                trailing={
-                  l.matched ? (
-                    <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                      {t('Matched')}
-                    </Badge>
-                  ) : (
-                    <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
-                      {t('Unreconciled')}
-                    </Badge>
-                  )
-                }
+                trailing={<MatchStatus matched={l.matched} />}
               />
               <MobileCardRow label={t('Reference')}>
                 <span className="font-mono" dir="ltr">

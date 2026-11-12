@@ -110,21 +110,6 @@ export function AccountSummary({ lines }: { lines: readonly Statement[] }) {
   )
 }
 
-/** The fixture state of the board's right section: no statement source, so no
- *  account and no count — an em dash, never a sum of the book side. */
-export function NoFeedSummary() {
-  const { t } = usePreferences()
-  return (
-    <Card className="flex flex-col gap-1 p-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="m-0 text-copy text-body">{t('Statement lines')}</p>
-        <p className="m-0 font-mono text-title-sm text-heading">—</p>
-      </div>
-      <p className="m-0 text-label text-muted">{t('No bank feed connected')}</p>
-    </Card>
-  )
-}
-
 /** The fixture state of the board's left section: there is nothing to decide
  *  because no statement source is connected, and it says which collection is
  *  missing rather than drawing pretend lines. */

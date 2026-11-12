@@ -180,6 +180,30 @@ describe('bank reconciliation', () => {
     expect(screen.getByRole('button', { name: 'Import statement' })).toBeDisabled()
   })
 
+  /* The design port's chrome, which a bad merge resolution had left off this
+     screen: the feature header and the counts strip, with the panels this
+     branch built mounted on them. */
+  it('wears the design chrome: feature header, counts strip, status chips', async () => {
+    const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
+    renderScreen(BankReconciliation, { role: 'accountant' })
+
+    // FeatureHeader and the shared BreadcrumbNav, not hand-rolled markup.
+    expect(screen.getByRole('heading', { level: 1, name: 'Bank Reconciliation' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument()
+
+    // StatRow's four cards; StatCard labels each as a group.
+    for (const label of ['Receipts in view', 'Marked cleared', 'Awaiting clearance', 'Statement lines']) {
+      expect(screen.getByRole('group', { name: label })).toBeInTheDocument()
+    }
+
+    // A receipt's state is a StatusChip and reads as a word, not a colour.
+    expect(screen.getByText('Cleared')).toBeInTheDocument()
+
+    // The counts strip is the only place the statement-line count is drawn:
+    // the card that used to repeat it beside the panels is gone.
+    expect(screen.getAllByText('Statement lines')).toHaveLength(1)
+  })
+
   it('does not add up the receipts into a cleared-cash total', async () => {
     const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
     renderScreen(BankReconciliation, { role: 'accountant' })
