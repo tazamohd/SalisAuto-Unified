@@ -26,20 +26,20 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 281 | 12 | 44 | 0 | 108 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 281 | 12 | 45 | 0 | 108 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 24 | 9 | 4 | 0 | 43 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 18 | 0 | 43 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 66 | 9 | 11 | 6 | 31 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 38 | 8 | 15 | 4 | 18 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 43 | 8 | 19 | 4 | 19 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 60 | 9 | 10 | 0 | 70 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 23 | 183 | 5 | 35 | 0 | 40 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 23 | 183 | 5 | 36 | 0 | 40 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 41 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 33 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 1 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 71 | 10 | 8 | 4 | 16 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 15 | 59 | 0 | 9 |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 15 | 63 | 0 | 9 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 6 | 22 | 0 | 16 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 247 | 14 | 54 | 0 | 104 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 249 | 14 | 55 | 0 | 105 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 23 | 0 | 30 | 0 | 31 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 40 | 0 | 4 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 21 | 0 | 11 | 0 | 7 |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (171 of 1456)
+### Endpoints with no linked test (171 of 1463)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 

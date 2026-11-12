@@ -8,38 +8,38 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 458 |
-| product | 399 |
+| capabilities | 469 |
+| product | 410 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 458 |
+| rendered | 469 |
 | placeholder | 0 |
 | designed mobile owed | 1 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 311 |
-| e2e covered | 458 |
-| content asserted | 458 |
+| data backed | 323 |
+| e2e covered | 469 |
+| content asserted | 469 |
 | rendered without assertion | 0 |
-| has loading state | 315 |
-| has error state | 307 |
-| has empty state | 320 |
-| has success state | 85 |
-| axe swept | 458 |
+| has loading state | 327 |
+| has error state | 319 |
+| has empty state | 332 |
+| has success state | 86 |
+| axe swept | 469 |
 | success state owed | 0 |
-| tablet verified | 458 |
-| arabic verified | 458 |
+| tablet verified | 469 |
+| arabic verified | 469 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 68 |
-| crud read | 222 |
-| crud update | 66 |
-| crud delete | 43 |
+| crud create | 69 |
+| crud read | 225 |
+| crud update | 67 |
+| crud delete | 44 |
 | unregistered designs | 0 |
 | orphan screen files | 6 |
 | production ready | 26 |
@@ -49,7 +49,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 335 | 335 | 0 | 1 | 335 |
+| app | 346 | 346 | 0 | 1 | 346 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
@@ -75,7 +75,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Parts & inventory | 10 | G6 | `████████████████████` 100% | 10 | 10 |
 | Public website | 17 | G11 | `████████████████████` 100% | 40 | 40 |
 | Procurement | 11 | G6 | `████████████████████` 100% | 1 | 1 |
-| Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 224 | 224 |
+| Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 235 | 235 |
 
 ## By RBAC module
 
@@ -93,17 +93,18 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crm | 26 | 26 |
 | customers | 4 | 4 |
 | dashboard | 12 | 12 |
-| estimates | 10 | 10 |
+| estimates | 11 | 11 |
 | execreports | 11 | 11 |
 | hr | 13 | 13 |
-| insurance | 1 | 1 |
+| insurance | 2 | 2 |
 | inventory | 11 | 11 |
 | invoices | 7 | 7 |
 | jobcards | 29 | 29 |
 | kiosk | 1 | 1 |
-| network | 13 | 13 |
+| network | 14 | 14 |
 | partnerfleet | 5 | 5 |
 | partnerinsurer | 7 | 7 |
+| partnerlinks | 4 | 4 |
 | partnerportal | 2 | 2 |
 | partnersupplier | 5 | 5 |
 | payments | 3 | 3 |
@@ -111,7 +112,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | portalprocure | 2 | 2 |
 | portalsupplier | 3 | 3 |
 | portaltech | 10 | 10 |
-| procurement | 15 | 15 |
+| procurement | 19 | 19 |
 | quality | 2 | 2 |
 | reports | 6 | 6 |
 | safety | 1 | 1 |

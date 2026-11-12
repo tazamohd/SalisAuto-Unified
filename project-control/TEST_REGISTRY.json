@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 724,
-    "cases": 7793,
+    "suites": 729,
+    "cases": 7861,
     "byKind": {
       "INVENTORY_INTEGRITY": 301,
       "ACCESSIBILITY": 9,
       "E2E": 490,
       "FINANCIAL_INTEGRITY": 378,
       "SECURITY": 328,
-      "UNIT_OR_API": 5880,
+      "UNIT_OR_API": 5948,
       "CONTRACT": 389,
       "DATA_FIDELITY": 18
     }
@@ -3629,6 +3629,23 @@
         "returns the same mockRepository reference when no base URL is set",
         "returns an HTTP repository — different reference, same shape — when a base URL is set",
         "returns the same mockRepository across repeated no-op calls"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-DATA-REPOSITORY-APIS-WORKSHOP-PARTNERS-TEST-TS",
+      "file": "app/src/data/repository/apis-workshop-partners.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "workshopPartnersApi"
+      ],
+      "cases": [
+        "reads the links and the directory with the search and kind in the query",
+        "sends an invitation, an answer and a revoke as POSTs with their bodies",
+        "ties a vendor with or without an existing supplier, and unties with DELETE"
       ],
       "caseCount": 3,
       "touches": [],
@@ -9572,6 +9589,28 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-INSURER-REVIEWS-TEST-TSX",
+      "file": "app/tests/insurer-reviews.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the insurer review as the workshop reads it",
+        "the insurer reviews list on the fixture build"
+      ],
+      "cases": [
+        "shows each line with the verdict, the amount and the reason the insurer gave",
+        "shows who decided, the insurer note, the survey and the invoice mismatch",
+        "shows lines as not ruled yet while the insurer is still looking, and no settlement",
+        "never renders an insurer-internal referral that reached it",
+        "names the API it needs instead of inventing a review"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
       "file": "app/tests/inventory-branch-stock.test.tsx",
       "kind": "INVENTORY_INTEGRITY",
@@ -13467,6 +13506,49 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-WORKSHOP-FLEET-TEST-TSX",
+      "file": "app/tests/workshop-fleet.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "fleet service requests",
+        "fleet estimate approvals",
+        "the fleet part of an estimate",
+        "fleet accounts",
+        "refusals the server words in English"
+      ],
+      "cases": [
+        "accepts with a slot and a note, then opens the booking form for the tied customer",
+        "refuses to decline without a reason and sends nothing",
+        "declines with the reason and shows the server wording when it was already answered",
+        "offers booking again on an accepted request and says when no account is tied",
+        "shows an empty state when nothing is waiting",
+        "says the user is offline and offers a retry",
+        "does not call the server for a role without fleet partner access",
+        "renders in Arabic",
+        "lists the fleet decision with its reason and says the estimate is unchanged",
+        "shows an empty state with the way forward",
+        "sends a sent estimate to the fleet tied to its customer",
+        "shows what the fleet decided without offering to apply it, and flags a changed total",
+        "does not offer to send an estimate that has not gone to the customer",
+        "points to the account tie when the customer has none",
+        "says so when the decision cannot be loaded",
+        "lists the ties",
+        "ties the customer account of a fleet record to a linked fleet partner",
+        "cannot tie a customer that is not on a fleet record",
+        "shows the fleet the customer account is tied to on the customer screen panel",
+        "does not read fleet ties for a role without partner link access",
+        "have an Arabic translation each, so an Arabic user is not shown English"
+      ],
+      "caseCount": 21,
+      "touches": [],
+      "touchesRoles": [
+        "supplier",
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-WORKSHOP-FLOOR-BOARD-LIVE-TEST-TSX",
       "file": "app/tests/workshop-floor-board-live.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13632,6 +13714,55 @@
       "caseCount": 3,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-SUPPLIER-SCREENS-TEST-TSX",
+      "file": "app/tests/workshop-supplier-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Workshop-Supplier-Offers",
+        "Workshop-Supplier-Deliveries",
+        "Workshop-Supplier-Invoice"
+      ],
+      "cases": [
+        "compares the original and commercial price and accepts the cheapest covering offer",
+        "refuses a quantity above what the supplier has",
+        "shows Arabic supplier names in an Arabic session",
+        "says a role without the parts-network grant cannot open it, and does not ask the server",
+        "says it needs a live connection when there is no API",
+        "shows the error state with Retry when the read fails",
+        "asks for a request when none is named",
+        "shows the empty state when no supplier has answered",
+        "lists each order with where the supplier has got to",
+        "asks the server for the chosen filter",
+        "keeps the screen closed to a role without procurement access",
+        "shows the invoice against the order, the receipt and the payments",
+        "warns, in the attention tone, when the invoice is above what was received",
+        "is not found for an invoice of another workshop"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-supplier-offers",
+          "norm": "parts-supplier-offers"
+        },
+        {
+          "method": null,
+          "path": "/supplier-deliveries",
+          "norm": "supplier-deliveries"
+        },
+        {
+          "method": null,
+          "path": "/supplier-invoice",
+          "norm": "supplier-invoice"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-WORKSHOP-VEHICLE-HISTORY-TEST-TSX",
@@ -28932,7 +29063,8 @@
         "settlements",
         "the network and the settings",
         "home",
-        "who may reach the insurer routes at all"
+        "who may reach the insurer routes at all",
+        "what the workshop reads back about a case it sent"
       ],
       "cases": [
         "refuses an insurer with no active link, a case without consent, and a case not in review",
@@ -28969,9 +29101,15 @@
         "reports every external dependency as unavailable, with the reason in both languages",
         "summarises the month from what was decided, with no invented figures",
         "refuses a fleet partner and a workshop user, and the partner routes need a session",
-        "does not let a workshop user send a case to an insurer without the insurance grant"
+        "does not let a workshop user send a case to an insurer without the insurance grant",
+        "shows the verdict of each line, the timeline and who decided, in the workshop\\'s own tenant",
+        "shows the surveyor\\'s visit and the lines still unruled",
+        "answers 404, never 403, for another workshop\\'s case",
+        "lists the files with insurers and the cases at review not yet sent, per workshop",
+        "offers only the insurers with an active link",
+        "needs the insurance grant"
       ],
-      "caseCount": 35,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -29127,6 +29265,16 @@
           "method": "GET",
           "path": "/partner/insurer/home",
           "norm": "partner/insurer/home"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurer-reviews",
+          "norm": "insurer-reviews"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurer-reviews/insurers",
+          "norm": "insurer-reviews/insurers"
         }
       ],
       "touchesRoles": [
@@ -29192,6 +29340,11 @@
           "method": "POST",
           "path": "/partner-links/${id}/vendor",
           "norm": "partner-links/*/vendor"
+        },
+        {
+          "method": "GET",
+          "path": "/partner-links",
+          "norm": "partner-links"
         },
         {
           "method": "GET",
@@ -38597,6 +38750,140 @@
         "qc",
         "owner",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-SUPPLIER-TEST-TS",
+      "file": "server/tests/workshop-supplier.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "comparing a supplier\\'s offers",
+        "accepting an offer into a purchase order",
+        "sending the order and tracking its delivery",
+        "supplier invoices against the order and the receipt"
+      ],
+      "cases": [
+        "is empty until the supplier answers",
+        "shows the original and the commercial price, by the request id or its code",
+        "is a 404 for another workshop and a 403 for a role with no parts-network grant",
+        "needs approval authority on the network and the right to raise an order",
+        "refuses a price in the body, more than the supplier has, and another workshop\\'s offer",
+        "raises a draft order priced from the offer, rejects the sibling and orders the request",
+        "does not accept the same request twice",
+        "is not visible to the supplier, or to the tracking list, while a draft",
+        "cannot be sent before it is approved",
+        "is approved by someone other than the raiser, then sent",
+        "shows the sent order as awaiting the supplier",
+        "follows confirm, dispatch and delivery, with the receiver\\'s name as proof",
+        "keeps another workshop out of the list and the record",
+        "an order with no partner supplier has no delivery record",
+        "lists nothing while the supplier has not invoiced",
+        "lists an issued invoice as not yet received against, then matched once the goods are received",
+        "reads one invoice with its order lines, payments and delivery proof",
+        "is a 404 for another workshop and a 403 without the procurement grant",
+        "lists a voided invoice as void, counted as neither unpaid nor to review"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/partner-links/${linkId}/vendor",
+          "norm": "partner-links/*/vendor"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-network/requests/${requestId}/supplier-offers",
+          "norm": "parts-network/requests/*/supplier-offers"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/requests/${requestId}/quotes",
+          "norm": "partner/supplier/requests/*/quotes"
+        },
+        {
+          "method": "POST",
+          "path": "/parts-network/supplier-offers/${commercialOffer}/accept",
+          "norm": "parts-network/supplier-offers/*/accept"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${poId}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/partner/supplier/orders",
+          "norm": "partner/supplier/orders"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/supplier-deliveries",
+          "norm": "procurement/supplier-deliveries"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${poId}/send",
+          "norm": "procurement/purchase-orders/*/send"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${poId}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/orders/${poId}/confirm",
+          "norm": "partner/supplier/orders/*/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/orders/${poId}/dispatch",
+          "norm": "partner/supplier/orders/*/dispatch"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/orders/${poId}/deliver",
+          "norm": "partner/supplier/orders/*/deliver"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${poId}/fulfilment",
+          "norm": "procurement/purchase-orders/*/fulfilment"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/supplier-invoices",
+          "norm": "procurement/supplier-invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/finance/invoices",
+          "norm": "partner/supplier/finance/invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${poId}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/partner/supplier/finance/invoices/${invoiceId}/payments",
+          "norm": "partner/supplier/finance/invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/supplier-invoices/${invoiceId}",
+          "norm": "procurement/supplier-invoices/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "manager",
+        "technician",
+        "supplier",
+        "test"
       ]
     },
     {

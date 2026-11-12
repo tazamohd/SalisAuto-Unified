@@ -923,12 +923,20 @@ export function FleetManagement() {
         title={t('Fleet Management')}
         search={{ value: query, onChange: setQuery }}
         actions={
-          can('vehicles', 'c') ? (
-            <Button size="md" onClick={() => setFleetForm(true)}>
-              <Icon name="Plus" size={16} />
-              {t('Add Fleet Account')}
-            </Button>
-          ) : null
+          <>
+            {can('partnerlinks', 'v') ? (
+              <Button variant="secondary" size="md" onClick={() => navigate('/fleet-requests')}>
+                <Icon name="Link" size={16} />
+                {t('Fleet partners')}
+              </Button>
+            ) : null}
+            {can('vehicles', 'c') ? (
+              <Button size="md" onClick={() => setFleetForm(true)}>
+                <Icon name="Plus" size={16} />
+                {t('Add Fleet Account')}
+              </Button>
+            ) : null}
+          </>
         }
       />
       <DataTable

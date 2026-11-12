@@ -40,8 +40,8 @@ These describe what the software *is*, not what a market thinks of it. They are 
 | Fact | Public phrasing | Evidence |
 |---|---|---|
 | 13 functional domains | "Thirteen functional domains on one tenancy" | `project-control/MASTER_REGISTRY.json` domain list minus the `featuremap` roadmap bucket (14 listed − 1 roadmap = 13) |
-| 14 operational roles | "Fourteen roles, each with an approval ceiling in riyals" | `project-control/PERMISSION_REGISTRY.json` `roles` (15 listed; `test` is the all-access demo account, not an operational role) + `roleMeta` ceilings |
-| 38 permission modules | "Thirty-eight permission modules, six actions each" | `project-control/PERMISSION_REGISTRY.json` `modules` (38, and `totals.modules`) × `actions` (v/c/e/d/a/x) |
+| 14 operational roles | "Fourteen roles, each with an approval ceiling in riyals" | `project-control/PERMISSION_REGISTRY.json` `roles` (16 listed; `test` is the all-access demo account and `partner` is the partner-portal account, neither an operational role) + `roleMeta` ceilings |
+| 44 permission modules | "Forty-four permission modules, six actions each" | `project-control/PERMISSION_REGISTRY.json` `modules` (44, and `totals.modules`) × `actions` (v/c/e/d/a/x) |
 | Six-stage lifecycle | "Check-in → inspection → estimate → repair → quality check → delivery" | Workshop domain implementation + state machine |
 | Two enforced gates | "The customer signs the estimate before work starts; the technician who did the repair cannot pass its quality check" | `BUSINESS_RULES.json` `BR-APPROVALS-checkSelfApproval`, `BR-APPROVALS-checkQcIndependence` |
 | Six separated duty pairs | "Six pairs of duties that one person may never hold at both ends" | `BUSINESS_RULES.json` `BR-APPROVALS-SOD_PAIRS` + `PERMISSION_REGISTRY.json` `segregationOfDuties` (6) |

@@ -821,7 +821,7 @@ const BESPOKE_APIS = (() => {
  *  the four that hold the accessor from the eighteen that hold the word. */
 const repositoryImports = (src) => {
   const names = new Set()
-  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository['"]/g)) {
+  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository(?:\/apis-[\w-]+)?['"]/g)) {
     for (const clause of m[1].split(',')) {
       const local = clause.trim().replace(/^type\s+/, '').split(/\s+as\s+/)
       names.add((local[1] ?? local[0]).trim())
@@ -989,7 +989,7 @@ const dataBackedScreens = (() => {
           && !HEALTH_CHECK_API_CALL.test(src)
           && !PROFILE_API_CALL.test(src)
           && !STAFF_API_CALL.test(src)
-          && !/data\/repository['"]/.test(src)) continue
+          && !/data\/repository(?:\/apis-[\w-]+)?['"]/.test(src)) continue
         for (const [name, { keys, crud }] of scan(src)) {
           if (!keys.length) continue
           const prev = map.get(name)
@@ -1491,6 +1491,10 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-supplier.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-fleet.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-insurer.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-workshop-partners.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-workshop-insurer.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-workshop-fleet.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-workshop-supplier.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed

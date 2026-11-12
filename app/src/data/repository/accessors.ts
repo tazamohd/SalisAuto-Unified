@@ -14,6 +14,7 @@ import type {
 } from './rows'
 import type { Repository } from './collections'
 import { createRepairCasesApi, type RepairCasesApi } from './apis-repair-cases'
+import { createInsurerWorkshopApi, type InsurerWorkshopApi } from './apis-insurer-workshop'
 import { DEFAULT_PAGE_SIZE } from './mock'
 import { request } from './http'
 import {
@@ -153,6 +154,11 @@ export const insuranceClaimsApi: InsuranceClaimsApi | null = API_URL
  *  under RLS, RBAC, SoD and the approval ceiling, and a mock that faked one
  *  would be the fake-completion this seam refuses. */
 export const repairCasesApi: RepairCasesApi | null = API_URL ? createRepairCasesApi(API_URL) : null
+
+/** The workshop's half of the insurer claim flow: send a repair case to a
+ *  linked insurer and read back its verdicts, survey and settlement. Live
+ *  only, for the reason `repairCasesApi` gives. */
+export const insurerWorkshopApi: InsurerWorkshopApi | null = API_URL ? createInsurerWorkshopApi(API_URL) : null
 
 /** The financial-product aggregates (vertical A), live only. Null on the
  *  fixtures: a claim total or a loan-outstanding figure is a server computation

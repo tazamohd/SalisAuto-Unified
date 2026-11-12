@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-458 capabilities · 458 rendering · 0 placeholder · 311 data-backed.
+469 capabilities · 469 rendering · 0 placeholder · 323 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -454,7 +454,7 @@
 | Supplier Invoices and Payments | `/partner/supplier/finance` | app | partnersupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Fleet Vehicles | `/partner/fleet/vehicles` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Fleet Request | `/partner/fleet/request` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
-| Partner Fleet Approvals | `/partner/fleet/approvals` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partner Fleet Approvals | `/partner/fleet/approvals` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 2 roles | route | DATA_BACKED |
 | Partner Fleet Billing | `/partner/fleet/billing` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Fleet Settings | `/partner/fleet/settings` | app | partnerfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Insurer Claims | `/partner/insurer/claims` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
@@ -464,3 +464,14 @@
 | Partner Insurer Payments | `/partner/insurer/payments` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Insurer Network | `/partner/insurer/network` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Partner Insurer Settings | `/partner/insurer/settings` | app | partnerinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Partners | `/partners` | app | partnerlinks | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
+| Find a partner | `/partners/directory` | app | partnerlinks | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
+| Insurer Reviews | `/insurer-reviews` | app | insurance | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
+| Fleet Accounts | `/fleet-accounts` | app | partnerlinks | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
+| Fleet Service Requests | `/fleet-requests` | app | partnerlinks | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
+| Fleet Estimate Approvals | `/fleet-approvals` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
+| Workshop Supplier Offers | `/parts-supplier-offers` | app | network | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
+| Workshop Supplier Deliveries | `/supplier-deliveries` | app | procurement | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
+| Workshop Supplier Delivery | `/supplier-delivery` | app | procurement | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
+| Workshop Supplier Invoices | `/supplier-invoices` | app | procurement | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
+| Workshop Supplier Invoice | `/supplier-invoice` | app | procurement | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |

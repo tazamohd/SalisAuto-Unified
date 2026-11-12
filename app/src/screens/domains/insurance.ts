@@ -13,6 +13,7 @@ import type { DomainScreens } from '../registry'
 import { InsuranceClaims } from '../insurance/InsuranceClaims'
 // ── Workshop Flow · fleet & insurance ──
 import { ClaimSettlement } from '../insurance/ClaimSettlement'
+import { InsurerReviews } from '../insurance/InsurerReviews'
 
 /** The `Insurance-Claims` feature-map screen (route `/insurance-claims`),
  *  graduated from the placeholder to the real workspace. Keyed by the exact
@@ -22,4 +23,5 @@ export const SCREENS: DomainScreens = {
   'Insurance-Claims': InsuranceClaims,
   // ── Workshop Flow · fleet & insurance ──
   'Claim-Settlement': ClaimSettlement,
+  'Insurer-Reviews': InsurerReviews,
 }

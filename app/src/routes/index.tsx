@@ -292,6 +292,19 @@ export const SCREEN_ENTRIES = composeScreens({
     ['Partner-Insurer-Claims', 'Partner-Insurer-Claim', 'Partner-Insurer-Surveys', 'Partner-Insurer-Survey', 'Partner-Insurer-Payments', 'Partner-Insurer-Network', 'Partner-Insurer-Settings'],
     { shell: PartnerShell }
   ),
+  /* Workshop-side fleet screens: the workshop's staff working with linked fleets. */
+  'workshop-fleet': lazyBarrel(() => import('@/screens/domains/workshop-fleet'), [
+    'Workshop-Fleet-Accounts',
+    'Workshop-Fleet-Requests',
+    'Workshop-Fleet-Approvals',
+  ]),
+  'workshop-supplier': lazyBarrel(() => import('@/screens/domains/workshop-supplier'), [
+    'Workshop-Supplier-Offers',
+    'Workshop-Supplier-Deliveries',
+    'Workshop-Supplier-Delivery',
+    'Workshop-Supplier-Invoices',
+    'Workshop-Supplier-Invoice',
+  ]),
   dashboard: lazyBarrel(() => import('@/screens/domains/dashboard'), [
     'Dashboard-Home',
     'Dashboard-Main',
@@ -434,6 +447,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Insurance-Claims',
     // ── Workshop Flow · fleet & insurance ──
     'Claim-Settlement',
+    'Insurer-Reviews',
   ]),
   // ── MM-01: the driver master record ──
   drivers: lazyBarrel(() => import('@/screens/domains/drivers'), [
@@ -632,6 +646,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Role-Management',
     // ── Workshop Flow · settings & HR ──
     'Notification-Settings',
+    // ── Workshop partners hub ──
+    'Workshop-Partners',
+    'Workshop-Partner-Directory',
   ]),
   marketing: lazyBarrel(() => import('@/screens/domains/marketing'), [
     'Marketing-Hub',

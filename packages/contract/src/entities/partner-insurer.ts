@@ -493,3 +493,113 @@ export const insurerReviewForWorkshop = z.object({
   submittedAt: isoDateTime,
 })
 export type InsurerReviewForWorkshop = z.infer<typeof insurerReviewForWorkshop>
+
+/* ------------------------------------------- workshop-side review reading */
+
+/** One linked insurer a workshop may hand a case to. */
+export const insurerHandoverOption = z.object({
+  partnerOrgId: ulid,
+  name: z.string(),
+  nameAr: z.string().nullable(),
+})
+export type InsurerHandoverOption = z.infer<typeof insurerHandoverOption>
+
+export const insurerHandoverOptions = z.object({ insurers: z.array(insurerHandoverOption) })
+export type InsurerHandoverOptions = z.infer<typeof insurerHandoverOptions>
+
+/** What the insurer decided on one estimate line, beside the line as the
+ *  workshop priced it. `verdict` is null while the insurer has not ruled. */
+export const insurerWorkshopLineVerdict = z.object({
+  lineId: ulid,
+  lineNo: z.number().int(),
+  description: z.string(),
+  kind: z.enum(['part', 'labour', 'paint']),
+  amountHalalas: halalas,
+  verdict: insurerLineVerdict.nullable(),
+  approvedHalalas: halalas.nullable(),
+  reason: z.string().nullable(),
+  /** Whether the reviewer or the surveyor made this ruling. */
+  source: z.enum(['review', 'survey']).nullable(),
+})
+export type InsurerWorkshopLineVerdict = z.infer<typeof insurerWorkshopLineVerdict>
+
+/** The surveyor's visit, as the workshop needs to prepare for it. */
+export const insurerWorkshopSurvey = z.object({
+  status: insurerSurveyStatus,
+  surveyorName: z.string().nullable(),
+  scheduledFor: isoDateTime.nullable(),
+  submittedAt: isoDateTime.nullable(),
+  note: z.string().nullable(),
+  shotsDone: z.number().int(),
+  shotsRequired: z.number().int(),
+})
+export type InsurerWorkshopSurvey = z.infer<typeof insurerWorkshopSurvey>
+
+/** Where the money for an approved claim stands, derived from the workshop's
+ *  own insurer invoice and the insurer's batch; null until approved. */
+export const insurerReviewSettlement = z.object({
+  state: insurerSettlementState,
+  payableHalalas: halalas,
+  invoiceTotalHalalas: halalas.nullable(),
+  /** invoice - payable; non-zero means the insurer will ask for a correction. */
+  differenceHalalas: z.number().int().nullable(),
+  paidAt: isoDateTime.nullable(),
+})
+export type InsurerReviewSettlement = z.infer<typeof insurerReviewSettlement>
+
+/** The full picture of one review for the workshop that sent it. */
+export const insurerReviewDetailForWorkshop = insurerReviewForWorkshop.extend({
+  insurerName: z.string(),
+  insurerNameAr: z.string().nullable(),
+  estimateRev: z.number().int(),
+  estimateHalalas: halalas,
+  /** The policyholder's excess on this case, deducted from what the insurer pays. */
+  deductibleHalalas: halalas,
+  /** approved + VAT - deductible, frozen at the decision. */
+  payableHalalas: z.number().int().nullable(),
+  lines: z.array(insurerWorkshopLineVerdict),
+  survey: insurerWorkshopSurvey.nullable(),
+  settlement: insurerReviewSettlement.nullable(),
+  timeline: z.array(insurerTimelineEntry),
+})
+export type InsurerReviewDetailForWorkshop = z.infer<typeof insurerReviewDetailForWorkshop>
+
+export const insurerReviewsForCase = z.object({ reviews: z.array(insurerReviewDetailForWorkshop) })
+export type InsurerReviewsForCase = z.infer<typeof insurerReviewsForCase>
+
+/** One row of the workshop's insurer-decisions list. */
+export const insurerReviewListItem = z.object({
+  reviewId: ulid,
+  repairCaseId: ulid,
+  caseNumber: z.string(),
+  claimRef: z.string(),
+  vehicleLabel: z.string(),
+  holderName: z.string(),
+  insurerPartnerId: ulid,
+  insurerName: z.string(),
+  insurerNameAr: z.string().nullable(),
+  status: insurerReviewStatus,
+  estimateHalalas: halalas,
+  approvedHalalas: halalas.nullable(),
+  submittedAt: isoDateTime,
+  decidedAt: isoDateTime.nullable(),
+})
+export type InsurerReviewListItem = z.infer<typeof insurerReviewListItem>
+
+/** A case at the insurer-review stage that has not gone to any insurer yet. */
+export const insurerUnsentCase = z.object({
+  repairCaseId: ulid,
+  caseNumber: z.string(),
+  claimRef: z.string(),
+  vehicleLabel: z.string(),
+  holderName: z.string(),
+  /** False while the policyholder's consent to share the file is missing. */
+  consentRecorded: z.boolean(),
+})
+export type InsurerUnsentCase = z.infer<typeof insurerUnsentCase>
+
+export const insurerReviewList = z.object({
+  reviews: z.array(insurerReviewListItem),
+  unsent: z.array(insurerUnsentCase),
+})
+export type InsurerReviewList = z.infer<typeof insurerReviewList>

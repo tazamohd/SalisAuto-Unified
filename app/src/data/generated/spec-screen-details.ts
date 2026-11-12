@@ -1530,5 +1530,71 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "roles": "Partner",
     "group": "Partner Portals",
     "screenshot": ""
+  },
+  "275": {
+    "purpose": "The insurers, fleets and suppliers this workshop is linked to or has asked, with accept, decline, end and vendor-of-record actions.",
+    "roles": "Owner, Manager",
+    "group": "Settings",
+    "screenshot": ""
+  },
+  "276": {
+    "purpose": "The directory of approved insurers, fleets and suppliers this workshop can send a link request to.",
+    "roles": "Owner, Manager",
+    "group": "Settings",
+    "screenshot": ""
+  },
+  "280": {
+    "purpose": "Estimates sent to insurers, what each decided line by line, survey visits and settlement.",
+    "roles": "Owner, Manager, Service Advisor, Accountant",
+    "group": "Insurance",
+    "screenshot": ""
+  },
+  "285": {
+    "purpose": "The customer accounts tied to linked fleet partners, so a fleet can be sent estimates and invoices.",
+    "roles": "Owner, Workshop Manager",
+    "group": "Fleet",
+    "screenshot": ""
+  },
+  "286": {
+    "purpose": "Service requests linked fleets have sent the workshop: accept with a slot, or decline with a reason, then book the visit.",
+    "roles": "Owner, Workshop Manager",
+    "group": "Fleet",
+    "screenshot": ""
+  },
+  "287": {
+    "purpose": "Estimates sent to fleets for approval, and what each fleet decided, with the estimate left for the shop to approve.",
+    "roles": "Owner, Workshop Manager",
+    "group": "Fleet",
+    "screenshot": ""
+  },
+  "290": {
+    "purpose": "Compare the offers partner suppliers sent on a parts request (original versus commercial price, stock, delivery window, warranty) and accept one into a purchase order.",
+    "roles": "Owner, Manager, Procurement",
+    "group": "Parts & Inventory",
+    "screenshot": ""
+  },
+  "291": {
+    "purpose": "Purchase orders sent to partner suppliers with their delivery progress: awaiting, confirmed, on the road, delivered.",
+    "roles": "Owner, Manager, Procurement",
+    "group": "Parts & Inventory",
+    "screenshot": ""
+  },
+  "292": {
+    "purpose": "One order's delivery steps and proof of delivery, with the way on to receiving.",
+    "roles": "Owner, Manager, Procurement",
+    "group": "Parts & Inventory",
+    "screenshot": ""
+  },
+  "293": {
+    "purpose": "Invoices from partner suppliers, each checked against what was received on the order.",
+    "roles": "Owner, Manager, Procurement",
+    "group": "Parts & Inventory",
+    "screenshot": ""
+  },
+  "294": {
+    "purpose": "One supplier invoice against its purchase order, receipt, delivery and payments.",
+    "roles": "Owner, Manager, Procurement",
+    "group": "Parts & Inventory",
+    "screenshot": ""
   }
 }

@@ -937,7 +937,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
   "An audit row for every change": "سجل تدقيق لكل تغيير",
   "Arabic and English, right to left throughout": "العربية والإنجليزية، مع دعم كامل للكتابة من اليمين إلى اليسار",
-  "Fourteen roles, thirty-eight permission modules": "أربعة عشر دوراً وثمان وثلاثون وحدة صلاحيات",
+  "Fourteen roles, forty-four permission modules": "أربعة عشر دوراً وأربع وأربعون وحدة صلاحيات",
   "Separation of duties, enforced server-side": "فصل المهام مُطبَّق على مستوى الخادم",
   "Thirteen functional domains": "ثلاثة عشر مجالاً وظيفياً",
   "Al-Olaya District, Riyadh, KSA": "حي العليا، الرياض، المملكة العربية السعودية",

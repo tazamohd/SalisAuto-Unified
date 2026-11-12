@@ -22,6 +22,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useToast } from '@/components/ui/Toast'
 import { CustomerFormModal } from './CustomerForm'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { FleetAccountPanel } from '@/screens/workshop-fleet/FleetAccountPanel'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { InvoiceStatusBadge, VehicleStatusBadge } from './badges'
 import { derived, rowId } from './writes'
@@ -343,6 +344,14 @@ export function CustomerDetail() {
           },
         ]}
         sections={[
+          {
+            id: 'fleet-partner',
+            title: 'Fleet partner',
+            icon: 'Truck',
+            span: 'half',
+            on: 'desktop',
+            children: <FleetAccountPanel customerId={id} />,
+          },
           {
             id: 'history',
             title: 'Service History',

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 38 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 19 screens, 43 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -67,10 +67,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 6 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | generated | — | 5 |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 4 |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 4 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 5 |
+| GET | `/api/v1/procurement/purchase-orders/:id/fulfilment` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 6 |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | 7 |
+| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 7 |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | 8 |
+| POST | `/api/v1/procurement/purchase-orders/:id/send` | procurement:e | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | generated | — | 5 |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions` | procurement:v | generated | — | 4 |
@@ -84,6 +86,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 5 |
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | 6 |
+| GET | `/api/v1/procurement/supplier-deliveries` | procurement:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/supplier-invoices` | procurement:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/supplier-invoices/:id` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | 4 |
 | POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | 7 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:d | generated | — | 2 |
@@ -159,6 +164,10 @@ stateDiagram-v2
   received --> closed
 ```
 
+### `workshopDeliveryStage` (workshop-supplier)
+
+**State set only** — states: `awaiting`, `confirmed`, `on_the_road`, `delivered`, `declined`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -179,10 +188,15 @@ stateDiagram-v2
 | F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | yes | verified | yes |
 | F-088 | `/purchase-agent-tracking` | app | yes | yes | yes | yes | verified | yes |
 | F-089 | `/purchase-agent-reports` | app | yes | yes | yes | yes | verified | yes |
+| F-291 | `/supplier-deliveries` | app | yes | yes | yes | yes | verified | yes |
+| F-292 | `/supplier-delivery` | app | yes | yes | yes | yes | verified | yes |
+| F-293 | `/supplier-invoices` | app | yes | yes | yes | yes | verified | yes |
+| F-294 | `/supplier-invoice` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **4 of 38 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 43 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 lifecycle (`workshopDeliveryStage`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

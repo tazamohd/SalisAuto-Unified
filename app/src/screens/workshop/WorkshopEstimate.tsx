@@ -19,6 +19,8 @@ import { isLive } from '@/data/repository'
 import { fetchCannedJobLines } from './canned-job-api'
 import { CreateEstimatePanel } from './CreateEstimatePanel'
 import { EstimateCustomerPanel } from './EstimateCustomerPanel'
+import { FleetEstimateApproval } from '@/screens/workshop-fleet/FleetEstimateApproval'
+import { StagePanel } from './StageFrame'
 import { FindingReviewModal } from './FindingReviewModal'
 import { StageNotice } from './StageNotice'
 import { StageSegments } from './stage-chrome'
@@ -355,6 +357,11 @@ export function WorkshopEstimate() {
     <>
       <SummaryPanel subtotal={subtotal} vat={vat} total={grandTotal} />
       {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
+      {estimate ? (
+        <StagePanel icon="Truck" title="Fleet approval">
+          <FleetEstimateApproval estimate={estimate} />
+        </StagePanel>
+      ) : null}
       <SendPanel
         phone={customer?.phone}
         hideContact={fieldHidden('Customer contact details')}

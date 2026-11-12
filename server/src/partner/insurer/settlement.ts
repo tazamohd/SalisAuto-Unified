@@ -22,6 +22,26 @@ const PAYABLE_INVOICE_STATUSES = ['unpaid', 'partial', 'overdue']
  *  needs and a screen does not. */
 export type SettlementRow = InsurerSettlementItem & { invoiceId: string | null }
 
+/** The one rule that places an approved claim on the settlement board, shared
+ *  by the insurer's payments screen and the workshop's own view of the claim so
+ *  the two can never disagree about what is `ready`, `mismatch` or `paid`. */
+export function settlementStateOf(input: {
+  payableHalalas: number
+  invoiceTotalHalalas: number | null
+  invoiceStatus: string | null
+  batched: boolean
+  paid: boolean
+}): { state: InsurerSettlementItem['state']; usable: boolean; differenceHalalas: number | null } {
+  const usable =
+    input.invoiceTotalHalalas !== null && input.invoiceStatus !== null && PAYABLE_INVOICE_STATUSES.includes(input.invoiceStatus)
+  const differenceHalalas = usable ? (input.invoiceTotalHalalas as number) - input.payableHalalas : null
+  let state: InsurerSettlementItem['state']
+  if (input.batched) state = input.paid ? 'paid' : 'batched'
+  else if (!usable) state = 'no_invoice'
+  else state = differenceHalalas === 0 ? 'ready' : 'mismatch'
+  return { state, usable, differenceHalalas }
+}
+
 export async function settlementItems(tx: Tx, ctx: PartnerContext): Promise<SettlementRow[]> {
   const rows = await tx
     .select({
@@ -51,12 +71,13 @@ export async function settlementItems(tx: Tx, ctx: PartnerContext): Promise<Sett
 
   return rows.map((r): SettlementRow => {
     const payable = r.review.payableHalalas ?? 0
-    const usable = r.invoiceTotal !== null && r.invoiceStatus !== null && PAYABLE_INVOICE_STATUSES.includes(r.invoiceStatus)
-    const difference = usable ? (r.invoiceTotal as number) - payable : null
-    let state: InsurerSettlementItem['state']
-    if (r.batchId) state = r.paidAt ? 'paid' : 'batched'
-    else if (!usable) state = 'no_invoice'
-    else state = difference === 0 ? 'ready' : 'mismatch'
+    const { state, usable, differenceHalalas: difference } = settlementStateOf({
+      payableHalalas: payable,
+      invoiceTotalHalalas: r.invoiceTotal,
+      invoiceStatus: r.invoiceStatus,
+      batched: Boolean(r.batchId),
+      paid: Boolean(r.paidAt),
+    })
     return {
       reviewId: r.review.id,
       claimRef: r.claimRef,

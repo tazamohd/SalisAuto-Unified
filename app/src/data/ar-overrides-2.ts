@@ -1804,8 +1804,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
     "لا يُقسَّم أبدًا حسب الفئة، لأن نموذج صلاحيات أو مسار امتثال يُباع على أجزاء هو واجهة تسويقية لا حدّ فعلي.",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions, on every plan.":
     "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين لليسار — مجموعة المكونات نفسها، وسمتان، واتجاها قراءة، في كل باقة.",
-  "No. The fourteen roles and the thirty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
-    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات الثماني والثلاثون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
+  "No. The fourteen roles and the forty-four permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
+    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات الأربع والأربعون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
   "Reminders fire off the vehicle’s own service history, so the returning customer stops being a function of who remembered to call.":
     "تنطلق التذكيرات من سجل صيانة المركبة نفسه، فيتوقف عودة العميل عن كونه رهينًا بمن تذكّر الاتصال.",
   "Signed from the customer’s phone, in the language they read, before the car reaches the gate.": "تُوقَّع من هاتف العميل، باللغة التي يقرأها، قبل أن تصل السيارة إلى البوابة.",
@@ -1841,8 +1841,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
 
   // PlatformArchitecture.tsx
   "15 roles × 44 modules — the matrix": "١٥ دورًا × ٤٤ وحدة — المصفوفة",
-  "A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
-    "الدور ليس قائمة اختيار؛ إنه حدّ. ثمان وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
+  "A role is not a menu; it is a boundary. Forty-four permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
+    "الدور ليس قائمة اختيار؛ إنه حدّ. أربع وأربعون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
   "AR / AP, bank reconciliation and budgets": "الذمم الدائنة والمدينة، والتسوية البنكية، والموازنات",
   "Assistant — natural language": "المساعد — لغة طبيعية",
   "Audit log — every change, every refusal": "سجل التدقيق — كل تغيير، كل رفض",

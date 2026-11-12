@@ -93,6 +93,7 @@ import { registerWorkshopFloorRoutes } from './routes/workshop-floor'
 import { registerPartWarrantyRoutes } from './routes/part-warranties'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
+import { registerWorkshopSupplierRoutes } from './routes/workshop-supplier'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 // ── BLK-013 wave 2 · pack AD ──
 import { registerVinRoutes } from './routes/vin'
@@ -1175,6 +1176,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerLeaveRoutes(api, { db: deps.db })
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })
+      registerWorkshopSupplierRoutes(api, { db: deps.db })
       registerReorderRoutes(api, { db: deps.db })
       registerProcurementReportRoutes(api, { db: deps.db })
       registerPredictiveRoutes(api, { db: deps.db })

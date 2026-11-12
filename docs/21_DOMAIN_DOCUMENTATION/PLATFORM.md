@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 54 screens, 247 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 55 screens, 249 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -265,9 +265,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/parts-network/requests/:id` | network:v | generated | — | 3 |
 | PATCH | `/api/v1/parts-network/requests/:id` | network:e | generated | — | 4 |
 | GET | `/api/v1/parts-network/requests/:id/history` | network:v | explicit | — | 1 |
+| GET | `/api/v1/parts-network/requests/:id/supplier-offers` | network:v | explicit | — | 1 |
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:d | generated | — | 2 |
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | generated | — | 2 |
 | GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | 3 |
+| POST | `/api/v1/parts-network/supplier-offers/:id/accept` | network:a | explicit | — | 1 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
@@ -447,6 +449,10 @@ stateDiagram-v2
 
 **State set only** — states: `completed`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `workshopSupplierOfferStatus` (workshop-supplier)
+
+**State set only** — states: `sent`, `accepted`, `rejected`, `withdrawn`, `declined`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -506,12 +512,13 @@ stateDiagram-v2
 | F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
 | F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
 | F-234 | `/sms-integration` | app | yes | yes | yes | yes | verified | yes |
+| F-290 | `/parts-supplier-offers` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **7 of 54 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **9 of 247 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **7 of 55 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **9 of 249 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **5 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`, `workshopSupplierOfferStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **7 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

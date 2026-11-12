@@ -30,6 +30,10 @@ const DICTIONARIES = [
   path.join(APP, 'src', 'data', 'ar-overrides-3.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-supplier.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-insurer.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-workshop-partners.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-workshop-insurer.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-workshop-fleet.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-workshop-supplier.ts'),
   path.join(APP, 'src', 'data', 'ar-supplement.ts'),
 ]
 const REGISTER = path.join(REPO, 'project-control', 'PERMISSION_REGISTRY.json')
@@ -162,12 +166,15 @@ const STALE_NUMBERS = [
   'twenty-eight',
   'thirty-four',
   'thirty-seven',
+  'thirty-eight',
   '\\b28\\b',
   '\\b34\\b',
   '\\b37\\b',
+  '\\b38\\b',
   '٢٨',
   '٣٤',
   '٣٧',
+  '٣٨',
 ]
 const staleModuleRe = new RegExp(
   `(?:${STALE_NUMBERS.join('|')})[^\\n]{0,80}(?:permission|وحدة صلاحيات|وحدة)` +

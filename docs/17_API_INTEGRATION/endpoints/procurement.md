@@ -10,7 +10,7 @@
 
 # API — procurement
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 38 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · 43 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -25,10 +25,12 @@
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 6 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | token | `purchaseOrders` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | token | — | — | 4 | `server/src/routes/procurement.ts` |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | token | — | — | 4 | `server/src/routes/procurement.ts` |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | token | — | — | 5 | `server/src/routes/procurement.ts` |
+| GET | `/api/v1/procurement/purchase-orders/:id/fulfilment` | procurement:v | token | — | — | 1 | `server/src/routes/workshop-supplier.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | token | — | — | 6 | `server/src/routes/procurement.ts` |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | token | — | yes | 7 | `server/src/routes/procurement.ts` |
+| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | token | — | — | 7 | `server/src/routes/procurement.ts` |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | token | — | yes | 8 | `server/src/routes/procurement.ts` |
+| POST | `/api/v1/procurement/purchase-orders/:id/send` | procurement:e | token | — | — | 1 | `server/src/routes/workshop-supplier.ts` |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | token | `purchaseOrders` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/procurement/requisitions` | procurement:v | token | `requisitions` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -42,6 +44,9 @@
 | POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | token | — | — | 5 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | token | — | — | 1 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:x | token | `requisitions` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/procurement/supplier-deliveries` | procurement:v | token | — | — | 1 | `server/src/routes/workshop-supplier.ts` |
+| GET | `/api/v1/procurement/supplier-invoices` | procurement:v | token | — | — | 1 | `server/src/routes/workshop-supplier.ts` |
+| GET | `/api/v1/procurement/supplier-invoices/:id` | procurement:v | token | — | — | 1 | `server/src/routes/workshop-supplier.ts` |
 | GET | `/api/v1/procurement/suppliers` | procurement:v | token | `suppliers` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/procurement/suppliers` | procurement:c | token | `suppliers` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:d | token | `suppliers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

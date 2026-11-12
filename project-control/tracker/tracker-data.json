@@ -4232,13 +4232,112 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Partners",
+          "route": "/partners",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Find a partner",
+          "route": "/partners/directory",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Insurer Reviews",
+          "route": "/insurer-reviews",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet Accounts",
+          "route": "/fleet-accounts",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet Service Requests",
+          "route": "/fleet-requests",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet Estimate Approvals",
+          "route": "/fleet-approvals",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Workshop Supplier Offers",
+          "route": "/parts-supplier-offers",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Workshop Supplier Deliveries",
+          "route": "/supplier-deliveries",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Workshop Supplier Delivery",
+          "route": "/supplier-delivery",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Workshop Supplier Invoices",
+          "route": "/supplier-invoices",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Workshop Supplier Invoice",
+          "route": "/supplier-invoice",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 458,
-    "built": 458,
+    "total": 469,
+    "built": 469,
     "designedMobile": 114
   }
 }

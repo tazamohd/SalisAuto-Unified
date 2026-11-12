@@ -86,10 +86,16 @@ export function InsuranceClaims() {
         titleEn="Insurance & Finance"
         subtitle={t('Claims, policies and the auto-loan book')}
         secondaryActions={
-          <Button variant="secondary" onClick={() => navigate('/claims/settlements')}>
-            <Icon name="Banknote" size={16} />
-            {t('Insurer settlements')}
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => navigate('/insurer-reviews')}>
+              <Icon name="ShieldCheck" size={16} />
+              {t('Insurer reviews')}
+            </Button>
+            <Button variant="secondary" onClick={() => navigate('/claims/settlements')}>
+              <Icon name="Banknote" size={16} />
+              {t('Insurer settlements')}
+            </Button>
+          </>
         }
       />
       <ProvenanceNote />

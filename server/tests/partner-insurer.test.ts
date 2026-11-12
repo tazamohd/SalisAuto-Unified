@@ -799,3 +799,65 @@ describe('who may reach the insurer routes at all', () => {
     expect(res.status).toBe(403)
   })
 })
+
+describe('what the workshop reads back about a case it sent', () => {
+  it('shows the verdict of each line, the timeline and who decided, in the workshop\'s own tenant', async () => {
+    const seen = await workshop1.get('/api/v1/repair-cases/:id/insurer-reviews', { id: c1.id })
+    expect(seen.status).toBe(200)
+    const mine = seen.body.reviews.find((r: { id: string }) => r.id === review1)
+    expect(mine).toMatchObject({ insurerName: 'insa partner', status: 'approved', decidedByName: 'Hind Reviewer', estimateHalalas: SUBTOTAL, deductibleHalalas: DEDUCTIBLE })
+    expect(mine.lines.map((l: { verdict: string }) => l.verdict)).toEqual(['accept', 'alternative', 'reject'])
+    expect(mine.lines[0]).toMatchObject({ description: 'Front bumper (genuine)', amountHalalas: 125_000, approvedHalalas: 125_000, source: 'review' })
+    expect(mine.timeline.map((e: { type: string }) => e.type)).toContain('approved')
+    // The insurer flagged this claim for a person to look at (see the decision test); the workshop is not told.
+    expect(mine.timeline.map((e: { type: string }) => e.type)).not.toContain('flagged')
+    expect(mine.payableHalalas).toBe(mine.settlement.payableHalalas)
+  })
+
+  it('shows the surveyor\'s visit and the lines still unruled', async () => {
+    const k = await makeCase(SEED.orgId)
+    const sent = await workshop1.post('/api/v1/repair-cases/:id/send-to-insurer', { id: k.id }, { insurerPartnerId: insA.partnerOrgId })
+    await call('POST', `/partner/insurer/claims/${sent.body.id}/survey`, reviewer.token, {
+      surveyorMemberId: surveyor.memberId,
+      scheduledFor: '2026-12-01T09:00:00.000Z',
+    })
+    const seen = await workshop1.get('/api/v1/repair-cases/:id/insurer-reviews', { id: k.id })
+    const review = seen.body.reviews[0]
+    expect(review.status).toBe('survey')
+    expect(review.survey).toMatchObject({ status: 'scheduled', surveyorName: 'Khalid Surveyor', scheduledFor: '2026-12-01T09:00:00.000Z', shotsDone: 0, shotsRequired: 8 })
+    expect(review.lines.every((l: { verdict: unknown }) => l.verdict === null)).toBe(true)
+    expect(review.settlement).toBeNull()
+  })
+
+  it('answers 404, never 403, for another workshop\'s case', async () => {
+    expect((await workshop2.get('/api/v1/repair-cases/:id/insurer-reviews', { id: c1.id })).status).toBe(404)
+  })
+
+  it('lists the files with insurers and the cases at review not yet sent, per workshop', async () => {
+    const unconsented = await makeCase(SEED.orgId, { consent: false })
+    const list = await workshop1.get('/api/v1/insurer-reviews')
+    expect(list.status).toBe(200)
+    expect(list.body.reviews.some((r: { reviewId: string; status: string }) => r.reviewId === review1 && r.status === 'approved')).toBe(true)
+    const waiting = list.body.unsent.find((c: { repairCaseId: string }) => c.repairCaseId === unconsented.id)
+    expect(waiting).toMatchObject({ consentRecorded: false })
+    expect(list.body.unsent.some((c: { repairCaseId: string }) => c.repairCaseId === c1.id)).toBe(false)
+    const other = await workshop2.get('/api/v1/insurer-reviews')
+    // Workshop 2 has a review of its own from the link tests, and none of workshop 1's.
+    expect(other.body.reviews.some((r: { reviewId: string }) => r.reviewId === review1)).toBe(false)
+    expect(other.body.reviews.every((r: { repairCaseId: string }) => r.repairCaseId !== c1.id)).toBe(true)
+    expect(other.body.unsent.some((c: { repairCaseId: string }) => c.repairCaseId === unconsented.id)).toBe(false)
+  })
+
+  it('offers only the insurers with an active link', async () => {
+    const mine = await workshop1.get('/api/v1/insurer-reviews/insurers')
+    expect(mine.body.insurers.map((i: { partnerOrgId: string }) => i.partnerOrgId).sort()).toEqual([insA.partnerOrgId, insB.partnerOrgId].sort())
+    // Workshop 2's only link is still pending, so it has nobody to send to.
+    expect((await workshop2.get('/api/v1/insurer-reviews/insurers')).body.insurers).toEqual([])
+  })
+
+  it('needs the insurance grant', async () => {
+    const tech = client(harness)('technician')
+    expect((await tech.get('/api/v1/insurer-reviews')).status).toBe(403)
+    expect((await tech.get('/api/v1/insurer-reviews/insurers')).status).toBe(403)
+  })
+})

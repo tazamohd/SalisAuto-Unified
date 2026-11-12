@@ -18,7 +18,7 @@
  *  Revoking closes the partner's reach at once: the portal tables' `p_partner`
  *  policies read ACTIVE links on every statement.
  */
-import { and, asc, desc, eq, ilike, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, isNotNull, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { ulid } from 'ulid'
@@ -32,7 +32,7 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { partnerOrganizations, partnerWorkshopLinks, users } from '../db/schema'
+import { partnerOrganizations, partnerWorkshopLinks, suppliers, users } from '../db/schema'
 import { withTenant } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -74,6 +74,14 @@ export function registerWorkshopPartnerRoutes(app: FastifyInstance, deps: Worksh
         .leftJoin(partnerOrganizations, eq(partnerOrganizations.id, partnerWorkshopLinks.partnerOrgId))
         .where(and(eq(partnerWorkshopLinks.orgId, principal.orgId), isNull(partnerWorkshopLinks.deletedAt)))
         .orderBy(desc(partnerWorkshopLinks.createdAt))
+      /* The vendor-of-record rows already tied to a partner (0155), so the
+       * screen can offer "tie" or "untie" truthfully. One row per partner at
+       * most is the route's own rule; RLS keeps this to the workshop's rows. */
+      const tied = await tx
+        .select({ id: suppliers.id, partnerOrgId: suppliers.partnerOrgId })
+        .from(suppliers)
+        .where(and(eq(suppliers.orgId, principal.orgId), isNotNull(suppliers.partnerOrgId), isNull(suppliers.deletedAt)))
+      const vendorOf = new Map(tied.map((s) => [s.partnerOrgId, s.id]))
       return {
         links: rows.map(({ link, partnerName, partnerKind: kind }) => ({
           id: link.id,
@@ -86,6 +94,7 @@ export function registerWorkshopPartnerRoutes(app: FastifyInstance, deps: Worksh
           invitedByName: link.invitedByName,
           respondedAt: link.respondedAt ? link.respondedAt.toISOString() : null,
           createdAt: link.createdAt.toISOString(),
+          vendorSupplierId: vendorOf.get(link.partnerOrgId) ?? null,
         })),
       }
     })

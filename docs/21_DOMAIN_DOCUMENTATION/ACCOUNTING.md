@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-12
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 183 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 36 screens, 183 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -410,10 +410,11 @@ stateDiagram-v2
 | F-185 | `/zakat-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
 | F-238 | `/vehicle-cost-report` | app | yes | yes | yes | yes | verified | yes |
+| F-280 | `/insurer-reviews` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 36 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **32 of 183 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

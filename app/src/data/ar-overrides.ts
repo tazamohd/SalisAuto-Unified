@@ -28,6 +28,10 @@ const SHARDS: Array<() => Promise<Record<string, string>>> = [
   async () => (await import('./ar-overrides-supplier')).AR_OVERRIDES_SUPPLIER,
   async () => (await import('./ar-overrides-fleet')).AR_OVERRIDES_FLEET,
   async () => (await import('./ar-overrides-insurer')).AR_OVERRIDES_INSURER,
+  async () => (await import('./ar-overrides-workshop-partners')).AR_OVERRIDES_WORKSHOP_PARTNERS,
+  async () => (await import('./ar-overrides-workshop-insurer')).AR_OVERRIDES_WORKSHOP_INSURER,
+  async () => (await import('./ar-overrides-workshop-fleet')).AR_OVERRIDES_WORKSHOP_FLEET,
+  async () => (await import('./ar-overrides-workshop-supplier')).AR_OVERRIDES_WORKSHOP_SUPPLIER,
 ]
 
 let overridesCache: Record<string, string> | null = null

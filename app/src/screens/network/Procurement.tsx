@@ -68,6 +68,14 @@ export function ProcurementPortal() {
                 {t('Raise PO')}
               </Button>
             ) : null}
+            <Button variant="outline" size="md" onClick={() => navigate('/supplier-deliveries')}>
+              <Icon name="Truck" size={16} />
+              {t('Supplier deliveries')}
+            </Button>
+            <Button variant="outline" size="md" onClick={() => navigate('/supplier-invoices')}>
+              <Icon name="Receipt" size={16} />
+              {t('Supplier invoices')}
+            </Button>
             <Button size="md" onClick={() => navigate('/procurement-portal/requisitions')}>
               <Icon name="ClipboardList" size={16} />
               {t('Requisitions')}

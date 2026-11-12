@@ -154,6 +154,7 @@ export type {
 } from './repository/apis-core'
 export * from './repository/apis-lifecycle'
 export * from './repository/apis-repair-cases'
+export * from './repository/apis-insurer-workshop'
 export * from './repository/active'
 export * from './repository/ai'
 export * from './repository/accessors'
@@ -172,6 +173,7 @@ export * from './repository/apis-document-expiry'
 export * from './repository/apis-fuel'
 export * from './repository/apis-blk013'
 export * from './repository/apis-time-clock'
+export * from './repository/apis-workshop-fleet'
 /* ── V5-01: business registration and verification states ──
  *
  *  Deliberately NOT re-exported here. `repository.ts` is reached from the
@@ -190,3 +192,5 @@ export * from './repository/apis-time-clock'
  * route can avoid. */
 /* ── V5-03: the Integration Center ── */
 export * from './repository/apis-integration-center'
+/* ── Workshop · supplier flow: offers, delivery tracking and supplier invoices ── */
+export * from './repository/apis-workshop-supplier'

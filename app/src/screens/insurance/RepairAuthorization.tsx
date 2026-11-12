@@ -22,6 +22,7 @@ import {
 import { claimActionFailureMessage } from './api'
 import { ConnectApi } from './bits'
 import { STAGES, STAGE_EN, StageMeter, StagePill, api } from './repair-case-shared'
+import { InsurerReviewPanel } from './InsurerReviewPanel'
 import { StageCard } from './RepairCaseStages'
 
 /** The repair-authorization workspace tab — the garage's side of an
@@ -376,6 +377,7 @@ function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
       </div>
 
       <StageCard ws={ws} onChanged={onChanged} />
+      <InsurerReviewPanel ws={ws} onChanged={onChanged} />
       {ws.decisions.length ? <DecisionHistory ws={ws} /> : null}
     </div>
   )

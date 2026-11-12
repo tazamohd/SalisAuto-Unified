@@ -8,6 +8,10 @@ import { RoleManagement } from '../settings/RoleManagement'
 // ── Workshop Flow · settings & HR ──
 import { NotificationSettings } from '../settings/NotificationSettings'
 
+// ── Workshop partners hub ──
+import { WorkshopPartners } from '../settings/WorkshopPartners'
+import { WorkshopPartnerDirectory } from '../settings/WorkshopPartnerDirectory'
+
 export const SCREENS: DomainScreens = {
   'System-Settings': SystemSettings,
   'Security-Settings': SecuritySettings,
@@ -17,4 +21,7 @@ export const SCREENS: DomainScreens = {
   'Role-Management': RoleManagement,
   // ── Workshop Flow · settings & HR ──
   'Notification-Settings': NotificationSettings,
+  // ── Workshop partners hub ──
+  'Workshop-Partners': WorkshopPartners,
+  'Workshop-Partner-Directory': WorkshopPartnerDirectory,
 }

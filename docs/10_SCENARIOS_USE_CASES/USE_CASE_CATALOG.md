@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Sources as of:** 2026-11-12
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-356 behavioural use cases.
+358 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -252,6 +252,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-PART-WARRANTIES-ID-PHOTOS | POST /part-warranties/:id/photos | — | public / auth | — | — | — | yes | `server/src/routes/part-warranties.ts` |
 | UC-POST-PART-WARRANTY-CLAIMS-ID-TRANSITION | POST /part-warranty-claims/:id/transition | — | public / auth | — | — | — | — | `server/src/routes/part-warranties.ts` |
 | UC-POST-PARTS-NETWORK-QUOTATIONS-ID-ACCEPT | POST /parts-network/quotations/:id/accept | owner, procurement, test | network:a | — | — | — | yes | `server/src/routes/parts-network.ts` |
+| UC-POST-PARTS-NETWORK-SUPPLIER-OFFERS-ID-ACCEPT | POST /parts-network/supplier-offers/:id/accept | owner, procurement, test | network:a | — | — | — | yes | `server/src/routes/workshop-supplier.ts` |
 | UC-POST-PAYROLL-RUNS-ID-POST | POST /payroll/runs/:id/post | owner, hr, test | hr:e | — | — | — | — | `server/src/routes/payroll.ts` |
 | UC-POST-PDPL-CONSENT-RECORDS | POST /pdpl/consent-records | owner, manager, test | compliance:c | — | — | — | yes | `server/src/routes/pdpl.ts` |
 | UC-PATCH-PDPL-REQUESTS-ID | PATCH /pdpl/requests/:id | owner, manager, test | compliance:e | — | — | — | yes | `server/src/routes/pdpl.ts` |
@@ -273,6 +274,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-PATCH-PROCUREMENT-PURCHASE-ORDERS-ID | PATCH /procurement/purchase-orders/:id | owner, procurement, test | procurement:e | — | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-POST-PROCUREMENT-PURCHASE-ORDERS-ID-APPROVE | POST /procurement/purchase-orders/:id/approve | owner, manager, accountant, procurement, test | procurement:a | yes | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-POST-PROCUREMENT-PURCHASE-ORDERS-ID-RECEIVE | POST /procurement/purchase-orders/:id/receive | owner, procurement, test | procurement:e | — | yes | — | yes | `server/src/routes/procurement.ts` |
+| UC-POST-PROCUREMENT-PURCHASE-ORDERS-ID-SEND | POST /procurement/purchase-orders/:id/send | owner, procurement, test | procurement:e | — | — | — | — | `server/src/routes/workshop-supplier.ts` |
 | UC-POST-PROCUREMENT-REORDER-EVALUATE | POST /procurement/reorder/evaluate | owner, superadmin, manager, advisor, technician +4 | inventory:v | — | — | — | — | `server/src/routes/reorder.ts` |
 | UC-POST-PROCUREMENT-REQUISITIONS | POST /procurement/requisitions | owner, manager, parts, procurement, test | procurement:c | — | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-PATCH-PROCUREMENT-REQUISITIONS-ID | PATCH /procurement/requisitions/:id | owner, procurement, test | procurement:e | — | — | — | yes | `server/src/routes/procurement.ts` |

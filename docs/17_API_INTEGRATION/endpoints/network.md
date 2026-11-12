@@ -10,7 +10,7 @@
 
 # API — network
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 38 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-12 · 40 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -48,9 +48,11 @@
 | GET | `/api/v1/parts-network/requests/:id` | network:v | token | `partsNetworkRequests` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/parts-network/requests/:id` | network:e | token | `partsNetworkRequests` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/requests/:id/history` | network:v | token | — | — | 1 | `server/src/routes/history.ts` |
+| GET | `/api/v1/parts-network/requests/:id/supplier-offers` | network:v | token | — | — | 1 | `server/src/routes/workshop-supplier.ts` |
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:d | token | `partsNetworkRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | token | `partsNetworkRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/requests/export` | network:x | token | `partsNetworkRequests` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/supplier-offers/:id/accept` | network:a | token | — | — | 1 | `server/src/routes/workshop-supplier.ts` |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 
 ## Query contract for generated collection routes

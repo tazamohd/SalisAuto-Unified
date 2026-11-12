@@ -127,6 +127,7 @@ export function SettingsHubCards() {
       <HubCard to="/branches" icon="Building2" title={t('Branches & bays')} line={branchLine} />
       <HubCard to="/zatca-settings" icon="FileCheck" title={t('E-invoicing')} line={zatcaLine} />
       <HubCard to="/templates" icon="FileCode" title={t('Message templates')} line={templateLine} />
+      <HubCard to="/partners" icon="Network" title={t('Partners')} line={t('Insurers, fleets and suppliers that work with this workshop.')} />
       <HubCard
         to="/vat-settings"
         icon="Percent"

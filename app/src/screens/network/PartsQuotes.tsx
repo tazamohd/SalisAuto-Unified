@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
@@ -21,6 +21,7 @@ import {
   RepositoryError,
   type PartsNetworkApi,
   type ProcurementInsightsApi,
+  workshopSupplierApi,
 } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -68,6 +69,7 @@ export function PartsQuotes({
   const { confirm } = useModal()
   const toast = useToast()
   const isMobile = useIsMobile()
+  const navigate = useNavigate()
   const { requestId = '' } = useParams()
   const api = injectedApi === undefined ? partsNetwork : injectedApi
   const insights = injectedInsights === undefined ? procurementInsights : injectedInsights
@@ -220,6 +222,10 @@ export function PartsQuotes({
   ]
 
   const requestRow = request.data
+  const partnerOffersHref =
+    workshopSupplierApi && can('network', 'v')
+      ? `/parts-supplier-offers?request=${encodeURIComponent(requestRow?.code ?? requestId)}`
+      : null
   const header = (
     <PartsStageHeader
       stage="Supplier quotes"
@@ -227,6 +233,14 @@ export function PartsQuotes({
       titleEn="Supplier quotes"
       back={{ to: '/parts-network/requests', label: 'Back to parts requests' }}
       hrefs={partsFlowHrefs({ requestId: requestRow?.code ?? requestId })}
+      secondaryActions={
+        partnerOffersHref ? (
+          <Button variant="outline" size="md" onClick={() => navigate(partnerOffersHref)}>
+            <Icon name="Scale" size={16} />
+            <Bilingual en="Partner supplier offers" inline />
+          </Button>
+        ) : undefined
+      }
       identity={
         requestRow ? (
           <>

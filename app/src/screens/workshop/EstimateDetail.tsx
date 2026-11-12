@@ -15,6 +15,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove } from '@/data/rbac'
 import { history, type EntityHistory } from '@/data/repository'
+import { FleetEstimateApproval } from '@/screens/workshop-fleet/FleetEstimateApproval'
 import {
   approveEstimate,
   rejectEstimate,
@@ -429,6 +430,13 @@ export function EstimateDetail() {
           )}
         </p>
       ),
+    },
+    {
+      id: 'fleet-approval',
+      title: 'Fleet approval',
+      icon: 'Truck',
+      span: 'full',
+      children: <FleetEstimateApproval estimate={estimate} />,
     },
   ]
 

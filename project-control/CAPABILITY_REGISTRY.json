@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 458,
-    "screensTotal": 458,
-    "endpointsMapped": 1456,
-    "endpointsTotal": 1456
+    "screensMapped": 469,
+    "screensTotal": 469,
+    "endpointsMapped": 1463,
+    "endpointsTotal": 1463
   },
   "capabilities": [
     {
@@ -351,7 +351,7 @@
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
-      "screenCount": 44,
+      "screenCount": 45,
       "screens": [
         "D-AppointmentCalendar",
         "D-Appointments",
@@ -396,9 +396,10 @@
         "F-058",
         "F-090",
         "F-091",
-        "F-207"
+        "F-207",
+        "F-287"
       ],
-      "dataBackedScreens": 43,
+      "dataBackedScreens": 44,
       "entities": [
         "appointmentSeries",
         "appointments",
@@ -844,7 +845,7 @@
       ],
       "objective": "OBJ-MARGIN",
       "objectiveName": "Protect parts and labour margin",
-      "endpointCount": 38,
+      "endpointCount": 43,
       "endpoints": [
         "API-POST-PART-WARRANTIES-ID-CLAIMS",
         "API-PARTWARRANTYCLAIMS-GET-LIST",
@@ -858,9 +859,11 @@
         "API-PURCHASEORDERS-GETID",
         "API-PATCH-PROCUREMENT-PURCHASE-ORDERS-ID",
         "API-POST-PROCUREMENT-PURCHASE-ORDERS-ID-APPROVE",
+        "API-GET-PROCUREMENT-PURCHASE-ORDERS-ID-FULFILMENT",
         "API-GET-PROCUREMENT-PURCHASE-ORDERS-ID-HISTORY",
         "API-GET-PROCUREMENT-PURCHASE-ORDERS-ID-LINES",
         "API-POST-PROCUREMENT-PURCHASE-ORDERS-ID-RECEIVE",
+        "API-POST-PROCUREMENT-PURCHASE-ORDERS-ID-SEND",
         "API-PURCHASEORDERS-GETEXPORT",
         "API-GET-PROCUREMENT-REPORTS-SUMMARY",
         "API-REQUISITIONS-GET-LIST",
@@ -874,6 +877,9 @@
         "API-POST-PROCUREMENT-REQUISITIONS-ID-SUBMIT",
         "API-GET-PROCUREMENT-REQUISITIONS-ID-WORKFLOW",
         "API-REQUISITIONS-GETEXPORT",
+        "API-GET-PROCUREMENT-SUPPLIER-DELIVERIES",
+        "API-GET-PROCUREMENT-SUPPLIER-INVOICES",
+        "API-GET-PROCUREMENT-SUPPLIER-INVOICES-ID",
         "API-SUPPLIERS-GET-LIST",
         "API-SUPPLIERS-POST-LIST",
         "API-SUPPLIERS-DELETEID",
@@ -885,7 +891,7 @@
         "API-SUPPLIERS-GETEXPORT",
         "API-GET-PROCUREMENT-TASKS"
       ],
-      "screenCount": 15,
+      "screenCount": 19,
       "screens": [
         "D-PurchaseOrder",
         "F-056",
@@ -901,9 +907,13 @@
         "F-085",
         "F-086",
         "F-088",
-        "F-089"
+        "F-089",
+        "F-291",
+        "F-292",
+        "F-293",
+        "F-294"
       ],
-      "dataBackedScreens": 15,
+      "dataBackedScreens": 19,
       "entities": [
         "partWarrantyClaims",
         "purchaseOrders",
@@ -1231,7 +1241,7 @@
         "API-SAVEDREPORTS-POSTBULK-UPDATE",
         "API-SAVEDREPORTS-GETEXPORT"
       ],
-      "screenCount": 35,
+      "screenCount": 36,
       "screens": [
         "D-BankReconciliation",
         "D-ChartOfAccounts",
@@ -1267,9 +1277,10 @@
         "F-184",
         "F-185",
         "F-212",
-        "F-238"
+        "F-238",
+        "F-280"
       ],
-      "dataBackedScreens": 34,
+      "dataBackedScreens": 35,
       "entities": [
         "accountGroups",
         "chartOfAccounts",
@@ -1928,7 +1939,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 59,
+      "screenCount": 63,
       "screens": [
         "D-CustomerPortal",
         "D-CustomerPortal.Booking",
@@ -1988,9 +1999,13 @@
         "F-253",
         "F-254",
         "F-255",
-        "F-256"
+        "F-256",
+        "F-275",
+        "F-276",
+        "F-285",
+        "F-286"
       ],
-      "dataBackedScreens": 38,
+      "dataBackedScreens": 43,
       "entities": [],
       "rules": [],
       "roles": [
@@ -2133,7 +2148,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 247,
+      "endpointCount": 249,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2329,9 +2344,11 @@
         "API-PARTSNETWORKREQUESTS-GETID",
         "API-PARTSNETWORKREQUESTS-PATCHID",
         "API-GET-PARTS-NETWORK-REQUESTS-ID-HISTORY",
+        "API-GET-PARTS-NETWORK-REQUESTS-ID-SUPPLIER-OFFERS",
         "API-PARTSNETWORKREQUESTS-POSTBULK-DELETE",
         "API-PARTSNETWORKREQUESTS-POSTBULK-UPDATE",
         "API-PARTSNETWORKREQUESTS-GETEXPORT",
+        "API-POST-PARTS-NETWORK-SUPPLIER-OFFERS-ID-ACCEPT",
         "API-GET-PLATFORM-AUDIT",
         "API-GET-PLATFORM-IMPERSONATION",
         "API-POST-PLATFORM-IMPERSONATION",
@@ -2383,7 +2400,7 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 54,
+      "screenCount": 55,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
@@ -2438,9 +2455,10 @@
         "F-228",
         "F-229",
         "F-233",
-        "F-234"
+        "F-234",
+        "F-290"
       ],
-      "dataBackedScreens": 47,
+      "dataBackedScreens": 48,
       "entities": [
         "departments",
         "branches",

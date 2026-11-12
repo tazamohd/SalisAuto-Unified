@@ -1785,5 +1785,82 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "title": "Partner Insurer Settings",
     "route": "/partner/insurer/settings",
     "designScreen": null
+  },
+  {
+    "id": "275",
+    "name": "Workshop-Partners",
+    "title": "Partners",
+    "route": "/partners",
+    "designScreen": null
+  },
+  {
+    "id": "276",
+    "name": "Workshop-Partner-Directory",
+    "title": "Find a partner",
+    "route": "/partners/directory",
+    "designScreen": null
+  },
+  {
+    "id": "280",
+    "name": "Insurer-Reviews",
+    "title": "Insurer Reviews",
+    "route": "/insurer-reviews",
+    "designScreen": null
+  },
+  {
+    "id": "285",
+    "name": "Workshop-Fleet-Accounts",
+    "title": "Fleet Accounts",
+    "route": "/fleet-accounts",
+    "designScreen": null
+  },
+  {
+    "id": "286",
+    "name": "Workshop-Fleet-Requests",
+    "title": "Fleet Service Requests",
+    "route": "/fleet-requests",
+    "designScreen": null
+  },
+  {
+    "id": "287",
+    "name": "Workshop-Fleet-Approvals",
+    "title": "Fleet Estimate Approvals",
+    "route": "/fleet-approvals",
+    "designScreen": null
+  },
+  {
+    "id": "290",
+    "name": "Workshop-Supplier-Offers",
+    "title": "Workshop Supplier Offers",
+    "route": "/parts-supplier-offers",
+    "designScreen": null
+  },
+  {
+    "id": "291",
+    "name": "Workshop-Supplier-Deliveries",
+    "title": "Workshop Supplier Deliveries",
+    "route": "/supplier-deliveries",
+    "designScreen": null
+  },
+  {
+    "id": "292",
+    "name": "Workshop-Supplier-Delivery",
+    "title": "Workshop Supplier Delivery",
+    "route": "/supplier-delivery",
+    "designScreen": null
+  },
+  {
+    "id": "293",
+    "name": "Workshop-Supplier-Invoices",
+    "title": "Workshop Supplier Invoices",
+    "route": "/supplier-invoices",
+    "designScreen": null
+  },
+  {
+    "id": "294",
+    "name": "Workshop-Supplier-Invoice",
+    "title": "Workshop Supplier Invoice",
+    "route": "/supplier-invoice",
+    "designScreen": null
   }
 ]

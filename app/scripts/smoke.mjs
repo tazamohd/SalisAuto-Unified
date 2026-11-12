@@ -1541,6 +1541,17 @@ const EXPECTED_TEXT = {
   '/partner/insurer/settings': "Partner Insurer Settings",
   '/partner/insurer/claim': "Partner Insurer Claim",
   '/partner/insurer/survey': "Partner Insurer Survey",
+  '/partners': "Workshop Partners",
+  '/partners/directory': "Find a Partner",
+  '/insurer-reviews': "Insurer Reviews",
+  '/fleet-accounts': "Fleet accounts",
+  '/fleet-requests': "Fleet service requests",
+  '/fleet-approvals': "Fleet estimate approvals",
+  '/parts-supplier-offers': "Partner supplier offers",
+  '/supplier-deliveries': "Supplier deliveries",
+  '/supplier-delivery': "Supplier delivery",
+  '/supplier-invoices': "Supplier invoices",
+  '/supplier-invoice': "Supplier invoice",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1696,6 +1707,14 @@ const SHELL_CONTRACT = {
     if (page.aside) problems.push('portal shell rendered the operational sidebar')
     return problems
   },
+  // The partner portal draws its own sidebar (partner nav, not the workshop's)
+  // in the same `data-shell-nav` slot, so it owes one sidebar and one <main>.
+  PartnerShell: (page) => {
+    const problems = []
+    if (page.aside !== 1) problems.push(`expected the partner sidebar once, found ${page.aside}`)
+    if (page.main !== 1) problems.push(`expected one <main>, found ${page.main}`)
+    return problems
+  },
   KioskShell: (page) => {
     const problems = []
     if (page.aside) problems.push('kiosk shell rendered the operational sidebar')
@@ -1813,8 +1832,14 @@ const recordExternalFailure = (url, error) => {
     // Every guarded route needs a signed-in role; seed it before the app boots.
     // The owner holds `view` across the permission matrix (every module but
     // `impersonation`), so a redirect here means the route is broken rather
-    // than forbidden.
-    await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+    // than forbidden. Partner-portal routes (`/partner`, `/partner/…`) are
+    // the one exception: they belong to the `partner` role, and an owner is
+    // correctly sent to /unauthorized there, so those load as a partner.
+    await context.addInitScript(() => {
+      const path = window.location.pathname
+      const partner = path === '/partner' || path.startsWith('/partner/')
+      window.localStorage.setItem('salis-role', partner ? 'partner' : 'owner')
+    })
     await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     page.on('console', onConsole)

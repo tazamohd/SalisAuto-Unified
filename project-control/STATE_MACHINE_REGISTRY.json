@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 110,
+    "machines": 112,
     "withDeclaredTransitions": 60,
-    "stateSetOnly": 50
+    "stateSetOnly": 52
   },
   "machines": [
     {
@@ -3695,6 +3695,44 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-SUPPLIER-workshopSupplierOfferStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-supplier",
+      "name": "workshopSupplierOfferStatus",
+      "statement": null,
+      "states": [
+        "sent",
+        "accepted",
+        "rejected",
+        "withdrawn",
+        "declined"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-supplier.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-SUPPLIER-workshopDeliveryStage",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-supplier",
+      "name": "workshopDeliveryStage",
+      "statement": "Where an order stands with its supplier. `awaiting` is the order sent and not yet answered (there is no fulfilment row). The portal's `dispatched` is shown to the workshop as «on the road».",
+      "states": [
+        "awaiting",
+        "confirmed",
+        "on_the_road",
+        "delivered",
+        "declined"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-supplier.ts"
     },
     {
       "id": "SM-WORKSHOP-TOOL-toolStatus",

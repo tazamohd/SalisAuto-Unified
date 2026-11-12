@@ -1,15 +1,15 @@
 {
-  "total": 458,
+  "total": 469,
   "counts": {
-    "DONE": 156,
-    "NEEDS OWNERSHIP FIX": 219,
-    "MVP GAP": 24,
+    "DONE": 159,
+    "NEEDS OWNERSHIP FIX": 228,
+    "MVP GAP": 23,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
     "FUTURE": 24
   },
   "scopeClasses": {
-    "MVP": 294,
+    "MVP": 305,
     "FULL": 136,
     "REFERENCE": 28
   },
@@ -19,8 +19,8 @@
       "capability": "CAP-ACCOUNTING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 34,
-      "dataBacked": 34,
+      "screens": 35,
+      "dataBacked": 35,
       "endpoints": 183
     },
     {
@@ -179,9 +179,9 @@
       "capability": "CAP-PLATFORM",
       "slice": "CORE",
       "scope": "MVP_REQUIRED",
-      "screens": 48,
-      "dataBacked": 46,
-      "endpoints": 247
+      "screens": 49,
+      "dataBacked": 47,
+      "endpoints": 249
     },
     {
       "capability": "CAP-PLATFORM",
@@ -203,8 +203,8 @@
       "capability": "CAP-PORTALS",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 57,
-      "dataBacked": 38,
+      "screens": 61,
+      "dataBacked": 43,
       "endpoints": 17
     },
     {
@@ -219,9 +219,9 @@
       "capability": "CAP-PROCUREMENT",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 15,
-      "dataBacked": 15,
-      "endpoints": 38
+      "screens": 19,
+      "dataBacked": 19,
+      "endpoints": 43
     },
     {
       "capability": "CAP-REPORTING",
@@ -275,8 +275,8 @@
       "capability": "CAP-WORKSHOP",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 42,
-      "dataBacked": 42,
+      "screens": 43,
+      "dataBacked": 43,
       "endpoints": 281
     },
     {
@@ -298,13 +298,13 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 458,
-      "attributed": 458,
+      "total": 469,
+      "attributed": 469,
       "ok": true
     },
     "endpoints": {
-      "total": 1456,
-      "attributed": 1456,
+      "total": 1463,
+      "attributed": 1463,
       "ok": true
     },
     "surfaces": [

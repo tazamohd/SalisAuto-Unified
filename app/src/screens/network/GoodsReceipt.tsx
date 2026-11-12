@@ -37,6 +37,7 @@ import {
 } from './Procurement'
 import { checkReceive } from './purchase-order/shared'
 import { PartsStageHeader, partsFlowHrefs } from './parts-flow'
+import { SupplierDeliveryPanel } from './workshop-supplier/DeliveryPanel'
 
 type PoStatus = PurchaseOrderRow['status']
 
@@ -179,6 +180,7 @@ export function GoodsReceipt({
   return (
     <>
       {header}
+      <SupplierDeliveryPanel poRef={order.code} />
       <ReceivePanel order={order} api={api} />
       <IssuePanel order={order} api={api} requestsApi={requestsApi} />
     </>

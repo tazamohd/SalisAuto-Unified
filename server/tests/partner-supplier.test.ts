@@ -204,6 +204,9 @@ describe('the workshop makes a linked supplier one of its vendors', () => {
     const again = await api('POST', `/partner-links/${id}/vendor`, workshopOwner, {})
     expect(again.status).toBe(200)
     expect(again.body.supplierId).toBe(w1Vendor1)
+    // The workshop's own list says which vendor record each link is tied to.
+    const listed = await api('GET', '/partner-links', workshopOwner)
+    expect(listed.body.links.find((l: any) => l.id === id).vendorSupplierId).toBe(w1Vendor1)
 
     const id2 = await linkId(sup2.partnerOrgId, SEED.orgId)
     const second = await api('POST', `/partner-links/${id2}/vendor`, workshopOwner, {})
@@ -560,6 +563,7 @@ describe('unlinking a vendor', () => {
     const id = await linkId(sup1.partnerOrgId, SEED.orgId)
     const detached = await api('DELETE', `/partner-links/${id}/vendor`, workshopOwner)
     expect(detached.body.detached).toBe(1)
+    expect((await api('GET', '/partner-links', workshopOwner)).body.links.find((l: any) => l.id === id).vendorSupplierId).toBeNull()
     expect((await api('GET', '/partner/supplier/orders?tab=all', sup1.owner.token)).body.orders).toEqual([])
     // Linking again re-derives the history, so the supplier sees it again.
     await api('POST', `/partner-links/${id}/vendor`, workshopOwner, { supplierId: w1Vendor1 })

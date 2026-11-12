@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 458,
-    "endpointsInRegistry": 1456,
+    "screensInScopeLedger": 469,
+    "endpointsInRegistry": 1463,
     "excludedScreens": 78,
-    "supportingMvpScreens": 243,
+    "supportingMvpScreens": 254,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 243,
+      "mvpScreensNotOnAJourney": 254,
       "full": 136,
       "reference": 28
     }
@@ -69,7 +69,11 @@
         "F-253",
         "F-254",
         "F-255",
-        "F-256"
+        "F-256",
+        "F-275",
+        "F-276",
+        "F-285",
+        "F-286"
       ]
     },
     {
@@ -118,7 +122,8 @@
         "F-226",
         "F-228",
         "F-229",
-        "F-233"
+        "F-233",
+        "F-290"
       ]
     },
     {
@@ -156,7 +161,8 @@
         "F-183",
         "F-184",
         "F-185",
-        "F-238"
+        "F-238",
+        "F-280"
       ]
     },
     {
@@ -220,7 +226,8 @@
         "F-057",
         "F-058",
         "F-090",
-        "F-091"
+        "F-091",
+        "F-287"
       ]
     },
     {
@@ -239,7 +246,11 @@
         "F-085",
         "F-086",
         "F-088",
-        "F-089"
+        "F-089",
+        "F-291",
+        "F-292",
+        "F-293",
+        "F-294"
       ]
     },
     {

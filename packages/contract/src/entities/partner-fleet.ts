@@ -389,6 +389,52 @@ export const fleetAccountLink = z
   .strict()
 export type FleetAccountLink = z.infer<typeof fleetAccountLink>
 
+/* ------------------------------------------------- the workshop's own side */
+
+/** `GET /partner-fleet/accounts` — one row per fleet the workshop has tied to a
+ *  customer account. Names are resolved by the server; a name that no longer
+ *  resolves is an empty string, never a guess. */
+export const fleetAccountRow = z.object({
+  id: ulid,
+  partnerOrgId: ulid,
+  partnerName: z.string(),
+  fleetId: ulid,
+  fleetName: z.string(),
+  customerId: ulid,
+  customerName: z.string(),
+})
+export type FleetAccountRow = z.infer<typeof fleetAccountRow>
+
+/** `GET /partner-fleet/approvals` — an estimate this workshop sent to a fleet,
+ *  and what the fleet decided. The decision is the fleet's record only: it does
+ *  not change the workshop's estimate. */
+export const fleetWorkshopApproval = z.object({
+  id: ulid,
+  estimateId: ulid,
+  estimateCode: z.string(),
+  partnerOrgId: ulid,
+  partnerName: z.string(),
+  totalHalalas: halalas,
+  status: fleetApprovalStatus,
+  decidedAt: isoDateTime.nullable(),
+  decidedByName: z.string().nullable(),
+  decisionNote: z.string().nullable(),
+})
+export type FleetWorkshopApproval = z.infer<typeof fleetWorkshopApproval>
+
+/** `POST /partner-fleet/approvals` answers 201 with this. */
+export const fleetEstimateSent = z.object({
+  id: ulid,
+  estimateId: ulid,
+  totalHalalas: halalas,
+  status: z.literal('pending'),
+})
+export type FleetEstimateSent = z.infer<typeof fleetEstimateSent>
+
+/** `POST /partner-fleet/requests/:id/respond` answers with the new status. */
+export const fleetRequestAnswered = z.object({ id: ulid, status: z.enum(['accepted', 'declined']) })
+export type FleetRequestAnswered = z.infer<typeof fleetRequestAnswered>
+
 /* ----------------------------------------------------------------- billing */
 
 export const fleetInvoice = z.object({
